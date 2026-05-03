@@ -15,4 +15,13 @@ Welcome to the Spem Player wiki. This is a collection of documentation, guides, 
 
 ## Refactor Reports
 
-- Go Here
+- [refactor-common.ts](refactor-common.ts)
+- [refactor-config.ts](refactor-config.ts)
+- [refactor-index.ts](refactor-index.ts)
+- [refactor-lily.ts](refactor-lily.ts)
+- [refactor-music-classes.ts](refactor-music-classes.ts)
+- [refactor-MusicCanvas.ts](refactor-MusicCanvas)
+- [refactor-MusicCanvasWatcher.ts](refactor-MusicCanvasWatcher)
+- [refactor-MusicControls.ts](refactor-MusicControls)
+- [refactor-MusicElement.ts](refactor-MusicElement)
+- [refactor-MusicScore.ts](refactor-MusicScore)
