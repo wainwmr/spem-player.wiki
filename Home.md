@@ -12,6 +12,7 @@ Welcome to the Spem Player wiki. This is a collection of documentation, guides, 
 - [dev-coach — Bob](dev-coach) — software development methodology coach
 - [ai-coach — Clive](ai-coach) — AI tooling and human-agent interaction coach
 - [user — Andrew's preferences](user) — Customisation instructions, command definition, session management, Kimi tips
+- [Kimi Limitations](Kimi Limitations) — Things you really don't seem to be able to get it to do, and shouldn't try
 
 ## Refactor Reports - currently missing several sections - come back soon
 
