@@ -18,3 +18,5 @@ Stuff it's a bit shit at:
 - it doesn't really know what it can do, and sometimes needs to be told, for instance, that it has access to a certain tool
 
 - it has attitudes to thinks like asking us for help (eg to install something, or for a plan B if something fails). You can address this somewhat by reading its thoughts and looking for times when commands fail to see what its faillback option is.
+
+- ``remembering'' to run lint after writing/editing a file.  Or remembering not introduce lint in the first place.
