@@ -11,3 +11,7 @@ Welcome to the Spem Player wiki. This is a collection of documentation, guides, 
 
 - [dev-coach — Bob](dev-coach) — software development methodology coach
 - [ai-coach — Clive](ai-coach) — AI tooling and human-agent interaction coach
+
+## Kimi Tips and Tricks
+
+- The Bob
