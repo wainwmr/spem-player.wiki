@@ -22,8 +22,8 @@ Emotional indicators: one TODO (line 61) and one HACK (line 76). No console.logs
 
 ## Markers and attack vectors
 
-- **Mapped: Line 61 TODO** — "Need to use config to load the hues for each choir" — mapped to **#101**.
-- **Mapped: Line 76 HACK** — "needs to be time of a 64th note" — mapped to **#102**.
+- **Mapped: Line 61 TODO** — "Need to use config to load the hues for each choir" — mapped to [#101](https://github.com/wainwmr/spem-player/issues/101).
+- **Mapped: Line 76 HACK** — "needs to be time of a 64th note" — mapped to [#102](https://github.com/wainwmr/spem-player/issues/102).
 - **Unmapped:** None.
 - **Placeholder:** `defaultColors.choir` contains `[360]` (line 47) but the app expects 8 hues. Attack vector: force `colors()` to return defaults and read `choir[c]` for `c > 0`.
 - **Defensive inconsistency:** `toNum()` clamps with `if (max)` (truthy check), which skips clamping when `max = 0`. Attack vector: call `toNum("5", true, 0)` and verify it returns `0`, not `5`.
@@ -35,7 +35,7 @@ Emotional indicators: one TODO (line 61) and one HACK (line 76). No console.logs
 - **Coverage:** Statements 96.15%, Branches 95.83%, Functions 100%, Lines 95.45%.
 - **Uncovered:** Line 55 (CSS fallback path when `getComputedStyle` returns empty custom properties).
 
-**Must test:** Boundary fallback in `getBarFromTime` and `getTimeFromBar` at exact boundary values. Already ticketed as #176.
+**Must test:** Boundary fallback in `getBarFromTime` and `getTimeFromBar` at exact boundary values. Already ticketed as [#176](https://github.com/wainwmr/spem-player/issues/176).
 
 **Should test:** `toNum` with `max = 0` to verify clamping behaviour.
 
@@ -92,6 +92,6 @@ The function manually reads 8 CSS custom properties (`--color-c1` through `--col
 
 ## Already tracked
 
-- **#176** — `getBarFromTime` and `getTimeFromBar` return `0` at final boundary, breaking audio sync at end of piece.
-- **#101** — TODO: use config to load choir hues dynamically.
-- **#102** — HACK: `HDSQTIME` needs to be time of a 64th note.
+- **[#176](https://github.com/wainwmr/spem-player/issues/176)** — `getBarFromTime` and `getTimeFromBar` return `0` at final boundary, breaking audio sync at end of piece.
+- **[#101](https://github.com/wainwmr/spem-player/issues/101)** — TODO: use config to load choir hues dynamically.
+- **[#102](https://github.com/wainwmr/spem-player/issues/102)** — HACK: `HDSQTIME` needs to be time of a 64th note.
