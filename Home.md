@@ -13,7 +13,7 @@ Welcome to the Spem Player wiki. This is a collection of documentation, guides, 
 - [ai-coach — Clive](ai-coach) — AI tooling and human-agent interaction coach
 - [user — Andrew's preferences](user) — Customisation instructions, command definition, session management, Kimi tips
 
-## Refactor Reports
+## Refactor Reports - currently missing several sections - come back soon
 
 - [refactor-common.ts](refactor-common.ts)
 - [refactor-config.ts](refactor-config.ts)
