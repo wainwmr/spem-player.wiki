@@ -1,0 +1,325 @@
+# Method: Bug Hunt Per File
+
+Systematically find logic errors and bugs across target files in the Spem Player codebase. The plan processes one file at a time; run it repeatedly for multiple files.
+
+`src/test/*.ts` is excluded from the primary sequence. Test files have no user-facing impact. Incorrect tests are noted during source file investigation but not hunted independently.
+
+**Output is tickets, not PRs.** For each bug found: write tests, verify they fail, ticket the bug with full specification detail (including the tests), then delete the test code from the working tree and any temporary files created during investigation (draft specs, working data dumps, scratch scripts in `temp/`). Mark likes atomic tickets.
+
+## Classification Principles
+
+Every finding is sorted into one of three buckets:
+
+1. **Bug.** Reproducible through normal user interaction, or has a failure path that manifests under realistic session duration or load, or leaks resources that accumulate without bound. Gets a full specify template and a board ticket (Type: `bug`).
+2. **Refactor.** Code quality issue with no current user impact: dead code, unused variables, duplicated definitions, missing defensive checks that cannot be triggered, unexploitable latent defects. Excluded: mechanical issues Mark is handling via ESLint.
+3. **Investigation item.** Anomaly that needs more research before classification. Added to the file's refactor report.
+
+## Outputs
+
+### Bug tickets (GitHub Project board)
+
+- One ticket per confirmed bug.
+- Full specify template: Description, Steps to Reproduce, Current state, Root cause, Scope, Recommended fix, Test plan, Dependencies.
+- Open questions omitted unless a genuine blocker for Mark exists.
+
+### Refactor reports (local markdown)
+
+- One file per source file: `wiki/refactor-<full-file-name>.md`. Use the exact filename including extension, e.g. `refactor-music-classes.ts.md`, `refactor-common.ts.md`, `refactor-MusicCanvas.ts.md`.
+- Not on the board.
+- Must pass `scripts/validate_refactor_report.py` before being committed.
+- Must pass markdownlint default rules.
+- No pipe tables (use lists or description blocks instead, per copilot instructions).
+- Header block immediately after the title, before the first section:
+
+  ```markdown
+
+  - **Generated:** YYYY-MM-DD
+  - **Commit:** <short git rev-parse HEAD>
+  - **Target file hash:** <git hash-object <path>>
+
+  ```
+
+### Investigation reminders
+
+- Items needing future research go in the refactor report, not `AGENTS-LOCAL.md`.
+- `AGENTS-LOCAL.md` is only used for cross-session reminders about processes, not per-file findings.
+
+## Context
+
+Spem Player is a TypeScript browser application (Vite, Vitest, jsdom, Ohm.js, Canvas 2D, SVG custom elements). Target files are identified via complexity metrics, git history, comment density, and known markers.
+
+Test suite: Vitest 3 with jsdom. Some tests timeout (`lily.test.ts`, `score.test.ts`). Coverage via `npm run coverage`.
+
+## Methodology: Per-File Recipe
+
+### Step 1: Pre-file report (before reading code)
+
+Query these data sources in parallel:
+
+- `scripts/marker_registry.json` for HACK/TODO/BUG/ARGH markers in the target file.
+- GitHub Project board for open tickets related to the target file (filter by area or title keywords).
+- Existing test files: existence, current status (passing, failing, skipped, missing).
+
+Report concisely:
+
+- **Mapped items:** count and brief list of markers/tickets already mapped. These are out of scope; do not re-explore.
+- **Unmapped markers:** any marker not yet mapped to a ticket. These are attack vectors.
+- **Code character:** error proneness, dominant bug categories expected, emotional indicators (console.log density, dead code, commented-out attempts).
+- **Test files:** which test files exist for this source file.
+
+### Step 2: Test coverage assessment
+
+Run `npm run coverage` (or targeted `npx vitest run src/test/<file>.test.ts`).
+Report:
+
+- Test status: which tests pass, fail, or are skipped.
+- Coverage percentages: statements, branches, functions, lines.
+- Which branches/paths are untested.
+
+#### Prioritising coverage gaps
+
+Not every uncovered branch deserves a test. For each gap, apply the coaching questions used for the Python scripts:
+
+1. **Is the failure silent or loud?**
+
+   - Silent (no exception, no error, just wrong state or rendering): these need tests.
+   - Loud (TypeError, obvious visual glitch, console error): lower priority because the user sees it.
+
+2. **Is the failure reversible or easy to notice?**
+
+   - A crash is loud and obvious. A stale pulse value or incorrect bar highlight is silent and may persist unnoticed.
+
+3. **What is the maintenance cost of the test?**
+
+   - High cost: tests mocking Canvas 2D pixel values or exact SVG coordinates. Brittle.
+   - Low cost: tests verifying state transitions, event dispatch, or return values. Valuable.
+
+4. **Is this a decision branch or a trivial path?**
+
+   - Decision branches (if/else/switch selecting different behaviours): high value.
+   - Early returns for null guards: lower value if the null case is obvious.
+   - Default cases in switches: high value (silent fallback risk).
+
+#### Categories
+
+- Must test: silent decision branches with low test maintenance cost.
+- Should test: error handling paths that might swallow exceptions, async timing paths.
+- Skip: trivial getters, loud failure paths, logging-only branches.
+
+### Step 3: Static analysis with checklist
+
+Read the file end to end. Apply categories:
+
+- **Silent fallbacks:** switch defaults, catch blocks, error handlers that return default values.
+- **Null/undefined gaps:** places where null checks are inconsistent between sibling functions (attack vectors).
+- **Arithmetic:** fractions, exponents, floating-point accumulation, off-by-one.
+- **Async races:** callback timing, requestAnimationFrame loops, event ordering.
+- **Resource leaks:** timers, event listeners, requestAnimationFrame loops, or growing data structures that are not cleaned up on disconnect or navigation. Classify as bug if they fire or grow without bound. Classify as refactor if they are bounded and cleaned up on the next interaction.
+- **State sync:** attribute propagation, event listener duplication, stale closures.
+- **DOM lifecycle:** connectedCallback/disconnectedCallback pairing, memory leaks.
+- **Placeholder values:** strings like "huh", 0, -1 that suggest incomplete logic. These are attack vectors: incomplete defensive logic that a probe test can force.
+- **Type assertions:** `as any`, `as unknown`, non-null assertions.
+- **Integration/orchestration:** shared mutable state, global variable dependencies, event sequencing between components, configuration drift. TypeScript displaces local runtime risk upward to these boundaries.
+
+Only report actual problems. Redundant assignments and dead code are only relevant if they indicate or lead to a bug. Placeholders are targets for closer examination.
+
+For each confirmed finding, document before moving on:
+
+- **Category** (from the list above).
+- **Location** (line number and function name).
+- **Description** (what the code does now).
+- **Circumstance** (exact conditions — inputs, state, timing — under which the failure occurs).
+- **User-reproducible?** (yes, no, or only programmatically).
+
+This analysis is part of Step 3, not a separate step. Do it while the file is fresh in memory.
+
+### Step 4: Test-driven edge forcing
+
+For each attack vector identified in Step 1, write a test that deliberately forces the edge condition. Treat the test as a probe, not a validation. We do not assume the code handles the boundary correctly.
+
+#### Principles
+
+- One probe per attack vector. Do not batch edge conditions.
+- Force extremes: zero, negative, maximum, null, empty, rapid repetition, re-entrant calls.
+- Use the simplest possible assertion: `not.toThrow()`, bounds checks, or state verification.
+- If jsdom cannot force the condition (e.g., DPI scaling, actual touch gestures), test the state transition or event dispatch instead.
+
+#### Memory quantification for suspected leaks
+
+When an attack vector suggests a memory leak (e.g., missing `removeEventListener`, accumulating rAF loops, growing arrays), write a one-off probe to quantify the leak:
+
+- Use Chrome DevTools Memory profiler or `performance.memory` (Chrome-only) to measure heap growth.
+- Simulate a typical session duration (e.g., 100 connect/disconnect cycles or 10 minutes of playback).
+- If the leak exceeds a few megabytes over a typical rehearsal session (couple of hours), ticket it with the measured numbers.
+
+#### Categories (see I)
+
+- One-off probe: most edge-forcing tests are disposable. Their purpose is to confirm or deny the attack vector.
+- CI candidate: if a test documents a non-obvious boundary that the code handles correctly, note it for the permanent suite.
+
+#### Probe location and cleanup
+
+- **Probes live in `probes/`, never in `src/test/`**. The `src/test/` directory is for the permanent test suite only. Do not add failing probe tests to existing test files.
+- **Delete probes after ticketing.** Once a probe has confirmed or denied an attack vector and the finding has been ticketed or recorded in the refactor report, delete the probe file from `probes/`. Do not leave disposable tests in the working tree.
+
+#### Output
+
+For each probe, record: attack vector targeted, test code, result (pass or fail), and if fail, the candidate ticket and failure mode.
+
+### Step 5: Classify findings
+
+For each confirmed finding, decide:
+
+- **Bug:** reproducible through normal user interaction or clear user-facing failure path. Ticket it (see Step 6).
+- **Refactor:** code quality issue with no current user impact. Add to the file's refactor report.
+- **Investigation item:** suspicious but unconfirmed. Add to the file's refactor report with a note on what would be needed to confirm it.
+- **False positive:** discard with a one-line note in the working data file.
+
+### Step 6: Specify and ticket bugs
+
+For each confirmed bug, do not create the ticket immediately. Work locally until the specification is complete and duplication checks have passed.
+
+#### Step 6a: Early duplicate scan (before specification)
+
+Search open board items (status not Done, not Ready for Main) for matches on:
+
+- same target file name in title or body, **and**
+- same function or method name in title or body, **and**
+- same symptom keywords (crash, silent failure, freeze, etc.).
+
+Threshold: **highly conservative**. Only flag as an obvious duplicate if the title and described symptom are materially the same. A shared file name alone is not enough.
+
+If an obvious duplicate is found:
+
+- **Do not create a ticket.**
+- Add a concise comment to the existing ticket summarising the new reproduction path or additional detail discovered.
+- Record the finding locally in the bug hunt working notes with a reference to the original ticket number.
+- Stop.
+
+If no obvious duplicate is found: proceed to Step 6b.
+
+#### Step 6b: Specify locally
+
+Draft the full specification following the template below. **Do not create a GitHub issue yet.** All work is local: reading code, writing notes, drafting the specification in working files.
+
+If a refactor report exists for the target file in `wiki/`, consult it during investigation and update it with any new findings.
+
+#### Step 6c: Late duplicate and relationship scan (after specification)
+
+With the full technical detail now available, search open board items again.
+
+1. **Same bug (duplicate):** The root cause, function, and fix are identical to an existing ticket. The existing ticket would be resolved by the exact same code change.
+   - **Do not create a ticket.**
+   - Post the full drafted specification as a comment on the existing ticket. This enriches the original with the additional investigation detail.
+   - Record locally that the candidate was subsumed by the existing ticket.
+   - Stop.
+
+2. **Highly related:** The same function or data structure is involved, but the symptom or boundary condition is distinct. Fixing one may touch the same lines as fixing the other, or the root causes are adjacent.
+   - Proceed to Step 6d.
+   - In the specification, add a Dependencies note (or inline mention) referencing the related ticket and explaining the relationship (e.g., "Same function as #173, different boundary condition").
+
+3. **No significant relationship:** Proceed to Step 6d.
+
+#### Step 6d: Create ticket
+
+Create the board ticket using `scripts/ticket.py` or equivalent. The body is the fully drafted specification. No further revision of the body is expected.
+
+`scripts/ticket.py` creates the ticket with Status **Todo**. Immediately move it to **Specified** using `gh project item-edit` (or equivalent) since the specification is already complete.
+
+Set Type, Area, and Difficulty.
+
+Include the test code in the ticket description or comment. Delete the test code from the working tree (do not commit fixes or tests).
+
+#### Specification template
+
+Every bug ticket must contain all of the following sections. Do not omit sections because they seem obvious.
+
+- **Title.** One sentence, twelve words or less. Distinctive, not generic. Say what IS happening, not what is not happening. Put the actual problem at the beginning so it is scannable in a list. Bad: "setBar is not working correctly." Good: "ArrowRight from bar 139 stops at 140 instead of wrapping to 0."
+- **Description.** User-visible symptom first, in the first paragraph. Answer: what does a singer using the app see, hear, or experience? Use concrete sensory language ("the bar highlight disappears", "the score scrolls to a blank area", "audio and canvas fall out of sync"). If the failure is silent, state that explicitly and describe the latent risk. Only after the user impact is clear should you mention the technical mechanism.
+- **Steps to Reproduce.** Exact user actions in a numbered list, not test code or function calls. Include prerequisites. The final step must draw attention to the incorrect outcome. Example: "1. Load the page. 2. Press the Right Arrow key repeatedly from bar 138. 3. Observe that the bar indicator shows 140 instead of returning to 0."
+- **Expected result.** What should happen from the user's perspective.
+- **Actual result.** What actually happens from the user's perspective.
+- **Current state.** Exact files, functions, line numbers, data structures. The technical detail that a developer needs once they understand the user impact.
+- **Root cause.** Underlying reason, not just the throw site. If uncertain after reasonable investigation, say so and list hypotheses.
+- **Scope.** What is in scope and what is explicitly deferred.
+- **Recommended fix.** Step by step, with file names and short code snippets. A developer should be able to start implementing from this section alone.
+- **Test plan.** Specific test cases, inputs, and expected outputs.
+- **Dependencies.** Other tickets this blocks or is blocked by. Include "None" if there are none.
+
+#### Writing guidance
+
+- Be objective. No "I think", "I believe", "this is terrible."
+- Do not speculate on root causes in the Description; reserve that for the Root cause section.
+- If the bug is obvious (e.g., "pressing Enter crashes the page"), keep the description short.
+- If the bug is silent or subtle, explain why it matters to the user.
+
+### Step 7: Write refactor report
+
+Create or update `wiki/refactor-<FileName>.md`:
+
+1. **File-level summary.** Architecture, key data structures, quirks.
+
+2. **Code character.** Error proneness, dominant bug categories expected, emotional indicators (console.log density, dead code, commented-out attempts, complexity metrics).
+
+3. **Markers and attack vectors.**
+   - Mapped markers (already ticketed, with ticket numbers).
+   - Unmapped markers (HACK/TODO/BUG/ARGH with no ticket).
+   - Placeholders (strings like "huh", magic numbers, incomplete switches).
+   - Defensive inconsistencies (null checks in one sibling but not another).
+   Each attack vector gets a one-line description of what test would force it.
+
+4. **Test coverage.** Which test files exist, coverage percentages, untested branches categorised as Must/Should/Skip.
+
+5. **Call frequency.** Where and how often the file is invoked in the running application (entry points, event handlers, import graph).
+
+6. **Refactor items.** Brief description (2-3 sentences) plus recommended fix.
+
+7. **Investigation items.** Suspicious but unconfirmed. Note what would be needed to confirm or rule them out.
+
+8. **Already tracked.** Bugs already ticketed for this file, with ticket numbers and brief descriptions. Populated from the live board query.
+
+If a section has no content, write "None identified." Do not omit sections.
+
+**Ticket references:** In wiki reports, bare `#NNN` does not auto-link. Write ticket numbers as explicit markdown links: `[#NNN](https://github.com/wainwmr/spem-player/issues/NNN)`.
+
+After writing the report, check `wiki/Home.md`. Find the Refactor Reports section. If the new report is not listed, add it as a markdown link. Then commit and push both files to the wiki:
+
+```console
+cd wiki
+git add refactor-<FileName>.md Home.md
+git commit -m "Update refactor report for <FileName>"
+git push origin master
+```
+
+If push fails, stop and ask the user.
+
+Probe results live in working data files (not the report) and are deleted after ticketing. Only confirmed findings go into the report.
+
+### Session files and working notes
+
+Any file created during a bug hunt session (working notes, findings summaries, coverage dumps, scratch scripts) is ephemeral. After the session ends, every finding must be in one of three canonical places:
+
+1. **Board ticket** — confirmed bugs (Type: `bug`).
+2. **Wiki refactor report** — refactors and investigation items.
+3. **Deleted** — false positives, probe tests, and working data.
+
+Session files must not persist as parallel records. If a finding in a session file is not captured in a ticket or the refactor report, merge it there before deleting the session file. The refactor report and the board are the only sources of truth.
+
+## Background Research
+
+Web search findings:
+
+- TypeScript: strictNullChecks, noImplicitAny, type assertions, async flow handling are primary bug sources.
+- Canvas 2D: DPI scaling (devicePixelRatio`), coordinate math, half-pixel problems, stale context.
+- Custom elements: connectedCallback timing, attributeChangedCallback loops, disconnectedCallback leaks.
+- State sync: stale closures, event listener leaks, shared mutable state, race conditions.
+
+Tools available locally: Vitest, jsdom, Playwright (Chromium/Firefox/WebKit at `C:\Users\Andrew\AppData\Local\ms-playwright\`).
+
+## Constraints
+
+- Do not modify the Ohm grammar or add new features.
+- Do not introduce new dependencies without explicit approval.
+- Tests must pass before any changes are committed.
+- Output is tickets, not PRs.
+- Mechanical issues (dead code, unused variables, formatting) are out of scope; Mark is handling via ESLint.

@@ -2,17 +2,31 @@
 
 Welcome to the Spem Player wiki. This is a collection of documentation, guides, and resources for the project.
 
-## Pages
+## Project Pages
 
 - [False Relations](False-Relations) — visual effect for semitone clashes
 - [I like it!](I-like-it!) — user feedback
 
-## Skills - sharing cool Kimi stuff
+## Agent Setup and Workflow
 
-- [dev-coach — Bob](dev-coach) — software development methodology coach
-- [ai-coach — Clive](ai-coach) — AI tooling and human-agent interaction coach
-- [user — Andrew's preferences](user) — Customisation instructions, command definition, session management, Kimi tips
-- [Kimi Limitations](Kimi-Limitations) — Things you really don't seem to be able to get it to do, and shouldn't try
+- [Session Startup](Session-Startup) — automating session boot checks
+- [User Preferences and Commands](user) — customisation, commands, session management
+- [Kimi Limitations](Kimi-Limitations) — known constraints and avoidances
+
+## Method Files
+
+- [Ticket](Method-Ticket)
+- [Specify](Method-Specify)
+- [Respecify](Method-Respecify)
+- [Work](Method-Work)
+- [Publish](Method-Publish)
+- [Bug Hunt (per file)](Method-Bug-Hunt-Per-File)
+- [Bug Hunt (group)](Method-Bug-Hunt-Group)
+
+## Coaching Skills
+
+- [dev-coach — Bob](dev-coach) — software development methodology
+- [ai-coach — Clive](ai-coach) — AI tooling and human-agent interaction
 
 ## Refactor Reports
 
