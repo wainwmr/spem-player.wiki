@@ -34,7 +34,9 @@ Welcome to the Spem Player wiki. This is a collection of documentation, guides, 
 - [dev-coach — Bob](dev-coach) — software development methodology
 - [ai-coach — Clive](ai-coach) — AI tooling and human-agent interaction
 
-## Refactor Reports
+## File Mappings and Refactor Reports
+
+Every file in the repository belongs to a group with a canonical refactor report. See [File Mappings](File-Mappings) for the full mapping.
 
 ### Core TypeScript Modules
 

@@ -15,7 +15,7 @@ Assess and specify a ticket. The agent:
    - If the ticket status is **Specified** (or a specification comment already exists), treat as **re-specification**. Read the existing specification. The agent will later post a delta comment showing only what is new, corrected, or withdrawn.
 
 3. **Reads prior investigation, then the source code.**
-   - For every file the ticket touches, read `wiki/refactor-<File>.md` first. The refactor report is the canonical prior investigation. Do not re-discover what is already documented.
+   - For every file the ticket touches, consult [File Mappings](File-Mappings) to find the group's refactor report, then read that report first. The refactor report is the canonical prior investigation. Do not re-discover what is already documented.
    - Then read the issue, any existing comments, and the relevant source files. Do not skim; read enough to understand the context:
      - For **application areas** (UI, Score, Canvas, Controls, Lily, Config): understand data structures, control flow, and rendering behaviour.
      - For **Tooling or Test areas**: understand the build pipeline, CI setup, existing tool configuration, and any relevant external tool documentation. Deep application logic is usually not required.
