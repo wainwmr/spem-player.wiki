@@ -1,84 +1,109 @@
 # Refactor Report: MusicCanvas.ts
 
-- **Generated:** 2026-05-03
-- **Commit:** 97a6aa2
-- **Target file hash:** a1e8f27d59621f56fa7871b805fd331e511f2661
+- **Generated:** 2026-05-04
+- **Commit:** f02a4c9
+- **Target file hash:** 46c36e0ca5700d54ec08b694bf58223f98c7fcb5
 
-## File
+## File-level summary
 
-`src/ts/MusicCanvas.ts` (450 lines)
+`src/ts/MusicCanvas.ts` (446 lines). Custom element extending `MusicElement` that renders a Canvas 2D overview of all 8 choirs by 5 parts across 140 bars. Parses LilyPond data to draw singing ranges with HSL choir colours and pulse animations during playback. Handles mouse, touch, and wheel input.
 
-## Coverage
+## Code character
 
-- Statements: 86.8% (79/91)
-- Branches: 70% (21/30)
-- Functions: 75% (12/16)
-- Lines: 89.7% (78/87)
+Error-prone areas: Canvas coordinate math (padding, scaling, hardcoded dimensions), DOM lifecycle (listener management, reconnect), and async initialisation (`processLilypond()` globals). The file has a high density of HACK markers (5 mapped, 0 unmapped), commented-out dead code (old canvas sizing, setTimeout frame loops, FPS display), and hardcoded magic numbers (`140`, `4000`, `1000`). The `seek()` boundary fix and `#isLightMode()` simplification in the latest commit show recent defensive work, but the DOM lifecycle and coordinate transformation remain brittle.
 
-## Bugs Found
+## Markers and attack vectors
 
-1 bug confirmed and ticketed.
+All markers in this file are mapped to tickets:
 
-### #181 — `seek()` crashes at bar boundaries
+- HACK "bad name and data type" — mapped to [#105](https://github.com/wainwmr/spem-player/issues/105)
+- HACK "bad data type" — mapped to [#106](https://github.com/wainwmr/spem-player/issues/106)
+- HACK "can't these just be returned from processLilypond()?" — mapped to [#107](https://github.com/wainwmr/spem-player/issues/107)
+- HACK "throttle" — mapped to [#108](https://github.com/wainwmr/spem-player/issues/108)
+- BUG "what happens if you click in the canvas padding?" — mapped to [#109](https://github.com/wainwmr/spem-player/issues/109) (closed)
+- TODO "combine canvasClicked and Hovered?" — mapped to [#110](https://github.com/wainwmr/spem-player/issues/110)
 
-**Location:** `seek()`, lines 159–173.
+Unmapped markers: none.
 
-`seek()` accesses `this.dict[intbar]` without checking for `undefined`. Since `dict` is only populated from bar 1 onwards, `dict[0]` is always undefined, causing an immediate crash when seeking from bar 0. The loop can also walk `intbar` past `barCount`, accessing undefined entries beyond the data. Additionally, even with guards, the function returns out-of-bounds values (`-1` and `barCount + 1`).
+Placeholder attack vectors:
 
-**User impact:** Keyboard shortcut Ctrl+ArrowRight/Left crashes the app at bar 0.
+- Hardcoded `140` for bar count (lines 134, 295, 383, 423). Test: change `barCount` and verify canvas still divides correctly.
+- Hardcoded canvas dimensions `4000x1000` (lines 127-128). Test: resize viewport and verify no coordinate drift.
 
-## Refactor Opportunities
+## Test coverage
 
-### 1. `play()` can start duplicate rAF loops
+- File: `src/test/canvas.test.ts` (15 tests, all passing)
+- Statements: 88.7% (191/220)
+- Branches: 73.1% (49/70)
+- Functions: 75% (21/28)
+- Lines: 90.9% (—)
+- Uncovered lines: 72 (`#init` early return), 176-185 (`play` and inner `loop`), 194 (empty dict/ranges guard in `draw`)
 
-**Location:** `play()`, lines 175–187.
+Untested functions/paths: `play()`, `disconnectedCallback()`, `#calculateCanvasSize()`, `#showLoadingOnCanvas()`, `#easeOutCubic()`, `#isLightMode()`, `#moveToPosition()`, and the full set of `setChoir`/`setPart`/`setBar`/`setPlaying` wrappers.
 
-Same pattern as #179 in `MusicControls.ts`: `setPlaying(true)` calls `play()` unconditionally, starting a new `requestAnimationFrame` loop even when one is already running. In `MusicCanvas` the impact is limited to redundant `draw()` calls (idempotent, since the canvas is cleared each time), so this is a performance concern rather than a functional bug.
+Coverage gaps categorised:
 
-### 2. `disconnectedCallback()` only removes one of five listeners
+- **Must test:** `play()` rAF deduplication (silent resource leak), `disconnectedCallback()` listener removal (silent leak).
+- **Should test:** `#getMousePos()` and `#getTouchPos()` coordinate transformation on narrow viewports.
+- **Skip:** `#showLoadingOnCanvas()` (transient UI), `#easeOutCubic()` (pure math, visually verified).
 
-**Location:** `disconnectedCallback()`, lines 39–42.
+## Call frequency
 
-`connectedCallback()` adds listeners for `click`, `mousemove`, `touchstart`, `touchmove`, `touchend`, and `wheel`. Only the `wheel` listener is removed on disconnect. The canvas listeners use `.bind(this)` so their references are lost and cannot be removed. Store bound references as private fields.
+- Instantiated once per page load (`<music-canvas>` in `index.html`).
+- `draw()` is called on every `requestAnimationFrame` during playback, plus on every state change (choir, part, bar, playing) via the `set*` wrappers.
+- `getMousePos()` / `getTouchPos()` are called on every mouse move or touch event.
+- `seek()` is called on keyboard navigation (Ctrl+Arrow).
+- `processLilypond()` is called inside `#init()`, which runs once per connect; multiple canvas instances would trigger it multiple times, causing duplicate entries (see [#178](https://github.com/wainwmr/spem-player/issues/178)).
 
-### 3. `#getMousePos()` bar calculation ignores padding
+## Refactor items
 
-**Location:** `#getMousePos()`, line 387.
+### 1. Hardcoded `140` instead of `barCount + 1`
 
-```typescript
-
-bar: Math.floor((clampedX * 140) / rect.width),
-
-```
-
-`clampedX` includes `canvasPadding` but the formula does not subtract it before scaling. On narrow viewports (e.g., mobile), clicking at the left padded edge returns bar 1–3 instead of bar 0. The touch equivalent (`#getTouchPos()`) correctly subtracts padding.
-
-### 4. Hardcoded `140` instead of `barCount + 1`
-
-**Locations:** Lines 134, 295, 387, 427.
+**Locations:** Lines 134, 295, 383, 423.
 
 The canvas divides its width by 140 bars in several places. If the score length ever changes, these will silently drift from the actual data. Use `barCount + 1` (or a named constant) instead.
 
-### 5. `draw()` throttle uses imprecise timing
+### 2. `draw()` throttle uses imprecise timing
 
-**Location:** `draw()`, lines 199–205.
+**Location:** `draw()`, lines 199-204.
 
 ```typescript
-
 if (secondsPassed < 0.01) return;
-
 ```
 
-This drops frames based on wall-clock time since the last draw, not vsync. On high-refresh-rate displays it can unnecessarily skip frames; on slow devices it can still over-draw. Consider using `requestAnimationFrame` timestamp instead of `Date.now()`.
+This drops frames based on wall-clock time since the last draw, not vsync. On high-refresh-rate displays it can unnecessarily skip frames; on slow devices it can still over-draw. Consider using the `requestAnimationFrame` timestamp instead of `Date.now()`.
 
-### 6. `seek()` should use `ranges` instead of `dict`
+### 3. `seek()` should use `ranges` instead of `dict`
 
-**Location:** `seek()`, lines 159–173.
+**Location:** `seek()`, lines 159-173.
 
 `seek()` looks for section changes (singing vs resting) by checking `dict[intbar]`, which only contains notes starting at exactly integer bar positions. Notes starting at fractional positions are missed, and the function can return incorrect boundaries. The `ranges` array already stores precise `{ from, to }` singing sections per choir/part and is the correct data source for this operation.
 
-### 7. `dict` and `ranges` are module-level mutable globals
+### 4. `dict` and `ranges` are module-level mutable globals
 
-**Location:** `lily.ts` (imported at lines 9–12).
+**Location:** `lily.ts` (imported at lines 9-12).
 
-`processLilypond()` mutates global `dict` and `ranges`. Already ticketed as #178. `MusicCanvas` copies the references at lines 104–105 instead of receiving them as return values.
+`processLilypond()` mutates global `dict` and `ranges`. Already ticketed as [#178](https://github.com/wainwmr/spem-player/issues/178). `MusicCanvas` copies the references at lines 103-104 instead of receiving them as return values.
+
+## Investigation items
+
+None identified.
+
+## Already tracked
+
+Bugs already on the board for this file:
+
+- [#98](https://github.com/wainwmr/spem-player/issues/98) — `loop()` never finishes after playing to the end of spem (Specified)
+- [#105](https://github.com/wainwmr/spem-player/issues/105) — bad name and data type (Specified)
+- [#106](https://github.com/wainwmr/spem-player/issues/106) — bad data type (Specified)
+- [#107](https://github.com/wainwmr/spem-player/issues/107) — cannot return `dict`/`ranges` from `processLilypond()` (Specified)
+- [#108](https://github.com/wainwmr/spem-player/issues/108) — throttle in `draw()` (Specified)
+- [#109](https://github.com/wainwmr/spem-player/issues/109) — clicking in canvas padding (Closed)
+- [#110](https://github.com/wainwmr/spem-player/issues/110) — combine `canvasClicked` and `Hovered` (Specified)
+- [#162](https://github.com/wainwmr/spem-player/issues/162) — Audio-to-canvas sync drift (Ready for Main)
+- [#178](https://github.com/wainwmr/spem-player/issues/178) — `processLilypond()` accumulates duplicate entries (Specified)
+- [#181](https://github.com/wainwmr/spem-player/issues/181) — `seek()` crashes at bar boundaries (Closed)
+- [#195](https://github.com/wainwmr/spem-player/issues/195) — Canvas watcher timer leaks (Specified) — `MusicCanvasWatcher.ts`, not `MusicCanvas.ts`
+- [#202](https://github.com/wainwmr/spem-player/issues/202) — `play()` spawns duplicate animation loops (Specified)
+- [#203](https://github.com/wainwmr/spem-player/issues/203) — `disconnectedCallback()` leaves canvas listeners and breaks reconnect (Specified)
+- [#204](https://github.com/wainwmr/spem-player/issues/204) — Canvas click and touch return wrong bar on narrow viewports (Specified)
