@@ -2,7 +2,7 @@
 
 ```text
 work <issue-number>
-```
+```text
 
 Work through a ticket.
 
@@ -23,19 +23,25 @@ Work through a ticket.
    - Existing test coverage for the affected files.
    - The `method-publish.md` procedure if you have not published recently.
 
-2. Consult Bob. Present:
+2. Consult Bob. This is a two-part self-review where the agent plays both roles.
 
-   - Ticket summary and recommended fix.
-   - Related tickets identified, and whether they share a root cause or files.
-   - Coverage gaps found in refactor reports.
-   - Planned testing approach: unit tests (Vitest), e2e tests (Playwright), or both.
+   a. **Agent presents the situation to Bob:**
 
-   Ask Bob for a view on:
+      - Ticket summary and recommended fix.
+      - Related tickets identified, and whether they share a root cause or files.
+      - Coverage gaps found in refactor reports.
+      - Planned testing approach: unit tests (Vitest), e2e tests (Playwright), or both.
 
-   - Whether to bundle closely related tickets or keep the work atomic.
-   - Whether the testing approach is adequate.
-   - Whether any trivial refactor items should be included as separate commits.
-   - What the branch should be named.
+   b. **Agent responds as Bob** to answer:
+
+      - Whether to bundle closely related tickets or keep the work atomic.
+      - Whether the testing approach is adequate.
+      - Whether any trivial refactor items should be included as separate commits.
+      - What the branch should be named.
+
+   The user must never be asked to answer Bob's questions. Use a separator
+   (for example, a horizontal rule or "Bob here.") between the presentation
+   and Bob's response. Present Bob's conclusions before proceeding.
 
 3. Sync with `upstream/dev`.
 
