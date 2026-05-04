@@ -58,6 +58,7 @@ Neither script uses `set -e`, `set -u`, or `set -o pipefail`:
 3. **Add `set -euo pipefail`.** This would cause the scripts to fail fast on any error, preventing silent partial builds.
 
 4. **Add argument validation to `buildScore.sh`.** Check that `$1` is non-empty and that the file exists before proceeding:
+
    ```bash
    if [ -z "$1" ] || [ ! -f "$1" ]; then
      echo "Usage: $0 <lilypond-file>" >&2
@@ -66,15 +67,19 @@ Neither script uses `set -e`, `set -u`, or `set -o pipefail`:
    ```
 
 5. **Add `lilypond` version check.** Verify that `lilypond` is installed and report its version at the start of the build:
+
    ```bash
    command -v lilypond >/dev/null 2>&1 || { echo "lilypond not found"; exit 1; }
    ```
 
 6. **Cross-platform `sed` fix.** Replace `sed -i ''` with a pattern that works on both macOS and Linux:
+
    ```bash
    sed -i.bak -E '...' "$svg" && rm -f "$svg.bak"
    ```
+
    Or use `sed` without `-i` and redirect to a temp file:
+
    ```bash
    sed -E '1s/ height="[0-9.]+[a-zA-Z]*"//g; 1s/ width="[0-9.]+[a-zA-Z]*"//g' "$svg" > "$svg.tmp" && mv "$svg.tmp" "$svg"
    ```

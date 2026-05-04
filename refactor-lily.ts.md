@@ -1,12 +1,12 @@
 # Refactor Report: lily.ts
 
-- **Generated:** 2026-05-02
-- **Commit:** b01ef22
-- **Target file hash:** 563676df86eb310b98f541a37b68531a6a6a17aa
+- **Generated:** 2026-05-04
+- **Commit:** 9b6bc37
+- **Target file hash:** 477b89a91dbf18938e9ae092022a425efb39fc32
 
-## File Summary
+## File-level summary
 
-`src/ts/lily.ts` (225 lines) parses LilyPond source into two data structures consumed by `MusicCanvas.ts`: `dict` (notes indexed by bar position) and `ranges` (singing ranges per choir/part). It uses an Ohm.js grammar (`ly-grammar.ohm`) to tokenise the LilyPond syntax and a semantics object to build `Note`, `Rest`, and `BarLine` instances from `music-classes.ts`.
+`src/ts/lily.ts` (230 lines) parses LilyPond source into two data structures consumed by `MusicCanvas.ts`: `dict` (notes indexed by bar position) and `ranges` (singing ranges per choir/part). It uses an Ohm.js grammar (`ly-grammar.ohm`) to tokenise the LilyPond syntax and a semantics object to build `Note`, `Rest`, and `BarLine` instances from `music-classes.ts`.
 
 **Architecture:**
 
@@ -20,90 +20,124 @@
 - `ranges: Range[][][]` — `ranges[choir][part]` = array of `{from, to}` singing ranges in bars.
 - `scores: { [id: string]: Component[] }` — intermediate store mapping LilyPond variable names to parsed music arrays.
 
-**Coverage:**
+## Code character
 
-- 95.04% statements, 79.41% branches, 95.23% functions.
-- Uncovered lines: 145-147 (`getFile`, dead code), 158 (`semantics` null guard), 164 (`result.failed()` error path).
+Moderate error proneness for a parser module. The dominant risk categories are:
 
-**Test file:** `src/test/lily.test.ts` (4 tests, all pass, ~2s).
+- **Global mutable state:** `dict`, `scores`, `ranges`, and `semantics` are module-level variables that accumulate or persist across calls.
+- **Grammar fragility:** The Ohm grammar covers only a subset of LilyPond. Any syntax in the source file that falls outside this subset causes a failed match, which is logged but not handled.
+- **Stateful parser closures:** `lastNote` and `lastDuration` are captured in closures. Reusing the same `semantics` object across parses risks stale state bleeding between calls.
 
-## Refactor Items
+Emotional indicators: one HACK (line 128) and one console.error (line 168). No commented-out code. One dead function (`getFile`).
+
+## Markers and attack vectors
+
+- **Mapped:** Line 128 HACK — "we're ignoring the denominator altogether. Let's hope it's not there" — mapped to [#100](https://github.com/wainwmr/spem-player/issues/100).
+- **Unmapped markers:** None.
+- **Placeholder:** None.
+- **Dict accumulation:** `processLilypond()` pushes into `dict` without clearing it first. Attack vector: call `processLilypond()` twice and observe the total entry count doubles (confirmed: 9,314 entries after first call, 18,628 after second).
+- **Failed parse continuation:** `lyGrammar.match(spem)` failure is logged but execution continues to `semantics(result).parse()`, which will throw or produce garbage on a failed match. Attack vector: corrupt the `spem` string and observe the behaviour.
+- **Stale parser state:** `semantics` is reused across calls. `lastNote` and `lastDuration` retain values from the end of the previous parse. Attack vector: parse a file ending with a quarter note, then parse a file whose first note has no explicit duration; observe that the stale quarter-note duration is used.
+- **Repeated note undefined lastNote:** `repeatedNote` accesses `lastNote.notename` without checking whether `lastNote` has been initialised. Attack vector: parse a LilyPond snippet whose first component is a repeated note (no preceding explicit note).
+
+## Test coverage
+
+- **File:** `src/test/lily.test.ts`
+- **Status:** 4 tests pass (~2.5s, dominated by `processLilypond`).
+- **Coverage:** Statements 94.84%, Branches 79.41%, Functions 95.23%, Lines 94.56%.
+- **Uncovered lines:** 150–152 (`getFile`, dead code), 162 (`semantics` null guard), 168 (`result.failed()` error path).
+
+**Must test:**
+
+- `processLilypond()` called twice to verify dict accumulation (#178).
+- Corrupted LilyPond input to verify graceful failure handling.
+
+**Should test:**
+
+- `romanise()` edge cases (0, negative, very large numbers).
+- `repeatedNote` as the first component in a score.
+
+**Skip:**
+
+- `getFile()` — dead code, unused.
+- `durationScaled` with fraction multiplier — blocked by #100.
+
+## Call frequency
+
+- `setupLilypondParser()` — once at module load time, and again only if `semantics` is falsy.
+- `processLilypond()` — once during application bootstrap (called from `index.ts`). Never called again in normal operation, which is why the dict accumulation bug is latent rather than user-visible.
+- `romanise()` — only in tests.
+- `getFile()` — never called.
+
+## Refactor items
 
 ### 1. getFile() is dead code
 
-Lines 144-148 define `getFile()`:
+**Location:** Lines 149–153.
 
-```typescript
-
-async function getFile(filename: string): Promise<string> {
-  const promise = await fetch(filename);
-  const text = await promise.text();
-  return text;
-}
-
-```
-
-This function is exported in `exportedForTesting` but never called in production or tests. `processLilypond()` loads LilyPond via the `?raw` import at module load time (`import spem from '../lilypond/Hugh Keyte/spem.ly?raw'`).
+This function is exported in `exportedForTesting` but never called in production or tests. `processLilypond()` loads LilyPond via the `?raw` import at module load time.
 
 **Recommended fix:** delete `getFile()` and remove it from `exportedForTesting`.
 
 ### 2. dict type is misleading
 
-`dict` is declared as `Dictionary[][]` (line 13) but is used with float indices:
+**Location:** Line 13.
 
-```typescript
-
-dict[pos] = [];  // pos is a float like 1.5
-
-```
-
-In JavaScript, array indices must be integers; float keys become string properties on the array object. `dict.length` only counts integer indices, which is why the test `expect(dict.length).toBe(139)` passes even though `dict` contains entries at non-integer positions.
+`dict` is declared as `Dictionary[][]` but is used with float indices. In JavaScript, array indices must be integers; float keys become string properties on the array object. `dict.length` only counts integer indices.
 
 **Recommended fix:** change the type to `{ [position: number]: Dictionary[] }` or use a `Map<number, Dictionary[]>`.
 
 ### 3. Loose equality operators
 
-`processLilypond()` uses loose equality in three places:
+**Location:** Lines 59, 197.
 
-- Line 157: `if (!semantics)` — this is fine (null/undefined check).
-- Line 163: `if (result.failed())` — explicit method call, fine.
-- Line 189: `if (from == undefined)` — should be `=== undefined`.
-- Line 193: `if (dict[pos] == undefined)` — should be `=== undefined` or `!dict[pos]`.
-
-Loose equality can produce surprising results when `null` is involved.
+Uses `== undefined` instead of `=== undefined` or explicit null checks.
 
 **Recommended fix:** replace `== undefined` with `=== undefined` or use explicit null checks where both null and undefined are possible.
 
 ### 4. barCount calculation is confusing
 
-Line 219:
+**Location:** Line 222.
 
 ```typescript
-
 barCount = Math.floor(barCount) - 1;
-
 ```
 
-`pos` starts at 1 (line 185) and accumulates duration in bars. After parsing all notes, `barCount` holds the maximum `pos` value. Subtracting 1 converts the 1-based end position to a 0-based bar count. This is non-obvious and brittle if the intro bar duration changes.
+`pos` starts at 1 and accumulates duration in bars. After parsing all notes, `barCount` holds the maximum `pos` value. Subtracting 1 converts the 1-based end position to a 0-based bar count. This is non-obvious and brittle if the intro bar duration changes.
 
 **Recommended fix:** add a comment explaining the conversion, or initialise `pos = 0` and adjust downstream consumers to expect 0-based positions.
 
-## Investigation Items
+### 5. processLilypond() should abort on parse failure
+
+**Location:** Lines 166–169.
+
+If `lyGrammar.match(spem)` fails, the code logs an error but continues to call `semantics(result).parse()`, which will throw on a failed match.
+
+**Recommended fix:** return early after logging the error, or throw a descriptive exception.
+
+### 6. processLilypond() should clear dict before repopulating
+
+**Location:** Lines 160–222.
+
+`dict` is not cleared at the start of `processLilypond()`. Repeated calls double the entry count.
+
+**Recommended fix:** add `dict.length = 0;` (or `dict = []` if the type is changed) at the top of the function.
+
+## Investigation items
 
 ### A. barCount off-by-one for different intro bar lengths
 
-`pos` starts at 1 and the intro bar duration varies by recording (ALC: 2 beats = 0.5 bars; CotE: 4 beats = 1.0 bar). The `barCount` calculation subtracts 1 uniformly. If the LilyPond score contains a full intro bar (4 beats), the final `pos` is 141 and `barCount = 140`. If the score contains a half intro bar (2 beats), `pos = 140.5` and `barCount = 139`. `MusicControls.ts` uses `barCount` as the max bar input, so a discrepancy could allow or disallow the final bar depending on the score edition.
+`pos` starts at 1 and the intro bar duration varies by recording. The `barCount` calculation subtracts 1 uniformly. If the score contains a full intro bar (4 beats), the final `pos` is higher than if it contains a half intro bar (2 beats). `MusicControls.ts` uses `barCount` as the max bar input, so a discrepancy could allow or disallow the final bar depending on the score edition. Current measured `barCount` is 138.
 
 **What would confirm this:** inspect `barCount` after `processLilypond()` for both the `Hugh Keyte` and `OUP` editions. If they differ, the downstream code may handle bar 139 inconsistently.
 
 ### B. lastNote and lastDuration closure state
 
-`setupLilypondParser()` declares `lastNote` and `lastDuration` as closure variables (line 43). If `setupLilypondParser()` is called multiple times (line 158), new closures are created, but the old `semantics` object retains the old closures. If parsing is interrupted or fails mid-way, the closure variables contain stale data that affects the next parse.
+`setupLilypondParser()` declares `lastNote` and `lastDuration` as closure variables. If parsing is interrupted or fails mid-way, the closure variables contain stale data that affects the next parse. Because `semantics` is reused across calls, a second invocation of `processLilypond()` retains the `lastNote`/`lastDuration` values from the end of the first parse.
 
-**What would confirm this:** write a probe that parses a snippet with a repeated note, then parses a different snippet starting with a repeated note (no explicit note before it). If the second parse uses the `lastNote` from the first parse, the closure state is leaking.
+**What would confirm this:** write a probe that parses a snippet ending with a long note, then parses a new snippet whose first note lacks an explicit duration. If the second parse uses the long note's duration, the closure state is leaking.
 
-## Not Included
+## Already tracked
 
-- Mechanical issues (var vs let, formatting) — Mark is handling via ESLint.
-- Board ticket #100 (fraction denominator ignored) — tracked on the board.
-- Bug #178 (`dict` accumulation) — tracked on the board.
+- **[#100](https://github.com/wainwmr/spem-player/issues/100)** — HACK: fraction denominator is ignored in LilyPond parsing.
+- **[#178](https://github.com/wainwmr/spem-player/issues/178)** — `processLilypond()` accumulates duplicate entries in `dict` on repeated calls.

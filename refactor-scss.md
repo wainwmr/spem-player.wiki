@@ -37,15 +37,18 @@ The SCSS was last edited on 2026-05-03 at 14:51. The CSS was generated on 2026-0
 The SCSS and CSS have inverted default themes:
 
 **SCSS (`style.scss`):**
+
 - `body` = dark mode
 - `body.light-theme` = light mode override
 
 **CSS (`style.css`):**
+
 - `body` = light mode
 - `body.dark-theme` = dark mode override
 - `@media (prefers-color-scheme: dark)` = auto-detect dark mode at OS level
 
 This means the CSS cannot have been generated from the current SCSS. Either:
+
 - The CSS was generated from an older version of the SCSS that had a different architecture, or
 - The CSS was hand-edited after generation.
 

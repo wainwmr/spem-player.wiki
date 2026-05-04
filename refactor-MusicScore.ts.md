@@ -1,12 +1,12 @@
 # Refactor Report: MusicScore.ts
 
-- **Generated:** 2026-05-02
-- **Commit:** b01ef22
-- **Target file hash:** 5a9ede6aa582ae6d04fec79d9fe4c392da21707e
+- **Generated:** 2026-05-04
+- **Commit:** 9b6bc37
+- **Target file hash:** b1c0e1b00ecd6e9f8db6a7ec8764ce2e3ef2c87f
 
-## File Summary
+## File-level summary
 
-`src/ts/MusicScore.ts` (261 lines) implements the `music-score` custom element: SVG sheet music display with bar highlighting, auto-scroll during playback, and click-to-seek.
+`src/ts/MusicScore.ts` (267 lines) implements the `music-score` custom element: SVG sheet music display with bar highlighting, auto-scroll during playback, and click-to-seek.
 
 **Architecture:**
 
@@ -21,104 +21,137 @@
 - `svg: SVGGraphicsElement | null` — reference to the loaded SVG root.
 - `svgWidth`, `svgHeight` — extracted from SVG `viewBox` attribute.
 
-**Coverage:**
+## Code character
 
-- 93.8% statements, 71.4% branches, 95.2% functions.
-- Untested paths: `getBars()` error branches (missing parent/transform), `disconnectedCallback()`, `scoreClicked()` when `getScreenCTM()` returns null, rapid choir switching, malformed SVG handling.
+Low-to-moderate error proneness. The dominant risk categories are:
 
-**Test file:** `src/test/score.test.ts` (9 tests, all pass, ~15s due to SVG loading).
+- **SVG parsing fragility:** `getBars()` relies on hardcoded string slicing and numeric content detection. Format changes in LilyPond output or unexpected `<tspan>` content break bar detection silently.
+- **DOM lifecycle gaps:** `connectedCallback()` is incorrectly `async`, `disconnectedCallback()` removes only one of two event listeners, and the SVG reference is queried from the global document rather than the element scope.
+- **Async race conditions:** `setChoir()` and `setScoreType()` both `await` score loading without cancellation. Rapid consecutive calls can interleave.
 
-## Refactor Items
+Emotional indicators: no console.logs in the current version, no commented-out code, no dead code. One detailed comment block explaining the SVG parsing strategy (lines 235–244).
+
+## Markers and attack vectors
+
+- **Mapped markers:** None in this file.
+- **Unmapped markers:** None.
+- **Placeholder:** None.
+- **Defensive inconsistency:** `disconnectedCallback()` removes the wheel listener but not the click listener. Attack vector: connect, disconnect, then verify `scoreClicked` is still reachable via dispatched click events.
+- **Empty tspan parsing:** `getBars()` uses `!isNaN(Number(tspan.innerHTML))` to filter numeric tspans. `Number("")` evaluates to `0`, which passes the filter. An empty tspan inside a transformed `<g>` is treated as bar 0 and added to the bars array. Attack vector: inject an empty tspan with a large x-transform into the SVG and observe an extra false bar boundary.
+- **Global query:** `#loadScore()` queries `document.querySelector("music-score svg")` instead of `this.querySelector("svg")`. Attack vector: instantiate two `music-score` elements, load different choirs in each, and verify that the first element’s `svg` property points to the second element’s DOM.
+- **Transform string fragility:** `getBars()` assumes `translate(` is exactly 10 characters with no spaces. Attack vector: modify the SVG to use `translate (123.45, ...)` and observe that the bar is silently dropped (producing NaN, filtered out).
+
+## Test coverage
+
+- **File:** `src/test/score.test.ts`
+- **Status:** 9 tests pass (individual run). One test (`Check that we can load the score correctly`) times out when run alongside the full suite, likely due to SVG load contention.
+- **Coverage:** Statements 93.23%, Branches 71.42%, Functions 95.23%, Lines 95.34%.
+- **Uncovered lines:** 62–64 (`disconnectedCallback` / `#preventVerticalScroll`), 105–106 (`#loadSvg` error path), 252 (`getBars` missing parent fallback).
+
+**Must test:**
+
+- `getBars()` with SVGs containing empty or whitespace-only tspans.
+- `disconnectedCallback()` fully cleans up all listeners.
+
+**Should test:**
+
+- Rapid consecutive `setChoir()` calls to verify no DOM inconsistency.
+- `scoreClicked()` when `getScreenCTM()` returns null.
+
+**Skip:**
+
+- `#loadSvg()` error path for missing SVG files — loud failure, obvious console error.
+- Malformed `viewBox` handling — requires manually corrupted SVG input.
+
+## Call frequency
+
+- `connectedCallback()` — once per element instantiation.
+- `attributeChangedCallback()` — on every attribute change (choir, part, bar, playing, score-type).
+- `setChoir()` — triggered by user selection or URL params via `index.ts`.
+- `setBar()` — triggered by user input, keyboard navigation, or audio sync via `MusicControls.ts`.
+- `setPlaying()` — triggered by play/pause via `MusicControls.ts`.
+- `scrollSmooth()` — called on every `setBar()` and after score load.
+- `highlight()` — called on every `setBar()`, `setPlaying()`, and after score load.
+- `scoreClicked()` — on every mouse click inside the element.
+- `getBars()` — once per score load (after each `setChoir()` or `setScoreType()`).
+- `#loadSvg()` / `#loadScore()` — once per choir or score-type change.
+
+## Refactor items
 
 ### 1. Global DOM query should be scoped
 
-`#loadScore()` at line 113 queries the global document:
+**Location:** Line 115.
 
 ```typescript
-
 this.svg = document.querySelector("music-score svg");
-
 ```
 
-This should be `this.querySelector("svg")`. If multiple `music-score` elements exist, or if the element is inside a shadow root, the global query returns the wrong SVG or null. The current single-page app has only one score, so this is latent, but the code is incorrect.
+This should be `this.querySelector("svg")`. If multiple `music-score` elements exist, or if the element is inside a shadow root, the global query returns the wrong SVG or null.
 
 **Recommended fix:** change to `this.querySelector("svg")`.
 
 ### 2. disconnectedCallback() does not remove click listener
 
-`connectedCallback()` at line 45 adds a click listener:
+**Location:** Lines 51 and 57–60.
 
-```typescript
-
-this.addEventListener("click", this.scoreClicked);
-
-```
-
-`disconnectedCallback()` at line 49-52 removes only the wheel listener:
-
-```typescript
-
-this.removeEventListener("wheel", this.#preventVerticalScroll);
-
-```
-
-The click listener leaks if the element is detached. In the current app the element is never removed, but the leak is real for future reuse.
+`connectedCallback()` adds a click listener. `disconnectedCallback()` removes only the wheel listener. The click listener leaks if the element is detached.
 
 **Recommended fix:** add `this.removeEventListener("click", this.scoreClicked);` in `disconnectedCallback()`.
 
 ### 3. connectedCallback() is async with no await
 
-Line 25 declares `connectedCallback()` as `async`, but the method contains no `await` expressions. The `async` keyword is unnecessary and may mislead maintainers into thinking the method performs async setup.
+**Location:** Line 31.
+
+The method contains no `await` expressions. The `async` keyword is unnecessary and misleading.
 
 **Recommended fix:** remove the `async` keyword.
 
 ### 4. getBars() uses hardcoded string slicing for transform parsing
 
-`getBars()` at line 251 extracts the x-coordinate from a `transform` attribute:
+**Location:** Lines 256–257.
 
 ```typescript
-
-const commaPos = translate.indexOf(",")
-const x = Number(translate.substring(10, commaPos))
-
+const commaPos = translate.indexOf(",");
+const x = Number(translate.substring(10, commaPos));
 ```
 
-This assumes the transform string always starts with exactly `translate(` (10 characters) and contains a comma. If LilyPond changes its SVG output format, or if a different edition uses `translate (x y)` with a space after the parenthesis, the parsing fails silently (producing NaN, which is then filtered out).
+This assumes the transform string always starts with exactly `translate(` (10 characters) and contains a comma. If LilyPond changes its SVG output format, parsing fails silently (producing NaN, which is then filtered out).
 
 **Recommended fix:** use a regular expression to extract the x-coordinate, e.g. `/translate\s*\(\s*([\d.]+)/`.
 
-## Investigation Items
+### 5. getBars() treats empty tspans as valid bar numbers
+
+**Location:** Line 248.
+
+```typescript
+.filter((tspan) => !isNaN(Number(tspan.innerHTML)))
+```
+
+Empty strings evaluate to `0`, passing the filter. Empty tspans inside transformed groups produce false bar boundaries.
+
+**Recommended fix:** add a length check: `!isNaN(Number(tspan.innerHTML)) && tspan.innerHTML.length > 0`.
+
+## Investigation items
 
 ### A. Rapid choir switching race condition
 
-`setChoir()` (line 142) and `setScoreType()` (line 223) both call `await this.#loadScore()` without cancellation. Rapid consecutive calls (e.g., user pressing digit keys quickly) can interleave: the second load may overwrite `innerHTML` before the first load finishes its `getBars()` and `highlight()` calls, leaving `this.svg` pointing to a detached DOM node.
+`setChoir()` (line 140) and `setScoreType()` (line 227) both call `await this.#loadScore()` without cancellation. Rapid consecutive calls (e.g., user pressing digit keys quickly) can interleave: the second load may overwrite `innerHTML` before the first load finishes its `getBars()` and `highlight()` calls. A probe with two rapid `setChoir()` calls passed, but the race may only manifest under slower network conditions or with distinct choirs where SVG load times differ.
 
-**What would confirm this:** Simulate rapid `setChoir()` calls in a test and inspect `this.svg.isConnected` after all promises settle. If false, the race is confirmed.
+**What would confirm this:** simulate rapid `setChoir()` calls with artificially delayed SVG imports and inspect `this.svg.isConnected` and `this.bars.length` after all promises settle.
 
 ### B. Duplicate bar positions from multi-staff SVG
 
 `getBars()` collects all `<tspan>` elements containing numbers. In a multi-staff score, the same bar number may appear on multiple staves at the same x position, producing duplicate entries in the `bars` array. Duplicate positions would cause zero-width highlight bars (`width = bars[i] - bars[i-1] = 0`).
 
-**What would confirm this:** Log the `bars` array after loading and check for consecutive duplicate values. If duplicates exist, deduplicate with `.filter((v, i, a) => v !== a[i-1])`.
+**What would confirm this:** log the `bars` array after loading and check for consecutive duplicate values.
 
 ### C. Malformed or missing viewBox handling
 
-`#loadScore()` at lines 120-123 parses the SVG `viewBox` attribute:
+`#loadScore()` at lines 122–125 parses the SVG `viewBox` attribute. If the attribute is missing or malformed, `viewBoxParts` may have fewer than 4 elements, producing `NaN`. This propagates to `getBars()` (line 264: `bars.push(this.svgWidth)`) and `scrollSmooth()` (line 211: `isNaN(width) ? this.svgWidth : width`), causing undefined scroll behaviour.
 
-```typescript
+**What would confirm this:** create a minimal SVG without a `viewBox`, load it into `MusicScore`, and observe whether `scrollSmooth()` throws or scrolls to an incorrect position.
 
-var viewBoxString = this.svg.getAttribute('viewBox');
-const viewBoxParts = viewBoxString?.split(" ") ?? [];
-this.svgWidth = Number(viewBoxParts[2]);
-this.svgHeight = Number(viewBoxParts[3]);
+## Already tracked
 
-```
-
-If the attribute is missing or malformed, `viewBoxParts` may have fewer than 4 elements, producing `NaN`. This propagates to `getBars()` (line 258: `bars.push(this.svgWidth)`) and `scrollSmooth()` (line 207: `isNaN(width) ? this.svgWidth : width`), causing undefined scroll behaviour.
-
-**What would confirm this:** Create a minimal SVG without a `viewBox`, load it into `MusicScore`, and observe whether `scrollSmooth()` throws or scrolls to an incorrect position.
-
-## Not Included
-
-- Mechanical issues (var vs let, dead code, formatting) — Mark is handling via ESLint.
-- Board tickets #91, #92, #96, #41 — tracked on the board.
+- **[#41](https://github.com/wainwmr/spem-player/issues/41)** — Copyright symbol is illegible in mensural notation.
+- **[#99](https://github.com/wainwmr/spem-player/issues/99)** — looks ugly when Bar wraps to next line.

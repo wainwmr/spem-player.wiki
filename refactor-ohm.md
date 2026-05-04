@@ -51,7 +51,7 @@ The grammar supports every LilyPond construct used in `Hugh Keyte/spem.ly`:
 - **Comments:** `% ...` treated as whitespace
 - **Variables:** `letter+` matches alphanumeric identifiers including uppercase (e.g., `notesIASoprano`)
 
-**Not covered (and not needed for `spem.ly`):**
+### Not covered (and not needed for `spem.ly`)
 
 - Chord syntax (`<c e g>`)
 - Nested `\relative` blocks
@@ -62,23 +62,21 @@ The grammar supports every LilyPond construct used in `Hugh Keyte/spem.ly`:
 
 The semantic actions in `src/ts/lily.ts` align with the grammar rules:
 
-| Grammar rule | Semantic action in `lily.ts` | Status |
-|---|---|---|
-| `Version` | `Version(_, _2, _v, _3) {}` | Ignored (OK) |
-| `Include` | `Include(_, _2, _filename, _3) {}` | Ignored (OK) |
-| `RelativeClause` | `RelativeClause(variable, _, _2, _3, _4, music, _6) { ... }` | Active |
-| `Component` | `Component(comp) { return comp.parse(); }` | Active |
-| `command` | `command(_, _2) { /* ignored */ }` | Ignored (OK) |
-| `BarCheck` | `BarCheck(_, _2, _3) { /* ignored */ }` | Ignored (OK) |
-| `barline` | `barline(_) { return new BarLine(); }` | Active |
-| `note` | `note(notename, accidental, octave, _, duration, _2, slur) { ... }` | Active |
-| `repeatedNote` | `repeatedNote(duration, slur) { ... }` | Active |
-| `rest` | `rest(restname, duration) { ... }` | Active |
-| `duration` | `duration(duration, dotted) { ... }` | Active |
-| `durationScaled` | `durationScaled(duration, _, multiplier) { ... }` | Active |
-| `fraction` | `fraction(a, _, _2) { return parseInt(a.sourceString); }` | Active (denominator ignored) |
-| `variable` | `variable(v) { return v.sourceString; }` | Active |
-| `_iter` | `_iter(...children) { return children.map((c) => c.parse()); }` | Active |
+- `Version` - `Version(_, _2, _v, _3) {}` - Ignored (OK)
+- `Include` - `Include(_, _2, _filename, _3) {}` - Ignored (OK)
+- `RelativeClause` - `RelativeClause(variable, _, _2, _3, _4, music, _6) { ... }` - Active
+- `Component` - `Component(comp) { return comp.parse(); }` - Active
+- `command` - `command(_, _2) { /* ignored */ }` - Ignored (OK)
+- `BarCheck` - `BarCheck(_, _2, _3) { /* ignored */ }` - Ignored (OK)
+- `barline` - `barline(_) { return new BarLine(); }` - Active
+- `note` - `note(notename, accidental, octave, _, duration, _2, slur) { ... }` - Active
+- `repeatedNote` - `repeatedNote(duration, slur) { ... }` - Active
+- `rest` - `rest(restname, duration) { ... }` - Active
+- `duration` - `duration(duration, dotted) { ... }` - Active
+- `durationScaled` - `durationScaled(duration, _, multiplier) { ... }` - Active
+- `fraction` - `fraction(a, _, _2) { return parseInt(a.sourceString); }` - Active (denominator ignored)
+- `variable` - `variable(v) { return v.sourceString; }` - Active
+- `_iter` - `_iter(...children) { return children.map((c) => c.parse()); }` - Active
 
 No orphaned semantic actions were found. All actions correspond to existing grammar rules.
 

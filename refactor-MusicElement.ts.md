@@ -1,56 +1,128 @@
 # Refactor Report: MusicElement.ts
 
-- **Generated:** 2026-05-03
-- **Commit:** 97a6aa2
-- **Target file hash:** 20b05734ebeed8587b5d769b6a711a15b7e3abd2
+- **Generated:** 2026-05-04
+- **Commit:** 9b6bc37
+- **Target file hash:** 5073e42d4738e5c9fd5b4027a096fe36cc6ebac4
 
-## File
+## File-level summary
 
-`src/ts/MusicElement.ts` (124 lines)
+`src/ts/MusicElement.ts` (108 lines) is the abstract base class for all music-related custom elements. It holds shared state (`recording`, `choir`, `voicePart`, `bar`, `playing`), handles attribute changes via `attributeChangedCallback`, and dispatches custom events with position detail.
 
-## Coverage
+**Architecture:**
 
-- Statements: 95.2% (20/21)
-- Branches: 54.5% (6/11)
-- Functions: 100% (9/9)
-- Lines: 95.2% (20/21)
+- Extends `HTMLElement` directly (not `HTMLDivElement` or another built-in).
+- `attributeChangedCallback` delegates to typed setters (`setChoir`, `setPart`, `setBar`, `setPlaying`, `setRecording`).
+- Every setter fires the same event type (`music-controls-changed`) after updating state.
+- `define()` is a static wrapper around `window.customElements.define()` that silently catches all errors.
 
-## Findings
+## Code character
 
-### 1. Hardcoded class name in `attributeChangedCallback` default case
+Low error proneness for a base class. The dominant risks are:
 
-**Location:** Line 61.
+- **Inconsistent validation:** `setChoir`, `setPart`, and `setRecording` clamp inputs to valid ranges, but `setBar` and `setPlaying` do not.
+- **Silent failure:** `define()` swallows all exceptions, and `attributeChangedCallback` silently ignores unknown attributes.
+- **Event uniformity:** all state changes emit the same event type, forcing listeners to inspect `event.detail` to distinguish the source.
+
+No markers, no console output, no commented-out code, no dead code.
+
+## Markers and attack vectors
+
+- **Mapped markers:** None.
+- **Unmapped markers:** None.
+- **Placeholder:** None.
+- **setBar accepts out-of-range values:** `setBar()` calls `toNum(b, false)` with no maximum. Attack vector: set the `bar` attribute to `999` and observe `this.bar` becomes `999` without clamping.
+- **setPlaying treats number 1 as true:** `playing == true` uses loose equality, so `setPlaying(1)` sets `this.playing = true`. Attack vector: call `setPlaying(1)` and inspect `this.playing`.
+- **define() swallows all errors:** The catch block suppresses every exception, including invalid tag names or genuine custom element registration failures. Attack vector: call `MusicElement.define("")` (invalid tag) and observe no error is thrown.
+- **attributeChangedCallback silently ignores unknown attributes:** The `default` case does nothing. Attack vector: set an unrecognised attribute like `data-foo` and observe no feedback.
+- **async callbacks with no await:** `connectedCallback` and `attributeChangedCallback` are declared `async` but contain no `await`. Attack vector: inspect the return value of `attributeChangedCallback` and observe a Promise wrapper.
+
+## Test coverage
+
+- **File:** `src/test/musicelement.test.ts`
+- **Status:** 4 tests pass.
+- **Coverage:** Statements 33.33%, Branches 23.52%, Functions 46.15%, Lines 31.42% (low because tests target only specific methods).
+- **Uncovered:** setters (`setChoir`, `setPart`, `setBar`, `setPlaying`, `setRecording`), `isPlaying()`, and most of `fireEvent()`.
+
+**Must test:**
+
+- `setBar()` with out-of-range values.
+- `setPlaying()` with numeric and string inputs.
+- `define()` with invalid tag names.
+
+**Should test:**
+
+- `attributeChangedCallback` with unknown attribute names.
+- `fireEvent()` with and without explicit position argument.
+
+**Skip:**
+
+- Empty lifecycle callbacks (`connectedCallback`, `disconnectedCallback`, `adoptedCallback`) — trivial pass-throughs.
+
+## Call frequency
+
+- `attributeChangedCallback()` — on every observed attribute change for every custom element instance.
+- `setChoir()` / `setPart()` / `setBar()` / `setPlaying()` / `setRecording()` — called by `attributeChangedCallback` and directly by subclasses.
+- `fireEvent()` — on every state change (typically dozens of times per user interaction).
+- `define()` — once per element class during module initialisation.
+
+## Refactor items
+
+### 1. setBar() does not clamp to valid bar range
+
+**Location:** Line 63.
 
 ```typescript
-
-console.log("MusicControls: bad attribute: " + newValue);
-
-```
-
-This string is hardcoded as `"MusicControls"` even though the class is `MusicElement` and is inherited by `MusicCanvas`, `MusicScore`, `MusicCanvasWatcher`, and `MusicControls`. It should use `this.constructor.name`.
-
-### 2. Overly broad `catch {}` in `define()`
-
-**Location:** Lines 120–122.
-
-```typescript
-
-try {
-  window.customElements.define(tag, this);
-} catch {
-  console.log(`Unable to (re)define ${tag}`);
+setBar(b: string | number) {
+  this.bar = toNum(b, false);
+  this.fireEvent("music-controls-changed");
 }
-
 ```
 
-The catch block swallows all errors, not just `NotSupportedError` for duplicate registration. A genuine failure (e.g., invalid tag name) is silently ignored. Consider checking `window.customElements.get(tag)` before defining, or at least logging the actual error.
+Unlike `setChoir()`, `setPart()`, and `setRecording()`, `setBar()` does not validate or clamp the input. This allows invalid bar values to propagate to subclasses and event listeners.
 
-### 3. All state changes fire identical event type
+**Recommended fix:** add a max clamp: `this.bar = toNum(b, false, barCount);` (or derive the max from config).
 
-**Location:** Lines 67–92.
+### 2. setPlaying() uses loose equality
 
-Every setter (`setChoir`, `setPart`, `setBar`, `setPlaying`, `setRecording`) fires `"music-controls-changed"`. Listeners that only care about bar changes must inspect `event.detail.position` to distinguish the source. Consider including the changed property name in the event detail, or using distinct event types per property.
+**Location:** Line 70.
 
-## Bugs Found
+```typescript
+this.playing =
+  (typeof playing == "string" && playing == "true") || playing == true;
+```
 
-0 bugs. All items above are code-quality refactor opportunities with no current user-visible impact.
+`playing == true` evaluates to true for `1`, `"1"`, and any truthy object, not just the boolean `true`.
+
+**Recommended fix:** use strict equality `===` for both comparisons.
+
+### 3. define() swallows all registration errors
+
+**Location:** Lines 100–107.
+
+The catch block suppresses every exception. A genuine failure (e.g., invalid tag name) is silently ignored.
+
+**Recommended fix:** check `window.customElements.get(tag)` before defining, or re-throw non-duplicate errors.
+
+### 4. All setters fire the same event type
+
+**Location:** Lines 50–77.
+
+Every setter emits `"music-controls-changed"`. Listeners that only care about bar changes must inspect `event.detail.position` to determine what changed.
+
+**Recommended fix:** include the changed property name in the event detail, or use distinct event types per property.
+
+### 5. async callbacks with no await
+
+**Location:** Lines 16 and 22.
+
+`connectedCallback()` and `attributeChangedCallback()` are declared `async` but contain no `await` expressions.
+
+**Recommended fix:** remove the `async` keyword from both methods.
+
+## Investigation items
+
+None identified.
+
+## Already tracked
+
+- **[#177](https://github.com/wainwmr/spem-player/issues/177)** — setBar accepts invalid bars 140 and 141.

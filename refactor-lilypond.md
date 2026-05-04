@@ -56,8 +56,8 @@ HK early layout (1 685 bytes) is larger than OUP early layout (1 498 bytes). The
 
 ### `basic.ly` inclusion
 
-HK `spem.ly` includes `basic.ly`, which defines `icta`, `
-ormal`, `icta`, and `leadMark`. OUP `spem.ly` defines `icta` inline and does not use `leadMark` or `emphasize/normal` at all. The OUP edition is therefore self-contained, while the HK edition depends on an external file for some of its macros.
+HK `spem.ly` includes `basic.ly`, which defines `icta`, `
+ormal`, `icta`, and `leadMark`. OUP `spem.ly` defines `icta` inline and does not use `leadMark` or `emphasize/normal` at all. The OUP edition is therefore self-contained, while the HK edition depends on an external file for some of its macros.
 
 ### Bar check count difference
 

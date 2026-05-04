@@ -1,12 +1,12 @@
 # Refactor Report: MusicControls.ts
 
-- **Generated:** 2026-05-02
-- **Commit:** b01ef22
-- **Target file hash:** bfe026b352e3ee180aba48d42953296a819fed92
+- **Generated:** 2026-05-04
+- **Commit:** 9b6bc37
+- **Target file hash:** bfe9fc8ba2453eb1a036d418d6751d209dbc5513
 
-## File Summary
+## File-level summary
 
-`src/ts/MusicControls.ts` (282 lines) implements the `music-controls` custom element: audio playback control, play/pause/loading icons, and input widgets for choir, part, and bar selection. It manages an HTML5 `Audio` element and synchronises playback position with the global bar state via `getBarFromTime` and `getTimeFromBar`.
+`src/ts/MusicControls.ts` (269 lines) implements the `music-controls` custom element: audio playback control, play/pause/loading icons, and input widgets for choir, part, and bar selection. It manages an HTML5 `Audio` element and synchronises playback position with the global bar state via `getBarFromTime` and `getTimeFromBar`.
 
 **Architecture:**
 
@@ -21,35 +21,88 @@
 - `barinput`, `choirselect`, `partselect` — DOM input widgets.
 - `svgPlay`, `svgPause`, `svgLoading` — icon elements toggled via `style.display`.
 
-**Coverage:**
+## Code character
 
-- Test file: `src/test/controls.test.ts` (10 tests, all pass, ~145ms).
-- No coverage report available for this file in isolation.
+Moderate error proneness. The dominant risk categories are:
 
-## Refactor Items
+- **Async state management:** `play()` schedules a `requestAnimationFrame` loop that is not cancellable. Calling `play()` while already playing (via `setChoir`, `setPart`, `setRecording`, or `setPlaying`) spawns duplicate loops.
+- **DOM lifecycle gaps:** `connectedCallback()` appends DOM without checking for existing children, and event listeners are bound with `.bind(this)` which creates unremovable references.
+- **Input validation gaps:** `setBar()` and `#handleControlsChanged()` convert input values with `Number()` but do not validate the result, allowing `NaN` to propagate to the audio element and the UI.
+
+Emotional indicators: all console.logs have been removed in recent commits. No commented-out code, no dead code. One `constructor()` that only calls `super()`.
+
+## Markers and attack vectors
+
+- **Mapped markers:** None in this file.
+- **Unmapped markers:** None.
+- **Placeholder:** None.
+- **Duplicate DOM on reconnection:** `connectedCallback()` appends controls unconditionally. Attack vector: disconnect and reconnect the element, then count `select` elements; duplicates are present.
+- **Unremovable event listeners:** `this.#handleControlsChanged.bind(this)` creates a new function reference on every connection. Attack vector: connect, disconnect, connect again, then change a dropdown; the old bound handler still fires alongside the new one.
+- **Duplicate rAF loops:** `play()` defines a new `loop()` function and schedules it via `requestAnimationFrame` without checking whether a loop is already running. Attack vector: call `play()` twice in succession and observe two `music-controls-changed` events per frame.
+- **NaN input propagation:** `#handleControlsChanged()` assigns `this.bar = Number(this.barinput.value)` without validation. Attack vector: type a non-numeric string into the bar field, blur it, and observe the bar input display "NaN" and the audio jump to time 0.
+- **Loose equality in `isSameAudio()`:** Uses `!=` and `==` instead of strict operators. Attack vector: pass a numeric string that coerces to the same value and observe an unexpected cache hit.
+
+## Test coverage
+
+- **File:** `src/test/controls.test.ts`
+- **Status:** 10 tests pass (~145ms).
+- **Coverage:** Statements 92.94%, Branches 73.01%, Functions 92.85%, Lines 97.26%.
+- **Uncovered lines:** 205 (`music-controls-changed` inside the rAF loop), 236–238 (`setRecording`).
+
+**Must test:**
+
+- `setBar()` with non-numeric input to verify NaN handling.
+- `connectedCallback()` on reconnection to verify no duplicate DOM.
+
+**Should test:**
+
+- `play()` called while already playing to verify no duplicate rAF loops.
+- `audio.play()` rejection path to verify spinner reset.
+
+**Skip:**
+
+- `isSameAudio()` with malformed URLs — requires manual URL manipulation.
+- `getMP3filename()` with out-of-range part indices — UI dropdown constrains inputs.
+
+## Call frequency
+
+- `connectedCallback()` — once per element instantiation (but duplicates DOM on reconnection).
+- `attributeChangedCallback()` — on every attribute change (choir, part, bar, playing, recording).
+- `play()` — triggered by user click, `setPlaying(true)`, or `setChoir`/`setPart`/`setRecording` while playing.
+- `pause()` — triggered by user click or `setPlaying(false)`.
+- `setBar()` — triggered by user input, keyboard navigation, or score click.
+- `setChoir()` / `setPart()` / `setRecording()` — triggered by user selection or URL params via `index.ts`.
+- `#handleControlsChanged()` — on every `change` event from the dropdowns or bar input.
+- `loop()` — once per animation frame during playback (typically 60 Hz).
+
+## Refactor items
 
 ### 1. connectedCallback() creates duplicate DOM on reconnection
 
-`connectedCallback()` (line 29) appends DOM elements without checking whether they already exist. If the element is disconnected and reconnected, all controls and listeners duplicate.
+**Location:** Lines 29–120.
+
+`connectedCallback()` appends DOM elements without checking whether they already exist. If the element is disconnected and reconnected, all controls and listeners duplicate.
 
 **Recommended fix:** add a guard `if (this.hasChildNodes()) return;` or track initialization state with a private boolean.
 
 ### 2. connectedCallback() uses bind() for event listeners
 
-Lines 106-119 add listeners with `.bind(this)`, which creates new function references. These cannot be removed later because the bound reference is not stored.
+**Location:** Lines 106–119.
 
-**Recommended fix:** use arrow function class fields (already used elsewhere in the codebase, e.g. `#preventVerticalScroll` in `MusicScore.ts`) so the same reference can be removed in `disconnectedCallback()`.
+Listeners are added with `.bind(this)`, which creates new function references. These cannot be removed later because the bound reference is not stored.
+
+**Recommended fix:** use arrow function class fields so the same reference can be removed in `disconnectedCallback()`.
 
 ### 3. play() toggles icons with manual style.display strings
 
-Lines 177-181, 193-197, and 226-229 repeat the same three-line pattern:
+**Location:** Lines 175–179, 191–195, and 218–222.
+
+The same three-line pattern is repeated in `play()`, `pause()`, and the audio load path:
 
 ```typescript
-
 this.svgPlay.style.display = "none";
 this.svgPause.style.display = "block";
 this.svgLoading.style.display = "none";
-
 ```
 
 This is error-prone and already contributes to bug #180 (spinner stuck on rejection).
@@ -58,27 +111,38 @@ This is error-prone and already contributes to bug #180 (spinner stuck on reject
 
 ### 4. isSameAudio() uses loose equality
 
-Lines 141-147 use `!=` instead of `!==`. While harmless for string comparisons, it is inconsistent with the rest of the codebase.
+**Location:** Lines 141–147.
 
-**Recommended fix:** change to strict equality `!==` and `===`.
+Uses `!=` instead of `!==` and `==` instead of `===`. While harmless for string comparisons, it is inconsistent with the rest of the codebase.
 
-## Investigation Items
+**Recommended fix:** change to strict equality operators.
 
-### A. setBar() accepts NaN without validation
+### 5. No disconnectedCallback to pause audio or remove listeners
 
-`setBar()` at line 259 converts the input with `Number(b)` but does not validate the result. If a non-numeric string is passed, `intbar` becomes `NaN`, `intbar === this.bar` is false, and the audio `currentTime` is set to `getTimeFromBar(NaN, ...)`, which returns 0 (due to bug #176). This silently resets playback to the start.
+**Location:** Missing method.
 
-**What would confirm this:** set the `bar` attribute to a non-numeric string and observe whether playback jumps to bar 0.
+If the element is removed from the DOM while audio is playing, the Audio element continues playback and event listeners leak. The element is never removed in the current single-page app, so this is latent.
 
-### B. Audio load failure handling
+**Recommended fix:** add `disconnectedCallback()` that calls `this.audio.pause()`, removes all event listeners, and cancels any pending rAF loop.
+
+## Investigation items
+
+### A. Audio load failure handling
 
 If `audio.src` is set to a non-existent file (network error, missing recording), the error is only visible in the browser console. There is no `error` event listener on the Audio element to reset the loading spinner or show feedback.
 
 **What would confirm this:** block the `/audio/` path in DevTools Network panel, click play, and observe whether the spinner stays indefinitely.
 
-## Not Included
+### B. setBar() accepts out-of-range bar values
 
-- Mechanical issues (var vs let, console.log density) — Mark is handling via ESLint.
-- Board ticket #10 (iPad page wiggle) — tracked on the board.
-- Bug #179 (duplicate rAF loops) — tracked on the board.
-- Bug #180 (audio.play rejection) — tracked on the board.
+`setBar()` does not clamp `intbar` to the valid bar range (0 to `barCount`). A value of 140 or 141 passes through to `getTimeFromBar()`, which returns 0, silently resetting playback to the start.
+
+**What would confirm this:** programmatically call `setBar(140)` and observe that `audio.currentTime` becomes 0 and `barinput.value` becomes "140".
+
+## Already tracked
+
+- **[#10](https://github.com/wainwmr/spem-player/issues/10)** — Hitting space or arrows on iPad wiggles the page.
+- **[#179](https://github.com/wainwmr/spem-player/issues/179)** — Changing choir during playback doubles bar update rate.
+- **[#180](https://github.com/wainwmr/spem-player/issues/180)** — Play button stuck on loading spinner when autoplay is blocked.
+- **[#182](https://github.com/wainwmr/spem-player/issues/182)** — Typing in bar input changes choir.
+- **[#184](https://github.com/wainwmr/spem-player/issues/184)** — Bar input accepts invalid characters and NaN.
