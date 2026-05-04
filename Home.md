@@ -14,7 +14,9 @@ Welcome to the Spem Player wiki. This is a collection of documentation, guides, 
 - [user — Andrew's preferences](user) — Customisation instructions, command definition, session management, Kimi tips
 - [Kimi Limitations](Kimi-Limitations) — Things you really don't seem to be able to get it to do, and shouldn't try
 
-## Refactor Reports - currently missing several sections - come back soon
+## Refactor Reports
+
+### Core TypeScript Modules
 
 - [common.ts](refactor-common.ts)
 - [config.ts](refactor-config.ts)
@@ -26,5 +28,29 @@ Welcome to the Spem Player wiki. This is a collection of documentation, guides, 
 - [MusicControls.ts](refactor-MusicControls)
 - [MusicElement.ts](refactor-MusicElement)
 - [MusicScore.ts](refactor-MusicScore)
+
+### Configuration
+
 - [vite.config.ts](refactor-vite.config.ts)
+- [playwright.config.ts](refactor-playwright.config.ts)
+
+### Tests
+
+- [smoke.spec.ts](refactor-smoke.spec.ts)
+
+### Build Scripts and Grammar
+
+- [Shell scripts](refactor-sh)
+- [Ohm grammar](refactor-ohm)
+- [ly-grammar.ohm-bundle.d.ts](refactor-ly-grammar.ohm-bundle.d.ts)
+
+### Styling and Assets
+
+- [SCSS and CSS](refactor-scss)
+- [SVG icons and assets](refactor-svg)
+- [Generated SVG scores](refactor-svg-scores)
+
+### Data and Notation
+
 - [JSON files](refactor-json)
+- [LilyPond source](refactor-lilypond)
