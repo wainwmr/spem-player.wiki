@@ -16,7 +16,8 @@ Welcome to the Spem Player wiki. This is a collection of documentation, guides, 
 ## Method Files
 
 - [Ticket](Method-Ticket)
-- [Specify](Method-Specify)
+- [Specification](Specification) — overview, templates, and summary
+- [Specify](Method-Specify) — full procedure
 - [Respecify](Method-Respecify)
 - [Work](Method-Work)
 - [Publish](Method-Publish)

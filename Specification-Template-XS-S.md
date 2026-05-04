@@ -1,0 +1,27 @@
+# Specification Template — XS / S
+
+Use this template for tickets with Difficulty **XS** or **S**. These are small fixes, clean-ups, configuration changes, and single-file refactors that a developer can complete in one sitting.
+
+## Required Sections
+
+1. **Title.** One sentence, twelve words or less. Distinctive. Say what IS happening.
+
+2. **Description** — the problem or request. User-visible symptom in the first paragraph.
+
+3. **Current state** — exact file names, function names, and line numbers. What the code does now.
+
+4. **Root cause** — the underlying reason. If uncertain, say so and list hypotheses.
+
+5. **Scope** — what is in scope and what is explicitly deferred.
+
+6. **Recommended fix** — step by step, with file and function names. Include short code snippets where they clarify the change. A developer should be able to start implementing from this section alone.
+
+7. **Test plan** — specific test cases. Note which test files to extend or create. Include a Playwright case only if the bug involves rendering, viewport, touch, CSS, or audio/video sync.
+
+8. **Dependencies** — other tickets this blocks or is blocked by. Include "None" if there are none.
+
+9. **Open questions** — anything that needs Mark's input before work can start. Include "None" if there are none.
+
+## Omitted Sections
+
+Do not write **Steps to Reproduce**, **Expected result**, or **Actual result** unless the bug is user-facing and non-obvious. For a timer leak or a stale file deletion, the symptom is self-evident from the Description.

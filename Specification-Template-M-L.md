@@ -1,0 +1,52 @@
+# Specification Template — M / L
+
+Use this template for tickets with Difficulty **M** or **L**. These are structural changes, new features, cross-file refactors, or bugs with non-obvious root causes that require deep investigation.
+
+## Required Sections
+
+1. **Title.** One sentence, twelve words or less. Distinctive, not generic. Say what IS happening, not what is not happening. Put the actual problem at the beginning so it is scannable in a list.
+
+2. **Description** — what the problem is or what feature is requested. Include the user-visible symptom first, in the first paragraph.
+
+3. **Steps to Reproduce** — exact user actions in a numbered list, not test code or function calls. Include prerequisites. The final step must draw attention to the incorrect outcome.
+
+4. **Expected result** — what should happen from the user's perspective.
+
+5. **Actual result** — what actually happens from the user's perspective.
+
+6. **Current state** — what the code or configuration does now. Include exact file names, function names, class names, and line numbers where relevant. For application areas, describe data structures and control flow. For Tooling or Test areas, describe the build pipeline, CI steps, and tool setup instead.
+
+7. **Root cause** — the underlying reason, not just the symptom. If the root cause is uncertain after reasonable investigation, say so and list the hypotheses.
+
+8. **Scope** — what is in scope for this ticket and what is explicitly deferred to a follow-up. Be specific.
+
+9. **Recommended fix** — step by step, with file names and function names. If there are multiple plausible approaches, present them with trade-offs. Include short code snippets (3 to 10 lines) where they clarify the change. Do not summarise away the detail; a developer should be able to start implementing from this section alone.
+
+10. **Test plan** — specific test cases, inputs, and expected outputs. Note which existing test files to extend or which new files to create. If manual visual testing is required, describe exactly what to look for.
+
+    **E2E consideration.** If the bug involves browser rendering, viewport scaling, touch input, CSS behaviour, or audio/video sync, include at least one Playwright test case. Keep unit tests as the primary fast-feedback layer.
+
+11. **Dependencies** — other tickets or refactorings this blocks or is blocked by. Include "None" if there are none.
+
+12. **Open questions** — anything that needs Mark's input before work can start. Include "None" if there are none.
+
+## Preserving Investigation Detail
+
+Information developed during investigation (data structures, call graphs, file relationships, rendering comparisons, tool configurations, dependency graphs, CI step order) must be captured in the specification. Do not discard it because it feels like "too much detail". A specification that is too long can be skimmed; one that is too short forces the developer to re-read source code.
+
+For visual or rendering bugs, include:
+
+- Screenshots or rendered output comparisons if tools are available.
+- Exact SVG, CSS, or markup excerpts that show the defect.
+- Font names, sizes, and viewBox dimensions where relevant.
+
+For data-processing bugs, include:
+
+- Sample inputs and expected intermediate states.
+- The shape of relevant data structures (arrays, dictionaries, objects).
+- Algorithm pseudocode if the fix involves non-trivial logic.
+
+For documentation tickets, include:
+
+- A concrete list of missing sections or outdated content.
+- Proposed wording for key paragraphs (do not leave the developer to write from scratch).
