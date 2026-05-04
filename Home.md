@@ -27,3 +27,4 @@ Welcome to the Spem Player wiki. This is a collection of documentation, guides, 
 - [MusicElement.ts](refactor-MusicElement)
 - [MusicScore.ts](refactor-MusicScore)
 - [vite.config.ts](refactor-vite.config.ts)
+- [JSON files](refactor-json)
