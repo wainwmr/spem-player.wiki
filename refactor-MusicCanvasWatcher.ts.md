@@ -1,8 +1,8 @@
 # Refactor Report: MusicCanvasWatcher.ts
 
 - **Generated:** 2026-05-04 (revised)
-- **Commit:** 9b6bc37
-- **Target file hash:** 045e2002b59d6897cb930bafb3893668ec82dff8
+- **Commit:** fee3cfe
+- **Target file hash:** 1bf4cea66dee9d0176fb49749ac61faee1713471
 
 ## File-level summary
 
@@ -40,8 +40,8 @@ No markers, no console output, no commented-out code, no dead code.
 
 - **File:** `src/test/canvaswatcher.test.ts`
 - **Status:** 3 tests pass.
-- **Coverage:** Statements 93.54%, Branches 77.77%, Functions 100%, Lines 100%.
-- **Uncovered lines:** 37 (null guard), 46 (interval clear path when `intId` is null).
+- **Coverage:** Statements 96.66%, Branches 88.88%, Functions 100%, Lines 100%.
+- **Uncovered lines:** 36 (null guard).
 
 **Must test:**
 
@@ -90,6 +90,8 @@ The tooltip hide delay should fire once, not repeatedly. Although `clearInterval
 
 **Recommended fix:** replace with `setTimeout` and change `intId` type to `ReturnType<typeof setTimeout>`.
 
+**Status:** Fixed in PR #212.
+
 ### 3. super.connectedCallback() called twice
 
 **Location:** Lines 10 and 24.
@@ -97,6 +99,8 @@ The tooltip hide delay should fire once, not repeatedly. Although `clearInterval
 The second call is redundant.
 
 **Recommended fix:** remove the second call on line 24.
+
+**Status:** Fixed in PR #212.
 
 ### 4. Bound event listeners cannot be removed
 
