@@ -7,35 +7,83 @@ work <issue-number>
 
 Start work on a ticket.
 
-1. Ensure sync with `upstream/dev`.
-2. Create a feature branch from `upstream/dev` immediately after sync.
-   - Branch naming: `fix/<issue>-<brief-description>` or `feat/<issue>-<brief-description>`.
-3. Move board item Status to **In Progress**.
-4. Prepare for consultation with Bob.
-   - Read the full ticket specification.
-   - Read refactor reports in `tests-local/` and `wiki/` for files the ticket will touch.
-   - Read any closely related tickets that are also Specified or Todo.
-   - Note the recommended fix, the files involved, and any refactor items that are trivial to address.
-5. Consult Bob. Present:
-   - The ticket summary and recommended fix.
-   - The related tickets you have identified, and whether they share a root cause or files.
-   - The planned testing approach: unit tests (Vitest), e2e tests (Playwright), or both.
-   - Any trivial refactor items from the reports.
+## Steering principles
+
+- One coherent change per commit. A commit is a single thought that can be explained in one sentence.
+- Default to TDD: write the failing test first, then the minimal code to pass.
+- Do not expand scope without Bob's agreement. A trivial refactor is a separate commit; a non-trivial refactor is a new ticket.
+- Do not reformat unrelated files as part of a bug-fix PR. Formatting debt is its own commit or PR.
+
+## Steps
+
+1. Read all relevant material.
+
+   - The full ticket specification.
+   - Refactor reports in `tests-local/` and `wiki/` for files the ticket will touch.
+   - Any closely related tickets that are Specified or Todo.
+   - Existing test coverage for the affected files.
+   - The `method-publish.md` procedure if you have not published recently.
+
+2. Consult Bob. Present:
+
+   - Ticket summary and recommended fix.
+   - Related tickets identified, and whether they share a root cause or files.
+   - Coverage gaps found in refactor reports.
+   - Planned testing approach: unit tests (Vitest), e2e tests (Playwright), or both.
+
    Ask Bob for a view on:
-   - Whether to bundle closely related tickets on this branch or keep the work atomic.
+
+   - Whether to bundle closely related tickets or keep the work atomic.
    - Whether the testing approach is adequate.
-   - Whether any trivial refactor items should be included.
-   Default to TDD: write the failing test first.
-   If the ticket involves UI behaviour that a real browser can exercise, include at least one Playwright test.
-6. Code and test on the feature branch.
-   - Write failing tests first. Watch them fail. Apply the fix. Watch them pass.
-   - Run the full Vitest suite before committing to catch regressions.
+   - Whether any trivial refactor items should be included as separate commits.
+   - What the branch should be named.
+
+3. Sync with `upstream/dev`.
+
+4. Create a feature branch from `upstream/dev`.
+
+   - Use the name Bob agreed: `fix/<issue>-<brief-description>` or `feat/<issue>-<brief-description>`.
+
+5. Set the primary ticket status to **In Progress** on the board.
+
+   - If bundling, move all bundled tickets to In Progress.
+
+6. Write unit tests and e2e tests. Run them and confirm they fail (red).
+
+   - Default to TDD.
+   - Include at least one Playwright test if the ticket involves UI behaviour.
+   - Ensure `npm run build:ohm` has been run if tests import the Ohm grammar bundle.
+
+7. Write the fix.
+
+8. Rerun all tests and confirm they pass (green).
+
+   - Run the full Vitest suite to catch regressions.
    - Run e2e tests if Playwright tests were added. Ensure `npm run build` has been run first and browser binaries are installed.
-   - If `npm run build` fails due to pre-existing formatting issues in unrelated files, do not reformat them as part of this ticket. Use `npx vite build` to verify the production build, and handle formatting separately.
-   - Commit when the unit of work is complete. A commit should be a single coherent thought: the fix, the tests, or a trivial refactor.
-7. After coding and testing are complete, delete any temporary files in `temp/`.
-8. Decide whether to bundle additional closely related tickets or issue the PR now.
-   - Bundle only if Bob agreed, the tickets share a root cause, touch the same files, and are all Specified.
-   - If bundling, repeat steps 4-7 for each additional ticket on the same branch.
-   - If not bundling, proceed to publish.
-9. Publish the branch as a PR to `upstream/dev`. See `method-publish.md`.
+   - If `npm run build` fails due to pre-existing formatting issues in unrelated files, use `npx vite build` to verify the production build. Do not reformat unrelated files.
+
+9. Commit.
+
+   - One commit per coherent thought: the fix, the tests, or a trivial refactor.
+   - Write a clear commit message: `fix:`, `feat:`, `docs:`, `refactor:` prefix, imperative mood, no period at the end.
+
+10. If bundling additional tickets, loop back to step 1 for each ticket and repeat steps 6-9 on the same branch.
+
+11. Publish.
+
+    - Follow `method-publish.md`.
+    - Push the branch to `origin`.
+    - Open a PR to `upstream/dev`.
+    - Include `Fixes #<issue>` in the PR description for each ticket addressed.
+
+12. Verify the PR is open on GitHub, then switch back to `main`.
+
+    - `git checkout main`
+    - `git reset --hard upstream/dev`
+
+13. Do not delete the feature branch yet. Wait until the PR is merged to `upstream/dev` before pruning.
+
+14. Tidy.
+
+    - Delete temporary files in `temp/` and `probes/`.
+    - Do not delete refactor reports or method files.
