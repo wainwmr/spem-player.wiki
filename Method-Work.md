@@ -4,8 +4,7 @@
 work <issue-number>
 ```
 
-
-Start work on a ticket.
+Work through a ticket.
 
 ## Steering principles
 
@@ -69,21 +68,9 @@ Start work on a ticket.
 
 10. If bundling additional tickets, loop back to step 1 for each ticket and repeat steps 6-9 on the same branch.
 
-11. Publish.
+11. Publish. Follow `method-publish.md`.
 
-    - Follow `method-publish.md`.
-    - Push the branch to `origin`.
-    - Open a PR to `upstream/dev`.
-    - Include `Fixes #<issue>` in the PR description for each ticket addressed.
-
-12. Verify the PR is open on GitHub, then switch back to `main`.
-
-    - `git checkout main`
-    - `git reset --hard upstream/dev`
-
-13. Do not delete the feature branch yet. Wait until the PR is merged to `upstream/dev` before pruning.
-
-14. Tidy.
+12. Tidy.
 
     - Delete temporary files in `temp/` and `probes/`.
     - Do not delete refactor reports or method files.
