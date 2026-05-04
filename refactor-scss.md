@@ -1,8 +1,8 @@
 # Refactor Report — SCSS / CSS / Theme
 
-- **Generated:** 2026-05-04
-- **Commit:** `9b6bc37`
-- **Scope:** `src/scss/style.scss`, `src/scss/style.css`, `src/scss/style.css.map`
+- **Generated:** 2026-05-04 (revised)
+- **Commit:** `42f7622`
+- **Scope:** `src/scss/style.scss` (active source), `src/scss/style.css` and `src/scss/style.css.map` (deleted in #194)
 
 ## Group-level summary
 
@@ -88,7 +88,11 @@ The source map (`style.css.map`) is four days older than the CSS and cannot be v
 
 1. **Remove or fix the invalid `<style src>` tag.** Either delete the line from `index.html` or replace it with a `<link rel="stylesheet">` if a direct CSS link is desired. The current form is non-standard and misleading.
 
+   **Status:** Fixed in PR #213.
+
 2. **Delete stale generated files.** `style.css` and `style.css.map` are stale and structurally diverged. Since Vite compiles `style.scss` on demand during development and at build time, the generated files in `src/scss/` serve no purpose and create confusion. If they must be retained for a specific reason, document that reason in a README.
+
+   **Status:** Fixed in PR #213. Added `.gitignore` entries to prevent re-commit.
 
 3. **Investigate theme architecture history.** Determine whether the CSS's inverted theme architecture (`light` default + `prefers-color-scheme`) was ever intentional. If it represents a planned feature (OS-level dark mode detection), that feature should be ported into the SCSS source. If it represents an abandoned experiment, the CSS should be regenerated from the current SCSS to confirm parity.
 

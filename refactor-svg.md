@@ -1,7 +1,7 @@
 # Refactor Report — SVG Icons and Assets
 
-- **Generated:** 2026-05-04
-- **Commit:** `9b6bc37`
+- **Generated:** 2026-05-04 (revised)
+- **Commit:** `42f7622`
 - **Scope:** All SVG icon and asset files used by the application
 
 ## Group-level summary
@@ -62,6 +62,8 @@ No other IDs were detected in the inspected icon files.
 ## Refactor items
 
 1. **Delete unused SVGs.** `src/svg/bits.svg` and `src/svg/spem.svg` are dead data. `spem.svg` alone consumes 1.7 MB of repo space. If they are retained for a future feature, document the intended use; otherwise delete them.
+
+   **Status:** Fixed in PR #213.
 
 2. **Add accessibility attributes.** Add `aria-hidden="true"` to decorative icons (darkswitch, recordingswitch, scoreswitch, loading, pause, play) since their parent elements provide equivalent text context via tooltips. If any icon needs to be independently meaningful, add a `<title>` element.
 
