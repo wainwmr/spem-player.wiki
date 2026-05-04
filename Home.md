@@ -38,10 +38,10 @@ Welcome to the Spem Player wiki. This is a collection of documentation, guides, 
 - [lily.ts](refactor-lily.ts)
 - [music-classes.ts](refactor-music-classes.ts)
 - [MusicCanvas.ts](refactor-MusicCanvas.ts)
-- [MusicCanvasWatcher.ts](refactor-MusicCanvasWatcher)
-- [MusicControls.ts](refactor-MusicControls)
-- [MusicElement.ts](refactor-MusicElement)
-- [MusicScore.ts](refactor-MusicScore)
+- [MusicCanvasWatcher.ts](refactor-MusicCanvasWatcher.ts)
+- [MusicControls.ts](refactor-MusicControls.ts)
+- [MusicElement.ts](refactor-MusicElement.ts)
+- [MusicScore.ts](refactor-MusicScore.ts)
 
 ### Configuration
 
