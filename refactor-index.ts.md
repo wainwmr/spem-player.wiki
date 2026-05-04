@@ -1,7 +1,7 @@
 # Refactor Report: index.ts
 
 - **Generated:** 2026-05-04
-- **Commit:** 9b6bc37
+- **Commit:** ac9f050
 - **Target file hash:** a5a0e008c930ceacc6856dfb3475d55b25d69131
 
 ## File-level summary
@@ -16,7 +16,7 @@
 - `init()` attaches all event listeners on `window.load`.
 - `keyboardTapped()` handles WASD, digits 1-8, arrow keys, Enter, Space, and modifier combinations.
 
-**Recent changes:** dark mode logic was significantly refactored. The `setColorScheme()` function and `prefers-color-scheme` media query listener were removed. The app now defaults to dark mode and toggles only the `light-theme` class.
+**Recent changes:** dark mode logic was significantly refactored. The `setColorScheme()` function and `prefers-color-scheme` media query listener were removed. The app now defaults to dark mode and toggles only the `light-theme` class. `setBar()` boundary guard fixed in PR #206.
 
 ## Code character
 
@@ -38,7 +38,7 @@ Emotional indicators: 11 markers in the file (all mapped to board tickets). No c
 - **Unmapped markers:** None.
 - **Placeholder:** None.
 - **Ineffective score recording attribute:** `setChoir()` sets `score.setAttribute("recording", String(current.recording))`, but `MusicScore.observedAttributes` does not include `"recording"`. The attribute is written to the DOM but never processed by the component. Attack vector: toggle recording to CotE without changing choir, then inspect `music-score.recording`; it remains 0.
-- **setBar boundary gap:** `setBar()` wraps to 0 only when `b > 141`. Values 140 and 141 pass through as valid. Attack vector: press ArrowRight from bar 139 and observe the bar indicator shows 140 instead of wrapping to 0.
+- **setBar boundary gap:** Fixed in PR #206. `setBar()` now uses `b >= 140` to wrap to 0.
 - **keyboardTapped return value:** When `e` is undefined, the function returns itself instead of `undefined`. Attack vector: call `keyboardTapped(undefined)` and observe a function object returned.
 - **parseURL NaN propagation:** URL parameters for `bar`, `choir`, and `part` are passed through `Number()` without validation. Non-numeric strings produce `NaN`, which propagates to `current` state and component attributes. Attack vector: navigate to `?bar=abc` and observe the bar input displays "NaN".
 
@@ -51,7 +51,7 @@ Emotional indicators: 11 markers in the file (all mapped to board tickets). No c
 
 **Must test:**
 
-- `setBar()` boundary wrapping at 139/140/141.
+- ~~`setBar()` boundary wrapping at 139/140/141.~~ Done (PR #206).
 - `parseURL()` with invalid or missing parameters.
 
 **Should test:**
@@ -170,4 +170,4 @@ setBar(Math.floor(current.bar + HDSQTIME) - 1); // ArrowLeft
 - **[#92](https://github.com/wainwmr/spem-player/issues/92)** — Forced reflow while executing JavaScript took 36ms.
 - **[#98](https://github.com/wainwmr/spem-player/issues/98)** — loop() never finishes after playing to the end of spem.
 - **[#176](https://github.com/wainwmr/spem-player/issues/176)** — `getBarFromTime` / `getTimeFromBar` return 0 at final boundary.
-- **[#177](https://github.com/wainwmr/spem-player/issues/177)** — setBar accepts invalid bars 140 and 141.
+- **[#177](https://github.com/wainwmr/spem-player/issues/177)** — Fixed in PR #206.
