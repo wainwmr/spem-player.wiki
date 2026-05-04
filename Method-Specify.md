@@ -2,26 +2,29 @@
 
 ```text
 specify <issue-number-or-title>
-specify all
 ```text
 
-## Specify Single Ticket
+## Process
 
-Assess and specify a ticket in **Todo**. The agent:
+Assess and specify a ticket. The agent:
 
 1. **Verifies the issue exists.** Run `gh issue view <number>` and cross-check against `gh project item-list 2 --owner wainwmr`. Do not trust `tests-local/method-bug-hunt-per-file.md`, or `refactor-*.md` for issue numbers. These files may contain stale, invented, or locally-assigned references that collide with real issue numbers. If the number does not resolve to an existing issue, stop and report the discrepancy to the user.
 
-2. **Reads prior investigation, then the source code.**
+2. **Determines whether this is a specification or a re-specification.**
+   - If the ticket status is **Todo** and no specification comment exists, treat as **specification**.
+   - If the ticket status is **Specified** (or a specification comment already exists), treat as **re-specification**. Read the existing specification. The agent will later post a delta comment showing only what is new, corrected, or withdrawn.
+
+3. **Reads prior investigation, then the source code.**
    - For every file the ticket touches, read `wiki/refactor-<File>.md` first. The refactor report is the canonical prior investigation. Do not re-discover what is already documented.
    - Then read the issue, any existing comments, and the relevant source files. Do not skim; read enough to understand the context:
      - For **application areas** (UI, Score, Canvas, Controls, Lily, Config): understand data structures, control flow, and rendering behaviour.
      - For **Tooling or Test areas**: understand the build pipeline, CI setup, existing tool configuration, and any relevant external tool documentation. Deep application logic is usually not required.
 
-3. **Late duplicate scan.** With the technical detail now available, search open board items again. If the root cause, function, and fix are identical to an existing ticket, report the duplicate to the user. Draft the specification and post it as a comment on the original ticket, then recommend closing the current ticket as a duplicate. Stop. If highly related but distinct, note the relationship in Dependencies and proceed.
+4. **Late duplicate scan.** With the technical detail now available, search open board items again. If the root cause, function, and fix are identical to an existing ticket, report the duplicate to the user. Draft the specification and post it as a comment on the original ticket, then recommend closing the current ticket as a duplicate. Stop. If highly related but distinct, note the relationship in Dependencies and proceed.
 
-4. **Sets Type, Area, and Difficulty on the board** (assessment).
+5. **Sets Type, Area, and Difficulty on the board** (assessment).
 
-5. **Consults Bob.** This is a two-part self-review where the agent plays both roles.
+6. **Consults Bob.** This is a two-part self-review where the agent plays both roles.
 
    a. **Agent presents the draft specification to Bob:**
       - Ticket summary and recommended fix.
@@ -36,14 +39,16 @@ Assess and specify a ticket in **Todo**. The agent:
 
    The user must never be asked to answer Bob's questions. Present Bob's conclusions before proceeding.
 
-6. **Writes the specification** using the template matched to the ticket's Difficulty:
+7. **Writes the specification** using the template matched to the ticket's Difficulty:
    - **XS / S:** use [Specification Template — XS / S](Specification-Template-XS-S).
    - **M / L:** use [Specification Template — M / L](Specification-Template-M-L).
    - If you have permission to edit the issue body, update it in place, preserving any original questions or context. If you do not have permission (common on Mark's repo), post the full specification as a top-level comment. Do not rely on the issue title alone; the developer who picks up the ticket needs the context you built.
 
-7. **Moves Status to Specified.**
+   For **re-specification**, post a comment titled **Re-specification** containing only the delta: new findings, corrected root cause, revised scope, withdrawn recommendations, and updated test plan. Quote brief excerpts from the old specification where context is needed. Do not repost unchanged sections.
 
-8. **Deletes any temporary files** created during specification (draft specs in `temp/`, working data dumps, scratch scripts).
+8. **Moves Status to Specified** (or leaves it as Specified for re-specification).
+
+9. **Deletes any temporary files** created during specification (draft specs in `temp/`, working data dumps, scratch scripts).
 
 If the issue is assigned to Mark, still assess and specify it unless Mark has explicitly asked you not to. Do not claim it or move it to In Progress.
 
@@ -53,10 +58,6 @@ If blocked by a question for Mark:
 - Add "question" label (`gh issue edit --add-label question`).
 - At-mention Mark (`@wainwmr`).
 - Leave Status as **Todo**.
-
-## Specify All
-
-Process all tickets currently in **Todo**. Assess and specify each in turn. Report progress.
 
 ## Templates
 

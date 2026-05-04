@@ -18,7 +18,6 @@ Welcome to the Spem Player wiki. This is a collection of documentation, guides, 
 - [Ticket](Method-Ticket)
 - [Specification](Specification) — overview, templates, and summary
 - [Specify](Method-Specify) — full procedure
-- [Respecify](Method-Respecify)
 - [Work](Method-Work)
 - [Publish](Method-Publish)
 - [Bug Hunt (per file)](Method-Bug-Hunt-Per-File)

@@ -7,14 +7,15 @@ Tickets in **Todo** are assessed and specified before work begins. The agent run
 The full procedure lives at [Method: Specify](Method-Specify). In summary:
 
 1. Verify the issue exists on the board and is not debris.
-2. Read the wiki refactor report for every file the ticket touches, then read the source code.
-3. Scan for duplicates among open board items.
-4. Set Type, Area, and Difficulty on the board.
-5. Consult Bob on the draft specification.
-6. Write the specification using the appropriate template.
-7. Post the specification as a comment (or edit the issue body if permitted).
-8. Move the ticket to **Specified**.
-9. Delete temporary files.
+2. Determine whether this is a new specification or a re-specification of an existing one.
+3. Read the wiki refactor report for every file the ticket touches, then read the source code.
+4. Scan for duplicates among open board items.
+5. Set Type, Area, and Difficulty on the board.
+6. Consult Bob on the draft specification.
+7. Write the specification using the appropriate template.
+8. Post the specification as a comment (or edit the issue body if permitted). For re-specification, post only the delta.
+9. Move the ticket to **Specified**.
+10. Delete temporary files.
 
 ## Templates
 
