@@ -8,3 +8,8 @@ As soon as you load the user skill, you're in control.  In my case, I get it to 
 
 - set comms style (no compliments or unnecessary suggestions, etc)
 - layout working practice (push back if I've missed something, guidelines on code writing style, etc)
+
+## Related Methods
+
+- [Handover](Method-Handover)
+- [Bye](Method-Bye)

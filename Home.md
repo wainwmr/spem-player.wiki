@@ -22,6 +22,9 @@ Welcome to the Spem Player wiki. This is a collection of documentation, guides, 
 - [Publish](Method-Publish)
 - [Bug Hunt (per file)](Method-Bug-Hunt-Per-File)
 - [Bug Hunt (group)](Method-Bug-Hunt-Group)
+- [Handover](Method-Handover) — see [Session Startup](Session-Startup)
+- [Bye](Method-Bye) — see [Session Startup](Session-Startup)
+- [Delint](Method-Delint)
 
 ## Coaching Skills
 
