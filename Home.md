@@ -37,7 +37,7 @@ Welcome to the Spem Player wiki. This is a collection of documentation, guides, 
 - [index.ts](refactor-index.ts)
 - [lily.ts](refactor-lily.ts)
 - [music-classes.ts](refactor-music-classes.ts)
-- [MusicCanvas.ts](refactor-MusicCanvas)
+- [MusicCanvas.ts](refactor-MusicCanvas.ts)
 - [MusicCanvasWatcher.ts](refactor-MusicCanvasWatcher)
 - [MusicControls.ts](refactor-MusicControls)
 - [MusicElement.ts](refactor-MusicElement)
