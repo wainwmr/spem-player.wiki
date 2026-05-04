@@ -66,11 +66,19 @@ Work through a ticket.
    - One commit per coherent thought: the fix, the tests, or a trivial refactor.
    - Write a clear commit message: `fix:`, `feat:`, `docs:`, `refactor:` prefix, imperative mood, no period at the end.
 
-10. If bundling additional tickets, loop back to step 1 for each ticket and repeat steps 6-9 on the same branch.
+10. If bundling additional tickets, loop back to step 6 for each ticket and repeat steps 6-9 on the same branch.
 
 11. Publish. Follow `method-publish.md`.
 
-12. Tidy.
+12. Update refactor reports for every file touched.
+
+    - Refresh the commit hash and file hash.
+    - Update coverage percentages if tests were added.
+    - Mark fixed items as closed and link to the ticket.
+    - Add any new tickets created during the work.
+    - Validate and push the wiki.
+
+13. Tidy.
 
     - Delete temporary files in `temp/` and `probes/`.
     - Do not delete refactor reports or method files.
