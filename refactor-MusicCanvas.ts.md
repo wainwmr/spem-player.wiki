@@ -47,6 +47,20 @@ Coverage gaps categorised:
 - **Should test:** `#getMousePos()` and `#getTouchPos()` coordinate transformation on narrow viewports.
 - **Skip:** `#showLoadingOnCanvas()` (transient UI), `#easeOutCubic()` (pure math, visually verified).
 
+## Bugs found
+
+### [#203](https://github.com/wainwmr/spem-player/issues/203) — `disconnectedCallback()` leaves canvas listeners and breaks reconnect
+
+`disconnectedCallback()` removes only the `wheel` listener. Five canvas listeners (`click`, `mousemove`, `touchstart`) remain attached because `.bind(this)` loses their references. On reconnect, `#init()` early-returns and the `wheel` listener is never re-added.
+
+### [#204](https://github.com/wainwmr/spem-player/issues/204) — Canvas click and touch return wrong bar on narrow viewports
+
+`#getMousePos()` and `#getTouchPos()` use incorrect coordinate transformation formulas that do not properly account for canvas padding relative to CSS viewport width. On a 200px viewport, clicking the left edge returns bar 3 instead of 0.
+
+### [#202](https://github.com/wainwmr/spem-player/issues/202) — `play()` spawns duplicate animation loops
+
+Closed as duplicate of [#98](https://github.com/wainwmr/spem-player/issues/98). Same root cause (no stored rAF handle). Probe test and reproduction steps posted on #98.
+
 ## Call frequency
 
 - Instantiated once per page load (`<music-canvas>` in `index.html`).
@@ -104,6 +118,6 @@ Bugs already on the board for this file:
 - [#178](https://github.com/wainwmr/spem-player/issues/178) — `processLilypond()` accumulates duplicate entries (Specified)
 - [#181](https://github.com/wainwmr/spem-player/issues/181) — `seek()` crashes at bar boundaries (Closed)
 - [#195](https://github.com/wainwmr/spem-player/issues/195) — Canvas watcher timer leaks (Specified) — `MusicCanvasWatcher.ts`, not `MusicCanvas.ts`
-- [#202](https://github.com/wainwmr/spem-player/issues/202) — `play()` spawns duplicate animation loops (Specified)
+- [#202](https://github.com/wainwmr/spem-player/issues/202) — `play()` spawns duplicate animation loops (Closed as duplicate of #98)
 - [#203](https://github.com/wainwmr/spem-player/issues/203) — `disconnectedCallback()` leaves canvas listeners and breaks reconnect (Specified)
 - [#204](https://github.com/wainwmr/spem-player/issues/204) — Canvas click and touch return wrong bar on narrow viewports (Specified)
