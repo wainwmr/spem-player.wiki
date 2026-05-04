@@ -1,8 +1,8 @@
 # Refactor Report: MusicControls.ts
 
 - **Generated:** 2026-05-04
-- **Commit:** 9b6bc37
-- **Target file hash:** bfe9fc8ba2453eb1a036d418d6751d209dbc5513
+- **Commit:** 4c94422
+- **Target file hash:** 3fc6801e44bde861ebd14d241d71f1c3088b41b8
 
 ## File-level summary
 
@@ -27,7 +27,7 @@ Moderate error proneness. The dominant risk categories are:
 
 - **Async state management:** `play()` schedules a `requestAnimationFrame` loop that is not cancellable. Calling `play()` while already playing (via `setChoir`, `setPart`, `setRecording`, or `setPlaying`) spawns duplicate loops.
 - **DOM lifecycle gaps:** `connectedCallback()` appends DOM without checking for existing children, and event listeners are bound with `.bind(this)` which creates unremovable references.
-- **Input validation gaps:** `setBar()` and `#handleControlsChanged()` convert input values with `Number()` but do not validate the result, allowing `NaN` to propagate to the audio element and the UI.
+- **Input validation gaps:** `setBar()` converts input values with `Number()` but does not validate the result, allowing `NaN` to propagate to the audio element and the UI. `#handleControlsChanged()` now validates and clamps bar input (fixed in #184).
 
 Emotional indicators: all console.logs have been removed in recent commits. No commented-out code, no dead code. One `constructor()` that only calls `super()`.
 
@@ -39,7 +39,7 @@ Emotional indicators: all console.logs have been removed in recent commits. No c
 - **Duplicate DOM on reconnection:** `connectedCallback()` appends controls unconditionally. Attack vector: disconnect and reconnect the element, then count `select` elements; duplicates are present.
 - **Unremovable event listeners:** `this.#handleControlsChanged.bind(this)` creates a new function reference on every connection. Attack vector: connect, disconnect, connect again, then change a dropdown; the old bound handler still fires alongside the new one.
 - **Duplicate rAF loops:** `play()` defines a new `loop()` function and schedules it via `requestAnimationFrame` without checking whether a loop is already running. Attack vector: call `play()` twice in succession and observe two `music-controls-changed` events per frame.
-- **NaN input propagation:** `#handleControlsChanged()` assigns `this.bar = Number(this.barinput.value)` without validation. Attack vector: type a non-numeric string into the bar field, blur it, and observe the bar input display "NaN" and the audio jump to time 0.
+- **NaN input propagation:** `#handleControlsChanged()` now sanitises and clamps input (fixed in #184). `setBar()` still accepts unvalidated input from programmatic callers. Attack vector: programmatically call `setBar("abc")` and observe the bar input display "NaN".
 - **Loose equality in `isSameAudio()`:** Uses `!=` and `==` instead of strict operators. Attack vector: pass a numeric string that coerces to the same value and observe an unexpected cache hit.
 
 ## Test coverage
@@ -135,7 +135,7 @@ If `audio.src` is set to a non-existent file (network error, missing recording),
 
 ### B. setBar() accepts out-of-range bar values
 
-`setBar()` does not clamp `intbar` to the valid bar range (0 to `barCount`). A value of 140 or 141 passes through to `getTimeFromBar()`, which returns 0, silently resetting playback to the start.
+`setBar()` does not clamp `intbar` to the valid bar range (0 to `barCount`). A value of 140 or 141 passes through to `getTimeFromBar()`, which returns 0, silently resetting playback to the start. `#handleControlsChanged()` now clamps user input (fixed in #184), but programmatic calls via `setBar()` remain unvalidated.
 
 **What would confirm this:** programmatically call `setBar(140)` and observe that `audio.currentTime` becomes 0 and `barinput.value` becomes "140".
 
@@ -144,5 +144,5 @@ If `audio.src` is set to a non-existent file (network error, missing recording),
 - **[#10](https://github.com/wainwmr/spem-player/issues/10)** — Hitting space or arrows on iPad wiggles the page.
 - **[#179](https://github.com/wainwmr/spem-player/issues/179)** — Changing choir during playback doubles bar update rate.
 - **[#180](https://github.com/wainwmr/spem-player/issues/180)** — Play button stuck on loading spinner when autoplay is blocked.
-- **[#182](https://github.com/wainwmr/spem-player/issues/182)** — Typing in bar input changes choir.
-- **[#184](https://github.com/wainwmr/spem-player/issues/184)** — Bar input accepts invalid characters and NaN.
+- **[#182](https://github.com/wainwmr/spem-player/issues/182)** — Typing in bar input changes choir. **Fixed in PR #208.**
+- **[#184](https://github.com/wainwmr/spem-player/issues/184)** — Bar input accepts invalid characters and NaN. **Fixed in PR #208.**

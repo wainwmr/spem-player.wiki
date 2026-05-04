@@ -1,12 +1,12 @@
 # Refactor Report: smoke.spec.ts
 
 - **Generated:** 2026-05-04
-- **Commit:** 9b6bc37
-- **Target file hash:** e3981ceac23ae21fedc3ecbc048337de98b0d45c
+- **Commit:** e28015d
+- **Target file hash:** ad8c61b561f2e62f39467acbc66f725c7c0d9289
 
 ## File-level summary
 
-`e2e/smoke.spec.ts` (70 lines) contains five Playwright end-to-end smoke tests verifying basic application functionality: page load with custom elements, dark mode toggle, help panel open/close, URL parameter initialisation, and keyboard digit selection.
+`e2e/smoke.spec.ts` (96 lines) contains seven Playwright end-to-end smoke tests verifying basic application functionality: page load with custom elements, dark mode toggle, help panel open/close, URL parameter initialisation, keyboard digit selection, bar input validation, and keyboard shortcut leak prevention.
 
 ## Code character
 
@@ -23,11 +23,13 @@ No markers, no console output, no commented-out code, no dead code.
 - **Missing canvas interaction test:** No test verifies canvas hover or click behaviour. Attack vector: break `handleCanvasHover` or `handleCanvasClick` and observe that all smoke tests still pass.
 - **Missing score load test:** No test waits for or verifies SVG score loading. Attack vector: corrupt all SVG files and observe that page-load smoke test still passes (it only checks visibility, not content).
 - **Keyboard test is minimal:** Only digit "4" is tested. Attack vector: break handling for digits 1–3 or 5–8 and observe the smoke test still passes.
+- **Bar input validation tested:** `fill("999")` and `fill("-5")` verify clamping to max and min bar values. Attack vector: remove clamping in `#handleControlsChanged()` and observe the test fails.
+- **Keyboard leak tested:** `fill("2")` on the bar input verifies choir does not change. Attack vector: remove `class="control"` from the bar input and observe the test fails.
 
 ## Test coverage
 
 - **File:** `e2e/smoke.spec.ts` itself.
-- **Status:** 5 tests pass when run against a working build.
+- **Status:** 7 tests pass when run against a working build.
 - **Coverage:** N/A (e2e tests are excluded from Vitest coverage reporting).
 
 ## Call frequency
