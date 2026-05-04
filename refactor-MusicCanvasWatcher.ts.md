@@ -120,4 +120,5 @@ None identified.
 
 ## Already tracked
 
-- [#190](https://github.com/wainwmr/spem-player/issues/190) — "Canvas watcher shows stale part name after hovering all". Investigated and found to describe unreachable behaviour. Ticket to be closed as not planned.
+- [#190](https://github.com/wainwmr/spem-player/issues/190) — "Canvas watcher shows stale part name after hovering all". Investigated and found to describe unreachable behaviour. Closed as not planned.
+- [#195](https://github.com/wainwmr/spem-player/issues/195) — "Canvas watcher timer leaks on every hover". `setInterval` used for one-shot hide delay, causing timer accumulation. Status: **Specified**, Difficulty: **XS**.
