@@ -1,8 +1,8 @@
 # Refactor Report: MusicControls.ts
 
 - **Generated:** 2026-05-04
-- **Commit:** c8b18e03cff15877c4ca4569abcdf87f200ce24b
-- **Target file hash:** a50bb6e4436f15b34a253dad1256782f26899658
+- **Commit:** 12aa3d02adac8f5b745250683ed40163067de828
+- **Target file hash:** aca8d0f2bfa104fa80877b46ebf8584cfb83b951
 
 ## File-level summary
 
@@ -46,8 +46,8 @@ Emotional indicators: all console.logs have been removed in recent commits. No c
 
 - **File:** `src/test/controls.test.ts`
 - **Status:** 12 tests pass (~253ms).
-- **Coverage:** Statements 93.2%, Branches 73.84%, Functions 92.85%, Lines 97.35%.
-- **Uncovered lines:** 210 (barinput update inside rAF loop), 244–246 (`setRecording`).
+- **Coverage:** Statements 93.25%, Branches 73.52%, Functions 92.85%, Lines 97.38%.
+- **Uncovered lines:** 215 (`return` in `play()` catch block), 246–248 (`setRecording`).
 
 ### Must test
 
@@ -57,7 +57,7 @@ Emotional indicators: all console.logs have been removed in recent commits. No c
 ### Should test
 
 - ~~`play()` called while already playing to verify no duplicate rAF loops.~~ **Added in PR #210.**
-- `audio.play()` rejection path to verify spinner reset.
+- ~~`audio.play()` rejection path to verify spinner reset.~~ **Added in PR #211.**
 
 ### Skip
 
@@ -105,7 +105,7 @@ this.svgPause.style.display = "block";
 this.svgLoading.style.display = "none";
 ```text
 
-This is error-prone and already contributes to bug #180 (spinner stuck on rejection).
+This is error-prone and contributed to bug #180 (spinner stuck on rejection). A `try/catch` around `audio.play()` now manually resets icons on rejection (fixed in #211), but the repeated display pattern remains.
 
 **Recommended fix:** extract a private method `#setIcon(state: "play" | "pause" | "loading")`.
 
@@ -143,6 +143,6 @@ If `audio.src` is set to a non-existent file (network error, missing recording),
 
 - **[#10](https://github.com/wainwmr/spem-player/issues/10)** — Hitting space or arrows on iPad wiggles the page.
 - **[#179](https://github.com/wainwmr/spem-player/issues/179)** — Changing choir during playback doubles bar update rate. **Fixed in PR #210.**
-- **[#180](https://github.com/wainwmr/spem-player/issues/180)** — Play button stuck on loading spinner when autoplay is blocked.
+- **[#180](https://github.com/wainwmr/spem-player/issues/180)** — Play button stuck on loading spinner when autoplay is blocked. **Fixed in PR #211.**
 - **[#182](https://github.com/wainwmr/spem-player/issues/182)** — Typing in bar input changes choir. **Fixed in PR #208.**
 - **[#184](https://github.com/wainwmr/spem-player/issues/184)** — Bar input accepts invalid characters and NaN. **Fixed in PR #208.**
