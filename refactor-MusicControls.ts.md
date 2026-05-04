@@ -1,21 +1,21 @@
 # Refactor Report: MusicControls.ts
 
 - **Generated:** 2026-05-04
-- **Commit:** 4c94422
-- **Target file hash:** 3fc6801e44bde861ebd14d241d71f1c3088b41b8
+- **Commit:** c8b18e03cff15877c4ca4569abcdf87f200ce24b
+- **Target file hash:** a50bb6e4436f15b34a253dad1256782f26899658
 
 ## File-level summary
 
-`src/ts/MusicControls.ts` (269 lines) implements the `music-controls` custom element: audio playback control, play/pause/loading icons, and input widgets for choir, part, and bar selection. It manages an HTML5 `Audio` element and synchronises playback position with the global bar state via `getBarFromTime` and `getTimeFromBar`.
+`src/ts/MusicControls.ts` (277 lines) implements the `music-controls` custom element: audio playback control, play/pause/loading icons, and input widgets for choir, part, and bar selection. It manages an HTML5 `Audio` element and synchronises playback position with the global bar state via `getBarFromTime` and `getTimeFromBar`.
 
-**Architecture:**
+### Architecture
 
 - Extends `MusicElement`, inheriting attribute-change propagation and custom event dispatch.
 - Creates DOM elements (selects, input, SVG icons) in `connectedCallback()`.
 - Playback loop uses `requestAnimationFrame` to poll `audio.currentTime` and fire `music-controls-changed` events.
 - Audio file selection logic maps choir/part/recording to MP3 filenames.
 
-**Key data structures:**
+### Key data structures
 
 - `audio: Audio` — HTML5 Audio element.
 - `barinput`, `choirselect`, `partselect` — DOM input widgets.
@@ -25,7 +25,7 @@
 
 Moderate error proneness. The dominant risk categories are:
 
-- **Async state management:** `play()` schedules a `requestAnimationFrame` loop that is not cancellable. Calling `play()` while already playing (via `setChoir`, `setPart`, `setRecording`, or `setPlaying`) spawns duplicate loops.
+- **Async state management:** `play()` schedules a `requestAnimationFrame` loop. A `#isLooping` guard now prevents duplicate loops when `play()` is called while already playing (fixed in #179).
 - **DOM lifecycle gaps:** `connectedCallback()` appends DOM without checking for existing children, and event listeners are bound with `.bind(this)` which creates unremovable references.
 - **Input validation gaps:** `setBar()` converts input values with `Number()` but does not validate the result, allowing `NaN` to propagate to the audio element and the UI. `#handleControlsChanged()` now validates and clamps bar input (fixed in #184).
 
@@ -38,28 +38,28 @@ Emotional indicators: all console.logs have been removed in recent commits. No c
 - **Placeholder:** None.
 - **Duplicate DOM on reconnection:** `connectedCallback()` appends controls unconditionally. Attack vector: disconnect and reconnect the element, then count `select` elements; duplicates are present.
 - **Unremovable event listeners:** `this.#handleControlsChanged.bind(this)` creates a new function reference on every connection. Attack vector: connect, disconnect, connect again, then change a dropdown; the old bound handler still fires alongside the new one.
-- **Duplicate rAF loops:** `play()` defines a new `loop()` function and schedules it via `requestAnimationFrame` without checking whether a loop is already running. Attack vector: call `play()` twice in succession and observe two `music-controls-changed` events per frame.
+- **Duplicate rAF loops:** ~~`play()` defines a new `loop()` function and schedules it via `requestAnimationFrame` without checking whether a loop is already running.~~ **Fixed in PR #210.** `play()` now returns early if `#isLooping` is true. The guard is cleared in `pause()` and when the loop terminates.
 - **NaN input propagation:** `#handleControlsChanged()` now sanitises and clamps input (fixed in #184). `setBar()` still accepts unvalidated input from programmatic callers. Attack vector: programmatically call `setBar("abc")` and observe the bar input display "NaN".
 - **Loose equality in `isSameAudio()`:** Uses `!=` and `==` instead of strict operators. Attack vector: pass a numeric string that coerces to the same value and observe an unexpected cache hit.
 
 ## Test coverage
 
 - **File:** `src/test/controls.test.ts`
-- **Status:** 10 tests pass (~145ms).
-- **Coverage:** Statements 92.94%, Branches 73.01%, Functions 92.85%, Lines 97.26%.
-- **Uncovered lines:** 205 (`music-controls-changed` inside the rAF loop), 236–238 (`setRecording`).
+- **Status:** 12 tests pass (~253ms).
+- **Coverage:** Statements 93.2%, Branches 73.84%, Functions 92.85%, Lines 97.35%.
+- **Uncovered lines:** 210 (barinput update inside rAF loop), 244–246 (`setRecording`).
 
-**Must test:**
+### Must test
 
 - `setBar()` with non-numeric input to verify NaN handling.
 - `connectedCallback()` on reconnection to verify no duplicate DOM.
 
-**Should test:**
+### Should test
 
-- `play()` called while already playing to verify no duplicate rAF loops.
+- ~~`play()` called while already playing to verify no duplicate rAF loops.~~ **Added in PR #210.**
 - `audio.play()` rejection path to verify spinner reset.
 
-**Skip:**
+### Skip
 
 - `isSameAudio()` with malformed URLs — requires manual URL manipulation.
 - `getMP3filename()` with out-of-range part indices — UI dropdown constrains inputs.
@@ -103,7 +103,7 @@ The same three-line pattern is repeated in `play()`, `pause()`, and the audio lo
 this.svgPlay.style.display = "none";
 this.svgPause.style.display = "block";
 this.svgLoading.style.display = "none";
-```
+```text
 
 This is error-prone and already contributes to bug #180 (spinner stuck on rejection).
 
@@ -142,7 +142,7 @@ If `audio.src` is set to a non-existent file (network error, missing recording),
 ## Already tracked
 
 - **[#10](https://github.com/wainwmr/spem-player/issues/10)** — Hitting space or arrows on iPad wiggles the page.
-- **[#179](https://github.com/wainwmr/spem-player/issues/179)** — Changing choir during playback doubles bar update rate.
+- **[#179](https://github.com/wainwmr/spem-player/issues/179)** — Changing choir during playback doubles bar update rate. **Fixed in PR #210.**
 - **[#180](https://github.com/wainwmr/spem-player/issues/180)** — Play button stuck on loading spinner when autoplay is blocked.
 - **[#182](https://github.com/wainwmr/spem-player/issues/182)** — Typing in bar input changes choir. **Fixed in PR #208.**
 - **[#184](https://github.com/wainwmr/spem-player/issues/184)** — Bar input accepts invalid characters and NaN. **Fixed in PR #208.**
