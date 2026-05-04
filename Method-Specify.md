@@ -57,6 +57,8 @@ When specifying, the ticket body or comment must contain at minimum the followin
 
 10. **Test plan** — specific test cases, inputs, and expected outputs. Note which existing test files to extend or which new files to create. If manual visual testing is required, describe exactly what to look for.
 
+    **E2E consideration.** If the bug involves browser rendering, viewport scaling, touch input, CSS behaviour, or audio/video sync, include at least one Playwright test case. Keep unit tests as the primary fast-feedback layer.
+
 11. **Dependencies** — other tickets or refactorings this blocks or is blocked by. Include "None" if there are none.
 
 12. **Open questions** — anything that needs Mark's input before work can start. Include "None" if there are none.

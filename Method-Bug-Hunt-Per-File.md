@@ -76,6 +76,18 @@ Report:
 - Coverage percentages: statements, branches, functions, lines.
 - Which branches/paths are untested.
 
+#### Browser-rendering check
+
+If the target file involves any of the following, explicitly consider whether an e2e test is needed and whether the existing Playwright suite covers it:
+
+- Viewport width, DPI, or CSS scaling
+- Canvas or SVG rendering
+- Touch gestures or mouse coordinates
+- Animations or transitions
+- Audio or video synchronisation
+
+If yes, note this in the test plan when ticketing.
+
 #### Prioritising coverage gaps
 
 Not every uncovered branch deserves a test. For each gap, apply the coaching questions used for the Python scripts:

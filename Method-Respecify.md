@@ -8,7 +8,7 @@ Review a ticket already in **Specified** (or any status) against the specificati
 
 1. Reads the current issue body.
 2. Checks each required section (Description, Current state, Root cause, Scope, Recommended fix, Test plan, Dependencies, Open questions).
-3. If every section is present and sufficiently detailed, reports that the ticket meets the standard and takes no further action.
+3. If every section is present and sufficiently detailed, reports that the ticket meets the standard and takes no further action. When checking the **Test plan**, explicitly verify that e2e tests are considered for browser-rendering, viewport, touch, or CSS bugs. If the bug involves these areas and the test plan is unit-test only, flag it.
 4. If any section is missing, too brief, or lacks concrete detail (file names, function names, line numbers, data structures), re-runs the specification task:
    - Re-reads the source code around the referenced location.
    - Adds the missing information to the issue body or as a follow-up comment, without duplicating existing content.
