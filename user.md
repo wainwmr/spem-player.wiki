@@ -67,25 +67,10 @@ description: "Andrew's baseline interaction rules for Kimi CLI. UK environmental
 
 - `syn <word>` - provide approximately ten synonyms for the given word or phrase
 - `boot` - run session startup checks and report briefly
+- `delint <file>` - run appropriate linter and fixer for the file type. See `~/.local/bin/method-delint.md`
+- `handover` - mid-session checkpoint. See `~/.local/bin/method-handover.md`
 - `remind <YYYY-MM-DD> <question>` - add a dated reminder to the project's `AGENTS-LOCAL.md` (see below)
-- `handover` - mid-session checkpoint. Details in the "Handover" section below
-- `bye` - run logoff checks before ending the session
-
-### Handover (`handover`)
-
-When the `handover` command is used:
-
-1. Write a handover document to `temp/HANDOVER.md` (create `temp/` if it does not exist).
-2. The document must contain a structured narrative covering:
-   - What we are currently doing (the active task)
-   - What the next step is
-   - Any open questions, blockers, or decisions pending
-   - Any files currently being edited or created
-   - Any git state that matters (uncommitted changes, active branches, open PRs)
-   - Any process or skill changes made during the session
-   - Active plans and their status
-3. Check the project's `AGENTS-LOCAL.md` for a `## Handover` section. If present, execute any project-specific handover tasks listed there (for example, reporting board state).
-4. Report to the user that the handover file has been written and summarise its contents briefly.
+- `bye` - run logoff checks before ending the session. See `~/.local/bin/method-bye.md`
 
 ### Reminder Mechanism
 
@@ -99,7 +84,7 @@ When the `remind` command is used, or when the user asks to "set a reminder":
 
 <!-- Agents: check the current date against the reminder date.
      If today >= reminder date, ask the user the question below. -->
-```
+```text
 
 - Append the new reminder:
 
@@ -115,30 +100,11 @@ In every subsequent session, read `AGENTS-LOCAL.md` and compare the current date
 
 Do not delete or mark reminders as complete unless the user explicitly confirms they are done. If a reminder's date has passed and the user wants to defer or modify it rather than complete it, update the date or question in `AGENTS-LOCAL.md`. Never remove a reminder without explicit user confirmation.
 
-### Logoff Checks (`bye`)
-
-When the `bye` command is used, perform these checks in order:
-
-1. Run the `handover` command to summarise the current state and pending items
-2. Update all project documentation: `AGENTS.md`, `AGENTS-LOCAL.md`, and any active plans
-3. Check for plans. For each plan, state which project or folder it belongs to (from its content or path context). Report the project, plan title, and status. Look for loose ends, stale items, or new reminders that need setting. Ask the user about anything unclear.
-4. Read `AGENTS-LOCAL.md` and report any upcoming reminders (future `Ask on or after` dates). Also check for a `## Logoff` section (or similar project-specific logoff instructions) and run any tasks listed there.
-
 ## Sessions
 
-At the start of every session, before responding to the first message, perform these checks and report briefly, expanding only if something requires attention:
+At the start of every session, before responding to the first message, run the `boot` method (`~/.local/bin/method-boot.md`). Report briefly, expanding only if something requires attention.
 
-- Check for `temp/HANDOVER.md`. If it exists, read it to rebuild context from the previous session, then delete it.
-- Read all project documentation:
-  - `AGENTS.md` and `AGENTS-LOCAL.md`
-  - Any active plans that relate to this project
-- Run any startup tasks in `AGENTS.md` and `AGENTS-LOCAL.md`
-- Check the `Reminders` section in `AGENTS-LOCAL.md` for any past or current reminders. If any are due, ask the user the recorded question.
-- Confirm which skills are loaded for this session. If the dev-coach (Bob) or ai-coach (Clive) skill is not loaded, report this as a missing skill.
-- Check for configured MCP servers. Report which servers are installed and a one-line summary of what each does
-- Check whether stored credentials are available for external services (e.g. `echo url=<https://github.com> | git credential fill' for GitHub tokens). On Windows, this queries the Windows Credential Manager. Report what you find
-- Check whether the workspace folder is a git repo; if so, report the repo name and current branch
-- Training check: read `~/.kimi/skills/training/active_theme` to find the current theme, then read that theme's `progress.md`. Identify the next `not_started` or `introduced` topic. Offer a 3–5 minute micro-lesson. If the user says "skip", "not today", or similar, respect that. If all topics in the active theme are `practised` or `mastered`, suggest switching to another theme or offer a review session.
+The `boot` method covers: handover check, project documentation, skill confirmation, MCP servers, credentials, git state, training, and delegation to the project-specific startup method.
 
 Thinking blocks are invisible to the user; all status, reasoning, and discoveries must appear as readable text.
 
@@ -162,7 +128,7 @@ Before writing logic that assumes a schema shape, always print a sample record's
 ```python
 for opt in field.get("options", []):
     print(f"{opt['name']}: keys = {list(opt.keys())}")
-```
+```text
 
 Never assume a field exists because it is visible in the GitHub web UI. The CLI JSON schema is often a subset.
 
@@ -171,6 +137,12 @@ Never assume a field exists because it is visible in the GitHub web UI. The CLI 
 - **Never use Unix `<<` heredoc syntax in PowerShell** — the `<` operator is reserved and produces a parser error. Use PowerShell here-strings (`@"..."@`), write a temporary file, or pipe from `Write-Output` instead.
 - **Never attempt Python one-liners in PowerShell** — this rule exists because repeated failures have been caused by pipes, quotes, braces, and dollar signs being parsed by the shell before reaching Python. Treat this as a hard rule, not a preference. Write a temporary `.py` file instead. If you find yourself reaching for a one-liner, stop and write the temp file.
 - **Never redirect `gh` or `git` output to a temp file with `>` or `Out-File`** — PowerShell transcodes to UTF-16-LE with BOM, breaking Python `json.load()`. Capture directly with Python `subprocess.run()` instead. Never debug encoding after the fact; avoid the redirect.
+- **Never use `&&` or `||` in PowerShell** — they are not valid statement separators. Use `;` for sequential commands, or write a Python temp script for conditional logic.
+- **Always quote paths that contain spaces** — `Get-ChildItem src/scores/Hugh Keyte/modern` splits on the space and fails. Use quotes: `Get-ChildItem "src/scores/Hugh Keyte/modern"`.
+- **Never rely on tilde expansion (`~`) in PowerShell arguments** — `~/.local/bin/script.py` resolves relative to the working directory, not the home directory. Use `$env:USERPROFILE\.local\bin\script.py` or absolute paths.
+- **Never use `findstr` on JSON or UTF-8 files** — `findstr` does not handle UTF-8 BOM correctly and produces "Unexpected UTF-8 BOM" errors. Filter JSON with Python instead.
+- **`gh api` does not accept a `--json` flag** — unlike `gh issue view` or `gh pr view`, `gh api` uses `--field`, `--header`, and `--jq` for output shaping. Do not pass `--json` to `gh api`.
+- **When using `argparse` subparsers on Windows, required parent-parser arguments must come BEFORE the subcommand** — or, better, duplicate the required arguments in each subparser. This affects `gh_project_helper.py` and any custom CLI scripts.
 
   Safe pattern for `gh project` JSON:
 
@@ -184,7 +156,17 @@ Never assume a field exists because it is visible in the GitHub web UI. The CLI 
   data = json.loads(result.stdout)
   ```
 
-  The helper script at `~/.local/bin/gh_project_helper.py` wraps this pattern.
+  The helper script at `~/.local/bin/gh_project_helper.py` wraps this pattern. Note: on Windows, pass `--project` and `--owner` AFTER the subcommand (e.g., `gh_project_helper.py items --project 2 --owner wainwmr`).
+
+  **Session analyser:** `~/.local/bin/parse_sessions.py` parses Kimi session `wire.jsonl` files to extract Shell tool failures. Use it to audit past sessions for recurring command errors.
+
+  **Alternative to PowerShell:** Git Bash is installed at `C:\Program Files\Git\bin\bash.exe`. For multi-step commands or anything involving pipes, quotes, or `&&`, use `bash -c "..."` instead of PowerShell. Example:
+
+  ```console
+  bash -c "git status --short && git log --oneline -5"
+  ```
+
+  **Safe shell wrapper:** `~/.local/bin/safe_shell.py` runs commands via Python subprocess and returns structured JSON, avoiding all PowerShell pitfalls. Use it when you need stdout/stderr/exit_code in a reliable format.
 
   When `gh` CLI JSON output is incomplete, try `gh api graphql` before assuming the data is inaccessible. The CLI JSON schema is often a subset of what the GraphQL API exposes.
 
