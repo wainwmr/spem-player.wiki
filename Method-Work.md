@@ -52,6 +52,7 @@ Work through a ticket.
 5. Set the primary ticket status to **In Progress** on the board.
 
    - If bundling, move all bundled tickets to In Progress.
+   - Remove the `specified` label from the ticket when moving to In Progress.
 
 6. Write unit tests and e2e tests. Run them and confirm they fail (red).
 
@@ -75,6 +76,9 @@ Work through a ticket.
 10. If bundling additional tickets, loop back to step 6 for each ticket and repeat steps 6-9 on the same branch.
 
 11. Publish. Follow `method-publish.md`.
+
+   - After the PR is successfully opened, move the board item from **In Progress** to **Ready for Dev**.
+   - This is the developer's out-tray: the PR is open and awaiting Mark's review.
 
 12. Update refactor reports for every file touched.
 

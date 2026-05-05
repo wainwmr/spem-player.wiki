@@ -32,16 +32,16 @@ Raw counts are not enough. This method interprets the board state in context: wh
 4. Report core counts.
 
    - Open bugs (type = bug, status not Done or Ready for Main).
-   - Items needing specification (status = Todo or no status).
-   - Items assigned to you that are Todo or Specified.
+   - Items needing specification (status = Todo or no status, without `specified` label).
+   - Items assigned to you that are Todo without the `specified` label.
    - Items in In Progress.
 
 5. Grouped ticket summary (consult Bob).
 
    - Summarise tickets that need the user's attention:
-     - Unspecified items (Todo, ready to specify or not).
-     - Assigned items (Todo and Specified).
-     - Stale items (In Progress with no recent branch activity, or Specified idle for two weeks).
+     - Unspecified items (Todo without `specified` label, ready to specify or not).
+     - Assigned items (Todo without `specified` label).
+     - Stale items (In Progress with no recent branch activity, or Todo with `specified` label idle for two weeks).
    - Ask Bob:
      - "Here are the assigned tickets: [list]. Do you see any that share a root cause, files, or testing approach and should be bundled?"
      - "Are there any tickets here that should be prioritised over others?"

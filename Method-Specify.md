@@ -11,8 +11,8 @@ Assess and specify a ticket. The agent:
 1. **Verifies the issue exists.** Run `gh issue view <number>` and cross-check against `gh project item-list 2 --owner wainwmr`. Do not trust `tests-local/method-bug-hunt-per-file.md`, or `refactor-*.md` for issue numbers. These files may contain stale, invented, or locally-assigned references that collide with real issue numbers. If the number does not resolve to an existing issue, stop and report the discrepancy to the user.
 
 2. **Determines whether this is a specification or a re-specification.**
-   - If the ticket status is **Todo** and no specification comment exists, treat as **specification**.
-   - If the ticket status is **Specified** (or a specification comment already exists), treat as **re-specification**. Read the existing specification. The agent will later post a delta comment showing only what is new, corrected, or withdrawn.
+   - If the ticket status is **Todo**, no `specified` label is present, and no specification comment exists, treat as **specification**.
+   - If the ticket has the `specified` label (or a specification comment already exists), treat as **re-specification**. Read the existing specification. The agent will later post a delta comment showing only what is new, corrected, or withdrawn.
 
 3. **Reads prior investigation, then the source code.**
    - For every file the ticket touches, consult [File Mappings](File-Mappings) to find the group's refactor report, then read that report first. The refactor report is the canonical prior investigation. Do not re-discover what is already documented.
@@ -46,7 +46,10 @@ Assess and specify a ticket. The agent:
 
    For **re-specification**, post a comment titled **Re-specification** containing only the delta: new findings, corrected root cause, revised scope, withdrawn recommendations, and updated test plan. Quote brief excerpts from the old specification where context is needed. Do not repost unchanged sections.
 
-8. **Moves Status to Specified** (or leaves it as Specified for re-specification).
+8. **Applies the `specified` label** (or leaves it applied for re-specification).
+
+   - Run `gh issue edit <number> --add-label specified`.
+   - Do **not** change the board status. The item remains in **Todo**.
 
 9. **Deletes any temporary files** created during specification (draft specs in `temp/`, working data dumps, scratch scripts).
 

@@ -1,7 +1,7 @@
 # Method: Ticket Creation
 
 ```text
-ticket <title> [--type bug|todo|hack|build] [--area <area>] [--body <text>|--body-file <path>]
+ticket <title> [--type bug|feature|tech debt] [--area <area>] [--body <text>|--body-file <path>]
 ```
 
 Create a new ticket on the board. The agent runs `scripts/ticket.py`.
@@ -27,4 +27,4 @@ python scripts/ticket.py "Title" --type bug --area UI --body "$(Get-Content temp
 
 For **bug** tickets, the agent first runs an early duplicate scan on open board items (status not Done, not Ready for Main), matching on file name, function name, and symptom keywords. Threshold is conservative; a shared file name alone is not enough. If an obvious duplicate is found, the agent reports it and asks whether to add a comment to the existing ticket instead. If no duplicate is found, the ticket is created as normal.
 
-For **todo**, **hack**, and **build** tickets, the agent creates the ticket immediately without a duplicate scan.
+For **feature** and **tech debt** tickets, the agent creates the ticket immediately without a duplicate scan.

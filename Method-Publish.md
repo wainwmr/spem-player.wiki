@@ -56,3 +56,9 @@ After Mark merges the PR to `upstream/dev`:
 
 - Move board item Status to **Ready for Main**.
 - Delete the feature branch from origin: `git push origin --delete <branch-name>`
+
+## After publish
+
+After opening the PR:
+
+- Move board item Status from **In Progress** to **Ready for Dev**.
