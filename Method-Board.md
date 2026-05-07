@@ -36,12 +36,19 @@ Raw counts are not enough. This method interprets the board state in context: wh
    - Items assigned to you that are Todo without the `specified` label.
    - Items in In Progress.
 
-5. Grouped ticket summary (consult Bob).
+5. Check Review items for stale PRs.
+
+   - For each item in `Review` status, inspect its linked pull requests.
+   - Query each PR: `gh pr view <number> --repo wainwmr/spem-player --json state`.
+   - If any linked PR is `closed` or `merged`, report it. A ticket in `Review` with a closed PR means the board state is stale.
+   - Suggest action: reopen the PR if the branch still exists, or move the ticket back to `In Progress` if new work is needed.
+
+6. Grouped ticket summary (consult Bob).
 
    - Summarise tickets that need the user's attention:
      - Unspecified items (Todo without `specified` label, ready to specify or not).
      - Assigned items (Todo without `specified` label).
-     - Stale items (In Progress with no recent branch activity, or Todo with `specified` label idle for two weeks).
+     - Stale items (In Progress with no recent branch activity, Todo with `specified` label idle for two weeks, or Review with a closed linked PR).
    - Ask Bob:
      - "Here are the assigned tickets: [list]. Do you see any that share a root cause, files, or testing approach and should be bundled?"
      - "Are there any tickets here that should be prioritised over others?"
