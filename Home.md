@@ -28,6 +28,7 @@ Welcome to the Spem Player wiki. This is a collection of documentation, guides, 
 - [Handover](Method-Handover) — see [Session Startup](Session-Startup)
 - [Bye](Method-Bye) — see [Session Startup](Session-Startup)
 - [Delint](Method-Delint)
+- [Recover](Method-Recover)
 
 ## Coaching Skills
 
@@ -76,7 +77,3 @@ Every file in the repository belongs to a group with a canonical refactor report
 
 - [JSON files](refactor-json)
 - [LilyPond source](refactor-lilypond)
-
-## Bob is an Arsehole.  Evidence
-
-- [The Bob File](the-bob-file)
