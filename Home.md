@@ -77,3 +77,7 @@ Every file in the repository belongs to a group with a canonical refactor report
 
 - [JSON files](refactor-json)
 - [LilyPond source](refactor-lilypond)
+
+## Other
+
+- [The Bob File](The-Bob-File) — log of Bob's more memorable interventions
