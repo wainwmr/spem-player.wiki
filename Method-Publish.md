@@ -2,7 +2,7 @@
 
 ```text
 publish <branch-name>
-```
+```text
 
 Publish a feature branch as a pull request to `upstream/dev`.
 
@@ -32,9 +32,9 @@ Run this from the feature branch. If you are not on the feature branch, the wron
 
 5. Open PR to `upstream/dev`.
 
-   - Include `Fixes #NNN` in the description only if the PR actually implements or resolves the issue.
-   - Do not use `Fixes` for documentation-only PRs, specification work, or partial changes.
-   - If the PR is related but does not close the issue, use `Related to #NNN`.
+   - Include `See #NNN` in the PR description to link the PR to the board item.
+   - Never use `Fixes`, `Closes`, or `Resolves`. The default branch is `dev`, so these keywords would close the issue upon merge to `dev`, bypassing `Ready for Main`.
+   - Mark intends to change the repository so PRs target `main` directly after 2026-06-09 (post-concert freeze). At that point, `Fixes #NNN` will become safe and preferred. Until then, use `See #NNN` only.
 
 6. Verify the PR opened successfully.
 
@@ -61,4 +61,4 @@ After Mark merges the PR to `upstream/dev`:
 
 After opening the PR:
 
-- Move board item Status from **In Progress** to **Ready for Dev**.
+- Move board item Status from **In Progress** to **Review**.
