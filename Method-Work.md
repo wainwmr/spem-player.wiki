@@ -77,7 +77,7 @@ Work through a ticket.
 
 11. Publish. Follow `method-publish.md`.
 
-   - After the PR is successfully opened, move the board item from **In Progress** to **Ready for Dev**.
+   - After the PR is successfully opened, move the board item from **In Progress** to **Review**.
    - This is the developer's out-tray: the PR is open and awaiting Mark's review.
 
 12. Update refactor reports for every file touched.
