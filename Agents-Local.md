@@ -93,6 +93,24 @@ Local fork: `wainwright1000/spem-player`.
 - **Ask on or after:** 2026-05-07
 - **Question:** "Has PR #214 been merged? If so, delete the branch: `git push origin --delete fix/207-nunquam-typo`"
 
+### Test the recover command
+
+- **Set:** 2026-05-05
+- **Ask on or after:** 2026-05-08
+- **Question:** "Have we tested the `recover` command? Run it against the current or a recent session to verify it detects compaction points, scans post-compaction activity, and reports issues correctly. If it fails or produces nonsense, fix `tests-local/method-recover.md` and the logic before relying on it."
+
+### Test safe_shell.py and gh_project_helper.py
+
+- **Set:** 2026-05-05
+- **Ask on or after:** 2026-05-08
+- **Question:** "Have we tested `~/.local/bin/safe_shell.py` and `~/.local/bin/gh_project_helper.py`? Verify that safe_shell runs a simple command and returns valid JSON, and that gh_project_helper accepts arguments after the subcommand on Windows. If either fails, fix the script and update documentation."
+
+### Test parse_sessions.py
+
+- **Set:** 2026-05-05
+- **Ask on or after:** 2026-05-08
+- **Question:** "Have we tested `~/.local/bin/parse_sessions.py`? Run it and verify it finds the most recent sessions, extracts Shell failures, and writes valid JSON to `temp/session_failures.json`. If it fails or produces no output, fix the script."
+
 ## Local Directory Layout
 
 The following directories are excluded from git via `.git/info/exclude`.
