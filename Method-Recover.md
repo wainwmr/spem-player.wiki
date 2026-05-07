@@ -43,11 +43,11 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
 
 4. Audit for errors.
 
-   Using your full knowledge of skills, methods, and project state, check for:
+   Using your full knowledge of skills, methods, and project state, check for problems such as:
 
    - **Misinterpretations:** Did you misunderstand a user request because you had lost prior context about their intent?
    - **Skipped instructions:** Did you violate user skill rules (e.g., used a Python one-liner in PowerShell, failed to run diagnostics after a file write)?
-   - **Method violations:** Did you skip steps in `method-boot.md`, `method-startup.md`, or `method-work.md`?
+   - **Method violations:** Did you skip steps in the task you were doing when compacted?
    - **Corrupted files:** Did you write or edit a file with non-ASCII content without verifying bytes? Did you use `Out-File` or `>` and produce UTF-16-LE BOM?
    - **Stale plans:** Did you act on an outdated plan because you had lost the context that it had been superseded?
    - **False assumptions:** Did you assume a file existed, a branch was current, or a ticket was in a particular status without checking?
@@ -62,12 +62,8 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
 
    - For `fix now` items: correct the mistake immediately (revert a bad edit, re-run a skipped check, update a stale reference).
    - For `discuss` items: present the issue to the user and ask how to proceed.
-   - For `note` items: add a brief reminder to `temp/HANDOVER.md` or `AGENTS-LOCAL.md` if appropriate.
 
 7. Write a recovery summary.
-
-   - Append a short paragraph to `temp/HANDOVER.md` describing what was lost, what went wrong, and what was fixed.
-   - This helps future sessions understand the gap.
 
 ## Output Format
 
@@ -87,6 +83,7 @@ Recover found N issues:
 
 ## Limitations
 
-- You cannot recover knowledge that was in the compacted context. You can only detect and fix mistakes caused by its absence.
+- You cannot recover knowledge that was in the compacted context. You can only detect and fix mistakes caused by its absence
+and identify steps needed to refresh needed knowledge.
 - If the user had given critical instructions in the compacted portion and you have no record of them, you must ask.
 - `wire.jsonl` and `context.jsonl` are read-only. Do not modify them.
