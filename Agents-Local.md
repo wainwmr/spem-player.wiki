@@ -327,8 +327,8 @@ The board uses five statuses with a label-based specification gate:
   label indicates readiness to work. Exit when a developer claims it.
 - **In Progress**: Coding started, branch created. Exit when code is complete,
   tests pass, and the PR is opened.
-- **Ready for Dev**: PR opened to `upstream/dev`, awaiting Mark's review and
-  merge. This is the developer's out-tray.
+- **Review**: PR opened to `upstream/dev`, awaiting Mark's review. This is the
+  developer's out-tray.
 - **Ready for Main**: Merged to `dev`, awaiting the `dev` to `main` bulk merge.
 - **Done**: On `main`, running in production.
 
@@ -337,7 +337,7 @@ Our PRs target `upstream/dev`. Mark merges `dev` to `main` when ready.
 Status transitions are performed by the agent at the following points:
 
 - `work` moves an item from Todo (with `specified` label) to In Progress.
-- Publishing a PR moves an item from In Progress to Ready for Dev.
+- Publishing a PR moves an item from In Progress to Review.
 - Mark's merge of the PR to `dev` moves an item to Ready for Main.
 - Mark's merge of `dev` to `main` moves an item from Ready for Main to Done.
 
