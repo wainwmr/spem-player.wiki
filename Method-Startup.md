@@ -33,7 +33,11 @@ Run project-specific startup checks for the Spem Player project.
    - Latest commit timestamp on `upstream/dev` (proxy for "last online").
    - Recent issues and PRs opened by Mark.
    - Review activity by Mark on the user's open PRs.
-   - Status of open PRs: title, branch, age, review status, changes since last session, old PRs needing a nudge.
+   - Status of open PRs. Run:
+     ```console
+     gh pr list --repo wainwmr/spem-player --state open --author wainwright1000 --json number,title,reviewDecision
+     ```text
+     Report any PR with `reviewDecision == CHANGES_REQUESTED`.
    - Summarise: when was Mark last active and what was he working on?
 
 5. Delegate board intelligence to `tests-local/method-board.md`.
