@@ -1,6 +1,8 @@
+# Method: Boot
+
 ```text
 boot
-```
+```text
 
 Run session startup checks.
 
@@ -13,7 +15,7 @@ This method covers global, cross-project checks. Project-specific startup is del
 1. Check for `temp/HANDOVER.md` in the working directory.
 
    - If it exists, read it to rebuild context from the previous session.
-   - Delete it only if the user explicitly says to. Otherwise leave it.
+   - Delete it after reading. The new session will create a fresh handover file and append to it throughout the session.
 
 2. Read all project documentation.
 

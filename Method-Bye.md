@@ -1,3 +1,5 @@
+# Method: Bye
+
 ```text
 bye
 ```

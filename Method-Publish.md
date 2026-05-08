@@ -14,6 +14,7 @@ Run this from the feature branch. If you are not on the feature branch, the wron
 
    - Verify the working tree is clean.
    - Verify `upstream/dev` has not moved since branching using `git merge-base --is-ancestor upstream/dev HEAD`. If `upstream/dev` is not an ancestor, rebase the feature branch onto `upstream/dev`. If rebase hits conflicts, stop, resolve, and restart publish.
+   - If you have multiple tickets that modify the same file, consider bundling them into a single PR with separate commits. This avoids repeated merge conflicts in the same file. If bundling is inappropriate (the tickets are conceptually separate), ensure each branch is rebased onto the latest `upstream/dev` immediately before publishing, and accept that conflicts may still arise.
    - Run `npm run build:ohm` if the branch touches `src/ohmjs/` files.
    - Run the full Vitest suite. If tests fail, stop and fix before publishing.
    - Run e2e tests if the branch includes Playwright tests.
@@ -26,7 +27,8 @@ Run this from the feature branch. If you are not on the feature branch, the wron
 
 4. Push the branch to origin.
 
-   - `git push origin <branch-name>`
+   - `git push -u origin <branch-name>`
+   - The `-u` (or `--set-upstream`) flag ensures the local branch tracks `origin/<branch-name>`. Without this, the local branch has no upstream configured, which causes Git and VS Code to treat it as unpublished even though the remote branch exists.
 
 5. Open PR to `upstream/dev`.
 
@@ -40,6 +42,8 @@ Run this from the feature branch. If you are not on the feature branch, the wron
    Open the board at `https://github.com/users/wainwmr/projects/2`, find the item, click it,
    then under `Development` click `Link pull request` and select the PR.
    This makes the PR visible directly on the board item.
+
+   If you are bundling tickets into a single PR, remove the old closed PR from the board item's linked PRs and add the new one. Board items retain links to closed PRs unless manually updated.
 
 7. Verify the PR opened successfully.
 

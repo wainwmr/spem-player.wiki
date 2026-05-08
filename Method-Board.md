@@ -37,9 +37,9 @@ Raw counts are not enough. This method interprets the board state in context: wh
 5. Check Review items for stale PRs.
 
    - For each item in `Review` status, inspect its linked pull requests.
-   - Query each PR: `gh pr view <number> --repo wainwmr/spem-player --json state`.
-   - If any linked PR is `closed` or `merged`, report it. A ticket in `Review` with a closed PR means the board state is stale.
-   - Suggest action: reopen the PR if the branch still exists, or move the ticket back to `In Progress` if new work is needed.
+   - Query each PR: `gh pr view <number> --repo wainwmr/spem-player --json state,mergedAt`.
+   - If any linked PR is `merged`, the ticket should be in **Ready for Main**, not **Review**. Report the stale status.
+   - If any linked PR is `closed` with `mergedAt: null` (closed without merging), the board link is stale. This happens when a PR was bundled into another or abandoned. Suggest action: update the board item's linked PR to the replacement PR, or move the ticket back to **In Progress** if new work is needed.
 
 6. Grouped ticket summary (consult Bob).
 

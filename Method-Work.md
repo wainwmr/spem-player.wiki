@@ -13,6 +13,12 @@ Work through a ticket.
 
 ## Steps
 
+0. Pre-flight.
+
+   - Check the working tree: `git status --short`. If dirty, stop and ask the user whether to stash, commit, or abort.
+   - Check the current branch: `git branch --show-current`. Record it in `temp/HANDOVER.md` under `## Starting Branch` so a future session knows where to return if compaction occurs.
+   - Verify `upstream` and `origin` remotes exist.
+
 1. Read all relevant material.
 
    - The full ticket specification.
@@ -20,6 +26,7 @@ Work through a ticket.
    - Any closely related tickets that are Specified or Todo.
    - Existing test coverage for the affected files.
    - The `method-publish.md` procedure if you have not published recently.
+   - **Open PR overlap check:** list your open PRs (`gh pr list --repo wainwmr/spem-player --state open --author '@me' --json number,title`) and note any that touch the same files as this ticket. If overlap exists, flag it to Bob in Step 2.
 
 2. Consult Bob. Follow the consultation protocol in the dev-coach skill. The agent plays both roles.
 
@@ -28,20 +35,27 @@ Work through a ticket.
      - Related tickets identified, and whether they share a root cause or files.
      - Coverage gaps found in refactor reports.
      - Planned testing approach: unit tests (Vitest), e2e tests (Playwright), or both.
+     - Any open PRs that touch the same files (from Step 1).
    - **Bob responds** (clearly introduced, e.g. `**Bob:**`):
      - Whether to bundle closely related tickets or keep the work atomic.
      - Whether the testing approach is adequate.
      - Whether any trivial refactor items should be included as separate commits.
      - What the branch should be named.
+     - Whether overlapping open PRs create a sequencing risk.
    - **Kimi responds** to Bob — agreeing, disagreeing, or synthesising — before proceeding.
 
    The user must never be asked to answer Bob's questions.
 
 3. Sync with `upstream/dev`.
 
+   - `git fetch upstream`
+   - If the current branch is behind `upstream/dev`, rebase: `git rebase upstream/dev`
+   - If rebase conflicts: resolve them, then run `git diff --check` to detect leftover conflict markers (`<<<<<<<`, `=======`, `>>>>>>>`). Fix any markers and re-run the check before continuing.
+
 4. Create a feature branch from `upstream/dev`.
 
    - Use the name Bob agreed: `fix/<issue>-<brief-description>` or `feat/<issue>-<brief-description>`.
+   - Record the starting branch in `temp/HANDOVER.md` before checkout (see Step 0).
 
 5. Set the primary ticket status to **In Progress** on the board.
 
@@ -59,22 +73,30 @@ Work through a ticket.
 8. Rerun all tests and confirm they pass (green).
 
    - Run the full Vitest suite to catch regressions.
+   - Run `npm run lint` and `npx tsc --noEmit` to catch static errors that Vitest might miss.
    - Run e2e tests if Playwright tests were added. Ensure `npm run build` has been run first and browser binaries are installed.
    - If `npm run build` fails due to pre-existing formatting issues in unrelated files, use `npx vite build` to verify the production build. Do not reformat unrelated files.
+   - **Mid-work rebase:** if the branch has been active for more than one session or `upstream/dev` has new commits since Step 3, rebase onto `upstream/dev` now and rerun the full test suite. Resolve conflicts with `git diff --check` as in Step 3.
 
 9. Commit.
 
    - One commit per coherent thought: the fix, the tests, or a trivial refactor.
    - Write a clear commit message: `fix:`, `feat:`, `docs:`, `refactor:` prefix, imperative mood, no period at the end.
+   - Do not amend commits that have already been pushed. Add new commits on top for corrections.
 
 10. If bundling additional tickets, loop back to step 6 for each ticket and repeat steps 6-9 on the same branch.
 
-11. Publish. Follow `method-publish.md`.
+11. Handover checkpoint.
 
-- After the PR is successfully opened, move the board item from **In Progress** to **Review**.
-- This is the developer's out-tray: the PR is open and awaiting Mark's review.
+    - Write progress to `temp/HANDOVER.md`: commits made, tests status, any blockers.
+    - This preserves state across compaction before the publish step performs rebase or force-push.
 
-1. Update refactor reports for every file touched.
+12. Publish. Follow `method-publish.md`.
+
+    - After the PR is successfully opened, move the board item from **In Progress** to **Review**.
+    - This is the developer's out-tray: the PR is open and awaiting Mark's review.
+
+13. Update refactor reports for every file touched.
 
     - Refresh the commit hash and file hash.
     - Update coverage percentages if tests were added.
@@ -82,7 +104,7 @@ Work through a ticket.
     - Add any new tickets created during the work.
     - Validate and push the wiki.
 
-2. Tidy.
+14. Tidy.
 
     - Delete temporary files in `temp/` and `probes/`.
     - Do not delete refactor reports or method files.

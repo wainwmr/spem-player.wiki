@@ -50,6 +50,7 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
    - **Stale plans:** Did you act on an outdated plan because you had lost the context that it had been superseded?
    - **False assumptions:** Did you assume a file existed, a branch was current, or a ticket was in a particular status without checking?
    - **Git mistakes:** Did you commit, merge, rebase, or push without following the git strategy in `AGENTS-LOCAL.md`?
+   - **Lost branch context:** Did `method-work.md` or `method-redo-pr.md` record a starting branch in `temp/HANDOVER.md` that you failed to return to after compaction?
 
 5. Report findings.
 
@@ -67,7 +68,7 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
 
 Report findings like this:
 
-```
+```text
 Recover found N issues:
 
 [FIX NOW] <description>

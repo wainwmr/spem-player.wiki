@@ -1,3 +1,5 @@
+# Spem Player — Local Agent Instructions
+
 This file contains project-specific instructions, scripts, and workflows
 that are local to this clone. It is not shared with upstream.
 
@@ -22,38 +24,14 @@ Local fork: `wainwright1000/spem-player`.
 
 **Context:** Mark leaves review feedback via GitHub PR reviews (comments, CHANGES_REQUESTED, inline threads). Currently the agent checks these manually via `gh pr view`. A scripted feedback monitor or email notification system could improve response time and reduce drift between PR state and board state.
 
-### Delete fix/177-setbar-boundary branch
-
-- **Set:** 2026-05-04
-- **Ask on or after:** 2026-05-07
-- **Question:** "Has PR #206 been merged? If so, delete the branch: `git push origin --delete fix/177-setbar-boundary`"
-
 <!-- Agents: check the current date against the reminder date.
      If today >= reminder date, ask the user the question below. -->
-
-### Delete docs/playwright-and-markdown-fixes branch
-
-- **Set:** 2026-05-04
-- **Completed:** 2026-05-04
-- **Action:** Branch deleted after PR #201 merge confirmed.
-
-### Delete docs/playwright-e2e-setup branch
-
-- **Set:** 2026-05-04
-- **Ask on or after:** 2026-05-07
-- **Question:** "Delete the closed PR branch: `git push origin --delete docs/playwright-e2e-setup`"
 
 ### Revisit specify command refactor report integration
 
 - **Set:** 2026-05-03
 - **Ask on or after:** 2026-05-10
 - **Question:** "Have we decided how to handle refactor reports (local vs shared with Mark)? If so, update the `specify` command in `AGENTS-LOCAL.md` to include reading the refactor report as part of step 2."
-
-### Delete fix/182-184-musiccontrols-input branch
-
-- **Set:** 2026-05-04
-- **Ask on or after:** 2026-05-07
-- **Question:** "Has PR #208 been merged? If so, delete the branch: `git push origin --delete fix/182-184-musiccontrols-input`"
 
 ### Delete fix/191-192-build-scripts branch
 
@@ -84,18 +62,6 @@ Local fork: `wainwright1000/spem-player`.
 - **Set:** 2026-05-04
 - **Ask on or after:** 2026-05-07
 - **Question:** "Has PR #213 been merged? If so, delete the branch: `git push origin --delete cleanup/194-dead-assets`"
-
-### Delete fix/207-nunquam-typo branch
-
-- **Set:** 2026-05-04
-- **Ask on or after:** 2026-05-07
-- **Question:** "Has PR #214 been merged? If so, delete the branch: `git push origin --delete fix/207-nunquam-typo`"
-
-### Test the recover command
-
-- **Set:** 2026-05-05
-- **Ask on or after:** 2026-05-08
-- **Question:** "Have we tested the `recover` command? Run it against the current or a recent session to verify it detects compaction points, scans post-compaction activity, and reports issues correctly. If it fails or produces nonsense, fix `tests-local/method-recover.md` and the logic before relying on it."
 
 ### Test safe_shell.py and gh_project_helper.py
 
@@ -139,16 +105,18 @@ descriptions). Compares against `scripts/board_baseline.json`.
 - **Exit codes**: `0` — no changes; `1` — changes detected; `2` — error.
 - **Flags**: `--update-baseline` to accept detected changes.
 
-### `scripts/sync_upstream.py`
+### Sync
 
-Fetches Mark's `upstream/dev`, reports his recent commits and your open PRs,
-rebases the current branch onto `upstream/dev`, and pushes to origin.
+```text
+report
+sync
+```
 
-- **When to run**: Whenever you want to pull Mark's latest changes.
-- **Flags**: `--base` (default `upstream/dev`), `--push`.
-- **Behaviour**: Stashes uncommitted changes before rebase and restores them
-  after. If rebase hits conflicts, reports them and leaves the stash in place
-  for manual resolution.
+See `tests-local/method-sync.md`.
+
+- `report` — fetch upstream and report repository state. No mutation.
+- `sync` — report, then stash, rebase onto `upstream/dev`, force-push to origin,
+  and restore stash. Stops with instructions on conflict.
 
 ### `scripts/ticket.py`
 
@@ -237,13 +205,13 @@ upstream and a rebase conflicts, accept the upstream version and re-run
 
 To check the skip-worktree status:
 
-```
+```console
 git ls-files -v src/ohmjs/ | Select-String "^S"
 ```
 
 To re-apply skip-worktree (for example, after cloning on a new machine):
 
-```
+```console
 git update-index --skip-worktree src/ohmjs/ly-grammar.ohm-bundle.js
 git update-index --skip-worktree src/ohmjs/ly-grammar.ohm-bundle.d.ts
 ```
@@ -296,7 +264,7 @@ as issues and still consume issue numbers.
 
 ### How to tell the difference
 
-```
+```console
 # See if an issue is on the board
 gh project item-list 2 --owner wainwmr --limit 200 --format json
 # Then grep for the issue number in the JSON output
@@ -339,6 +307,18 @@ Status transitions are performed by the agent at the following points:
 - Mark's merge of the PR to `dev` moves an item to Ready for Main.
 - Mark's merge of `dev` to `main` moves an item from Ready for Main to Done.
 
+### Evaluating Mark's Feedback
+
+Mark's review comments and `CHANGES_REQUESTED` decisions are hypotheses to
+evaluate, not commands to obey. Before implementing feedback:
+
+1. Evaluate it against project conventions, TDD principles, and the existing
+   codebase.
+2. If you think Mark is wrong, say so. Frame disagreement as a question
+   designed to uncover the unshared assumption. Example form: "If that is so,
+   then how do we guard against...?" or "In that case, why can we not...?"
+3. Do not implement feedback you believe is incorrect just to avoid friction.
+
 ### Session Startup
 
 1. Run the project startup method: `tests-local/method-startup.md`.
@@ -351,43 +331,38 @@ Status transitions are performed by the agent at the following points:
 These are natural-language instructions you give to the agent. Detailed
 procedures live in `tests-local/method-*.md` and are referenced below.
 
-```
+```text
 ticket <title> [--type bug|feature|tech debt] [--area <area>] [--body <text>|--body-file <path>]
 ```
 
 Create a new ticket on the board. See `tests-local/method-ticket.md`.
 
-```
+```text
 specify <issue-number-or-title>
 specify all
 ```
 
 Assess and specify a ticket in **Todo**. See `tests-local/method-specify.md`.
 
-```
+```text
 assigned
 ```
 
 List all board items assigned to you that are not Done.
 
-```
+```text
 mark
 ```
 
-Reports Mark's recent activity. For full intelligence, use `tests-local/method-board.md`. Quick check:
+Report Mark's recent activity in detail. See `tests-local/method-mark.md`.
 
-1. `git fetch upstream`
-2. `git log upstream/dev --since="24 hours ago" --oneline`
-3. Report time elapsed since the latest `upstream/dev` commit
-4. Check Mark's recent issues and PRs (`gh issue list --author wainwmr --repo wainwmr/spem-player --state all --limit 5`)
-
-```
+```text
 work <issue-number>
 ```
 
 Start work on a ticket. See `tests-local/method-work.md`.
 
-```
+```text
 publish <branch-name>
 ```
 
@@ -437,12 +412,11 @@ Based on analysis of recent session failures.
 
 When arriving fresh into this folder, the likely activities are:
 
-1. **Sync from Mark**: Run `python scripts/sync_upstream.py`.
-2. **Check the board**: Look at Todo items and assigned items.
-3. **Specify tickets**: Run `specify all` or `specify <ticket>`.
-4. **Work on a ticket**: `work <ticket>`, code, test, then `publish <branch>`.
-5. **Backup to origin**: Run `python scripts/sync_upstream.py --push` to rebase
-   onto `upstream/dev` and force-push to `origin/main`.
+1. **Report from Mark**: Run `report` to see Mark's latest commits and your PR status.
+2. **Sync if needed**: Run `sync` to rebase onto `upstream/dev` and push.
+3. **Check the board**: Look at Todo items and assigned items.
+4. **Specify tickets**: Run `specify all` or `specify <ticket>`.
+5. **Work on a ticket**: `work <ticket>`, code, test, then `publish <branch>`.
 
 ## Mark's Notifications
 
@@ -474,7 +448,7 @@ When parsing `gh project item-list --format json` output, the `assignees` field 
 
 Before writing logic that assumes a schema shape, always print a sample record's keys. For example:
 
-```
+```python
 for opt in field.get("options", []):
     print(f"{opt['name']}: keys = {list(opt.keys())}")
 ```

@@ -1,0 +1,75 @@
+```text
+report
+sync [--push]
+```
+
+Synchronise with Mark's upstream repository.
+
+## report
+
+Fetch upstream and report repository state. No mutation.
+
+### Report steps
+
+1. Pre-flight.
+
+   - Verify `upstream` and `origin` remotes exist.
+   - Verify `gh` CLI is authenticated for github.com.
+   - Verify current branch is not detached HEAD.
+   - Report uncommitted changes if present.
+
+2. Fetch.
+
+   - `git fetch upstream`
+   - `git fetch origin`
+
+3. Repository intelligence report.
+
+   - Mark's commits on `upstream/dev` not yet in your branch:
+     `git log --oneline HEAD..upstream/dev`
+   - Your open PRs to Mark's repo with review status:
+     `gh pr list --repo wainwmr/spem-player --state open --author @me --json number,title,updatedAt,reviewDecision`
+     Flag any with `CHANGES_REQUESTED`.
+   - Branch divergence:
+     `git rev-list --left-right origin/main...main`
+     Report commits ahead and behind.
+
+4. Stop. Do not rebase, stash, or push.
+
+## sync
+
+Fetch upstream, report state, and mutate: stash, rebase, push, restore.
+
+### Sync steps
+
+1. Run `report` (steps 1-3 above).
+
+2. Confirmation gate.
+
+   - If Mark has new commits, list them and ask whether to proceed.
+   - If your branch is ahead of origin, warn that force-push will rewrite history.
+   - If any PR has `CHANGES_REQUESTED`, warn that new work may conflict with pending fixes.
+   - If uncommitted changes exist, confirm they will be stashed.
+
+3. Stash uncommitted changes if present: `git stash push -m "sync auto-stash"`.
+
+4. Rebase current branch onto `upstream/dev`: `git rebase upstream/dev`.
+
+5. Handle rebase failure. If rebase exits non-zero, print
+   "Rebase failed. Conflicts detected." and the instructions
+   `git rebase --continue` then `git stash pop`.
+   **Stop immediately.** Do not push. Do not restore stash automatically.
+   Exit with error.
+
+6. Push to origin: `git push --force-with-lease origin <branch>`.
+
+7. Restore stashed changes if present: `git stash pop`.
+
+8. Report final branch position.
+
+## Error handling
+
+- **Rebase conflict:** Stop. Leave stash in place. User resolves manually.
+- **Stash pop fails after successful rebase:** Stop. Report stash reference. Do not continue.
+- **Push fails:** Stop. Do not restore stash until push is resolved.
+- **Detached HEAD:** Refuse to proceed.

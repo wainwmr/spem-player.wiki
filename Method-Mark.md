@@ -1,0 +1,59 @@
+```text
+mark
+```
+
+Report Mark's recent activity in detail.
+
+## Principle
+
+This is not a dashboard of raw data. It is a briefing: what Mark has been doing, when he was last active, and what it means for your work.
+
+## Steps
+
+1. Last seen.
+
+   - `git log upstream/dev -1 --format="%H %ci %s"`
+   - Calculate elapsed time since that commit.
+   - If less than 4 hours: "Mark was active this morning/afternoon."
+   - If 4-12 hours: "Mark was active earlier today."
+   - If 12-24 hours: "Mark was active yesterday."
+   - If more than 24 hours: report exact hours elapsed.
+
+2. Fast path.
+
+   - If Mark has no commits in the last 48 hours, no recent issues, no recent PRs, and no review activity on your open PRs, output one sentence and stop.
+   - Example: "Mark has not been active in the last 48 hours. No review activity on your PRs."
+
+3. His commits.
+
+   - `git log upstream/dev --since="48 hours ago" --oneline`
+   - For each commit: state what it does in plain language.
+   - Flag significance: test infrastructure, build system, overlapping tickets, workflow documentation.
+   - Note any commits that touch files you are also working on.
+
+4. His issues.
+
+   - `gh issue list --repo wainwmr/spem-player --author wainwmr --state all --limit 10`
+   - Report recently opened or closed issues.
+   - Note any that overlap with your tickets.
+
+5. His PRs.
+
+   - `gh pr list --repo wainwmr/spem-player --author wainwmr --state all --limit 10`
+   - Report recently opened or merged PRs.
+
+6. Review activity on your PRs.
+
+   - `gh pr list --repo wainwmr/spem-player --state open --author wainwright1000 --json number,title,reviewDecision`
+   - For each open PR: state review status.
+   - If `CHANGES_REQUESTED`: quote or summarise the feedback and note required action.
+   - If `APPROVED`: note that it is waiting for merge.
+   - If no decision: note that it is awaiting review.
+
+7. Synthesise.
+
+   - What time of day has Mark been working?
+   - What area of the codebase is he focused on?
+   - Is he in review mode or coding mode?
+   - Does any of his activity require action from you (rebase, respond to feedback, avoid conflicting files)?
+   - End with a concrete question or suggestion.

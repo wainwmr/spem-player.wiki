@@ -8,6 +8,8 @@ Assess and specify a ticket. The agent:
 
 1. **Verifies the issue exists.** Run `gh issue view <number>` and cross-check against `gh project item-list 2 --owner wainwmr`. Do not trust `tests-local/method-bug-hunt-per-file.md`, or `refactor-*.md` for issue numbers. These files may contain stale, invented, or locally-assigned references that collide with real issue numbers. If the number does not resolve to an existing issue, stop and report the discrepancy to the user.
 
+   **Open PR overlap check:** list your open PRs (`gh pr list --repo wainwmr/spem-player --state open --author '@me' --json number,title`) and check whether any touch the same files as this ticket. If overlap exists, flag it to Bob in Step 6.
+
 2. **Determines whether this is a specification or a re-specification.**
    - If the ticket status is **Todo**, no `specified` label is present, and no specification comment exists, treat as **specification**.
    - If the ticket has the `specified` label (or a specification comment already exists), treat as **re-specification**. Read the existing specification. The agent will later post a delta comment showing only what is new, corrected, or withdrawn.
@@ -31,8 +33,10 @@ Assess and specify a ticket. The agent:
    - **Bob responds** (clearly introduced, e.g. `**Bob:**`):
      - Is the root cause identified or guessed?
      - Is the test plan specific enough to verify the fix?
+     - Does the test plan test **observable outcomes** (behaviour, state, rendering) rather than **implementation details** (internal flags, method calls, file content)?
      - Does the scope prevent scope creep?
      - Is the recommended fix the minimal change?
+     - If an open PR overlap was found in Step 1, should the tickets be bundled or sequenced?
    - **Kimi responds** to Bob — agreeing, disagreeing, or synthesising — before proceeding.
 
    The user must never be asked to answer Bob's questions.
@@ -52,6 +56,10 @@ Assess and specify a ticket. The agent:
 9. **Deletes any temporary files** created during specification (draft specs in `temp/`, working data dumps, scratch scripts).
 
 If the issue is assigned to Mark, still assess and specify it unless Mark has explicitly asked you not to. Do not claim it or move it to In Progress.
+
+## Specification Quality Feedback Loop
+
+A specification is a hypothesis. If a PR based on it is later rejected because the specification was incomplete, wrong, or led to poor tests, update the specification comment with a delta (see Step 7, re-specification) and record the learning in `temp/HANDOVER.md`. Link the learning to the ticket so future `redo-pr` sessions can trace the root cause.
 
 If blocked by a question for Mark:
 
