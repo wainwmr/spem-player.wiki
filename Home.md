@@ -24,7 +24,9 @@ Welcome to the Spem Player wiki. This is a collection of documentation, guides, 
 - [Bug Hunt (group)](Method-Bug-Hunt-Group)
 - [Board](Method-Board)
 - [Boot](Method-Boot)
+- [Mark](Method-Mark) — Mark's recent activity
 - [Startup](Method-Startup)
+- [Sync](Method-Sync) — synchronise with upstream
 - [Handover](Method-Handover) — see [Session Startup](Session-Startup)
 - [Bye](Method-Bye) — see [Session Startup](Session-Startup)
 - [Delint](Method-Delint)

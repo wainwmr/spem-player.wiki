@@ -152,7 +152,13 @@ Follow the consultation protocol in the dev-coach skill. The agent plays both ro
    git rebase upstream/dev
    ```
 
-   If rebase conflicts: stop. Report the conflicting files and ask the user to resolve.
+   If rebase conflicts: resolve them, then run:
+
+   ```console
+   git diff --check
+   ```
+
+   This detects leftover conflict markers (`<<<<<<<`, `=======`, `>>>>>>>`) before you continue. If any markers remain, fix them and re-run the check.
 
 4. Verify clean state:
 
