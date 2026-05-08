@@ -1,5 +1,3 @@
-# Method: Bye
-
 ```text
 bye
 ```
