@@ -479,6 +479,18 @@ When the `handover` command is used, the agent writes a handover document to `te
 
 - Report the current board state: count of open bugs, items in Todo, items in In Progress, and items assigned to you. List any items that changed status during the session.
 
+### Populate board fields on remaining 8 tickets
+
+- **Set:** 2026-05-08
+- **Ask on or after:** 2026-05-09
+- **Question:** "Have we finished running `scripts/populate_board_fields.py` on the remaining 8 tickets with empty Difficulty? (#149, #162, #175, #176, #178, #197, #203, #204). If not, run the script and apply appropriate values."
+
+### Authoritative wiki plan
+
+- **Set:** 2026-05-08
+- **Ask on or after:** 2026-05-10
+- **Question:** "Shall we work on the authoritative wiki plan (see `tests-local/plan-authoritative-wiki.md`)? Review the list of information types, decide which source is canonical for each, and implement any agreed moves."
+
 ## Active Exercises
 
 ### Bug Hunting (2026-05)
