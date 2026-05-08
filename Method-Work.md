@@ -4,6 +4,8 @@ work <issue-number>
 
 Work through a ticket.
 
+<!-- markdownlint-disable MD007 MD029 -->
+
 ## Steering principles
 
 - One coherent change per commit. A commit is a single thought that can be explained in one sentence.
@@ -57,20 +59,25 @@ Work through a ticket.
    - Use the name Bob agreed: `fix/<issue>-<brief-description>` or `feat/<issue>-<brief-description>`.
    - Record the starting branch in `temp/HANDOVER.md` before checkout (see Step 0).
 
-5. Set the primary ticket status to **In Progress** on the board.
+5. Ensure board fields are populated.
+
+   - Run `method-ensure-board-fields.md` for the ticket.
+   - If Type, Area, or Difficulty are missing, infer and set them before proceeding.
+
+6. Set the primary ticket status to **In Progress** on the board.
 
    - If bundling, move all bundled tickets to In Progress.
    - Remove the `specified` label from the ticket when moving to In Progress.
 
-6. Write unit tests and e2e tests. Run them and confirm they fail (red).
+7. Write unit tests and e2e tests. Run them and confirm they fail (red).
 
    - Default to TDD.
    - Include at least one Playwright test if the ticket involves UI behaviour.
    - Ensure `npm run build:ohm` has been run if tests import the Ohm grammar bundle.
 
-7. Write the fix.
+8. Write the fix.
 
-8. Rerun all tests and confirm they pass (green).
+9. Rerun all tests and confirm they pass (green).
 
    - Run the full Vitest suite to catch regressions.
    - Run `npm run lint` and `npx tsc --noEmit` to catch static errors that Vitest might miss.
@@ -78,25 +85,25 @@ Work through a ticket.
    - If `npm run build` fails due to pre-existing formatting issues in unrelated files, use `npx vite build` to verify the production build. Do not reformat unrelated files.
    - **Mid-work rebase:** if the branch has been active for more than one session or `upstream/dev` has new commits since Step 3, rebase onto `upstream/dev` now and rerun the full test suite. Resolve conflicts with `git diff --check` as in Step 3.
 
-9. Commit.
+10. Commit.
 
    - One commit per coherent thought: the fix, the tests, or a trivial refactor.
    - Write a clear commit message: `fix:`, `feat:`, `docs:`, `refactor:` prefix, imperative mood, no period at the end.
    - Do not amend commits that have already been pushed. Add new commits on top for corrections.
 
-10. If bundling additional tickets, loop back to step 6 for each ticket and repeat steps 6-9 on the same branch.
+11. If bundling additional tickets, loop back to step 7 for each ticket and repeat steps 7-10 on the same branch.
 
-11. Handover checkpoint.
+12. Handover checkpoint.
 
     - Write progress to `temp/HANDOVER.md`: commits made, tests status, any blockers.
     - This preserves state across compaction before the publish step performs rebase or force-push.
 
-12. Publish. Follow `method-publish.md`.
+13. Publish. Follow `method-publish.md`.
 
     - After the PR is successfully opened, move the board item from **In Progress** to **Review**.
     - This is the developer's out-tray: the PR is open and awaiting Mark's review.
 
-13. Update refactor reports for every file touched.
+14. Update refactor reports for every file touched.
 
     - Refresh the commit hash and file hash.
     - Update coverage percentages if tests were added.
@@ -104,7 +111,7 @@ Work through a ticket.
     - Add any new tickets created during the work.
     - Validate and push the wiki.
 
-14. Tidy.
+15. Tidy.
 
     - Delete temporary files in `temp/` and `probes/`.
     - Do not delete refactor reports or method files.

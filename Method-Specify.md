@@ -22,7 +22,7 @@ Assess and specify a ticket. The agent:
 
 4. **Late duplicate scan.** With the technical detail now available, search open board items again. If the root cause, function, and fix are identical to an existing ticket, report the duplicate to the user. Draft the specification and post it as a comment on the original ticket, then recommend closing the current ticket as a duplicate. Stop. If highly related but distinct, note the relationship in Dependencies and proceed.
 
-5. **Sets Type, Area, and Difficulty on the board** (assessment).
+5. **Ensures board fields are populated.** Run `method-ensure-board-fields.md` for the ticket. If Type, Area, or Difficulty are missing, infer them from the context gathered in steps 1-4 and set them before proceeding.
 
 6. **Consults Bob.** Follow the consultation protocol in the dev-coach skill. The agent plays both roles.
 

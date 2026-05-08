@@ -1,0 +1,61 @@
+```text
+ensure-fields <issue-number>
+```
+
+Ensure a board item has Type, Area, and Difficulty populated.
+
+## Steps
+
+1. Check current fields.
+
+   ```console
+   python scripts/populate_board_fields.py <issue-number> --dry-run
+   ```
+
+   Note which of Type, Area, Difficulty are missing.
+
+2. If all fields are set, stop.
+
+3. Infer missing values from context.
+
+   Read the ticket title, body, specification comment, and affected files.
+   Use these heuristics:
+
+   - **Type**
+     - `bug` — defect, crash, incorrect behaviour, performance problem
+     - `feature` — new capability, user-facing enhancement
+     - `tech debt` — cleanup, refactoring, tooling, build scripts, tests
+
+   - **Area**
+     - Map from files affected (see File Mappings):
+       - UI components, icons, SVG → UI
+       - MusicScore, score rendering → Score
+       - MusicCanvas, canvas rendering → Canvas
+       - MusicControls, audio playback → Controls
+       - LilyPond parsing, grammar → Lily
+       - config.ts, spem.json → Config
+       - Test files, test infrastructure → Test
+       - Build scripts, CI, linting → Tooling
+       - Audio files, sync logic → Audio
+       - Documentation, markdown → Docs
+       - None of the above → Other
+
+   - **Difficulty**
+     - `XS` — text fix, config change, single-line correction, no tests needed
+     - `S` — single-file fix with tests, or small multi-file change with clear boundaries
+     - `M` — architectural change, cross-component coordination, or significant test expansion
+     - `L` — new subsystem, large refactor, or extensive e2e coverage
+
+4. Consult Bob if uncertain.
+
+   If two areas seem equally valid, or the scope straddles S/M, follow the consultation protocol in the dev-coach skill.
+
+5. Apply values.
+
+   ```console
+   python scripts/populate_board_fields.py <issue-number> --type <bug|feature|tech debt> --area <area> --difficulty <XS|S|M|L>
+   ```
+
+   Only pass flags for fields that are actually missing. The script leaves already-populated fields unchanged.
+
+6. Report what was set and why.
