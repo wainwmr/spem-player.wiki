@@ -1,6 +1,6 @@
 (sigh)
 
-Bob is wonderfully useful.  But something about [his setup](dev-coach) gives him an attitude.
+Bob is wonderfully useful.  But something about [his setup](dev-coach) (since changed) gives him an attitude.
 
 ## 7th May
 
