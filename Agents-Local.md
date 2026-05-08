@@ -45,12 +45,6 @@ Local fork: `wainwright1000/spem-player`.
 - **Ask on or after:** 2026-05-07
 - **Question:** "Has PR #210 been merged? If so, delete the branch: `git push origin --delete fix/179-musiccontrols-duplicate-loop`"
 
-### Delete fix/180-musiccontrols-spinner-rejection branch
-
-- **Set:** 2026-05-04
-- **Ask on or after:** 2026-05-07
-- **Question:** "Has PR #211 been merged? If so, delete the branch: `git push origin --delete fix/180-musiccontrols-spinner-rejection`"
-
 ### Delete fix/195-canvaswatcher-timer-leak branch
 
 - **Set:** 2026-05-04
