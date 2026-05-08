@@ -1,0 +1,257 @@
+```text
+redo-pr <pr-number>
+```
+
+Reopen and rework a PR that Mark has rejected with `CHANGES_REQUESTED` or commented on.
+
+## Scope
+
+This method covers PRs that were closed after Mark requested changes or left substantive comments. It does not cover PRs that were merged or closed without feedback.
+
+## Step 1 — Pre-flight Check
+
+Before doing anything, check the current working tree.
+
+```console
+git status --short
+git branch --show-current
+```
+
+- If the working tree is **dirty**, stop and ask the user:
+  "Working tree has uncommitted changes on branch `<branch>`. Stash, commit, or abort?"
+- If the working tree is **clean**, proceed automatically through the remaining steps.
+
+This step exists so the agent can run humanless for steps 2–11. The user is only interrupted if the starting state is unsafe.
+
+## Step 2 — Gather Information
+
+Read the PR state, review feedback, and branch condition.
+
+1. PR metadata
+
+   ```console
+   gh pr view <num> --repo wainwmr/spem-player --json number,title,state,body,headRefName,baseRefName,reviewDecision,closed,closedAt
+   ```
+
+   Note whether the state is `CLOSED` or `MERGED`.
+   Note `reviewDecision`: `CHANGES_REQUESTED`, `APPROVED`, or absent.
+
+2. Review comments (general and inline)
+
+   ```console
+   gh pr view <num> --repo wainwmr/spem-player --json reviews,comments,latestReviews
+   gh api repos/wainwmr/spem-player/pulls/<num>/comments
+   ```
+
+   The first command returns top-level review summaries and timeline comments.
+   The second returns inline review threads (the actual lines Mark commented on).
+   Read both. Look for irony or sarcasm: Mark sometimes states the opposite of what he means to make a point.
+
+3. Diff
+
+   ```console
+   gh pr diff <num> --repo wainwmr/spem-player
+   ```
+
+   Understand what the PR actually changed. Distinguish code changes from test changes.
+
+4. Branch state
+
+   ```console
+   git branch -a
+   git log --oneline <branch>..upstream/dev
+   git log --oneline upstream/dev..<branch>
+   ```
+
+   Check whether the branch still exists locally and on origin.
+   Check whether it needs rebasing onto `upstream/dev`.
+
+5. Reopenability
+
+   If the branch exists on `origin`, the PR can be reopened with `gh pr reopen <num>`.
+   If the branch was deleted, a new branch and new PR are required.
+
+6. Record findings
+
+   Summarise: PR state, branch existence, rebase needed, Mark's decision (`CHANGES_REQUESTED` vs comment), and the gist of his feedback.
+
+## Step 3 — Evaluate Each Point
+
+Assess Mark's feedback against project conventions, TDD principles, and established patterns. Evaluate each point independently.
+
+- If a point is valid, note what change it implies.
+- If a point is debatable, note the unshared assumption.
+- If a point is flat wrong, note why.
+
+After evaluation, ask: **would accepting the valid points produce code or tests that differ from the previous PR?**
+
+- **Yes:** proceed to step 4.
+- **No:** proceed to step 8 (reopen unchanged, but add a comment explaining your position on the debatable points).
+
+## Step 4 — Record Learning
+
+Write the learning to `temp/HANDOVER.md` under `## Learnings` immediately, before any git work, to survive compaction:
+
+```markdown
+### <ticket-number> — <short description>
+
+- **PR:** <pr-number>
+- **Mark's feedback:** <summary of what Mark said>
+- **Our assessment:** <which points we accepted, which we rejected, and why>
+- **Root cause:** <why we made the original mistake>
+- **Prevent:** <how to avoid this in future>
+- **Changes made:** <to be filled in after step 7>
+```
+
+Include enough detail to survive compaction. A future session must be able to read this and understand the reasoning without access to the PR diff.
+
+Update the learning record after step 5 if Bob's conclusions change the root cause, assessment, or prevention strategy. Update the "Changes made" field after step 7.
+
+## Step 5 — Consult Bob
+
+The agent plays both roles. First, present the situation as the agent. Then, respond as Bob. Do not ask the user to answer Bob's questions.
+
+**Agent presents:**
+
+- Mark's feedback points, and which ones you accept or reject.
+- The proposed testing changes for each accepted point.
+- Any coverage gaps or risks the rework exposes.
+- Whether the changes should be split into multiple commits or kept as one.
+
+**Bob responds with:**
+
+- Whether the testing approach is adequate.
+- Whether any additional tests should be added, removed, or modified beyond what Mark asked.
+- Whether to bundle closely related changes or keep the rework atomic.
+- Commit strategy for the rework.
+
+Use a separator (for example, "Bob here.") between the presentation and Bob's response. Present Bob's conclusions before proceeding.
+
+## Step 6 — Prepare Branch
+
+1. Check out the PR branch:
+
+   ```console
+   git checkout <branch>
+   ```
+
+   If the branch does not exist locally but exists on `origin`:
+
+   ```console
+   git checkout -b <branch> origin/<branch>
+   ```
+
+2. Rebase onto `upstream/dev` if needed:
+
+   ```console
+   git rebase upstream/dev
+   ```
+
+   If rebase conflicts: stop. Report the conflicting files and ask the user to resolve.
+
+3. Verify clean state:
+
+   ```console
+   git status --short
+   ```
+
+   Must be empty before proceeding.
+
+## Step 7 — Implement Changes
+
+Make the minimal changes required to address the valid feedback.
+
+### Read relevant material
+
+Before writing code, re-read:
+
+- The ticket specification.
+- Refactor reports in `tests-local/` and `wiki/` for files the ticket will touch.
+- Existing test coverage for the affected files.
+
+### Test-first discipline
+
+- If Mark wants a **new test** added: write the failing test first, then the code to pass it.
+- If Mark wants an **existing test rewritten**: modify the test so it fails against the current code, then fix the code.
+- If Mark wants a **test removed**: remove it, then verify the remaining tests still pass.
+- If Mark wants **code changed without test changes**: change the code, then verify existing tests still pass (or add a test that would have caught the issue).
+
+### Quality checks
+
+After changes:
+
+1. Run the full Vitest suite to catch regressions.
+2. Run e2e tests if Playwright tests were added or modified. Ensure `npm run build` has been run first and browser binaries are installed.
+3. If `npm run build` fails due to pre-existing formatting issues in unrelated files, use `npx vite build` to verify the production build. Do not reformat unrelated files.
+4. Run `python scripts/audit_markers.py --strict`.
+   - If it fails: fix the markers before proceeding.
+5. Commit.
+   - Add new commits on top for rework. Do not amend existing commits unless the change is a trivial correction (typo, removing a mistakenly added file).
+   - One commit per coherent thought: the fix, the tests, or a trivial refactor.
+   - Write a clear commit message: `fix:`, `feat:`, `docs:`, `refactor:` prefix, imperative mood, no period at the end.
+
+If any check fails: stop. Fix before proceeding.
+
+After committing, update the "Changes made" field in the learning record from step 4.
+
+## Step 8 — Update PR Description and Add Comment
+
+1. Update the PR description if needed.
+   - Remove any closing keywords (`Fixes`, `Closes`, `Resolves`) if the issue should not auto-close. Replace with `Related to` or `See`.
+   - Use `gh pr edit <num> --body-file <file>` to update the description.
+   - Note: `Related to` and `See` do not create formal GitHub links. If the PR should be formally linked to the issue on the board, link it manually via the GitHub web UI.
+2. Post a PR comment that explains:
+   - Which feedback points you accepted and what you changed.
+   - Which points you disagree with and why, framed as questions.
+   - Example: "I have removed the spy test as suggested. I kept the behaviour tests because they verify the hide logic without binding to implementation details. On the point about X: if we do Y, then how do we guard against Z?"
+   - Sign the comment with `Kimi.` on a new line at the end.
+   - Use `gh pr comment <num> --body-file <file>` to post the comment.
+
+## Step 9 — Reopen and Publish
+
+1. Reopen the PR: `gh pr reopen <num>`.
+2. Force-push the rebased branch: `git push --force-with-lease origin <branch>`.
+3. Re-request Mark's review.
+4. Update the board:
+   - If you made changes in step 7: move the ticket to `Review`.
+   - If you reopened unchanged (step 3, "No" branch): move the ticket to `Review`.
+   - If you are waiting for Mark's reply before deciding: keep the ticket in `In Progress`.
+
+## Step 10 — Consider Process Fixes
+
+For each learning recorded in step 4, the agent plays both roles. Present the learning to Bob, then respond as Bob. Do not ask the user to answer Bob's questions.
+
+**Bob assesses:**
+
+- Is this a clear, simple case where a method or script can be fixed directly?
+- Or does it require discussion with the user?
+
+Record Bob's assessment for each learning.
+
+## Step 11 — Report and Implement Low-Risk Fixes
+
+1. Report all process-fix findings to the user, grouped by type:
+   - **Direct fixes:** clear code or script changes that can be implemented now.
+   - **Discussion needed:** changes that require user input before implementation.
+
+   If no discussion-needed items exist, report briefly: "All process fixes applied; no discussion needed."
+
+2. Implement all direct fixes immediately.
+   - Exception: changes to method files (`method-*.md`, `AGENTS.md`, `AGENTS-LOCAL.md`, `SKILL.md`) are never auto-implemented. Treat them as discussion-needed regardless of apparent simplicity.
+
+3. For each discussion-needed item, add a reminder to `AGENTS-LOCAL.md` under `## Reminders` with enough detail to survive compaction:
+
+   ```markdown
+   ### <short title>
+
+   - **Set:** YYYY-MM-DD
+   - **Ask on or after:** YYYY-MM-DD
+   - **Question:** "<exact question to ask, including context from the learning>"
+   ```
+
+## Tooling Pitfalls
+
+- `gh pr view --json merged` is not a valid field. Use `state` or `closed` instead.
+- `gh api repos/.../pulls/<num>/comments` returns inline review threads, which are separate from timeline comments returned by `gh pr view --json comments`.
+- `findstr` fails with exit code 1 when there is no match. Prefer capturing `git branch -a` output and parsing it in Python.
+- On Windows, `gh pr list --json` fields must not contain spaces. Quote the comma-separated list carefully.

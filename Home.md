@@ -29,6 +29,7 @@ Welcome to the Spem Player wiki. This is a collection of documentation, guides, 
 - [Bye](Method-Bye) — see [Session Startup](Session-Startup)
 - [Delint](Method-Delint)
 - [Recover](Method-Recover)
+- [Redo PR](Method-Redo-PR) — reopen and rework a rejected PR
 
 ## Coaching Skills
 
