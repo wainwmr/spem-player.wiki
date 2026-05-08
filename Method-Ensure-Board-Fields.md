@@ -48,7 +48,7 @@ Ensure a board item has Type, Area, and Difficulty populated.
 
 4. Consult Bob if uncertain.
 
-   If two areas seem equally valid, or the scope straddles S/M, follow the consultation protocol in the dev-coach skill.
+   If two areas seem equally valid, or the scope straddles S/M, Bob gives a recommendation on the most appropriate field values. Kimi states what she will do: "I will ...". Kimi then immediately executes those actions.
 
 5. Apply values.
 

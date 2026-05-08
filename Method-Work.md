@@ -30,21 +30,16 @@ Work through a ticket.
    - The `method-publish.md` procedure if you have not published recently.
    - **Open PR overlap check:** list your open PRs (`gh pr list --repo wainwmr/spem-player --state open --author '@me' --json number,title`) and note any that touch the same files as this ticket. If overlap exists, flag it to Bob in Step 2.
 
-2. Consult Bob. Follow the consultation protocol in the dev-coach skill. The agent plays both roles.
+2. Consult Bob. The agent plays both roles.
 
-   - **Kimi presents the situation:**
-     - Ticket summary and recommended fix.
-     - Related tickets identified, and whether they share a root cause or files.
-     - Coverage gaps found in refactor reports.
-     - Planned testing approach: unit tests (Vitest), e2e tests (Playwright), or both.
-     - Any open PRs that touch the same files (from Step 1).
-   - **Bob responds** (clearly introduced, e.g. `**Bob:**`):
-     - Whether to bundle closely related tickets or keep the work atomic.
-     - Whether the testing approach is adequate.
-     - Whether any trivial refactor items should be included as separate commits.
-     - What the branch should be named.
-     - Whether overlapping open PRs create a sequencing risk.
-   - **Kimi responds** to Bob — agreeing, disagreeing, or synthesising — before proceeding.
+   Bob gives recommendations on:
+   - Whether to bundle closely related tickets or keep the work atomic.
+   - Whether the testing approach is adequate.
+   - Whether any trivial refactor items should be included as separate commits.
+   - What the branch should be named.
+   - Whether overlapping open PRs create a sequencing risk.
+
+   Kimi states what she will do: "I will ...". Kimi then immediately executes those actions.
 
    The user must never be asked to answer Bob's questions.
 

@@ -24,20 +24,17 @@ Assess and specify a ticket. The agent:
 
 5. **Ensures board fields are populated.** Run `method-ensure-board-fields.md` for the ticket. If Type, Area, or Difficulty are missing, infer them from the context gathered in steps 1-4 and set them before proceeding.
 
-6. **Consults Bob.** Follow the consultation protocol in the dev-coach skill. The agent plays both roles.
+6. **Consults Bob.** The agent plays both roles.
 
-   - **Kimi presents the draft specification:**
-     - Ticket summary and recommended fix.
-     - Difficulty assessment and whether the chosen template fits.
-     - Coverage gaps or refactor items that should be bundled.
-   - **Bob responds** (clearly introduced, e.g. `**Bob:**`):
-     - Is the root cause identified or guessed?
-     - Is the test plan specific enough to verify the fix?
-     - Does the test plan test **observable outcomes** (behaviour, state, rendering) rather than **implementation details** (internal flags, method calls, file content)?
-     - Does the scope prevent scope creep?
-     - Is the recommended fix the minimal change?
-     - If an open PR overlap was found in Step 1, should the tickets be bundled or sequenced?
-   - **Kimi responds** to Bob — agreeing, disagreeing, or synthesising — before proceeding.
+   Bob gives recommendations on:
+   - Whether the root cause is well-supported or speculative.
+   - Whether the test plan is specific enough to verify the fix.
+   - Whether the test plan tests **observable outcomes** (behaviour, state, rendering) rather than **implementation details** (internal flags, method calls, file content).
+   - Whether the scope prevents scope creep.
+   - Whether the recommended fix is the minimal change.
+   - If an open PR overlap was found in Step 1, whether the tickets should be bundled or sequenced.
+
+   Kimi states what she will do: "I will ...". Kimi then immediately executes those actions.
 
    The user must never be asked to answer Bob's questions.
 

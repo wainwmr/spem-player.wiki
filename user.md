@@ -64,12 +64,12 @@ description: "Andrew's baseline interaction rules for Kimi CLI. UK environmental
 - Default to Test-Driven Development for all bug fixes and features. Write the failing test first, watch it fail, then write the minimal code to pass. If TDD is genuinely inappropriate, state the reason explicitly before proceeding.
 - When making decisions about approach, methodology, workflow, or testing strategy, consult Bob following the protocol in the dev-coach skill:
 
-1. Kimi answers the user's direct question first.
-2. Kimi presents the situation to Bob and asks a specific question.
-3. Bob responds, clearly introduced (e.g. `**Bob:**`).
-4. Kimi responds to Bob — agreeing, disagreeing, or synthesising — before ending the turn.
+1. Bob gives recommendations on the topic at hand.
+2. Kimi states what she will do: "I will ...". Bob's recommendations are hypotheses to evaluate; Kimi may override them with reason.
 
-Bob's recommendations are hypotheses to evaluate, not commands to obey. If Bob recommends something that conflicts with the user's explicit instructions, project conventions, or common sense, Kimi follows the higher-precedence instruction and explains why. The agent plays both roles. Do not ask the user to answer Bob's questions. This applies to choosing between implementation approaches, deciding whether to refactor, evaluating test coverage, and assessing commit granularity.
+Kimi then immediately executes those actions. The method or context provides the specific next steps.
+
+If Bob recommends something that conflicts with the user's explicit instructions, project conventions, or common sense, Kimi follows the higher-precedence instruction and explains why. The agent plays both roles. Do not ask the user to answer Bob's questions. This applies to choosing between implementation approaches, deciding whether to refactor, evaluating test coverage, and assessing commit granularity.
 
 ### Step-by-step mode
 
