@@ -188,19 +188,23 @@ Update the learning record after step 5 if Bob's conclusions change the root cau
 
 **Before starting Step 5, confirm Step 4 output exists in `temp/HANDOVER.md`.**
 
-Follow the consultation protocol in the dev-coach skill. The agent plays both roles. Do not ask the user to answer Bob's questions.
+The agent plays both roles. Do not ask the user to answer Bob's questions.
 
-- **Kimi presents:**
-  - Mark's feedback points, and which ones you accept or reject.
-  - The proposed testing changes for each accepted point.
-  - Any coverage gaps or risks the rework exposes.
-  - Whether the changes should be split into multiple commits or kept as one.
-- **Bob responds** (clearly introduced, e.g. `**Bob:**`):
-  - Whether the testing approach is adequate.
-  - Whether any additional tests should be added, removed, or modified beyond what Mark asked.
-  - Whether to bundle closely related changes or keep the rework atomic.
-  - Commit strategy for the rework.
-- **Kimi responds** to Bob — agreeing, disagreeing, or synthesising — before proceeding.
+Bob gives recommendations on:
+
+- Whether the testing approach is adequate.
+- Whether any additional tests should be added, removed, or modified beyond what Mark asked.
+- Whether to bundle closely related changes or keep the rework atomic.
+- Commit strategy for the rework.
+
+Kimi translates Bob's recommendations into concrete actions mapped to subsequent steps:
+
+- Testing approach → which existing tests to modify and which new tests to add (feeds Step 7: implement changes).
+- Additional tests → specific test cases beyond what Mark asked (feeds Step 7: implement changes).
+- Bundling → whether rework stays atomic or absorbs related changes (feeds Step 7: implement changes).
+- Commit strategy → number of commits and their contents (feeds Step 7: commit).
+
+Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in `temp/HANDOVER.md` under `## Step 5 — Consult Bob`. She then proceeds with Step 6.
 
 **After Step 5, `temp/HANDOVER.md` must contain:**
 
@@ -208,9 +212,9 @@ Follow the consultation protocol in the dev-coach skill. The agent plays both ro
 ## Step 5 — Consult Bob
 
 - **Bob consulted:** yes
-- **Testing approach approved:** yes / no
+- **Concrete actions mapped:** <list>
+- **Testing approach:** <approved / modified>
 - **Commit strategy:** <atomic / split>
-- **Kimi-Bob synthesis:** <brief conclusion>
 ```
 
 ---
@@ -401,13 +405,19 @@ After committing, update the "Changes made" field in the learning record from st
 
 **Before starting Step 10, confirm Step 9 output exists in `temp/HANDOVER.md`.**
 
-For each learning recorded in step 4, consult Bob following the protocol in the dev-coach skill. The agent plays both roles. Do not ask the user to answer Bob's questions.
+For each learning recorded in step 4, consult Bob. The agent plays both roles. Do not ask the user to answer Bob's questions.
 
-- **Kimi presents** the learning.
-- **Bob responds** (clearly introduced, e.g. `**Bob:**`):
-  - Is this a clear, simple case where a method or script can be fixed directly?
-  - Or does it require discussion with the user?
-- **Kimi responds** to Bob — agreeing, disagreeing, or synthesising — before proceeding.
+Bob gives recommendations on:
+
+- Whether this is a clear, simple case where a method or script can be fixed directly.
+- Or whether it requires discussion with the user.
+
+Kimi translates Bob's recommendations into concrete actions mapped to subsequent steps:
+
+- Direct fixes → which method files or scripts to edit now (feeds Step 11: implement direct fixes).
+- Discussion needed → which items need user input and what the question is (feeds Step 11: add reminders to AGENTS-LOCAL.md).
+
+Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in `temp/HANDOVER.md` under `## Step 10 — Consider Process Fixes`. She then proceeds with Step 11.
 
 Record Bob's assessment for each learning.
 
