@@ -1,5 +1,3 @@
-# Bug Hunting Group Plan for Spem Player
-
 - **Last updated:** 2026-05-04
 - **Commit:** <to be filled at runtime>
 - **Scope:** All repository JSON files (configuration, data dumps, runtime config)
@@ -135,13 +133,13 @@ If a section has no content, write "None identified." Do not omit sections.
 - **Commit:** <short git rev-parse HEAD>
 - **Scope:** <list of files covered>
 
-```text
+```
 
 After writing the report, validate it:
 
 ```console
 python scripts/validate_refactor_report.py wiki/refactor-json.md
-```text
+```
 
 Note: the validator expects the nine-section template. If sections are renamed or omitted for the group model, validation may fail. In that case, skip the validator or adapt it; do not contort the report to satisfy a per-file validator.
 
@@ -152,7 +150,7 @@ cd wiki
 git add refactor-json.md
 git commit -m "Add group refactor report for JSON files"
 git push origin master
-```text
+```
 
 If push fails, stop and ask the user.
 

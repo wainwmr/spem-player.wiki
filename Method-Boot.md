@@ -1,8 +1,6 @@
-# Method: Boot
-
 ```text
 boot
-```text
+```
 
 Run session startup checks.
 

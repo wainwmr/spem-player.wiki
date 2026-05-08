@@ -1,8 +1,6 @@
-# Method: Specify
-
 ```text
 specify <issue-number-or-title>
-```text
+```
 
 ## Process
 

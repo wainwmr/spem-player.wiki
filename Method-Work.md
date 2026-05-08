@@ -1,8 +1,6 @@
-# Method: Work
-
 ```text
 work <issue-number>
-```text
+```
 
 Work through a ticket.
 

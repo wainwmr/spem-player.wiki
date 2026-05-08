@@ -1,5 +1,3 @@
-# Method: Bug Hunt Per File
-
 Systematically find logic errors and bugs across target files in the Spem Player codebase. The plan processes one file at a time; run it repeatedly for multiple files.
 
 `src/test/*.ts` is excluded from the primary sequence. Test files have no user-facing impact. Incorrect tests are noted during source file investigation but not hunted independently.

@@ -1,8 +1,6 @@
-# Method: Board
-
 ```text
 board
-```text
+```
 
 Fetch fresh board data and produce a grouped ticket summary.
 

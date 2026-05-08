@@ -1,5 +1,3 @@
-# Method: Handover
-
 ```text
 handover
 ```

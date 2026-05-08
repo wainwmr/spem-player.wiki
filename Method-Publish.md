@@ -1,8 +1,6 @@
-# Method: Publish
-
 ```text
 publish <branch-name>
-```text
+```
 
 Publish a feature branch as a pull request to `upstream/dev`.
 

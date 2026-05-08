@@ -1,5 +1,3 @@
-# Method: Ticket Creation
-
 ```text
 ticket <title> [--type bug|feature|tech debt] [--area <area>] [--body <text>|--body-file <path>]
 ```

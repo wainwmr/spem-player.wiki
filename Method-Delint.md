@@ -1,5 +1,3 @@
-# Method: Delint
-
 ```text
 delint <file>
 ```

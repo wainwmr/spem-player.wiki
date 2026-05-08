@@ -1,8 +1,6 @@
-# Method: Recover
-
 ```text
 recover
-```text
+```
 
 Recover from context compaction by auditing the current session for mistakes made post-compaction.
 
@@ -69,7 +67,7 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
 
 Report findings like this:
 
-```text
+```
 Recover found N issues:
 
 [FIX NOW] <description>
@@ -79,7 +77,7 @@ Recover found N issues:
 [DISCUSS] <description>
   Evidence: <tool call or message>
   Question: <what you need from the user>
-```text
+```
 
 ## Limitations
 

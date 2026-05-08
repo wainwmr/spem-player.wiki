@@ -1,57 +1,41 @@
-# Method: Startup
-
 ```text
 startup
-```text
+```
 
 Run project-specific startup checks for the Spem Player project.
 
 ## Steps
 
-1. Check git state concisely.
+1. Run `report`.
 
-   - `git status --short` for uncommitted changes.
-   - `git log --oneline main..upstream/dev` for upstream commits not yet rebased.
-   - `git log --oneline origin/main..main` for local commits not yet pushed.
-   - `gh pr list --repo wainwmr/spem-player --state open` for open PRs.
+   - See `tests-local/method-sync.md`.
+   - Fetch upstream. Report Mark's commits, your open PRs, branch divergence.
+   - No mutation.
 
-2. Run `python scripts/sync_upstream.py`.
+2. Upstream intelligence.
 
-   - Fetch upstream and origin.
-   - Report time elapsed since Mark's last commit on `upstream/dev`.
-   - If the rebase produced conflicts, report them and stop.
-
-3. Upstream intelligence.
-
-   - Check for new commits on `upstream/dev` since the last session.
-   - For each commit: print the title, explain if unclear, flag significance.
+   - For each new commit on `upstream/dev`: explain what it does, flag significance.
    - Significance categories: test infrastructure, build system, overlapping tickets, workflow documentation.
-   - State any action required (rebase branch, update tooling, change commands).
+   - State any action required.
 
-4. Mark activity and PR intelligence.
+3. Mark activity and PR intelligence.
 
-   - Latest commit timestamp on `upstream/dev` (proxy for "last online").
-   - Recent issues and PRs opened by Mark.
-   - Review activity by Mark on the user's open PRs.
-   - Status of open PRs. Run:
-     ```console
-     gh pr list --repo wainwmr/spem-player --state open --author wainwright1000 --json number,title,reviewDecision
-     ```text
-     Report any PR with `reviewDecision == CHANGES_REQUESTED`.
-   - Summarise: when was Mark last active and what was he working on?
+   - Run `mark`. See `tests-local/method-mark.md`.
+   - Last commit timestamp, his recent commits/issues/PRs, review activity on your PRs.
+   - Summarise when he was last active and what he was working on.
 
-5. Delegate board intelligence to `tests-local/method-board.md`.
+4. Delegate board intelligence to `tests-local/method-board.md`.
 
-6. Synthesise what the user needs to know.
+5. Synthesise what the user needs to know.
 
-   - Combine findings from upstream intelligence, Mark/PR activity, and the board method.
+   - Combine findings from upstream intelligence, Mark activity, and the board method.
    - Priority order:
-     1. Actions required (rebase, tooling update, merge conflict).
-     2. New upstream work that affects the user's tickets.
+     1. Actions required (respond to PR feedback, avoid conflicting files).
+     2. New upstream work that affects your tickets.
      3. PR status changes.
-     4. New or stale tickets assigned to the user.
+     4. New or stale tickets assigned to you.
      5. Mark's recent activity (if unusual or relevant).
    - If nothing significant changed, say so in one sentence.
    - End with a concrete question or next-step suggestion.
 
-7. Do not auto-assess, auto-specify, or auto-work on tickets without explicit user instruction.
+6. Do not auto-assess, auto-specify, or auto-work on tickets without explicit user instruction.
