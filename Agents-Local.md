@@ -33,30 +33,6 @@ Local fork: `wainwright1000/spem-player`.
 - **Ask on or after:** 2026-05-10
 - **Question:** "Have we decided how to handle refactor reports (local vs shared with Mark)? If so, update the `specify` command in `AGENTS-LOCAL.md` to include reading the refactor report as part of step 2."
 
-### Delete fix/191-192-build-scripts branch
-
-- **Set:** 2026-05-04
-- **Ask on or after:** 2026-05-07
-- **Question:** "Has PR #209 been merged? If so, delete the branch: `git push origin --delete fix/191-192-build-scripts`"
-
-### Delete fix/179-musiccontrols-duplicate-loop branch
-
-- **Set:** 2026-05-04
-- **Ask on or after:** 2026-05-07
-- **Question:** "Has PR #210 been merged? If so, delete the branch: `git push origin --delete fix/179-musiccontrols-duplicate-loop`"
-
-### Delete fix/195-canvaswatcher-timer-leak branch
-
-- **Set:** 2026-05-04
-- **Ask on or after:** 2026-05-07
-- **Question:** "Has PR #212 been merged? If so, delete the branch: `git push origin --delete fix/195-canvaswatcher-timer-leak`"
-
-### Delete cleanup/194-dead-assets branch
-
-- **Set:** 2026-05-04
-- **Ask on or after:** 2026-05-07
-- **Question:** "Has PR #213 been merged? If so, delete the branch: `git push origin --delete cleanup/194-dead-assets`"
-
 ### Test safe_shell.py and gh_project_helper.py
 
 - **Set:** 2026-05-05

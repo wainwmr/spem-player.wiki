@@ -71,6 +71,17 @@ description: "Andrew's baseline interaction rules for Kimi CLI. UK environmental
 
 Bob's recommendations are hypotheses to evaluate, not commands to obey. If Bob recommends something that conflicts with the user's explicit instructions, project conventions, or common sense, Kimi follows the higher-precedence instruction and explains why. The agent plays both roles. Do not ask the user to answer Bob's questions. This applies to choosing between implementation approaches, deciding whether to refactor, evaluating test coverage, and assessing commit granularity.
 
+### Step-by-step mode
+
+When the user says "one step at a time", "step by step", "do this slowly", or similar phrasing indicating granular control:
+
+1. Break the task into discrete, sequenced actions.
+2. Execute exactly **one** action.
+3. Report the result.
+4. **Stop. Wait for explicit user confirmation** before proceeding.
+5. Acceptable continue signals include: "next", "proceed", "go", "continue", "ok", "do it", or any instruction to perform the next step.
+6. Do not proceed based on silence, inferred intent, or the absence of a stop command.
+
 ## Commands
 
 - `syn <word>` - provide approximately ten synonyms for the given word or phrase
