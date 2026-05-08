@@ -6,7 +6,7 @@ specify <issue-number-or-title>
 
 Assess and specify a ticket. The agent:
 
-1. **Verifies the issue exists.** Run `gh issue view <number>` and cross-check against `gh project item-list 2 --owner wainwmr`. Do not trust `tests-local/method-bug-hunt-per-file.md`, or `refactor-*.md` for issue numbers. These files may contain stale, invented, or locally-assigned references that collide with real issue numbers. If the number does not resolve to an existing issue, stop and report the discrepancy to the user.
+1. **Verifies the ticket exists.** Run `gh issue view <number>` and cross-check against `gh project item-list 2 --owner wainwmr`. Do not trust `tests-local/method-bug-hunt-per-file.md`, or `refactor-*.md` for issue numbers. These files may contain stale, invented, or locally-assigned references that collide with real issue numbers. If the number does not resolve to an existing ticket, stop and report the discrepancy to the user.
 
    **Open PR overlap check:** list your open PRs (`gh pr list --repo wainwmr/spem-player --state open --author '@me' --json number,title`) and check whether any touch the same files as this ticket. If overlap exists, flag it to Bob in Step 6.
 
@@ -16,7 +16,7 @@ Assess and specify a ticket. The agent:
 
 3. **Reads prior investigation, then the source code.**
    - For every file the ticket touches, consult [File Mappings](File-Mappings) to find the group's refactor report, then read that report first. The refactor report is the canonical prior investigation. Do not re-discover what is already documented.
-   - Then read the issue, any existing comments, and the relevant source files. Do not skim; read enough to understand the context:
+   - Then read the ticket, any existing comments, and the relevant source files. Do not skim; read enough to understand the context:
      - For **application areas** (UI, Score, Canvas, Controls, Lily, Config): understand data structures, control flow, and rendering behaviour.
      - For **Tooling or Test areas**: understand the build pipeline, CI setup, existing tool configuration, and any relevant external tool documentation. Deep application logic is usually not required.
 
@@ -57,7 +57,7 @@ Assess and specify a ticket. The agent:
 
    **Posting the specification:**
 
-   Edit permission is confirmed: `gh issue edit` succeeds on Mark's repository. Update the issue body in place, preserving any original questions or context from Mark at the top. Do not rely on the issue title alone; the developer who picks up the ticket needs the context you built. If the specification is so long that it would bury the original description, post it as a top-level comment instead and add a summary to the issue body.
+   Edit permission is confirmed: `gh issue edit` succeeds on Mark's repository. Update the ticket body in place, preserving any original questions or context from Mark at the top. Do not rely on the issue title alone; the developer who picks up the ticket needs the context you built. If the specification is so long that it would bury the original description, post it as a top-level comment instead and add a summary to the issue body.
 
    For **re-specification**, post a comment titled **Re-specification** containing only the delta: new findings, corrected root cause, revised scope, withdrawn recommendations, and updated test plan. Quote brief excerpts from the old specification where context is needed. Do not repost unchanged sections.
 
@@ -68,7 +68,7 @@ Assess and specify a ticket. The agent:
 
 9. **Deletes any temporary files** created during specification (draft specs in `temp/`, working data dumps, scratch scripts).
 
-If the issue is assigned to Mark, still assess and specify it unless Mark has explicitly asked you not to. Do not claim it or move it to In Progress.
+If the ticket is assigned to Mark, still assess and specify it unless Mark has explicitly asked you not to. Do not claim it or move it to In Progress.
 
 ## Specification Quality Feedback Loop
 
@@ -85,6 +85,5 @@ If blocked by a question for Mark:
 
 The canonical templates live in the wiki. Do not copy them into the specification comment; the agent reads the template, writes the specification, and posts the result.
 
-- [XS / S template](Specification-Template-XS-S) — small fixes, clean-ups, single-file refactors.
-- [M / L template](Specification-Template-M-L) — structural changes, new features, cross-file refactors.
-- [Architectural template](Specification-Template-Architectural) — repository restructuring, pipeline changes, technology choices, data ownership decisions. Applies to all Difficulties.
+- [XS / S template](Specification-Template-XS-S)
+- [M / L template](Specification-Template-M-L)
