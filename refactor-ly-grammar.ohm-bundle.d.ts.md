@@ -1,5 +1,3 @@
-# Refactor Report: ly-grammar.ohm-bundle.d.ts
-
 - **Generated:** 2026-05-04
 - **Commit:** 9b6bc37
 - **Target file hash:** 1ce466085534997bd6e9e58222af230ac69df0d6

@@ -1,5 +1,3 @@
-# Refactor Report: MusicCanvas.ts
-
 - **Generated:** 2026-05-04
 - **Commit:** f02a4c9
 - **Target file hash:** 46c36e0ca5700d54ec08b694bf58223f98c7fcb5

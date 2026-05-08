@@ -1,5 +1,3 @@
-# Refactor Report: MusicElement.ts
-
 - **Generated:** 2026-05-04
 - **Commit:** 9b6bc37
 - **Target file hash:** 5073e42d4738e5c9fd5b4027a096fe36cc6ebac4

@@ -1,5 +1,3 @@
-# Kimi Limitations
-
 Things we CAN address:
 
 - context usage.  When it reaches 80% it auto-triggers compact, and Kimi has zero visibility of this. Nor has it any idea how full its context window is. Nor can it trigger a compact on command.  You have to type it.  Then wait a couple of minutes.

@@ -1,5 +1,3 @@
-# Refactor Report: MusicControls.ts
-
 - **Generated:** 2026-05-04
 - **Commit:** 12aa3d02adac8f5b745250683ed40163067de828
 - **Target file hash:** aca8d0f2bfa104fa80877b46ebf8584cfb83b951
@@ -103,7 +101,7 @@ The same three-line pattern is repeated in `play()`, `pause()`, and the audio lo
 this.svgPlay.style.display = "none";
 this.svgPause.style.display = "block";
 this.svgLoading.style.display = "none";
-```text
+```
 
 This is error-prone and contributed to bug #180 (spinner stuck on rejection). A `try/catch` around `audio.play()` now manually resets icons on rejection (fixed in #211), but the repeated display pattern remains.
 

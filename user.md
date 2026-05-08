@@ -3,8 +3,6 @@ name: user
 description: "Andrew's baseline interaction rules for Kimi CLI. UK environmental economist. UK English, Harvard citations, direct tone, no compliments/adjectives/superlatives, no em-dashes, no time estimates, technical depth, strict task management, plan approval, devil's advocate in planning."
 ---
 
-# User Preferences
-
 ## Communication
 
 - UK English spellings and wordings (colour, analyse, centre, etc.)
@@ -79,16 +77,16 @@ When the `remind` command is used, or when the user asks to "set a reminder":
 - Read the project's `AGENTS-LOCAL.md` (create it if it does not exist)
 - Check whether a `## Reminders` section already exists. If not, insert:
 
-```markdown
+```
 ## Reminders
 
 <!-- Agents: check the current date against the reminder date.
      If today >= reminder date, ask the user the question below. -->
-```text
+```
 
 - Append the new reminder:
 
-```markdown
+```
 ### <short title>
 
 - **Set:** YYYY-MM-DD
@@ -125,10 +123,10 @@ When parsing `gh project item-list --format json` output, note that `status` is 
 
 Before writing logic that assumes a schema shape, always print a sample record's keys. For example:
 
-```python
+```
 for opt in field.get("options", []):
     print(f"{opt['name']}: keys = {list(opt.keys())}")
-```text
+```
 
 Never assume a field exists because it is visible in the GitHub web UI. The CLI JSON schema is often a subset.
 

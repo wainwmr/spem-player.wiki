@@ -1,5 +1,3 @@
-# Specifications
-
 Tickets in **Todo** are assessed and specified before work begins. The agent runs the `specify` command against a ticket (or tickets) and produces a specification that a developer can implement from directly.
 
 ## The Specify Method

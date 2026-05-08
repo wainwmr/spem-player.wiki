@@ -1,5 +1,3 @@
-# File Mappings
-
 Every file in the repository belongs to a group. Each group has a canonical refactor report in the wiki. When specifying or investigating a ticket, read the refactor report for the group before opening the source code.
 
 ## Per-File TypeScript Modules

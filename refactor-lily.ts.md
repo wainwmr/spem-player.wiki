@@ -1,5 +1,3 @@
-# Refactor Report: lily.ts
-
 - **Generated:** 2026-05-04
 - **Commit:** 9b6bc37
 - **Target file hash:** 477b89a91dbf18938e9ae092022a425efb39fc32

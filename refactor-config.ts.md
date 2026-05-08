@@ -1,5 +1,3 @@
-# Refactor Report: config.ts
-
 - **Generated:** 2026-05-04
 - **Commit:** 9b6bc37
 - **Target file hash:** 2f82f6cc4978671a98dd14f6392ebb6c0d8bf06e

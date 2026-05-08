@@ -1,5 +1,3 @@
-# Refactor Report: music-classes.ts
-
 - **Generated:** 2026-05-03
 - **Commit:** 97a6aa2
 - **Target file hash:** 21fa4a7c9f0036027795609c4389d8257c1c43d6

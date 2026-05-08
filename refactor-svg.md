@@ -1,5 +1,3 @@
-# Refactor Report — SVG Icons and Assets
-
 - **Generated:** 2026-05-04 (revised)
 - **Commit:** `42f7622`
 - **Scope:** All SVG icon and asset files used by the application

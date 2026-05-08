@@ -1,5 +1,3 @@
-# Refactor Report: MusicScore.ts
-
 - **Generated:** 2026-05-04
 - **Commit:** 9b6bc37
 - **Target file hash:** b1c0e1b00ecd6e9f8db6a7ec8764ce2e3ef2c87f

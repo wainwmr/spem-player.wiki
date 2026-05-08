@@ -1,5 +1,3 @@
-# Refactor Report — Ohm Grammar and Bundle
-
 - **Generated:** 2026-05-04
 - **Commit:** `9b6bc37`
 - **Scope:** `src/ohmjs/ly-grammar.ohm`, `src/ohmjs/ly-grammar.ohm-bundle.js`, `src/ohmjs/ly-grammar.ohm-bundle.d.ts`

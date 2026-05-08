@@ -1,5 +1,3 @@
-# Refactor Report: MusicCanvasWatcher.ts
-
 - **Generated:** 2026-05-04 (revised)
 - **Commit:** fee3cfe
 - **Target file hash:** 1bf4cea66dee9d0176fb49749ac61faee1713471

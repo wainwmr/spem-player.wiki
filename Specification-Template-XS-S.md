@@ -1,5 +1,3 @@
-# Specification Template — XS / S
-
 Use this template for tickets with Difficulty **XS** or **S**. These are small fixes, clean-ups, configuration changes, and single-file refactors that a developer can complete in one sitting.
 
 ## Required Sections

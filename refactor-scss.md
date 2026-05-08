@@ -1,5 +1,3 @@
-# Refactor Report — SCSS / CSS / Theme
-
 - **Generated:** 2026-05-04 (revised)
 - **Commit:** `42f7622`
 - **Scope:** `src/scss/style.scss` (active source), `src/scss/style.css` and `src/scss/style.css.map` (deleted in #194)

@@ -1,5 +1,3 @@
-# Specification Template — M / L
-
 Use this template for tickets with Difficulty **M** or **L**. These are structural changes, new features, cross-file refactors, or bugs with non-obvious root causes that require deep investigation.
 
 ## Required Sections

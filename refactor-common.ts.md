@@ -1,5 +1,3 @@
-# Refactor Report: common.ts
-
 - **Generated:** 2026-05-03
 - **Commit:** 97a6aa2
 - **Target file hash:** 9cf290c2bc979d53e5efdcc064d37f752303a53d

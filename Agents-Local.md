@@ -1,5 +1,3 @@
-# Spem Player — Local Agent Instructions
-
 This file contains project-specific instructions, scripts, and workflows
 that are local to this clone. It is not shared with upstream.
 
@@ -239,16 +237,16 @@ upstream and a rebase conflicts, accept the upstream version and re-run
 
 To check the skip-worktree status:
 
-```console
+```
 git ls-files -v src/ohmjs/ | Select-String "^S"
-```text
+```
 
 To re-apply skip-worktree (for example, after cloning on a new machine):
 
-```console
+```
 git update-index --skip-worktree src/ohmjs/ly-grammar.ohm-bundle.js
 git update-index --skip-worktree src/ohmjs/ly-grammar.ohm-bundle.d.ts
-```text
+```
 
 ### Sync Strategy
 
@@ -298,11 +296,11 @@ as issues and still consume issue numbers.
 
 ### How to tell the difference
 
-```console
+```
 # See if an issue is on the board
 gh project item-list 2 --owner wainwmr --limit 200 --format json
 # Then grep for the issue number in the JSON output
-```text
+```
 
 If the number appears in the `item-list` output, it is a ticket. If it does not
 appear, it is debris. Do not investigate, specify, or report on debris unless
@@ -353,28 +351,28 @@ Status transitions are performed by the agent at the following points:
 These are natural-language instructions you give to the agent. Detailed
 procedures live in `tests-local/method-*.md` and are referenced below.
 
-```text
+```
 ticket <title> [--type bug|feature|tech debt] [--area <area>] [--body <text>|--body-file <path>]
-```text
+```
 
 Create a new ticket on the board. See `tests-local/method-ticket.md`.
 
-```text
+```
 specify <issue-number-or-title>
 specify all
-```text
+```
 
 Assess and specify a ticket in **Todo**. See `tests-local/method-specify.md`.
 
-```text
+```
 assigned
-```text
+```
 
 List all board items assigned to you that are not Done.
 
-```text
+```
 mark
-```text
+```
 
 Reports Mark's recent activity. For full intelligence, use `tests-local/method-board.md`. Quick check:
 
@@ -383,15 +381,15 @@ Reports Mark's recent activity. For full intelligence, use `tests-local/method-b
 3. Report time elapsed since the latest `upstream/dev` commit
 4. Check Mark's recent issues and PRs (`gh issue list --author wainwmr --repo wainwmr/spem-player --state all --limit 5`)
 
-```text
+```
 work <issue-number>
-```text
+```
 
 Start work on a ticket. See `tests-local/method-work.md`.
 
-```text
+```
 publish <branch-name>
-```text
+```
 
 Publish a feature branch as a PR. See `tests-local/method-publish.md`.
 
@@ -476,10 +474,10 @@ When parsing `gh project item-list --format json` output, the `assignees` field 
 
 Before writing logic that assumes a schema shape, always print a sample record's keys. For example:
 
-```python
+```
 for opt in field.get("options", []):
     print(f"{opt['name']}: keys = {list(opt.keys())}")
-```text
+```
 
 See also the helper script at `~/.local/bin/gh_project_helper.py` for a safe parsing pattern.
 

@@ -1,5 +1,3 @@
-# Refactor Report: index.ts
-
 - **Generated:** 2026-05-04
 - **Commit:** ac9f050
 - **Target file hash:** a5a0e008c930ceacc6856dfb3475d55b25d69131

@@ -1,5 +1,3 @@
-# Refactor Report: vite.config.ts
-
 - **Generated:** 2026-05-03
 - **Commit:** 97a6aa2
 - **Target file hash:** 8c3d0b45e6b08e6d338a2df59cd22a726b117ec9

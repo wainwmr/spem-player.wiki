@@ -1,5 +1,3 @@
-# Refactor Report — LilyPond Source Files
-
 - **Generated:** 2026-05-04
 - **Commit:** `9b6bc37`
 - **Scope:** All `.ly` files in `src/lilypond/` (Hugh Keyte and OUP editions)

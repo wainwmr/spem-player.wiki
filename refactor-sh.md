@@ -1,5 +1,3 @@
-# Refactor Report — Bash Build Scripts
-
 - **Generated:** 2026-05-04
 - **Commit:** `9b6bc37`
 - **Scope:** `build/buildScore.sh`, `build/buildAllScores.sh`
@@ -27,7 +25,7 @@ Both scripts are syntactically valid Bash. They were validated conceptually (no 
 
 The `buildScore.sh` script uses macOS `sed` syntax:
 
-```bash
+```
 sed -i '' -E '1,1s/ height="[0-9.]+[a-zA-Z]*"//g; 1,1s/ width="[0-9.]+[a-zA-Z]*"//g' "$svg"
 ```
 

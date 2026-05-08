@@ -1,5 +1,3 @@
-# Refactor Report: smoke.spec.ts
-
 - **Generated:** 2026-05-04
 - **Commit:** e28015d
 - **Target file hash:** ad8c61b561f2e62f39467acbc66f725c7c0d9289

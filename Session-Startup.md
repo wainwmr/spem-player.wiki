@@ -1,5 +1,3 @@
-# Session Startup
-
 So this has got complicated.
 
 The basic idea is to auto-run stuff at session startup.  I couldn't find a way to get that to reliably happen.  Kimi tends to sort of skim things sometimes, and that's frustrating.  Skills are ``accessible'' to Kimi at startup, but aren't actually loaded (read).  Still you can get around this very simply if somewhat inelegantly by just telling Kimi to load user skill. (I only named it "user", because I didn't want to have to type "user preferences" each time.)

@@ -1,5 +1,3 @@
-# Refactor Report — Generated SVG Scores
-
 - **Generated:** 2026-05-04
 - **Commit:** `9b6bc37`
 - **Scope:** All score SVGs in `src/scores/` (Hugh Keyte and OUP editions)
@@ -34,7 +32,7 @@ The git history for `src/scores/` shows the most recent committed changes on 202
 
 The `buildScore.sh` script runs:
 
-```bash
+```
 sed -i '' -E '1,1s/ height="[0-9.]+[a-zA-Z]*"//g; 1,1s/ width="[0-9.]+[a-zA-Z]*"//g' "$svg"
 ```
 
