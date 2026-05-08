@@ -85,5 +85,6 @@ If blocked by a question for Mark:
 
 The canonical templates live in the wiki. Do not copy them into the specification comment; the agent reads the template, writes the specification, and posts the result.
 
-- [XS / S template](Specification-Template-XS-S)
-- [M / L template](Specification-Template-M-L)
+- [XS / S template](Specification-Template-XS-S) — small fixes, clean-ups, single-file refactors.
+- [M / L template](Specification-Template-M-L) — structural changes, new features, cross-file refactors.
+- [Architectural template](Specification-Template-Architectural) — repository restructuring, pipeline changes, technology choices, data ownership decisions. Applies to all Difficulties.

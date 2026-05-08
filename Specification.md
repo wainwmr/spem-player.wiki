@@ -17,9 +17,16 @@ The full procedure lives at [Method: Specify](Method-Specify). In summary:
 
 ## Templates
 
-Specification depth matches ticket difficulty. Use the template that fits:
+Use the template that matches the ticket's nature, not just its Difficulty:
 
-- [XS / S template](Specification-Template-XS-S) — for small fixes, clean-ups, and one-line changes.
-- [M / L template](Specification-Template-M-L) — for structural changes, new features, and cross-file refactors.
+- [XS / S template](Specification-Template-XS-S) — for small fixes, clean-ups, configuration changes, and single-file refactors.
+- [M / L template](Specification-Template-M-L) — for structural changes, new features, cross-file refactors, or bugs with non-obvious root causes.
+- [Architectural template](Specification-Template-Architectural) — for repository restructuring, build pipeline changes, technology choices, dependency migrations, and decisions about data ownership or copyright. Applies to all Difficulties.
 
-Both templates require the same rigour; the difference is breadth. An XS ticket needs precise root cause and test plan, not a twelve-section dissertation.
+**How to decide:**
+
+1. If the ticket's primary output is a decision, use the Architectural template.
+2. If the primary output is code changes to fix a bug or implement a feature, use XS/S or M/L based on Difficulty.
+3. If unsure, default to the more detailed template.
+
+All three templates require the same rigour; the difference is shape. An XS ticket needs precise root cause and test plan, not a twelve-section dissertation. An architectural ticket needs options, trade-offs, and pilot verification, not bug-report mechanics.
