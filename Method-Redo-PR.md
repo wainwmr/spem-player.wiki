@@ -4,6 +4,16 @@ redo-pr <pr-number>
 
 Reopen and rework a PR that Mark has rejected with `CHANGES_REQUESTED` or commented on.
 
+## Meta-instruction
+
+Follow these instructions step by step. Do not proceed to the next step until the current step is fully completed and its required output has been written to `temp/HANDOVER.md`.
+
+At the end of each step, append the step number and a structured summary to `temp/HANDOVER.md`. It is critical that no steps are omitted. If context compaction occurs, read `temp/HANDOVER.md` to determine the current step before continuing.
+
+**Ambiguity guard:** If the user says "do it again," "start over," "verify," "redo," or similar while a PR is open or a branch contains unmerged work, stop and ask: "Do you want me to show you the existing steps, or create a fresh PR?" Do not delete branches or close PRs without explicit confirmation.
+
+For general PowerShell and GitHub CLI guidance, see `AGENTS-LOCAL.md` § Tooling Pitfalls.
+
 ## Scope
 
 This method covers PRs that were closed after Mark requested changes or left substantive comments. It does not cover PRs that were merged or closed without feedback.
@@ -23,7 +33,21 @@ git branch --show-current
 
 This step exists so the agent can run humanless for steps 2–11. The user is only interrupted if the starting state is unsafe.
 
+**After Step 1, `temp/HANDOVER.md` must contain:**
+
+```markdown
+## Step 1 — Pre-flight Check
+
+- **Branch:** <branch-name>
+- **Working tree:** clean / dirty
+- **Safe to proceed:** yes / no
+```
+
+---
+
 ## Step 2 — Gather Information
+
+**Before starting Step 2, confirm Step 1 output exists in `temp/HANDOVER.md`.**
 
 Read the PR state, review feedback, and branch condition.
 
@@ -36,6 +60,8 @@ Read the PR state, review feedback, and branch condition.
    Note whether the state is `CLOSED` or `MERGED`.
    Note `reviewDecision`: `CHANGES_REQUESTED`, `APPROVED`, or absent.
 
+   > Tooling tip: `gh pr view --json merged` is not a valid field. Use `state` or `closed` instead.
+
 2. Review comments (general and inline)
 
    ```console
@@ -46,6 +72,8 @@ Read the PR state, review feedback, and branch condition.
    The first command returns top-level review summaries and timeline comments.
    The second returns inline review threads (the actual lines Mark commented on).
    Read both. Look for irony or sarcasm: Mark sometimes states the opposite of what he means to make a point.
+
+   > Tooling tip: `gh api repos/.../pulls/<num>/comments` returns inline review threads, which are separate from timeline comments returned by `gh pr view --json comments`.
 
 3. Diff
 
@@ -75,7 +103,25 @@ Read the PR state, review feedback, and branch condition.
 
    Summarise: PR state, branch existence, rebase needed, Mark's decision (`CHANGES_REQUESTED` vs comment), and the gist of his feedback.
 
+**After Step 2, `temp/HANDOVER.md` must contain:**
+
+```markdown
+## Step 2 — Gather Information
+
+- **PR state:** <CLOSED / MERGED>
+- **Review decision:** <CHANGES_REQUESTED / APPROVED / absent>
+- **Branch exists locally:** yes / no
+- **Branch exists on origin:** yes / no
+- **Rebase needed:** yes / no
+- **Mark's feedback summary:** <gist>
+- **Reopenable:** yes / no
+```
+
+---
+
 ## Step 3 — Evaluate Each Point
+
+**Before starting Step 3, confirm Step 2 output exists in `temp/HANDOVER.md`.**
 
 Assess Mark's feedback against project conventions, TDD principles, and established patterns. Evaluate each point independently.
 
@@ -88,7 +134,25 @@ After evaluation, ask: **would accepting the valid points produce code or tests 
 - **Yes:** proceed to step 4.
 - **No:** proceed to step 8 (reopen unchanged, but add a comment explaining your position on the debatable points).
 
+**After Step 3, `temp/HANDOVER.md` must contain:**
+
+```markdown
+## Step 3 — Evaluate Each Point
+
+| Feedback point | Valid / Debatable / Wrong | Implied change |
+|---|---|---|
+| <point 1> | <verdict> | <change or reasoning> |
+| <point 2> | <verdict> | <change or reasoning> |
+
+- **Changes needed:** yes / no
+- **If no:** proceeding to step 8
+```
+
+---
+
 ## Step 4 — Record Learning
+
+**Before starting Step 4, confirm Step 3 output exists in `temp/HANDOVER.md`.**
 
 Write the learning to `temp/HANDOVER.md` under `## Learnings` immediately, before any git work, to survive compaction:
 
@@ -107,7 +171,22 @@ Include enough detail to survive compaction. A future session must be able to re
 
 Update the learning record after step 5 if Bob's conclusions change the root cause, assessment, or prevention strategy. Update the "Changes made" field after step 7.
 
+**After Step 4, `temp/HANDOVER.md` must contain:**
+
+```markdown
+## Step 4 — Record Learning
+
+- **Learning recorded:** yes
+- **Ticket:** <number>
+- **Root cause:** <why the original PR failed>
+- **Prevention:** <how to avoid recurrence>
+```
+
+---
+
 ## Step 5 — Consult Bob
+
+**Before starting Step 5, confirm Step 4 output exists in `temp/HANDOVER.md`.**
 
 Follow the consultation protocol in the dev-coach skill. The agent plays both roles. Do not ask the user to answer Bob's questions.
 
@@ -123,7 +202,28 @@ Follow the consultation protocol in the dev-coach skill. The agent plays both ro
   - Commit strategy for the rework.
 - **Kimi responds** to Bob — agreeing, disagreeing, or synthesising — before proceeding.
 
+**After Step 5, `temp/HANDOVER.md` must contain:**
+
+```markdown
+## Step 5 — Consult Bob
+
+- **Bob consulted:** yes
+- **Testing approach approved:** yes / no
+- **Commit strategy:** <atomic / split>
+- **Kimi-Bob synthesis:** <brief conclusion>
+```
+
+---
+
 ## Step 6 — Prepare Branch
+
+**Before starting Step 6, verify the following are present in `temp/HANDOVER.md`:**
+
+- [ ] `## Learnings` section with ticket number, Mark's feedback, assessment, root cause, and prevention
+- [ ] `## Bob Consultation` section with Kimi's question, Bob's response, and Kimi's synthesis
+- [ ] `## Starting Branch` recorded
+
+If any are missing, return to the missing step. Do not proceed.
 
 1. Record the starting branch before switching:
 
@@ -168,7 +268,23 @@ Follow the consultation protocol in the dev-coach skill. The agent plays both ro
 
    Must be empty before proceeding.
 
+**After Step 6, `temp/HANDOVER.md` must contain:**
+
+```markdown
+## Step 6 — Prepare Branch
+
+- **Starting branch:** <name>
+- **PR branch checked out:** yes / no
+- **Rebased onto upstream/dev:** yes / no
+- **Conflicts resolved:** yes / no / N/A
+- **Working tree clean:** yes
+```
+
+---
+
 ## Step 7 — Implement Changes
+
+**Before starting Step 7, confirm Step 6 output exists in `temp/HANDOVER.md`.**
 
 Make the minimal changes required to address the valid feedback.
 
@@ -194,10 +310,12 @@ After changes:
 1. Run the full Vitest suite to catch regressions.
 2. Run e2e tests if Playwright tests were added or modified. Ensure `npm run build` has been run first and browser binaries are installed.
 3. If `npm run build` fails due to pre-existing formatting issues in unrelated files, use `npx vite build` to verify the production build. Do not reformat unrelated files.
+
+   > Tooling tip: On Windows, `prettier --write` produces LF line endings while git may convert them to CRLF on checkout. Run `prettier --check` after checkout and before commit to catch line ending drift.
 4. Run `python scripts/audit_markers.py --strict`.
    - If it fails: fix the markers before proceeding.
 5. Commit.
-   - Add new commits on top for rework. Do not amend existing commits unless the change is a trivial correction (typo, removing a mistakenly added file).
+   - Add new commits on top for rework. Do not amend existing commits unless the change is a trivial correction (typo, removing a mistakenly added file, fixing line endings).
    - One commit per coherent thought: the fix, the tests, or a trivial refactor.
    - Write a clear commit message: `fix:`, `feat:`, `docs:`, `refactor:` prefix, imperative mood, no period at the end.
 
@@ -205,7 +323,23 @@ If any check fails: stop. Fix before proceeding.
 
 After committing, update the "Changes made" field in the learning record from step 4.
 
+**After Step 7, `temp/HANDOVER.md` must contain:**
+
+```markdown
+## Step 7 — Implement Changes
+
+- **Tests pass:** yes
+- **Lint / typecheck pass:** yes
+- **Marker audit pass:** yes
+- **Commits made:** <count>
+- **Commit hashes:** <list>
+```
+
+---
+
 ## Step 8 — Update PR Description and Add Comment
+
+**Before starting Step 8, confirm Step 7 output exists in `temp/HANDOVER.md`.**
 
 1. Update the PR description if needed.
    - Remove any closing keywords (`Fixes`, `Closes`, `Resolves`) if the issue should not auto-close. Replace with `Related to` or `See`.
@@ -218,7 +352,21 @@ After committing, update the "Changes made" field in the learning record from st
    - Sign the comment with `Kimi.` on a new line at the end.
    - Use `gh pr comment <num> --body-file <file>` to post the comment.
 
+**After Step 8, `temp/HANDOVER.md` must contain:**
+
+```markdown
+## Step 8 — Update PR Description and Add Comment
+
+- **Description updated:** yes / no
+- **Comment posted:** yes / no
+- **Comment URL:** <url>
+```
+
+---
+
 ## Step 9 — Reopen and Publish
+
+**Before starting Step 9, confirm Step 8 output exists in `temp/HANDOVER.md`.**
 
 1. Reopen the PR: `gh pr reopen <num>`.
 2. Force-push the rebased branch: `git push --force-with-lease origin <branch>`.
@@ -236,7 +384,22 @@ After committing, update the "Changes made" field in the learning record from st
 
    Use the branch recorded in step 6.1. If that branch no longer exists, default to `main`.
 
+**After Step 9, `temp/HANDOVER.md` must contain:**
+
+```markdown
+## Step 9 — Reopen and Publish
+
+- **PR reopened / published:** yes
+- **Force-pushed:** yes
+- **Board updated:** yes
+- **Returned to branch:** <name>
+```
+
+---
+
 ## Step 10 — Consider Process Fixes
+
+**Before starting Step 10, confirm Step 9 output exists in `temp/HANDOVER.md`.**
 
 For each learning recorded in step 4, consult Bob following the protocol in the dev-coach skill. The agent plays both roles. Do not ask the user to answer Bob's questions.
 
@@ -248,7 +411,22 @@ For each learning recorded in step 4, consult Bob following the protocol in the 
 
 Record Bob's assessment for each learning.
 
+**After Step 10, `temp/HANDOVER.md` must contain:**
+
+```markdown
+## Step 10 — Consider Process Fixes
+
+- **Bob consulted on process:** yes
+- **Process fixes identified:** <count>
+- **Direct fixes:** <list>
+- **Discussion needed:** <list>
+```
+
+---
+
 ## Step 11 — Report and Implement Low-Risk Fixes
+
+**Before starting Step 11, confirm Step 10 output exists in `temp/HANDOVER.md`.**
 
 1. Report all process-fix findings to the user, grouped by type:
    - **Direct fixes:** clear code or script changes that can be implemented now.
@@ -269,9 +447,13 @@ Record Bob's assessment for each learning.
    - **Question:** "<exact question to ask, including context from the learning>"
    ```
 
-## Tooling Pitfalls
+**After Step 11, `temp/HANDOVER.md` must contain:**
 
-- `gh pr view --json merged` is not a valid field. Use `state` or `closed` instead.
-- `gh api repos/.../pulls/<num>/comments` returns inline review threads, which are separate from timeline comments returned by `gh pr view --json comments`.
-- `findstr` fails with exit code 1 when there is no match. Prefer capturing `git branch -a` output and parsing it in Python.
-- On Windows, `gh pr list --json` fields must not contain spaces. Quote the comma-separated list carefully.
+```markdown
+## Step 11 — Report and Implement Low-Risk Fixes
+
+- **Direct fixes applied:** <list>
+- **Discussion needed:** <list>
+- **Reminders added:** <list>
+- **Method complete:** yes
+```
