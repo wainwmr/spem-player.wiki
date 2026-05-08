@@ -41,10 +41,23 @@ Assess and specify a ticket. The agent:
 
    The user must never be asked to answer Bob's questions.
 
-7. **Writes the specification** using the template matched to the ticket's Difficulty:
-   - **XS / S:** use [Specification Template — XS / S](Specification-Template-XS-S).
-   - **M / L:** use [Specification Template — M / L](Specification-Template-M-L).
-   - If you have permission to edit the issue body, update it in place, preserving any original questions or context. If you do not have permission (common on Mark's repo), post the full specification as a top-level comment. Do not rely on the issue title alone; the developer who picks up the ticket needs the context you built.
+7. **Writes the specification** using the template matched to the ticket's type and Difficulty:
+
+   **Template options:**
+
+   - **XS / S bugs and features:** use [Specification Template — XS / S](Specification-Template-XS-S). For small fixes, clean-ups, configuration changes, and single-file refactors.
+   - **M / L bugs and features:** use [Specification Template — M / L](Specification-Template-M-L). For structural changes, new features, cross-file refactors, or bugs with non-obvious root causes.
+   - **Architectural decisions (all sizes):** use [Specification Template — Architectural](Specification-Template-Architectural). For repository restructuring, build pipeline changes, technology choices, dependency migrations, and decisions about data ownership or copyright.
+
+   **How to decide:**
+
+   1. If the ticket's primary output is a decision (where should code live, what tool to use, how to structure a pipeline), use the Architectural template regardless of Difficulty.
+   2. If the ticket's primary output is code changes to fix a bug or implement a feature, use XS/S or M/L based on the Difficulty field.
+   3. If unsure, default to the more detailed template (M/L or Architectural) rather than the concise one.
+
+   **Posting the specification:**
+
+   Edit permission is confirmed: `gh issue edit` succeeds on Mark's repository. Update the issue body in place, preserving any original questions or context from Mark at the top. Do not rely on the issue title alone; the developer who picks up the ticket needs the context you built. If the specification is so long that it would bury the original description, post it as a top-level comment instead and add a summary to the issue body.
 
    For **re-specification**, post a comment titled **Re-specification** containing only the delta: new findings, corrected root cause, revised scope, withdrawn recommendations, and updated test plan. Quote brief excerpts from the old specification where context is needed. Do not repost unchanged sections.
 
