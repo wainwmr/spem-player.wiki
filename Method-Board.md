@@ -49,7 +49,11 @@ Raw counts are not enough. This method interprets the board state in context: wh
    - Whether any tickets share a root cause, files, or testing approach and should be bundled.
    - Whether any tickets should be prioritised over others.
 
-   Kimi states what she will do: "I will ...". Kimi then immediately executes those actions. Present the ticket list in Bob's suggested groups. Return the grouped summary to the caller (`method-startup.md`).
+   Kimi translates Bob's recommendations into concrete actions mapped to subsequent steps:
+   - Bundling → which tickets are grouped together (feeds the grouped summary output).
+   - Prioritisation → the order in which groups are presented (feeds the grouped summary output).
+
+   Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in `temp/HANDOVER.md` under `## Step 6 — Grouped Ticket Summary`. She then presents the ticket list in Bob's suggested groups and returns the grouped summary to the caller (`method-startup.md`).
 
 ## Output format
 

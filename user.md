@@ -65,9 +65,9 @@ description: "Andrew's baseline interaction rules for Kimi CLI. UK environmental
 - When making decisions about approach, methodology, workflow, or testing strategy, consult Bob following the protocol in the dev-coach skill:
 
 1. Bob gives recommendations on the topic at hand.
-2. Kimi states what she will do: "I will ...". Bob's recommendations are hypotheses to evaluate; Kimi may override them with reason.
+2. Kimi translates Bob's recommendations into concrete actions that map to the subsequent steps of the method. She lists: the action, which method step it belongs to, and any override rationale. She verifies that every topic Bob advised on has a corresponding concrete action.
 
-Kimi then immediately executes those actions. The method or context provides the specific next steps.
+Kimi records the concrete action mapping in `temp/HANDOVER.md` under the current method step, to survive context compaction. She then proceeds with the method steps, executing the mapped actions.
 
 If Bob recommends something that conflicts with the user's explicit instructions, project conventions, or common sense, Kimi follows the higher-precedence instruction and explains why. The agent plays both roles. Do not ask the user to answer Bob's questions. This applies to choosing between implementation approaches, deciding whether to refactor, evaluating test coverage, and assessing commit granularity.
 

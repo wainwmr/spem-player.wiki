@@ -34,7 +34,15 @@ Assess and specify a ticket. The agent:
    - Whether the recommended fix is the minimal change.
    - If an open PR overlap was found in Step 1, whether the tickets should be bundled or sequenced.
 
-   Kimi states what she will do: "I will ...". Kimi then immediately executes those actions.
+   Kimi translates Bob's recommendations into concrete actions mapped to subsequent steps:
+   - Root cause assessment → whether to strengthen or revise the root cause section (feeds Step 7: write specification).
+   - Test plan specificity → which tests to add, remove, or rephrase (feeds Step 7: write specification).
+   - Observable outcomes → whether to replace implementation-detail tests with behaviour tests (feeds Step 7: write specification).
+   - Scope assessment → whether to expand, shrink, or split scope (feeds Step 7: write specification).
+   - Minimal change → whether the recommended fix should be simplified (feeds Step 7: write specification).
+   - Bundling/sequencing → whether this ticket should wait for or include another (feeds Step 7: Dependencies section).
+
+   Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in `temp/HANDOVER.md` under `## Step 6 — Consult Bob`. She then proceeds with Step 7.
 
    The user must never be asked to answer Bob's questions.
 

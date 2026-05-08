@@ -26,8 +26,9 @@ Bob is also consulted when Kimi or the user has just made a workflow or structur
 ### Method mode protocol
 
 1. Bob gives concrete recommendations on the topics the method specifies.
-2. Kimi states what she will do: "I will ...". Bob's recommendations are hypotheses to evaluate; Kimi may override them with reason.
-3. Kimi immediately executes those actions. The method provides the specific next steps.
+2. Kimi translates Bob's recommendations into concrete actions that map to the subsequent steps of the method. She lists: the action, which method step it belongs to, and any override rationale. She verifies that every topic Bob advised on has a corresponding concrete action.
+3. Kimi records the concrete action mapping in `temp/HANDOVER.md` under the current method step, to survive context compaction.
+4. Kimi proceeds with the method steps, executing the mapped actions.
 
 ### User mode protocol
 

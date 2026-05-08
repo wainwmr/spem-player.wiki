@@ -48,7 +48,12 @@ Ensure a board item has Type, Area, and Difficulty populated.
 
 4. Consult Bob if uncertain.
 
-   If two areas seem equally valid, or the scope straddles S/M, Bob gives a recommendation on the most appropriate field values. Kimi states what she will do: "I will ...". Kimi then immediately executes those actions.
+   If two areas seem equally valid, or the scope straddles S/M, Bob gives a recommendation on the most appropriate field values.
+
+   Kimi translates Bob's recommendations into concrete actions mapped to subsequent steps:
+   - Field value recommendation → exact values for Type, Area, or Difficulty (feeds Step 5: apply values).
+
+   Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in `temp/HANDOVER.md` under `## Step 4 — Consult Bob`. She then proceeds with Step 5.
 
 5. Apply values.
 

@@ -39,7 +39,14 @@ Work through a ticket.
    - What the branch should be named.
    - Whether overlapping open PRs create a sequencing risk.
 
-   Kimi states what she will do: "I will ...". Kimi then immediately executes those actions.
+   Kimi translates Bob's recommendations into concrete actions mapped to subsequent steps:
+   - Bundling → which tickets are included in this branch (feeds Step 6: move bundled tickets to In Progress; Step 11: loop back for each bundled ticket).
+   - Testing approach → which test files to write or modify (feeds Step 7: write unit/e2e tests).
+   - Branch name → exact branch name (feeds Step 4: create feature branch).
+   - Commit strategy → how many commits and what each contains (feeds Step 10: commit).
+   - Overlap risk → whether to proceed, wait, or rebase (feeds Step 3: sync with upstream/dev).
+
+   Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in `temp/HANDOVER.md` under `## Step 2 — Consult Bob`. She then proceeds with Step 3.
 
    The user must never be asked to answer Bob's questions.
 
