@@ -21,25 +21,21 @@ Work through a ticket.
    - Existing test coverage for the affected files.
    - The `method-publish.md` procedure if you have not published recently.
 
-2. Consult Bob. This is a two-part self-review where the agent plays both roles.
+2. Consult Bob. Follow the consultation protocol in the dev-coach skill. The agent plays both roles.
 
-   a. **Agent presents the situation to Bob:**
+   - **Kimi presents the situation:**
+     - Ticket summary and recommended fix.
+     - Related tickets identified, and whether they share a root cause or files.
+     - Coverage gaps found in refactor reports.
+     - Planned testing approach: unit tests (Vitest), e2e tests (Playwright), or both.
+   - **Bob responds** (clearly introduced, e.g. `**Bob:**`):
+     - Whether to bundle closely related tickets or keep the work atomic.
+     - Whether the testing approach is adequate.
+     - Whether any trivial refactor items should be included as separate commits.
+     - What the branch should be named.
+   - **Kimi responds** to Bob — agreeing, disagreeing, or synthesising — before proceeding.
 
-      - Ticket summary and recommended fix.
-      - Related tickets identified, and whether they share a root cause or files.
-      - Coverage gaps found in refactor reports.
-      - Planned testing approach: unit tests (Vitest), e2e tests (Playwright), or both.
-
-   b. **Agent responds as Bob** to answer:
-
-      - Whether to bundle closely related tickets or keep the work atomic.
-      - Whether the testing approach is adequate.
-      - Whether any trivial refactor items should be included as separate commits.
-      - What the branch should be named.
-
-   The user must never be asked to answer Bob's questions. Use a separator
-   (for example, a horizontal rule or "Bob here.") between the presentation
-   and Bob's response. Present Bob's conclusions before proceeding.
+   The user must never be asked to answer Bob's questions.
 
 3. Sync with `upstream/dev`.
 
@@ -75,10 +71,10 @@ Work through a ticket.
 
 11. Publish. Follow `method-publish.md`.
 
-   - After the PR is successfully opened, move the board item from **In Progress** to **Review**.
-   - This is the developer's out-tray: the PR is open and awaiting Mark's review.
+- After the PR is successfully opened, move the board item from **In Progress** to **Review**.
+- This is the developer's out-tray: the PR is open and awaiting Mark's review.
 
-12. Update refactor reports for every file touched.
+1. Update refactor reports for every file touched.
 
     - Refresh the commit hash and file hash.
     - Update coverage percentages if tests were added.
@@ -86,7 +82,7 @@ Work through a ticket.
     - Add any new tickets created during the work.
     - Validate and push the wiki.
 
-13. Tidy.
+2. Tidy.
 
     - Delete temporary files in `temp/` and `probes/`.
     - Do not delete refactor reports or method files.

@@ -125,7 +125,7 @@ Create `wiki/refactor-json.md`:
 
 If a section has no content, write "None identified." Do not omit sections.
 
-#### Header block immediately after the title
+#### Header block at the top of the file
 
 ```markdown
 

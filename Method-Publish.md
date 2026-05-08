@@ -34,17 +34,24 @@ Run this from the feature branch. If you are not on the feature branch, the wron
    - Never use `Fixes`, `Closes`, or `Resolves`. The default branch is `dev`, so these keywords would close the issue upon merge to `dev`, bypassing `Ready for Main`.
    - Mark intends to change the repository so PRs target `main` directly after 2026-06-09 (post-concert freeze). At that point, `Fixes #NNN` will become safe and preferred. Until then, use `See #NNN` only.
 
-6. Verify the PR opened successfully.
+6. Manually link the PR to the board item.
+
+   `See #NNN` creates a timeline reference only. It does not create a formal board link.
+   Open the board at `https://github.com/users/wainwmr/projects/2`, find the item, click it,
+   then under `Development` click `Link pull request` and select the PR.
+   This makes the PR visible directly on the board item.
+
+7. Verify the PR opened successfully.
 
    - Confirm the PR URL is returned by `gh pr create`.
    - Open the URL in a browser or use `gh pr view` to confirm it is accessible.
 
-7. Switch back to `main` and reset to `upstream/dev`.
+8. Switch back to `main` and reset to `upstream/dev`.
 
    - `git checkout main`
    - `git reset --hard upstream/dev`
 
-8. Add a reminder in `AGENTS-LOCAL.md` to delete the feature branch after Mark merges the PR.
+9. Add a reminder in `AGENTS-LOCAL.md` to delete the feature branch after Mark merges the PR.
 
    - Set `Ask on or after:` to 3 days hence.
 

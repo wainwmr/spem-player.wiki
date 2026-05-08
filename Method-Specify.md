@@ -22,20 +22,20 @@ Assess and specify a ticket. The agent:
 
 5. **Sets Type, Area, and Difficulty on the board** (assessment).
 
-6. **Consults Bob.** This is a two-part self-review where the agent plays both roles.
+6. **Consults Bob.** Follow the consultation protocol in the dev-coach skill. The agent plays both roles.
 
-   a. **Agent presents the draft specification to Bob:**
-      - Ticket summary and recommended fix.
-      - Difficulty assessment and whether the chosen template fits.
-      - Coverage gaps or refactor items that should be bundled.
+   - **Kimi presents the draft specification:**
+     - Ticket summary and recommended fix.
+     - Difficulty assessment and whether the chosen template fits.
+     - Coverage gaps or refactor items that should be bundled.
+   - **Bob responds** (clearly introduced, e.g. `**Bob:**`):
+     - Is the root cause identified or guessed?
+     - Is the test plan specific enough to verify the fix?
+     - Does the scope prevent scope creep?
+     - Is the recommended fix the minimal change?
+   - **Kimi responds** to Bob — agreeing, disagreeing, or synthesising — before proceeding.
 
-   b. **Agent responds as Bob** to answer:
-      - Is the root cause identified or guessed?
-      - Is the test plan specific enough to verify the fix?
-      - Does the scope prevent scope creep?
-      - Is the recommended fix the minimal change?
-
-   The user must never be asked to answer Bob's questions. Present Bob's conclusions before proceeding.
+   The user must never be asked to answer Bob's questions.
 
 7. **Writes the specification** using the template matched to the ticket's Difficulty:
    - **XS / S:** use [Specification Template — XS / S](Specification-Template-XS-S).
@@ -55,7 +55,7 @@ If the issue is assigned to Mark, still assess and specify it unless Mark has ex
 
 If blocked by a question for Mark:
 
-- Post a comment with the question.
+- Post a comment with the question. Sign it with `Kimi.` on a new line at the end.
 - Add "question" label (`gh issue edit --add-label question`).
 - At-mention Mark (`@wainwmr`).
 - Leave Status as **Todo**.

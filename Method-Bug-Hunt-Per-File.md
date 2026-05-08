@@ -27,7 +27,7 @@ Every finding is sorted into one of three buckets:
 - Must pass `scripts/validate_refactor_report.py` before being committed.
 - Must pass markdownlint default rules.
 - No pipe tables (use lists or description blocks instead, per copilot instructions).
-- Header block immediately after the title, before the first section:
+- Header block at the top of the file, before the first section:
 
   ```markdown
 

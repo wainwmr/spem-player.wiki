@@ -109,27 +109,32 @@ Update the learning record after step 5 if Bob's conclusions change the root cau
 
 ## Step 5 — Consult Bob
 
-The agent plays both roles. First, present the situation as the agent. Then, respond as Bob. Do not ask the user to answer Bob's questions.
+Follow the consultation protocol in the dev-coach skill. The agent plays both roles. Do not ask the user to answer Bob's questions.
 
-**Agent presents:**
-
-- Mark's feedback points, and which ones you accept or reject.
-- The proposed testing changes for each accepted point.
-- Any coverage gaps or risks the rework exposes.
-- Whether the changes should be split into multiple commits or kept as one.
-
-**Bob responds with:**
-
-- Whether the testing approach is adequate.
-- Whether any additional tests should be added, removed, or modified beyond what Mark asked.
-- Whether to bundle closely related changes or keep the rework atomic.
-- Commit strategy for the rework.
-
-Use a separator (for example, "Bob here.") between the presentation and Bob's response. Present Bob's conclusions before proceeding.
+- **Kimi presents:**
+  - Mark's feedback points, and which ones you accept or reject.
+  - The proposed testing changes for each accepted point.
+  - Any coverage gaps or risks the rework exposes.
+  - Whether the changes should be split into multiple commits or kept as one.
+- **Bob responds** (clearly introduced, e.g. `**Bob:**`):
+  - Whether the testing approach is adequate.
+  - Whether any additional tests should be added, removed, or modified beyond what Mark asked.
+  - Whether to bundle closely related changes or keep the rework atomic.
+  - Commit strategy for the rework.
+- **Kimi responds** to Bob — agreeing, disagreeing, or synthesising — before proceeding.
 
 ## Step 6 — Prepare Branch
 
-1. Check out the PR branch:
+1. Record the starting branch before switching:
+
+   ```console
+   git branch --show-current
+   ```
+
+   Write the output to the handover under a `## Starting Branch` heading.
+   If the output is empty (detached HEAD), record `main` as the return target.
+
+2. Check out the PR branch:
 
    ```console
    git checkout <branch>
@@ -141,7 +146,7 @@ Use a separator (for example, "Bob here.") between the presentation and Bob's re
    git checkout -b <branch> origin/<branch>
    ```
 
-2. Rebase onto `upstream/dev` if needed:
+3. Rebase onto `upstream/dev` if needed:
 
    ```console
    git rebase upstream/dev
@@ -149,7 +154,7 @@ Use a separator (for example, "Bob here.") between the presentation and Bob's re
 
    If rebase conflicts: stop. Report the conflicting files and ask the user to resolve.
 
-3. Verify clean state:
+4. Verify clean state:
 
    ```console
    git status --short
@@ -217,14 +222,23 @@ After committing, update the "Changes made" field in the learning record from st
    - If you reopened unchanged (step 3, "No" branch): move the ticket to `Review`.
    - If you are waiting for Mark's reply before deciding: keep the ticket in `In Progress`.
 
+5. Return to the starting branch:
+
+   ```console
+   git checkout <starting-branch>
+   ```
+
+   Use the branch recorded in step 6.1. If that branch no longer exists, default to `main`.
+
 ## Step 10 — Consider Process Fixes
 
-For each learning recorded in step 4, the agent plays both roles. Present the learning to Bob, then respond as Bob. Do not ask the user to answer Bob's questions.
+For each learning recorded in step 4, consult Bob following the protocol in the dev-coach skill. The agent plays both roles. Do not ask the user to answer Bob's questions.
 
-**Bob assesses:**
-
-- Is this a clear, simple case where a method or script can be fixed directly?
-- Or does it require discussion with the user?
+- **Kimi presents** the learning.
+- **Bob responds** (clearly introduced, e.g. `**Bob:**`):
+  - Is this a clear, simple case where a method or script can be fixed directly?
+  - Or does it require discussion with the user?
+- **Kimi responds** to Bob — agreeing, disagreeing, or synthesising — before proceeding.
 
 Record Bob's assessment for each learning.
 

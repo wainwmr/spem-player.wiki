@@ -43,13 +43,16 @@ Raw counts are not enough. This method interprets the board state in context: wh
 
 6. Grouped ticket summary (consult Bob).
 
-   - Summarise tickets that need the user's attention:
+   Follow the consultation protocol in the dev-coach skill. The agent plays both roles.
+
+   - **Kimi presents:** Summarise tickets that need the user's attention:
      - Unspecified items (Todo without `specified` label, ready to specify or not).
      - Assigned items (Todo without `specified` label).
      - Stale items (In Progress with no recent branch activity, Todo with `specified` label idle for two weeks, or Review with a closed linked PR).
-   - Ask Bob:
-     - "Here are the assigned tickets: [list]. Do you see any that share a root cause, files, or testing approach and should be bundled?"
-     - "Are there any tickets here that should be prioritised over others?"
+   - **Bob responds** (clearly introduced, e.g. `**Bob:**`):
+     - Whether any tickets share a root cause, files, or testing approach and should be bundled.
+     - Whether any tickets should be prioritised over others.
+   - **Kimi responds** to Bob — agreeing, disagreeing, or synthesising — before proceeding.
    - Present the ticket list in Bob's suggested groups.
    - Return the grouped summary to the caller (`method-startup.md`).
 
