@@ -449,6 +449,30 @@ for opt in field.get("options", []):
 
 See also the helper script at `~/.local/bin/gh_project_helper.py` for a safe parsing pattern.
 
+### Moving board items via GraphQL
+
+Board status changes can be scripted via `gh project item-edit` once you have the GraphQL node IDs:
+
+1. Get the project ID:
+
+   ```console
+   gh api graphql -F owner=wainwmr -F number=2 -f query='query($owner: String!, $number: Int!){ user(login: $owner) { projectV2(number: $number) { id } } }' --jq '.data.user.projectV2.id'
+   ```
+
+2. Get field IDs and option IDs:
+
+   ```console
+   python ~/.local/bin/gh_project_helper.py fields --project 2 --owner wainwmr
+   ```
+
+3. Move an item:
+
+   ```console
+   gh project item-edit --project-id <project-id> --id <item-id> --field-id <field-id> --single-select-option-id <option-id>
+   ```
+
+This removes the manual step for status transitions. PR linking to a board item's **Development** field still requires the GitHub web UI; `gh` CLI cannot set that link on an existing item.
+
 ## Handover
 
 When the `handover` command is used, the agent writes a handover document to `temp/HANDOVER.md`. In addition to the standard content, the agent must also perform the following project-specific tasks:
