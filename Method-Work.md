@@ -69,7 +69,6 @@ Work through a ticket.
 6. Set the primary ticket status to **In Progress** on the board.
 
    - If bundling, move all bundled tickets to In Progress.
-   - Remove the `specified` label from the ticket when moving to In Progress.
 
 7. Write unit tests and e2e tests. Run them and confirm they fail (red).
 
