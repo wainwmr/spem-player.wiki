@@ -6,6 +6,12 @@ Work through a ticket.
 
 <!-- markdownlint-disable MD007 MD029 -->
 
+## Meta-instruction
+
+Follow these instructions step by step. Do not proceed to the next step until the current step is fully completed and its required output has been written to `temp/HANDOVER.md`.
+
+At the end of each step, append the step number and a structured summary to `temp/HANDOVER.md`. It is critical that no steps are omitted. If context compaction occurs, read `temp/HANDOVER.md` to determine the current step before continuing.
+
 ## Steering principles
 
 - One coherent change per commit. A commit is a single thought that can be explained in one sentence.
@@ -21,6 +27,8 @@ Work through a ticket.
    - Check the current branch: `git branch --show-current`. Record it in `temp/HANDOVER.md` under `## Starting Branch` so a future session knows where to return if compaction occurs.
    - Verify `upstream` and `origin` remotes exist.
 
+   This step exists so the agent can run humanless for steps 1–19. The user is only interrupted if the starting state is unsafe.
+
 1. Read all relevant material.
 
    - The full ticket specification.
@@ -28,83 +36,102 @@ Work through a ticket.
    - Any closely related tickets that are Specified or Todo.
    - Existing test coverage for the affected files.
    - The `method-publish.md` procedure if you have not published recently.
-   - **Open PR overlap check:** list your open PRs (`gh pr list --repo wainwmr/spem-player --state open --author '@me' --json number,title`) and note any that touch the same files as this ticket. If overlap exists, flag it to Bob in Step 2.
+   - **Open PR overlap check:** list your open PRs (`gh pr list --repo wainwmr/spem-player --state open --author '@me' --json number,title`) and note any that touch the same files as this ticket. If overlap exists, flag it in Step 3.
 
-2. Consult Bob. The agent plays both roles.
+2. Evaluate spec consistency.
+
+   - Compare the ticket's recommended fix against the current codebase and refactor reports.
+   - If the spec suggests a pattern that contradicts established conventions, note the contradiction.
+   - If the spec's scope touches files not mentioned, flag the expanded scope.
+   - If the spec is unclear or incomplete, note the gaps.
+   - Ask: does the recommended fix differ from what the code currently does in a way that requires justification?
+   - Record findings in `temp/HANDOVER.md`. If contradictions or gaps exist, flag them to Bob in Step 3.
+
+3. Consult Bob. The agent plays both roles.
 
    Bob gives recommendations on:
    - Whether to bundle closely related tickets or keep the work atomic.
-   - Whether the testing approach is adequate.
+   - Whether the testing approach is adequate and appropriate.
    - Whether any trivial refactor items should be included as separate commits.
    - What the branch should be named.
    - Whether overlapping open PRs create a sequencing risk.
+   - Whether contradictions or gaps identified in Step 2 require clarification before coding.
 
    Kimi translates Bob's recommendations into concrete actions mapped to subsequent steps:
-   - Bundling → which tickets are included in this branch (feeds Step 6: move bundled tickets to In Progress; Step 11: loop back for each bundled ticket).
-   - Testing approach → which test files to write or modify (feeds Step 7: write unit/e2e tests).
-   - Branch name → exact branch name (feeds Step 4: create feature branch).
-   - Commit strategy → how many commits and what each contains (feeds Step 10: commit).
-   - Overlap risk → whether to proceed, wait, or rebase (feeds Step 3: sync with upstream/dev).
+   - Bundling → which tickets are included in this branch (feeds Step 8: move bundled tickets to In Progress; Step 13: loop back for each bundled ticket).
+   - Testing approach → which test files to write or modify (feeds Step 9: write unit/e2e tests).
+   - Branch name → exact branch name (feeds Step 6: create feature branch).
+   - Commit strategy → how many commits and what each contains (feeds Step 12: commit).
+   - Overlap risk → whether to proceed, wait, or rebase (feeds Step 4: sync with upstream/dev).
+   - Spec gaps → whether to proceed, clarify with Mark, or adjust the scope.
 
-   Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in `temp/HANDOVER.md` under `## Step 2 — Consult Bob`. She then proceeds with Step 3.
+   Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in `temp/HANDOVER.md` under `## Step 3 — Consult Bob`. She then proceeds with Step 4.
 
    The user must never be asked to answer Bob's questions.
 
-3. Sync with `upstream/dev`.
+4. Sync with `upstream/dev`.
 
    - `git fetch upstream`
    - If the current branch is behind `upstream/dev`, rebase: `git rebase upstream/dev`
    - If rebase conflicts: resolve them, then run `git diff --check` to detect leftover conflict markers (`<<<<<<<`, `=======`, `>>>>>>>`). Fix any markers and re-run the check before continuing.
 
-4. Create a feature branch from `upstream/dev`.
+5. Verification gate before branch creation.
+
+   Before creating the feature branch, verify the following are present in `temp/HANDOVER.md`:
+   - [ ] `## Starting Branch` recorded
+   - [ ] `## Step 2 — Evaluate Spec Consistency` with findings
+   - [ ] `## Step 3 — Consult Bob` with concrete action mapping
+
+   If any are missing, return to the missing step. Do not proceed.
+
+6. Create a feature branch from `upstream/dev`.
 
    - Use the name Bob agreed: `fix/<issue>-<brief-description>` or `feat/<issue>-<brief-description>`.
    - Record the starting branch in `temp/HANDOVER.md` before checkout (see Step 0).
 
-5. Ensure board fields are populated.
+7. Ensure board fields are populated.
 
    - Run `method-ensure-board-fields.md` for the ticket.
    - If Type, Area, or Difficulty are missing, infer and set them before proceeding.
 
-6. Set the primary ticket status to **In Progress** on the board.
+8. Set the primary ticket status to **In Progress** on the board.
 
    - If bundling, move all bundled tickets to In Progress.
 
-7. Write unit tests and e2e tests. Run them and confirm they fail (red).
+9. Write tests in accordance with guidance from step 3. Run the test and confirm they fail (red).
 
-   - Default to TDD.
    - Include at least one Playwright test if the ticket involves UI behaviour.
    - Ensure `npm run build:ohm` has been run if tests import the Ohm grammar bundle.
 
-8. Write the fix.
+10. Write the fix.
 
-9. Rerun all tests and confirm they pass (green).
+11. Rerun all tests and confirm they pass (green).
 
-   - Run the full Vitest suite to catch regressions.
-   - Run `npm run lint` and `npx tsc --noEmit` to catch static errors that Vitest might miss.
-   - Run e2e tests if Playwright tests were added. Ensure `npm run build` has been run first and browser binaries are installed.
-   - If `npm run build` fails due to pre-existing formatting issues in unrelated files, use `npx vite build` to verify the production build. Do not reformat unrelated files.
-   - **Mid-work rebase:** if the branch has been active for more than one session or `upstream/dev` has new commits since Step 3, rebase onto `upstream/dev` now and rerun the full test suite. Resolve conflicts with `git diff --check` as in Step 3.
+    - Run the full Vitest suite to catch regressions.
+    - Run `npm run lint` and `npx tsc --noEmit` to catch static errors that Vitest might miss.
+    - Run e2e tests if Playwright tests were added. Ensure `npm run build` has been run first and browser binaries are installed.
+    - If `npm run build` fails due to pre-existing formatting issues in unrelated files, use `npx vite build` to verify the production build. Do not reformat unrelated files.
+    - **Mid-work rebase:** if the branch has been active for more than one session or `upstream/dev` has new commits since Step 4, rebase onto `upstream/dev` now and rerun the full test suite. Resolve conflicts with `git diff --check` as in Step 4.
 
-10. Commit.
+12. Commit.
 
-   - One commit per coherent thought: the fix, the tests, or a trivial refactor.
-   - Write a clear commit message: `fix:`, `feat:`, `docs:`, `refactor:` prefix, imperative mood, no period at the end.
-   - Do not amend commits that have already been pushed. Add new commits on top for corrections.
+    - One commit per coherent thought: the fix, the tests, or a trivial refactor.
+    - Write a clear commit message: `fix:`, `feat:`, `docs:`, `refactor:` prefix, imperative mood, no period at the end.
+    - Do not amend commits that have already been pushed. Add new commits on top for corrections.
 
-11. If bundling additional tickets, loop back to step 7 for each ticket and repeat steps 7-10 on the same branch.
+13. If bundling additional tickets, loop back to step 9 for each ticket and repeat steps 9-12 on the same branch.
 
-12. Handover checkpoint.
+14. Handover checkpoint.
 
     - Write progress to `temp/HANDOVER.md`: commits made, tests status, any blockers.
     - This preserves state across compaction before the publish step performs rebase or force-push.
 
-13. Publish. Follow `method-publish.md`.
+15. Publish. Follow `method-publish.md`.
 
     - After the PR is successfully opened, move the board item from **In Progress** to **Review**.
     - This is the developer's out-tray: the PR is open and awaiting Mark's review.
 
-14. Update refactor reports for every file touched.
+16. Update refactor reports for every file touched.
 
     - Refresh the commit hash and file hash.
     - Update coverage percentages if tests were added.
@@ -112,7 +139,27 @@ Work through a ticket.
     - Add any new tickets created during the work.
     - Validate and push the wiki.
 
-15. Tidy.
+17. Tidy.
 
     - Delete temporary files in `temp/` and `probes/`.
     - Do not delete refactor reports or method files.
+
+18. Return to the starting branch.
+
+    - `git checkout <starting-branch>`
+    - Use the branch recorded in Step 0. If that branch no longer exists, default to `main`.
+
+19. Record learning.
+
+    - Write to `temp/HANDOVER.md` under `## Learnings`:
+    - What was learned about the file, pattern, or pitfall.
+    - What would have prevented the bug or made the fix easier.
+    - Any surprises or deviations from the spec.
+    - Include enough detail to survive compaction.
+
+20. Post-mortem process review.
+
+    - Review whether the work revealed any process gaps: method steps that were unclear, refactor reports that were wrong, scripts that failed, or skills that need updating.
+    - If a gap is clear and low-risk, fix it directly (method file, script, or skill).
+    - If a gap requires discussion, add a reminder to `AGENTS-LOCAL.md`.
+    - Record findings in `temp/HANDOVER.md`.
