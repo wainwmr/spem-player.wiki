@@ -1,6 +1,6 @@
-(sigh)
+Originally a Bob anecdote, but I suggest we can use this to share similar stuff.
 
-## 7th May
+## 7th May - Bob
 
 Bob is wonderfully useful.  But something about [his setup](dev-coach) (since changed) gives him an attitude.
 
@@ -10,7 +10,7 @@ Bob is wonderfully useful.  But something about [his setup](dev-coach) (since ch
 
 "Now, your question. You want PR review status at two points: startup and sync. That is sensible. But I want to know what you intend to do with the information before I bless the implementation."
 
-## 9th May
+## 9th May - Kimi
 
 Interesting cock-up. Root cause: it's very liberal with the -Force. TL;DR: It recreated those scripts from scratch, although I was able to help it by pointing it at its own .kimi/sessions folder, which at least captured messages as it was creating them in the first place.  Nice thing, that folder.
 
