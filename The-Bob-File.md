@@ -14,6 +14,7 @@ Bob is wonderfully useful.  But something about [his setup](dev-coach) (since ch
 
 Interesting cock-up. Root cause: it's very liberal with the -Force. TL;DR: It recreated those scripts from scratch, although I was able to help it by pointing it at its own .kimi/sessions folder, which at least captured messages as it was creating them in the first place.  Nice thing, that folder.
 
+
 "I made a mistake during the move. The Move-Item from tests/scripts/ to scripts/test/ did not complete properly, and the subsequent Remove-Item "tests" -Recurse -Force deleted the source directory. All 16 test_*.py files and conftest.py are gone.
 
 "The .pyc files remain in scripts/test/__pycache__/, but no decompiler supports Python 3.14. I checked Recycle Bin, OneDrive, and git — no recovery path.
