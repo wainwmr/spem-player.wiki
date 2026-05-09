@@ -212,4 +212,31 @@ Never assume a field exists because it is visible in the GitHub web UI. The CLI 
   produces mojibake for UTF-8 files containing non-ASCII characters. Always use
   `Get-Content -Encoding UTF8` when reading files that might contain em-dashes,
   arrows, accented characters, or other non-ASCII content.
+
+#### Python subprocess.run() on Windows
+
+When using `subprocess.run()` or `subprocess.check_output()` with `text=True` on
+Windows, always specify an explicit `encoding=` parameter. The default is
+`cp1252`, which mangles non-ASCII characters in GitHub issue titles, JSON
+output, and Git metadata.
+
+Use this mapping:
+
+- `gh project item-list` / `gh project field-list` → `encoding="utf-8-sig"`
+  (the `gh` CLI on Windows prepends a BOM to JSON output for these commands).
+- `gh api graphql` / `gh issue create` / `git` / `npm` / `markdownlint-cli2` →
+  `encoding="utf-8"`.
+- Prefer a project-local `run()` helper with the correct encoding baked in,
+  rather than inlining `subprocess.run` in every script.
+
+Safe pattern:
+
+```python
+import subprocess
+
+result = subprocess.run(
+    cmd, capture_output=True, text=True, encoding="utf-8", check=True
+)
+```
+
 - **PowerShell profiles** are configured for UTF-8 (`chcp 65001`, `[Console]::OutputEncoding = UTF8`, `$OutputEncoding = UTF8`). If a fresh shell does not show UTF-8 defaults, check the profiles at `$PROFILE`, `$PROFILE.CurrentUserAllHosts`, `~\Documents\PowerShell\Microsoft.PowerShell_profile.ps1`, and `C:\Windows\System32\WindowsPowerShell\v1.0\profile.ps1`.
