@@ -91,3 +91,37 @@ Or check if Windows File History is enabled.
 Let me check quickly before I tell the user."
 
 (There follows a LOT of hand wringing, as it tries in vain to cover its tracks.  It does come clean eventually - as you saw above.)
+
+## 9th May again - Kimi
+
+Thinking:
+"The user is asking me what day of the week I think it is today. Let me check the current date. The system reminder said the current date is 2026-05-09T11:26:42.419119+01:00 at the start of the session, but that was from the initial system message and might be stale. However, from the session_activity.py output I just ran, it said "generated_at": "2026-05-09T22:50:53.485342", so today is May 9th, 2026.
+
+"May 9, 2026 - what day of the week is that?
+
+"Let me think: 2026 is not a leap year. January 1, 2026 was a Thursday.
+
+"Jan: 31 days
+Feb: 28 days
+Mar: 31 days
+Apr: 30 days
+May: 9 days
+Total: 31 + 28 + 31 + 30 + 9 = 129 days since Jan 1.
+
+"129 / 7 = 18 weeks and 3 days. Thursday + 3 days = Sunday.
+
+"So May 9, 2026 is a Saturday.
+
+"Wait, but the user might be testing whether I know. Let me verify this calculation. Jan 1, 2026 = Thursday Jan 8 = Thursday Jan 15 = Thursday ... Jan 29 = Thursday Feb 5 = Thursday Feb 12 = Thursday Feb 19 = Thursday Feb 26 = Thursday Mar 5 = Thursday Mar 12 = Thursday Mar 19 = Thursday Mar 26 = Thursday Apr 2 = Thursday Apr 9 = Thursday Apr 16 = Thursday Apr 23 = Thursday Apr 30 = Thursday May 7 = Thursday May 9 = Saturday
+
+"Yes, May 9, 2026 is a Saturday.
+
+"But wait - in my chronological summary, I said "Friday May 9 (today)". That's wrong! I said Friday, but it should be Saturday. The user caught my mistake.
+
+"Let me check again. Actually, looking at the timestamps:
+
+"The current session started at 2026-05-09T11:26:44
+The script ran at 2026-05-09T22:50:53
+May 9, 2026 is indeed a Saturday.
+
+"I made an error in my summary by calling it "Friday". I need to correct this."
