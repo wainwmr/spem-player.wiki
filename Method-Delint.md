@@ -2,7 +2,6 @@
 
 ```text
 delint <file>
-```
 
 Detect file type from extension and run the appropriate lint and fix pipeline.
 
@@ -13,7 +12,8 @@ Detect file type from extension and run the appropriate lint and fix pipeline.
 3. Run `markdownlint-cli2 <file>` again. Fix any remaining errors manually:
    - MD022: add blank lines around headings.
    - MD031: add blank lines around fenced code blocks.
-   - MD024: duplicate headings (requires context; append numbers only if references are unaffected).
+   - MD024: duplicate headings (requires context; append numbers only
+     if references are unaffected).
    - MD041: first line must be h1 (add or correct the title).
 4. Run `get_all_diagnostics` to check the VS Code Problems tab.
 
@@ -21,6 +21,9 @@ Detect file type from extension and run the appropriate lint and fix pipeline.
 
 Before running `fix_markdown.py`, scan the file for:
 
+- **Corrupted closing fences** — closing fences must be bare (`\`\`\``).
+  If a closing fence has a language tag appended (e.g.,`\`\`\`text`),
+  `fix_markdown.py` will abort. Fix these manually first.
 - **Fenced code blocks containing markdown content** — the script tags these
   `markdown` automatically, but verify the heuristic is correct for nested
   blocks (e.g., a `markdown` block inside another `markdown` block).
@@ -72,4 +75,5 @@ Before running `fix_markdown.py`, scan the file for:
 
 ## After every delint
 
-Run `get_all_diagnostics` before responding. If errors or warnings remain, fix them or ask the user before proceeding.
+Run `get_all_diagnostics` before responding. If errors or warnings
+remain, fix them or ask the user before proceeding.
