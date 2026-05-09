@@ -8,6 +8,18 @@ Local fork: `wainwright1000/spem-player`.
 
 ## Reminders
 
+### Review promoted scripts from temp/
+
+- **Set:** 2026-05-09
+- **Ask on or after:** 2026-05-16
+- **Question:** "Have we reviewed the 7 scripts promoted from `temp/` to `scripts/`? Check quality: module docstrings, hardcoded paths, hardcoded ticket/PR numbers, overlap with existing scripts (`handover_board.py` vs `board_stats.py`), encoding consistency, and error handling. Decide which to keep, improve, or delete."
+
+### Revisit RECOVERY.md
+
+- **Set:** 2026-05-09
+- **Ask on or after:** 2026-05-16
+- **Question:** "Have we revisited `tests-local/RECOVERY.md`? Extract any process improvements or method changes suggested by the compaction incident documented there."
+
 ### Phase 2 of the Great Board Migration
 
 - **Set:** 2026-05-04
@@ -155,6 +167,55 @@ runs `markdownlint-cli2`, commits, and pushes.
 - **Flags**: `--dry-run` to preview changes without applying.
 - **Behaviour**: Skips unchanged files. Handles non-fast-forward by rebasing.
   Reports orphaned wiki files (no source).
+
+### `scripts/board_check.py`
+
+Lightweight board status checker. Prints items grouped by status (Review, In Progress, Todo specified/unspecified).
+
+- **When to run**: Quick board health check.
+- **Quality note:** Clean. Uses `utf-8-sig` correctly.
+
+### `scripts/boot_check.py`
+
+Session startup validation. Prints board item counts and your open PRs.
+
+- **When to run**: Part of boot validation.
+- **Quality note:** Clean. Uses `utf-8-sig` correctly.
+
+### `scripts/find_assigned.py`
+
+List board items assigned to you that are not Done or Ready for Main.
+
+- **When to run**: When you want to see your active assignments.
+- **Quality note:** Missing module docstring. Otherwise clean.
+
+### `scripts/handover_board.py`
+
+Print board counts and items assigned to you for handover reports. Delegates to `gh_project_helper.py`.
+
+- **When to run:** Part of the `handover` command.
+- **Quality note:** Hardcodes a Windows path to `gh_project_helper.py`. Overlaps functionally with `board_stats.py`. Needs review.
+
+### `scripts/check_anomalies.py`
+
+Point-in-time diagnostic script. Checks specific ticket numbers for state mismatches between GitHub and the board.
+
+- **When to run:** Ad-hoc debugging during board transitions.
+- **Quality note:** Hardcodes ticket numbers. Not reusable without editing.
+
+### `scripts/check_ticket_states.py`
+
+Point-in-time diagnostic script. Checks GitHub issue states for a hardcoded list of tickets and flags merged PRs without `Fixes` keywords.
+
+- **When to run:** Ad-hoc debugging during board transitions.
+- **Quality note:** Hardcodes ticket numbers and dates. Not reusable without editing.
+
+### `scripts/check_review_comments.py`
+
+Point-in-time diagnostic script. Fetches review comments for specific PRs.
+
+- **When to run:** Ad-hoc debugging during board transitions.
+- **Quality note:** Hardcodes PR numbers. Not reusable without editing.
 
 ### `scripts/validate_refactor_report.py`
 
