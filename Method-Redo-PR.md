@@ -94,12 +94,16 @@ Read the PR state, review feedback, and branch condition.
    Check whether the branch still exists locally and on origin.
    Check whether it needs rebasing onto `upstream/dev`.
 
-5. Reopenability
+5. Open PR overlap check
+
+   List your other open PRs (`gh pr list --repo wainwmr/spem-player --state open --author '@me' --json number,title`) and note any that touch the same files as this ticket. If overlap exists, consider whether the rework should absorb changes from the other PR or whether sequencing is needed.
+
+6. Reopenability
 
    If the branch exists on `origin`, the PR can be reopened with `gh pr reopen <num>`.
    If the branch was deleted, a new branch and new PR are required.
 
-6. Record findings
+7. Record findings
 
    Summarise: PR state, branch existence, rebase needed, Mark's decision (`CHANGES_REQUESTED` vs comment), and the gist of his feedback.
 
@@ -114,6 +118,7 @@ Read the PR state, review feedback, and branch condition.
 - **Branch exists on origin:** yes / no
 - **Rebase needed:** yes / no
 - **Mark's feedback summary:** <gist>
+- **Open PR overlap:** <none / #NNN>
 - **Reopenable:** yes / no
 ```
 
@@ -368,6 +373,26 @@ After committing, update the "Changes made" field in the learning record from st
 
 ---
 
+## Step 8.5 — Update Refactor Reports
+
+Update refactor reports for every file touched in Step 7.
+
+- Refresh the commit hash and file hash.
+- Update coverage percentages if tests were added.
+- Mark fixed items as closed and link to the ticket.
+- Validate and push the wiki.
+
+**After Step 8.5, `temp/HANDOVER.md` must contain:**
+
+```markdown
+## Step 8.5 — Update Refactor Reports
+
+- **Reports updated:** yes / no
+- **Wiki pushed:** yes / no
+```
+
+---
+
 ## Step 9 — Reopen and Publish
 
 **Before starting Step 9, confirm Step 8 output exists in `temp/HANDOVER.md`.**
@@ -375,12 +400,15 @@ After committing, update the "Changes made" field in the learning record from st
 1. Reopen the PR: `gh pr reopen <num>`.
 2. Force-push the rebased branch: `git push --force-with-lease origin <branch>`.
 3. Re-request Mark's review.
-4. Update the board:
+4. Update the board and verify fields:
+   - Run `method-ensure-board-fields.md` for the ticket if Type, Area, or Difficulty are missing.
    - If you made changes in step 7: move the ticket to `Review`.
    - If you reopened unchanged (step 3, "No" branch): move the ticket to `Review`.
    - If you are waiting for Mark's reply before deciding: keep the ticket in `In Progress`.
 
-5. Return to the starting branch:
+5. Delete temporary files in `temp/` and `probes/` created during the rework.
+
+6. Return to the starting branch:
 
    ```console
    git checkout <starting-branch>
@@ -396,6 +424,8 @@ After committing, update the "Changes made" field in the learning record from st
 - **PR reopened / published:** yes
 - **Force-pushed:** yes
 - **Board updated:** yes
+- **Fields verified:** yes
+- **Temp files deleted:** yes
 - **Returned to branch:** <name>
 ```
 
@@ -447,7 +477,9 @@ Record Bob's assessment for each learning.
 2. Implement all direct fixes immediately.
    - Exception: changes to method files (`method-*.md`, `AGENTS.md`, `AGENTS-LOCAL.md`, `SKILL.md`) are never auto-implemented. Treat them as discussion-needed regardless of apparent simplicity.
 
-3. For each discussion-needed item, add a reminder to `AGENTS-LOCAL.md` under `## Reminders` with enough detail to survive compaction:
+3. Delete any remaining temporary files in `temp/` and `probes/`.
+
+4. For each discussion-needed item, add a reminder to `AGENTS-LOCAL.md` under `## Reminders` with enough detail to survive compaction:
 
    ```markdown
    ### <short title>
@@ -465,5 +497,6 @@ Record Bob's assessment for each learning.
 - **Direct fixes applied:** <list>
 - **Discussion needed:** <list>
 - **Reminders added:** <list>
+- **Temp files deleted:** yes
 - **Method complete:** yes
 ```
