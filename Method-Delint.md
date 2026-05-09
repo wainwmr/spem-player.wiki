@@ -17,6 +17,36 @@ Detect file type from extension and run the appropriate lint and fix pipeline.
    - MD041: first line must be h1 (add or correct the title).
 4. Run `get_all_diagnostics` to check the VS Code Problems tab.
 
+### Pre-check guidance for agents
+
+Before running `fix_markdown.py`, scan the file for:
+
+- **Fenced code blocks containing markdown content** — the script tags these
+  `markdown` automatically, but verify the heuristic is correct for nested
+  blocks (e.g., a `markdown` block inside another `markdown` block).
+- **Empty fenced code blocks** (`\`\`\`\n\`\`\``) — the script removes these,
+  but if they were intentional placeholders, restore them with a comment.
+- **Tables** — the script converts tables to bullet lists. If the table is
+  necessary, convert it to a GFM table or add `<!-- markdownlint-disable MD060 -->`.
+
+### What `fix_markdown.py` handles automatically
+
+- MD040 bare fences → tagged as `text` or `markdown` (smart detection).
+- MD036 emphasis-as-heading → converted to proper heading.
+- MD060 tables → converted to bullet lists.
+- MD026 trailing punctuation on headings → stripped.
+- Stray empty fences → removed.
+- MD022/MD032 missing blank lines around headings and lists → inserted.
+
+### What still requires agent judgement
+
+- MD041 first-line h1 (script cannot know the title).
+- MD024 duplicate headings (may break anchor links).
+- MD031 blank lines around fenced code blocks inside other fenced blocks
+  (context-dependent).
+- Semantic content decisions (whether a block should be `text`, `markdown`,
+  `console`, `python`, etc.).
+
 ## TypeScript and JavaScript
 
 1. Run `prettier --write <file>`.

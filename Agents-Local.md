@@ -128,6 +128,39 @@ marker is unmapped or pending, fix it before opening the PR. This prevents
 drift: a marker added in code must be accompanied by a registry update (either
 mapping it to a ticket or marking it ok).
 
+### `scripts/populate_board_fields.py`
+
+Populate missing Type, Area, and Difficulty fields on a board item.
+
+- **When to run**: When a ticket has empty required fields, or during batch
+  cleanup of older tickets.
+- **Flags**: `--dry-run`, `--type`, `--area`, `--difficulty`.
+
+### `scripts/cleanup_duplicates.py`
+
+Remove duplicate tickets from the GitHub Project board (dry-run by default).
+
+- **When to run**: Periodically, or when you suspect duplicate issues on the
+  board.
+- **Flags**: `--confirm` to actually remove duplicates.
+
+### `scripts/verify_headers.py`
+
+Verify copyright headers are present in core source files and absent in
+generated files.
+
+- **When to run**: After adding new source files, or before publishing a PR
+  that touches copyright/licensing.
+
+### `scripts/board_stats.py`
+
+Print a verified summary of board state. Delegates JSON parsing to
+`gh_project_helper.py` and enforces spoken verification of schema shape before
+reporting numbers.
+
+- **When to run**: Part of the `board` command workflow
+  (`tests-local/method-board.md`). Usually invoked indirectly.
+
 ### `scripts/update_wiki.py`
 
 Syncs method files (`tests-local/method-*.md` and `~/.local/bin/method-*.md`)
@@ -139,6 +172,32 @@ runs `markdownlint-cli2`, commits, and pushes.
 - **Flags**: `--dry-run` to preview changes without applying.
 - **Behaviour**: Skips unchanged files. Handles non-fast-forward by rebasing.
   Reports orphaned wiki files (no source).
+
+### `scripts/validate_refactor_report.py`
+
+Validate a refactor report against the nine-section template.
+
+- **When to run**: After writing or editing a refactor report in `tests-local/`.
+- **Checks**: Header block, required sections, no empty sections, list items in
+  section 4, call frequency hints, ticket references, no pipe tables,
+  markdownlint pass.
+
+### `scripts/_gh_runner.py`
+
+Shared subprocess helpers for `scripts/`. Provides `run()`, `run_gh_project()`,
+and `run_gh_api()` with explicit UTF-8 encoding baked in. Imported by other
+scripts in this directory.
+
+- **Purpose**: Eliminates duplication and prevents cp1252 default encoding bugs.
+
+### `scripts/check_encoding.py`
+
+Self-test script that scans `scripts/*.py` for `subprocess.run(..., text=True)`
+calls missing an explicit `encoding=` parameter.
+
+- **When to run**: After adding a new script, or before publishing a PR that
+  modifies scripts.
+- **Exit codes**: `0` — all calls specify encoding; `1` — missing encoding found.
 
 ### `scripts/publish.py.ARCHIVED`
 
@@ -366,6 +425,9 @@ Based on analysis of recent session failures.
 - Paths with spaces must be quoted: `"src/scores/Hugh Keyte/modern"`.
 - `~` is not expanded in arguments. Use `$env:USERPROFILE` or absolute paths.
 - `findstr` fails on UTF-8 BOM files. Filter with Python instead.
+- `subprocess.run(..., text=True)` on Windows defaults to `cp1252`. Always pass
+  an explicit `encoding=` parameter. See user skill Windows Encoding section for
+  the `utf-8` vs `utf-8-sig` mapping.
 
 ### GitHub CLI
 
@@ -375,8 +437,19 @@ Based on analysis of recent session failures.
 
 ### Helper Scripts
 
-- `~/.local/bin/safe_shell.py` — run commands via Python subprocess and get JSON output. Use for anything involving pipes, quotes, or conditional execution.
-- `~/.local/bin/gh_project_helper.py` — safe wrapper for `gh project` JSON parsing. On Windows, place `--project` and `--owner` AFTER the subcommand.
+Scripts in `~/.local/bin/` are shared across projects.
+
+- `~/.local/bin/safe_shell.py` — run commands via Python subprocess and get
+  structured JSON output. Use for anything involving pipes, quotes, or
+  conditional execution. Defaults to `encoding="utf-8"`.
+- `~/.local/bin/gh_project_helper.py` — safe wrapper for `gh project` JSON
+  parsing. Uses `encoding="utf-8-sig"` for BOM handling. On Windows, place
+  `--project` and `--owner` AFTER the subcommand.
+- `~/.local/bin/fix_markdown.py` — fix common markdownlint errors that
+  `markdownlint-cli2 --fix` cannot auto-fix (MD040, MD036, MD060).
+- `~/.local/bin/parse_sessions.py` — parse Kimi session `wire.jsonl` files to
+  extract Shell tool failures. Use to audit past sessions for recurring command
+  errors.
 
 ## Common Workflows
 
