@@ -42,6 +42,17 @@ Scripts that support the workflow, organised by purpose. See [Scripts and Tools]
 - [Recover](Method-Recover)
 - [Redo PR](Method-Redo-Pr) — reopen and rework a rejected PR
 
+## Bug Hunt Scope Files
+
+Scope definitions for systematic audits of specific file types and technologies.
+
+- [LilyPond source](Scope-Lilypond)
+- [Ohm grammar](Scope-Ohm)
+- [SCSS and CSS](Scope-Scss)
+- [Shell scripts](Scope-Sh)
+- [SVG icons and assets](Scope-Svg)
+- [Generated SVG scores](Scope-Svg-Scores)
+
 ## Coaching Skills
 
 - [dev-coach — Bob](dev-coach) — software development methodology
