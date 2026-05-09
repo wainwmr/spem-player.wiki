@@ -4,6 +4,74 @@ Systematically find logic errors and bugs across target files in the Spem Player
 
 **Output is tickets, not PRs.** For each bug found: write tests, verify they fail, ticket the bug with full specification detail (including the tests), then delete the test code from the working tree and any temporary files created during investigation (draft specs, working data dumps, scratch scripts in `temp/`). Mark likes atomic tickets.
 
+## Meta-instruction
+
+Follow these instructions step by step. Do not proceed to the next step until the current step is fully completed.
+
+At the end of each **phase**, append a structured summary to `temp/HANDOVER.md` under `## Bug Hunt Session`. Phases are:
+
+1. Pre-flight + preparation
+2. Static analysis per file
+3. Bob consultation (if needed)
+4. Classification + ticketing
+5. Refactor report writing
+6. Session wrap-up (learning + post-mortem + tidy)
+
+If context compaction occurs, read `temp/HANDOVER.md` to determine which files have been processed and which phase is current.
+
+For each target file, add a one-line summary to the session record as soon as the file is complete:
+
+```markdown
+- **File:** MusicCanvas.ts
+  - Bugs: 2
+  - Refactors: 3
+  - Investigate: 1
+  - Status: done
+```
+
+This summary survives compaction and tells a resumed session which files remain.
+
+**HANDOVER.md structure for bug hunt sessions:**
+
+```markdown
+## Bug Hunt Session — YYYY-MM-DD
+
+### Target files
+- [ ] File 1: <name>
+- [ ] File 2: <name>
+
+### Pre-flight
+- Branch: <name>
+- Working tree: clean / dirty
+- Safe to proceed: yes / no
+
+### Per-file summary
+- **File:** <name>
+  - Bugs: <count>
+  - Refactors: <count>
+  - Investigate: <count>
+  - Status: done / blocked
+
+### Tickets created
+- #NNN: <brief title>
+
+### Bob consultation
+- Topics: <list>
+- Decisions: <list>
+
+### Learning
+- <what was learned>
+
+### Post-mortem
+- Method gaps: <list>
+- Direct fixes: <list>
+- Reminders: <list>
+
+### Tidy
+- Probes deleted: yes / no
+- Session files deleted: yes / no
+```
+
 ## Classification Principles
 
 Every finding is sorted into one of three buckets:
@@ -49,6 +117,36 @@ Spem Player is a TypeScript browser application (Vite, Vitest, jsdom, Ohm.js, Ca
 Test suite: Vitest 3 with jsdom. Some tests timeout (`lily.test.ts`, `score.test.ts`). Coverage via `npm run coverage`.
 
 ## Methodology: Per-File Recipe
+
+### Step 0: Pre-flight
+
+Before starting the hunt, check the working tree:
+
+```console
+git status --short
+git branch --show-current
+```
+
+- If the working tree is **dirty**, stop and ask: "Working tree has uncommitted changes on branch `<branch>`. Stash, commit, or abort?"
+- If the working tree is **clean**, proceed.
+
+Also verify no probe files from a previous session remain in `probes/`:
+
+```console
+ls probes/
+```
+
+If leftover probe files exist, delete them before proceeding.
+
+Record in `temp/HANDOVER.md` under `## Bug Hunt Session`:
+
+```markdown
+### Pre-flight
+- Branch: <name>
+- Working tree: clean / dirty
+- Leftover probes: <none / list>
+- Safe to proceed: yes / no
+```
 
 ### Step 1: Pre-file report (before reading code)
 
@@ -143,7 +241,43 @@ For each confirmed finding, document before moving on:
 
 This analysis is part of Step 3, not a separate step. Do it while the file is fresh in memory.
 
-### Step 4: Test-driven edge forcing
+### Step 4: Consult Bob
+
+**When to consult:** After static analysis (Step 3) is complete for the current file. If findings are unambiguous (all markers map to tickets, no new attack vectors), skip Bob and proceed to Step 5.
+
+**When to skip:** If the file has zero unmapped markers and zero new attack vectors, Bob adds no value. Proceed directly.
+
+Bob gives recommendations on:
+
+- Whether an attack vector justifies a probe test (Step 5).
+- Whether a finding should be classified as bug or refactor (Step 6).
+- Whether coverage gaps are Must/Should/Skip (Step 2).
+- Whether findings should be bundled into one ticket or split.
+- Whether the refactor report needs structural changes.
+
+Kimi translates Bob's recommendations into concrete actions mapped to subsequent steps:
+
+- Attack vectors → which probes to write (feeds Step 5).
+- Classification → bug vs refactor for each finding (feeds Step 6).
+- Coverage gaps → Must/Should/Skip reclassification (feeds Step 2, if revisited).
+- Bundling → single vs multiple tickets (feeds Step 7d).
+- Report structure → sections to add or modify (feeds Step 8).
+
+Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in `temp/HANDOVER.md` under the current file's section.
+
+The user must never be asked to answer Bob's questions.
+
+#### Verification gate before edge forcing
+
+Before writing probe tests (Step 5), verify:
+
+- [ ] Static analysis findings are documented with category, location, description, and circumstance.
+- [ ] Bob consultation is recorded (if conducted).
+- [ ] Pre-file report is complete (markers, tickets, test files listed).
+
+If any are missing, return to the missing step. Do not write probes until the analysis is solid.
+
+### Step 5: Test-driven edge forcing
 
 For each attack vector identified in Step 1, write a test that deliberately forces the edge condition. Treat the test as a probe, not a validation. We do not assume the code handles the boundary correctly.
 
@@ -176,20 +310,20 @@ When an attack vector suggests a memory leak (e.g., missing `removeEventListener
 
 For each probe, record: attack vector targeted, test code, result (pass or fail), and if fail, the candidate ticket and failure mode.
 
-### Step 5: Classify findings
+### Step 6: Classify findings
 
 For each confirmed finding, decide:
 
-- **Bug:** reproducible through normal user interaction or clear user-facing failure path. Ticket it (see Step 6).
+- **Bug:** reproducible through normal user interaction or clear user-facing failure path. Ticket it (see Step 7).
 - **Refactor:** code quality issue with no current user impact. Add to the file's refactor report.
 - **Investigation item:** suspicious but unconfirmed. Add to the file's refactor report with a note on what would be needed to confirm it.
 - **False positive:** discard with a one-line note in the working data file.
 
-### Step 6: Specify and ticket bugs
+### Step 7: Specify and ticket bugs
 
 For each confirmed bug, do not create the ticket immediately. Work locally until the specification is complete and duplication checks have passed.
 
-#### Step 6a: Early duplicate scan (before specification)
+#### Step 7a: Early duplicate scan (before specification)
 
 Search open board items (status not Done, not Ready for Main) for matches on:
 
@@ -206,15 +340,15 @@ If an obvious duplicate is found:
 - Record the finding locally in the bug hunt working notes with a reference to the original ticket number.
 - Stop.
 
-If no obvious duplicate is found: proceed to Step 6b.
+If no obvious duplicate is found: proceed to Step 7b.
 
-#### Step 6b: Specify locally
+#### Step 7b: Specify locally
 
 Draft the full specification following the template below. **Do not create a GitHub issue yet.** All work is local: reading code, writing notes, drafting the specification in working files.
 
 If a refactor report exists for the target file in `wiki/`, consult it during investigation and update it with any new findings.
 
-#### Step 6c: Late duplicate and relationship scan (after specification)
+#### Step 7c: Late duplicate and relationship scan (after specification)
 
 With the full technical detail now available, search open board items again.
 
@@ -225,12 +359,12 @@ With the full technical detail now available, search open board items again.
    - Stop.
 
 2. **Highly related:** The same function or data structure is involved, but the symptom or boundary condition is distinct. Fixing one may touch the same lines as fixing the other, or the root causes are adjacent.
-   - Proceed to Step 6d.
+   - Proceed to Step 7d.
    - In the specification, add a Dependencies note (or inline mention) referencing the related ticket and explaining the relationship (e.g., "Same function as #173, different boundary condition").
 
-3. **No significant relationship:** Proceed to Step 6d.
+3. **No significant relationship:** Proceed to Step 7d.
 
-#### Step 6d: Create ticket
+#### Step 7d: Create ticket
 
 Create the board ticket using `scripts/ticket.py` or equivalent. The body is the fully drafted specification. No further revision of the body is expected.
 
@@ -263,7 +397,7 @@ Every bug ticket must contain all of the following sections. Do not omit section
 - If the bug is obvious (e.g., "pressing Enter crashes the page"), keep the description short.
 - If the bug is silent or subtle, explain why it matters to the user.
 
-### Step 7: Write refactor report
+### Step 8: Write refactor report
 
 Create or update `wiki/refactor-<FileName>.md`:
 
@@ -304,6 +438,67 @@ git push origin master
 If push fails, stop and ask the user.
 
 Probe results live in working data files (not the report) and are deleted after ticketing. Only confirmed findings go into the report.
+
+### Step 9: Record learning
+
+After all target files have been processed, write to `temp/HANDOVER.md`:
+
+```markdown
+### Learning
+
+- **Patterns discovered:** <recurring bug patterns>
+- **Probes that worked:** <which attack vectors yielded confirmed bugs>
+- **Probes that did not:** <which attack vectors were false positives>
+- **Classification surprises:** <findings that were harder to classify than expected>
+- **Method gaps:** <where the checklist missed something>
+```
+
+Include enough detail to survive compaction. A future session must be able to read this and adjust the hunt strategy.
+
+### Step 10: Post-mortem process review
+
+For the session as a whole, consult Bob. The agent plays both roles.
+
+Bob gives recommendations on:
+
+- Whether the checklist caught everything or missed a category.
+- Whether any probes found bugs the checklist missed.
+- Whether classification buckets (bug/refactor/investigation) need revision.
+- Whether the method itself has gaps.
+
+Kimi translates Bob's recommendations into concrete actions:
+
+- Checklist gaps → update the static analysis checklist in Step 3.
+- Probe vs checklist → note which probe types are more effective than checklist items.
+- Classification buckets → update definitions in "Classification Principles".
+- Method gaps → fix directly (if low-risk) or add reminder to `AGENTS-LOCAL.md` (if requires discussion).
+
+Record in `temp/HANDOVER.md`:
+
+```markdown
+### Post-mortem
+
+- **Checklist gaps:** <list>
+- **Probe effectiveness:** <which probe types found bugs checklist missed>
+- **Classification revisions:** <list>
+- **Method fixes applied:** <list>
+- **Reminders added:** <list>
+```
+
+### Step 11: Tidy
+
+1. Delete all probe files in `probes/`.
+2. Delete all session files (coverage dumps, working notes, scratch scripts) in `temp/`.
+3. Do not delete refactor reports or method files.
+4. Verify `git status --short` shows no unexpected changes.
+5. Record in `temp/HANDOVER.md`:
+
+```markdown
+### Tidy
+- Probes deleted: yes / no
+- Session files deleted: yes / no
+- Working tree clean: yes / no
+```
 
 ### Session files and working notes
 
