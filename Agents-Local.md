@@ -16,12 +16,6 @@ Local fork: `wainwright1000/spem-player`.
 
 **Context:** Phase 1 (schema restructure) is complete. Phase 2 removes the `dev` gate. Continue targeting `upstream/dev` until then.
 
-### Revisit specify command refactor report integration
-
-- **Set:** 2026-05-03
-- **Ask on or after:** 2026-05-10
-- **Question:** "Have we decided how to handle refactor reports (local vs shared with Mark)? If so, update the `specify` command in `AGENTS-LOCAL.md` to include reading the refactor report as part of step 2."
-
 ### Test safe_shell.py and gh_project_helper.py
 
 - **Set:** 2026-05-05
