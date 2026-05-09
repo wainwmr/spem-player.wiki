@@ -6,6 +6,14 @@ that are local to this clone. It is not shared with upstream.
 Upstream repository: `wainwmr/spem-player` (Mark Wainwright).
 Local fork: `wainwright1000/spem-player`.
 
+## Recent Changes
+
+- **2026-05-09:** Fixed wiki line ending cycle. Added `wiki/.gitattributes`
+  (`*.md text eol=lf`), patched `scripts/update_wiki.py` to write LF
+  explicitly, added `*.md text eol=lf` to main repo `.gitattributes`.
+- **2026-05-09:** Completed encoding audit of `scripts/` and `temp/`.
+  Added `scripts/_gh_runner.py` and `scripts/check_encoding.py`.
+
 ## Reminders
 
 ### Review promoted scripts from temp/
@@ -441,6 +449,51 @@ publish <branch-name>
 
 Publish a feature branch as a PR. See `tests-local/method-publish.md`.
 
+```text
+report
+sync
+```
+
+See `tests-local/method-sync.md`.
+
+```text
+board
+```
+
+Print verified board summary. See `tests-local/method-board.md`.
+
+```text
+bug-hunt <file>
+bug-hunt-group <files...>
+```
+
+Systematic logic-error hunt. See `tests-local/method-bug-hunt-per-file.md` and `method-bug-hunt-group.md`.
+
+```text
+delint <file>
+```
+
+Run lint and fix pipeline for the file type. See `~/.local/bin/method-delint.md`.
+
+```text
+recover
+```
+
+Recover from agent failure or context compaction. See `tests-local/method-recover.md`.
+
+```text
+redo-pr <pr-number>
+```
+
+Reopen and rework a rejected PR. See `tests-local/method-redo-pr.md`.
+
+```text
+handover
+bye
+```
+
+End-of-session wrap-up. See `~/.local/bin/method-handover.md` and `method-bye.md`.
+
 ## Markdown Linting
 
 All `.md` files in the project must pass `markdownlint-cli2`. This includes
@@ -451,8 +504,12 @@ Workflow when lint errors are found:
 1. Run `markdownlint-cli2 --fix "**/*.md"` to auto-fix spacing, blank lines,
    trailing spaces, and other mechanical issues.
 2. Run `python ~/.local/bin/fix_markdown.py <file>` for rules that cli2
-   cannot auto-fix (bare code blocks, emphasis-as-headings, tables, trailing
-   punctuation in headings).
+   cannot auto-fix. The script performs a pre-flight check for corrupted
+   closing fences (e.g. ` ```text `) and aborts if any are found; fix these
+   manually first. It then auto-fixes: bare code blocks (MD040, smart tagging
+   as `text` or `markdown`), emphasis-as-headings (MD036), tables (MD060),
+   trailing punctuation in headings (MD026), stray empty fences, and missing
+   blank lines around headings and lists (MD022/MD032).
 3. For MD041 (missing top-level heading) and MD024 (duplicate headings),
    the agent must decide the correct fix based on document context.
 4. Re-run `markdownlint-cli2 "**/*.md"` to verify zero errors.
@@ -490,7 +547,10 @@ Scripts in `~/.local/bin/` are shared across projects.
   parsing. Uses `encoding="utf-8-sig"` for BOM handling. On Windows, place
   `--project` and `--owner` AFTER the subcommand.
 - `~/.local/bin/fix_markdown.py` — fix common markdownlint errors that
-  `markdownlint-cli2 --fix` cannot auto-fix (MD040, MD036, MD060).
+  `markdownlint-cli2 --fix` cannot auto-fix (MD040 bare fences, MD036
+  emphasis-as-headings, MD060 tables, MD026 trailing punctuation, MD022/MD032
+  blank lines, stray fences). Aborts with a clear error if corrupted closing
+  fences are detected.
 - `~/.local/bin/parse_sessions.py` — parse Kimi session `wire.jsonl` files to
   extract Shell tool failures. Use to audit past sessions for recurring command
   errors.
@@ -572,12 +632,6 @@ When the `handover` command is used, the agent writes a handover document to `te
 
 - Report the current board state: count of open bugs, items in Todo, items in In Progress, and items assigned to you. List any items that changed status during the session.
 
-### Populate board fields on remaining 8 tickets
-
-- **Set:** 2026-05-08
-- **Ask on or after:** 2026-05-09
-- **Question:** "Have we finished running `scripts/populate_board_fields.py` on the remaining 8 tickets with empty Difficulty? (#149, #162, #175, #176, #178, #197, #203, #204). If not, run the script and apply appropriate values."
-
 ### Authoritative wiki plan
 
 - **Set:** 2026-05-08
@@ -590,8 +644,9 @@ When the `handover` command is used, the agent writes a handover document to `te
 
 A systematic logic-error hunt across the TypeScript source files is complete.
 The per-file method lives at `tests-local/method-bug-hunt-per-file.md`. The group
-method lives at `tests-local/method-bug-hunt-group.md`. Coverage and priority
-assessment live at `tests-local/coverage-bug-hunt.md`. Working data files
+method lives at `tests-local/method-bug-hunt-group.md`.
+Coverage and priority assessment were planned but the file `tests-local/coverage-bug-hunt.md`
+was never created. Working data files
 (findings, probe results) and temporary probe tests live in `tests-local/` and
 `probes/` respectively. Both directories are excluded from git via
 `.git/info/exclude`.
