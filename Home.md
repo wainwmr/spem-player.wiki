@@ -13,6 +13,14 @@ Welcome to the Spem Player wiki. This is a collection of documentation, guides, 
 - [User Preferences and Commands](user) — customisation, commands, session management
 - [Kimi Limitations](Kimi-Limitations) — known constraints and avoidances
 
+## Commands
+
+Human-facing commands, organised by purpose. See [Commands](Commands) for the full list with descriptions.
+
+## Scripts and Tools
+
+Scripts that support the workflow, organised by purpose. See [Scripts and Tools](Scripts) for the full catalogue.
+
 ## Method Files
 
 - [Ticket](Method-Ticket)
@@ -85,3 +93,4 @@ Every file in the repository belongs to a group with a canonical refactor report
 ## Other
 
 - [The Bob File](The-Bob-File) — log of Bob's more memorable interventions
+- [PR Rejection Workflow](Pr-Rejection-Workflow) — why PRs get closed instead of iterated, and how to fix it
