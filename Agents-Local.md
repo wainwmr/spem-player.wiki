@@ -16,17 +16,6 @@ Local fork: `wainwright1000/spem-player`.
 
 **Context:** Phase 1 (schema restructure) is complete. Phase 2 removes the `dev` gate. Continue targeting `upstream/dev` until then.
 
-### Investigate PR feedback system and email integration
-
-- **Set:** 2026-05-05
-- **Ask on or after:** 2026-05-12
-- **Question:** "Have we investigated how the PR feedback system works (review comments, CHANGES_REQUESTED, inline review threads) and whether we can script responses to Mark's feedback? Also, have we looked into email integration for board notifications or PR updates?"
-
-**Context:** Mark leaves review feedback via GitHub PR reviews (comments, CHANGES_REQUESTED, inline threads). Currently the agent checks these manually via `gh pr view`. A scripted feedback monitor or email notification system could improve response time and reduce drift between PR state and board state.
-
-<!-- Agents: check the current date against the reminder date.
-     If today >= reminder date, ask the user the question below. -->
-
 ### Revisit specify command refactor report integration
 
 - **Set:** 2026-05-03
