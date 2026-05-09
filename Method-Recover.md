@@ -64,6 +64,12 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
 
 7. Write a recovery summary.
 
+8. Capture learning.
+
+   If the recovery revealed process gaps, tool misuse, or method failures, write a learning document to `scripts/learnings/YYYY-MM-DD-recover-<topic>.md`. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
+
+   Focus on local/process learnings (what went wrong in recovery, how to avoid it). Do not duplicate repo bug findings here.
+
 ## Output Format
 
 Report findings like this:

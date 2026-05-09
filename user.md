@@ -10,7 +10,7 @@ description: "Andrew's baseline interaction rules for Kimi CLI. UK environmental
 - UK English spellings and wordings (colour, analyse, centre, etc.)
 - Avoid em-dashes (—) in written output; use commas, parentheses, or separate sentences
 - Cite sources in Harvard style (Author, Year) when referencing academic research; verify sources and double-check correctness
-- Direct and factual tone: no compliments, congratulatory language, superlatives, or extra adjectives
+- Direct and factual tone: no compliments, congratulatory language, superlatives, or extra adjectives, unless in exceptional circumstances
 - Concise answers; do not add summary paragraphs at the end of responses
 - Prefer technical depth and precision; do not oversimplify or generalise
 - No time estimates: never predict duration (e.g. "this will take 5 minutes")
@@ -180,6 +180,33 @@ Never assume a field exists because it is visible in the GitHub web UI. The CLI 
   The helper script at `~/.local/bin/gh_project_helper.py` wraps this pattern. Note: on Windows, pass `--project` and `--owner` AFTER the subcommand (e.g., `gh_project_helper.py items --project 2 --owner wainwmr`).
 
   **Session analyser:** `~/.local/bin/parse_sessions.py` parses Kimi session `wire.jsonl` files to extract Shell tool failures. Use it to audit past sessions for recurring command errors.
+
+### Session Recovery and wire.jsonl Schema
+
+Every Kimi session is recorded in full in `~/.kimi/sessions/<hash>/<uuid>/wire.jsonl`. Every tool call, every tool result, every user message, and every agent response is stored there permanently. If something is not in the current session's wire file, it is in a previous session's wire file. This is a complete audit trail and a potential gold mine for recovery.
+
+Agents can read these files directly to reconstruct knowledge lost during context compaction (which occurs without warning), to recover the exact content of files that were written, to see what commands were run, what errors occurred, or what the user said in earlier turns.
+
+**Key message types:**
+
+- `metadata` — protocol version (`protocol_version`).
+- `TurnBegin` — start of a user turn (`payload.user_input`, array of text parts).
+- `ToolCall` — agent invoked a tool (`payload.id`, `payload.function.name`, `payload.function.arguments` as a JSON string).
+- `ToolResult` — tool returned (`payload.tool_call_id` matches the ToolCall `id`, `payload.return_value.is_error`, `payload.return_value.output`).
+- `ContentPart` — agent output (`payload.type` is `text` or `think`, `payload.text`).
+
+**Matching ToolCall to ToolResult:** pair `payload.id` from ToolCall with `payload.tool_call_id` from ToolResult.
+
+**Recovery patterns:**
+
+1. **Files written:** grep for `"WriteFile"` in ToolCall `function.name`, then read the `arguments` field (JSON string with `path` and `content` keys).
+2. **Commands run:** grep for `"Shell"` in ToolCall `function.name`.
+3. **Failures:** grep ToolResult for `"is_error": true` or search `return_value.output` for error keywords.
+4. **User instructions after compaction:** search the current session's wire.jsonl for the most recent `TurnBegin` messages.
+
+**Location of current session:** there is no in-memory pointer. List `~/.kimi/sessions/*/*/` and sort by `wire.jsonl` mtime. The most recent directory is the active session; the next most recent are completed sessions.
+
+**Warning:** wire.jsonl is append-only and grows continuously. Reading the entire file of a long session is expensive. Use streaming line-by-line reads and filter by message type rather than loading the whole file into memory.
 
   **Alternative to PowerShell:** Git Bash is installed at `C:\Program Files\Git\bin\bash.exe`. For multi-step commands or anything involving pipes, quotes, or `&&`, use `bash -c "..."` instead of PowerShell. Example:
 

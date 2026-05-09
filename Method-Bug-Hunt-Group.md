@@ -263,15 +263,19 @@ If push fails, stop and ask the user.
 
 ### Step 7: Record learning
 
-After the group audit is complete, write to `temp/HANDOVER.md`:
+After the group audit is complete, capture local learnings:
 
-```markdown
-### Learning
+1. Write to `temp/HANDOVER.md` for session continuity:
 
-- **Patterns discovered:** <group-level patterns>
-- **Surprises:** <findings that were unexpected>
-- **Method gaps:** <where the checklist missed something>
-```
+   ```markdown
+   ### Learning
+
+   - **Patterns discovered:** <group-level patterns>
+   - **Surprises:** <findings that were unexpected>
+   - **Method gaps:** <where the checklist missed something>
+   ```
+
+2. Write a persistent learning document to `scripts/learnings/YYYY-MM-DD-<group>-bug-hunt.md` for any cross-cutting local findings. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
 
 Include enough detail to survive compaction. A future session must be able to read this and adjust the audit strategy.
 
@@ -303,6 +307,8 @@ Record in `temp/HANDOVER.md`:
 - **Method fixes applied:** <list>
 - **Reminders added:** <list>
 ```
+
+Also write a persistent learning document to `scripts/learnings/YYYY-MM-DD-bug-hunt-post-mortem.md` for any post-mortem insights that apply beyond this session. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
 
 ### Step 9: Tidy
 

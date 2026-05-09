@@ -73,3 +73,7 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
 - **Stash pop fails after successful rebase:** Stop. Report stash reference. Do not continue.
 - **Push fails:** Stop. Do not restore stash until push is resolved.
 - **Detached HEAD:** Refuse to proceed.
+
+## Learning capture
+
+If the sync revealed unexpected divergence patterns, conflict resolution issues, or tooling failures, write a learning document to `scripts/learnings/YYYY-MM-DD-sync-<topic>.md`. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.

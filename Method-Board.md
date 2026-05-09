@@ -58,3 +58,7 @@ Raw counts are not enough. This method interprets the board state in context: wh
 ## Output format
 
 Use short paragraphs, not bullet lists, where possible. Group related facts together.
+
+## Learning capture
+
+If the board intelligence revealed schema change patterns, stale PR detection issues, or workflow gaps, write a learning document to `scripts/learnings/YYYY-MM-DD-board-<topic>.md`. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.

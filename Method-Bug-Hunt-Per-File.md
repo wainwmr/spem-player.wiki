@@ -441,17 +441,23 @@ Probe results live in working data files (not the report) and are deleted after 
 
 ### Step 9: Record learning
 
-After all target files have been processed, write to `temp/HANDOVER.md`:
+After all target files have been processed, capture local learnings:
 
-```markdown
-### Learning
+1. Write to `temp/HANDOVER.md` for session continuity:
 
-- **Patterns discovered:** <recurring bug patterns>
-- **Probes that worked:** <which attack vectors yielded confirmed bugs>
-- **Probes that did not:** <which attack vectors were false positives>
-- **Classification surprises:** <findings that were harder to classify than expected>
-- **Method gaps:** <where the checklist missed something>
-```
+   ```markdown
+   ### Learning
+
+   - **Patterns discovered:** <recurring bug patterns>
+   - **Probes that worked:** <which attack vectors yielded confirmed bugs>
+   - **Probes that did not:** <which attack vectors were false positives>
+   - **Classification surprises:** <findings that were harder to classify than expected>
+   - **Method gaps:** <where the checklist missed something>
+   ```
+
+2. Write a persistent learning document to `scripts/learnings/YYYY-MM-DD-<file>-bug-hunt.md` for any cross-cutting local findings (checklist gaps, probe effectiveness, tool misuse, method fixes). Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
+
+   Repo findings (bugs, refactors) stay in tickets and refactor reports; do not duplicate them as learnings.
 
 Include enough detail to survive compaction. A future session must be able to read this and adjust the hunt strategy.
 
@@ -484,6 +490,8 @@ Record in `temp/HANDOVER.md`:
 - **Method fixes applied:** <list>
 - **Reminders added:** <list>
 ```
+
+Also write a persistent learning document to `scripts/learnings/YYYY-MM-DD-bug-hunt-post-mortem.md` for any post-mortem insights that apply beyond this session (method gaps, classification revisions, tool misuse). Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
 
 ### Step 11: Tidy
 

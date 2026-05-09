@@ -8,19 +8,63 @@ Local fork: `wainwright1000/spem-player`.
 
 ## Recent Changes
 
+- **2026-05-09:** Implemented Learning Capture System (Phases 1–4). Created
+  `scripts/LEARNINGS.md`, `scripts/learnings/` directory, `scripts/learning_check.py`,
+  and `tests-local/method-learning.md`. Added learning capture steps to 6 method
+  files. Migrated content from `temp/LEARNINGS.md` and `tests-local/RECOVERY.md`;
+  both deleted.
+- **2026-05-09:** Simplified session startup chain. `AGENTS.md` and
+  `AGENTS-LOCAL.md` Session Startup sections now delegate to a single canonical
+  `tests-local/method-startup.md`.
+- **2026-05-09:** Updated `~/.kimi/skills/user/SKILL.md` with wire.jsonl
+  recovery patterns and session audit guidance.
 - **2026-05-09:** Fixed wiki line ending cycle. Added `wiki/.gitattributes`
   (`*.md text eol=lf`), patched `scripts/update_wiki.py` to write LF
   explicitly, added `*.md text eol=lf` to main repo `.gitattributes`.
 - **2026-05-09:** Completed encoding audit of `scripts/` and `temp/`.
   Added `scripts/_gh_runner.py` and `scripts/check_encoding.py`.
+- **2026-05-09:** Completed pytest test suite for `scripts/` and `build/`.
+  167 tests covering 14 Python scripts and 2 shell scripts (Phases 0–6).
+  See `doc/SCRIPT_TESTING.md`.
 
 ## Reminders
+
+### Revisit script testing learnings
+
+- **Set:** 2026-05-09
+- **Ask on or after:** 2026-05-23
+- **Question:** "Have we revisited `scripts/TEST_RESULTS_9MAY.md` (backup copy in `tests-local/`)? Check whether any new scripts were added without tests, whether the patterns still hold, and whether any test is flaky or slow enough to deserve a `skip` or `slow` mark."
+
+### Post-test-reconstruction tasks
+
+- **Set:** 2026-05-09
+- **Ask on or after:** immediate (do not wait)
+- **Tasks:**
+  1. Make exclude changes to `.git/info/exclude` (root `pyproject.toml`, `doc/SCRIPT_TESTING.md`).
+  2. Move `doc/SCRIPT_TESTING.md` to `scripts/TEST_RESULTS_9MAY.md` and update references.
+  3. Ensure only `doc/TESTING.md` remains as the tracked testing documentation.
+  4. Create a ticket for the PR containing this minor revision to testing docs.
+  5. Commit and publish.
+  6. Run bug hunt against `music-classes.ts`.
+  7. Discuss how to handle LEARNINGS from bug hunts and script testing.
+
+### Investigate ticket creation minimal info gap
+
+- **Set:** 2026-05-09
+- **Ask on or after:** immediate
+- **Question:** "Ticket #229 was created without Area being set (populate_board_fields.py had to run separately). Investigate why scripts/ticket.py did not set minimal fields (Type, Area, Difficulty) automatically. Is this a script bug, a method gap, or expected behaviour? Fix if needed."
+
+### Walkthrough another bug hunt
+
+- **Set:** 2026-05-09
+- **Ask on or after:** immediate
+- **Question:** "Review the bug hunt output for music-classes.ts and do a walkthrough of the method-bug-hunt-per-file.md method. Check whether the checklist, probe types, and classification principles need updates based on what we learned."
 
 ### Review promoted scripts from temp/
 
 - **Set:** 2026-05-09
 - **Ask on or after:** 2026-05-16
-- **Question:** "Have we reviewed the 7 scripts promoted from `temp/` to `scripts/`? Check quality: module docstrings, hardcoded paths, hardcoded ticket/PR numbers, overlap with existing scripts (`handover_board.py` vs `board_stats.py`), encoding consistency, and error handling. Decide which to keep, improve, or delete."
+- **Question:** "Have we reviewed the 7 scripts promoted from `temp/` to `scripts/`? Check quality: module docstrings, hardcoded paths, hardcoded ticket/PR numbers, encoding consistency, and error handling. Decide which to keep, improve, or delete. (Note: `handover_board.py` overlap with `board_stats.py` resolved — `handover_board.py` deleted.)"
 
 ### Revisit RECOVERY.md
 
@@ -41,6 +85,27 @@ Local fork: `wainwright1000/spem-player`.
 - **Set:** 2026-05-05
 - **Ask on or after:** 2026-05-08
 - **Question:** "Have we tested `~/.local/bin/safe_shell.py` and `~/.local/bin/gh_project_helper.py`? Verify that safe_shell runs a simple command and returns valid JSON, and that gh_project_helper accepts arguments after the subcommand on Windows. If either fails, fix the script and update documentation."
+
+### Improve recover and parse_sessions
+
+- **Set:** 2026-05-09
+- **Ask on or after:** immediate (do not wait)
+- **Question:** "How can we improve the `recover` command and `parse_sessions.py` to make better use of the wire.jsonl gold mine? Consider: (1) extending parse_sessions to extract WriteFile content for file recovery, not just Shell failures; (2) adding a search mode to find specific topics across all past sessions; (3) improving the recover method to replay recent WriteFile calls automatically after compaction; (4) adding a wire.jsonl query tool to ~/.local/bin/."
+
+### Design session-key compaction detection
+
+- **Set:** 2026-05-09
+- **Ask on or after:** immediate (do not wait)
+- **Question:** "Have we designed and implemented the session-key compaction detection system?"
+- **Specification:**
+  - At boot, generate an 8-character alphanumeric session key (human-friendly).
+  - Write the key to `temp/session_key.txt` AND output it in a ContentPart so it is recorded in wire.jsonl.
+  - Methods that perform lengthy tasks must invoke a key-check at defined checkpoints.
+  - The user monitors compaction and can manually ask "check session key" at any time.
+  - The agent outputs the key periodically during long tasks; absence or a wrong key is an alert.
+  - Check procedure: read `temp/session_key.txt`, compare with what the agent recalls. If mismatch or no memory of the key, alert both parties and suggest running `recover`.
+  - If the key file is missing, fall back to parsing the current session's wire.jsonl to find the most recent key output.
+  - This is a dual-detection system: agent-initiated (via method checkpoints) plus user-initiated (manual spot checks).
 
 ### Test parse_sessions.py
 
@@ -196,34 +261,6 @@ List board items assigned to you that are not Done or Ready for Main.
 
 - **When to run**: When you want to see your active assignments.
 - **Quality note:** Missing module docstring. Otherwise clean.
-
-### `scripts/handover_board.py`
-
-Print board counts and items assigned to you for handover reports. Delegates to `gh_project_helper.py`.
-
-- **When to run:** Part of the `handover` command.
-- **Quality note:** Hardcodes a Windows path to `gh_project_helper.py`. Overlaps functionally with `board_stats.py`. Needs review.
-
-### `scripts/check_anomalies.py`
-
-Point-in-time diagnostic script. Checks specific ticket numbers for state mismatches between GitHub and the board.
-
-- **When to run:** Ad-hoc debugging during board transitions.
-- **Quality note:** Hardcodes ticket numbers. Not reusable without editing.
-
-### `scripts/check_ticket_states.py`
-
-Point-in-time diagnostic script. Checks GitHub issue states for a hardcoded list of tickets and flags merged PRs without `Fixes` keywords.
-
-- **When to run:** Ad-hoc debugging during board transitions.
-- **Quality note:** Hardcodes ticket numbers and dates. Not reusable without editing.
-
-### `scripts/check_review_comments.py`
-
-Point-in-time diagnostic script. Fetches review comments for specific PRs.
-
-- **When to run:** Ad-hoc debugging during board transitions.
-- **Quality note:** Hardcodes PR numbers. Not reusable without editing.
 
 ### `scripts/validate_refactor_report.py`
 
@@ -403,9 +440,6 @@ evaluate, not commands to obey. Before implementing feedback:
 ### Session Startup
 
 1. Run the project startup method: `tests-local/method-startup.md`.
-2. Run the board intelligence method: `tests-local/method-board.md`.
-3. Do not auto-assess, auto-specify, or auto-work on tickets without
-   explicit user instruction.
 
 ## Commands
 
@@ -499,6 +533,15 @@ bye
 ```
 
 End-of-session wrap-up. See `~/.local/bin/method-handover.md` and `method-bye.md`.
+
+```text
+learning
+learning show <topic-or-date>
+learning add <topic> [--source <method>]
+learning process <topic-or-date>
+```
+
+Manage local learnings — actionable insights about tooling, process, method gaps, and Kimi session patterns. Not for repo bugs or tech debt. See `tests-local/method-learning.md`.
 
 ## Markdown Linting
 

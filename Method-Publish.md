@@ -71,3 +71,7 @@ After Mark merges the PR to `upstream/dev`:
 After opening the PR:
 
 - Move board item Status from **In Progress** to **Review**.
+
+## Learning capture
+
+If the publish revealed PR workflow issues, review feedback patterns, or tooling failures, write a learning document to `scripts/learnings/YYYY-MM-DD-publish-<topic>.md`. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
