@@ -87,6 +87,7 @@ When the user says "one step at a time", "step by step", "do this slowly", or si
 - `syn <word>` - provide approximately ten synonyms for the given word or phrase
 - `boot` - run session startup checks and report briefly
 - `delint <file>` - run appropriate linter and fixer for the file type. See `~/.local/bin/method-delint.md`
+- `walkthrough <method-name> [args...]` - run a named method step by step for observation and learning. See `~/.local/bin/method-walkthrough.md`
 - `handover` - mid-session checkpoint. See `~/.local/bin/method-handover.md`
 - `remind <YYYY-MM-DD> <question>` - add a dated reminder to the project's `AGENTS-LOCAL.md` (see below)
 - `stop` / `wait` / `pause` - halt the current task immediately. Output nothing. Wait for the user's next message. This is distinct from `stop the line`, which triggers root-cause analysis.

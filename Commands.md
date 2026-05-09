@@ -1,3 +1,4 @@
+# Commands
 
 This page lists every natural-language command the agent understands, organised by purpose. Each command links to its full method file.
 
@@ -109,6 +110,14 @@ Add a dated reminder to the project's agent instructions.
 ### syn
 
 Provide approximately ten synonyms for a given word or phrase.
+
+### walkthrough
+
+Run a named method step by step, pausing after each step for observation and learning. Arguments are forwarded to the inner method. See [Method-Walkthrough](Method-Walkthrough).
+
+```text
+walkthrough <method-name> [args...]
+```
 
 ### training
 

@@ -476,6 +476,12 @@ delint <file>
 Run lint and fix pipeline for the file type. See `~/.local/bin/method-delint.md`.
 
 ```text
+walkthrough <method-name> [args...]
+```
+
+Run a named method step by step, pausing after each step for observation and learning. Arguments are forwarded to the inner method. See `~/.local/bin/method-walkthrough.md`.
+
+```text
 recover
 ```
 
