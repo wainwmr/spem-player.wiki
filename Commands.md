@@ -1,4 +1,3 @@
-# Commands
 
 This page lists every natural-language command the agent understands, organised by purpose. Each command links to its full method file.
 
