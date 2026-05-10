@@ -53,10 +53,11 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
 
 5. Audit for errors.
 
-   Using your full knowledge of skills, methods, and project state, check for problems such as:
+   Check the post-compaction activity from step 4 against the interrupted task from step 3. Look for:
 
+   - **Abandoned task:** Was the interrupted task resumed, or was it abandoned without acknowledgement? If abandoned and not explicitly cancelled by the user, flag it.
    - **Misinterpretations:** Did you misunderstand a user request because you had lost prior context about their intent?
-   - **Skipped instructions:** Did you violate user skill rules (e.g., used a Python one-liner in PowerShell, failed to run diagnostics after a file write)?
+   - **Skipped instructions:** Did you violate user skill rules?
    - **Method violations:** Did you skip steps in the task you were doing when compacted?
    - **Corrupted files:** Did you write or edit a file with non-ASCII content without verifying bytes? Did you use `Out-File` or `>` and produce UTF-16-LE BOM?
    - **Stale plans:** Did you act on an outdated plan because you had lost the context that it had been superseded?

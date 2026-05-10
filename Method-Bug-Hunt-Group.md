@@ -207,7 +207,7 @@ For each confirmed finding, decide:
 
 ### Step 6: Write group refactor report
 
-Create `wiki/refactor-json.md`:
+Create `wiki/refactor-json.md`. When writing the file, use LF line endings (`newline="\n"` in Python, or ensure the editor saves LF). The wiki has `*.md text eol=lf` in `.gitattributes`; CRLF will cause spurious diffs.
 
 1. **Group-level summary.** What files, what they do, how they relate to each other and to the application.
 
