@@ -206,6 +206,7 @@ Assign an Area value to the four items with empty strings. This is a board maint
 ## Investigation items
 
 ### A. Why does tsc fail to resolve @playwright/test?
+**Investigation document:** `scripts/investigations/json-why-does-tsc-fail-to-resolve-playwrighttest.md` (status: unprocessed)
 
 `@playwright/test` is installed and listed in `devDependencies`. `tsconfig.json` includes `playwright.config.ts` and declares `"types": ["vite/client", "vitest/globals"]`. The failure may be due to:
 
@@ -216,6 +217,7 @@ Assign an Area value to the four items with empty strings. This is a board maint
 Recommended next step: add `"@playwright/test"` to `types` in `tsconfig.json` and re-run `tsc --noEmit`.
 
 ### B. Does any built bundle or service worker fetch spem.json?
+**Investigation document:** `scripts/investigations/json-does-any-built-bundle-or-service-worker-fetch-spemjson.md` (status: unprocessed)
 
 The TypeScript source and `index.html` contain no references to `spem.json`. However, a service worker or runtime dynamic import could fetch it. Verify by searching the built `dist/` output after `npm run build`.
 

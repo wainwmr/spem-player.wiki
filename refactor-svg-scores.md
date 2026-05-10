@@ -67,11 +67,14 @@ A sample file (`src/scores/Hugh Keyte/early/Choir I A.svg`) was parsed with Powe
 
 ## Investigation items
 
-1. **OUP SVG provenance.** The OUP SVGs are tracked in git but `buildAllScores.sh` does not generate them. Were they created by a previous version of the script, by hand, or by a different build process? If they are stale relative to the OUP `.ly` source, they may contain outdated notation.
+1. **OUP SVG provenance.**
+**Investigation document:** `scripts/investigations/svg-scores-oup-svg-provenance.md` (status: unprocessed) The OUP SVGs are tracked in git but `buildAllScores.sh` does not generate them. Were they created by a previous version of the script, by hand, or by a different build process? If they are stale relative to the OUP `.ly` source, they may contain outdated notation.
 
-2. **Batch timestamp origin.** All 32 SVGs and 41 `.ly` files share the same `2026-04-29 16:59` timestamp. What operation caused this? A `git checkout`, a build run, or a file-system copy? Understanding the origin would clarify whether the SVGs are actually fresh or merely touched.
+2. **Batch timestamp origin.**
+**Investigation document:** `scripts/investigations/svg-scores-batch-timestamp-origin.md` (status: unprocessed) All 32 SVGs and 41 `.ly` files share the same `2026-04-29 16:59` timestamp. What operation caused this? A `git checkout`, a build run, or a file-system copy? Understanding the origin would clarify whether the SVGs are actually fresh or merely touched.
 
-3. **File size consistency between editions.** OUP early Choir 1 (1 142 KB) is slightly smaller than HK early Choir I A (1 158 KB), while OUP modern Choir 1 (1 316 KB) is slightly smaller than HK modern Choir I A (1 330 KB). The differences are small (~1-2 %) and likely due to different layout overrides (HK has larger accidentals). However, if the musical content is identical, the size differences should be investigated to ensure no truncated content.
+3. **File size consistency between editions.**
+**Investigation document:** `scripts/investigations/svg-scores-file-size-consistency-between-editions.md` (status: unprocessed) OUP early Choir 1 (1 142 KB) is slightly smaller than HK early Choir I A (1 158 KB), while OUP modern Choir 1 (1 316 KB) is slightly smaller than HK modern Choir I A (1 330 KB). The differences are small (~1-2 %) and likely due to different layout overrides (HK has larger accidentals). However, if the musical content is identical, the size differences should be investigated to ensure no truncated content.
 
 ## Already tracked
 

@@ -107,13 +107,17 @@ No missing files were detected in any variant. A full bar-by-bar count was not p
 
 ## Investigation items
 
-1. **OUP edition purpose.** The OUP edition occupies 20 source files, 16 generated SVGs, and 1 lyric file (37 files total, ~220 KB), yet it is never built, parsed, or loaded. Was it intended as a future feature? Should it be deleted, or should the UI be extended to support edition switching? Investigation needed: check GitHub issues and project board for edition-switching tickets.
+1. **OUP edition purpose.**
+**Investigation document:** `scripts/investigations/lilypond-oup-edition-purpose.md` (status: unprocessed) The OUP edition occupies 20 source files, 16 generated SVGs, and 1 lyric file (37 files total, ~220 KB), yet it is never built, parsed, or loaded. Was it intended as a future feature? Should it be deleted, or should the UI be extended to support edition switching? Investigation needed: check GitHub issues and project board for edition-switching tickets.
 
-2. **OUP SVG provenance.** The OUP SVGs in `src/scores/OUP/` are tracked in git but `buildAllScores.sh` does not generate them. How were they created? If they were generated manually or by an older script, they may be stale relative to the OUP `.ly` source.
+2. **OUP SVG provenance.**
+**Investigation document:** `scripts/investigations/lilypond-oup-svg-provenance.md` (status: unprocessed) The OUP SVGs in `src/scores/OUP/` are tracked in git but `buildAllScores.sh` does not generate them. How were they created? If they were generated manually or by an older script, they may be stale relative to the OUP `.ly` source.
 
-3. **Bar check count gap.** HK has 366 `\barNumberCheck` markers; OUP has 329. A 37-marker difference is large. Investigation needed: does OUP skip bar checks in some sections, or does HK add redundant checks? A programmatic count of actual barlines (`|` and `\bar`) in both files would clarify.
+3. **Bar check count gap.**
+**Investigation document:** `scripts/investigations/lilypond-bar-check-count-gap.md` (status: unprocessed) HK has 366 `\barNumberCheck` markers; OUP has 329. A 37-marker difference is large. Investigation needed: does OUP skip bar checks in some sections, or does HK add redundant checks? A programmatic count of actual barlines (`|` and `\bar`) in both files would clarify.
 
-4. **`sed -i ''` cross-platform behaviour.** The build script uses macOS `sed` syntax. Investigation needed: what happens when this script runs on Linux or in Git Bash on Windows? Does it silently create a backup file named `''`, or does it fail? This is a known risk documented in `AGENTS.md` but its actual behaviour has not been verified.
+4. **`sed -i ''` cross-platform behaviour.**
+**Investigation document:** `scripts/investigations/lilypond-sed--i-cross-platform-behaviour.md` (status: unprocessed) The build script uses macOS `sed` syntax. Investigation needed: what happens when this script runs on Linux or in Git Bash on Windows? Does it silently create a backup file named `''`, or does it fail? This is a known risk documented in `AGENTS.md` but its actual behaviour has not been verified.
 
 ## Already tracked
 

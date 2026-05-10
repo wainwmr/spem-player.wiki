@@ -86,9 +86,11 @@ No orphaned semantic actions were found. All actions correspond to existing gram
 
 ## Investigation items
 
-1. **`#(...)` lexification edge cases.** The `#(digit+ ("/" digit+)?)` rule in `fraction` uses Ohm's lexification operator. While it works for the current `spem.ly`, it is a less common Ohm feature. If the grammar is ever extended, contributors may not understand why `#` is needed. A comment in the `.ohm` file would help.
+1. **`#(...)` lexification edge cases.**
+**Investigation document:** `scripts/investigations/ohm-lexification-edge-cases.md` (status: unprocessed) The `#(digit+ ("/" digit+)?)` rule in `fraction` uses Ohm's lexification operator. While it works for the current `spem.ly`, it is a less common Ohm feature. If the grammar is ever extended, contributors may not understand why `#` is needed. A comment in the `.ohm` file would help.
 
-2. **Bundle generation reproducibility.** The bundle was generated on 2026-05-02, but the exact command (`npm run build:ohm` vs manual `ohm generateBundles`) is not recorded. If Mark updates the grammar upstream and the bundle format changes, rebasing may conflict. The `--skip-worktree` configuration handles working-tree changes, but it does not prevent merge conflicts in the bundle files themselves.
+2. **Bundle generation reproducibility.**
+**Investigation document:** `scripts/investigations/ohm-bundle-generation-reproducibility.md` (status: unprocessed) The bundle was generated on 2026-05-02, but the exact command (`npm run build:ohm` vs manual `ohm generateBundles`) is not recorded. If Mark updates the grammar upstream and the bundle format changes, rebasing may conflict. The `--skip-worktree` configuration handles working-tree changes, but it does not prevent merge conflicts in the bundle files themselves.
 
 ## Already tracked
 

@@ -71,10 +71,12 @@ The coverage exclude list includes `**/test/**`, which excludes the entire `src/
 ## Investigation items
 
 ### A. Does the build work correctly outside a git repository?
+**Investigation document:** `scripts/investigations/vite.config.ts-does-the-build-work-correctly-outside-a-git-repository.md` (status: unprocessed)
 
 `execSync("git branch --show-current")` fails silently and sets `branch = ""`. Verify that the build produces correct version strings and no `data-branch` attribute when run from a tarball or CI checkout without `.git`.
 
 ### B. What is the impact of the commonjs plugin on build performance?
+**Investigation document:** `scripts/investigations/vite.config.ts-what-is-the-impact-of-the-commonjs-plugin-on-build-performan.md` (status: unprocessed)
 
 The `commonjs` plugin filters only `ly-grammar.ohm-bundle.js`, but Vite still evaluates the filter on every module. On a large dependency tree this is negligible, but it should be confirmed with a build timing benchmark if build times increase.
 

@@ -69,11 +69,14 @@ No other IDs were detected in the inspected icon files.
 
 ## Investigation items
 
-1. **`spem.svg` purpose.** This 1.7 MB file contains a full score SVG with a 5.5 metre width. Was it an experiment in single-page score rendering? Is it referenced by a feature branch or a planned enhancement? If not, it should be removed.
+1. **`spem.svg` purpose.**
+**Investigation document:** `scripts/investigations/svg-spemsvg-purpose.md` (status: unprocessed) This 1.7 MB file contains a full score SVG with a 5.5 metre width. Was it an experiment in single-page score rendering? Is it referenced by a feature branch or a planned enhancement? If not, it should be removed.
 
-2. **`bits.svg` purpose.** The filename suggests it may contain small UI chrome elements (scrollbars, splitters, etc.). If it is obsolete, it should be removed.
+2. **`bits.svg` purpose.**
+**Investigation document:** `scripts/investigations/svg-bitssvg-purpose.md` (status: unprocessed) The filename suggests it may contain small UI chrome elements (scrollbars, splitters, etc.). If it is obsolete, it should be removed.
 
-3. **Icon colour hard-coding.** A systematic check of all icon files for inline `fill` or `stroke` attributes would confirm whether the parent CSS colour strategy is robust.
+3. **Icon colour hard-coding.**
+**Investigation document:** `scripts/investigations/svg-icon-colour-hard-coding.md` (status: unprocessed) A systematic check of all icon files for inline `fill` or `stroke` attributes would confirm whether the parent CSS colour strategy is robust.
 
 ## Already tracked
 

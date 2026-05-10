@@ -126,12 +126,14 @@ If the element is removed from the DOM while audio is playing, the Audio element
 ## Investigation items
 
 ### A. Audio load failure handling
+**Investigation document:** `scripts/investigations/MusicControls.ts-audio-load-failure-handling.md` (status: unprocessed)
 
 If `audio.src` is set to a non-existent file (network error, missing recording), the error is only visible in the browser console. There is no `error` event listener on the Audio element to reset the loading spinner or show feedback.
 
 **What would confirm this:** block the `/audio/` path in DevTools Network panel, click play, and observe whether the spinner stays indefinitely.
 
 ### B. setBar() accepts out-of-range bar values
+**Investigation document:** `scripts/investigations/MusicControls.ts-setbar-accepts-out-of-range-bar-values.md` (status: unprocessed)
 
 `setBar()` does not clamp `intbar` to the valid bar range (0 to `barCount`). A value of 140 or 141 passes through to `getTimeFromBar()`, which returns 0, silently resetting playback to the start. `#handleControlsChanged()` now clamps user input (fixed in #184), but programmatic calls via `setBar()` remain unvalidated.
 

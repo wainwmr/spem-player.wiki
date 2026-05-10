@@ -98,11 +98,14 @@ The source map (`style.css.map`) is four days older than the CSS and cannot be v
 
 ## Investigation items
 
-1. **CSS provenance.** The CSS's `@media (prefers-color-scheme: dark)` block and inverted theme defaults are not present in the SCSS. Was this CSS generated from an earlier commit, or was it hand-edited? A `git diff` between an old generated CSS and the current file would clarify.
+1. **CSS provenance.**
+**Investigation document:** `scripts/investigations/scss-css-provenance.md` (status: unprocessed) The CSS's `@media (prefers-color-scheme: dark)` block and inverted theme defaults are not present in the SCSS. Was this CSS generated from an earlier commit, or was it hand-edited? A `git diff` between an old generated CSS and the current file would clarify.
 
-2. **Source map validity.** `style.css.map` is four days old. Does any tool or debugger currently rely on it? Vite generates its own source maps during dev, so the committed `.map` file is likely unused.
+2. **Source map validity.**
+**Investigation document:** `scripts/investigations/scss-source-map-validity.md` (status: unprocessed) `style.css.map` is four days old. Does any tool or debugger currently rely on it? Vite generates its own source maps during dev, so the committed `.map` file is likely unused.
 
-3. **Autoprefixer configuration.** The CSS contains extensive vendor prefixes. Are these produced by a PostCSS/autoprefixer step configured in Vite, or were they added manually? Checking `vite.config.ts` and `package.json` for PostCSS plugins would answer this.
+3. **Autoprefixer configuration.**
+**Investigation document:** `scripts/investigations/scss-autoprefixer-configuration.md` (status: unprocessed) The CSS contains extensive vendor prefixes. Are these produced by a PostCSS/autoprefixer step configured in Vite, or were they added manually? Checking `vite.config.ts` and `package.json` for PostCSS plugins would answer this.
 
 ## Already tracked
 

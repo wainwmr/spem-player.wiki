@@ -84,11 +84,14 @@ Neither script uses `set -e`, `set -u`, or `set -o pipefail`:
 
 ## Investigation items
 
-1. **`buildAllScores.sh` OUP exclusion.** The glob pattern `"src/lilypond/Hugh Keyte"/**/Choir*.ly` explicitly excludes the OUP edition. Is this intentional, or should OUP scores also be built? If intentional, document the rationale in a comment.
+1. **`buildAllScores.sh` OUP exclusion.**
+**Investigation document:** `scripts/investigations/sh-buildallscoressh-oup-exclusion.md` (status: unprocessed) The glob pattern `"src/lilypond/Hugh Keyte"/**/Choir*.ly` explicitly excludes the OUP edition. Is this intentional, or should OUP scores also be built? If intentional, document the rationale in a comment.
 
-2. **Script provenance.** These scripts were created on 2026-05-03 as part of ticket #187. What build process existed before? If there was an older script, is it archived or referenced anywhere?
+2. **Script provenance.**
+**Investigation document:** `scripts/investigations/sh-script-provenance.md` (status: unprocessed) These scripts were created on 2026-05-03 as part of ticket #187. What build process existed before? If there was an older script, is it archived or referenced anywhere?
 
-3. **CRLF origin.** The files were created with CRLF line endings. Was this due to Windows auto-CRLF in git (`core.autocrlf`), or were they created by an editor on Windows? Checking `.gitattributes` would clarify whether this was accidental or expected.
+3. **CRLF origin.**
+**Investigation document:** `scripts/investigations/sh-crlf-origin.md` (status: unprocessed) The files were created with CRLF line endings. Was this due to Windows auto-CRLF in git (`core.autocrlf`), or were they created by an editor on Windows? Checking `.gitattributes` would clarify whether this was accidental or expected.
 
 ## Already tracked
 

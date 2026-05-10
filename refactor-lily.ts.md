@@ -124,12 +124,14 @@ If `lyGrammar.match(spem)` fails, the code logs an error but continues to call `
 ## Investigation items
 
 ### A. barCount off-by-one for different intro bar lengths
+**Investigation document:** `scripts/investigations/lily.ts-barcount-off-by-one-for-different-intro-bar-lengths.md` (status: unprocessed)
 
 `pos` starts at 1 and the intro bar duration varies by recording. The `barCount` calculation subtracts 1 uniformly. If the score contains a full intro bar (4 beats), the final `pos` is higher than if it contains a half intro bar (2 beats). `MusicControls.ts` uses `barCount` as the max bar input, so a discrepancy could allow or disallow the final bar depending on the score edition. Current measured `barCount` is 138.
 
 **What would confirm this:** inspect `barCount` after `processLilypond()` for both the `Hugh Keyte` and `OUP` editions. If they differ, the downstream code may handle bar 139 inconsistently.
 
 ### B. lastNote and lastDuration closure state
+**Investigation document:** `scripts/investigations/lily.ts-lastnote-and-lastduration-closure-state.md` (status: unprocessed)
 
 `setupLilypondParser()` declares `lastNote` and `lastDuration` as closure variables. If parsing is interrupted or fails mid-way, the closure variables contain stale data that affects the next parse. Because `semantics` is reused across calls, a second invocation of `processLilypond()` retains the `lastNote`/`lastDuration` values from the end of the first parse.
 
