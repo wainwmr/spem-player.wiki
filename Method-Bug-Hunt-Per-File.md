@@ -2,7 +2,9 @@ Systematically find logic errors and bugs across target files in the Spem Player
 
 `src/test/*.ts` is excluded from the primary sequence. Test files have no user-facing impact. Incorrect tests are noted during source file investigation but not hunted independently.
 
-**Output is tickets, not PRs.** For each bug found: write tests, verify they fail, ticket the bug with full specification detail (including the tests), then delete the test code from the working tree and any temporary files created during investigation (draft specs, working data dumps, scratch scripts in `temp/`). Mark likes atomic tickets.
+**Output is tickets, not PRs.** This is the default. For each bug found: write tests, verify they fail, ticket the bug with full specification detail (including the tests), then delete the test code from the working tree and any temporary files created during investigation (draft specs, working data dumps, scratch scripts in `temp/`). Mark likes atomic tickets.
+
+User instruction overrides this default. If the user explicitly says "fix it", "commit it", or "open a PR", switch to PR mode (see Step 7).
 
 ## Meta-instruction
 
@@ -327,6 +329,17 @@ For each confirmed finding, decide:
 ### Step 7: Specify and ticket bugs
 
 For each confirmed bug, do not create the ticket immediately. Work locally until the specification is complete and duplication checks have passed.
+
+#### Workflow mode
+
+The bug hunt has two output modes. The method default is ticket-only mode; user instruction overrides it.
+
+1. **Ticket-only mode (default).** Agent finds bug, writes probe tests, tickets it, deletes tests from working tree. Used when the user has not directed a fix.
+2. **PR mode.** User explicitly directs the agent to fix the bug (for example, "fix it", "commit it", "open a PR"). Agent tickets the bug, fixes it, commits the code, and opens a PR. Tests stay in the PR.
+
+In PR mode, test code lives in the PR and does not need to be duplicated in the ticket body. The ticket still gets a full specification, but the Test plan section can reference the PR branch rather than inline code.
+
+The agent must not guess which mode applies. If the user instruction is ambiguous, ask: "Shall I ticket this bug only, or fix it and open a PR?"
 
 #### Step 7a: Early duplicate scan (before specification)
 
