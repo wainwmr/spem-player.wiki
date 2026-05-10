@@ -33,7 +33,7 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
    - If `context.jsonl` exists, read it and search for `_system_prompt` or `_checkpoint` entries as a fallback.
    - Record the timestamp of the most recent `CompactionEnd` (or `CompactionBegin` if no `CompactionEnd` follows it).
    - If no compaction marker is found in the current session, repeat the search in the next most recent session directory. Compaction may have terminated the previous session.
-   - If no context-loss marker is found in either session, report: "No compaction or context-loss event detected in the current or previous session. Recovery may not be needed." Stop.
+   - If no context-loss marker is found, do not conclude that recovery is unnecessary. The user invoked `recover`; assume compaction occurred. The marker may have been lost, or compaction may have terminated the previous session. Proceed with step 3, using the start of the most recent session as the boundary. Note in the report that no compaction marker was found.
 
 3. Reconstruct the interrupted operation.
 
@@ -51,6 +51,8 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
    - Cross-reference against the reconstruction from step 3. Flag any post-compaction activity that touches files, commands, or topics related to the interrupted task for priority review in step 5.
    - Do not write a temporary file to hold this data. Read directly from `wire.jsonl`.
    - **Python scripts only:** Use temporary `.py` files for all `wire.jsonl` parsing logic. Do not use `python -c` one-liners in PowerShell. This is a hard rule, not a preference.
+   - **Use `session_audit.py` first.** Before writing any temporary script to parse `wire.jsonl`, run `python ~/.local/bin/session_audit.py` (or `python $env:USERPROFILE\.local\bin\session_audit.py` on Windows). It may already provide the information you need. Only write a custom script if `session_audit.py` output is insufficient.
+   - **Stuck check.** If you find yourself writing a second temporary script because the first one did not work, stop. Report status to the user and ask for direction. Do not write `recover_audit2.py`, `recover_audit3.py`, etc.
 
 5. Audit for errors.
 
