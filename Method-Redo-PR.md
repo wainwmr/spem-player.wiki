@@ -29,11 +29,12 @@ git branch --show-current
 
 - If the working tree is **dirty**, stop and ask the user:
   "Working tree has uncommitted changes on branch `<branch>`. Stash, commit, or abort?"
+
 - If the working tree is **clean**, proceed automatically through the remaining steps.
 
 This step exists so the agent can run humanless for steps 2–11. The user is only interrupted if the starting state is unsafe.
 
-**After Step 1, `temp/HANDOVER.md` must contain:**
+### After Step 1, `temp/HANDOVER.md` must contain
 
 ```markdown
 ## Step 1 — Pre-flight Check
@@ -47,7 +48,7 @@ This step exists so the agent can run humanless for steps 2–11. The user is on
 
 ## Step 2 — Gather Information
 
-**Before starting Step 2, confirm Step 1 output exists in `temp/HANDOVER.md`.**
+### Before starting Step 2, confirm Step 1 output exists in `temp/HANDOVER.md`
 
 Read the PR state, review feedback, and branch condition.
 
@@ -107,7 +108,7 @@ Read the PR state, review feedback, and branch condition.
 
    Summarise: PR state, branch existence, rebase needed, Mark's decision (`CHANGES_REQUESTED` vs comment), and the gist of his feedback.
 
-**After Step 2, `temp/HANDOVER.md` must contain:**
+### After Step 2, `temp/HANDOVER.md` must contain
 
 ```markdown
 ## Step 2 — Gather Information
@@ -126,7 +127,7 @@ Read the PR state, review feedback, and branch condition.
 
 ## Step 3 — Evaluate Each Point
 
-**Before starting Step 3, confirm Step 2 output exists in `temp/HANDOVER.md`.**
+### Before starting Step 3, confirm Step 2 output exists in `temp/HANDOVER.md`
 
 Assess Mark's feedback against project conventions, TDD principles, and established patterns. Evaluate each point independently.
 
@@ -139,7 +140,7 @@ After evaluation, ask: **would accepting the valid points produce code or tests 
 - **Yes:** proceed to step 4.
 - **No:** proceed to step 8 (reopen unchanged, but add a comment explaining your position on the debatable points).
 
-**After Step 3, `temp/HANDOVER.md` must contain:**
+### After Step 3, `temp/HANDOVER.md` must contain
 
 ```markdown
 ## Step 3 — Evaluate Each Point
@@ -157,7 +158,7 @@ After evaluation, ask: **would accepting the valid points produce code or tests 
 
 ## Step 4 — Record Learning
 
-**Before starting Step 4, confirm Step 3 output exists in `temp/HANDOVER.md`.**
+### Before starting Step 4, confirm Step 3 output exists in `temp/HANDOVER.md`
 
 Write the learning to `temp/HANDOVER.md` under `## Learnings` immediately, before any git work, to survive compaction:
 
@@ -176,7 +177,7 @@ Include enough detail to survive compaction. A future session must be able to re
 
 Update the learning record after step 5 if Bob's conclusions change the root cause, assessment, or prevention strategy. Update the "Changes made" field after step 7.
 
-**After Step 4, `temp/HANDOVER.md` must contain:**
+#### After Step 4, `temp/HANDOVER.md` must contain
 
 ```markdown
 ## Step 4 — Record Learning
@@ -191,7 +192,7 @@ Update the learning record after step 5 if Bob's conclusions change the root cau
 
 ## Step 5 — Consult Bob
 
-**Before starting Step 5, confirm Step 4 output exists in `temp/HANDOVER.md`.**
+### Before starting Step 5, confirm Step 4 output exists in `temp/HANDOVER.md`
 
 The agent plays both roles. Do not ask the user to answer Bob's questions.
 
@@ -211,7 +212,7 @@ Kimi translates Bob's recommendations into concrete actions mapped to subsequent
 
 Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in `temp/HANDOVER.md` under `## Step 5 — Consult Bob`. She then proceeds with Step 6.
 
-**After Step 5, `temp/HANDOVER.md` must contain:**
+### After Step 5, `temp/HANDOVER.md` must contain
 
 ```markdown
 ## Step 5 — Consult Bob
@@ -226,7 +227,7 @@ Kimi verifies that every topic Bob advised on has a corresponding concrete actio
 
 ## Step 6 — Prepare Branch
 
-**Before starting Step 6, verify the following are present in `temp/HANDOVER.md`:**
+### Before starting Step 6, verify the following are present in `temp/HANDOVER.md`
 
 - [ ] `## Learnings` section with ticket number, Mark's feedback, assessment, root cause, and prevention
 - [ ] `## Bob Consultation` section with Kimi's question, Bob's response, and Kimi's synthesis
@@ -277,7 +278,7 @@ If any are missing, return to the missing step. Do not proceed.
 
    Must be empty before proceeding.
 
-**After Step 6, `temp/HANDOVER.md` must contain:**
+### After Step 6, `temp/HANDOVER.md` must contain
 
 ```markdown
 ## Step 6 — Prepare Branch
@@ -293,7 +294,7 @@ If any are missing, return to the missing step. Do not proceed.
 
 ## Step 7 — Implement Changes
 
-**Before starting Step 7, confirm Step 6 output exists in `temp/HANDOVER.md`.**
+### Before starting Step 7, confirm Step 6 output exists in `temp/HANDOVER.md`
 
 Make the minimal changes required to address the valid feedback.
 
@@ -321,6 +322,7 @@ After changes:
 3. If `npm run build` fails due to pre-existing formatting issues in unrelated files, use `npx vite build` to verify the production build. Do not reformat unrelated files.
 
    > Tooling tip: On Windows, `prettier --write` produces LF line endings while git may convert them to CRLF on checkout. Run `prettier --check` after checkout and before commit to catch line ending drift.
+
 4. Run `python scripts/audit_markers.py --strict`.
    - If it fails: fix the markers before proceeding.
 5. Commit.
@@ -332,7 +334,7 @@ If any check fails: stop. Fix before proceeding.
 
 After committing, update the "Changes made" field in the learning record from step 4.
 
-**After Step 7, `temp/HANDOVER.md` must contain:**
+#### After Step 7, `temp/HANDOVER.md` must contain
 
 ```markdown
 ## Step 7 — Implement Changes
@@ -348,7 +350,7 @@ After committing, update the "Changes made" field in the learning record from st
 
 ## Step 8 — Update PR Description and Add Comment
 
-**Before starting Step 8, confirm Step 7 output exists in `temp/HANDOVER.md`.**
+### Before starting Step 8, confirm Step 7 output exists in `temp/HANDOVER.md`
 
 1. Update the PR description if needed.
    - Remove any closing keywords (`Fixes`, `Closes`, `Resolves`) if the issue should not auto-close. Replace with `Related to` or `See`.
@@ -361,7 +363,7 @@ After committing, update the "Changes made" field in the learning record from st
    - Sign the comment with `Kimi.` on a new line at the end.
    - Use `gh pr comment <num> --body-file <file>` to post the comment.
 
-**After Step 8, `temp/HANDOVER.md` must contain:**
+### After Step 8, `temp/HANDOVER.md` must contain
 
 ```markdown
 ## Step 8 — Update PR Description and Add Comment
@@ -382,7 +384,7 @@ Update refactor reports for every file touched in Step 7.
 - Mark fixed items as closed and link to the ticket.
 - Validate and push the wiki.
 
-**After Step 8.5, `temp/HANDOVER.md` must contain:**
+### After Step 8.5, `temp/HANDOVER.md` must contain
 
 ```markdown
 ## Step 8.5 — Update Refactor Reports
@@ -395,7 +397,7 @@ Update refactor reports for every file touched in Step 7.
 
 ## Step 9 — Reopen and Publish
 
-**Before starting Step 9, confirm Step 8 output exists in `temp/HANDOVER.md`.**
+### Before starting Step 9, confirm Step 8 output exists in `temp/HANDOVER.md`
 
 1. Reopen the PR: `gh pr reopen <num>`.
 2. Force-push the rebased branch: `git push --force-with-lease origin <branch>`.
@@ -416,7 +418,7 @@ Update refactor reports for every file touched in Step 7.
 
    Use the branch recorded in step 6.1. If that branch no longer exists, default to `main`.
 
-**After Step 9, `temp/HANDOVER.md` must contain:**
+### After Step 9, `temp/HANDOVER.md` must contain
 
 ```markdown
 ## Step 9 — Reopen and Publish
@@ -433,7 +435,7 @@ Update refactor reports for every file touched in Step 7.
 
 ## Step 10 — Consider Process Fixes
 
-**Before starting Step 10, confirm Step 9 output exists in `temp/HANDOVER.md`.**
+### Before starting Step 10, confirm Step 9 output exists in `temp/HANDOVER.md`
 
 For each learning recorded in step 4, consult Bob. The agent plays both roles. Do not ask the user to answer Bob's questions.
 
@@ -441,17 +443,22 @@ Bob gives recommendations on:
 
 - Whether this is a clear, simple case where a method or script can be fixed directly.
 - Or whether it requires discussion with the user.
+- Whether the learning represents a repeatable process gap that warrants retooling, or a one-off observation that does not.
 
 Kimi translates Bob's recommendations into concrete actions mapped to subsequent steps:
 
 - Direct fixes → which method files or scripts to edit now (feeds Step 11: implement direct fixes).
 - Discussion needed → which items need user input and what the question is (feeds Step 11: add reminders to AGENTS-LOCAL.md).
+- One-off observations → record in `temp/HANDOVER.md` only; no persistent learning.
+- Repeatable process gaps → create a learning document in `scripts/learnings/YYYY-MM-DD-redo-pr-<topic>.md` and append to `scripts/LEARNINGS.md`.
+
+**Decision gate:** Create a learning **only** if the session reveals a tool, script, or method that needs retooling. A learning is a todo, not a historical record. The goal is zero open learnings. If no retooling is needed, record a brief note in `temp/HANDOVER.md` and skip the persistent learning.
 
 Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in `temp/HANDOVER.md` under `## Step 10 — Consider Process Fixes`. She then proceeds with Step 11.
 
 Record Bob's assessment for each learning.
 
-**After Step 10, `temp/HANDOVER.md` must contain:**
+### After Step 10, `temp/HANDOVER.md` must contain
 
 ```markdown
 ## Step 10 — Consider Process Fixes
@@ -466,7 +473,7 @@ Record Bob's assessment for each learning.
 
 ## Step 11 — Report and Implement Low-Risk Fixes
 
-**Before starting Step 11, confirm Step 10 output exists in `temp/HANDOVER.md`.**
+### Before starting Step 11, confirm Step 10 output exists in `temp/HANDOVER.md`
 
 1. Report all process-fix findings to the user, grouped by type:
    - **Direct fixes:** clear code or script changes that can be implemented now.
@@ -489,7 +496,7 @@ Record Bob's assessment for each learning.
    - **Question:** "<exact question to ask, including context from the learning>"
    ```
 
-**After Step 11, `temp/HANDOVER.md` must contain:**
+#### After Step 11, `temp/HANDOVER.md` must contain
 
 ```markdown
 ## Step 11 — Report and Implement Low-Risk Fixes
@@ -499,4 +506,3 @@ Record Bob's assessment for each learning.
 - **Reminders added:** <list>
 - **Temp files deleted:** yes
 - **Method complete:** yes
-```
