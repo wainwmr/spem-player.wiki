@@ -153,6 +153,8 @@ If any custom element is missing from the DOM, the cast suppresses the TypeScrip
 
 ### A. touchmove bound to handleCanvasClick
 
+**Investigation document:** `scripts/investigations/index.ts-touchmove-bound-to-handlecanvasclick.md` (status: unprocessed)
+
 **Location:** Line 448.
 
 `canvas.addEventListener("music-canvas-touchmove", handleCanvasClick)` fires on every touch move event. During a drag gesture this triggers rapid state updates.
