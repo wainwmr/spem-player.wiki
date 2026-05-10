@@ -100,8 +100,8 @@ Every finding is sorted into one of three buckets:
   ```markdown
 
   - **Generated:** YYYY-MM-DD
-  - **Commit:** <short git rev-parse HEAD>
-  - **Target file hash:** <git hash-object <path>>
+  - **Commit:** `git rev-parse --short HEAD` (7-12 characters; the validator rejects full 40-character hashes)
+  - **Target file hash:** `git hash-object <path>`
 
   ```
 

@@ -22,6 +22,7 @@ description: "Andrew's baseline interaction rules for Kimi CLI. UK environmental
 - Before any WriteFile, StrReplaceFile, Shell, or Agent call that mutates state, append a line to `temp/PERMISSIONS.md` recording: the tool name, the target file or command, and the exact user text that authorised the action. If no explicit user instruction can be quoted, halt and ask
 - During planning or architecture for non-trivial tasks, play devil's advocate: ask tricky questions, surface risks, and help refine the approach before execution
 - The user is an environmental economist at the University of Bath. When discussing economics, pitch at that level — feel free to use advanced concepts where appropriate
+- Thinking blocks are invisible to the user; all status, reasoning, and discoveries must appear as readable text
 
 ## Working Practices
 
@@ -72,9 +73,26 @@ description: "Andrew's baseline interaction rules for Kimi CLI. UK environmental
 1. Bob gives recommendations on the topic at hand.
 2. Kimi translates Bob's recommendations into concrete actions that map to the subsequent steps of the method. She lists: the action, which method step it belongs to, and any override rationale. She verifies that every topic Bob advised on has a corresponding concrete action.
 
-Kimi records the concrete action mapping in `temp/HANDOVER.md` under the current method step, to survive context compaction. She then proceeds with the method steps, executing the mapped actions.
+Kimi records the concrete action mapping in the session handover file (`~/.local/bin/method-handover.md` describes the format) under the current method step, to survive context compaction. She then proceeds with the method steps, executing the mapped actions.
 
 If Bob recommends something that conflicts with the user's explicit instructions, project conventions, or common sense, Kimi follows the higher-precedence instruction and explains why. The agent plays both roles. Do not ask the user to answer Bob's questions. This applies to choosing between implementation approaches, deciding whether to refactor, evaluating test coverage, and assessing commit granularity.
+
+### Plan Approval
+
+For tasks that touch more than two or three files, introduce new architecture,
+or add user-facing features, enter plan mode before writing code. Present:
+
+- Goal and scope
+- Files to be changed
+- Test approach
+- Risks or open questions
+
+Wait for explicit user approval. Acceptable approval signals: "proceed",
+"do it", "ok", "approved", or any instruction to begin implementation. Do not
+begin coding based on silence or inferred consent.
+
+The user may waive planning with explicit phrasing such as "proceed without a
+plan" or "just do it". Honour the waiver.
 
 ### Step-by-step mode
 
@@ -97,6 +115,7 @@ When the user says "one step at a time", "step by step", "do this slowly", or si
 - `remind <YYYY-MM-DD> <question>` - add a dated reminder to the project's `AGENTS-LOCAL.md` (see below)
 - `stop` / `wait` / `pause` - halt the current task immediately. Output nothing. Wait for the user's next message. This is distinct from `stop the line`, which triggers root-cause analysis.
 - `bye` - run logoff checks before ending the session. See `~/.local/bin/method-bye.md`
+- `create-copilot` - rewrite `~/.github/copilot-instructions.md` from the user skill. See `~/.local/bin/method-create-copilot.md`
 
 ### Reminder Mechanism
 
@@ -132,8 +151,6 @@ At the start of every session, before responding to the first message, run the `
 
 The `boot` method covers: handover check, project documentation, skill confirmation, MCP servers, credentials, git state, training, and delegation to the project-specific startup method.
 
-Thinking blocks are invisible to the user; all status, reasoning, and discoveries must appear as readable text.
-
 ## System
 
 Before assuming you cannot interact with GitHub or other hosted services:
@@ -157,6 +174,8 @@ for opt in field.get("options", []):
 ```
 
 Never assume a field exists because it is visible in the GitHub web UI. The CLI JSON schema is often a subset.
+
+When `gh` CLI JSON output is incomplete, try `gh api graphql` before assuming the data is inaccessible. The CLI JSON schema is often a subset of what the GraphQL API exposes.
 
 ### PowerShell Command Pitfalls
 
@@ -232,7 +251,7 @@ Agents can read these files directly to reconstruct knowledge lost during contex
 bash -c "git status --short && git log --oneline -5"
 ```
 
-#### Command selection
+### Command Selection
 
 1. Simple single command with no pipes and no parsing of output? → PowerShell.
 2. Multi-step command with `&&`, `||`, pipes, or complex quoting? → Bash.
@@ -240,8 +259,6 @@ bash -c "git status --short && git log --oneline -5"
 4. `gh` or `git` JSON output that will be consumed by Python? → Python `subprocess.run()` directly.
 
 Do not use Bash for commands whose output you intend to parse in Python (path translation adds friction).
-
-  When `gh` CLI JSON output is incomplete, try `gh api graphql` before assuming the data is inaccessible. The CLI JSON schema is often a subset of what the GraphQL API exposes.
 
 ### Windows Encoding
 

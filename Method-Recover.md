@@ -69,10 +69,21 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
 
    For each finding from step 5:
 
-   - **If the finding corrupted a repo file, produced a bad edit, or made an incorrect git mutation:** Revert or fix the mistake immediately. Then write a learning document capturing the process gap that caused it.
+   - **If the finding corrupted a repo file, produced a bad edit, or made an incorrect git mutation:** Revert or fix the mistake immediately. Then check whether the violated rule or instruction was present in the agent's context at the time of the violation. If it had been compacted out, no learning is needed — the error was caused by context loss, not a process gap. If the rule was in context and was still violated, write a learning document capturing the process gap.
    - **For all other findings:** Write a learning document to `scripts/learnings/YYYY-MM-DD-recover-<topic>.md`. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
 
-7. Write a recovery summary.
+7. Report completion.
+
+   Print a brief confirmation of what the recover method has done: which sessions were scanned, whether a compaction was found, how many issues were found, which were fixed immediately, and which were captured as learnings.
+
+8. Decide on the abandoned task.
+
+   If step 5 identified an abandoned task that was not explicitly cancelled by the user, offer two options:
+
+   - **Retry:** Resume the interrupted task from the state recorded in step 3. Explain what remains to be done and which files would be touched.
+   - **Back out:** Revert any partial changes made to repo files before compaction struck. Explain which changes would be reverted and what the repo state would be afterwards.
+
+   Ask the user which option they prefer. The method ends here.
 
 ## Output Format
 

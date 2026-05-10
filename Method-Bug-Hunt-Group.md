@@ -237,7 +237,7 @@ If a section has no content, write "None identified." Do not omit sections.
 ```markdown
 
 - **Generated:** YYYY-MM-DD
-- **Commit:** <short git rev-parse HEAD>
+- **Commit:** `git rev-parse --short HEAD` (7-12 characters; the validator rejects full 40-character hashes)
 - **Scope:** <list of files covered>
 
 ```

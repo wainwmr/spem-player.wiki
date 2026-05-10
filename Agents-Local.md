@@ -6,27 +6,6 @@ that are local to this clone. It is not shared with upstream.
 Upstream repository: `wainwmr/spem-player` (Mark Wainwright).
 Local fork: `wainwright1000/spem-player`.
 
-## Recent Changes
-
-- **2026-05-09:** Implemented Learning Capture System (Phases 1–4). Created
-  `scripts/LEARNINGS.md`, `scripts/learnings/` directory, `scripts/learning_check.py`,
-  and `tests-local/method-learning.md`. Added learning capture steps to 6 method
-  files. Migrated content from `temp/LEARNINGS.md` and `tests-local/RECOVERY.md`;
-  both deleted.
-- **2026-05-09:** Simplified session startup chain. `AGENTS.md` and
-  `AGENTS-LOCAL.md` Session Startup sections now delegate to a single canonical
-  `tests-local/method-startup.md`.
-- **2026-05-09:** Updated `~/.kimi/skills/user/SKILL.md` with wire.jsonl
-  recovery patterns and session audit guidance.
-- **2026-05-09:** Fixed wiki line ending cycle. Added `wiki/.gitattributes`
-  (`*.md text eol=lf`), patched `scripts/update_wiki.py` to write LF
-  explicitly, added `*.md text eol=lf` to main repo `.gitattributes`.
-- **2026-05-09:** Completed encoding audit of `scripts/` and `temp/`.
-  Added `scripts/_gh_runner.py` and `scripts/check_encoding.py`.
-- **2026-05-09:** Completed pytest test suite for `scripts/` and `build/`.
-  167 tests covering 14 Python scripts and 2 shell scripts (Phases 0–6).
-  See `doc/SCRIPT_TESTING.md`.
-
 ## Reminders
 
 ### Revisit script testing learnings
@@ -34,6 +13,12 @@ Local fork: `wainwright1000/spem-player`.
 - **Set:** 2026-05-09
 - **Ask on or after:** 2026-05-23
 - **Question:** "Have we revisited `scripts/TEST_RESULTS_9MAY.md` (backup copy in `tests-local/`)? Check whether any new scripts were added without tests, whether the patterns still hold, and whether any test is flaky or slow enough to deserve a `skip` or `slow` mark."
+
+### Revisit create-copilot auto-trigger
+
+- **Set:** 2026-05-10
+- **Ask on or after:** 2026-05-24
+- **Question:** "Shall we make `create-copilot` run automatically when the user skill is edited? Review the heuristics in `~/.local/bin/method-create-copilot.md` and decide whether they are mature enough for automatic application."
 
 ### Post-test-reconstruction tasks
 
@@ -92,21 +77,6 @@ Local fork: `wainwright1000/spem-player`.
 - **Ask on or after:** immediate (do not wait)
 - **Question:** "How can we improve the `recover` command and `session_audit.py` to make better use of the wire.jsonl gold mine? Consider: (1) extending session_audit to extract WriteFile content for file recovery, not just Shell failures; (2) adding a search mode to find specific topics across all past sessions; (3) improving the recover method to replay recent WriteFile calls automatically after compaction; (4) adding a wire.jsonl query tool to ~/.local/bin/.""
 
-### Design session-key compaction detection
-
-- **Set:** 2026-05-09
-- **Ask on or after:** immediate (do not wait)
-- **Question:** "Have we designed and implemented the session-key compaction detection system?"
-- **Specification:**
-  - At boot, generate an 8-character alphanumeric session key (human-friendly).
-  - Write the key to `temp/session_key.txt` AND output it in a ContentPart so it is recorded in wire.jsonl.
-  - Methods that perform lengthy tasks must invoke a key-check at defined checkpoints.
-  - The user monitors compaction and can manually ask "check session key" at any time.
-  - The agent outputs the key periodically during long tasks; absence or a wrong key is an alert.
-  - Check procedure: read `temp/session_key.txt`, compare with what the agent recalls. If mismatch or no memory of the key, alert both parties and suggest running `recover`.
-  - If the key file is missing, fall back to parsing the current session's wire.jsonl to find the most recent key output.
-  - This is a dual-detection system: agent-initiated (via method checkpoints) plus user-initiated (manual spot checks).
-
 ### Test session_audit.py
 
 - **Set:** 2026-05-05
@@ -119,32 +89,103 @@ Local fork: `wainwright1000/spem-player`.
 - **Ask on or after:** 2026-05-17
 - **Question:** "Shall we categorise learnings by simplicity to allow auto-fixing with notification? Consider a triage system: trivial learnings (typo fixes, stale reference updates) could be auto-applied with a notification; non-trivial learnings (method changes, new scripts) always require explicit user agreement."
 
+### Authoritative wiki plan
+
+- **Set:** 2026-05-08
+- **Ask on or after:** 2026-05-10
+- **Question:** "Shall we work on the authoritative wiki plan (see `tests-local/plan-authoritative-wiki.md`)? Review the list of information types, decide which source is canonical for each, and implement any agreed moves."
+
 ### Trial: permission logging
 
 - **Set:** 2026-05-10
 - **Ask on or after:** 2026-05-11
 - **Question:** "How is the permission logging trial going? Is `temp/PERMISSIONS.md` being maintained? Is it catching inferred intent violations? Should we keep, modify, or discard it?"
 
+### Consider moving reminders to a database
+
+- **Set:** 2026-05-10
+- **Ask on or after:** 2026-05-24
+- **Question:** "Shall we move reminders out of `AGENTS-LOCAL.md` and into a structured database like `scripts/learnings/` and `scripts/investigations/`? Consider whether a simple JSON or YAML file per reminder would be easier to query and update."
+
+### Investigate GitHub offerings for reminder management
+
+- **Set:** 2026-05-10
+- **Ask on or after:** 2026-05-24
+- **Question:** "What does GitHub offer for reminder management? Investigate GitHub Issues milestones, project board due dates, GitHub Actions scheduled workflows, and third-party integrations. Could any of these replace or supplement the current reminder mechanism in `AGENTS-LOCAL.md`?"
+
+### Investigate update_wiki.py *.py discovery
+
+- **Set:** 2026-05-10
+- **Ask on or after:** 2026-05-17
+- **Question:** "Should `scripts/update_wiki.py` discover `*.py` files in `~/.local/bin/` and `scripts/`? Pros: wiki would have a complete catalog of all scripts, not just those with markdown docs. Cons: `.py` files are not markdown — syncing them to a markdown wiki is awkward, and auto-generating stubs adds complexity. Decide whether to extend discovery, generate stubs, or keep the current markdown-only approach."
+
+### Implement spem-tools sync script
+
+- **Set:** 2026-05-10
+- **Ask on or after:** 2026-05-17
+- **Question:** "Shall we implement the spem-tools sync script? Review `tests-local/plan-spem-tools-sync.md` and decide on manifest format, conflict resolution, and whether to auto-commit."
+
+### Build spem-tools web dashboard
+
+- **Set:** 2026-05-10
+- **Ask on or after:** 2026-05-24
+- **Question:** "Shall we build a web interface for spem-tools? In brief: a dashboard showing board status with visual queue indicators (green/red), maintenance checks and last-run dates (CI, scripts, board config, audit markers, bug hunt), plus counts of investigations, reminders, and learnings. This needs a proper plan; treat as a feature request."
+
+### Create plan and reminder cleanup system
+
+- **Set:** 2026-05-10
+- **Ask on or after:** 2026-05-17
+- **Question:** "Shall we create a system to remove old plans and reminders? Requirements: not automatic — every removal needs a quick user check. The tricky bit is working out how to automate the detection of stale items while keeping the human in the loop. Consider: age thresholds, completion status, manual review queue, or a two-step confirm-then-delete workflow."
+
+### Create branch pruning system
+
+- **Set:** 2026-05-10
+- **Ask on or after:** 2026-05-17
+- **Question:** "Shall we create a system to manage pruning branches? Consider: stale local branches, merged branches on origin, abandoned feature branches, and branches that exist only in the wiki repo. Decide whether to automate (script or git alias), schedule (reminder-driven), or handle ad-hoc."
+
+### Close coverage gaps in Python scripts
+
+- **Set:** 2026-05-10
+- **Ask on or after:** immediate (do not wait)
+- **Question:** "Shall we close the coverage gaps in `scripts/`? See `temp/coverage-plan.md`. Priority order: investigation_check.py, audit_markers.py strict mode, update_wiki.py rebase logic. Do not add a CI threshold yet."
+
 ## Local Directory Layout
 
-The following directories are excluded from git via `.git/info/exclude`.
-They exist only in this clone and are never upstreamed.
+The following directories are excluded from git via `.git/info/exclude`
+(local-only exclusions). Project-wide exclusions live in `.gitignore` and are
+shared with upstream. See Git Strategy for the full split.
 
+Files and directories listed here exist only in this clone and are never
+upstreamed:
+
+- `AGENTS-LOCAL.md` — this file.
 - `scripts/` — Reusable local helper scripts (board maintenance, sync, ticket
   creation, audit markers, stats). See below for the script catalog.
+
 - `probes/` — Bug-hunt working data: draft specifications, ticket templates,
   GraphQL queries, and board dumps. Transient but retained across sessions.
+
 - `tests-local/` — Bug-hunt strategy documents, method files, and refactor reports.
   Refactor reports (`refactor-*.md`) will be relocated in a future task.
+
 - `temp/` — Truly transient scratch files: working data dumps (`board.json`,
   `assigned.json`) and per-session handover files. Files here should be deleted
   at the end of a session unless they are actively needed.
-- `.kimi/` — Agent session data and local skills.
+
+- `.kimi/` — Project-local agent session data. The global agent data directory
+  is `~/.kimi/` (cross-project skills, plans, sessions).
 
 ## Scripts
 
-Local helper scripts live in `scripts/`. The directory is excluded from git
-via `.git/info/exclude` and exists only in this clone.
+Local helper scripts live in two places, depending on scope:
+
+- `scripts/` — Spem-specific scripts. Excluded from git via `.git/info/exclude`;
+  exists only in this clone.
+
+- `~/.local/bin/` — Cross-project scripts and methods shared across repos.
+  These are backed up separately; see `tests-local/plan-spem-tools-sync.md`.
+
+### Scripts in `scripts/`
 
 ### `scripts/board_maintenance.py`
 
@@ -182,9 +223,11 @@ audits them against `scripts/marker_registry.json`.
 
 - **When to run**: Periodically, or when you suspect new markers have been
   introduced without corresponding tickets.
+
 - **Flags**:
   - `--interactive` — prompts for action on each unmapped marker
     ([m]ap to ticket / [n]ew ticket / [o]k no ticket / [s]kip)
+
   - `--prune` — removes registry entries for markers no longer in the codebase
   - `--strict` — exits with error if any marker is unmapped or pending (for CI)
 - **Registry**: `scripts/marker_registry.json` maps content hashes to ticket
@@ -214,6 +257,7 @@ Populate missing Type, Area, and Difficulty fields on a board item.
 
 - **When to run**: When a ticket has empty required fields, or during batch
   cleanup of older tickets.
+
 - **Flags**: `--dry-run`, `--type`, `--area`, `--difficulty`.
 
 ### `scripts/cleanup_duplicates.py`
@@ -222,7 +266,21 @@ Remove duplicate tickets from the GitHub Project board (dry-run by default).
 
 - **When to run**: Periodically, or when you suspect duplicate issues on the
   board.
+
 - **Flags**: `--confirm` to actually remove duplicates.
+
+### `scripts/apply_board_status.py`
+
+Append board ticket status to the "Already tracked" section of wiki refactor
+reports. Scans `wiki/refactor-*.md` for ticket links, queries the live board
+and GitHub issue state, and inserts status annotations (for example, `(Todo)`,
+`(Review)`, `closed — not_planned`).
+
+- **When to run**: After board status changes, or periodically to keep refactor
+  reports current.
+
+- **Writes LF line endings.** On Windows, run after verifying `.gitattributes`
+  normalisation to avoid CRLF drift.
 
 ### `scripts/verify_headers.py`
 
@@ -245,10 +303,11 @@ reporting numbers.
 
 Syncs method files (`tests-local/method-*.md` and `~/.local/bin/method-*.md`)
 to the wiki repository. Discovers files automatically, copies changed files,
-runs `markdownlint-cli2`, commits, and pushes.
+runs lint, commits, and pushes.
 
 - **When to run**: After editing any method file, or periodically to ensure the
   wiki is current.
+
 - **Flags**: `--dry-run` to preview changes without applying.
 - **Behaviour**: Skips unchanged files. Handles non-fast-forward by rebasing.
   Reports orphaned wiki files (no source).
@@ -281,7 +340,7 @@ Validate a refactor report against the nine-section template.
 - **When to run**: After writing or editing a refactor report in `tests-local/`.
 - **Checks**: Header block, required sections, no empty sections, list items in
   section 4, call frequency hints, ticket references, no pipe tables,
-  markdownlint pass.
+  lint pass.
 
 ### `scripts/_gh_runner.py`
 
@@ -298,6 +357,7 @@ calls missing an explicit `encoding=` parameter.
 
 - **When to run**: After adding a new script, or before publishing a PR that
   modifies scripts.
+
 - **Exit codes**: `0` — all calls specify encoding; `1` — missing encoding found.
 
 ### `scripts/publish.py.ARCHIVED`
@@ -306,7 +366,15 @@ Old publish script. Retained for reference only. Do not use.
 
 ### Testing scripts
 
-Before writing the first test for a new script, consult `tests-local/method-test-new-script.md`. It contains a checklist of 7 recurring pytest patterns that have caused false test failures in this codebase.
+Every Python script that mutates state, performs I/O, or is non-trivial must have pytest coverage, regardless of whether it lives in `scripts/`, `build/`, or `temp/`. `temp/` is not an exemption from testing; it is a staging area for scripts that may be promoted. Before writing the first test for any new script, consult `tests-local/method-test-new-script.md`. It contains a checklist of 7 recurring pytest patterns that have caused false test failures in this codebase.
+
+### Scripts in `~/.local/bin/`
+
+Cross-project scripts and methods. These are shared across repos and backed up
+separately; see `tests-local/plan-spem-tools-sync.md`. Key scripts include
+`gh_project_helper.py`, `safe_shell.py`, `fix_markdown.py`, `session_audit.py`,
+and `analyse_headings.py`. See Tooling and CLI Reference and relevant method files for
+usage.
 
 ## Git Strategy
 
@@ -319,6 +387,7 @@ Before writing the first test for a new script, consult `tests-local/method-test
 
 - `.gitignore` — project-wide rules. Must match upstream. Never add local-only
   entries here.
+
 - `.git/info/exclude` — local-only rules (`.kimi/`, `AGENTS-LOCAL.md`,
   `scripts/`, IDE configs, backup files). Not tracked; never leaves this
   clone.
@@ -376,8 +445,10 @@ If `main` and `origin/main` diverge:
 
 1. Identify commits unique to each branch (`git log --oneline --left-right
    main...origin/main`).
+
 2. Verify content parity — cherry-pick missing content or rebase `main` onto
    `upstream/dev` to rewind and replay.
+
 3. Force-push `main` to `origin/main` once parity is confirmed.
 
 ## Issues vs Tickets
@@ -386,6 +457,7 @@ Every ticket is a GitHub issue, but **not every issue is a ticket**.
 
 - **Ticket** — an issue that has been added to the project board. This is the
   only form of work we track. The board is the canonical register.
+
 - **Debris** — an issue that exists in the repo but is not on the board. This
   includes hidden/archived items, mistakenly created issues, release PRs, and
   anything else that was never added to the board or was removed from it.
@@ -415,26 +487,12 @@ assume it was a ticket that went missing.
 
 ## Process
 
-Active work on bugs, features, and technical debt is managed via the
-**Spem Player** GitHub Project board (`https://github.com/users/wainwmr/projects/2`).
-The board is the canonical register.
+See `doc/CONTRIBUTING.md` for the canonical board workflow, ticket lifecycle, and
+PR process. The following sections are local agent-specific additions.
 
-### Mark's Kanban Workflow
+### Agent Status Transitions
 
-The board uses five statuses with a label-based specification gate:
-
-- **Todo**: New item. Items stay here after specification. The `specified`
-  label indicates readiness to work. Exit when a developer claims it.
-- **In Progress**: Coding started, branch created. Exit when code is complete,
-  tests pass, and the PR is opened.
-- **Review**: PR opened to `upstream/dev`, awaiting Mark's review. This is the
-  developer's out-tray.
-- **Ready for Main**: Merged to `dev`, awaiting the `dev` to `main` bulk merge.
-- **Done**: On `main`, running in production.
-
-Our PRs target `upstream/dev`. Mark merges `dev` to `main` when ready.
-
-Status transitions are performed by the agent at the following points:
+The agent performs status transitions at the following points:
 
 - `work` moves an item from Todo (with `specified` label) to In Progress.
 - Publishing a PR moves an item from In Progress to Review.
@@ -448,14 +506,25 @@ evaluate, not commands to obey. Before implementing feedback:
 
 1. Evaluate it against project conventions, TDD principles, and the existing
    codebase.
+
 2. If you think Mark is wrong, say so. Frame disagreement as a question
    designed to uncover the unshared assumption. Example form: "If that is so,
    then how do we guard against...?" or "In that case, why can we not...?"
+
 3. Do not implement feedback you believe is incorrect just to avoid friction.
 
-### Session Startup
+## Session Startup
 
 1. Run the project startup method: `tests-local/method-startup.md`.
+
+## State Mutation Rules
+
+The following actions require explicit user confirmation before proceeding:
+
+- Do not create tickets or move board items between statuses without explicit instruction.
+- Do not publish PRs or run `sync` (rebase, force-push) without explicit instruction.
+- Do not delete or hide board items without explicit instruction.
+- Do not run `handover` or `bye` unless explicitly requested.
 
 ## Commands
 
@@ -557,7 +626,7 @@ learning add <topic> [--source <method>]
 learning process <topic-or-date>
 ```
 
-Manage local learnings — actionable insights about tooling, process, method gaps, and Kimi session patterns. Not for repo bugs or tech debt. See `tests-local/method-learning.md`.
+Manage local learnings — actionable insights about tooling, process and method gaps. Not for repo bugs or tech debt. See `tests-local/method-learning.md`.
 
 ```text
 investigation
@@ -581,47 +650,47 @@ follow-up queries (for example, "categorise by area", "what tickets were
 worked on?", "show me the doc changes") can be answered without re-running
 the script.
 
+```text
+create-copilot
+```
+
+Rewrite `~/.github/copilot-instructions.md` from the user skill. See `~/.local/bin/method-create-copilot.md`.
+
 ## Markdown Linting
 
-All `.md` files in the project must pass `markdownlint-cli2`. This includes
-`AGENTS.md`, `AGENTS-LOCAL.md`, wiki files, refactor reports, and probe specs.
-
-Workflow when lint errors are found:
-
-1. Run `markdownlint-cli2 --fix "**/*.md"` to auto-fix spacing, blank lines,
-   trailing spaces, and other mechanical issues.
-2. Run `python ~/.local/bin/fix_markdown.py <file>` for rules that cli2
-   cannot auto-fix. The script performs a pre-flight check for corrupted
-   closing fences (e.g. ` ```text `) and aborts if any are found; fix these
-   manually first. It then auto-fixes: bare code blocks (MD040, smart tagging
-   as `text` or `markdown`), emphasis-as-headings (MD036), tables (MD060),
-   trailing punctuation in headings (MD026), stray empty fences, and missing
-   blank lines around headings and lists (MD022/MD032).
-3. For MD041 (missing top-level heading) and MD024 (duplicate headings),
-   the agent must decide the correct fix based on document context.
-4. Re-run `markdownlint-cli2 "**/*.md"` to verify zero errors.
+All `.md` files in the project must pass `markdownlint-cli2`. Use the `delint`
+command to run the full lint and fix pipeline. See
+`~/.local/bin/method-delint.md`.
 
 Do not commit markdown files with linting errors.
 
-## Tooling Pitfalls
+## Tooling and CLI Reference
 
-Based on analysis of recent session failures.
+Operational notes based on analysis of recent session failures.
+For the full list of PowerShell pitfalls and Windows encoding guidance,
+see the user skill.
 
 ### PowerShell
 
-- `&&` and `||` are not valid in PowerShell. Use `;` for sequential commands, or use Git Bash (`C:\Program Files\Git\bin\bash.exe -c "..."`).
+- `&&` and `||` are not valid in PowerShell. Use `;` for sequential commands,
+  or use Git Bash (`C:\Program Files\Git\bin\bash.exe -c "..."`).
+
 - Paths with spaces must be quoted: `"src/scores/Hugh Keyte/modern"`.
 - `~` is not expanded in arguments. Use `$env:USERPROFILE` or absolute paths.
 - `findstr` fails on UTF-8 BOM files. Filter with Python instead.
 - `subprocess.run(..., text=True)` on Windows defaults to `cp1252`. Always pass
-  an explicit `encoding=` parameter. See user skill Windows Encoding section for
-  the `utf-8` vs `utf-8-sig` mapping.
+  an explicit `encoding=` parameter. See the user skill for the `utf-8` vs
+  `utf-8-sig` mapping.
 
 ### GitHub CLI
 
 - `gh api` does not accept `--json`. Use `--jq` for filtering.
-- `gh pr view --json` field names change between CLI versions. Always check available fields with `gh pr view <num> --json` (no fields) before assuming a field exists.
-- `gh project item-edit` requires `--project-id` (the GraphQL node ID, not the number) and `--single-select-option-id` (not `--single-select-option`).
+- `gh pr view --json` field names change between CLI versions. Always check
+  available fields with `gh pr view <num> --json` (no fields) before assuming a
+  field exists.
+
+- `gh project item-edit` requires `--project-id` (the GraphQL node ID, not the
+  number) and `--single-select-option-id` (not `--single-select-option`).
 
 ### Helper Scripts
 
@@ -630,67 +699,49 @@ Scripts in `~/.local/bin/` are shared across projects.
 - `~/.local/bin/safe_shell.py` — run commands via Python subprocess and get
   structured JSON output. Use for anything involving pipes, quotes, or
   conditional execution. Defaults to `encoding="utf-8"`.
+
 - `~/.local/bin/gh_project_helper.py` — safe wrapper for `gh project` JSON
   parsing. Uses `encoding="utf-8-sig"` for BOM handling. On Windows, place
   `--project` and `--owner` AFTER the subcommand.
+
 - `~/.local/bin/fix_markdown.py` — fix common markdownlint errors that
   `markdownlint-cli2 --fix` cannot auto-fix (MD040 bare fences, MD036
   emphasis-as-headings, MD060 tables, MD026 trailing punctuation, MD022/MD032
   blank lines, stray fences). Aborts with a clear error if corrupted closing
   fences are detected.
+
 - `~/.local/bin/session_audit.py` — audit Kimi session `wire.jsonl` files for
   Shell tool failures. Use to audit past sessions for recurring command errors.
 
-## Common Workflows
+- `~/.local/bin/analyse_headings.py` — scan markdown files and report heading
+  structure while skipping fenced code blocks. Use to verify document structure
+  before editing.
 
-When arriving fresh into this folder, the likely activities are:
+### JSON Schema Notes
 
-1. **Report from Mark**: Run `report` to see Mark's latest commits and your PR status.
-2. **Sync if needed**: Run `sync` to rebase onto `upstream/dev` and push.
-3. **Check the board**: Look at Todo items and assigned items.
-4. **Specify tickets**: Run `specify all` or `specify <ticket>`.
-5. **Work on a ticket**: `work <ticket>`, code, test, then `publish <branch>`.
+When parsing `gh project item-list --format json` output, the `assignees` field
+is not always a list of objects. It may be a single string (the login name), a
+list of strings, a list of objects, or absent entirely. Write defensive parsing
+code that handles `str`, `list[dict]`, `list[str]`, and `None` rather than
+assuming a uniform shape.
 
-## Mark's Notifications
+`gh project field-list` option objects contain only `id` and `name`. They do NOT
+contain `description` or other metadata. Do not assume field presence without
+first inspecting the actual JSON keys. The GitHub web UI may show fields that
+the CLI JSON omits.
 
-**Reminder:** Tell Mark to enable GitHub notifications for the project board.
-
-- Settings → Notifications → Projects → Auto-watch projects.
-- Ensure he is watching the repository for PRs.
-- Alternatively, every PR description should include `Fixes #NNN` so GitHub
-  sends standard issue notifications.
-
-## Investigation Reminders
-
-Investigation items for specific files are stored in the file's refactor report
-(`wiki/refactor-<File>.md`). This section is reserved for cross-session process
-reminders only.
-
-- **Revisit refactor report staleness mechanism.** After using the commit-hash header for a few files, review whether it is sufficient or whether an automated staleness check is needed.
-- **Update header blocks when editing.** Any file in `tests-local/` with a header
-  block (`Generated`, `Commit`, `Target file hash`) must have its header refreshed
-  if the report content changes or the underlying source file is modified.
-  Regenerate `Generated` date, `Commit` hash, and `Target file hash` using the
-  current git state.
-
-## GitHub CLI JSON Schema
-
-When parsing `gh project item-list --format json` output, the `assignees` field is not always a list of objects. It may be a single string (the login name), a list of strings, a list of objects, or absent entirely. Write defensive parsing code that handles `str`, `list[dict]`, `list[str]`, and `None` rather than assuming a uniform shape.
-
-`gh project field-list` option objects contain only `id` and `name`. They do NOT contain `description` or other metadata. Do not assume field presence without first inspecting the actual JSON keys. The GitHub web UI may show fields that the CLI JSON omits.
-
-Before writing logic that assumes a schema shape, always print a sample record's keys. For example:
+Before writing logic that assumes a schema shape, always print a sample record's
+keys. For example:
 
 ```python
 for opt in field.get("options", []):
     print(f"{opt['name']}: keys = {list(opt.keys())}")
 ```
 
-See also the helper script at `~/.local/bin/gh_project_helper.py` for a safe parsing pattern.
-
 ### Moving board items via GraphQL
 
-Board status changes can be scripted via `gh project item-edit` once you have the GraphQL node IDs:
+Board status changes can be scripted via `gh project item-edit` once you have
+the GraphQL node IDs:
 
 1. Get the project ID:
 
@@ -710,46 +761,16 @@ Board status changes can be scripted via `gh project item-edit` once you have th
    gh project item-edit --project-id <project-id> --id <item-id> --field-id <field-id> --single-select-option-id <option-id>
    ```
 
-This removes the manual step for status transitions. PR linking to a board item's **Development** field still requires the GitHub web UI; `gh` CLI cannot set that link on an existing item.
+This removes the manual step for status transitions. PR linking to a board
+item's **Development** field still requires the GitHub web UI; `gh` CLI cannot
+set that link on an existing item.
 
-## Handover
+## Common Workflows
 
-When the `handover` command is used, the agent writes a handover document to `temp/HANDOVER.md`. In addition to the standard content, the agent must also perform the following project-specific tasks:
+When arriving fresh into this folder, the likely activities are:
 
-- Report the current board state: count of open bugs, items in Todo, items in In Progress, and items assigned to you. List any items that changed status during the session.
-
-### Authoritative wiki plan
-
-- **Set:** 2026-05-08
-- **Ask on or after:** 2026-05-10
-- **Question:** "Shall we work on the authoritative wiki plan (see `tests-local/plan-authoritative-wiki.md`)? Review the list of information types, decide which source is canonical for each, and implement any agreed moves."
-
-## Active Exercises
-
-### Bug Hunting (2026-05)
-
-A systematic logic-error hunt across the TypeScript source files is complete.
-The per-file method lives at `tests-local/method-bug-hunt-per-file.md`. The group
-method lives at `tests-local/method-bug-hunt-group.md`.
-Coverage and priority assessment were planned but the file `tests-local/coverage-bug-hunt.md`
-was never created. Working data files
-(findings, probe results) and temporary probe tests live in `tests-local/` and
-`probes/` respectively. Both directories are excluded from git via
-`.git/info/exclude`.
-
-#### Ticket numbering hygiene
-
-Local bug-hunt notes must never use `#NNN` syntax for findings that are not
-confirmed board tickets. GitHub issue numbers are global and non-reusable;
-inventing a local `#175` collides with the real issue #175.
-
-Use these prefixes instead:
-
-- `REFACTOR-<name>` for code-quality items with no user impact
-- `INVESTIGATION-<name>` for anomalies needing future research
-- `BUG-<name>` for confirmed bugs before they are ticketed
-
-Only assign a `#NNN` number after `scripts/ticket.py` (or manual `gh issue create`) has created the issue and returned a live URL.
-
-Update working notes in `tests-local/` immediately when a local reference is
-promoted to a real ticket or is reclassified as a refactor item.
+1. **Report from Mark**: Run `report` to see Mark's latest commits and your PR status.
+2. **Sync if needed**: Run `sync` to rebase onto `upstream/dev` and push.
+3. **Check the board**: Look at Todo items and assigned items.
+4. **Specify tickets**: Run `specify all` or `specify <ticket>`.
+5. **Work on a ticket**: `work <ticket>`, code, test, then `publish <branch>`.
