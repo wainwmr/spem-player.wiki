@@ -223,6 +223,9 @@ Read the file end to end. Apply categories:
 - **Silent fallbacks:** switch defaults, catch blocks, error handlers that return default values.
 - **Null/undefined gaps:** places where null checks are inconsistent between sibling functions (attack vectors).
 - **Arithmetic:** fractions, exponents, floating-point accumulation, off-by-one.
+  - **Exponent arithmetic with fractional bases:** verify formulas against
+    references; write probe tests for maxima even if unused.
+
 - **Async races:** callback timing, requestAnimationFrame loops, event ordering.
 - **Resource leaks:** timers, event listeners, requestAnimationFrame loops, or growing data structures that are not cleaned up on disconnect or navigation. Classify as bug if they fire or grow without bound. Classify as refactor if they are bounded and cleaned up on the next interaction.
 - **State sync:** attribute propagation, event listener duplication, stale closures.
