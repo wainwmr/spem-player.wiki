@@ -41,6 +41,11 @@ Scripts that support the workflow, organised by purpose. See [Scripts and Tools]
 - [Delint](Method-Delint)
 - [Recover](Method-Recover)
 - [Redo PR](Method-Redo-Pr) — reopen and rework a rejected PR
+- [Create Copilot](Method-Create-Copilot)
+- [Update Copilot](Method-Update-Copilot)
+- [Investigation](Method-Investigation)
+- [Learning](Method-Learning)
+- [Test New Script](Method-Test-New-Script)
 
 ## Bug Hunt Scope Files
 
