@@ -1,5 +1,5 @@
 - **Generated:** 2026-05-10 09:18 UTC
-- **Commit:** 2e55307be43d97e459a308f36b9c404cd839261c
+- **Commit:** 2e55307
 - **Scope:** `build/buildScore.sh`, `build/buildAllScores.sh`
 
 ## Group-level summary
