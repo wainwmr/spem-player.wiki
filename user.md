@@ -38,16 +38,19 @@ description: "Andrew's baseline interaction rules for Kimi CLI. UK environmental
   1. Run `markdownlint-cli2 --fix <file.md>` to resolve auto-fixable errors.
   2. Run `fix_markdown.py <file.md>` to resolve common non-auto-fixable errors
      (MD040 missing fence language, MD036 emphasis-as-heading, MD060 table pipes).
+
   3. Run `markdownlint-cli2 <file.md>` again to check what remains.
   4. Fix any remaining errors by rephrasing the text so it remains natural to read.
      Do not mechanically escape or backtick characters to silence a linter.
      If a lint error cannot be fixed without harming readability, ask the user
      before proceeding. Also consider whether the rule itself is wrong for this
      project; suggest editing `.markdownlint.json` to disable the rule.
+
 - **Tool:** `markdownlint-cli2` is installed globally (v0.22.1).
 - **Tool:** `fix_markdown.py` lives at `~/.local/bin/fix_markdown.py` and is on
   PATH. Run it after `markdownlint-cli2 --fix` for remaining MD040, MD036, and
   MD060 errors. Future agents can extend the script with new fixers as needed.
+
 - **Tool:** `gh_project_helper.py` lives at `~/.local/bin/gh_project_helper.py` and is on PATH. Use it for all `gh project` JSON parsing to avoid one-liners and encoding issues.
 - **Markdown code block fences:** Opening fences may include a language tag (e.g., ` ```console `). Closing fences must be plain ` ``` ` — never ` ```text `, ` ```console `, etc. LLMs frequently mirror the language tag on the closing fence; verify this in all AI-generated `.md` files.
 - Avoid constructing tables with pipe characters (`|`) in `.md` files; they trigger MD060 markdownlint errors. Prefer lists, paragraphs, or description blocks instead
@@ -105,7 +108,7 @@ When the `remind` command is used, or when the user asks to "set a reminder":
 
 <!-- Agents: check the current date against the reminder date.
      If today >= reminder date, ask the user the question below. -->
-```text
+```
 
 - Append the new reminder:
 
@@ -149,7 +152,7 @@ Before writing logic that assumes a schema shape, always print a sample record's
 ```python
 for opt in field.get("options", []):
     print(f"{opt['name']}: keys = {list(opt.keys())}")
-```text
+```
 
 Never assume a field exists because it is visible in the GitHub web UI. The CLI JSON schema is often a subset.
 
@@ -163,6 +166,19 @@ Never assume a field exists because it is visible in the GitHub web UI. The CLI 
 - **Never rely on tilde expansion (`~`) in PowerShell arguments** — `~/.local/bin/script.py` resolves relative to the working directory, not the home directory. Use `$env:USERPROFILE\.local\bin\script.py` or absolute paths.
 - **Never use `findstr` on JSON or UTF-8 files** — `findstr` does not handle UTF-8 BOM correctly and produces "Unexpected UTF-8 BOM" errors. Filter JSON with Python instead.
 - **`gh api` does not accept a `--json` flag** — unlike `gh issue view` or `gh pr view`, `gh api` uses `--field`, `--header`, and `--jq` for output shaping. Do not pass `--json` to `gh api`.
+- **`gh pr list --json` fields must be space-separated, not comma-separated** — PowerShell strips quotes from comma-separated lists, causing `gh` to parse each field as a separate argument and fail with `unknown argument`. Use `--json "number title updatedAt reviewDecision"` (space-separated, double-quoted).
+- **`git credential fill` requires a pipe, not a heredoc** — Unix heredoc syntax (`<<EOF`) is invalid in PowerShell. Safe pattern: use Python `subprocess.Popen` with `communicate()`:
+
+  ```python
+  import subprocess
+  p = subprocess.Popen(
+      ["git", "credential", "fill"],
+      stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+      stderr=subprocess.PIPE, text=True,
+  )
+  out, err = p.communicate("protocol=https\nhost=github.com\n\n")
+  ```
+
 - **When using `argparse` subparsers on Windows, required parent-parser arguments must come BEFORE the subcommand** — or, better, duplicate the required arguments in each subparser. This affects `gh_project_helper.py` and any custom CLI scripts.
 
   Safe pattern for `gh project` JSON:
@@ -179,7 +195,7 @@ Never assume a field exists because it is visible in the GitHub web UI. The CLI 
 
   The helper script at `~/.local/bin/gh_project_helper.py` wraps this pattern. Note: on Windows, pass `--project` and `--owner` AFTER the subcommand (e.g., `gh_project_helper.py items --project 2 --owner wainwmr`).
 
-  **Session analyser:** `~/.local/bin/parse_sessions.py` parses Kimi session `wire.jsonl` files to extract Shell tool failures. Use it to audit past sessions for recurring command errors.
+  **Session auditor:** `~/.local/bin/session_audit.py` scans Kimi session `wire.jsonl` files for Shell tool failures within a configurable lookback window (`--hours`, default 72). Use it to audit past sessions for recurring command errors.
 
 ### Session Recovery and wire.jsonl Schema
 
@@ -187,7 +203,7 @@ Every Kimi session is recorded in full in `~/.kimi/sessions/<hash>/<uuid>/wire.j
 
 Agents can read these files directly to reconstruct knowledge lost during context compaction (which occurs without warning), to recover the exact content of files that were written, to see what commands were run, what errors occurred, or what the user said in earlier turns.
 
-**Key message types:**
+#### Key message types
 
 - `metadata` — protocol version (`protocol_version`).
 - `TurnBegin` — start of a user turn (`payload.user_input`, array of text parts).
@@ -197,7 +213,7 @@ Agents can read these files directly to reconstruct knowledge lost during contex
 
 **Matching ToolCall to ToolResult:** pair `payload.id` from ToolCall with `payload.tool_call_id` from ToolResult.
 
-**Recovery patterns:**
+#### Recovery patterns
 
 1. **Files written:** grep for `"WriteFile"` in ToolCall `function.name`, then read the `arguments` field (JSON string with `path` and `content` keys).
 2. **Commands run:** grep for `"Shell"` in ToolCall `function.name`.
@@ -208,22 +224,22 @@ Agents can read these files directly to reconstruct knowledge lost during contex
 
 **Warning:** wire.jsonl is append-only and grows continuously. Reading the entire file of a long session is expensive. Use streaming line-by-line reads and filter by message type rather than loading the whole file into memory.
 
-  **Alternative to PowerShell:** Git Bash is installed at `C:\Program Files\Git\bin\bash.exe`. For multi-step commands or anything involving pipes, quotes, or `&&`, use `bash -c "..."` instead of PowerShell. Example:
+**Alternative to PowerShell:** Git Bash is installed at `C:\Program Files\Git\bin\bash.exe`. For multi-step commands or anything involving pipes, quotes, or `&&`, use `bash -c "..."` instead of PowerShell. Example:
 
-  ```console
-  bash -c "git status --short && git log --oneline -5"
-  ```
+```console
+bash -c "git status --short && git log --oneline -5"
+```
 
-  **Safe shell wrapper:** `~/.local/bin/safe_shell.py` runs commands via Python subprocess and returns structured JSON, avoiding all PowerShell pitfalls.
+**Safe shell wrapper:** `~/.local/bin/safe_shell.py` runs commands via Python subprocess and returns structured JSON, avoiding all PowerShell pitfalls.
 
-  **Command selection:**
+#### Command selection
 
-  1. Simple single command with no pipes and no parsing of output? → PowerShell.
-  2. Multi-step command with `&&`, `||`, pipes, or complex quoting? → Bash.
-  3. Need to parse the output programmatically (JSON, filtering, structured data)? → `safe_shell.py`.
-  4. `gh` or `git` JSON output that will be consumed by Python? → Python `subprocess.run()` directly.
+1. Simple single command with no pipes and no parsing of output? → PowerShell.
+2. Multi-step command with `&&`, `||`, pipes, or complex quoting? → Bash.
+3. Need to parse the output programmatically (JSON, filtering, structured data)? → `safe_shell.py`.
+4. `gh` or `git` JSON output that will be consumed by Python? → Python `subprocess.run()` directly.
 
-  Do not use `safe_shell.py` for commands where you only need human-readable output. Do not use Bash for commands whose output you intend to parse in Python (path translation adds friction).
+Do not use `safe_shell.py` for commands where you only need human-readable output. Do not use Bash for commands whose output you intend to parse in Python (path translation adds friction).
 
   When `gh` CLI JSON output is incomplete, try `gh api graphql` before assuming the data is inaccessible. The CLI JSON schema is often a subset of what the GraphQL API exposes.
 
@@ -252,8 +268,10 @@ Use this mapping:
 
 - `gh project item-list` / `gh project field-list` → `encoding="utf-8-sig"`
   (the `gh` CLI on Windows prepends a BOM to JSON output for these commands).
+
 - `gh api graphql` / `gh issue create` / `git` / `npm` / `markdownlint-cli2` →
   `encoding="utf-8"`.
+
 - Prefer a project-local `run()` helper with the correct encoding baked in,
   rather than inlining `subprocess.run` in every script.
 
@@ -265,6 +283,5 @@ import subprocess
 result = subprocess.run(
     cmd, capture_output=True, text=True, encoding="utf-8", check=True
 )
-```
 
 - **PowerShell profiles** are configured for UTF-8 (`chcp 65001`, `[Console]::OutputEncoding = UTF8`, `$OutputEncoding = UTF8`). If a fresh shell does not show UTF-8 defaults, check the profiles at `$PROFILE`, `$PROFILE.CurrentUserAllHosts`, `~\Documents\PowerShell\Microsoft.PowerShell_profile.ps1`, and `C:\Windows\System32\WindowsPowerShell\v1.0\profile.ps1`.

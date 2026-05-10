@@ -86,11 +86,11 @@ Local fork: `wainwright1000/spem-player`.
 - **Ask on or after:** 2026-05-08
 - **Question:** "Have we tested `~/.local/bin/safe_shell.py` and `~/.local/bin/gh_project_helper.py`? Verify that safe_shell runs a simple command and returns valid JSON, and that gh_project_helper accepts arguments after the subcommand on Windows. If either fails, fix the script and update documentation."
 
-### Improve recover and parse_sessions
+### Improve recover and session audit
 
 - **Set:** 2026-05-09
 - **Ask on or after:** immediate (do not wait)
-- **Question:** "How can we improve the `recover` command and `parse_sessions.py` to make better use of the wire.jsonl gold mine? Consider: (1) extending parse_sessions to extract WriteFile content for file recovery, not just Shell failures; (2) adding a search mode to find specific topics across all past sessions; (3) improving the recover method to replay recent WriteFile calls automatically after compaction; (4) adding a wire.jsonl query tool to ~/.local/bin/."
+- **Question:** "How can we improve the `recover` command and `session_audit.py` to make better use of the wire.jsonl gold mine? Consider: (1) extending session_audit to extract WriteFile content for file recovery, not just Shell failures; (2) adding a search mode to find specific topics across all past sessions; (3) improving the recover method to replay recent WriteFile calls automatically after compaction; (4) adding a wire.jsonl query tool to ~/.local/bin/.""
 
 ### Design session-key compaction detection
 
@@ -107,11 +107,11 @@ Local fork: `wainwright1000/spem-player`.
   - If the key file is missing, fall back to parsing the current session's wire.jsonl to find the most recent key output.
   - This is a dual-detection system: agent-initiated (via method checkpoints) plus user-initiated (manual spot checks).
 
-### Test parse_sessions.py
+### Test session_audit.py
 
 - **Set:** 2026-05-05
 - **Ask on or after:** 2026-05-08
-- **Question:** "Have we tested `~/.local/bin/parse_sessions.py`? Run it and verify it finds the most recent sessions, extracts Shell failures, and writes valid JSON to `temp/session_failures.json`. If it fails or produces no output, fix the script."
+- **Question:** "Have we tested `~/.local/bin/session_audit.py`? Run it and verify it finds sessions within the default lookback window, extracts Shell failures, and writes valid JSON to `temp/session_failures.json`. If it fails or produces no output, fix the script."
 
 ## Local Directory Layout
 
@@ -542,6 +542,19 @@ learning process <topic-or-date>
 ```
 
 Manage local learnings — actionable insights about tooling, process, method gaps, and Kimi session patterns. Not for repo bugs or tech debt. See `tests-local/method-learning.md`.
+
+```text
+summarise activity [--hours N]
+```
+
+Summarise recent Kimi session activity. Runs `session_activity.py` to extract
+structured events from wire.jsonl files within the lookback window (default 72
+hours), then synthesises a human-readable summary grouped by theme.
+
+The agent keeps the generated `temp/session_activity.json` in context so
+follow-up queries (for example, "categorise by area", "what tickets were
+worked on?", "show me the doc changes") can be answered without re-running
+the script.
 
 ## Markdown Linting
 

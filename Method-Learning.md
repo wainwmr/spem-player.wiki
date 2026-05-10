@@ -44,10 +44,33 @@ Create a new learning document from template.
 
 Mark a learning as processed after action has been taken.
 
-1. Find the learning document and the index line in `scripts/LEARNINGS.md`.
-2. Update status from `unprocessed` to `processed`.
-3. Append the concrete action taken to the learning document (under a new "Processed" heading).
-4. Move the index line from "Unprocessed" to "Processed" section.
+1. **Present the full learning.**
+
+   Read the learning document (`scripts/learnings/YYYY-MM-DD-<topic>.md`). Present to the user:
+
+   - **Finding:** what was wrong or discovered
+   - **Action:** what the learning recommends changing
+   - **Prevention:** how to avoid recurrence
+   - **Process Note:** what method, script, or process change is needed
+
+   Do not summarise. Quote the document directly so the user can confirm or correct the scope before work begins.
+
+2. **Consult Bob.**
+
+   Ask Bob (dev-coach) whether the proposed change needs tests. Provide the full context: what file or script is being modified, what the change does, and what could regress if the change is wrong.
+
+   - If Bob recommends tests: write the failing test first, watch it fail, then write the minimal code to pass. Follow red-green-refactor.
+   - If Bob says tests are unnecessary: record his rationale in `temp/HANDOVER.md` under the learning step, then proceed.
+
+3. **Implement the change.**
+
+   Make the minimal change that satisfies the learning's Action and Prevention sections. Run any relevant linters, type checkers, or script tests before declaring done.
+
+4. **Update the learning record.**
+
+   - Update status from `unprocessed` to `processed` in the learning document.
+   - Append the concrete action taken under a new "Processed" heading.
+   - Move the index line from "Unprocessed" to "Processed" in `scripts/LEARNINGS.md`.
 
 ## Template
 
@@ -74,7 +97,6 @@ How to avoid recurrence.
 ## Process Note
 
 What method, script, or process change is needed to action this learning.
-```
 
 ## When to Use
 

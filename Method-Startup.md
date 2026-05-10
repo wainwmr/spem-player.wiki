@@ -12,21 +12,27 @@ Run project-specific startup checks for the Spem Player project.
    - `doc/TESTING.md` — test conventions, running the suite, local tooling tests.
    - `doc/BUILD.md` — build instructions for scores and bundles.
 
-1. Run `report`.
+1. Start script tests in background.
+
+   - `cd scripts; python -m pytest -q`
+   - Run via `Shell` with `run_in_background=true`.
+   - Capture the task ID. Report: "Script tests running in background."
+
+2. Run `report`.
 
    - See `tests-local/method-sync.md`.
    - Fetch upstream. Report Mark's commits, your open PRs, branch divergence.
    - No mutation.
 
-2. Run `mark`.
+3. Run `mark`.
 
    - See `tests-local/method-mark.md`.
    - Produces a single briefing: Mark's recent activity, upstream commits, review status on your PRs.
    - This step covers upstream intelligence and Mark activity in one pass.
 
-3. Delegate board intelligence to `tests-local/method-board.md`.
+4. Delegate board intelligence to `tests-local/method-board.md`.
 
-4. Learning review.
+5. Learning review.
 
    - Run `python scripts/learning_check.py`.
    - Report the count and one-line summaries of any unprocessed learnings.
@@ -34,9 +40,9 @@ Run project-specific startup checks for the Spem Player project.
    - If yes, user selects one. Read the detailed file and propose a concrete action.
    - If no, proceed.
 
-5. Synthesise what the user needs to know.
+6. Synthesise what the user needs to know.
 
-   - Combine findings from Mark activity (step 2), board state (step 3), and learning review (step 4) into a single briefing.
+   - Combine findings from Mark activity (step 3), board state (step 4), and learning review (step 5) into a single briefing.
    - Priority order:
      1. Actions required (respond to PR feedback, avoid conflicting files).
      2. New upstream work that affects your tickets.
@@ -47,4 +53,11 @@ Run project-specific startup checks for the Spem Player project.
    - If nothing significant changed, say so in one sentence.
    - End with a concrete question or next-step suggestion.
 
-6. Do not auto-assess, auto-specify, or auto-work on tickets without explicit user instruction.
+7. Wait for script test results.
+
+   - Use `TaskOutput` with the task ID from step 1.
+   - If still running, wait (block) until completion.
+   - Report pass/fail count. If any failed, quote the failing test names and ask whether to investigate.
+   - If all passed, report: "All N script tests passed."
+
+8. Do not auto-assess, auto-specify, or auto-work on tickets without explicit user instruction.
