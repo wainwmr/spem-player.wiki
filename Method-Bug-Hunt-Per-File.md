@@ -401,7 +401,7 @@ Every bug ticket must contain all of the following sections. Do not omit section
 
 ### Step 8: Write refactor report
 
-Create or update `wiki/refactor-<FileName>.md`:
+Create or update `wiki/refactor-<FileName>.md`. When writing the file, use LF line endings (`newline="\n"` in Python, or ensure the editor saves LF). The wiki has `*.md text eol=lf` in `.gitattributes`; CRLF will cause spurious diffs.
 
 1. **File-level summary.** Architecture, key data structures, quirks.
 

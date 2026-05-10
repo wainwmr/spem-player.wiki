@@ -27,19 +27,31 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
    - Find the most recent `wire.jsonl` under `~/.kimi/sessions/` by modification time.
    - The directory containing it is the current session.
 
-2. Detect the compaction point.
+2. Detect the context-loss event.
 
-   - Read `context.jsonl` from the session directory.
-   - Look for a `_checkpoint` or `_system_prompt` message that indicates a fresh context load or compaction event.
-   - Record the timestamp or line number of the compaction.
+   - Read `wire.jsonl` from the session directory. Search for messages with `"type": "CompactionBegin"` or `"type": "CompactionEnd"`.
+   - If `context.jsonl` exists, read it and search for `_system_prompt` or `_checkpoint` entries as a fallback.
+   - Record the timestamp of the most recent `CompactionEnd` (or `CompactionBegin` if no `CompactionEnd` follows it).
+   - If no compaction marker is found in the current session, repeat the search in the next most recent session directory. Compaction may have terminated the previous session.
+   - If no context-loss marker is found in either session, report: "No compaction or context-loss event detected in the current or previous session. Recovery may not be needed." Stop.
 
-3. Scan post-compaction activity.
+3. Reconstruct the interrupted operation.
 
-   - Read `wire.jsonl` from the same session.
-   - Extract all tool calls (Shell, WriteFile, StrReplaceFile, Agent, etc.) that occurred after the compaction point.
-   - Also extract any user messages after compaction.
+   - In the session containing the compaction, read `wire.jsonl` backwards from the compaction timestamp.
+   - Find the most recent user prompt (message type `TurnBegin`) before compaction.
+   - Read that prompt and the agent's full response to it.
+   - If the response was truncated by compaction, or if the prompt refers to earlier context (for example, "continue", "next", "do it", "finish it"), keep reading backwards through prior prompts and responses until you can state clearly: what task was in progress, what the user's intent was, and what state the task had reached when compaction struck.
+   - Record this reconstruction. It will be used in step 5 to check whether post-compaction actions were consistent with the original intent.
 
-4. Audit for errors.
+4. Scan post-compaction activity.
+
+   - Identify every session that contains activity after the most recent `CompactionEnd`. This may include the session where compaction occurred and all subsequent sessions.
+   - Read `wire.jsonl` from each relevant session, starting after the `CompactionEnd` timestamp.
+   - Collect all mutating tool calls (WriteFile, StrReplaceFile, Shell, Agent) and all user messages.
+   - Cross-reference against the reconstruction from step 3. Flag any post-compaction activity that touches files, commands, or topics related to the interrupted task for priority review in step 5.
+   - Do not write a temporary file to hold this data. Read directly from `wire.jsonl`.
+
+5. Audit for errors.
 
    Using your full knowledge of skills, methods, and project state, check for problems such as:
 
@@ -52,19 +64,19 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
    - **Git mistakes:** Did you commit, merge, rebase, or push without following the git strategy in `AGENTS-LOCAL.md`?
    - **Lost branch context:** Did `method-work.md` or `method-redo-pr.md` record a starting branch in `temp/HANDOVER.md` that you failed to return to after compaction?
 
-5. Report findings.
+6. Report findings.
 
    - List each issue found with a one-line description and the evidence (tool call or user message).
    - Categorise by severity: `fix now`, `discuss`, or `note for next session`.
 
-6. Fix what you can.
+7. Fix what you can.
 
    - For `fix now` items: correct the mistake immediately (revert a bad edit, re-run a skipped check, update a stale reference).
    - For `discuss` items: present the issue to the user and ask how to proceed.
 
-7. Write a recovery summary.
+8. Write a recovery summary.
 
-8. Capture learning.
+9. Capture learning.
 
    If the recovery revealed process gaps, tool misuse, or method failures, write a learning document to `scripts/learnings/YYYY-MM-DD-recover-<topic>.md`. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
 
