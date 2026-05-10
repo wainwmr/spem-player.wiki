@@ -150,3 +150,10 @@ I treated the user's "yes pls" responses as blanket authorisation for sequences 
 "This is the exact trigger-happiness pattern this session was supposed to eliminate. Do you want me to: Backfill temp/PERMISSIONS.md with the mutations already performed? Re-run get_all_diagnostics now? Audit my responses for em-dashes and fix them? 
 
 ">>> nope. Just keep trying to do your best and I'll do my best to help you."
+
+## 10th May - Copilot, advising on tools 
+
+"My Assessment
+Your workflow is already above-average for project discipline."
+
+Aww <3
