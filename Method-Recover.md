@@ -69,8 +69,19 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
 
    For each finding from step 5:
 
-   - **If the finding corrupted a repo file, produced a bad edit, or made an incorrect git mutation:** Revert or fix the mistake immediately. Then check whether the violated rule or instruction was present in the agent's context at the time of the violation. If it had been compacted out, no learning is needed — the error was caused by context loss, not a process gap. If the rule was in context and was still violated, write a learning document capturing the process gap.
-   - **For all other findings:** Write a learning document to `scripts/learnings/YYYY-MM-DD-recover-<topic>.md`. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
+   - **If the finding corrupted a repo file, produced a bad edit, or made an incorrect git mutation:** Revert or fix the mistake immediately.
+
+   Then consult Bob on whether the finding indicates a repeatable process gap or a one-off glitch.
+
+   Bob gives recommendations on:
+
+   - Whether the error was caused by context loss (no learning needed) or a process gap (learning needed).
+   - Whether any finding warrants retooling a script, method, or skill.
+
+   **Decision gate:** Create a learning **only** if the session reveals a tool, script, or method that needs retooling. A learning is a todo, not a historical record. The goal is zero open learnings.
+
+   - **One-off glitches or context-loss errors:** Record a brief note in `temp/HANDOVER.md` only; no persistent learning.
+   - **Repeatable process gaps where the rule was in context and was still violated:** Write a learning document to `scripts/learnings/YYYY-MM-DD-recover-<topic>.md`. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
 
 7. Report completion.
 
@@ -100,5 +111,6 @@ Recover found N issues:
 
 - You cannot recover knowledge that was in the compacted context. You can only detect and fix mistakes caused by its absence
 and identify steps needed to refresh needed knowledge.
+
 - If the user had given critical instructions in the compacted portion and you have no record of them, you must ask.
 - `wire.jsonl` and `context.jsonl` are read-only. Do not modify them.

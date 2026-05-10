@@ -140,15 +140,59 @@ Inform the user:
 - If the ticket is thin, reference `method-specify.md` and `method-ensure-board-fields.md`.
 - Do not move the ticket to In Progress or assign it. It stays in Todo until specification begins.
 
-### Step 8: Tidy and learning capture
+### Step 8: Tidy
 
 Delete temporary files created during creation (draft bodies, scratch scripts).
 
-Record in `temp/HANDOVER.md` whether temp files were deleted.
+Record in `temp/HANDOVER.md`:
 
-Create a learning only if the session reveals a tool, script, or method that needs retooling. A learning is a todo, not a historical record. The goal is zero open learnings.
+```markdown
+### Tidy
+- Temp files deleted: yes / no
+```
 
-If no retooling is needed, skip this step.
+### Step 9: Post-mortem and learning capture
+
+After the ticket is created and verified, review the session for process gaps before deciding whether any learning is needed.
+
+#### 9a. Consult Bob
+
+The agent plays both roles.
+
+Bob gives recommendations on:
+
+- Whether anything went wrong during the session: tool failures, script errors, method ambiguities, or unexpected behaviour.
+- Whether any errors were one-off glitches or indicate a repeatable process gap.
+- Whether the ticket creation method itself has gaps: unclear steps, missing verification gates, or inadequate guidance.
+- Whether any finding warrants retooling a script, method, or skill.
+
+Kimi translates Bob's recommendations into concrete actions:
+
+- One-off glitches → record in `temp/HANDOVER.md` only; no persistent learning.
+- Repeatable process gaps → create a learning document in `scripts/learnings/` and append to `scripts/LEARNINGS.md`.
+- Method gaps → fix directly if low-risk, or add a reminder to `AGENTS-LOCAL.md` if discussion is needed.
+
+#### 9b. Decision gate
+
+Create a learning **only** if the session reveals a tool, script, or method that needs retooling. A learning is a todo, not a historical record. The goal is zero open learnings.
+
+If no retooling is needed, write session continuity notes to `temp/HANDOVER.md` only and skip the persistent learning.
+
+If a persistent learning is needed:
+
+1. Write the learning document to `scripts/learnings/YYYY-MM-DD-ticket-<topic>.md`. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
+2. Also write session continuity notes to `temp/HANDOVER.md`.
+
+#### 9c. Session continuity notes
+
+Write to `temp/HANDOVER.md`:
+
+```markdown
+### Learning
+- **Tool/script insight:** <what was learned>
+- **Prevention:** <what would have avoided the issue>
+- **Retooling needed:** yes / no
+```
 
 ## Error handling
 

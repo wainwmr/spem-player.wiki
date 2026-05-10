@@ -17,7 +17,7 @@ At the end of each **phase**, append a structured summary to `temp/HANDOVER.md` 
 
 If context compaction occurs, read `temp/HANDOVER.md` to determine which phase is current.
 
-**HANDOVER.md structure for group bug hunt sessions:**
+### HANDOVER.md structure for group bug hunt sessions
 
 ```markdown
 ## Bug Hunt Session — Group — YYYY-MM-DD
@@ -275,7 +275,11 @@ After the group audit is complete, capture local learnings:
    - **Method gaps:** <where the checklist missed something>
    ```
 
-2. Write a persistent learning document to `scripts/learnings/YYYY-MM-DD-<group>-bug-hunt.md` for any cross-cutting local findings. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
+2. Consult Bob on whether any cross-cutting finding warrants retooling.
+
+   **Decision gate:** Create a learning **only** if the session reveals a tool, script, or method that needs retooling. A learning is a todo, not a historical record. The goal is zero open learnings.
+
+   If retooling is needed, write a persistent learning document to `scripts/learnings/YYYY-MM-DD-<group>-bug-hunt.md` for any cross-cutting local findings. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
 
 Include enough detail to survive compaction. A future session must be able to read this and adjust the audit strategy.
 
@@ -308,7 +312,9 @@ Record in `temp/HANDOVER.md`:
 - **Reminders added:** <list>
 ```
 
-Also write a persistent learning document to `scripts/learnings/YYYY-MM-DD-bug-hunt-post-mortem.md` for any post-mortem insights that apply beyond this session. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
+**Decision gate:** Create a learning **only** if the session reveals a tool, script, or method that needs retooling. A learning is a todo, not a historical record. The goal is zero open learnings.
+
+If retooling is needed, write a persistent learning document to `scripts/learnings/YYYY-MM-DD-bug-hunt-post-mortem.md` for any post-mortem insights that apply beyond this session. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
 
 ### Step 9: Tidy
 
@@ -321,7 +327,6 @@ Also write a persistent learning document to `scripts/learnings/YYYY-MM-DD-bug-h
 ### Tidy
 - Session files deleted: yes / no
 - Working tree clean: yes / no
-```
 
 ## Session Files and Working Notes
 

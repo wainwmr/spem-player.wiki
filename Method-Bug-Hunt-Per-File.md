@@ -31,7 +31,7 @@ For each target file, add a one-line summary to the session record as soon as th
 
 This summary survives compaction and tells a resumed session which files remain.
 
-**HANDOVER.md structure for bug hunt sessions:**
+### HANDOVER.md structure for bug hunt sessions
 
 ```markdown
 ## Bug Hunt Session — YYYY-MM-DD
@@ -431,6 +431,7 @@ Create or update `wiki/refactor-<FileName>.md`. When writing the file, use LF li
    Consult Bob on whether the new attack vector matches an existing investigation.
 
    Each investigation item in the refactor report must include:
+
    - The investigation document reference: `scripts/investigations/<file>-<slug>.md` and its current status.
    - The full suspicion descriptor (what the code looks like and why it is suspicious).
    - The confirmation steps (exact experiment, probe, or inspection needed to confirm or rule it out).
@@ -472,7 +473,11 @@ After all target files have been processed, capture local learnings:
    - **Method gaps:** <where the checklist missed something>
    ```
 
-2. Write a persistent learning document to `scripts/learnings/YYYY-MM-DD-<file>-bug-hunt.md` for any cross-cutting local findings (checklist gaps, probe effectiveness, tool misuse, method fixes). Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
+2. Consult Bob on whether any cross-cutting finding warrants retooling.
+
+   **Decision gate:** Create a learning **only** if the session reveals a tool, script, or method that needs retooling. A learning is a todo, not a historical record. The goal is zero open learnings.
+
+   If retooling is needed, write a persistent learning document to `scripts/learnings/YYYY-MM-DD-<file>-bug-hunt.md` for cross-cutting local findings (checklist gaps, probe effectiveness, tool misuse, method fixes). Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
 
    Repo findings (bugs, refactors) stay in tickets and refactor reports; do not duplicate them as learnings.
 
@@ -512,7 +517,9 @@ Record in `temp/HANDOVER.md`:
 - **Reminders added:** <list>
 ```
 
-Also write a persistent learning document to `scripts/learnings/YYYY-MM-DD-bug-hunt-post-mortem.md` for any post-mortem insights that apply beyond this session (method gaps, classification revisions, tool misuse). Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
+**Decision gate:** Create a learning **only** if the session reveals a tool, script, or method that needs retooling. A learning is a todo, not a historical record. The goal is zero open learnings.
+
+If retooling is needed, write a persistent learning document to `scripts/learnings/YYYY-MM-DD-bug-hunt-post-mortem.md` for any post-mortem insights that apply beyond this session (method gaps, classification revisions, tool misuse). Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
 
 ### Step 11: Tidy
 

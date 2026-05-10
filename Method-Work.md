@@ -50,6 +50,7 @@ At the end of each step, append the step number and a structured summary to `tem
 3. Consult Bob. The agent plays both roles.
 
    Bob gives recommendations on:
+
    - Whether to bundle closely related tickets or keep the work atomic.
    - Whether the testing approach is adequate and appropriate.
    - Whether any trivial refactor items should be included as separate commits.
@@ -58,6 +59,7 @@ At the end of each step, append the step number and a structured summary to `tem
    - Whether contradictions or gaps identified in Step 2 require clarification before coding.
 
    Kimi translates Bob's recommendations into concrete actions mapped to subsequent steps:
+
    - Bundling → which tickets are included in this branch (feeds Step 8: move bundled tickets to In Progress; Step 13: loop back for each bundled ticket).
    - Testing approach → which test files to write or modify (feeds Step 9: write unit/e2e tests).
    - Branch name → exact branch name (feeds Step 6: create feature branch).
@@ -78,6 +80,7 @@ At the end of each step, append the step number and a structured summary to `tem
 5. Verification gate before branch creation.
 
    Before creating the feature branch, verify the following are present in `temp/HANDOVER.md`:
+
    - [ ] `## Starting Branch` recorded
    - [ ] `## Step 2 — Evaluate Spec Consistency` with findings
    - [ ] `## Step 3 — Consult Bob` with concrete action mapping
@@ -149,17 +152,49 @@ At the end of each step, append the step number and a structured summary to `tem
     - `git checkout <starting-branch>`
     - Use the branch recorded in Step 0. If that branch no longer exists, default to `main`.
 
-19. Record learning.
+19. Post-mortem and learning capture.
 
-    - Write to `temp/HANDOVER.md` under `## Learnings`:
-    - What was learned about the file, pattern, or pitfall.
-    - What would have prevented the bug or made the fix easier.
-    - Any surprises or deviations from the spec.
-    - Include enough detail to survive compaction.
+    After the PR is published and the board is updated, review the session for process gaps before deciding whether any learning is needed.
 
-20. Post-mortem process review.
+    ### 19a. Consult Bob
 
-    - Review whether the work revealed any process gaps: method steps that were unclear, refactor reports that were wrong, scripts that failed, or skills that need updating.
-    - If a gap is clear and low-risk, fix it directly (method file, script, or skill).
-    - If a gap requires discussion, add a reminder to `AGENTS-LOCAL.md`.
-    - Record findings in `temp/HANDOVER.md`.
+    The agent plays both roles.
+
+    Bob gives recommendations on:
+
+    - Whether anything went wrong during the session: tool failures, script errors, method ambiguities, or unexpected behaviour.
+    - Whether any errors were one-off glitches or indicate a repeatable process gap.
+    - Whether the work method itself has gaps: unclear steps, missing verification gates, or inadequate guidance.
+    - Whether any finding warrants retooling a script, method, or skill.
+
+    Kimi translates Bob's recommendations into concrete actions:
+
+    - One-off glitches → record in `temp/HANDOVER.md` only; no persistent learning.
+    - Repeatable process gaps → create a learning document in `scripts/learnings/` and append to `scripts/LEARNINGS.md`.
+    - Method gaps → fix directly if low-risk, or add a reminder to `AGENTS-LOCAL.md` if discussion is needed.
+
+    ### 19b. Decision gate
+
+    Create a learning **only** if the session reveals a tool, script, or method that needs retooling. A learning is a todo, not a historical record. The goal is zero open learnings.
+
+    If no retooling is needed, write session continuity notes to `temp/HANDOVER.md` only and skip the persistent learning.
+
+    If a persistent learning is needed:
+
+    1. Write the learning document to `scripts/learnings/YYYY-MM-DD-work-<topic>.md`. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
+    2. Also write session continuity notes to `temp/HANDOVER.md`.
+
+    ### 19c. Session continuity notes
+
+    Write to `temp/HANDOVER.md` under `## Learnings`:
+
+    ```markdown
+    ### Learning
+
+    - **File insight:** <what was learned about the file or pattern>
+    - **What would have prevented the bug:** <process or tool change>
+    - **Surprises:** <deviations from the spec>
+    - **Retooling needed:** yes / no
+    ```
+
+    Include enough detail to survive compaction. Link the learning to the ticket number so future sessions can trace the context.

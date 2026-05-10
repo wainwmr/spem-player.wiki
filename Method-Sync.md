@@ -1,7 +1,6 @@
 ```text
 report
 sync [--push]
-```
 
 Synchronise with Mark's upstream repository.
 
@@ -76,4 +75,27 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
 
 ## Learning capture
 
-If the sync revealed unexpected divergence patterns, conflict resolution issues, or tooling failures, write a learning document to `scripts/learnings/YYYY-MM-DD-sync-<topic>.md`. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
+After the sync is complete, review the session for process gaps before deciding whether any learning is needed.
+
+### Consult Bob
+
+The agent plays both roles.
+
+Bob gives recommendations on:
+
+- Whether anything went wrong during the session: unexpected divergence, conflict resolution issues, or tooling failures.
+- Whether any errors were one-off glitches or indicate a repeatable process gap.
+- Whether any finding warrants retooling a script, method, or skill.
+
+Kimi translates Bob's recommendations into concrete actions:
+
+- One-off glitches → record in `temp/HANDOVER.md` only; no persistent learning.
+- Repeatable process gaps → create a learning document in `scripts/learnings/YYYY-MM-DD-sync-<topic>.md` and append to `scripts/LEARNINGS.md`.
+
+### Decision gate
+
+Create a learning **only** if the session reveals a tool, script, or method that needs retooling. A learning is a todo, not a historical record. The goal is zero open learnings.
+
+If no retooling is needed, write a brief note in `temp/HANDOVER.md` and move on.
+
+If a persistent learning is needed, write the learning document to `scripts/learnings/YYYY-MM-DD-sync-<topic>.md`. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.

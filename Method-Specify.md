@@ -16,7 +16,7 @@ At the end of each **phase**, append a structured summary to `temp/HANDOVER.md` 
 
 If context compaction occurs, read `temp/HANDOVER.md` to determine the current step.
 
-**HANDOVER.md structure for specify sessions:**
+### HANDOVER.md structure for specify sessions
 
 ```markdown
 ## Specify Session — YYYY-MM-DD
@@ -87,9 +87,11 @@ Compare the ticket's description, claimed line numbers, and recommended fix agai
   Does it mention all files or areas affected? Is it distinctive enough to avoid
   confusion with related tickets? Does it read as a complete sentence rather than
   a fragment?
+
 - **Description quality:** Does the description contain enough context for a
   developer who has not seen the code? Are the claimed line numbers and file
   paths still correct?
+
 - **Coupled state:** If the ticket identifies a duplicated function, check whether
   the function depends on module-level variables, types, or constants that are
   also duplicated. Flag any coupled duplicated state that must move with the
@@ -113,8 +115,10 @@ Bob gives recommendations on:
 - Whether the root cause is well-supported or speculative.
 - Whether the test plan is specific enough to verify the fix.
 - Whether the test plan tests **observable outcomes** (behaviour, state, rendering) rather than **implementation details** (internal flags, method calls, file content).
+- Whether the test plan is over-broad, duplicates existing tests, or tests behaviour that is already covered elsewhere (overtesting).
 - Whether the scope prevents scope creep.
 - Whether the recommended fix is the minimal change.
+- Whether the Difficulty rating matches the test and implementation effort.
 - If an open PR overlap was found in Step 1, whether the tickets should be bundled or sequenced.
 
 Kimi translates Bob's recommendations into concrete actions mapped to subsequent steps:
@@ -145,19 +149,19 @@ If any are missing, return to the missing step. Do not write the specification u
 
 Use the template matched to the ticket's type and Difficulty:
 
-**Template options:**
+#### Template options
 
 - **XS / S bugs and features:** use [Specification Template — XS / S](Specification-Template-XS-S). For small fixes, clean-ups, configuration changes, and single-file refactors.
 - **M / L bugs and features:** use [Specification Template — M / L](Specification-Template-M-L). For structural changes, new features, cross-file refactors, or bugs with non-obvious root causes.
 - **Architectural decisions (all sizes):** use [Specification Template — Architectural](Specification-Template-Architectural). For repository restructuring, build pipeline changes, technology choices, dependency migrations, and decisions about data ownership or copyright.
 
-**How to decide:**
+#### How to decide
 
 1. If the ticket's primary output is a decision (where should code live, what tool to use, how to structure a pipeline), use the Architectural template regardless of Difficulty.
 2. If the ticket's primary output is code changes to fix a bug or implement a feature, use XS/S or M/L based on the Difficulty field.
 3. If unsure, default to the more detailed template (M/L or Architectural) rather than the concise one.
 
-**Posting a fresh specification:**
+#### Posting a fresh specification
 
 Edit permission is confirmed: `gh issue edit` succeeds on Mark's repository.
 Update the ticket body in place, preserving any original questions or context
@@ -166,7 +170,7 @@ picks up the ticket needs the context you built. If the specification is so
 long that it would bury the original description, post it as a top-level
 comment instead and add a summary to the issue body.
 
-**Posting a re-specification:**
+#### Posting a re-specification
 
 Do not overwrite the original body. Post a comment titled
 **Re-specification** containing only the delta: new findings, corrected root
@@ -180,9 +184,41 @@ Run `gh issue edit <number> --add-label specified`.
 
 Do **not** change the board status. The item remains in **Todo**.
 
-### Step 10: Record learning
+### Step 10: Post-mortem and learning capture
 
-After the specification is posted and the label is applied, write to `temp/HANDOVER.md`:
+After the specification is posted and the label is applied, review the session for process gaps before deciding whether any learning is needed.
+
+#### 10a. Consult Bob
+
+The agent plays both roles.
+
+Bob gives recommendations on:
+
+- Whether anything went wrong during the session: tool failures, script errors, method ambiguities, or unexpected behaviour.
+- Whether any errors were one-off glitches or indicate a repeatable process gap.
+- Whether the specify method itself has gaps: unclear steps, missing verification gates, or inadequate guidance.
+- Whether any finding warrants retooling a script, method, or skill.
+
+Kimi translates Bob's recommendations into concrete actions:
+
+- One-off glitches → record in `temp/HANDOVER.md` only; no persistent learning.
+- Repeatable process gaps → create a learning document in `scripts/learnings/` and append to `scripts/LEARNINGS.md`.
+- Method gaps → fix directly if low-risk, or add a reminder to `AGENTS-LOCAL.md` if discussion is needed.
+
+#### 10b. Decision gate
+
+Create a learning **only** if the session reveals a tool, script, or method that needs retooling. A learning is a todo, not a historical record. The goal is zero open learnings.
+
+If no retooling is needed, write session continuity notes to `temp/HANDOVER.md` only and skip the persistent learning.
+
+If a persistent learning is needed:
+
+1. Write the learning document to `scripts/learnings/YYYY-MM-DD-specify-<topic>.md`. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
+2. Also write session continuity notes to `temp/HANDOVER.md`.
+
+#### 10c. Session continuity notes
+
+Write to `temp/HANDOVER.md`:
 
 ```markdown
 ### Learning
@@ -190,6 +226,7 @@ After the specification is posted and the label is applied, write to `temp/HANDO
 - **File insight:** <what was learned about the file or pattern>
 - **Specification surprise:** <anything that deviated from the ticket's original claims>
 - **Method gap:** <where the specify method was unclear or inadequate>
+- **Retooling needed:** yes / no
 ```
 
 Include enough detail to survive compaction. Link the learning to the ticket number so future `work` or `bug-hunt` sessions can trace the context.
