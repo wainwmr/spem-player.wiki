@@ -50,6 +50,7 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
    - Collect all mutating tool calls (WriteFile, StrReplaceFile, Shell, Agent) and all user messages.
    - Cross-reference against the reconstruction from step 3. Flag any post-compaction activity that touches files, commands, or topics related to the interrupted task for priority review in step 5.
    - Do not write a temporary file to hold this data. Read directly from `wire.jsonl`.
+   - **Python scripts only:** Use temporary `.py` files for all `wire.jsonl` parsing logic. Do not use `python -c` one-liners in PowerShell. This is a hard rule, not a preference.
 
 5. Audit for errors.
 
