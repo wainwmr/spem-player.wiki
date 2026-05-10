@@ -20,24 +20,11 @@ Local fork: `wainwright1000/spem-player`.
 - **Ask on or after:** 2026-05-24
 - **Question:** "Shall we make `create-copilot` run automatically when the user skill is edited? Review the heuristics in `~/.local/bin/method-create-copilot.md` and decide whether they are mature enough for automatic application."
 
-### Post-test-reconstruction tasks
-
-- **Set:** 2026-05-09
-- **Ask on or after:** immediate (do not wait)
-- **Tasks:**
-  1. Make exclude changes to `.git/info/exclude` (root `pyproject.toml`, `doc/SCRIPT_TESTING.md`).
-  2. Move `doc/SCRIPT_TESTING.md` to `scripts/TEST_RESULTS_9MAY.md` and update references.
-  3. Ensure only `doc/TESTING.md` remains as the tracked testing documentation.
-  4. Create a ticket for the PR containing this minor revision to testing docs.
-  5. Commit and publish.
-  6. Run bug hunt against `music-classes.ts`.
-  7. Discuss how to handle LEARNINGS from bug hunts and script testing.
-
 ### Investigate ticket creation minimal info gap
 
 - **Set:** 2026-05-09
 - **Ask on or after:** immediate
-- **Question:** "Ticket #229 was created without Area being set (populate_board_fields.py had to run separately). Investigate why scripts/ticket.py did not set minimal fields (Type, Area, Difficulty) automatically. Is this a script bug, a method gap, or expected behaviour? Fix if needed."
+- **Question:** "Ticket #229 was created without Area being set (populate_board_fields.py had to run separately). Investigate why the ticket creation method did not set minimal fields (Type, Area, Difficulty) automatically. Is this a script bug, a method gap, or expected behaviour? Fix if needed."
 
 ### Walkthrough another bug hunt
 
@@ -100,6 +87,12 @@ Local fork: `wainwright1000/spem-player`.
 - **Set:** 2026-05-10
 - **Ask on or after:** 2026-05-11
 - **Question:** "How is the permission logging trial going? Is `temp/PERMISSIONS.md` being maintained? Is it catching inferred intent violations? Should we keep, modify, or discard it?"
+
+### Create Agent Process project board on wainwright1000
+
+- **Set:** 2026-05-10
+- **Ask on or after:** 2026-05-17
+- **Question:** "Shall we create the Agent Process project board on `wainwright1000`? Plan: create GitHub Project with custom fields (Type: reminder/learning/investigation, Status: todo/processed/stale, Due Date, Source), migrate open items from `AGENTS-LOCAL.md`, write `scripts/agent_process.py` to add/query items via `gh project` API, and optionally set up a scheduled Action to surface due reminders. Do spem-tools first."
 
 ### Consider moving reminders to a database
 
@@ -209,9 +202,10 @@ See `tests-local/method-sync.md`.
 - `sync` — report, then stash, rebase onto `upstream/dev`, force-push to origin,
   and restore stash. Stops with instructions on conflict.
 
-### `scripts/ticket.py`
+### Ticket creation
 
-Creates a new ticket on the GitHub Project board.
+See `tests-local/method-ticket.md`. The agent runs `scripts/ticket.py` as the
+implementation.
 
 - **When to run**: When you want to add a new item manually.
 - **Flags**: `--type`, `--area`, `--body`.
@@ -463,7 +457,8 @@ Every ticket is a GitHub issue, but **not every issue is a ticket**.
   anything else that was never added to the board or was removed from it.
 
 **We cannot delete issues or tickets.** GitHub does not allow deletion of
-issues. The `scripts/ticket.py` script only creates; there is no remove or
+issues. The ticket creation method (see `tests-local/method-ticket.md`) only
+creates; there is no remove or
 delete command. The board itself has no delete function for items — only a
 "hide" toggle that moves an item to an archived state. Hidden items still exist
 as issues and still consume issue numbers.

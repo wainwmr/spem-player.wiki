@@ -83,8 +83,22 @@ Compare the ticket's description, claimed line numbers, and recommended fix agai
 - **Assumptions:** Does the ticket assume a behaviour that the code no longer exhibits? (e.g., a function was renamed, a constant was moved to config, an API was removed.)
 - **Contradictions:** Does the ticket's recommended fix conflict with the refactor report or established conventions?
 - **Scope accuracy:** Does the ticket's stated scope match what the code actually touches? Flag any undocumented files that would need to change.
+- **Title quality:** Does the title describe the problem or the desired outcome?
+  Does it mention all files or areas affected? Is it distinctive enough to avoid
+  confusion with related tickets? Does it read as a complete sentence rather than
+  a fragment?
+- **Description quality:** Does the description contain enough context for a
+  developer who has not seen the code? Are the claimed line numbers and file
+  paths still correct?
+- **Coupled state:** If the ticket identifies a duplicated function, check whether
+  the function depends on module-level variables, types, or constants that are
+  also duplicated. Flag any coupled duplicated state that must move with the
+  function.
 
-Record findings in `temp/HANDOVER.md`. If stale references or contradictions exist, correct them in the specification. Do not propagate inaccuracies.
+Record findings in `temp/HANDOVER.md`. If stale references, contradictions, or
+poor title quality exist, correct them in the specification. Do not propagate
+inaccuracies. For a poor title, update the issue title via `gh issue edit`
+before writing the specification.
 
 ### Step 6: Ensure board fields are populated
 
@@ -143,11 +157,22 @@ Use the template matched to the ticket's type and Difficulty:
 2. If the ticket's primary output is code changes to fix a bug or implement a feature, use XS/S or M/L based on the Difficulty field.
 3. If unsure, default to the more detailed template (M/L or Architectural) rather than the concise one.
 
-**Posting the specification:**
+**Posting a fresh specification:**
 
-Edit permission is confirmed: `gh issue edit` succeeds on Mark's repository. Update the ticket body in place, preserving any original questions or context from Mark at the top. Do not rely on the issue title alone; the developer who picks up the ticket needs the context you built. If the specification is so long that it would bury the original description, post it as a top-level comment instead and add a summary to the issue body.
+Edit permission is confirmed: `gh issue edit` succeeds on Mark's repository.
+Update the ticket body in place, preserving any original questions or context
+from Mark at the top. Do not rely on the issue title alone; the developer who
+picks up the ticket needs the context you built. If the specification is so
+long that it would bury the original description, post it as a top-level
+comment instead and add a summary to the issue body.
 
-For **re-specification**, post a comment titled **Re-specification** containing only the delta: new findings, corrected root cause, revised scope, withdrawn recommendations, and updated test plan. Quote brief excerpts from the old specification where context is needed. Do not repost unchanged sections.
+**Posting a re-specification:**
+
+Do not overwrite the original body. Post a comment titled
+**Re-specification** containing only the delta: new findings, corrected root
+cause, revised scope, withdrawn recommendations, and updated test plan. Quote
+brief excerpts from the old specification where context is needed. Do not
+repost unchanged sections.
 
 ### Step 9: Apply the `specified` label
 

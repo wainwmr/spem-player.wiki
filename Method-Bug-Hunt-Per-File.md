@@ -368,9 +368,12 @@ With the full technical detail now available, search open board items again.
 
 #### Step 7d: Create ticket
 
-Create the board ticket using `scripts/ticket.py` or equivalent. The body is the fully drafted specification. No further revision of the body is expected.
+Create the board ticket using `tests-local/method-ticket.md`. The body is the
+fully drafted specification. No further revision of the body is expected.
 
-`scripts/ticket.py` creates the ticket with Status **Todo**. Immediately move it to **Specified** using `gh project item-edit` (or equivalent) since the specification is already complete.
+The method creates the ticket with Status **Todo**. Immediately move it to
+**Specified** using `gh project item-edit` (or equivalent) since the
+specification is already complete.
 
 Set Type, Area, and Difficulty.
 

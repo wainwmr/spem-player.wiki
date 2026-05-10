@@ -66,7 +66,7 @@ Conclude an investigation after action has been taken.
 
    Ask Bob (dev-coach) whether the finding needs a ticket, a refactor, or is a false positive. Provide the full context: what file is involved, what the anomaly is, and what the probe revealed.
 
-   - If Bob recommends a ticket: create it via `scripts/ticket.py`.
+   - If Bob recommends a ticket: create it via `tests-local/method-ticket.md`.
    - If Bob recommends a refactor: add it to the file's refactor report.
    - If Bob says false positive: document why.
    - Record Bob's recommendation in `temp/HANDOVER.md`.

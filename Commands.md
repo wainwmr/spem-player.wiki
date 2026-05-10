@@ -71,7 +71,7 @@ Fetch fresh board data and produce a grouped ticket summary. See [Method-Board](
 
 ### update-wiki
 
-Sync method files and documentation to the wiki repository. See [Script-Update-Wiki](Script-Update-Wiki).
+Sync method files and documentation to the wiki repository.
 
 ### assigned
 
