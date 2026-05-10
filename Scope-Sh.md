@@ -89,7 +89,7 @@ For each confirmed finding, decide:
 
 ### Step 5: Write group refactor report
 
-Create `wiki/refactor-sh.md`:
+Create `wiki/refactor-sh.md`. When writing the file, use LF line endings (`newline="\n"` in Python, or ensure the editor saves LF). The wiki has `*.md text eol=lf` in `.gitattributes`; CRLF will cause spurious diffs.
 
 1. **Group-level summary.** What files, what they do, how they relate to the build pipeline.
 2. **File inventory.** Description blocks for each file:

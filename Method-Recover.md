@@ -65,23 +65,14 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
    - **Git mistakes:** Did you commit, merge, rebase, or push without following the git strategy in `AGENTS-LOCAL.md`?
    - **Lost branch context:** Did `method-work.md` or `method-redo-pr.md` record a starting branch in `temp/HANDOVER.md` that you failed to return to after compaction?
 
-6. Report findings.
+6. Fix or capture.
 
-   - List each issue found with a one-line description and the evidence (tool call or user message).
-   - Categorise by severity: `fix now`, `discuss`, or `note for next session`.
+   For each finding from step 5:
 
-7. Fix what you can.
+   - **If the finding corrupted a repo file, produced a bad edit, or made an incorrect git mutation:** Revert or fix the mistake immediately. Then write a learning document capturing the process gap that caused it.
+   - **For all other findings:** Write a learning document to `scripts/learnings/YYYY-MM-DD-recover-<topic>.md`. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
 
-   - For `fix now` items: correct the mistake immediately (revert a bad edit, re-run a skipped check, update a stale reference).
-   - For `discuss` items: present the issue to the user and ask how to proceed.
-
-8. Write a recovery summary.
-
-9. Capture learning.
-
-   If the recovery revealed process gaps, tool misuse, or method failures, write a learning document to `scripts/learnings/YYYY-MM-DD-recover-<topic>.md`. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
-
-   Focus on local/process learnings (what went wrong in recovery, how to avoid it). Do not duplicate repo bug findings here.
+7. Write a recovery summary.
 
 ## Output Format
 
@@ -90,13 +81,8 @@ Report findings like this:
 ```text
 Recover found N issues:
 
-[FIX NOW] <description>
+- <description>
   Evidence: <tool call or message>
-  Action: <what you did to fix it>
-
-[DISCUSS] <description>
-  Evidence: <tool call or message>
-  Question: <what you need from the user>
 ```
 
 ## Limitations
