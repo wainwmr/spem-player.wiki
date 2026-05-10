@@ -1,10 +1,14 @@
-- **Generated:** 2026-05-10 09:18 UTC
-- **Commit:** 9b6bc37
-- **Target file hash:** 2ae64de60d47d5b7df2f0f8e28b8f470949b781d
+<!-- markdownlint-disable MD041 -->
+
+- **Generated:** 2026-05-10
+- **Commit:** d62328d
+- **Target file hash:** 47f29b84c1ef2d23af42ea48898c3d6d9394d0f1
 
 ## File-level summary
 
-`playwright.config.ts` (24 lines) configures Playwright for end-to-end testing. It runs tests from the `./e2e` directory against a single Chromium project, with a local preview server started automatically.
+`playwright.config.ts` (32 lines) configures Playwright for end-to-end testing.
+It runs tests from the `./e2e` directory against Chromium, Firefox, and WebKit
+projects, with a local preview server started automatically.
 
 ## Code character
 
@@ -17,15 +21,15 @@ No markers, no console output, no commented-out code, no dead code.
 - **Mapped markers:** None.
 - **Unmapped markers:** None.
 - **Placeholder:** None.
-- **Single browser project:** Only Chromium is tested. Attack vector: verify that Firefox and WebKit render the canvas and SVG identically (not tested).
-- **Hardcoded baseURL:** `http://localhost:4173` is fixed. Attack vector: run the preview server on a different port and observe test connection failures.
-- **reuseExistingServer:** In local development, an existing server on port 4173 is reused without verifying it serves the current code. Attack vector: start an old build on port 4173, then run e2e tests; they pass against stale code.
+- **Hardcoded baseURL:** `http://localhost:4173` is fixed. Attack vector: run
+  the preview server on a different port and observe test connection failures.
 
 ## Test coverage
 
 - **File:** No direct test file exists for `playwright.config.ts`.
 - **Coverage:** N/A (configuration files are excluded from coverage reporting).
-- **Status:** The config is exercised implicitly on every `npm run test:e2e` invocation.
+- **Status:** The config is exercised implicitly on every `npm run test:e2e`
+  invocation.
 
 ## Call frequency
 
@@ -33,21 +37,25 @@ No markers, no console output, no commented-out code, no dead code.
 
 ## Refactor items
 
-### 1. Only Chromium is tested
+### 1. Cross-browser coverage
 
-**Location:** Lines 13–18.
+**Location:** Lines 13–26.
 
-The `projects` array contains only Desktop Chrome. Cross-browser regressions in Firefox or WebKit (e.g., Canvas 2D rendering, custom element behaviour) are not caught.
+The `projects` array now contains Desktop Chrome, Desktop Firefox, and Desktop
+Safari. This was added after the refactor report was first generated.
+Cross-browser regressions are now caught.
 
-**Recommended fix:** add Firefox and WebKit projects if CI capacity allows.
+**Status:** resolved.
 
 ### 2. Hardcoded server port
 
 **Location:** Lines 10, 20–23.
 
-`baseURL` and `webServer.port` both hardcode `4173`. If the preview server is configured to use a different port, all tests fail.
+`baseURL` and `webServer.port` both hardcode `4173`. If the preview server is
+configured to use a different port, all tests fail.
 
-**Recommended fix:** derive the port from an environment variable or shared config.
+**Recommended fix:** derive the port from an environment variable or shared
+config.
 
 ## Investigation items
 
@@ -55,4 +63,6 @@ None identified.
 
 ## Already tracked
 
-None.
+- [#239](https://github.com/wainwmr/spem-player/issues/239) —
+  `reuseExistingServer` causes e2e tests to pass against stale build when
+  preview server is already running.
