@@ -292,6 +292,10 @@ calls missing an explicit `encoding=` parameter.
 
 Old publish script. Retained for reference only. Do not use.
 
+### Testing scripts
+
+Before writing the first test for a new script, consult `tests-local/method-test-new-script.md`. It contains a checklist of 7 recurring pytest patterns that have caused false test failures in this codebase.
+
 ## Git Strategy
 
 ### Remotes
