@@ -162,4 +162,6 @@ Inform the user:
 
 ## Learning capture
 
-If the ticket creation revealed title-quality patterns, duplicate-detection gaps, or script failures, write a learning document to `scripts/learnings/YYYY-MM-DD-ticket-<topic>.md`. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
+Create a learning only if the session reveals a tool, script, or method that needs retooling. A learning is a todo, not a historical record. The goal is zero open learnings.
+
+If no retooling is needed, skip this step.

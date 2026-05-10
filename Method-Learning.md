@@ -7,6 +7,8 @@ learning process <topic-or-date>
 
 Manage local learnings — actionable insights about tooling, process, method gaps, and Kimi session patterns. Not for repo bugs or tech debt (those use tickets and refactor reports).
 
+A learning is a todo, not a historical record. Create one only when retooling is required. The goal is zero open learnings.
+
 ## learning
 
 Show all unprocessed local learnings.
