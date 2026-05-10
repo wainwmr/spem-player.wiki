@@ -1,20 +1,20 @@
-- **Generated:** 2026-05-04
-- **Commit:** 2e55307be43d97e459a308f36b9c404cd839261c
-- **Target file hash:** aaaf1c662039f92399169d29e51aa510476f12620268409c8d3c4df1710f7e2b
+- **Generated:** 2026-05-10
+- **Commit:** 424a7e8
+- **Target file hash:** d051cad3a5843b6b40f2d70774622c02bb3fd6ca
 
 ## File-level summary
 
-`index.ts` (429 lines) is the application entry point and central state hub. It defines the global `current: State` object, wires events between five custom elements (`music-score`, `music-canvas`, `music-controls`, `music-canvas-watcher`, and a splitter), handles keyboard input, and manages URL parameter parsing on load.
+`index.ts` (463 lines) is the application entry point and central state hub. It defines the global `current: State` object, wires events between five custom elements (`music-score`, `music-canvas`, `music-controls`, `music-canvas-watcher`, and a splitter), handles keyboard input, and manages URL parameter parsing on load.
 
 **Architecture:**
 
-- Top-level DOM queries at module load time (lines 21-34) cast elements to their custom element types with `as`.
+- Top-level DOM queries at module load time (lines 24-40) cast elements to their custom element types with `as`.
 - `current: State` is a mutable global holding recording, viewmode, period, choir, part, bar, and status.
 - State changes flow through `setChoir()`, `setPart()`, `setBar()`, `setRecording()`, and `toggleScore()` / `toggleDark()`, which update component attributes. Components react via `attributeChangedCallback` and fire custom events back to `index.ts`.
 - `init()` attaches all event listeners on `window.load`.
-- `keyboardTapped()` handles WASD, digits 1-8, arrow keys, Enter, Space, and modifier combinations.
+- `keyboardTapped()` handles WASD, digits 1-8, arrow keys, Enter, Space, and modifier combinations. ArrowRight and ArrowLeft with `Alt` move by 0.0625 of a bar.
 
-**Recent changes:** dark mode logic was significantly refactored. The `setColorScheme()` function and `prefers-color-scheme` media query listener were removed. The app now defaults to dark mode and toggles only the `light-theme` class. `setBar()` boundary guard fixed in PR #206.
+**Recent changes:** Arrow key navigation now supports fractional bar increments when `Alt` is held. The old `HDSQTIME` hack was replaced with explicit 0.0625 increments.
 
 ## Code character
 
@@ -22,6 +22,7 @@ Moderate error proneness for an entry point. The dominant risk categories are:
 
 - **State sync fragility:** `setBar()` does not guard against unchanged values, causing unnecessary attribute updates across all components.
 - **DOM lifecycle gaps:** `init()` attaches listeners without guarding against duplicate calls. DOM queries use type casts that suppress null errors.
+- **Input validation gaps:** `parseURL()` does not validate numeric parameters, allowing `NaN` to propagate to global state.
 - **Keyboard event complexity:** `keyboardTapped()` handles many key codes with overlapping concerns (arrow keys for both bar navigation and choir selection).
 
 Emotional indicators: 11 markers in the file (all mapped to board tickets). No console.logs in the current version. No commented-out code.
@@ -29,28 +30,29 @@ Emotional indicators: 11 markers in the file (all mapped to board tickets). No c
 ## Markers and attack vectors
 
 - **Mapped markers:**
-  - Line 54 BUG "can scroll up and down a tiny bit in score" — [#91](https://github.com/wainwmr/spem-player/issues/91).
-  - Line 55 BUG "[Violation] Forced reflow while executing JavaScript took 36ms" — [#92](https://github.com/wainwmr/spem-player/issues/92).
-  - Line 61 BUG "loop() never finishes after playing to the end of spem" — [#98](https://github.com/wainwmr/spem-player/issues/98).
-  - Lines 52-60 TODOs — [#88](https://github.com/wainwmr/spem-player/issues/88), [#89](https://github.com/wainwmr/spem-player/issues/89), [#90](https://github.com/wainwmr/spem-player/issues/90), [#93](https://github.com/wainwmr/spem-player/issues/93), [#94](https://github.com/wainwmr/spem-player/issues/94), [#95](https://github.com/wainwmr/spem-player/issues/95), [#96](https://github.com/wainwmr/spem-player/issues/96), [#97](https://github.com/wainwmr/spem-player/issues/97).
+  - Line 60 BUG "can scroll up and down a tiny bit in score" — [#91](https://github.com/wainwmr/spem-player/issues/91).
+  - Line 61 BUG "[Violation] Forced reflow while executing JavaScript took 36ms" — [#92](https://github.com/wainwmr/spem-player/issues/92).
+  - Line 67 BUG "loop() never finishes after playing to the end of spem" — [#98](https://github.com/wainwmr/spem-player/issues/98).
+  - Lines 58-66 TODOs — [#88](https://github.com/wainwmr/spem-player/issues/88), [#89](https://github.com/wainwmr/spem-player/issues/89), [#90](https://github.com/wainwmr/spem-player/issues/90), [#93](https://github.com/wainwmr/spem-player/issues/93), [#94](https://github.com/wainwmr/spem-player/issues/94), [#95](https://github.com/wainwmr/spem-player/issues/95), [#96](https://github.com/wainwmr/spem-player/issues/96), [#97](https://github.com/wainwmr/spem-player/issues/97).
 - **Unmapped markers:** None.
 - **Placeholder:** None.
+- **NaN propagation from parseURL:** `Number(parm[1])` for `bar` and `choir` produces `NaN` for non-numeric strings. `NaN` propagates to `current.bar` and `current.choir`, breaking components. Attack vector: navigate to `?bar=abc`.
+- **Dark URL parameter ignored:** `parm[0] == "dark"` always sets `dark = true`, ignoring the parameter value. Attack vector: navigate to `?dark=0` and observe dark mode.
 - **Ineffective score recording attribute:** `setChoir()` sets `score.setAttribute("recording", String(current.recording))`, but `MusicScore.observedAttributes` does not include `"recording"`. The attribute is written to the DOM but never processed by the component. Attack vector: toggle recording to CotE without changing choir, then inspect `music-score.recording`; it remains 0.
-- **setBar boundary gap:** Fixed in PR #206. `setBar()` now uses `b >= 140` to wrap to 0.
 - **keyboardTapped return value:** When `e` is undefined, the function returns itself instead of `undefined`. Attack vector: call `keyboardTapped(undefined)` and observe a function object returned.
-- **parseURL NaN propagation:** URL parameters for `bar`, `choir`, and `part` are passed through `Number()` without validation. Non-numeric strings produce `NaN`, which propagates to `current` state and component attributes. Attack vector: navigate to `?bar=abc` and observe the bar input displays "NaN".
 
 ## Test coverage
 
 - **File:** `src/test/main.test.ts` (integration tests only).
 - **Status:** 2 tests pass.
-- **Coverage:** No direct coverage for `index.ts`. The file is exercised only through integration tests of dependent modules.
+- **Coverage:** 56.81% statements, 38.65% branches, 53.84% functions, 58.85% lines.
 - **Untested paths:** All keyboard handlers, URL parsing, splitter drag logic, dark mode toggle, recording toggle, and help modal.
 
 **Must test:**
 
-- ~~`setBar()` boundary wrapping at 139/140/141.~~ Done (PR #206).
 - `parseURL()` with invalid or missing parameters.
+- `parseURL()` with `?dark=0`.
+- `setRecording()` updates score recording attribute (once MusicScore observes it).
 
 **Should test:**
 
@@ -77,7 +79,7 @@ Emotional indicators: 11 markers in the file (all mapped to board tickets). No c
 
 ### 1. keyboardTapped returns itself instead of undefined
 
-**Location:** Line 213.
+**Location:** Line 212.
 
 ```typescript
 if (e === undefined || e.target === null) {
@@ -91,7 +93,7 @@ This returns the function object instead of `undefined`. Callers do not use the 
 
 ### 2. setChoir and setRecording are async with no await
 
-**Location:** Lines 85 and 357.
+**Location:** Lines 91 and 369.
 
 Both functions are declared `async` but contain no `await` expressions. This creates unnecessary Promise wrapping.
 
@@ -99,7 +101,7 @@ Both functions are declared `async` but contain no `await` expressions. This cre
 
 ### 3. setBar updates components even when unchanged
 
-**Location:** Lines 122-141.
+**Location:** Lines 127-145.
 
 `setBar()` does not check whether the new bar equals `current.bar` before setting attributes. In contrast, `setChoir()` and `setPart()` both early-return when the value is unchanged. Unnecessary attribute writes trigger `attributeChangedCallback` cascades in all three components.
 
@@ -113,7 +115,7 @@ if (current.bar === b) {
 
 ### 4. DOM queries cast without null checks
 
-**Location:** Lines 22-25.
+**Location:** Lines 24-40.
 
 ```typescript
 const score = document.querySelector("music-score") as MusicScore;
@@ -125,42 +127,37 @@ If any custom element is missing from the DOM, the cast suppresses the TypeScrip
 
 ### 5. init() can accumulate duplicate event listeners
 
-**Location:** Lines 401-429.
+**Location:** Lines 412-463.
 
 `init()` attaches 10+ event listeners. It is called once on `window.load`, but there is no guard preventing it from being called again.
 
 **Recommended fix:** add a module-level boolean flag (`let initialised = false;`) and return early from `init()` if already true.
 
-### 6. score recording attribute is not observed
+### 6. parseURL uses var instead of let/const
 
-**Location:** Lines 98-99.
+**Location:** Lines 151-157.
 
-`score.setAttribute("recording", String(current.recording))` is set inside `setChoir()`, but `MusicScore.observedAttributes` does not include `"recording"`. The attribute is written to the DOM but never read by the component, which always uses its default `recording: number = 0`.
+`parseURL` declares local variables with `var`. The rest of the file uses `let` and `const`.
 
-**Recommended fix:** either add `"recording"` to `MusicScore.observedAttributes` (and ensure CotE SVG filenames exist), or remove the attribute set from `index.ts` if the score is intended to always use ALC filenames.
+**Recommended fix:** replace `var` with `let` or `const`.
+
+### 7. setRecording does not update score attribute
+
+**Location:** Lines 369-377.
+
+`setRecording()` updates `controls` but not `score`. If `MusicScore` is fixed to observe `"recording"`, `setRecording()` must also update the score attribute.
+
+**Recommended fix:** add `score.setAttribute("recording", String(current.recording));` inside `setRecording()` and remove it from `setChoir()`.
 
 ## Investigation items
 
 ### A. touchmove bound to handleCanvasClick
 
-**Location:** Line 418.
+**Location:** Line 448.
 
 `canvas.addEventListener("music-canvas-touchmove", handleCanvasClick)` fires on every touch move event. During a drag gesture this triggers rapid state updates.
 
 **What would confirm this:** use Chrome DevTools to simulate a touch drag on the canvas and count `music-canvas-touchmove` events. If more than one fires per intended selection, throttle or debounce the handler.
-
-### B. HDSQTIME hack in arrow key handlers
-
-**Location:** Lines 297 and 302.
-
-```typescript
-setBar(Math.floor(current.bar + HDSQTIME) + 1); // ArrowRight
-setBar(Math.floor(current.bar + HDSQTIME) - 1); // ArrowLeft
-```
-
-`HDSQTIME` is `0.05` and is described as a hack. The logic assumes `current.bar + 0.05` will always round to the correct integer, which may fail near integer boundaries.
-
-**What would confirm this:** test ArrowLeft/ArrowRight navigation at tempo-change boundaries where `getBarFromTime` returns interpolated fractional values. If the bar ever jumps by 2 or stays the same, the floor-plus-offset logic is incorrect.
 
 ## Already tracked
 
@@ -169,3 +166,6 @@ setBar(Math.floor(current.bar + HDSQTIME) - 1); // ArrowLeft
 - **[#98](https://github.com/wainwmr/spem-player/issues/98)** — loop() never finishes after playing to the end of spem.
 - **[#176](https://github.com/wainwmr/spem-player/issues/176)** — `getBarFromTime` / `getTimeFromBar` return 0 at final boundary.
 - **[#177](https://github.com/wainwmr/spem-player/issues/177)** — Fixed in PR #206.
+- **[#235](https://github.com/wainwmr/spem-player/issues/235)** — parseURL sets NaN state when URL bar or choir parameters are non-numeric.
+- **[#236](https://github.com/wainwmr/spem-player/issues/236)** — `?dark=0` URL parameter has no effect; page always loads in dark mode.
+- **[#237](https://github.com/wainwmr/spem-player/issues/237)** — Score displays ALC choir labels when CotE recording is selected.
