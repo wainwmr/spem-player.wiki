@@ -149,19 +149,26 @@ Inform the user:
 ### Tidy
 - Temp files deleted: yes / no
 
-1. Record a learning if anything was surprising (title quality gap, duplicate near-miss, script failure, body encoding issue).
-
-## Error handling
-
-| Failure | Action |
-| --- | --- |
-| `scripts/ticket.py` exits 1 (issue created, not on board) | Run `gh project item-add 2 --owner wainwmr --url <issue-url>` manually, then verify Status = Todo. |
-| `gh issue create` fails (no issue created) | Report error. Do not retry blindly; diagnose auth or network first. |
-| Board item exists but Status is not Todo | Set Status to Todo via `gh project item-edit`. |
-| User requests an invalid Area | The script prints available options; select the correct one and retry. |
-
-## Learning capture
-
 Create a learning only if the session reveals a tool, script, or method that needs retooling. A learning is a todo, not a historical record. The goal is zero open learnings.
 
 If no retooling is needed, skip this step.
+
+## Error handling
+
+### `scripts/ticket.py` exits 1 (issue created, not on board)
+
+Run `gh project item-add 2 --owner wainwmr --url <issue-url>` manually, then verify Status = Todo.
+
+### `gh issue create` fails (no issue created)
+
+Report error. Do not retry blindly; diagnose auth or network first.
+
+### Board item exists but Status is not Todo
+
+Set Status to Todo via `gh project item-edit`.
+
+### User requests an invalid Area
+
+The script prints available options; select the correct one and retry.
+
+
