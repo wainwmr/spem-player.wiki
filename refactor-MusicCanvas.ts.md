@@ -105,17 +105,17 @@ None identified.
 
 Bugs already on the board for this file:
 
-- [#98](https://github.com/wainwmr/spem-player/issues/98) — `loop()` never finishes after playing to the end of spem (Specified)
-- [#105](https://github.com/wainwmr/spem-player/issues/105) — bad name and data type (Specified)
-- [#106](https://github.com/wainwmr/spem-player/issues/106) — bad data type (Specified)
-- [#107](https://github.com/wainwmr/spem-player/issues/107) — cannot return `dict`/`ranges` from `processLilypond()` (Specified)
-- [#108](https://github.com/wainwmr/spem-player/issues/108) — throttle in `draw()` (Specified)
-- [#109](https://github.com/wainwmr/spem-player/issues/109) — clicking in canvas padding (Closed)
-- [#110](https://github.com/wainwmr/spem-player/issues/110) — combine `canvasClicked` and `Hovered` (Specified)
-- [#162](https://github.com/wainwmr/spem-player/issues/162) — Audio-to-canvas sync drift (Ready for Main)
-- [#178](https://github.com/wainwmr/spem-player/issues/178) — `processLilypond()` accumulates duplicate entries (Specified)
-- [#181](https://github.com/wainwmr/spem-player/issues/181) — `seek()` crashes at bar boundaries (Closed)
-- [#195](https://github.com/wainwmr/spem-player/issues/195) — Canvas watcher timer leaks (Specified) — `MusicCanvasWatcher.ts`, not `MusicCanvas.ts`
-- [#202](https://github.com/wainwmr/spem-player/issues/202) — `play()` spawns duplicate animation loops (Closed as duplicate of #98)
-- [#203](https://github.com/wainwmr/spem-player/issues/203) — `disconnectedCallback()` leaves canvas listeners and breaks reconnect (Specified)
-- [#204](https://github.com/wainwmr/spem-player/issues/204) — Canvas click and touch return wrong bar on narrow viewports (Specified)
+- [#98](https://github.com/wainwmr/spem-player/issues/98) — (Todo) `loop()` never finishes after playing to the end of spem (Specified)
+- [#105](https://github.com/wainwmr/spem-player/issues/105) — (Todo) bad name and data type (Specified)
+- [#106](https://github.com/wainwmr/spem-player/issues/106) — (Todo) bad data type (Specified)
+- [#107](https://github.com/wainwmr/spem-player/issues/107) — (Todo) cannot return `dict`/`ranges` from `processLilypond()` (Specified)
+- [#108](https://github.com/wainwmr/spem-player/issues/108) — (Ready for Main) throttle in `draw()` (Specified)
+- [#109](https://github.com/wainwmr/spem-player/issues/109) — (closed — completed) clicking in canvas padding (Closed)
+- [#110](https://github.com/wainwmr/spem-player/issues/110) — (Ready for Main) combine `canvasClicked` and `Hovered` (Specified)
+- [#162](https://github.com/wainwmr/spem-player/issues/162) — (closed — completed) Audio-to-canvas sync drift (Ready for Main)
+- [#178](https://github.com/wainwmr/spem-player/issues/178) — (Todo) `processLilypond()` accumulates duplicate entries (Specified)
+- [#181](https://github.com/wainwmr/spem-player/issues/181) — (closed — completed) `seek()` crashes at bar boundaries (Closed)
+- [#195](https://github.com/wainwmr/spem-player/issues/195) — (Ready for Main) Canvas watcher timer leaks (Specified) — `MusicCanvasWatcher.ts`, not `MusicCanvas.ts`
+- [#202](https://github.com/wainwmr/spem-player/issues/202) — (closed — completed) `play()` spawns duplicate animation loops (Closed as duplicate of #98)
+- [#203](https://github.com/wainwmr/spem-player/issues/203) — (Todo) `disconnectedCallback()` leaves canvas listeners and breaks reconnect (Specified)
+- [#204](https://github.com/wainwmr/spem-player/issues/204) — (Todo) Canvas click and touch return wrong bar on narrow viewports (Specified)

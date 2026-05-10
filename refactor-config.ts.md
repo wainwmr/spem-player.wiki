@@ -105,4 +105,4 @@ None identified.
 
 ## Already tracked
 
-- [#104](https://github.com/wainwmr/spem-player/issues/104) — `getBarFromTime` / `getTimeFromBar` tempo calculation may fail at boundaries if `bartime`/`barno` arrays are out of sync.
+- [#104](https://github.com/wainwmr/spem-player/issues/104) — (Todo) `getBarFromTime` / `getTimeFromBar` tempo calculation may fail at boundaries if `bartime`/`barno` arrays are out of sync.
