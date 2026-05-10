@@ -40,7 +40,15 @@ Run project-specific startup checks for the Spem Player project.
    - If yes, user selects one. Read the detailed file and propose a concrete action.
    - If no, proceed.
 
-6. Synthesise what the user needs to know.
+5b. Investigation review.
+
+- Run `python scripts/investigation_check.py`.
+- Report the count and one-line summaries of any unprocessed investigations.
+- Ask: "Shall we investigate one of these now?"
+- If yes, user selects one. Read the detailed file and propose a concrete action.
+- If no, proceed.
+
+1. Synthesise what the user needs to know.
 
    - Combine findings from Mark activity (step 3), board state (step 4), and learning review (step 5) into a single briefing.
    - Priority order:
@@ -53,11 +61,11 @@ Run project-specific startup checks for the Spem Player project.
    - If nothing significant changed, say so in one sentence.
    - End with a concrete question or next-step suggestion.
 
-7. Wait for script test results.
+2. Wait for script test results.
 
    - Use `TaskOutput` with the task ID from step 1.
    - If still running, wait (block) until completion.
    - Report pass/fail count. If any failed, quote the failing test names and ask whether to investigate.
    - If all passed, report: "All N script tests passed."
 
-8. Do not auto-assess, auto-specify, or auto-work on tickets without explicit user instruction.
+3. Do not auto-assess, auto-specify, or auto-work on tickets without explicit user instruction.

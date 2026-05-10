@@ -113,6 +113,18 @@ Local fork: `wainwright1000/spem-player`.
 - **Ask on or after:** 2026-05-08
 - **Question:** "Have we tested `~/.local/bin/session_audit.py`? Run it and verify it finds sessions within the default lookback window, extracts Shell failures, and writes valid JSON to `temp/session_failures.json`. If it fails or produces no output, fix the script."
 
+### Categorise learnings by simplicity for auto-fixing
+
+- **Set:** 2026-05-10
+- **Ask on or after:** 2026-05-17
+- **Question:** "Shall we categorise learnings by simplicity to allow auto-fixing with notification? Consider a triage system: trivial learnings (typo fixes, stale reference updates) could be auto-applied with a notification; non-trivial learnings (method changes, new scripts) always require explicit user agreement."
+
+### Trial: permission logging
+
+- **Set:** 2026-05-10
+- **Ask on or after:** 2026-05-11
+- **Question:** "How is the permission logging trial going? Is `temp/PERMISSIONS.md` being maintained? Is it catching inferred intent violations? Should we keep, modify, or discard it?"
+
 ## Local Directory Layout
 
 The following directories are excluded from git via `.git/info/exclude`.
@@ -548,6 +560,15 @@ learning process <topic-or-date>
 Manage local learnings — actionable insights about tooling, process, method gaps, and Kimi session patterns. Not for repo bugs or tech debt. See `tests-local/method-learning.md`.
 
 ```text
+investigation
+investigation show <file-or-slug>
+investigation add <file> <slug> [--source <method>]
+investigation process <file-or-slug>
+```
+
+Manage local investigations — suspicious but unconfirmed anomalies discovered during bug hunts, code review, or testing. See `tests-local/method-investigation.md`.
+
+```text
 summarise activity [--hours N]
 ```
 
@@ -617,9 +638,8 @@ Scripts in `~/.local/bin/` are shared across projects.
   emphasis-as-headings, MD060 tables, MD026 trailing punctuation, MD022/MD032
   blank lines, stray fences). Aborts with a clear error if corrupted closing
   fences are detected.
-- `~/.local/bin/parse_sessions.py` — parse Kimi session `wire.jsonl` files to
-  extract Shell tool failures. Use to audit past sessions for recurring command
-  errors.
+- `~/.local/bin/session_audit.py` — audit Kimi session `wire.jsonl` files for
+  Shell tool failures. Use to audit past sessions for recurring command errors.
 
 ## Common Workflows
 

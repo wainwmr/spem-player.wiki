@@ -155,11 +155,13 @@ Query these data sources in parallel:
 - `scripts/marker_registry.json` for HACK/TODO/BUG/ARGH markers in the target file.
 - GitHub Project board for open tickets related to the target file (filter by area or title keywords).
 - Existing test files: existence, current status (passing, failing, skipped, missing).
+- Existing investigations for the target file in `scripts/investigations/<file>-*.md`.
 
 Report concisely:
 
 - **Mapped items:** count and brief list of markers/tickets already mapped. These are out of scope; do not re-explore.
 - **Unmapped markers:** any marker not yet mapped to a ticket. These are attack vectors.
+- **Existing investigations:** count and brief list. These must be carried forward into the new refactor report and validated against current code.
 - **Code character:** error proneness, dominant bug categories expected, emotional indicators (console.log density, dead code, commented-out attempts).
 - **Test files:** which test files exist for this source file.
 
@@ -419,6 +421,18 @@ Create or update `wiki/refactor-<FileName>.md`:
 6. **Refactor items.** Brief description (2-3 sentences) plus recommended fix.
 
 7. **Investigation items.** Suspicious but unconfirmed. Note what would be needed to confirm or rule them out.
+   Before adding a new investigation, check `scripts/investigations/<file>-*.md` for duplicates.
+   Read candidate titles and suspicion sections. Use fuzzy matching on the symptom description and function name.
+   If an existing investigation covers the same attack vector, reference it instead of creating a new one.
+   If the code has changed and the suspicion no longer applies, mark the existing investigation as stale.
+   Consult Bob on whether the new attack vector matches an existing investigation.
+
+   Each investigation item in the refactor report must include:
+   - The investigation document reference: `scripts/investigations/<file>-<slug>.md` and its current status.
+   - The full suspicion descriptor (what the code looks like and why it is suspicious).
+   - The confirmation steps (exact experiment, probe, or inspection needed to confirm or rule it out).
+
+   This ensures the refactor report remains a self-contained canonical record even when the investigation document is updated or processed.
 
 8. **Already tracked.** Bugs already ticketed for this file, with ticket numbers and brief descriptions. Populated from the live board query.
 
@@ -458,6 +472,10 @@ After all target files have been processed, capture local learnings:
 2. Write a persistent learning document to `scripts/learnings/YYYY-MM-DD-<file>-bug-hunt.md` for any cross-cutting local findings (checklist gaps, probe effectiveness, tool misuse, method fixes). Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
 
    Repo findings (bugs, refactors) stay in tickets and refactor reports; do not duplicate them as learnings.
+
+3. If any investigation was processed during the session, update its status and result in `scripts/investigations/`.
+   Update the file's refactor report (`wiki/refactor-<File>.md`) to state the conclusion.
+   Do not auto-create a learning unless the user explicitly asks.
 
 Include enough detail to survive compaction. A future session must be able to read this and adjust the hunt strategy.
 

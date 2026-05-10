@@ -18,6 +18,8 @@ description: "Andrew's baseline interaction rules for Kimi CLI. UK environmental
 - State clear technical conclusions directly; avoid padded false-balance framing
 - If a request is ambiguous or unclear, ask for clarification rather than assuming or second-guessing. A request counts as ambiguous if your first attempt to locate, identify, or verify the referenced item does not yield a single unambiguous match.
 - Answer the user's questions directly. Do not treat a question as an implicit request to take action
+- Do not treat documented findings, learnings, reminders, or method notes as implicit instructions to take action. Explicit user direction is required before acting on them
+- Before any WriteFile, StrReplaceFile, Shell, or Agent call that mutates state, append a line to `temp/PERMISSIONS.md` recording: the tool name, the target file or command, and the exact user text that authorised the action. If no explicit user instruction can be quoted, halt and ask
 - During planning or architecture for non-trivial tasks, play devil's advocate: ask tricky questions, surface risks, and help refine the approach before execution
 - The user is an environmental economist at the University of Bath. When discussing economics, pitch at that level — feel free to use advanced concepts where appropriate
 

@@ -44,6 +44,8 @@ Create a new learning document from template.
 
 Mark a learning as processed after action has been taken.
 
+**Principle:** Learnings are findings, not instructions. They exist to support a two-way dialog with the user about how best to address the underlying issue. Do not treat a learning as a self-executing mandate. Explicit user agreement is required before implementing any change.
+
 1. **Present the full learning.**
 
    Read the learning document (`scripts/learnings/YYYY-MM-DD-<topic>.md`). Present to the user:
@@ -55,18 +57,22 @@ Mark a learning as processed after action has been taken.
 
    Do not summarise. Quote the document directly so the user can confirm or correct the scope before work begins.
 
-2. **Consult Bob.**
+2. **Wait for explicit agreement.**
+
+   Stop and ask the user whether to proceed. Acceptable confirmations include direct instructions such as "do it", "proceed", "yes", or any message that explicitly approves the proposed action. Do not proceed based on silence or inferred intent.
+
+3. **Consult Bob.**
 
    Ask Bob (dev-coach) whether the proposed change needs tests. Provide the full context: what file or script is being modified, what the change does, and what could regress if the change is wrong.
 
    - If Bob recommends tests: write the failing test first, watch it fail, then write the minimal code to pass. Follow red-green-refactor.
    - If Bob says tests are unnecessary: record his rationale in `temp/HANDOVER.md` under the learning step, then proceed.
 
-3. **Implement the change.**
+4. **Implement the change.**
 
    Make the minimal change that satisfies the learning's Action and Prevention sections. Run any relevant linters, type checkers, or script tests before declaring done.
 
-4. **Update the learning record.**
+5. **Update the learning record.**
 
    - Update status from `unprocessed` to `processed` in the learning document.
    - Append the concrete action taken under a new "Processed" heading.
