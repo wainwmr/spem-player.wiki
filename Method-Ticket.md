@@ -142,12 +142,9 @@ Inform the user:
 
 ### Step 8: Tidy and learning capture
 
-1. Delete temporary files created during creation (draft bodies, scratch scripts).
-2. Record in `temp/HANDOVER.md`:
+Delete temporary files created during creation (draft bodies, scratch scripts).
 
-```markdown
-### Tidy
-- Temp files deleted: yes / no
+Record in `temp/HANDOVER.md` whether temp files were deleted.
 
 Create a learning only if the session reveals a tool, script, or method that needs retooling. A learning is a todo, not a historical record. The goal is zero open learnings.
 
@@ -170,5 +167,3 @@ Set Status to Todo via `gh project item-edit`.
 ### User requests an invalid Area
 
 The script prints available options; select the correct one and retry.
-
-
