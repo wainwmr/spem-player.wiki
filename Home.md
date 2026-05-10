@@ -19,7 +19,7 @@ Human-facing commands, organised by purpose. See [Commands](Commands) for the fu
 
 ## Scripts and Tools
 
-Scripts that support the workflow, organised by purpose. See [Scripts and Tools](Scripts) for the full catalogue.
+Scripts that support the workflow live in `scripts/` and `~/.local/bin/`.
 
 ## Method Files
 
