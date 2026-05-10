@@ -140,7 +140,7 @@ Local fork: `wainwright1000/spem-player`.
 
 - **Set:** 2026-05-10
 - **Ask on or after:** immediate (do not wait)
-- **Question:** "Shall we close the coverage gaps in `scripts/`? See `temp/coverage-plan.md`. Priority order: investigation_check.py, audit_markers.py strict mode, update_wiki.py rebase logic. Do not add a CI threshold yet."
+- **Question:** "Shall we close the coverage gaps in `scripts/`? See `tests-local/coverage-plan.md`. Priority order: investigation_check.py, audit_markers.py strict mode, update_wiki.py rebase logic. Do not add a CI threshold yet."
 
 ## Local Directory Layout
 
