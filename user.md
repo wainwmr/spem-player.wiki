@@ -230,16 +230,14 @@ Agents can read these files directly to reconstruct knowledge lost during contex
 bash -c "git status --short && git log --oneline -5"
 ```
 
-**Safe shell wrapper:** `~/.local/bin/safe_shell.py` runs commands via Python subprocess and returns structured JSON, avoiding all PowerShell pitfalls.
-
 #### Command selection
 
 1. Simple single command with no pipes and no parsing of output? → PowerShell.
 2. Multi-step command with `&&`, `||`, pipes, or complex quoting? → Bash.
-3. Need to parse the output programmatically (JSON, filtering, structured data)? → `safe_shell.py`.
+3. Need to parse the output programmatically (JSON, filtering, structured data)? → Write a temporary Python script using `subprocess.run()`.
 4. `gh` or `git` JSON output that will be consumed by Python? → Python `subprocess.run()` directly.
 
-Do not use `safe_shell.py` for commands where you only need human-readable output. Do not use Bash for commands whose output you intend to parse in Python (path translation adds friction).
+Do not use Bash for commands whose output you intend to parse in Python (path translation adds friction).
 
   When `gh` CLI JSON output is incomplete, try `gh api graphql` before assuming the data is inaccessible. The CLI JSON schema is often a subset of what the GraphQL API exposes.
 
