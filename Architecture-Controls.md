@@ -108,12 +108,104 @@ Toggles between ALC and CotE recordings. This changes the audio file, the choir 
 
 ## State Synchronisation
 
+### State Interface
+
+Defined in `src/ts/common.ts`:
+
+```typescript
+type State = {
+  recording: number;    // 0 = ALC, 1 = CotE
+  viewmode: Brightness; // "dark" | "light"
+  period: ScoreType;    // "early" | "modern"
+  choir: number;        // 0 to 7
+  part: PartType;       // "all" | 0 to 4
+  bar: number;          // 0 to 139
+  status: Status;       // "playing" | "paused" | "loading"
+};
+```
+
+The canonical `current: State` object lives in `index.ts` and is initialised to `{ recording: 0, viewmode: "dark", period: "modern", choir: 0, part: "all", bar: 0, status: "paused" }`.
+
+### Event Flow
+
 `MusicControls` is both a consumer and a producer of global state:
 
 - **Consumer:** `setChoir()`, `setPart()`, `setBar()`, `setRecording()` are called by `index.ts` in response to user input or URL parameters.
 - **Producer:** the rAF loop calls `fireEvent("music-controls-changed")` on every frame, which `index.ts` listens for to update `music-score` and `music-canvas`.
 
 This creates a circular flow: user action → `index.ts` → `MusicControls.set*()` → `play()` → rAF loop → `music-controls-changed` → `index.ts` → updates other components.
+
+The `set*()` functions include early-return guards (`if (current.choir == c) return;`) to prevent infinite loops.
+
+### MusicElement Base Class
+
+All five custom elements extend `MusicElement` (`src/ts/MusicElement.ts`), which extends `HTMLElement`.
+
+**Observed attributes:** `recording`, `choir`, `part`, `bar`, `playing`.
+
+**Setters:** `setChoir`, `setPart`, `setBar`, `setPlaying`, `setRecording`. Each clamps or validates the value, updates internal state, and fires `music-controls-changed` via `fireEvent()`.
+
+**Custom event shape:**
+
+```typescript
+{
+  detail: { position: { choir, part, bar } },
+  bubbles: true,
+  cancelable: true,
+  composed: false,
+}
+```
+
+**Registration:** each subclass calls `static define(tag)`, which wraps `window.customElements.define()` in a `try/catch` that silently ignores re-definition errors.
+
+## Keyboard Input
+
+`keyboardTapped()` in `index.ts` handles all `keydown` events on `document`.
+
+**Guard conditions:** events are ignored when `e.target` has class `control` (inputs, selects), or during IME composition (`e.isComposing` or `e.keyCode === 229`).
+
+**Key mappings:**
+
+- `Digit1` to `Digit8` — set choir 0 to 7
+- `KeyS`, `KeyA`, `KeyT`, `KeyR`, `KeyB` — set part 0 to 4 (SATRB)
+- `KeyX` — set part to `"all"`
+- `KeyV` — toggle recording
+- `KeyM` — toggle score period
+- `KeyD` — toggle dark mode
+- `Enter` or `Space` — play/pause toggle
+- `ArrowRight` / `ArrowLeft` — change bar by 1 (pause first); with `Alt` change by 1/16 bar
+- `ArrowUp` / `ArrowDown` — change choir (wraps)
+- `Ctrl+ArrowRight` / `Ctrl+ArrowLeft` — seek to next/previous singing boundary via `canvas.seek()`
+- `Shift+Slash` — show help overlay
+- `Escape` — hide help overlay
+
+**Known issues:**
+
+- `ArrowUp` and `ArrowDown` scroll the page while changing choir. See [#240](https://github.com/wainwmr/spem-player/issues/240).
+- Digit keys are intercepted even when the bar input is focused. See [#182](https://github.com/wainwmr/spem-player/issues/182).
+
+## URL Parameters
+
+`parseURL()` reads `window.location.search` on load. Supported parameters:
+
+- `choir=<n>` — initial choir (0 to 7)
+- `part=<n>` — initial part (0 to 4); out of range falls back to `"all"`
+- `bar=<n>` — initial bar; default is `1 - config.intro_beats[recording] / 4`
+- `recording=alc|cote` — recording source
+- `score=early` — switch to early notation period
+- `dark` — presence enables dark mode; absence enables light mode
+
+**Bugs:** `?dark=0` has no effect (#236). `parseURL` uses ALC intro beats even when CotE is requested (#241). Non-numeric `choir` or `bar` produces `NaN` state (#235).
+
+## Global Toggles
+
+### Dark mode
+
+`toggleDark()` toggles the `light-theme` class on `document.body` and reloads colours from CSS custom properties via `colors(true)`. The canvas is redrawn. Moon/sun SVG icons are toggled via `display` attributes.
+
+### Score period
+
+`toggleScore()` switches between `modern` and `early` by setting the `score-type` attribute on `music-score` and updating the CSS `--font` property (`Alegreya` for modern, `Macondo Swash Caps` for early).
 
 ## Implications for Features
 

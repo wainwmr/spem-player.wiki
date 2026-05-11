@@ -120,6 +120,7 @@ If a section has no content, write "None identified." Do not omit sections.
 
 ```markdown
 - **Generated:** YYYY-MM-DD HH:MM UTC
+- **Updated:** YYYY-MM-DD HH:MM UTC
 - **Commit:** <short git rev-parse HEAD>
 - **Scope:** <list of files covered>
 ```

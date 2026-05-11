@@ -11,6 +11,8 @@ This page documents the `music-canvas` custom element and the Canvas 2D overview
 
 The canvas is a custom element extending `MusicElement`. It is instantiated once per page load (`<music-canvas>` in `index.html`).
 
+For state management, event flow, keyboard input, and URL parameter handling, see [Architecture-Controls](Architecture-Controls).
+
 ## Data Sources
 
 The canvas consumes data produced by `lily.ts`:
