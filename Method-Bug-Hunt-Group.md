@@ -130,6 +130,7 @@ Report concisely:
 - **File inventory:** list with purpose, encoding, last modified, size.
 - **Schema drift:** where two files that should share a structure do not.
 - **Emotional indicators:** inconsistent formatting, mixed line endings, hand-edited vs generated.
+- **Architecture docs:** after completing the pre-group report, check `wiki/Architecture.md` for architecture pages related to the group. If one exists, read it before proceeding with static analysis. Architecture pages contain cross-cutting knowledge that refactor reports do not cover.
 
 ### Step 2: Static analysis with checklist
 
@@ -260,6 +261,8 @@ git push origin master
 ```
 
 If push fails, stop and ask the user.
+
+After writing and pushing the group refactor report, review whether the session revealed cross-cutting architectural knowledge. If so, run `method-update-architecture-doc.md` to capture it. Record in `temp/HANDOVER.md` whether architecture docs were updated.
 
 ### Step 7: Record learning
 

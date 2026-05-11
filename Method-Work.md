@@ -37,6 +37,7 @@ At the end of each step, append the step number and a structured summary to `tem
    - Existing test coverage for the affected files.
    - The `method-publish.md` procedure if you have not published recently.
    - **Open PR overlap check:** list your open PRs (`gh pr list --repo wainwmr/spem-player --state open --author '@me' --json number,title`) and note any that touch the same files as this ticket. If overlap exists, flag it in Step 3.
+   - After reading refactor reports, check `wiki/Architecture.md` for architecture pages relevant to the ticket's Area. If an architecture page exists, read it before proceeding. Architecture pages contain cross-cutting knowledge that refactor reports do not cover.
 
 2. Evaluate spec consistency.
 
@@ -141,6 +142,7 @@ At the end of each step, append the step number and a structured summary to `tem
     - Mark fixed items as closed and link to the ticket.
     - Add any new tickets created during the work.
     - Validate and push the wiki.
+    - After updating refactor reports, review whether the work revealed cross-cutting architectural knowledge. If so, run `method-update-architecture-doc.md` to capture it. Record in `temp/HANDOVER.md` whether architecture docs were updated.
 
 17. Tidy.
 

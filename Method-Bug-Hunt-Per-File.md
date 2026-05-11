@@ -166,6 +166,7 @@ Report concisely:
 - **Existing investigations:** count and brief list. These must be carried forward into the new refactor report and validated against current code.
 - **Code character:** error proneness, dominant bug categories expected, emotional indicators (console.log density, dead code, commented-out attempts).
 - **Test files:** which test files exist for this source file.
+- **Architecture docs:** after completing the pre-file report, check `wiki/Architecture.md` for architecture pages related to the target file. If one exists, read it before proceeding with static analysis. Architecture pages contain cross-cutting knowledge that refactor reports do not cover.
 
 ### Step 2: Test coverage assessment
 
@@ -472,6 +473,8 @@ git push origin master
 If push fails, stop and ask the user.
 
 Probe results live in working data files (not the report) and are deleted after ticketing. Only confirmed findings go into the report.
+
+After writing and pushing the refactor report, review whether the session revealed cross-cutting architectural knowledge. If so, run `method-update-architecture-doc.md` to capture it. Record in `temp/HANDOVER.md` whether architecture docs were updated.
 
 ### Step 9: Record learning
 

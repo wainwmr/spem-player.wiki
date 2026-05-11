@@ -12,7 +12,7 @@ At the end of each **phase**, append a structured summary to `temp/HANDOVER.md` 
 2. Evaluation complete (after Step 5)
 3. Bob consultation complete (after Step 7)
 4. Specification posted (after Step 8)
-5. Session wrap-up (after Step 11)
+5. Session wrap-up (after Step 12)
 
 If context compaction occurs, read `temp/HANDOVER.md` to determine the current step.
 
@@ -73,6 +73,7 @@ Before deciding, quote the first three sections of the issue body. If any sectio
 ### Step 3: Read prior investigation and source code
 
 - For every file the ticket touches, consult [File Mappings](File-Mappings) to find the group's refactor report, then read that report first. The refactor report is the canonical prior investigation. Do not re-discover what is already documented.
+- After reading refactor reports, check `wiki/Architecture.md` for architecture pages relevant to the ticket's Area. If an architecture page exists for the Area, read it before proceeding with source code analysis. Architecture pages contain cross-cutting knowledge that refactor reports do not cover.
 - Then read the ticket, any existing comments, and the relevant source files. Do not skim; read enough to understand the context:
   - For **application areas** (UI, Score, Canvas, Controls, Lily, Config): understand data structures, control flow, and rendering behaviour.
   - For **Tooling or Test areas**: understand the build pipeline, CI setup, existing tool configuration, and any relevant external tool documentation. Deep application logic is usually not required.
@@ -191,11 +192,22 @@ Run `gh issue edit <number> --add-label specified`.
 
 Do **not** change the board status. The item remains in **Todo**.
 
-### Step 10: Post-mortem and learning capture
+### Step 10: Architecture knowledge capture
+
+Review the specification for cross-cutting architectural knowledge:
+
+- Does the specification reveal system-level mechanisms, data flows, or integration patterns not already documented in an architecture page?
+- Would a future agent working on a different ticket in the same area need to know this?
+
+If yes, run `method-update-architecture-doc.md` to capture the knowledge. Record in `temp/HANDOVER.md` whether architecture docs were updated.
+
+If no, record "No architecture update needed" and proceed.
+
+### Step 11: Post-mortem and learning capture
 
 After the specification is posted and the label is applied, review the session for process gaps before deciding whether any learning is needed.
 
-#### 10a. Consult Bob
+#### 11a. Consult Bob
 
 The agent plays both roles.
 
@@ -212,7 +224,7 @@ Kimi translates Bob's recommendations into concrete actions:
 - Repeatable process gaps → create a learning document in `scripts/learnings/` and append to `scripts/LEARNINGS.md`.
 - Method gaps → fix directly if low-risk, or add a reminder to `AGENTS-LOCAL.md` if discussion is needed.
 
-#### 10b. Decision gate
+#### 11b. Decision gate
 
 Create a learning **only** if the session reveals a tool, script, or method that needs retooling. A learning is a todo, not a historical record. The goal is zero open learnings.
 
@@ -223,7 +235,7 @@ If a persistent learning is needed:
 1. Write the learning document to `scripts/learnings/YYYY-MM-DD-specify-<topic>.md`. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
 2. Also write session continuity notes to `temp/HANDOVER.md`.
 
-#### 10c. Session continuity notes
+#### 11c. Session continuity notes
 
 Write to `temp/HANDOVER.md`:
 
@@ -238,7 +250,7 @@ Write to `temp/HANDOVER.md`:
 
 Include enough detail to survive compaction. Link the learning to the ticket number so future `work` or `bug-hunt` sessions can trace the context.
 
-### Step 11: Tidy
+### Step 12: Tidy
 
 1. Delete all temporary files created during specification (draft specs in `temp/`, working data dumps, scratch scripts).
 2. Verify `git status --short` shows no unexpected changes. Specify does not modify source code; any changes indicate an error.

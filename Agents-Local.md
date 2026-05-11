@@ -12,7 +12,9 @@ Local fork: `wainwright1000/spem-player`.
 
 - **Set:** 2026-05-11
 - **Ask on or after:** immediate
+- **Status:** Complete
 - **Question:** "Has the architecture knowledge base integration plan been progressed? Check: method-restructure-architecture.md created, Architecture-Canvas.md and Architecture-Controls.md created, refactor reports rationalised as pilot, four methods updated with input/output steps."
+- **Answer:** method-restructure-architecture.md created. Architecture-Canvas.md and Architecture-Controls.md created and committed. Refactor reports for MusicCanvas.ts and MusicControls.ts rationalised. method-update-architecture-doc.md created. Four methods (specify, work, bug-hunt-per-file, bug-hunt-group) updated with architecture input checks and shared output steps.
 
 ### Revisit script testing learnings
 
