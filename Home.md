@@ -40,7 +40,7 @@ Scripts that support the workflow live in `scripts/` and `~/.local/bin/`.
 - [Bye](Method-Bye) — see [Session Startup](Session-Startup)
 - [Delint](Method-Delint)
 - [Recover](Method-Recover)
-- [Restructure Architecture](Method-Restructure-Architecture) — periodic review of the architecture knowledge base
+- [Restructure Architecture](Method-Restructure-Architecture) — diff-driven review of architecture document structure and area alignment
 - [Update Architecture Doc](Method-Update-Architecture-Doc) — capture cross-cutting architectural knowledge
 - [Redo PR](Method-Redo-Pr) — reopen and rework a rejected PR
 - [Create Copilot](Method-Create-Copilot)
