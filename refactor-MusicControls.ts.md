@@ -6,18 +6,7 @@
 
 `src/ts/MusicControls.ts` (277 lines) implements the `music-controls` custom element: audio playback control, play/pause/loading icons, and input widgets for choir, part, and bar selection. It manages an HTML5 `Audio` element and synchronises playback position with the global bar state via `getBarFromTime` and `getTimeFromBar`.
 
-### Architecture
-
-- Extends `MusicElement`, inheriting attribute-change propagation and custom event dispatch.
-- Creates DOM elements (selects, input, SVG icons) in `connectedCallback()`.
-- Playback loop uses `requestAnimationFrame` to poll `audio.currentTime` and fire `music-controls-changed` events.
-- Audio file selection logic maps choir/part/recording to MP3 filenames.
-
-### Key data structures
-
-- `audio: Audio` — HTML5 Audio element.
-- `barinput`, `choirselect`, `partselect` — DOM input widgets.
-- `svgPlay`, `svgPause`, `svgLoading` — icon elements toggled via `style.display`.
+Cross-cutting architecture for audio playback, bar-to-time mapping, and the rAF synchronisation loop has moved to [Architecture-Controls](Architecture-Controls). Per-file specifics remain below.
 
 ## Code character
 
@@ -126,6 +115,7 @@ If the element is removed from the DOM while audio is playing, the Audio element
 ## Investigation items
 
 ### A. Audio load failure handling
+
 **Investigation document:** `scripts/investigations/MusicControls.ts-audio-load-failure-handling.md` (status: unprocessed)
 
 If `audio.src` is set to a non-existent file (network error, missing recording), the error is only visible in the browser console. There is no `error` event listener on the Audio element to reset the loading spinner or show feedback.
@@ -133,6 +123,7 @@ If `audio.src` is set to a non-existent file (network error, missing recording),
 **What would confirm this:** block the `/audio/` path in DevTools Network panel, click play, and observe whether the spinner stays indefinitely.
 
 ### B. setBar() accepts out-of-range bar values
+
 **Investigation document:** `scripts/investigations/MusicControls.ts-setbar-accepts-out-of-range-bar-values.md` (status: unprocessed)
 
 `setBar()` does not clamp `intbar` to the valid bar range (0 to `barCount`). A value of 140 or 141 passes through to `getTimeFromBar()`, which returns 0, silently resetting playback to the start. `#handleControlsChanged()` now clamps user input (fixed in #184), but programmatic calls via `setBar()` remain unvalidated.

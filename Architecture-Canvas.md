@@ -1,0 +1,105 @@
+# Architecture — Canvas Overview
+
+- **Generated:** 2026-05-11 HH:MM UTC
+- **Commit:** d62328d
+
+This page documents the `music-canvas` custom element and the Canvas 2D overview it renders. It is the canonical reference for any ticket touching `MusicCanvas.ts`, canvas rendering, colour theming, or the visual overview of all 40 parts.
+
+## Overview
+
+`MusicCanvas.ts` renders a single Canvas 2D overview showing all 8 choirs by 5 voice parts across 140 bars. The canvas displays singing ranges as coloured rectangles and animates pulses during playback. It handles mouse, touch, and wheel input for navigation.
+
+The canvas is a custom element extending `MusicElement`. It is instantiated once per page load (`<music-canvas>` in `index.html`).
+
+## Data Sources
+
+The canvas consumes data produced by `lily.ts`:
+
+- **`dict`** — a sparse array indexed by bar number. Each entry contains `Note` and `Rest` objects for that bar, tagged with choir and part indices.
+- **`ranges`** — an array of singing sections per choir/part, each with `{ from, to }` bar boundaries.
+
+Both are populated by `processLilypond()`, which parses the LilyPond source. `MusicCanvas` copies references to these globals during `#init()`. See `Architecture-Scores` for how `processLilypond()` works.
+
+## Rendering
+
+### Coordinate system
+
+The canvas internal resolution is 4000 by 1000 pixels (hardcoded in `MusicCanvas.ts`). This is independent of the CSS display size; the canvas is scaled to fit its container.
+
+Horizontal axis: bars 0 to 139 (140 total, including the intro bar). Each bar occupies an equal width slice.
+
+Vertical axis: 40 rows, one per voice part, grouped by choir. Top to bottom:
+
+```text
+Choir I:  Soprano, Alto, Tenor, Baritone, Bass
+Choir II: Soprano, Alto, Tenor, Baritone, Bass
+...
+Choir VIII: Soprano, Alto, Tenor, Baritone, Bass
+```
+
+### Singing ranges
+
+For each choir/part, `draw()` iterates over `ranges` and draws a filled rectangle for every singing section. The rectangle spans from `range.from` to `range.to` horizontally and covers the part's vertical row.
+
+### Colour model
+
+Choir colours are HSL values loaded from CSS custom properties:
+
+```css
+--color-c1: 360;
+--color-c2: 320;
+--color-c3: 30;
+--color-c4: 50;
+--color-c5: 110;
+--color-c6: 150;
+--color-c7: 190;
+--color-c8: 220;
+```
+
+The `colors()` function in `common.ts` reads these at runtime. The canvas uses `hsl(hue, 100%, 50%)` for each choir's rectangles.
+
+Selected part highlighting: the currently selected choir/part combination is drawn at full opacity; all others are dimmed.
+
+### Pulse animation
+
+During playback, a vertical line advances across the canvas at the current bar position. The pulse fades using `requestAnimationFrame` and an ease-out cubic function.
+
+## Input Handling
+
+### Mouse and touch
+
+`#getMousePos()` and `#getTouchPos()` convert viewport coordinates to canvas coordinates, accounting for padding and CSS scaling. They return a `{ choir, part, bar }` position object.
+
+**Coordinate transformation formula:** the canvas element's `clientWidth` and `clientHeight` are used to scale from CSS pixels to canvas internal coordinates. Padding is subtracted before scaling.
+
+**Narrow viewport bug:** on viewports below ~400px, the padding calculation can produce incorrect bar indices. See [#204](https://github.com/wainwmr/spem-player/issues/204).
+
+### Wheel events
+
+Wheel events scroll the score horizontally. The canvas listens for `wheel` events and dispatches `music-canvas-scroll` to `index.ts`, which updates the bar position.
+
+### seek()
+
+`seek(pos, direction)` finds the next section boundary (singing to resting or resting to singing) for the given choir. It is called on `Ctrl+ArrowLeft` and `Ctrl+ArrowRight` keyboard navigation.
+
+**Data source issue:** `seek()` currently checks `dict[intbar]`, which only contains notes at exact integer bar positions. Notes starting at fractional positions are missed. The `ranges` array is the correct data source for this operation.
+
+## DOM Lifecycle
+
+`connectedCallback()` initialises the canvas, attaches listeners, and calls `#init()` to run `processLilypond()`. `disconnectedCallback()` should remove all listeners, but currently only removes the `wheel` listener. The `click`, `mousemove`, and `touchstart` listeners leak because `.bind(this)` creates unremovable references. See [#203](https://github.com/wainwmr/spem-player/issues/203).
+
+## Performance Notes
+
+- `draw()` is called on every `requestAnimationFrame` during playback and on every state change.
+- A throttle guard (`secondsPassed < 0.01`) drops frames based on wall-clock time, not vsync.
+- `processLilypond()` runs inside `#init()`. Multiple canvas instances would trigger it multiple times, causing duplicate entries in `dict`. See [#178](https://github.com/wainwmr/spem-player/issues/178).
+
+## Implications for Features
+
+### Highlighting a specific part on the canvas (#96)
+
+The canvas already dims unselected parts. Highlighting a specific part would be a matter of adjusting opacity rules or adding a border. The canvas coordinate system makes this straightforward because parts are laid out in fixed rows.
+
+### Touch accuracy on mobile (#204)
+
+The coordinate transformation does not properly account for canvas padding on narrow viewports. Any fix must verify the math at multiple viewport widths.

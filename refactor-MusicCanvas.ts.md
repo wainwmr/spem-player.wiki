@@ -4,7 +4,9 @@
 
 ## File-level summary
 
-`src/ts/MusicCanvas.ts` (446 lines). Custom element extending `MusicElement` that renders a Canvas 2D overview of all 8 choirs by 5 parts across 140 bars. Parses LilyPond data to draw singing ranges with HSL choir colours and pulse animations during playback. Handles mouse, touch, and wheel input.
+`src/ts/MusicCanvas.ts` (446 lines). Custom element extending `MusicElement` that renders a Canvas 2D overview of all 8 choirs by 5 parts across 140 bars.
+
+Cross-cutting architecture for Canvas rendering, coordinate systems, colour model, and input handling has moved to [Architecture-Canvas](Architecture-Canvas). Per-file specifics remain below.
 
 ## Code character
 

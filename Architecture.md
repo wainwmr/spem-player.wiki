@@ -6,4 +6,16 @@ Agents should read the relevant architecture page before specifying or working o
 
 ## Pages
 
-- [Scores and SVG Rendering](Architecture-Scores) — how LilyPond generates SVGs, how the app loads and parses them, and what the DOM looks like
+| Area | Architecture page | Related files |
+| --- | --- | --- |
+| Score, Lily | [Scores and SVG Rendering](Architecture-Scores) | [MusicScore.ts](refactor-MusicScore.ts), [lily.ts](refactor-lily.ts) |
+| Canvas | [Canvas Overview](Architecture-Canvas) | [MusicCanvas.ts](refactor-MusicCanvas.ts) |
+| Controls, Audio | [Audio and Playback Controls](Architecture-Controls) | [MusicControls.ts](refactor-MusicControls.ts) |
+
+## Linkback policy
+
+When a refactor report links to an architecture page, the architecture page must link back to that file. The table above serves as the canonical mapping. When a new link is created from a refactor report to an architecture page, add the file to the relevant row in this table.
+
+## Contributing
+
+Create a new architecture page when a deep-dive or bug hunt reveals cross-cutting knowledge that is relevant to multiple files or tickets. Do not duplicate per-file specifics that belong in refactor reports. If unsure whether knowledge is cross-cutting, consult Bob.
