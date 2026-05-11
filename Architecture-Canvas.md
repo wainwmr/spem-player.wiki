@@ -1,6 +1,6 @@
 # Architecture — Canvas Overview
 
-- **Generated:** 2026-05-11 HH:MM local time
+- **Generated:** 2026-05-11 HH:MM UTC
 - **Commit:** d62328d
 
 This page documents the `music-canvas` custom element and the Canvas 2D overview it renders. It is the canonical reference for any ticket touching `MusicCanvas.ts`, canvas rendering, colour theming, or the visual overview of all 40 parts.

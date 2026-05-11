@@ -21,6 +21,8 @@ If context compaction occurs, read `temp/HANDOVER.md` to determine the current s
 ```markdown
 ## Specify Session — YYYY-MM-DD
 
+Get the current date from the system: `[System.DateTime]::Now.ToString("yyyy-MM-dd")`. Do not use cached or assumed times.
+
 ### Ticket
 - #NNN: <title>
 

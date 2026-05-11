@@ -119,6 +119,8 @@ If a section has no content, write "None identified." Do not omit sections.
 - **Scope:** <list of files covered>
 ```
 
+Get the current local time from the system: `[System.DateTime]::Now.ToString("yyyy-MM-dd HH:mm:ss")`. Do not use cached or assumed times.
+
 After writing the report, validate it with the refactor report validator if appropriate. Group reports may fail a per-file validator; note the limitation in the header and move on.
 
 Then commit and push:

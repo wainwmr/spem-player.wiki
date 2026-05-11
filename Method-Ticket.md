@@ -15,6 +15,8 @@ At the end of each checkpoint step, append a structured summary to `temp/HANDOVE
 ```markdown
 ## Ticket Session — YYYY-MM-DD
 
+Get the current date from the system: `[System.DateTime]::Now.ToString("yyyy-MM-dd")`. Do not use cached or assumed times.
+
 ### Ticket
 - Title: <proposed title>
 - Bob consulted: yes / no
