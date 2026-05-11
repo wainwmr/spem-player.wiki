@@ -89,6 +89,12 @@ git push origin master
 
 If push fails, stop and ask the user.
 
+### Step 8: Trigger restructure review
+
+After committing architecture changes, run `method-restructure-architecture.md` to review the updated documents for structural clarity and area alignment. The diff gate in the restructure method will assess whether the changes are substantial enough to warrant a full review. If the gate passes, the restructure method performs the audit.
+
+Record in `temp/HANDOVER.md` whether the restructure review was triggered and what it found.
+
 ## Integration with Other Methods
 
 This method is referenced from:
