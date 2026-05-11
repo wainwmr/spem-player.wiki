@@ -113,7 +113,7 @@ If a section has no content, write "None identified." Do not omit sections.
 #### Header block at the top of the file
 
 ```markdown
-- **Generated:** YYYY-MM-DD
+- **Generated:** YYYY-MM-DD HH:MM UTC
 - **Commit:** <short git rev-parse HEAD>
 - **Scope:** <list of files covered>
 ```

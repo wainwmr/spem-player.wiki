@@ -61,8 +61,14 @@ Run `gh issue view <number>` and cross-check against `gh project item-list 2 --o
 
 ### Step 2: Determine spec vs re-spec
 
-- If the ticket status is **Todo**, no `specified` label is present, and no specification comment exists, treat as **specification**.
-- If the ticket has the `specified` label (or a specification comment already exists), treat as **re-specification**. Read the existing specification. The agent will later post a delta comment showing only what is new, corrected, or withdrawn.
+**Warning:** A specification can live in the issue body, not just in comments or labels. Do not assume a ticket lacks a specification just because the `specified` label is absent. Read the body. If it contains Description, Recommended fix, Test plan, or Notes sections with technical detail, it is already specified.
+
+- If the issue body contains a specification (Description, Recommended fix, Test plan, or Notes with technical detail), or the ticket has the `specified` label, or a specification exists in a comment, treat as **re-specification**. Read the existing specification. The agent will later post a delta comment showing only what is new, corrected, or withdrawn.
+- Only if the body is empty or contains only a title with no technical detail, and no `specified` label or specification exists elsewhere, treat as **specification**.
+
+#### Verification gate
+
+Before deciding, quote the first three sections of the issue body. If any section contains technical detail, it is a specification.
 
 ### Step 3: Read prior investigation and source code
 
@@ -142,6 +148,7 @@ Before writing the specification (Step 8), verify:
 - [ ] Duplicate scan is complete (no unhandled duplicates).
 - [ ] Ticket claims are evaluated (no stale references or contradictions).
 - [ ] Bob consultation is recorded in `HANDOVER.md` (if conducted).
+- [ ] Title was updated via `gh issue edit` if Step 5 flagged it as poor.
 
 If any are missing, return to the missing step. Do not write the specification until the analysis is solid.
 
