@@ -10,3 +10,5 @@ Run logoff checks before ending the session.
 2. Update all project documentation: `AGENTS.md`, `AGENTS-LOCAL.md`, and any active plans.
 3. Check for plans. For each plan, state which project or folder it belongs to (from its content or path context). Report the project, plan title, and status. Look for loose ends, stale items, or new reminders that need setting. Ask the user about anything unclear.
 4. Read `AGENTS-LOCAL.md` and report any upcoming reminders (future `Ask on or after` dates). Also check for a `## Logoff` section (or similar project-specific logoff instructions) and run any tasks listed there.
+
+5. Review session errors. Run `tests-local/method-review-session-errors.md` to capture tooling bugs and process gaps before the session ends.
