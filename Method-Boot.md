@@ -53,7 +53,7 @@ This method covers global, cross-project checks. Project-specific startup is del
 
 8. Delegate project-specific startup.
 
-   - Run the startup method defined in the project's `AGENTS-LOCAL.md` (typically `tests-local/method-startup.md`).
+   - If you are Kimi, then run the startup method defined in the project's `AGENTS-LOCAL.md` (typically `tests-local/method-startup.md`). If you are Copilot, then skip this step. If you are something else, please introduce yourself!
 
 9. Report briefly.
 

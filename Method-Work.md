@@ -138,6 +138,7 @@ At the end of each step, append the step number and a structured summary to `tem
 16. Update refactor reports for every file touched.
 
     - Refresh the commit hash and file hash.
+    - Update the `Updated:` date to the current date-time.
     - Update coverage percentages if tests were added.
     - Mark fixed items as closed and link to the ticket.
     - Add any new tickets created during the work.

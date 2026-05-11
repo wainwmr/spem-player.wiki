@@ -80,7 +80,7 @@ Conclude an investigation after action has been taken.
 
 5. **Update the refactor report** (mandatory).
 
-   Update `wiki/refactor-<File>.md` to state the conclusion. Preserve LF line endings (`newline="\n"` when writing); the wiki has `*.md text eol=lf` in `.gitattributes` and CRLF causes spurious diffs. Example:
+   Update `wiki/refactor-<File>.md` to state the conclusion. Update the `Updated:` date to the current date-time. Preserve LF line endings (`newline="\n"` when writing); the wiki has `*.md text eol=lf` in `.gitattributes` and CRLF causes spurious diffs. Example:
 
    ```markdown
    ### A. touchmove bound to handleCanvasClick

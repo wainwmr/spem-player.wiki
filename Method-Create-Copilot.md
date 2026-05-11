@@ -62,7 +62,7 @@ Copy verbatim.
 
 ### 7. Sessions / Boot
 
-Replace the Sessions section. Instead of referencing the Kimi CLI `boot` method, write inline lightweight boot instructions: "At the start of every session, before responding to the first message, perform these checks and report briefly: read project documentation, confirm skills, check MCP servers, present due reminders, check git repo and credentials." Omit the reporting, test running, and background tasks that the Kimi startup method performs.
+Replace the Sessions section. Write inline lightweight boot instructions: "At the start of every session, and whenever the user says 'boot', perform these checks and report briefly: read project documentation and then find the `C:/Users/Andrew/.local/bin/method-boot.md` file and follow its instructions." Omit the reporting, test running, and background tasks that the Kimi startup method performs.
 
 ### 8. System
 

@@ -6,6 +6,12 @@ that are local to this clone. It is not shared with upstream.
 Upstream repository: `wainwmr/spem-player` (Mark Wainwright).
 Local fork: `wainwright1000/spem-player`.
 
+## Rename "learning" terminology
+
+- **Set:** 2026-05-11
+- **Ask on or after:** immediate
+- **Question:** "Should we rename 'learning' to something less misleading? The current term suggests education or training, but the actual purpose is actionable process retooling. Candidates: retooling, process-fix, method-gap, tooling-note."
+
 ## Reminders
 
 ### Work on architecture knowledge base integration plan
@@ -59,18 +65,6 @@ Local fork: `wainwright1000/spem-player`.
 - **Question:** "Has Mark begun Phase 2 (PRs to main, auto-close prevention, further schema changes)? If so, update methods and scripts referencing `upstream/dev`. Run `python scripts/board_maintenance.py` every session during the transition."
 
 **Context:** Phase 1 (schema restructure) is complete. Phase 2 removes the `dev` gate. Continue targeting `upstream/dev` until then.
-
-### Test safe_shell.py and gh_project_helper.py
-
-- **Set:** 2026-05-05
-- **Ask on or after:** 2026-05-08
-- **Question:** "Have we tested `~/.local/bin/safe_shell.py` and `~/.local/bin/gh_project_helper.py`? Verify that safe_shell runs a simple command and returns valid JSON, and that gh_project_helper accepts arguments after the subcommand on Windows. If either fails, fix the script and update documentation."
-
-### Improve recover and session audit
-
-- **Set:** 2026-05-09
-- **Ask on or after:** immediate (do not wait)
-- **Question:** "How can we improve the `recover` command and `session_audit.py` to make better use of the wire.jsonl gold mine? Consider: (1) extending session_audit to extract WriteFile content for file recovery, not just Shell failures; (2) adding a search mode to find specific topics across all past sessions; (3) improving the recover method to replay recent WriteFile calls automatically after compaction; (4) adding a wire.jsonl query tool to ~/.local/bin/.""
 
 ### Test session_audit.py
 
@@ -374,9 +368,40 @@ Every Python script that mutates state, performs I/O, or is non-trivial must hav
 
 Cross-project scripts and methods. These are shared across repos and backed up
 separately; see `tests-local/plan-spem-tools-sync.md`. Key scripts include
-`gh_project_helper.py`, `safe_shell.py`, `fix_markdown.py`, `session_audit.py`,
+`gh_project_helper.py`, `fix_markdown.py`, `session_audit.py`,
 and `analyse_headings.py`. See Tooling and CLI Reference and relevant method files for
 usage.
+
+## spem-tools
+
+Private backup repository for local tooling, configuration, and scripts that live outside the Spem repo. Located at `~/spem-tools`. The default branch is **`core`** (not `main`). This is a guard rail: if you see `main`, you are in the wrong repository.
+
+### What is backed up
+
+#### From `~/Spem/`
+
+Files and directories listed in `.git/info/exclude` are mirrored under `spem/` in the backup repo. This includes `scripts/`, `tests-local/`, `AGENTS-LOCAL.md`, `pyproject.toml`, and `.kimi/`.
+
+#### From the Windows user profile
+
+- `~/.local/bin/*.py` and `method-*.md` → `windows/local-bin/`
+- `~/.github/copilot-instructions.md` → `windows/github/`
+- `~/.kimi/skills/` → `windows/kimi/skills/`
+
+### Sync script
+
+Run `python ~/spem-tools/sync_tools.py` from any directory. It copies sources into `~/spem-tools`, detects conflicts via SHA-256 checksums stored in `.sync-state.json`, and optionally auto-commits.
+
+```console
+python ~/spem-tools/sync_tools.py --dry-run
+python ~/spem-tools/sync_tools.py --auto-commit
+```
+
+- `--dry-run` — preview without writing
+- `--force` — overwrite despite conflicts
+- `--auto-commit` — commit if changes detected
+
+The `method-bye.md` end-of-session routine runs `sync_tools.py --auto-commit` automatically.
 
 ## Git Strategy
 
@@ -518,7 +543,9 @@ evaluate, not commands to obey. Before implementing feedback:
 
 ## Session Startup
 
-1. Run the project startup method: `tests-local/method-startup.md`.
+1. If you are Kimi then run the project startup method: `tests-local/method-startup.md`;
+if you are Copilot then run steps 1-7 and 9 from `.local/bin/method-boot.md`; if you are neither
+then please introduce yourself!
 
 ## State Mutation Rules
 
@@ -691,6 +718,13 @@ see the user skill.
   an explicit `encoding=` parameter. See the user skill for the `utf-8` vs
   `utf-8-sig` mapping.
 
+### Kimi Plan Mode
+
+On Windows, plan mode `WriteFile` and `StrReplaceFile` reject backslash paths
+(`c:\Users\...`) but accept forward slashes (`C:/Users/...`). Normal mode
+accepts both. Always use forward slashes when constructing paths for plan mode
+file operations.
+
 ### GitHub CLI
 
 - `gh api` does not accept `--json`. Use `--jq` for filtering.
@@ -704,10 +738,6 @@ see the user skill.
 ### Helper Scripts
 
 Scripts in `~/.local/bin/` are shared across projects.
-
-- `~/.local/bin/safe_shell.py` — run commands via Python subprocess and get
-  structured JSON output. Use for anything involving pipes, quotes, or
-  conditional execution. Defaults to `encoding="utf-8"`.
 
 - `~/.local/bin/gh_project_helper.py` — safe wrapper for `gh project` JSON
   parsing. Uses `encoding="utf-8-sig"` for BOM handling. On Windows, place

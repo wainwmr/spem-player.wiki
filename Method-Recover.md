@@ -29,7 +29,8 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
 
 2. Detect the context-loss event.
 
-   - Read `wire.jsonl` from the session directory. Search for messages with `"type": "CompactionBegin"` or `"type": "CompactionEnd"`.
+   - Read `wire.jsonl` from the session directory. The file format is a stream of JSON lines, each with `timestamp` and `message` keys; `message` contains `type` and `payload`. Use `~/.local/bin/wire_parse.py` to parse it rather than hand-rolling logic.
+   - Search for compaction markers with `wire_parse.find_compaction_markers(wire_path)`.
    - If `context.jsonl` exists, read it and search for `_system_prompt` or `_checkpoint` entries as a fallback.
    - Record the timestamp of the most recent `CompactionEnd` (or `CompactionBegin` if no `CompactionEnd` follows it).
    - If no compaction marker is found in the current session, repeat the search in the next most recent session directory. Compaction may have terminated the previous session.
@@ -49,10 +50,12 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
 
    - Identify every session that contains activity after the most recent `CompactionEnd`. This may include the session where compaction occurred and all subsequent sessions.
    - Read `wire.jsonl` from each relevant session, starting after the `CompactionEnd` timestamp.
-   - Collect all mutating tool calls (WriteFile, StrReplaceFile, Shell, Agent) and all user messages.
+   - Collect all mutating tool calls and all user messages. Delegate to `~/.local/bin/wire_parse.py`:
+     - `extract_user_prompts(wire_path, after_timestamp=...)` for user messages.
+     - `extract_tool_calls(wire_path, after_timestamp=..., tools=["Shell", "WriteFile", "StrReplaceFile", "Agent"])` for mutating tool calls.
    - Cross-reference against the reconstruction from step 3. Flag any post-compaction activity that touches files, commands, or topics related to the interrupted task for priority review in step 5.
-   - Do not write a temporary file to hold this data. Read directly from `wire.jsonl`.
-   - **Python scripts only:** Use temporary `.py` files for all `wire.jsonl` parsing logic. Do not use `python -c` one-liners in PowerShell. This is a hard rule, not a preference.
+   - Do not write a temporary file to hold this data. Read directly from `wire.jsonl` via `wire_parse.py`.
+   - **Python scripts only:** Use `wire_parse.py` for all `wire.jsonl` parsing logic. Do not use `python -c` one-liners in PowerShell. This is a hard rule, not a preference.
 
 5. Audit for errors.
 

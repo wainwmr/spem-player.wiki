@@ -102,6 +102,7 @@ Every finding is sorted into one of three buckets:
   ```markdown
 
   - **Generated:** YYYY-MM-DD HH:MM UTC
+  - **Updated:** YYYY-MM-DD HH:MM UTC
   - **Commit:** `git rev-parse --short HEAD` (7-12 characters; the validator rejects full 40-character hashes)
   - **Target file hash:** `git hash-object <path>`
 
@@ -295,6 +296,7 @@ For each attack vector identified in Step 1, write a test that deliberately forc
 - Force extremes: zero, negative, maximum, null, empty, rapid repetition, re-entrant calls.
 - Use the simplest possible assertion: `not.toThrow()`, bounds checks, or state verification.
 - If jsdom cannot force the condition (e.g., DPI scaling, actual touch gestures), test the state transition or event dispatch instead.
+- When probing custom elements, register the element class before instantiating it with `new`. Use `ClassName.define("tag-name")` or `document.createElement("tag-name")`. jsdom throws `TypeError: Invalid constructor` if the custom element is not in the registry.
 
 #### Memory quantification for suspected leaks
 

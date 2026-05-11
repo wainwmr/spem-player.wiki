@@ -57,9 +57,11 @@ If context compaction occurs, read `temp/HANDOVER.md` to determine which phase i
 
 Systematically audit a group of related files for static errors, configuration drift, dead data, schema inconsistencies, and cross-file contradictions. Unlike the per-source-file plan, this plan treats the group as a single corpus and produces one refactor report.
 
-The group model applies to any homogeneous file set: JSON configs, build scripts, SCSS partials, or LilyPond sources. This pilot targets JSON.
+The group model applies to any homogeneous file set: JSON configs, build scripts, SCSS partials, LilyPond sources, or SVG assets. This pilot targets JSON.
 
-**Output is a refactor report, not tickets.** JSON files contain data and configuration; they do not execute logic in the user-facing application (with rare exceptions like `spem.json`). User-facing bugs originating from JSON values are possible but must be proven via a runtime reproduction path before ticketing. Until proven, findings stay in the refactor report.
+**Default output is a refactor report, not tickets.** For non-executable groups (JSON, SCSS, SVG, LilyPond), files do not run application logic. User-facing bugs are possible but must be proven via a runtime reproduction path before ticketing. Until proven, findings stay in the refactor report.
+
+**Executable groups (shell scripts, build tools, grammar definitions)** may contain logic bugs, cross-platform failures, or conditional errors. For these groups, write probe tests where the appropriate runtime can force the condition. If a bug is confirmed, ticket it directly.
 
 ## Classification Principles
 
@@ -238,6 +240,7 @@ If a section has no content, write "None identified." Do not omit sections.
 ```markdown
 
 - **Generated:** YYYY-MM-DD HH:MM UTC
+- **Updated:** YYYY-MM-DD HH:MM UTC
 - **Commit:** `git rev-parse --short HEAD` (7-12 characters; the validator rejects full 40-character hashes)
 - **Scope:** <list of files covered>
 
@@ -353,9 +356,9 @@ Session files must not persist as parallel records. If a finding in a session fi
 
 - Target - One `.ts` source file - Homogeneous group of files
 - Output - `wiki/refactor-<filename>.md` - `wiki/refactor-<group>.md`
-- Test coverage - Mandatory section - Omitted (JSON has no tests)
-- Call frequency - Mandatory section - Omitted (JSON is data, not code)
-- Markers - HACK/TODO/BUG/ARGH scan - Omitted (JSON has no comments)
-- Attack vectors - Edge-forcing probe tests - Omitted (no executable logic)
+- Test coverage - Mandatory section - Omitted for non-executable groups (JSON, SCSS, SVG)
+- Call frequency - Mandatory section - Omitted for non-executable groups
+- Markers - HACK/TODO/BUG/ARGH scan - Omitted for groups without comments (JSON, SVG)
+- Attack vectors - Edge-forcing probe tests - Omitted for non-executable groups; apply for shell scripts, build tools, and grammar definitions
 - Consumption path - Implicit (source files are imported) - Explicit verification required
 - Cross-file analysis - Optional - Central to the methodology
