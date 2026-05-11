@@ -32,7 +32,7 @@ Check the session had activity worth reviewing:
 
 ### Step 2: Collect errors
 
-Gather all failures from the session.
+Gather all failures from the session. The canonical source is the wire.jsonl files in `~/.kimi/sessions/`.
 
 **Shell failures:**
 
@@ -40,11 +40,11 @@ Gather all failures from the session.
 python ~/.local/bin/session_audit.py --hours 1
 ```
 
-This outputs a JSON file with Shell failures. Read it and list each failure: command, error output, line number in wire.jsonl if available.
+This scans `~/.kimi/sessions/` and outputs a JSON file with Shell failures. Read it and list each failure: command, error output, line number in wire.jsonl if available.
 
 **Other tool failures:**
 
-Write a temporary Python script to scan the current session's wire.jsonl for non-Shell tool failures:
+Write a temporary Python script to scan the current session's wire.jsonl in `~/.kimi/sessions/` for non-Shell tool failures:
 
 ```python
 import json, os, glob

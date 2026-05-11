@@ -623,6 +623,12 @@ bye
 End-of-session wrap-up. See `~/.local/bin/method-handover.md` and `method-bye.md`.
 
 ```text
+review-session-errors
+```
+
+Analyse errors, unexpected results, and changes of direction from the current session. Identify tooling bugs and process gaps worth capturing as learnings. Run after `bye` but before ending the session. See `tests-local/method-review-session-errors.md`.
+
+```text
 learning
 learning show <topic-or-date>
 learning add <topic> [--source <method>]
