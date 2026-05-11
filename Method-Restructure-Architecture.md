@@ -2,105 +2,104 @@
 restructure-architecture
 ```
 
-Periodic review of the architecture knowledge base to prevent sprawl, duplication, and stale content.
+Diff-driven review of the architecture knowledge base. Run this method after significant changes to architecture documents, or on an ad-hoc basis.
 
 ## When to Run
 
 Run this method when:
 
-- A new architecture page has been created and you want to assess whether the overall structure still makes sense.
-- You notice overlap between two architecture pages.
-- An architecture page has grown beyond ~400 lines.
-- A board Area has been added, removed, or renamed.
+- An architecture page has been updated via `method-update-architecture-doc.md`.
+- You notice structural issues in an architecture page during normal work.
 - It has been more than two weeks since the last restructure review.
+
+Do not run after trivial edits (a few lines added or modified). The diff gate in Step 1 handles this.
 
 ## Meta-instruction
 
-Follow these instructions step by step. Do not proceed to the next step until the current step is fully completed.
+Follow these instructions step by step. Do not proceed until the current step is fully completed.
 
 Record progress in `temp/HANDOVER.md` under `## Restructure Architecture Session`.
 
 ## Steps
 
-### Step 1: Inventory
+### Step 1: Diff gate
 
-List all architecture pages:
+Read `scripts/.last_architecture_review`. If the file does not exist, treat this as the first review and proceed to Step 2.
+
+If the file exists, it contains a commit hash. Diff `wiki/Architecture-*.md` and `wiki/Architecture.md` against that commit:
 
 ```console
-git ls-files wiki/Architecture-*.md
+cd wiki
+git diff <last-review-commit> -- Architecture-*.md Architecture.md
 ```
 
-For each page, record:
+Assess whether the change is substantial. The default is to stop unless the change is clearly significant. Apply these heuristics:
 
-- Title
+- More than 30 lines changed across all architecture docs.
+- More than 10% of any single architecture file changed.
+- A new architecture file created.
+- An architecture file deleted.
+
+If none of these are met, record "Diff gate: change too small to review" in `temp/HANDOVER.md`, update the baseline (write the current commit hash to `scripts/.last_architecture_review`), and stop.
+
+If the change is substantial, record "Diff gate: significant change detected" and proceed to Step 2.
+
+### Step 2: Read corpus
+
+Read every `wiki/Architecture-*.md` page and `wiki/Architecture.md`. For each page, record:
+
+- Title and purpose
 - Line count
-- Last commit date
-- Areas covered
+- Top-level heading count
+- Any section with fewer than two sentences (nearly empty)
+- Any heading with more than five subheadings (overcrowded)
 
-### Step 2: Accuracy audit
+### Step 3: Read board Areas
 
-For each page, spot-check three claims against the current codebase:
+Query the GitHub Project board Area field to establish the canonical list of areas:
 
-1. A file path mentioned in the page.
-2. A data structure or API shape described.
-3. A behaviour or rendering mechanism explained.
-
-If any claim is stale, mark the page for update.
-
-### Step 3: Overlap check
-
-Read the opening paragraph of every pair of architecture pages. Ask:
-
-- Do two pages describe the same mechanism from different angles?
-- Could one page's content be moved into another without loss?
-- Is there a natural boundary that has been blurred?
-
-Record overlaps.
-
-### Step 4: Size check
-
-If any page exceeds ~400 lines, assess whether it should be split:
-
-- Are there clearly separable subtopics?
-- Would a reader looking for one topic be burdened by the other?
-- Does the table of contents already suggest a split?
-
-### Step 5: Linkback audit
-
-Open `wiki/Architecture.md`. Check the index table:
-
-- Every architecture page is listed.
-- Every area with an architecture page has a row.
-- Every row links to the relevant refactor reports.
-- No refactor report links to an architecture page that is not listed.
-
-### Step 6: Propose reorganisation
-
-If Steps 2–5 found any issues, write a proposal:
-
-```markdown
-## Restructure Proposal
-
-### Pages to update
-- <page>: <reason>
-
-### Pages to merge
-- <source> into <target>: <reason>
-
-### Pages to split
-- <page> into <new-page-1>, <new-page-2>: <reason>
-
-### Pages to create
-- <new-page>: <reason>
-
-### Pages to delete
-- <page>: <reason>
-
-### Index changes
-- <what to change in Architecture.md>
+```console
+python ~/.local/bin/gh_project_helper.py fields --project 2 --owner wainwmr
 ```
 
-If no issues found, stop and report: "No reorganisation needed."
+Record the current Area options. These are the authoritative areas.
+
+### Step 4: Per-document structure audit
+
+For each architecture page, assess structural clarity:
+
+1. **Heading hierarchy.** Are heading levels sequential (H1 → H2 → H3)? Are there skipped levels?
+2. **Subheading density.** Does any heading have more than five direct subheadings? If so, consider splitting or regrouping.
+3. **Empty sections.** Are there sections with fewer than two sentences? If so, merge into an adjacent section or expand.
+4. **Section purpose.** Does every section have a clear, single purpose? Sections that try to do two things should be split.
+5. **Readability.** Are the longest sections under 150 lines? If a section exceeds this, consider whether a sub-page is justified.
+
+Make structural edits directly: reorganise headings, merge thin sections, split overcrowded sections. Do not change factual content. Record each edit in `temp/HANDOVER.md`.
+
+### Step 5: Cross-document area audit
+
+Compare the architecture page coverage against the board Areas from Step 3:
+
+- **Gaps:** Are there board Areas with no architecture page? (e.g., UI, Config, Tooling)
+- **Overlaps:** Do two architecture pages cover the same Area?
+- **Mismatches:** Does an architecture page claim an Area that does not exist on the board?
+
+For each finding, note whether it is a problem or a legitimate difference. Not every Area needs an architecture page.
+
+### Step 6: Propose area changes
+
+If Step 5 found genuine gaps, overlaps, or mismatches that would improve clarity if resolved:
+
+1. Write a learning to `scripts/learnings/YYYY-MM-DD-architecture-areas.md`. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
+2. The learning should contain:
+   - The current area mapping
+   - The proposed change (merge, split, rename, or create)
+   - Rationale: why this improves clarity
+   - Impact: which pages and refactor reports would need updates
+
+Do not execute area changes. They require user consideration.
+
+If no area changes are needed, record "No area changes proposed" in `temp/HANDOVER.md`.
 
 ### Step 7: Consult Bob
 
@@ -108,35 +107,50 @@ The agent plays both roles.
 
 Bob gives recommendations on:
 
-- Whether the proposed reorganisation improves clarity or adds friction.
-- Whether any proposed split is premature (YAGNI).
-- Whether a proposed merge would lose useful detail.
-- Whether the index structure is scalable.
+- Whether the structural edits in Step 4 improve clarity or add friction.
+- Whether any structural edit risks losing useful detail.
+- Whether the area proposals in Step 6 are justified by current needs.
+- Whether the index structure in `Architecture.md` is scalable.
 
 Kimi translates Bob's recommendations into concrete actions:
 
-- Approve proposal → proceed to Step 8.
-- Modify proposal → revise and re-consult.
-- Reject proposal → record in `temp/HANDOVER.md` and stop.
+- Approve structural edits → proceed to Step 8.
+- Modify structural edits → revise and re-consult.
+- Reject structural edits → revert them, record in `temp/HANDOVER.md`, and proceed to Step 9.
 
-### Step 8: Execute reorganisation
+### Step 8: Commit structural changes
 
-If approved:
+If Bob approved the structural edits:
 
-1. Create, merge, split, or delete pages as proposed.
-2. Update `wiki/Architecture.md` index.
-3. Update all refactor reports that link to affected pages.
-4. Run `markdownlint-cli2` on all modified files.
-5. Run `python scripts/update_wiki.py` to sync and commit.
+1. Run `markdownlint-cli2` on all modified architecture pages.
+2. Run `python scripts/update_wiki.py` to sync and commit.
+3. Record which pages were changed in `temp/HANDOVER.md`.
 
-### Step 9: Tidy
+If no structural edits were made, record "No structural changes committed".
+
+### Step 9: Update baseline
+
+Write the current commit hash to `scripts/.last_architecture_review`:
+
+```console
+cd wiki
+git rev-parse HEAD > ../scripts/.last_architecture_review
+```
+
+This marks the review as complete. Future diff gates will compare against this commit.
+
+### Step 10: Tidy
 
 Record in `temp/HANDOVER.md`:
 
 ```markdown
 ### Tidy
-- Pages changed: <list>
-- Index updated: yes / no
-- Refactor reports updated: <list>
+- Diff gate passed: yes / no
+- Pages audited: <count>
+- Structural edits made: <count>
+- Area changes proposed: <count>
+- Baseline updated: yes / no
 - Working tree clean: yes / no
 ```
+
+Delete any temporary draft files created during the audit.
