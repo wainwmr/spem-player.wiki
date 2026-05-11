@@ -47,6 +47,7 @@ Scripts that support the workflow live in `scripts/` and `~/.local/bin/`.
 - [Update Copilot](Method-Update-Copilot)
 - [Investigation](Method-Investigation)
 - [Learning](Method-Learning)
+- [Review Session Errors](Method-Review-Session-Errors) — harvest tooling bugs and process gaps before session end
 - [Test New Script](Method-Test-New-Script)
 
 ## Bug Hunt Scope Files
