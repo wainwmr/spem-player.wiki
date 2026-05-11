@@ -1,5 +1,5 @@
-- **Generated:** 2026-05-10 09:18 UTC
-- **Commit:** 424a7e8
+- **Generated:** 2026-05-11
+- **Commit:** d62328d
 - **Target file hash:** d051cad3a5843b6b40f2d70774622c02bb3fd6ca
 
 ## File-level summary
@@ -171,3 +171,5 @@ If any custom element is missing from the DOM, the cast suppresses the TypeScrip
 - **[#235](https://github.com/wainwmr/spem-player/issues/235)** — parseURL sets NaN state when URL bar or choir parameters are non-numeric.
 - **[#236](https://github.com/wainwmr/spem-player/issues/236)** — `?dark=0` URL parameter has no effect; page always loads in dark mode.
 - **[#237](https://github.com/wainwmr/spem-player/issues/237)** — Score displays ALC choir labels when CotE recording is selected.
+- **[#240](https://github.com/wainwmr/spem-player/issues/240)** — ArrowUp and ArrowDown scroll page while changing choir.
+- **[#241](https://github.com/wainwmr/spem-player/issues/241)** — parseURL uses ALC intro beats for initial bar when CotE recording requested.
