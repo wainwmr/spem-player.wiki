@@ -22,3 +22,11 @@ Stuff it's a bit shit at:
 - it has attitudes to thinks like asking us for help (eg to install something, or for a plan B if something fails). You can address this somewhat by reading its thoughts and looking for times when commands fail to see what its faillback option is.
 
 - ``remembering'' to run lint after writing/editing a file.  Or remembering not introduce lint in the first place.
+
+## Kimi VS Code Extension Issues
+
+- The Thinking is so opaque.  Annoying, yes you can click to see, but that opens up such a lot that you then have scrolling issues. Copilot's interface is way better.
+- The extension doesn't have access to all of VS Code in the same way that the copilot chat window does. Many differences.
+- Kimi will keep agreeing to plan something with you, writing a plan (which you can't see) and then asking you to approve it! I've given up trying to improve that.  Now the work around is: find the WriteFile call just above her approve request. click it. select the full path of the plan file. (usually annoyingly long).  Ctrl-C (copy) Ctrl-P (open file) Ctrl-V Enter.  Then click around to get the md preview to show.  Then go back to the approve window and start typing my respons in the Custom response button...
+- TAKING CARE NEVER TO PRESS CTRL-ENTER FOR A NEW LINE because, UNLIKE THE MAIN CHAT, pressing ctrl-enter won't give you a new line but will instead send your half-finished incoherent rambling to kimi to misinterpret.  
+- Not that this happens a lot mind you... well, for a given definition of "a lot".
