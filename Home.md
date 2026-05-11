@@ -41,6 +41,7 @@ Scripts that support the workflow live in `scripts/` and `~/.local/bin/`.
 - [Delint](Method-Delint)
 - [Recover](Method-Recover)
 - [Restructure Architecture](Method-Restructure-Architecture) — periodic review of the architecture knowledge base
+- [Update Architecture Doc](Method-Update-Architecture-Doc) — capture cross-cutting architectural knowledge
 - [Redo PR](Method-Redo-Pr) — reopen and rework a rejected PR
 - [Create Copilot](Method-Create-Copilot)
 - [Update Copilot](Method-Update-Copilot)
