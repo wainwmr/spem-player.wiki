@@ -58,7 +58,7 @@ If updating an existing page:
 
 - Read the current page.
 - Merge the new content into the appropriate section. Do not append blindly; integrate.
-- Update the "Last updated" date if present.
+- Update the "Last updated" date to the current local time. Get the datetime from the system; do not use cached or assumed times.
 
 If creating a new page:
 

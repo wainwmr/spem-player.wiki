@@ -1,4 +1,4 @@
-- **Generated:** 2026-05-10 09:18 UTC
+- **Generated:** 2026-05-10 09:18 local time
 - **Commit:** 2e55307
 - **Target file hash:** ae29ca72e7ef0a7b1a89a88b5a8bcf945932d25d91818767f175d632bf4b4745
 
@@ -132,6 +132,7 @@ Empty strings evaluate to `0`, passing the filter. Empty tspans inside transform
 ## Investigation items
 
 ### A. Rapid choir switching race condition
+
 **Investigation document:** `scripts/investigations/MusicScore.ts-rapid-choir-switching-race-condition.md` (status: unprocessed)
 
 `setChoir()` (line 140) and `setScoreType()` (line 227) both call `await this.#loadScore()` without cancellation. Rapid consecutive calls (e.g., user pressing digit keys quickly) can interleave: the second load may overwrite `innerHTML` before the first load finishes its `getBars()` and `highlight()` calls. A probe with two rapid `setChoir()` calls passed, but the race may only manifest under slower network conditions or with distinct choirs where SVG load times differ.
@@ -139,6 +140,7 @@ Empty strings evaluate to `0`, passing the filter. Empty tspans inside transform
 **What would confirm this:** simulate rapid `setChoir()` calls with artificially delayed SVG imports and inspect `this.svg.isConnected` and `this.bars.length` after all promises settle.
 
 ### B. Duplicate bar positions from multi-staff SVG
+
 **Investigation document:** `scripts/investigations/MusicScore.ts-duplicate-bar-positions-from-multi-staff-svg.md` (status: unprocessed)
 
 `getBars()` collects all `<tspan>` elements containing numbers. In a multi-staff score, the same bar number may appear on multiple staves at the same x position, producing duplicate entries in the `bars` array. Duplicate positions would cause zero-width highlight bars (`width = bars[i] - bars[i-1] = 0`).
@@ -146,6 +148,7 @@ Empty strings evaluate to `0`, passing the filter. Empty tspans inside transform
 **What would confirm this:** log the `bars` array after loading and check for consecutive duplicate values.
 
 ### C. Malformed or missing viewBox handling
+
 **Investigation document:** `scripts/investigations/MusicScore.ts-malformed-or-missing-viewbox-handling.md` (status: unprocessed)
 
 `#loadScore()` at lines 122–125 parses the SVG `viewBox` attribute. If the attribute is missing or malformed, `viewBoxParts` may have fewer than 4 elements, producing `NaN`. This propagates to `getBars()` (line 264: `bars.push(this.svgWidth)`) and `scrollSmooth()` (line 211: `isNaN(width) ? this.svgWidth : width`), causing undefined scroll behaviour.

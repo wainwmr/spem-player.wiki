@@ -117,8 +117,8 @@ If a section has no content, write "None identified." Do not omit sections.
 #### Header block at the top of the file
 
 ```markdown
-- **Generated:** YYYY-MM-DD HH:MM UTC
-- **Updated:** YYYY-MM-DD HH:MM UTC
+- **Generated:** YYYY-MM-DD HH:MM local time
+- **Updated:** YYYY-MM-DD HH:MM local time
 - **Commit:** <short git rev-parse HEAD>
 - **Scope:** <list of files covered>
 ```
@@ -135,6 +135,12 @@ git push origin master
 ```
 
 If push fails, stop and ask the user.
+
+### Tidy
+
+1. Delete all session files (working notes, comparison scripts) in `temp/` and `probes/`.
+2. Do not delete refactor reports or method files.
+3. Verify `git status --short` shows no unexpected changes.
 
 ## Constraints
 

@@ -1,4 +1,4 @@
-- **Generated:** 2026-05-10 09:18 UTC
+- **Generated:** 2026-05-10 09:18 local time
 - **Commit:** 424a7e8
 - **Target file hash:** c1e28ce4fbdb188a950f640189a3d862e0cff0cb
 
@@ -105,16 +105,19 @@ Both functions loop `index < config.bartime[v].length` and access `config.bartim
 ## Investigation items
 
 ### A. Does `HDSQTIME` correctly handle all rounding scenarios?
+
 **Investigation document:** `scripts/investigations/common.ts-does-hdsqtime-correctly-handle-all-rounding-scenarios.md` (status: unprocessed)
 
 `HDSQTIME` (approximately 0.0575) is added before flooring. Test `toNum` with fractional inputs across the range `[-0.1, 0.1]` to verify the rounding behaviour matches the intended musical semantics. If `Math.round(nums)` produces the same results, the hack can be removed.
 
 ### B. What happens when `config.choirs` changes?
+
 **Investigation document:** `scripts/investigations/common.ts-what-happens-when-configchoirs-changes.md` (status: unprocessed)
 
 `colors()` hardcodes 8 hue reads. If the number of choirs in the configuration ever changes (e.g. a different edition of the piece), the function will silently miss hues or read non-existent properties. Confirm whether `config.choirs` is ever expected to vary.
 
 ### C. Are `bartime` and `barno` arrays guaranteed to be the same length?
+
 **Investigation document:** `scripts/investigations/common.ts-are-bartime-and-barno-arrays-guaranteed-to-be-the-same-lengt.md` (status: unprocessed)
 
 `getBarFromTime` and `getTimeFromBar` assume `bartime[v]` and `barno[v]` have matching lengths. The current configuration satisfies this, but there is no runtime guard. If the config drifts, one array will be traversed past the other's bounds.

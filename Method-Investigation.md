@@ -38,7 +38,7 @@ Create a new investigation document from template.
    - Read titles and suspicion sections. Use fuzzy matching on the symptom description, function, and behavioural anomaly.
    - If a candidate matches, present it and ask: "This investigation already exists: <title>. Update it, skip, or create a new one?"
 3. Populate template with known data:
-   - Date: today
+   - Date: today (get from system: `[System.DateTime]::Now.ToString("yyyy-MM-dd")`)
    - Source: `--source` flag or inferred from context
    - Status: `unprocessed`
 4. Append one line to `scripts/INVESTIGATIONS.md` under `## Unprocessed`.
@@ -80,7 +80,7 @@ Conclude an investigation after action has been taken.
 
 5. **Update the refactor report** (mandatory).
 
-   Update `wiki/refactor-<File>.md` to state the conclusion. Update the `Updated:` date to the current date-time. Preserve LF line endings (`newline="\n"` when writing); the wiki has `*.md text eol=lf` in `.gitattributes` and CRLF causes spurious diffs. Example:
+   Update `wiki/refactor-<File>.md` to state the conclusion. Update the `Updated:` date to the current local time. Get the datetime from the system; do not use cached or assumed times. Preserve LF line endings (`newline="\n"` when writing); the wiki has `*.md text eol=lf` in `.gitattributes` and CRLF causes spurious diffs. Example:
 
    ```markdown
    ### A. touchmove bound to handleCanvasClick

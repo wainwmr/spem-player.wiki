@@ -147,6 +147,26 @@ Read each file end to end. Apply categories adapted for JSON:
 - **Version drift:** Dependency versions in `package.json` vs installed versions in `node_modules` vs lockfile.
 - **Placeholder values:** Empty strings, `""`, `0`, `-1`, `null` where a real value is expected.
 
+#### Probe applicability by group type
+
+For executable groups, write probe tests that force edge conditions in the appropriate runtime:
+
+- **Shell scripts (`sh`):** Write bash probes in `probes/`. Execute with `bash probes/<name>.sh`.
+- **Ohm grammar (`ohm`):** Write Node.js probes that parse test inputs with the grammar. Execute with `npx tsx probes/<name>.ts`.
+- **LilyPond (`ly`):** Write LilyPond source files that exercise edge cases. Execute with `lilypond probes/<name>.ly`.
+- **Build tools / scripts:** Execute the tool with malformed inputs and verify error handling.
+
+For non-executable groups (JSON, SCSS, static SVG), probes are not applicable. Use code inspection and static analysis only.
+
+For rendering-sensitive groups (SCSS, SVG scores, Canvas), consider Playwright or Chrome DevTools screenshots to detect visual regressions. Note this in the test plan if ticketing.
+
+Probe principles (applicable groups only):
+
+- One probe per attack vector.
+- Force extremes: zero, negative, maximum, null, empty, rapid repetition.
+- Probes live in `probes/`, never in `src/test/`.
+- Delete probes after ticketing or recording findings.
+
 For each confirmed finding, document:
 
 - **Category** (from the list above).
@@ -239,12 +259,14 @@ If a section has no content, write "None identified." Do not omit sections.
 
 ```markdown
 
-- **Generated:** YYYY-MM-DD HH:MM UTC
-- **Updated:** YYYY-MM-DD HH:MM UTC
+- **Generated:** YYYY-MM-DD HH:MM local time
+- **Updated:** YYYY-MM-DD HH:MM local time
 - **Commit:** `git rev-parse --short HEAD` (7-12 characters; the validator rejects full 40-character hashes)
 - **Scope:** <list of files covered>
 
 ```
+
+Get the current datetime from the system before writing these fields. Do not use cached or assumed times from context. Run `[System.DateTime]::Now.ToString("yyyy-MM-dd HH:mm:ss")` for local time.
 
 After writing the report, validate it:
 

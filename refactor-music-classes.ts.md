@@ -11,7 +11,7 @@
 
 </div>
 
-- **Generated:** 2026-05-10 09:18 UTC
+- **Generated:** 2026-05-10 09:18 local time
 - **Commit:** 2e55307
 - **Target file hash:** 33eef7b5f2ad28449853d963a0fd5086bf1fce1f94f7c762d5399167963259a9
 

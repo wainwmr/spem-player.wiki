@@ -136,8 +136,8 @@ When the `remind` command is used, or when the user asks to "set a reminder":
 ```markdown
 ### <short title>
 
-- **Set:** YYYY-MM-DD
-- **Ask on or after:** YYYY-MM-DD
+- **Set:** YYYY-MM-DD (get from system: `[System.DateTime]::Now.ToString("yyyy-MM-dd")`)
+- **Ask on or after:** YYYY-MM-DD (get from system; do not use cached or assumed times)
 - **Question:** "<exact question to ask>"
 ```
 

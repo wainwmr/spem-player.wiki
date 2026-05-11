@@ -1,4 +1,4 @@
-- **Generated:** 2026-05-10 09:18 UTC
+- **Generated:** 2026-05-10 09:18 local time
 - **Commit:** `9b6bc37`
 - **Scope:** All score SVGs in `src/scores/` (Hugh Keyte and OUP editions)
 
@@ -32,7 +32,7 @@ The git history for `src/scores/` shows the most recent committed changes on 202
 
 The `buildScore.sh` script runs:
 
-```
+```sh
 sed -i '' -E '1,1s/ height="[0-9.]+[a-zA-Z]*"//g; 1,1s/ width="[0-9.]+[a-zA-Z]*"//g' "$svg"
 ```
 

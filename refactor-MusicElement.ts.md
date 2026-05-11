@@ -1,4 +1,4 @@
-- **Generated:** 2026-05-10 09:18 UTC
+- **Generated:** 2026-05-10 09:18 local time
 - **Commit:** 2e55307
 - **Target file hash:** 9218a9ca0ed70f1c955afa80368b78f9fb8f91bb210b6b6f65bc1b29eef3a2f1
 

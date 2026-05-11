@@ -101,12 +101,14 @@ Every finding is sorted into one of three buckets:
 
   ```markdown
 
-  - **Generated:** YYYY-MM-DD HH:MM UTC
-  - **Updated:** YYYY-MM-DD HH:MM UTC
+  - **Generated:** YYYY-MM-DD HH:MM local time
+  - **Updated:** YYYY-MM-DD HH:MM local time
   - **Commit:** `git rev-parse --short HEAD` (7-12 characters; the validator rejects full 40-character hashes)
   - **Target file hash:** `git hash-object <path>`
 
   ```
+
+  Get the current datetime from the system before writing these fields. Do not use cached or assumed times from context. Run `[System.DateTime]::Now.ToString("yyyy-MM-dd HH:mm:ss")` for local time.
 
 ### Investigation reminders
 
@@ -300,11 +302,15 @@ For each attack vector identified in Step 1, write a test that deliberately forc
 
 #### Memory quantification for suspected leaks
 
-When an attack vector suggests a memory leak (e.g., missing `removeEventListener`, accumulating rAF loops, growing arrays), write a one-off probe to quantify the leak:
+When an attack vector suggests a memory leak (e.g., missing `removeEventListener`, accumulating rAF loops, growing arrays), write a one-off probe to quantify the leak. Use Chrome DevTools Memory profiler or `performance.memory` (Chrome-only) to measure heap growth. Simulate a typical session duration (e.g., 100 connect/disconnect cycles or 10 minutes of playback).
 
-- Use Chrome DevTools Memory profiler or `performance.memory` (Chrome-only) to measure heap growth.
-- Simulate a typical session duration (e.g., 100 connect/disconnect cycles or 10 minutes of playback).
-- If the leak exceeds a few megabytes over a typical rehearsal session (couple of hours), ticket it with the measured numbers.
+Before ticketing, apply three criteria:
+
+1. **Magnitude:** Does the leak exceed a few megabytes over a typical session? A 4 KB timer reference is noise; an unbounded array of event listeners is not.
+2. **Growth pattern:** Is it bounded (leaks once, then stable) or unbounded (grows with every interaction)?
+3. **User impact:** Does it cause jank, freeze, or crash during normal use?
+
+A bounded, small leak is a refactor. An unbounded leak or one that causes visible degradation is a bug. Ticket bugs with measured numbers.
 
 #### Categories (see I)
 

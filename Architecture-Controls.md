@@ -1,6 +1,6 @@
 # Architecture — Audio and Playback Controls
 
-- **Generated:** 2026-05-11 HH:MM UTC
+- **Generated:** 2026-05-11 HH:MM local time
 - **Commit:** d62328d
 
 This page documents the `music-controls` custom element, the HTML5 Audio playback system, and the bar-to-time synchronisation mechanism. It is the canonical reference for any ticket touching `MusicControls.ts`, audio playback, input widgets, or the bar/time mapping.

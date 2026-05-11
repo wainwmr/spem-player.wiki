@@ -36,7 +36,7 @@ Create a new learning document from template.
 
 1. Generate filename: `scripts/learnings/YYYY-MM-DD-<topic>.md`.
 2. Populate template with known data:
-   - Date: today
+   - Date: today (get from system: `[System.DateTime]::Now.ToString("yyyy-MM-dd")`)
    - Source: `--source` flag or inferred from context
    - Status: `unprocessed`
 3. Append one line to `scripts/LEARNINGS.md`.

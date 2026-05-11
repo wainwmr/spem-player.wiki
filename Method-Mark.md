@@ -13,7 +13,7 @@ This is not a dashboard of raw data. It is a briefing: what Mark has been doing,
 1. Last seen.
 
    - `git log upstream/dev -1 --format="%H %ci %s"`
-   - Calculate elapsed time since that commit.
+   - Calculate elapsed time since that commit using the current system time. Do not use cached or assumed times. Run `[System.DateTime]::Now` for local time.
    - If less than 4 hours: "Mark was active this morning/afternoon."
    - If 4-12 hours: "Mark was active earlier today."
    - If 12-24 hours: "Mark was active yesterday."

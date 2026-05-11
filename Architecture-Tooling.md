@@ -1,7 +1,7 @@
 # Architecture — Tooling
 
-- **Generated:** 2026-05-11 19:30 UTC
-- **Updated:** 2026-05-11 19:30 UTC
+- **Generated:** 2026-05-11 19:30 local time
+- **Updated:** 2026-05-11 19:30 local time
 - **Commit:** d62328d
 
 This page documents the Vite build pipeline, Ohm.js grammar bundling, version injection, and test configuration. It is the canonical reference for any ticket touching `vite.config.ts`, the build scripts, or CI setup.

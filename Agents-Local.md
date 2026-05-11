@@ -14,6 +14,12 @@ Local fork: `wainwright1000/spem-player`.
 
 ## Reminders
 
+### Consistency check across methods
+
+- **Set:** 2026-05-11
+- **Ask on or after:** immediate
+- **Question:** "Have we checked method consistency across the suite? Specifically: (1) `method-specify.md` vs `method-work.md` — both touch refactor reports and architecture docs, but with different ordering and depth. Are they aligned? (2) `method-ticket.md` vs `method-publish.md` — both mutate board state; do they have consistent pre-flight checks? (3) All methods that mention `temp/HANDOVER.md` — is the handover structure consistent across methods? (4) Validator scripts — does `validate_refactor_report.py` cover all report types it claims to validate? (5) Wiki sync — `update_wiki.py` is referenced in multiple methods; is the sync procedure consistent?"
+
 ### Work on architecture knowledge base integration plan
 
 - **Set:** 2026-05-11

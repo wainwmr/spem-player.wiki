@@ -1,4 +1,4 @@
-- **Generated:** 2026-05-10 09:18 UTC
+- **Generated:** 2026-05-10 09:18 local time
 - **Commit:** 2e55307
 - **Scope:** `build/buildScore.sh`, `build/buildAllScores.sh`
 
@@ -25,7 +25,7 @@ Both scripts are syntactically valid Bash. They were validated conceptually (no 
 
 The `buildScore.sh` script uses macOS `sed` syntax:
 
-```
+```sh
 sed -i '' -E '1,1s/ height="[0-9.]+[a-zA-Z]*"//g; 1,1s/ width="[0-9.]+[a-zA-Z]*"//g' "$svg"
 ```
 

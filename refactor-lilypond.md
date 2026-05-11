@@ -1,4 +1,4 @@
-- **Generated:** 2026-05-10 09:18 UTC
+- **Generated:** 2026-05-10 09:18 local time
 - **Commit:** `9b6bc37`
 - **Scope:** All `.ly` files in `src/lilypond/` (Hugh Keyte and OUP editions)
 

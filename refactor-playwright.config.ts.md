@@ -1,6 +1,6 @@
 <!-- markdownlint-disable MD041 -->
 
-- **Generated:** 2026-05-10 09:18 UTC
+- **Generated:** 2026-05-10 09:18 local time
 - **Commit:** d62328d
 - **Target file hash:** 47f29b84c1ef2d23af42ea48898c3d6d9394d0f1
 
