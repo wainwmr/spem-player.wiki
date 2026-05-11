@@ -8,6 +8,12 @@ Local fork: `wainwright1000/spem-player`.
 
 ## Reminders
 
+### Work on architecture knowledge base integration plan
+
+- **Set:** 2026-05-11
+- **Ask on or after:** immediate
+- **Question:** "Has the architecture knowledge base integration plan been progressed? Check: method-restructure-architecture.md created, Architecture-Canvas.md and Architecture-Controls.md created, refactor reports rationalised as pilot, four methods updated with input/output steps."
+
 ### Revisit script testing learnings
 
 - **Set:** 2026-05-09

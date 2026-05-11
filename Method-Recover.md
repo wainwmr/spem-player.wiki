@@ -33,7 +33,9 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
    - If `context.jsonl` exists, read it and search for `_system_prompt` or `_checkpoint` entries as a fallback.
    - Record the timestamp of the most recent `CompactionEnd` (or `CompactionBegin` if no `CompactionEnd` follows it).
    - If no compaction marker is found in the current session, repeat the search in the next most recent session directory. Compaction may have terminated the previous session.
-   - If no context-loss marker is found in either session, report: "No compaction or context-loss event detected in the current or previous session. Recovery may not be needed." Stop.
+   - **If still no marker is found, keep searching backwards through older sessions.** The user invokes `recover` only when there is something to recover. Continue until you find either a compaction marker or significant work (mutating tool calls, detailed research, architecture discussions, ticket work).
+   - Once you find significant work, **go back further still** to ensure you capture the full context that led into it. The goal is to reconstruct the complete narrative, not just the endpoint.
+   - If you exhaust all sessions without finding any compaction marker or significant work, report what you searched and stop.
 
 3. Reconstruct the interrupted operation.
 
