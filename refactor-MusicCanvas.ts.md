@@ -1,6 +1,7 @@
 - **Generated:** 2026-05-10 09:18 UTC
-- **Commit:** 2e55307
-- **Target file hash:** 9051662025cbbdfd7bee55f464617d505e277c6b29c954ec07e9a6fe9f3b3ec2
+- **Updated:** 2026-05-11 20:45 UTC
+- **Commit:** d62328d
+- **Target file hash:** 4189819e35febf83970ef7fde3f440353061bb3f
 
 ## File-level summary
 
@@ -57,6 +58,14 @@ Coverage gaps categorised:
 
 `#getMousePos()` and `#getTouchPos()` use incorrect coordinate transformation formulas that do not properly account for canvas padding relative to CSS viewport width. On a 200px viewport, clicking the left edge returns bar 3 instead of 0.
 
+### [#244](https://github.com/wainwmr/spem-player/issues/244) — `seek()` throws TypeError when advancing through bars with no notes
+
+`seek()` at line 242 accesses `this.dict[intbar]` without a null guard (`?? []`). Line 233 has the correct guard, but line 242 does not. Triggered when Ctrl+ArrowRight or Ctrl+ArrowLeft hits a bar where the selected choir has no notes.
+
+### [#245](https://github.com/wainwmr/spem-player/issues/245) — Duplicate animation loops waste CPU and shimmer fails to restart on reconnect
+
+Two related rAF lifecycle issues. `play()` at line 248 starts a new `requestAnimationFrame` loop without checking if one is already running, causing `draw()` to run multiple times per frame. Separately, `disconnectedCallback()` cancels the shimmer loop but `#init()` returns early on reconnect, so the shimmer never restarts. Shares root cause with #203 (`#init()` early-return).
+
 ### [#202](https://github.com/wainwmr/spem-player/issues/202) — `play()` spawns duplicate animation loops
 
 Closed as duplicate of [#98](https://github.com/wainwmr/spem-player/issues/98). Same root cause (no stored rAF handle). Probe test and reproduction steps posted on #98.
@@ -99,9 +108,19 @@ This drops frames based on wall-clock time since the last draw, not vsync. On hi
 
 `processLilypond()` mutates global `dict` and `ranges`. Already ticketed as [#178](https://github.com/wainwmr/spem-player/issues/178). `MusicCanvas` copies the references at lines 103-104 instead of receiving them as return values.
 
+### 5. `isOnDevBranch` and `#drawDev()` are dead code in production
+
+**Location:** Lines 36-38 and 449-459.
+
+`isOnDevBranch` checks `document.body.dataset.branch`, which is only set in development builds. In production, `#drawDev()` returns immediately on every frame. The FPS counter code adds ~10 lines of dead weight and a DOM query per instance. Either remove it for production builds or guard the entire method with a compile-time constant.
+
 ## Investigation items
 
-None identified.
+### Async reconnect race during `#init()`
+
+If `disconnectedCallback()` fires while `await this.#init()` is still pending (for example, rapid DOM insertion and removal), the element may end up in a partially initialised state. The promise resolves after the element is disconnected, leaving listeners and animation loops attached to a detached canvas.
+
+**Confirmation needed:** Write a probe that connects, immediately disconnects, then reconnects the element while `processLilypond()` is still running. Check whether `this.canvas` is in the DOM and whether listeners are duplicated.
 
 ## Already tracked
 
@@ -121,3 +140,5 @@ Bugs already on the board for this file:
 - [#202](https://github.com/wainwmr/spem-player/issues/202) — (closed — completed) `play()` spawns duplicate animation loops (Closed as duplicate of #98)
 - [#203](https://github.com/wainwmr/spem-player/issues/203) — (Todo) `disconnectedCallback()` leaves canvas listeners and breaks reconnect (Specified)
 - [#204](https://github.com/wainwmr/spem-player/issues/204) — (Todo) Canvas click and touch return wrong bar on narrow viewports (Specified)
+- [#244](https://github.com/wainwmr/spem-player/issues/244) — (Todo) `seek()` throws TypeError when advancing through bars with no notes (Specified)
+- [#245](https://github.com/wainwmr/spem-player/issues/245) — (Todo) Duplicate animation loops waste CPU and shimmer fails to restart on reconnect (Specified)
