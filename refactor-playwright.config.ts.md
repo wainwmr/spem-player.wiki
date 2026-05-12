@@ -63,6 +63,6 @@ None identified.
 
 ## Already tracked
 
-- [#239](https://github.com/wainwmr/spem-player/issues/239) —
+- [#239](https://github.com/wainwmr/spem-player/issues/239) — (Todo)
   `reuseExistingServer` causes e2e tests to pass against stale build when
   preview server is already running.
