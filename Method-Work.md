@@ -155,9 +155,9 @@ At the end of each step, append the step number and a structured summary to `tem
     - `git checkout <starting-branch>`
     - Use the branch recorded in Step 0. If that branch no longer exists, default to `main`.
 
-19. Post-mortem and learning capture.
+19. Post-mortem and adjustment capture.
 
-    After the PR is published and the board is updated, review the session for process gaps before deciding whether any learning is needed.
+    After the PR is published and the board is updated, review the session for process gaps before deciding whether any adjustment is needed.
 
     ### 19a. Consult Bob
 
@@ -172,19 +172,19 @@ At the end of each step, append the step number and a structured summary to `tem
 
     Kimi translates Bob's recommendations into concrete actions:
 
-    - One-off glitches → record in `temp/HANDOVER.md` only; no persistent learning.
-    - Repeatable process gaps → create a learning document in `scripts/learnings/` and append to `scripts/LEARNINGS.md`.
+    - One-off glitches → record in `temp/HANDOVER.md` only; no persistent adjustment.
+    - Repeatable process gaps → create an adjustment document in `scripts/adjustments/` and append to `scripts/ADJUSTMENTS.md`.
     - Method gaps → fix directly if low-risk, or add a reminder to `AGENTS-LOCAL.md` if discussion is needed.
 
     ### 19b. Decision gate
 
-    Create a learning **only** if the session reveals a tool, script, or method that needs retooling. A learning is a todo, not a historical record. The goal is zero open learnings.
+    Create an adjustment **only** if the session reveals a tool, script, or method that needs retooling. An adjustment is a todo, not a historical record. The goal is zero open adjustments.
 
-    If no retooling is needed, write session continuity notes to `temp/HANDOVER.md` only and skip the persistent learning.
+    If no retooling is needed, write session continuity notes to `temp/HANDOVER.md` only and skip the persistent adjustment.
 
-    If a persistent learning is needed:
+    If a persistent adjustment is needed:
 
-    1. Write the learning document to `scripts/learnings/YYYY-MM-DD-work-<topic>.md`. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
+    1. Write the adjustment document to `scripts/adjustments/YYYY-MM-DD-work-<topic>.md`. Use the template in `tests-local/method-adjustment.md`. Set status to `unprocessed`. Append one line to `scripts/ADJUSTMENTS.md`.
     2. Also write session continuity notes to `temp/HANDOVER.md`.
 
     ### 19c. Session continuity notes
@@ -200,4 +200,4 @@ At the end of each step, append the step number and a structured summary to `tem
     - **Retooling needed:** yes / no
     ```
 
-    Include enough detail to survive compaction. Link the learning to the ticket number so future sessions can trace the context.
+    Include enough detail to survive compaction. Link the adjustment to the ticket number so future sessions can trace the context.

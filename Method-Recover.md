@@ -81,17 +81,17 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
 
    Bob gives recommendations on:
 
-   - Whether the error was caused by context loss (no learning needed) or a process gap (learning needed).
+   - Whether the error was caused by context loss (no adjustment needed) or a process gap (adjustment needed).
    - Whether any finding warrants retooling a script, method, or skill.
 
-   **Decision gate:** Create a learning **only** if the session reveals a tool, script, or method that needs retooling. A learning is a todo, not a historical record. The goal is zero open learnings.
+   **Decision gate:** Create an adjustment **only** if the session reveals a tool, script, or method that needs retooling. An adjustment is a todo, not a historical record. The goal is zero open adjustments.
 
-   - **One-off glitches or context-loss errors:** Record a brief note in `temp/HANDOVER.md` only; no persistent learning.
-   - **Repeatable process gaps where the rule was in context and was still violated:** Write a learning document to `scripts/learnings/YYYY-MM-DD-recover-<topic>.md`. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
+   - **One-off glitches or context-loss errors:** Record a brief note in `temp/HANDOVER.md` only; no persistent adjustment.
+   - **Repeatable process gaps where the rule was in context and was still violated:** Write an adjustment document to `scripts/adjustments/YYYY-MM-DD-recover-<topic>.md`. Use the template in `tests-local/method-adjustment.md`. Set status to `unprocessed`. Append one line to `scripts/ADJUSTMENTS.md`.
 
 7. Report completion.
 
-   Print a brief confirmation of what the recover method has done: which sessions were scanned, whether a compaction was found, how many issues were found, which were fixed immediately, and which were captured as learnings.
+   Print a brief confirmation of what the recover method has done: which sessions were scanned, whether a compaction was found, how many issues were found, which were fixed immediately, and which were captured as adjustments.
 
 8. Decide on the abandoned task.
 

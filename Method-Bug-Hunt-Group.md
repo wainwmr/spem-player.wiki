@@ -13,7 +13,7 @@ At the end of each **phase**, append a structured summary to `temp/HANDOVER.md` 
 3. Bob consultation (if needed)
 4. Classification
 5. Refactor report writing
-6. Session wrap-up (learning + post-mortem + tidy)
+6. Session wrap-up (adjustment + post-mortem + tidy)
 
 If context compaction occurs, read `temp/HANDOVER.md` to determine which phase is current.
 
@@ -289,9 +289,9 @@ If push fails, stop and ask the user.
 
 After writing and pushing the group refactor report, review whether the session revealed cross-cutting architectural knowledge. If so, run `method-update-architecture-doc.md` to capture it. Record in `temp/HANDOVER.md` whether architecture docs were updated.
 
-### Step 7: Record learning
+### Step 7: Record adjustment
 
-After the group audit is complete, capture local learnings:
+After the group audit is complete, capture local adjustments:
 
 1. Write to `temp/HANDOVER.md` for session continuity:
 
@@ -305,9 +305,9 @@ After the group audit is complete, capture local learnings:
 
 2. Consult Bob on whether any cross-cutting finding warrants retooling.
 
-   **Decision gate:** Create a learning **only** if the session reveals a tool, script, or method that needs retooling. A learning is a todo, not a historical record. The goal is zero open learnings.
+   **Decision gate:** Create an adjustment **only** if the session reveals a tool, script, or method that needs retooling. An adjustment is a todo, not a historical record. The goal is zero open adjustments.
 
-   If retooling is needed, write a persistent learning document to `scripts/learnings/YYYY-MM-DD-<group>-bug-hunt.md` for any cross-cutting local findings. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
+   If retooling is needed, write a persistent adjustment document to `scripts/adjustments/YYYY-MM-DD-<group>-bug-hunt.md` for any cross-cutting local findings. Use the template in `tests-local/method-adjustment.md`. Set status to `unprocessed`. Append one line to `scripts/ADJUSTMENTS.md`.
 
 Include enough detail to survive compaction. A future session must be able to read this and adjust the audit strategy.
 
@@ -340,9 +340,9 @@ Record in `temp/HANDOVER.md`:
 - **Reminders added:** <list>
 ```
 
-**Decision gate:** Create a learning **only** if the session reveals a tool, script, or method that needs retooling. A learning is a todo, not a historical record. The goal is zero open learnings.
+**Decision gate:** Create an adjustment **only** if the session reveals a tool, script, or method that needs retooling. An adjustment is a todo, not a historical record. The goal is zero open adjustments.
 
-If retooling is needed, write a persistent learning document to `scripts/learnings/YYYY-MM-DD-bug-hunt-post-mortem.md` for any post-mortem insights that apply beyond this session. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
+If retooling is needed, write a persistent adjustment document to `scripts/adjustments/YYYY-MM-DD-bug-hunt-post-mortem.md` for any post-mortem insights that apply beyond this session. Use the template in `tests-local/method-adjustment.md`. Set status to `unprocessed`. Append one line to `scripts/ADJUSTMENTS.md`.
 
 ### Step 9: Tidy
 

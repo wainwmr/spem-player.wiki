@@ -75,7 +75,7 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
 
 ## Learning capture
 
-After the sync is complete, review the session for process gaps before deciding whether any learning is needed.
+After the sync is complete, review the session for process gaps before deciding whether any adjustment is needed.
 
 ### Consult Bob
 
@@ -89,13 +89,13 @@ Bob gives recommendations on:
 
 Kimi translates Bob's recommendations into concrete actions:
 
-- One-off glitches → record in `temp/HANDOVER.md` only; no persistent learning.
-- Repeatable process gaps → create a learning document in `scripts/learnings/YYYY-MM-DD-sync-<topic>.md` and append to `scripts/LEARNINGS.md`.
+- One-off glitches → record in `temp/HANDOVER.md` only; no persistent adjustment.
+- Repeatable process gaps → create an adjustment document in `scripts/adjustments/YYYY-MM-DD-sync-<topic>.md` and append to `scripts/ADJUSTMENTS.md`.
 
 ### Decision gate
 
-Create a learning **only** if the session reveals a tool, script, or method that needs retooling. A learning is a todo, not a historical record. The goal is zero open learnings.
+Create an adjustment **only** if the session reveals a tool, script, or method that needs retooling. An adjustment is a todo, not a historical record. The goal is zero open adjustments.
 
 If no retooling is needed, write a brief note in `temp/HANDOVER.md` and move on.
 
-If a persistent learning is needed, write the learning document to `scripts/learnings/YYYY-MM-DD-sync-<topic>.md`. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
+If a persistent adjustment is needed, write the adjustment document to `scripts/adjustments/YYYY-MM-DD-sync-<topic>.md`. Use the template in `tests-local/method-adjustment.md`. Set status to `unprocessed`. Append one line to `scripts/ADJUSTMENTS.md`.

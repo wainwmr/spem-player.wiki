@@ -6,11 +6,13 @@ that are local to this clone. It is not shared with upstream.
 Upstream repository: `wainwmr/spem-player` (Mark Wainwright).
 Local fork: `wainwright1000/spem-player`.
 
-## Rename "learning" terminology
+## Rename "adjustment" terminology
 
 - **Set:** 2026-05-11
 - **Ask on or after:** immediate
+- **Status:** Complete
 - **Question:** "Should we rename 'learning' to something less misleading? The current term suggests education or training, but the actual purpose is actionable process retooling. Candidates: retooling, process-fix, method-gap, tooling-note."
+- **Answer:** Renamed to 'adjustment'. All files, methods, scripts, and references updated atomically.
 
 ## Reminders
 
@@ -28,7 +30,7 @@ Local fork: `wainwright1000/spem-player`.
 - **Question:** "Has the architecture knowledge base integration plan been progressed? Check: method-restructure-architecture.md created, Architecture-Canvas.md and Architecture-Controls.md created, refactor reports rationalised as pilot, four methods updated with input/output steps."
 - **Answer:** method-restructure-architecture.md created. Architecture-Canvas.md and Architecture-Controls.md created and committed. Refactor reports for MusicCanvas.ts and MusicControls.ts rationalised. method-update-architecture-doc.md created. Four methods (specify, work, bug-hunt-per-file, bug-hunt-group) updated with architecture input checks and shared output steps.
 
-### Revisit script testing learnings
+### Revisit script testing adjustments
 
 - **Set:** 2026-05-09
 - **Ask on or after:** 2026-05-23
@@ -78,11 +80,11 @@ Local fork: `wainwright1000/spem-player`.
 - **Ask on or after:** 2026-05-08
 - **Question:** "Have we tested `~/.local/bin/session_audit.py`? Run it and verify it finds sessions within the default lookback window, extracts Shell failures, and writes valid JSON to `temp/session_failures.json`. If it fails or produces no output, fix the script."
 
-### Categorise learnings by simplicity for auto-fixing
+### Categorise adjustments by simplicity for auto-fixing
 
 - **Set:** 2026-05-10
 - **Ask on or after:** 2026-05-17
-- **Question:** "Shall we categorise learnings by simplicity to allow auto-fixing with notification? Consider a triage system: trivial learnings (typo fixes, stale reference updates) could be auto-applied with a notification; non-trivial learnings (method changes, new scripts) always require explicit user agreement."
+- **Question:** "Shall we categorise adjustments by simplicity to allow auto-fixing with notification? Consider a triage system: trivial adjustments (typo fixes, stale reference updates) could be auto-applied with a notification; non-trivial adjustments (method changes, new scripts) always require explicit user agreement."
 
 ### Authoritative wiki plan
 
@@ -100,13 +102,13 @@ Local fork: `wainwright1000/spem-player`.
 
 - **Set:** 2026-05-10
 - **Ask on or after:** 2026-05-17
-- **Question:** "Shall we create the Agent Process project board on `wainwright1000`? Plan: create GitHub Project with custom fields (Type: reminder/learning/investigation, Status: todo/processed/stale, Due Date, Source), migrate open items from `AGENTS-LOCAL.md`, write `scripts/agent_process.py` to add/query items via `gh project` API, and optionally set up a scheduled Action to surface due reminders. Do spem-tools first."
+- **Question:** "Shall we create the Agent Process project board on `wainwright1000`? Plan: create GitHub Project with custom fields (Type: reminder/adjustment/investigation, Status: todo/processed/stale, Due Date, Source), migrate open items from `AGENTS-LOCAL.md`, write `scripts/agent_process.py` to add/query items via `gh project` API, and optionally set up a scheduled Action to surface due reminders. Do spem-tools first."
 
 ### Consider moving reminders to a database
 
 - **Set:** 2026-05-10
 - **Ask on or after:** 2026-05-24
-- **Question:** "Shall we move reminders out of `AGENTS-LOCAL.md` and into a structured database like `scripts/learnings/` and `scripts/investigations/`? Consider whether a simple JSON or YAML file per reminder would be easier to query and update."
+- **Question:** "Shall we move reminders out of `AGENTS-LOCAL.md` and into a structured database like `scripts/adjustments/` and `scripts/investigations/`? Consider whether a simple JSON or YAML file per reminder would be easier to query and update."
 
 ### Investigate GitHub offerings for reminder management
 
@@ -130,7 +132,7 @@ Local fork: `wainwright1000/spem-player`.
 
 - **Set:** 2026-05-10
 - **Ask on or after:** 2026-05-24
-- **Question:** "Shall we build a web interface for spem-tools? In brief: a dashboard showing board status with visual queue indicators (green/red), maintenance checks and last-run dates (CI, scripts, board config, audit markers, bug hunt), plus counts of investigations, reminders, and learnings. This needs a proper plan; treat as a feature request."
+- **Question:** "Shall we build a web interface for spem-tools? In brief: a dashboard showing board status with visual queue indicators (green/red), maintenance checks and last-run dates (CI, scripts, board config, audit markers, bug hunt), plus counts of investigations, reminders, and adjustments. This needs a proper plan; treat as a feature request."
 
 ### Create plan and reminder cleanup system
 
@@ -659,16 +661,16 @@ End-of-session wrap-up. See `~/.local/bin/method-handover.md` and `method-bye.md
 review-session-errors
 ```
 
-Analyse errors, unexpected results, and changes of direction from the current session. Identify tooling bugs and process gaps worth capturing as learnings. Run after `bye` but before ending the session. See `tests-local/method-review-session-errors.md`.
+Analyse errors, unexpected results, and changes of direction from the current session. Identify tooling bugs and process gaps worth capturing as adjustments. Run after `bye` but before ending the session. See `tests-local/method-review-session-errors.md`.
 
 ```text
-learning
-learning show <topic-or-date>
-learning add <topic> [--source <method>]
-learning process <topic-or-date>
+adjustment
+adjustment show <topic-or-date>
+adjustment add <topic> [--source <method>]
+adjustment process <topic-or-date>
 ```
 
-Manage local learnings — actionable insights about tooling, process and method gaps. Not for repo bugs or tech debt. See `tests-local/method-learning.md`.
+Manage local adjustments — actionable insights about tooling, process and method gaps. Not for repo bugs or tech debt. See `tests-local/method-adjustment.md`.
 
 ```text
 investigation

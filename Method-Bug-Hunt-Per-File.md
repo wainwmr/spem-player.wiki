@@ -17,7 +17,7 @@ At the end of each **phase**, append a structured summary to `temp/HANDOVER.md` 
 3. Bob consultation (if needed)
 4. Classification + ticketing
 5. Refactor report writing
-6. Session wrap-up (learning + post-mortem + tidy)
+6. Session wrap-up (adjustment + post-mortem + tidy)
 
 If context compaction occurs, read `temp/HANDOVER.md` to determine which files have been processed and which phase is current.
 
@@ -484,9 +484,9 @@ Probe results live in working data files (not the report) and are deleted after 
 
 After writing and pushing the refactor report, review whether the session revealed cross-cutting architectural knowledge. If so, run `method-update-architecture-doc.md` to capture it. Record in `temp/HANDOVER.md` whether architecture docs were updated.
 
-### Step 9: Record learning
+### Step 9: Record adjustment
 
-After all target files have been processed, capture local learnings:
+After all target files have been processed, capture local adjustments:
 
 1. Write to `temp/HANDOVER.md` for session continuity:
 
@@ -502,15 +502,15 @@ After all target files have been processed, capture local learnings:
 
 2. Consult Bob on whether any cross-cutting finding warrants retooling.
 
-   **Decision gate:** Create a learning **only** if the session reveals a tool, script, or method that needs retooling. A learning is a todo, not a historical record. The goal is zero open learnings.
+   **Decision gate:** Create an adjustment **only** if the session reveals a tool, script, or method that needs retooling. An adjustment is a todo, not a historical record. The goal is zero open adjustments.
 
-   If retooling is needed, write a persistent learning document to `scripts/learnings/YYYY-MM-DD-<file>-bug-hunt.md` for cross-cutting local findings (checklist gaps, probe effectiveness, tool misuse, method fixes). Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
+   If retooling is needed, write a persistent adjustment document to `scripts/adjustments/YYYY-MM-DD-<file>-bug-hunt.md` for cross-cutting local findings (checklist gaps, probe effectiveness, tool misuse, method fixes). Use the template in `tests-local/method-adjustment.md`. Set status to `unprocessed`. Append one line to `scripts/ADJUSTMENTS.md`.
 
-   Repo findings (bugs, refactors) stay in tickets and refactor reports; do not duplicate them as learnings.
+   Repo findings (bugs, refactors) stay in tickets and refactor reports; do not duplicate them as adjustments.
 
 3. If any investigation was processed during the session, update its status and result in `scripts/investigations/`.
    Update the file's refactor report (`wiki/refactor-<File>.md`) to state the conclusion.
-   Do not auto-create a learning unless the user explicitly asks.
+   Do not auto-create an adjustment unless the user explicitly asks.
 
 Include enough detail to survive compaction. A future session must be able to read this and adjust the hunt strategy.
 
@@ -544,9 +544,9 @@ Record in `temp/HANDOVER.md`:
 - **Reminders added:** <list>
 ```
 
-**Decision gate:** Create a learning **only** if the session reveals a tool, script, or method that needs retooling. A learning is a todo, not a historical record. The goal is zero open learnings.
+**Decision gate:** Create an adjustment **only** if the session reveals a tool, script, or method that needs retooling. An adjustment is a todo, not a historical record. The goal is zero open adjustments.
 
-If retooling is needed, write a persistent learning document to `scripts/learnings/YYYY-MM-DD-bug-hunt-post-mortem.md` for any post-mortem insights that apply beyond this session (method gaps, classification revisions, tool misuse). Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
+If retooling is needed, write a persistent adjustment document to `scripts/adjustments/YYYY-MM-DD-bug-hunt-post-mortem.md` for any post-mortem insights that apply beyond this session (method gaps, classification revisions, tool misuse). Use the template in `tests-local/method-adjustment.md`. Set status to `unprocessed`. Append one line to `scripts/ADJUSTMENTS.md`.
 
 ### Step 11: Tidy
 

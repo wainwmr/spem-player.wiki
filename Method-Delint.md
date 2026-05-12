@@ -15,7 +15,8 @@ Detect file type from extension and run the appropriate lint and fix pipeline.
    - MD024: duplicate headings (requires context; append numbers only
      if references are unaffected).
    - MD041: first line must be h1 (add or correct the title).
-4. Run `get_all_diagnostics` to check the VS Code Problems tab.
+4. Fix any remaining errors by rephrasing the text so it remains natural to read. Do not mechanically escape or backtick characters to silence a linter. If a lint error cannot be fixed without harming readability, ask the user before proceeding. Also consider whether the rule itself is wrong for this project; suggest editing `.markdownlint.json` to disable the rule.
+5. Run `get_all_diagnostics` to check the VS Code Problems tab.
 
 ### Pre-check guidance for agents
 

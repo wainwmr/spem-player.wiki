@@ -2,7 +2,7 @@
 review-session-errors
 ```
 
-Analyse errors, unexpected results, and changes of direction from the current session. Identify tooling bugs, process gaps, and method deficiencies worth capturing as learnings. Run after `bye` but before ending the session.
+Analyse errors, unexpected results, and changes of direction from the current session. Identify tooling bugs, process gaps, and method deficiencies worth capturing as adjustments. Run after `bye` but before ending the session.
 
 ## When to Run
 
@@ -115,14 +115,14 @@ For each distinct error or pattern, classify it:
 - **Agent discipline.** The agent violated a known rule. Examples: used Python one-liner in PowerShell, ignored `AGENTS-LOCAL.md` state mutation rule, proceeded without user approval.
 - **One-off glitch.** Unlikely to recur. Examples: transient network failure, GitHub API timeout, user cancelled a command.
 
-**Decision gate:** Only tooling bugs and process gaps become learnings. Agent discipline issues are recorded in `temp/HANDOVER.md` only unless they recur across three sessions. One-off glitches are discarded.
+**Decision gate:** Only tooling bugs and process gaps become adjustments. Agent discipline issues are recorded in `temp/HANDOVER.md` only unless they recur across three sessions. One-off glitches are discarded.
 
-### Step 5: Create learnings
+### Step 5: Create adjustments
 
 For each tooling bug or process gap:
 
-1. Write a learning document to `scripts/learnings/YYYY-MM-DD-<topic>.md`. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
-2. The learning must contain:
+1. Write an adjustment document to `scripts/adjustments/YYYY-MM-DD-<topic>.md`. Use the template in `tests-local/method-adjustment.md`. Set status to `unprocessed`. Append one line to `scripts/ADJUSTMENTS.md`.
+2. The adjustment must contain:
    - **Finding:** what failed and why.
    - **Action:** what to change (script fix, method update, new verification gate).
    - **Prevention:** how to avoid recurrence.
@@ -131,7 +131,7 @@ For each tooling bug or process gap:
 For agent discipline issues that recurred (three or more instances in the session):
 
 1. Record in `temp/HANDOVER.md` only.
-2. If the same discipline issue appears in the next session, escalate to a learning.
+2. If the same discipline issue appears in the next session, escalate to an adjustment.
 
 ### Step 6: Report
 
@@ -152,7 +152,7 @@ Agent discipline: <count>
 One-offs discarded: <count>
 ```
 
-Ask the user: "Shall I create learning documents for the tooling bugs and process gaps?" Wait for explicit confirmation before writing learnings.
+Ask the user: "Shall I create adjustment documents for the tooling bugs and process gaps?" Wait for explicit confirmation before writing adjustments.
 
 ### Step 7: Tidy
 

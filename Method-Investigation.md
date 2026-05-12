@@ -95,9 +95,9 @@ Conclude an investigation after action has been taken.
 
    Move the index line from `## Unprocessed` to `## Processed` in `scripts/INVESTIGATIONS.md`.
 
-7. **Optional learning.**
+7. **Optional adjustment.**
 
-   Only if the user explicitly asks: run `learning add` to create a learning document. Do not auto-create.
+   Only if the user explicitly asks: run `adjustment add` to create an adjustment document. Do not auto-create.
 
 ## Template
 

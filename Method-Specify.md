@@ -205,9 +205,9 @@ If yes, run `method-update-architecture-doc.md` to capture the knowledge. Record
 
 If no, record "No architecture update needed" and proceed.
 
-### Step 11: Post-mortem and learning capture
+### Step 11: Post-mortem and adjustment capture
 
-After the specification is posted and the label is applied, review the session for process gaps before deciding whether any learning is needed.
+After the specification is posted and the label is applied, review the session for process gaps before deciding whether any adjustment is needed.
 
 #### 11a. Consult Bob
 
@@ -222,19 +222,19 @@ Bob gives recommendations on:
 
 Kimi translates Bob's recommendations into concrete actions:
 
-- One-off glitches → record in `temp/HANDOVER.md` only; no persistent learning.
-- Repeatable process gaps → create a learning document in `scripts/learnings/` and append to `scripts/LEARNINGS.md`.
+- One-off glitches → record in `temp/HANDOVER.md` only; no persistent adjustment.
+- Repeatable process gaps → create an adjustment document in `scripts/adjustments/` and append to `scripts/ADJUSTMENTS.md`.
 - Method gaps → fix directly if low-risk, or add a reminder to `AGENTS-LOCAL.md` if discussion is needed.
 
 #### 11b. Decision gate
 
-Create a learning **only** if the session reveals a tool, script, or method that needs retooling. A learning is a todo, not a historical record. The goal is zero open learnings.
+Create an adjustment **only** if the session reveals a tool, script, or method that needs retooling. An adjustment is a todo, not a historical record. The goal is zero open adjustments.
 
-If no retooling is needed, write session continuity notes to `temp/HANDOVER.md` only and skip the persistent learning.
+If no retooling is needed, write session continuity notes to `temp/HANDOVER.md` only and skip the persistent adjustment.
 
-If a persistent learning is needed:
+If a persistent adjustment is needed:
 
-1. Write the learning document to `scripts/learnings/YYYY-MM-DD-specify-<topic>.md`. Use the template in `tests-local/method-learning.md`. Set status to `unprocessed`. Append one line to `scripts/LEARNINGS.md`.
+1. Write the adjustment document to `scripts/adjustments/YYYY-MM-DD-specify-<topic>.md`. Use the template in `tests-local/method-adjustment.md`. Set status to `unprocessed`. Append one line to `scripts/ADJUSTMENTS.md`.
 2. Also write session continuity notes to `temp/HANDOVER.md`.
 
 #### 11c. Session continuity notes
@@ -250,7 +250,7 @@ Write to `temp/HANDOVER.md`:
 - **Retooling needed:** yes / no
 ```
 
-Include enough detail to survive compaction. Link the learning to the ticket number so future `work` or `bug-hunt` sessions can trace the context.
+Include enough detail to survive compaction. Link the adjustment to the ticket number so future `work` or `bug-hunt` sessions can trace the context.
 
 ### Step 12: Tidy
 
@@ -268,7 +268,7 @@ If the ticket is assigned to Mark, still assess and specify it unless Mark has e
 
 ## Specification Quality Feedback Loop
 
-A specification is a hypothesis. If a PR based on it is later rejected because the specification was incomplete, wrong, or led to poor tests, update the specification comment with a delta (see Step 8, re-specification) and record the learning in `temp/HANDOVER.md`. Link the learning to the ticket so future `redo-pr` sessions can trace the root cause.
+A specification is a hypothesis. If a PR based on it is later rejected because the specification was incomplete, wrong, or led to poor tests, update the specification comment with a delta (see Step 8, re-specification) and record the adjustment in `temp/HANDOVER.md`. Link the adjustment to the ticket so future `redo-pr` sessions can trace the root cause.
 
 If blocked by a question for Mark:
 

@@ -32,11 +32,11 @@ Run project-specific startup checks for the Spem Player project.
 
 4. Delegate board intelligence to `tests-local/method-board.md`.
 
-5. Learning review.
+5. Adjustment review.
 
-   - Run `python scripts/learning_check.py`.
-   - Report the count and one-line summaries of any unprocessed learnings.
-   - Ask: "Shall we process one of these learnings now?"
+   - Run `python scripts/adjustment_check.py`.
+   - Report the count and one-line summaries of any unprocessed adjustments.
+   - Ask: "Shall we process one of these adjustments now?"
    - If yes, user selects one. Read the detailed file and propose a concrete action.
    - If no, proceed.
 
@@ -50,13 +50,13 @@ Run project-specific startup checks for the Spem Player project.
 
 1. Synthesise what the user needs to know.
 
-   - Combine findings from Mark activity (step 3), board state (step 4), and learning review (step 5) into a single briefing.
+   - Combine findings from Mark activity (step 3), board state (step 4), and adjustment review (step 5) into a single briefing.
    - Priority order:
      1. Actions required (respond to PR feedback, avoid conflicting files).
      2. New upstream work that affects your tickets.
      3. PR status changes.
      4. New or stale tickets assigned to you.
-     5. Unprocessed learnings that the user chose to address.
+     5. Unprocessed adjustments that the user chose to address.
      6. Mark's recent activity (if unusual or relevant).
    - If nothing significant changed, say so in one sentence.
    - End with a concrete question or next-step suggestion.
