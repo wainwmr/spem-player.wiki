@@ -370,7 +370,6 @@ Session files must not persist as parallel records. If a finding in a session fi
 
 - Do not modify any JSON file content during the audit.
 - Do not introduce new dependencies.
-- Output is a refactor report, not PRs.
 - Mechanical issues (formatting, sorting) are out of scope; Mark handles via prettier.
 - Group reports are a new format. If the validator rejects them, note the limitation in the report header and move on.
 

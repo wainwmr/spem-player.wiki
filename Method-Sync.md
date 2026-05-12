@@ -24,8 +24,8 @@ Fetch upstream and report repository state. No mutation.
 
 3. Repository intelligence report.
 
-   - Mark's commits on `upstream/dev` not yet in your branch:
-     `git log --oneline HEAD..upstream/dev`
+   - Mark's commits on `upstream/main` not yet in your branch:
+     `git log --oneline HEAD..upstream/main`
    - Your open PRs to Mark's repo with review status:
      `gh pr list --repo wainwmr/spem-player --state open --author @me --json number,title,updatedAt,reviewDecision`
      Flag any with `CHANGES_REQUESTED`.
@@ -52,7 +52,7 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
 
 3. Stash uncommitted changes if present: `git stash push -m "sync auto-stash"`.
 
-4. Rebase current branch onto `upstream/dev`: `git rebase upstream/dev`.
+4. Rebase current branch onto `upstream/main`: `git rebase upstream/main`.
 
 5. Handle rebase failure. If rebase exits non-zero, print
    "Rebase failed. Conflicts detected." and the instructions

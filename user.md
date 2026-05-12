@@ -46,6 +46,7 @@ description: "Andrew's baseline interaction rules for Kimi CLI. UK environmental
 - Follow markdownlint default rules for all `.md` files you create or edit
 - After writing or editing a `.md` file, run `delint <file>`. Maintain readability; do not mechanically escape characters to silence rules. See `~/.local/bin/method-delint.md` for the full procedure.
 - **Tool:** `gh_project_helper.py` lives at `~/.local/bin/gh_project_helper.py` and is on PATH. Use it for all `gh project` JSON parsing to avoid one-liners and encoding issues.
+- **Tool:** `gh_safe_post.py` lives at `~/.local/bin/gh_safe_post.py` and is on PATH. Use it for all `gh issue comment`, `gh pr create`, and similar operations that post free text to GitHub. It validates the body file for common PowerShell escape mangling before delegating to `gh` with `--body-file`.
 - **Markdown code block fences:** Opening fences may include a language tag (e.g., ` ```console `). Closing fences must be plain ` ``` ` — never ` ```text `, ` ```console `, etc. LLMs frequently mirror the language tag on the closing fence; verify this in all AI-generated `.md` files.
 - Avoid constructing tables with pipe characters (`|`) in `.md` files; they trigger MD060 markdownlint errors. Prefer lists, paragraphs, or description blocks instead
 - Use `console` rather than `bash` for command examples when the shell is unspecified or you are on Windows
@@ -153,6 +154,7 @@ When `gh` CLI JSON output is incomplete, try `gh api graphql` before assuming th
 - **Never rely on tilde expansion (`~`) in PowerShell arguments** — `~/.local/bin/script.py` resolves relative to the working directory, not the home directory. Use `$env:USERPROFILE\.local\bin\script.py` or absolute paths.
 - **Never use `findstr` on JSON or UTF-8 files** — `findstr` does not handle UTF-8 BOM correctly and produces "Unexpected UTF-8 BOM" errors. Filter JSON with Python instead.
 - **`gh api` does not accept a `--json` flag** — unlike `gh issue view` or `gh pr view`, `gh api` uses `--field`, `--header`, and `--jq` for output shaping. Do not pass `--json` to `gh api`.
+- **Never pass free text via inline `--body`, `--message`, `--description`, or any similar flag to any CLI tool in PowerShell** — backtick collision between PowerShell escape sequences (`` `n ``) and markdown code fences produces mangled output: stray `n` characters, consumed letters, and corrupted formatting. This affects `gh issue comment --body`, `gh pr create --body`, and any command that accepts inline text. Always write the text to a temporary file and use the corresponding `--*-file` flag. See the `gh_safe_post.py` tool reference in the Style section above.
 - **`gh pr list --json` fields must be space-separated, not comma-separated** — PowerShell strips quotes from comma-separated lists, causing `gh` to parse each field as a separate argument and fail with `unknown argument`. Use `--json "number title updatedAt reviewDecision"` (space-separated, double-quoted).
 - **`git credential fill` requires a pipe, not a heredoc** — Unix heredoc syntax (`<<EOF`) is invalid in PowerShell. Safe pattern: use Python `subprocess.Popen` with `communicate()`:
 

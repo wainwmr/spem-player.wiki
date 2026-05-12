@@ -589,5 +589,4 @@ Tools available locally: Vitest, jsdom, Playwright (Chromium/Firefox/WebKit at `
 - Do not modify the Ohm grammar or add new features.
 - Do not introduce new dependencies without explicit approval.
 - Tests must pass before any changes are committed.
-- Output is tickets, not PRs.
 - Mechanical issues (dead code, unused variables, formatting) are out of scope; Mark is handling via ESLint.

@@ -16,6 +16,12 @@ Local fork: `wainwright1000/spem-player`.
 
 ## Reminders
 
+### Implement sync_tools improvement plan
+
+- **Set:** 2026-05-12
+- **Ask on or after:** immediate
+- **Question:** "Shall we implement the sync_tools improvement plan? See `tests-local/plan-sync-tools-improvements.md`. Five steps: write tests, add orphan reporting, add deletion handling, migrate to `.sync-manifest`, add `--prune`."
+
 ### sync_tools subdirectory and ignore handling
 
 - **Set:** 2026-05-12
@@ -76,9 +82,9 @@ Local fork: `wainwright1000/spem-player`.
 
 - **Set:** 2026-05-04
 - **Ask on or after:** 2026-05-11
+- **Status:** Complete
 - **Question:** "Has Mark begun Phase 2 (PRs to main, auto-close prevention, further schema changes)? If so, update methods and scripts referencing `upstream/dev`. Run `python scripts/board_maintenance.py` every session during the transition."
-
-**Context:** Phase 1 (schema restructure) is complete. Phase 2 removes the `dev` gate. Continue targeting `upstream/dev` until then.
+- **Answer:** Mark merged PR #250 on 2026-05-12, removing the `dev` branch and switching to a main-only workflow. All methods and scripts have been updated to target `upstream/main`. Board baseline updated. Ready for Main column removed.
 
 ### Test session_audit.py
 
@@ -158,6 +164,12 @@ Local fork: `wainwright1000/spem-player`.
 - **Ask on or after:** immediate (do not wait)
 - **Question:** "Shall we close the coverage gaps in `scripts/`? See `tests-local/coverage-plan.md`. Priority order: investigation_check.py, audit_markers.py strict mode, update_wiki.py rebase logic. Do not add a CI threshold yet."
 
+### Board status reality check test
+
+- **Set:** 2026-05-12
+- **Ask on or after:** immediate
+- **Question:** "Shall we write a test that compares the board status reported by `gh project item-list` against reality? For example: verify that every item in Review has an open PR, every item in In Progress is assigned, every item marked Ready for Main has a merged PR, and items in Done are actually complete. Consider running this at startup as part of `boot_check.py` or as a separate script."
+
 ## Local Directory Layout
 
 The following directories are excluded from git via `.git/info/exclude`
@@ -215,7 +227,7 @@ sync
 See `tests-local/method-sync.md`.
 
 - `report` — fetch upstream and report repository state. No mutation.
-- `sync` — report, then stash, rebase onto `upstream/dev`, force-push to origin,
+- `sync` — report, then stash, rebase onto `upstream/main`, force-push to origin,
   and restore stash. Stops with instructions on conflict.
 
 ### Ticket creation
@@ -462,7 +474,7 @@ git update-index --skip-worktree src/ohmjs/ly-grammar.ohm-bundle.d.ts
 
 ### Sync Strategy
 
-`main` is rebased onto `upstream/dev`, not merged. This keeps history linear
+`main` is rebased onto `upstream/main`, not merged. This keeps history linear
 and avoids merge bubbles. The trade-off is that every sync requires a
 force-push to `origin/main`.
 
@@ -475,7 +487,7 @@ Never force-push to `upstream`.
 
 The `publish` command (see Commands below) replaces the old `publish.py`
 script. The agent reviews commits on a feature branch, confirms which to
-include, pushes the branch, and opens a PR to `upstream/dev`.
+include, pushes the branch, and opens a PR to `upstream/main`.
 
 For docs-only changes where atomic commits do not matter, you may still use
 `python scripts/publish.py.ARCHIVED` at your own risk.
@@ -488,7 +500,7 @@ If `main` and `origin/main` diverge:
    main...origin/main`).
 
 2. Verify content parity — cherry-pick missing content or rebase `main` onto
-   `upstream/dev` to rewind and replay.
+   `upstream/main` to rewind and replay.
 
 3. Force-push `main` to `origin/main` once parity is confirmed.
 
@@ -538,8 +550,7 @@ The agent performs status transitions at the following points:
 
 - `work` moves an item from Todo (with `specified` label) to In Progress.
 - Publishing a PR moves an item from In Progress to Review.
-- Mark's merge of the PR to `dev` moves an item to Ready for Main.
-- Mark's merge of `dev` to `main` moves an item from Ready for Main to Done.
+- Mark's merge of the PR to `main` moves an item to Done.
 
 ### Evaluating Mark's Feedback
 
@@ -823,7 +834,13 @@ set that link on an existing item.
 When arriving fresh into this folder, the likely activities are:
 
 1. **Report from Mark**: Run `report` to see Mark's latest commits and your PR status.
-2. **Sync if needed**: Run `sync` to rebase onto `upstream/dev` and push.
+2. **Sync if needed**: Run `sync` to rebase onto `upstream/main` and push.
 3. **Check the board**: Look at Todo items and assigned items.
 4. **Specify tickets**: Run `specify all` or `specify <ticket>`.
 5. **Work on a ticket**: `work <ticket>`, code, test, then `publish <branch>`.
+
+### Work on v2 bug hunt method
+
+- **Set:** 2026-05-12
+- **Ask on or after:** immediate
+- **Question:** 'Shall we implement the v2 bug hunt method? See tests-local/plan-v2-bughunt.md. Seven submethods, checklist extraction, Architecture.md extension, parallel running with old methods.'

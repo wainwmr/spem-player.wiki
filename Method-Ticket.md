@@ -71,20 +71,14 @@ Kimi verifies that every topic Bob advised on has a corresponding concrete actio
 
 - Lock the title agreed with Bob.
 - Prepare the body for submission.
-  - For short ASCII bodies, pass directly to `--body`.
-  - For bodies containing code snippets, non-ASCII characters, or markdown formatting, write to a temporary file and use `--body-file`. `Get-Content` without `-Encoding UTF8` reads files as cp1252 on Windows, corrupting UTF-8 characters such as en-dashes into mojibake.
+  - Always write the body to a temporary file and use `--body-file`. `Get-Content` without `-Encoding UTF8` reads files as cp1252 on Windows, corrupting UTF-8 characters such as en-dashes into mojibake.
+  - Never pass `--body` directly from PowerShell, even for short ASCII text. Backtick collision between PowerShell escape sequences and markdown fences produces mangled output.
 - If no body is provided, `scripts/ticket.py` will insert `(No description provided)`. This is acceptable; the body will be expanded during specification.
 
 Preferred pattern:
 
 ```console
 python scripts/ticket.py "Title" --body-file temp/ticket-body.md
-```
-
-Deprecated pattern (short ASCII bodies only):
-
-```console
-python scripts/ticket.py "Title" --body "$(Get-Content temp/file.md -Encoding UTF8 -Raw)"
 ```
 
 ### Step 4: Duplicate scan (bugs only)
