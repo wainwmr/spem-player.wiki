@@ -73,7 +73,7 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
 - **Push fails:** Stop. Do not restore stash until push is resolved.
 - **Detached HEAD:** Refuse to proceed.
 
-## Learning capture
+## Adjustment capture
 
 After the sync is complete, review the session for process gaps before deciding whether any adjustment is needed.
 

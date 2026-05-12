@@ -189,10 +189,10 @@ At the end of each step, append the step number and a structured summary to `tem
 
     ### 19c. Session continuity notes
 
-    Write to `temp/HANDOVER.md` under `## Learnings`:
+    Write to `temp/HANDOVER.md` under `## Adjustments`:
 
     ```markdown
-    ### Learning
+    ### Adjustment
 
     - **File insight:** <what was learned about the file or pattern>
     - **What would have prevented the bug:** <process or tool change>

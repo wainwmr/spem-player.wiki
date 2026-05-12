@@ -61,7 +61,7 @@ This summary survives compaction and tells a resumed session which files remain.
 - Topics: <list>
 - Decisions: <list>
 
-### Learning
+### Adjustment
 - <what was learned>
 
 ### Post-mortem
@@ -491,7 +491,7 @@ After all target files have been processed, capture local adjustments:
 1. Write to `temp/HANDOVER.md` for session continuity:
 
    ```markdown
-   ### Learning
+   ### Adjustment
 
    - **Patterns discovered:** <recurring bug patterns>
    - **Probes that worked:** <which attack vectors yielded confirmed bugs>

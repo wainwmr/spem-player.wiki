@@ -40,7 +40,7 @@ If context compaction occurs, read `temp/HANDOVER.md` to determine which phase i
 - Topics: <list>
 - Decisions: <list>
 
-### Learning
+### Adjustment
 - <what was learned>
 
 ### Post-mortem
@@ -296,7 +296,7 @@ After the group audit is complete, capture local adjustments:
 1. Write to `temp/HANDOVER.md` for session continuity:
 
    ```markdown
-   ### Learning
+   ### Adjustment
 
    - **Patterns discovered:** <group-level patterns>
    - **Surprises:** <findings that were unexpected>

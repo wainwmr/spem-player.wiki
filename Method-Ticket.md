@@ -190,7 +190,7 @@ If a persistent adjustment is needed:
 Write to `temp/HANDOVER.md`:
 
 ```markdown
-### Learning
+### Adjustment
 - **Tool/script insight:** <what was learned>
 - **Prevention:** <what would have avoided the issue>
 - **Retooling needed:** yes / no

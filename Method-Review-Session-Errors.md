@@ -162,7 +162,7 @@ Ask the user: "Shall I create adjustment documents for the tooling bugs and proc
 ```markdown
 ### Tidy
 - Errors reviewed: <count>
-- Learnings created: <count>
+- Adjustments created: <count>
 - Agent discipline notes: <count>
 - One-offs discarded: <count>
 - Temp files deleted: yes / no

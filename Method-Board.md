@@ -58,7 +58,7 @@ Raw counts are not enough. This method interprets the board state in context: wh
 
 Use short paragraphs, not bullet lists, where possible. Group related facts together.
 
-## Learning capture
+## Adjustment capture
 
 After the board intelligence is complete, review the session for process gaps before deciding whether any adjustment is needed.
 

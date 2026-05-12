@@ -71,7 +71,7 @@ After opening the PR:
 
 - Move board item Status from **In Progress** to **Review**.
 
-## Learning capture
+## Adjustment capture
 
 After the publish is complete, review the session for process gaps before deciding whether any adjustment is needed.
 

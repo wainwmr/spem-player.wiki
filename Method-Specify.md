@@ -43,7 +43,7 @@ Get the current date from the system: `[System.DateTime]::Now.ToString("yyyy-MM-
 - Template used: <XS-S / M-L / Architectural>
 - Posted to: <body / comment>
 
-### Learning
+### Adjustment
 - <what was learned>
 
 ### Tidy
@@ -242,7 +242,7 @@ If a persistent adjustment is needed:
 Write to `temp/HANDOVER.md`:
 
 ```markdown
-### Learning
+### Adjustment
 
 - **File insight:** <what was learned about the file or pattern>
 - **Specification surprise:** <anything that deviated from the ticket's original claims>
