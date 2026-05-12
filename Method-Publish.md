@@ -31,8 +31,7 @@ Run this from the feature branch. If you are not on the feature branch, the wron
 
 5. Open PR to `upstream/main`.
 
-   - Include `See #NNN` in the PR description to link the PR to the board item.
-   - Do not use `Fixes`, `Closes`, or `Resolves` unless Mark has explicitly asked for auto-close.
+   - Include `Fixes #NNN` in the PR description to link the PR to the board item and auto-close the issue on merge to `main`.
 
 6. Manually link the PR to the board item.
 
