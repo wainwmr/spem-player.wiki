@@ -13,11 +13,12 @@ This is not a dashboard of raw data. It is a briefing: what Mark has been doing,
 1. Last seen.
 
    - `git log origin/main -1 --format="%H %ci %s"`
+   - Report the **exact time** of Mark's last commit and **what the commit was**.
    - Calculate elapsed time since that commit using the current system time. Do not use cached or assumed times. Run `[System.DateTime]::Now` for local time.
-   - If less than 4 hours: "Mark was active this morning/afternoon."
-   - If 4-12 hours: "Mark was active earlier today."
-   - If 12-24 hours: "Mark was active yesterday."
-   - If more than 24 hours: report exact hours elapsed.
+   - If less than 4 hours: "Mark was active this morning/afternoon. Last commit at HH:MM: <commit message>."
+   - If 4-12 hours: "Mark was active earlier today. Last commit at HH:MM: <commit message>."
+   - If 12-24 hours: "Mark was active yesterday. Last commit at HH:MM: <commit message>."
+   - If more than 24 hours: report exact hours elapsed and the last commit message.
 
 2. Fast path.
 
