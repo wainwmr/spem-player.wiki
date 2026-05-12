@@ -1,5 +1,6 @@
 - **Generated:** 2026-05-04 09:18 local time
-- **Commit:** `42f7622`
+- **Updated:** 2026-05-12 22:45:56
+- **Commit:** `ec8ce9f`
 - **Scope:** `src/scss/style.scss` (active source), `src/scss/style.css` and `src/scss/style.css.map` (deleted in #194)
 
 ## Group-level summary
@@ -10,7 +11,7 @@ Additionally, `index.html` contains invalid markup: a `<style>` element with a `
 
 ## File inventory
 
-- `src/scss/style.scss` (10 003 bytes, UTF-8, last modified 2026-05-03 14:51) — Source of truth. Imported by `index.ts` via Vite. Defines dark mode as default, light mode via `body.light-theme`.
+- `src/scss/style.scss` (10 004 bytes, UTF-8, last modified 2026-05-12 22:45) — Source of truth. Imported by `index.ts` via Vite. Defines dark mode as default, light mode via `body.light-theme`.
 - `src/scss/style.css` (10 629 bytes, UTF-8, last modified 2026-05-03 00:47) — Generated artifact. **Stale by ~14 hours.** Structurally diverged from SCSS: uses light mode as default, dark mode via `body.dark-theme`, and includes `@media (prefers-color-scheme: dark)`.
 - `src/scss/style.css.map` (4 162 bytes, UTF-8, last modified 2026-04-29 16:59) — Generated source map. **Stale by ~4 days.** Likely invalid for the current SCSS.
 
