@@ -76,6 +76,6 @@ If the user requests a commit:
 2. Write a commit message: `docs: sync copilot-instructions with user skill` or `docs: sync user skill with copilot-instructions`
 3. Check the commit follows good practice
 
-### 8. Record learning
+### 8. Record adjustment
 
-If any surprises occurred (e.g., one file had a rule the other should have had, or a divergence was intentional but not documented), append a note to `temp/HANDOVER.md` under `## Learnings`.
+If any surprises occurred (e.g., one file had a rule the other should have had, or a divergence was intentional but not documented), append a note to `temp/HANDOVER.md` under `## Adjustments`.

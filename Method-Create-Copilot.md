@@ -55,7 +55,7 @@ Include or exclude the Bob/Clive consultation protocol depending on whether Copi
 ### Commands
 
 **Source:** `user/SKILL.md`
-**Heuristic:** Copy all commands that are relevant to Copilot. The full list from the user skill is: `syn`, `boot`, `delint`, `walkthrough`, `handover`, `remind`, `stop`/`wait`/`pause`, `bye`, `create-copilot`, `report`, `sync`, `board`, `assigned`, `mark`, `specify`, `work`, `bug-hunt`, `bug-hunt-group`, `learning`, `investigation`, `summarise activity`, `recover`, `redo-pr`. Filter to those that Copilot can meaningfully execute. The AGENTS-LOCAL Overrides section will handle restrictions on mutating commands.
+**Heuristic:** Copy all commands that are relevant to Copilot. The full list from the user skill is: `syn`, `boot`, `delint`, `walkthrough`, `handover`, `remind`, `stop`/`wait`/`pause`, `bye`, `create-copilot`, `report`, `sync`, `board`, `assigned`, `mark`, `specify`, `work`, `bug-hunt`, `bug-hunt-group`, `adjustment`, `investigation`, `summarise activity`, `recover`, `redo-pr`. Filter to those that Copilot can meaningfully execute. The AGENTS-LOCAL Overrides section will handle restrictions on mutating commands.
 
 ### Reminder Mechanism
 
