@@ -42,7 +42,7 @@ Let me be honest with the user. I'll tell them what happened and offer to recons
 Actually, wait. Let me re-read the user's message. They said "I like your main proposal but with one change." The "main proposal" was to move everything under scripts/. They want:
 
 scripts/test/ for test files
-scripts/TEST_RESULTS_9MAY.md for the learnings doc
+scripts/TEST_RESULTS_9MAY.md for the adjustments doc
 scripts/pytest.ini for config
 Update references
 But the test files are GONE. I need to recover them.

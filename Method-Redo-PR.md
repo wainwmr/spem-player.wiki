@@ -156,11 +156,11 @@ After evaluation, ask: **would accepting the valid points produce code or tests 
 
 ---
 
-## Step 4 — Record Learning
+## Step 4 — Record Adjustment
 
 ### Before starting Step 4, confirm Step 3 output exists in `temp/HANDOVER.md`
 
-Write the learning to `temp/HANDOVER.md` under `## Learnings` immediately, before any git work, to survive compaction:
+Write the adjustment to `temp/HANDOVER.md` under `## Adjustments` immediately, before any git work, to survive compaction:
 
 ```markdown
 ### <ticket-number> — <short description>
@@ -175,14 +175,14 @@ Write the learning to `temp/HANDOVER.md` under `## Learnings` immediately, befor
 
 Include enough detail to survive compaction. A future session must be able to read this and understand the reasoning without access to the PR diff.
 
-Update the learning record after step 5 if Bob's conclusions change the root cause, assessment, or prevention strategy. Update the "Changes made" field after step 7.
+Update the adjustment record after step 5 if Bob's conclusions change the root cause, assessment, or prevention strategy. Update the "Changes made" field after step 7.
 
 #### After Step 4, `temp/HANDOVER.md` must contain
 
 ```markdown
-## Step 4 — Record Learning
+## Step 4 — Record Adjustment
 
-- **Learning recorded:** yes
+- **Adjustment recorded:** yes
 - **Ticket:** <number>
 - **Root cause:** <why the original PR failed>
 - **Prevention:** <how to avoid recurrence>
@@ -229,7 +229,7 @@ Kimi verifies that every topic Bob advised on has a corresponding concrete actio
 
 ### Before starting Step 6, verify the following are present in `temp/HANDOVER.md`
 
-- [ ] `## Learnings` section with ticket number, Mark's feedback, assessment, root cause, and prevention
+- [ ] `## Adjustments` section with ticket number, Mark's feedback, assessment, root cause, and prevention
 - [ ] `## Bob Consultation` section with Kimi's question, Bob's response, and Kimi's synthesis
 - [ ] `## Starting Branch` recorded
 
@@ -332,7 +332,7 @@ After changes:
 
 If any check fails: stop. Fix before proceeding.
 
-After committing, update the "Changes made" field in the learning record from step 4.
+After committing, update the "Changes made" field in the adjustment record from step 4.
 
 #### After Step 7, `temp/HANDOVER.md` must contain
 
@@ -437,26 +437,26 @@ Update refactor reports for every file touched in Step 7.
 
 ### Before starting Step 10, confirm Step 9 output exists in `temp/HANDOVER.md`
 
-For each learning recorded in step 4, consult Bob. The agent plays both roles. Do not ask the user to answer Bob's questions.
+For each adjustment recorded in step 4, consult Bob. The agent plays both roles. Do not ask the user to answer Bob's questions.
 
 Bob gives recommendations on:
 
 - Whether this is a clear, simple case where a method or script can be fixed directly.
 - Or whether it requires discussion with the user.
-- Whether the learning represents a repeatable process gap that warrants retooling, or a one-off observation that does not.
+- Whether the adjustment represents a repeatable process gap that warrants retooling, or a one-off observation that does not.
 
 Kimi translates Bob's recommendations into concrete actions mapped to subsequent steps:
 
 - Direct fixes → which method files or scripts to edit now (feeds Step 11: implement direct fixes).
 - Discussion needed → which items need user input and what the question is (feeds Step 11: add reminders to AGENTS-LOCAL.md).
-- One-off observations → record in `temp/HANDOVER.md` only; no persistent learning.
-- Repeatable process gaps → create a learning document in `scripts/learnings/YYYY-MM-DD-redo-pr-<topic>.md` and append to `scripts/LEARNINGS.md`.
+- One-off observations → record in `temp/HANDOVER.md` only; no persistent adjustment.
+- Repeatable process gaps → create an adjustment document in `scripts/adjustments/YYYY-MM-DD-redo-pr-<topic>.md` and append to `scripts/ADJUSTMENTS.md`.
 
-**Decision gate:** Create a learning **only** if the session reveals a tool, script, or method that needs retooling. A learning is a todo, not a historical record. The goal is zero open learnings. If no retooling is needed, record a brief note in `temp/HANDOVER.md` and skip the persistent learning.
+**Decision gate:** Create an adjustment **only** if the session reveals a tool, script, or method that needs retooling. An adjustment is a todo, not a historical record. The goal is zero open adjustments. If no retooling is needed, record a brief note in `temp/HANDOVER.md` and skip the persistent adjustment.
 
 Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in `temp/HANDOVER.md` under `## Step 10 — Consider Process Fixes`. She then proceeds with Step 11.
 
-Record Bob's assessment for each learning.
+Record Bob's assessment for each adjustment.
 
 ### After Step 10, `temp/HANDOVER.md` must contain
 
@@ -493,7 +493,7 @@ Record Bob's assessment for each learning.
 
    - **Set:** YYYY-MM-DD (get from system: `[System.DateTime]::Now.ToString("yyyy-MM-dd")`)
    - **Ask on or after:** YYYY-MM-DD (get from system; do not use cached or assumed times)
-   - **Question:** "<exact question to ask, including context from the learning>"
+   - **Question:** "<exact question to ask, including context from the adjustment>"
    ```
 
 #### After Step 11, `temp/HANDOVER.md` must contain

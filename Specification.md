@@ -19,7 +19,7 @@ The full procedure lives at [Method: Specify](Method-Specify). In summary:
 
 ## Quality Feedback Loop
 
-A specification is a hypothesis. If a PR based on it is later rejected because the specification was incomplete, wrong, or led to poor tests, update the specification comment with a delta and record the learning in `temp/HANDOVER.md`. Link the learning to the ticket so future `redo-pr` sessions can trace the root cause.
+A specification is a hypothesis. If a PR based on it is later rejected because the specification was incomplete, wrong, or led to poor tests, update the specification comment with a delta and record the adjustment in `temp/HANDOVER.md`. Link the adjustment to the ticket so future `redo-pr` sessions can trace the root cause.
 
 ## If Blocked by a Question for Mark
 
