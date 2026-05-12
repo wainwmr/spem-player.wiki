@@ -12,7 +12,7 @@ This is not a dashboard of raw data. It is a briefing: what Mark has been doing,
 
 1. Last seen.
 
-   - `git log upstream/main -1 --format="%H %ci %s"`
+   - `git log origin/main -1 --format="%H %ci %s"`
    - Calculate elapsed time since that commit using the current system time. Do not use cached or assumed times. Run `[System.DateTime]::Now` for local time.
    - If less than 4 hours: "Mark was active this morning/afternoon."
    - If 4-12 hours: "Mark was active earlier today."
@@ -26,7 +26,7 @@ This is not a dashboard of raw data. It is a briefing: what Mark has been doing,
 
 3. His commits.
 
-   - `git log upstream/main --since="48 hours ago" --oneline`
+   - `git log origin/main --since="48 hours ago" --oneline`
    - For each commit: state what it does in plain language.
    - Flag significance: test infrastructure, build system, overlapping tickets, workflow documentation.
    - Note any commits that touch files you are also working on.

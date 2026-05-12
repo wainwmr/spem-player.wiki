@@ -2,7 +2,7 @@
 report
 sync [--push]
 
-Synchronise with Mark's upstream repository.
+Synchronise with Mark's repository.
 
 ## report
 
@@ -12,25 +12,25 @@ Fetch upstream and report repository state. No mutation.
 
 1. Pre-flight.
 
-   - Verify `upstream` and `origin` remotes exist.
+   - Verify `origin` and `fork` remotes exist.
    - Verify `gh` CLI is authenticated for github.com.
    - Verify current branch is not detached HEAD.
    - Report uncommitted changes if present.
 
 2. Fetch.
 
-   - `git fetch upstream`
    - `git fetch origin`
+   - `git fetch fork`
 
 3. Repository intelligence report.
 
-   - Mark's commits on `upstream/main` not yet in your branch:
-     `git log --oneline HEAD..upstream/main`
+   - Mark's commits on `origin/main` not yet in your branch:
+     `git log --oneline HEAD..origin/main`
    - Your open PRs to Mark's repo with review status:
      `gh pr list --repo wainwmr/spem-player --state open --author @me --json number,title,updatedAt,reviewDecision`
      Flag any with `CHANGES_REQUESTED`.
-   - Branch divergence:
-     `git rev-list --left-right origin/main...main`
+   - Branch divergence against your fork:
+     `git rev-list --left-right fork/main...main`
      Report commits ahead and behind.
 
 4. Stop. Do not rebase, stash, or push.
@@ -52,7 +52,7 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
 
 3. Stash uncommitted changes if present: `git stash push -m "sync auto-stash"`.
 
-4. Rebase current branch onto `upstream/main`: `git rebase upstream/main`.
+4. Rebase current branch onto `origin/main`: `git rebase origin/main`.
 
 5. Handle rebase failure. If rebase exits non-zero, print
    "Rebase failed. Conflicts detected." and the instructions
@@ -60,7 +60,8 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
    **Stop immediately.** Do not push. Do not restore stash automatically.
    Exit with error.
 
-6. Push to origin: `git push --force-with-lease origin <branch>`.
+6. Push to fork: `git push --force-with-lease fork <branch>`.
+   - This keeps your fork in sync. Skip this step if you no longer use the fork.
 
 7. Restore stashed changes if present: `git stash pop`.
 

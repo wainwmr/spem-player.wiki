@@ -65,17 +65,17 @@ At the end of each step, append the step number and a structured summary to `tem
    - Testing approach → which test files to write or modify (feeds Step 9: write unit/e2e tests).
    - Branch name → exact branch name (feeds Step 6: create feature branch).
    - Commit strategy → how many commits and what each contains (feeds Step 12: commit).
-   - Overlap risk → whether to proceed, wait, or rebase (feeds Step 4: sync with upstream/main).
+   - Overlap risk → whether to proceed, wait, or rebase (feeds Step 4: sync with origin/main).
    - Spec gaps → whether to proceed, clarify with Mark, or adjust the scope.
 
    Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in `temp/HANDOVER.md` under `## Step 3 — Consult Bob`. She then proceeds with Step 4.
 
    The user must never be asked to answer Bob's questions.
 
-4. Sync with `upstream/main`.
+4. Sync with `origin/main`.
 
    - `git fetch upstream`
-   - If the current branch is behind `upstream/main`, rebase: `git rebase upstream/main`
+   - If the current branch is behind `origin/main`, rebase: `git rebase origin/main`
    - If rebase conflicts: resolve them, then run `git diff --check` to detect leftover conflict markers (`<<<<<<<`, `=======`, `>>>>>>>`). Fix any markers and re-run the check before continuing.
 
 5. Verification gate before branch creation.
@@ -88,7 +88,7 @@ At the end of each step, append the step number and a structured summary to `tem
 
    If any are missing, return to the missing step. Do not proceed.
 
-6. Create a feature branch from `upstream/main`.
+6. Create a feature branch from `origin/main`.
 
    - Use the name Bob agreed: `fix/<issue>-<brief-description>` or `feat/<issue>-<brief-description>`.
    - Record the starting branch in `temp/HANDOVER.md` before checkout (see Step 0).
@@ -115,7 +115,7 @@ At the end of each step, append the step number and a structured summary to `tem
     - Run `npm run lint` and `npx tsc --noEmit` to catch static errors that Vitest might miss.
     - Run e2e tests if Playwright tests were added. Ensure `npm run build` has been run first and browser binaries are installed.
     - If `npm run build` fails due to pre-existing formatting issues in unrelated files, use `npx vite build` to verify the production build. Do not reformat unrelated files.
-    - **Mid-work rebase:** if the branch has been active for more than one session or `upstream/main` has new commits since Step 4, rebase onto `upstream/main` now and rerun the full test suite. Resolve conflicts with `git diff --check` as in Step 4.
+    - **Mid-work rebase:** if the branch has been active for more than one session or `origin/main` has new commits since Step 4, rebase onto `origin/main` now and rerun the full test suite. Resolve conflicts with `git diff --check` as in Step 4.
 
 12. Commit.
 

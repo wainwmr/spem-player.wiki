@@ -1,7 +1,10 @@
 ```text
 publish <branch-name>
 
-Publish a feature branch as a pull request to `upstream/main`.
+Publish a feature branch as a pull request to `origin/main`.
+
+Branch naming convention: `andrew/<ticket-number>-short-description`.
+This makes ownership clear and traces the branch back to its ticket.
 
 Run this from the feature branch. If you are not on the feature branch, the wrong commits will be pushed.
 
@@ -12,24 +15,28 @@ Run this from the feature branch. If you are not on the feature branch, the wron
 2. Pre-flight checks.
 
    - Verify the working tree is clean.
-   - Verify `upstream/main` has not moved since branching using `git merge-base --is-ancestor upstream/main HEAD`. If `upstream/main` is not an ancestor, rebase the feature branch onto `upstream/main`. If rebase hits conflicts, stop, resolve, and restart publish.
-   - If you have multiple tickets that modify the same file, consider bundling them into a single PR with separate commits. This avoids repeated merge conflicts in the same file. If bundling is inappropriate (the tickets are conceptually separate), ensure each branch is rebased onto the latest `upstream/main` immediately before publishing, and accept that conflicts may still arise.
+   - Verify `origin/main` has not moved since branching using `git merge-base --is-ancestor origin/main HEAD`. If `origin/main` is not an ancestor, rebase the feature branch onto `origin/main`. If rebase hits conflicts, stop, resolve, and restart publish.
+   - If you have multiple tickets that modify the same file, consider bundling them into a single PR with separate commits. This avoids repeated merge conflicts in the same file. If bundling is inappropriate (the tickets are conceptually separate), ensure each branch is rebased onto the latest `origin/main` immediately before publishing, and accept that conflicts may still arise.
    - Run `npm run build:ohm` if the branch touches `src/ohmjs/` files.
    - Run the full Vitest suite. If tests fail, stop and fix before publishing.
    - Run e2e tests if the branch includes Playwright tests.
    - Verify `npm run build` or `npx vite build` succeeds.
 
-3. Review commits on the branch not in `upstream/main`.
+3. Review commits on the branch not in `origin/main`.
 
-   - Print the commit list with `git log upstream/main..HEAD --oneline`.
+   - Print the commit list with `git log origin/main..HEAD --oneline`.
    - Summarise each commit for the user.
 
-4. Push the branch to origin.
+4. Push the branch to origin (Mark's repository).
 
    - `git push -u origin <branch-name>`
-   - The `-u` (or `--set-upstream`) flag ensures the local branch tracks `origin/<branch-name>`. Without this, the local branch has no upstream configured, which causes Git and VS Code to treat it as unpublished even though the remote branch exists.
+   - The `-u` (or `--set-upstream`) flag ensures the local branch tracks `origin/<branch-name>`.
+   - This publishes the branch inside Mark's repo, not your fork.
 
-5. Open PR to `upstream/main`.
+5. Open PR to `origin/main`.
+
+   - The PR source is `wainwmr/spem-player:<branch-name>`.
+   - The PR target is `wainwmr/spem-player:main`.
 
    - Include `Fixes #NNN` in the PR description to link the PR to the board item and auto-close the issue on merge to `main`.
 
@@ -47,10 +54,10 @@ Run this from the feature branch. If you are not on the feature branch, the wron
    - Confirm the PR URL is returned by `gh pr create`.
    - Open the URL in a browser or use `gh pr view` to confirm it is accessible.
 
-8. Switch back to `main` and reset to `upstream/main`.
+8. Switch back to `main` and reset to `origin/main`.
 
    - `git checkout main`
-   - `git reset --hard upstream/main`
+   - `git reset --hard origin/main`
 
 9. Add a reminder in `AGENTS-LOCAL.md` to delete the feature branch after Mark merges the PR.
 
@@ -58,10 +65,10 @@ Run this from the feature branch. If you are not on the feature branch, the wron
 
 ## After merge
 
-After Mark merges the PR to `upstream/main`:
+After Mark merges the PR to `origin/main`:
 
 - Move board item Status to **Done**.
-- Delete the feature branch from origin: `git push origin --delete <branch-name>`
+- Delete the feature branch from origin (Mark's repo): `git push origin --delete <branch-name>`
 
 ## After publish
 

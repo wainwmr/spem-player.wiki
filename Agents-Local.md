@@ -16,6 +16,12 @@ Local fork: `wainwright1000/spem-player`.
 
 ## Reminders
 
+### Fix stale build_score tests
+
+- **Set:** 2026-05-12
+- **Ask on or after:** immediate
+- **Question:** "`scripts/test/test_build_score.py` has 4 failing tests because `build/buildScore.sh` and `build/buildAllScores.sh` were deleted in PR #250 (replaced by Node.js `buildScores.mjs`). Shall we remove the obsolete tests or update them to test `buildScores.mjs` instead?"
+
 ### Implement sync_tools improvement plan
 
 - **Set:** 2026-05-12
@@ -77,14 +83,6 @@ Local fork: `wainwright1000/spem-player`.
 - **Set:** 2026-05-09
 - **Ask on or after:** 2026-05-16
 - **Question:** "Have we revisited `tests-local/RECOVERY.md`? Extract any process improvements or method changes suggested by the compaction incident documented there."
-
-### Phase 2 of the Great Board Migration
-
-- **Set:** 2026-05-04
-- **Ask on or after:** 2026-05-11
-- **Status:** Complete
-- **Question:** "Has Mark begun Phase 2 (PRs to main, auto-close prevention, further schema changes)? If so, update methods and scripts referencing `upstream/dev`. Run `python scripts/board_maintenance.py` every session during the transition."
-- **Answer:** Mark merged PR #250 on 2026-05-12, removing the `dev` branch and switching to a main-only workflow. All methods and scripts have been updated to target `upstream/main`. Board baseline updated. Ready for Main column removed.
 
 ### Test session_audit.py
 
@@ -168,7 +166,7 @@ Local fork: `wainwright1000/spem-player`.
 
 - **Set:** 2026-05-12
 - **Ask on or after:** immediate
-- **Question:** "Shall we write a test that compares the board status reported by `gh project item-list` against reality? For example: verify that every item in Review has an open PR, every item in In Progress is assigned, every item marked Ready for Main has a merged PR, and items in Done are actually complete. Consider running this at startup as part of `boot_check.py` or as a separate script."
+- **Question:** "Shall we write a test that compares the board status reported by `gh project item-list` against reality? For example: verify that every item in Review has an open PR, every item in In Progress is assigned, and items in Done are actually complete. Consider running this at startup as part of `boot_check.py` or as a separate script."
 
 ## Local Directory Layout
 
@@ -193,8 +191,14 @@ upstreamed:
   `assigned.json`) and per-session handover files. Files here should be deleted
   at the end of a session unless they are actively needed.
 
-- `.kimi/` — Project-local agent session data. The global agent data directory
-  is `~/.kimi/` (cross-project skills, plans, sessions).
+- `wiki/` — Local clone of the GitHub wiki repository
+  (`wainwright1000/spem-player.wiki`). This is a separate git repo, not a
+  subdirectory of the main project. Method files (`tests-local/method-*.md` and
+  `~/.local/bin/method-*.md`) are synced to it via `scripts/update_wiki.py`.
+
+- `~/spem-tools/` — Private backup repository for local tooling, configuration,
+  and scripts that live outside the Spem repo. See the **spem-tools** section
+  below for contents and sync procedure.
 
 ## Scripts
 
@@ -227,7 +231,7 @@ sync
 See `tests-local/method-sync.md`.
 
 - `report` — fetch upstream and report repository state. No mutation.
-- `sync` — report, then stash, rebase onto `upstream/main`, force-push to origin,
+- `sync` — report, then stash, rebase onto `origin/main`, force-push to fork,
   and restore stash. Stops with instructions on conflict.
 
 ### Ticket creation
@@ -350,7 +354,7 @@ Session startup validation. Prints board item counts and your open PRs.
 
 ### `scripts/find_assigned.py`
 
-List board items assigned to you that are not Done or Ready for Main.
+List board items assigned to you that are not Done.
 
 - **When to run**: When you want to see your active assignments.
 - **Quality note:** Missing module docstring. Otherwise clean.
@@ -433,8 +437,8 @@ The `method-bye.md` end-of-session routine runs `sync_tools.py --auto-commit` au
 
 ### Remotes
 
-- `upstream` → `wainwmr/spem-player` (Mark's repository).
-- `origin` → `wainwright1000/spem-player` (your fork).
+- `origin` → `wainwmr/spem-player` (Mark's repository).
+- `fork` → `wainwright1000/spem-player` (your fork, optional backup).
 
 ### Ignore Rules Split
 
@@ -474,35 +478,35 @@ git update-index --skip-worktree src/ohmjs/ly-grammar.ohm-bundle.d.ts
 
 ### Sync Strategy
 
-`main` is rebased onto `upstream/main`, not merged. This keeps history linear
+`main` is rebased onto `origin/main`, not merged. This keeps history linear
 and avoids merge bubbles. The trade-off is that every sync requires a
-force-push to `origin/main`.
+force-push to `fork/main` to keep your fork in sync.
 
-`origin/main` is your fork. Force-pushing to it is safe because no one else
+`fork/main` is your fork. Force-pushing to it is safe because no one else
 bases work on it. Always use `--force-with-lease`.
 
-Never force-push to `upstream`.
+Never force-push to `origin` (Mark's repository).
 
 ### Publishing to Mark
 
 The `publish` command (see Commands below) replaces the old `publish.py`
 script. The agent reviews commits on a feature branch, confirms which to
-include, pushes the branch, and opens a PR to `upstream/main`.
+include, pushes the branch to `origin`, and opens a PR to `origin/main`.
 
 For docs-only changes where atomic commits do not matter, you may still use
 `python scripts/publish.py.ARCHIVED` at your own risk.
 
 ### Handling Divergence
 
-If `main` and `origin/main` diverge:
+If `main` and `fork/main` diverge:
 
 1. Identify commits unique to each branch (`git log --oneline --left-right
-   main...origin/main`).
+   main...fork/main`).
 
 2. Verify content parity — cherry-pick missing content or rebase `main` onto
-   `upstream/main` to rewind and replay.
+   `origin/main` to rewind and replay.
 
-3. Force-push `main` to `origin/main` once parity is confirmed.
+3. Force-push `main` to `fork/main` once parity is confirmed.
 
 ## Issues vs Tickets
 
@@ -834,7 +838,7 @@ set that link on an existing item.
 When arriving fresh into this folder, the likely activities are:
 
 1. **Report from Mark**: Run `report` to see Mark's latest commits and your PR status.
-2. **Sync if needed**: Run `sync` to rebase onto `upstream/main` and push.
+2. **Sync if needed**: Run `sync` to rebase onto `origin/main` and push to `fork`.
 3. **Check the board**: Look at Todo items and assigned items.
 4. **Specify tickets**: Run `specify all` or `specify <ticket>`.
 5. **Work on a ticket**: `work <ticket>`, code, test, then `publish <branch>`.
