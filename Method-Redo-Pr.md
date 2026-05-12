@@ -88,12 +88,12 @@ Read the PR state, review feedback, and branch condition.
 
    ```console
    git branch -a
-   git log --oneline <branch>..upstream/main
-   git log --oneline upstream/main..<branch>
+   git log --oneline <branch>..origin/main
+   git log --oneline origin/main..<branch>
    ```
 
    Check whether the branch still exists locally and on origin.
-   Check whether it needs rebasing onto `upstream/main`.
+   Check whether it needs rebasing onto `origin/main`.
 
 5. Open PR overlap check
 
@@ -256,10 +256,10 @@ If any are missing, return to the missing step. Do not proceed.
    git checkout -b <branch> origin/<branch>
    ```
 
-3. Rebase onto `upstream/main` if needed:
+3. Rebase onto `origin/main` if needed:
 
    ```console
-   git rebase upstream/main
+   git rebase origin/main
    ```
 
    If rebase conflicts: resolve them, then run:
@@ -285,7 +285,7 @@ If any are missing, return to the missing step. Do not proceed.
 
 - **Starting branch:** <name>
 - **PR branch checked out:** yes / no
-- **Rebased onto upstream/main:** yes / no
+- **Rebased onto origin/main:** yes / no
 - **Conflicts resolved:** yes / no / N/A
 - **Working tree clean:** yes
 ```
