@@ -16,6 +16,12 @@ Local fork: `wainwright1000/spem-player`.
 
 ## Reminders
 
+### sync_tools subdirectory and ignore handling
+
+- **Set:** 2026-05-12
+- **Ask on or after:** 2026-05-19
+- **Question:** "Have we checked that sync_tools.py copes with adding, deleting, or renaming subdirectories under spem-tools? Also changes to .gitignore or .git/info/exclude. What is our exposure and how do we mitigate it?"
+
 ### Consistency check across methods
 
 - **Set:** 2026-05-11
