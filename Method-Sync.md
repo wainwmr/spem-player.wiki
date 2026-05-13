@@ -50,27 +50,53 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
    - If any PR has `CHANGES_REQUESTED`, warn that new work may conflict with pending fixes.
    - If uncommitted changes exist, confirm they will be stashed.
 
-3. Stash uncommitted changes if present: `git stash push -m "sync auto-stash"`.
+3. Stash uncommitted changes if present.
+
+   - Record the hash of the current top stash (if any):
+     `git rev-parse stash@{0} 2>$null` (PowerShell) or `git rev-parse stash@{0} 2>/dev/null` (Bash).
+   - If uncommitted changes exist, push a uniquely identified stash:
+     `git stash push -m "sync auto-stash"`.
+   - Record the new top stash hash after pushing.
 
 4. Rebase current branch onto `origin/main`: `git rebase origin/main`.
 
 5. Handle rebase failure. If rebase exits non-zero, print
    "Rebase failed. Conflicts detected." and the instructions
-   `git rebase --continue` then `git stash pop`.
+   `git rebase --continue` then restore the stash manually.
    **Stop immediately.** Do not push. Do not restore stash automatically.
    Exit with error.
 
 6. Push to fork: `git push --force-with-lease fork <branch>`.
    - This keeps your fork in sync. Skip this step if you no longer use the fork.
 
-7. Restore stashed changes if present: `git stash pop`.
+7. Restore stashed changes only if we created one in step 3.
 
-8. Report final branch position.
+   - Query `git stash list` and verify `stash@{0}` has the message `sync auto-stash`.
+   - If it matches, pop it: `git stash pop stash@{0}`.
+   - If it does not match (e.g. a pre-existing stash is now at `stash@{0}`), do not pop.
+     Report: "Stash not restored: top of stash list does not match the auto-stash created in step 3."
+   - If `git stash list` is empty, do nothing.
+
+8. Check `package-lock.json`.
+
+   - After the rebase (step 4) and stash restore (step 7), check whether `package-lock.json` changed:
+     `git diff --name-only HEAD@{1} HEAD | Select-String package-lock.json`
+   - If it changed, run `npm install` to sync `node_modules` with the updated lockfile.
+   - Report whether `npm install` was run.
+
+9. Report final branch position.
+
+10. Back up local tooling.
+
+    - Run `python ~/spem-tools/sync_tools.py --auto-commit`.
+    - This is a safety net against laptop failure. It is idempotent; if `bye` already ran it, this step completes instantly.
+    - Report whether changes were detected and committed.
 
 ## Error handling
 
-- **Rebase conflict:** Stop. Leave stash in place. User resolves manually.
-- **Stash pop fails after successful rebase:** Stop. Report stash reference. Do not continue.
+- **Rebase conflict:** Stop. Leave the auto-stash in place. User resolves manually.
+- **Stash pop fails after successful rebase:** Stop. Report the stash reference. Do not continue.
+- **Pre-existing stash at `stash@{0}` after rebase:** If step 7 detects that `stash@{0}` is not the auto-stash created in step 3, stop and report. Do not pop a stash you did not create.
 - **Push fails:** Stop. Do not restore stash until push is resolved.
 - **Detached HEAD:** Refuse to proceed.
 

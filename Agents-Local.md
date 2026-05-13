@@ -16,6 +16,20 @@ Local fork: `wainwright1000/spem-player`.
 
 ## Reminders
 
+### Delete branch andrew/249-help-panel-overlap after merge
+
+- **Set:** 2026-05-12
+- **Ask on or after:** 2026-05-15
+- **Status:** Complete
+- **Question:** "Has PR #265 been merged? If yes, delete the `andrew/249-help-panel-overlap` branch from origin and locally."
+- **Answer:** Deleted 2026-05-12 via `branch_tidy`.
+
+### Delete branch andrew/257-update-copyright-years after merge
+
+- **Set:** 2026-05-12
+- **Ask on or after:** 2026-05-15
+- **Question:** "Has PR #266 been merged? If yes, delete the `andrew/257-update-copyright-years` branch from origin and locally."
+
 ### Fix stale build_score tests
 
 - **Set:** 2026-05-12
@@ -683,6 +697,12 @@ review-session-errors
 ```
 
 Analyse errors, unexpected results, and changes of direction from the current session. Identify tooling bugs and process gaps worth capturing as adjustments. Run after `bye` but before ending the session. See `tests-local/method-review-session-errors.md`.
+
+```text
+branch-tidy [--confirm] [--include-origin]
+```
+
+Tidy stale branches by cross-referencing PRs. Dry-run by default. See `tests-local/method-branch-tidy.md`.
 
 ```text
 adjustment

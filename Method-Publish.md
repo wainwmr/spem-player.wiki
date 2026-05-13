@@ -14,6 +14,7 @@ Run this from the feature branch. If you are not on the feature branch, the wron
 
 2. Pre-flight checks.
 
+   - Verify a ticket exists for this change. The branch naming convention (`authorname/NNN-short-description`) requires a ticket number. If no ticket exists, run `ticket` before proceeding.
    - Verify the working tree is clean.
    - Verify `origin/main` has not moved since branching using `git merge-base --is-ancestor origin/main HEAD`. If `origin/main` is not an ancestor, rebase the feature branch onto `origin/main`. If rebase hits conflicts, stop, resolve, and restart publish.
    - If you have multiple tickets that modify the same file, consider bundling them into a single PR with separate commits. This avoids repeated merge conflicts in the same file. If bundling is inappropriate (the tickets are conceptually separate), ensure each branch is rebased onto the latest `origin/main` immediately before publishing, and accept that conflicts may still arise.

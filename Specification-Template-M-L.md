@@ -1,5 +1,7 @@
 Use this template for tickets with Difficulty **M** or **L**. These are structural changes, new features, cross-file refactors, or bugs with non-obvious root causes that require deep investigation.
 
+**Platform note (GitHub issues):** Use the Title section to update the issue title field (`gh issue edit --title`). In the body, replace `1. Title` with `1. Original title` and quote the original issue title.
+
 ## Required Sections
 
 1. **Title.** One sentence, twelve words or less. Distinctive, not generic. Say what IS happening, not what is not happening. Put the actual problem at the beginning so it is scannable in a list.

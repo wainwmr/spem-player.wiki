@@ -72,10 +72,10 @@ At the end of each step, append the step number and a structured summary to `tem
 
    The user must never be asked to answer Bob's questions.
 
-4. Sync with `origin/main`.
+4. Run `sync` before starting work.
 
-   - `git fetch upstream`
-   - If the current branch is behind `origin/main`, rebase: `git rebase origin/main`
+   - Run the full `sync` method (`tests-local/method-sync.md`). This fetches, rebases, pushes to fork, restores stashes, and checks `package-lock.json`.
+   - If `package-lock.json` changed during the rebase, `npm install` is run automatically as part of sync.
    - If rebase conflicts: resolve them, then run `git diff --check` to detect leftover conflict markers (`<<<<<<<`, `=======`, `>>>>>>>`). Fix any markers and re-run the check before continuing.
 
 5. Verification gate before branch creation.

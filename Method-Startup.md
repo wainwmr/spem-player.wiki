@@ -4,6 +4,8 @@ startup
 
 Run project-specific startup checks for the Spem Player project.
 
+<!-- markdownlint-disable MD007 MD029 -->
+
 ## Steps
 
 0. Read project documentation.
@@ -48,7 +50,15 @@ Run project-specific startup checks for the Spem Player project.
 - If yes, user selects one. Read the detailed file and propose a concrete action.
 - If no, proceed.
 
-1. Synthesise what the user needs to know.
+5c. Branch tidy review.
+
+- Run `python scripts/branch_tidy.py` (dry run).
+- Report any safe-to-delete branches and anomalies.
+- Ask: "Shall we run branch tidy now?"
+- If yes, run `python scripts/branch_tidy.py --confirm --include-origin` or with `--yes` if the user approves all candidates.
+- If no, proceed.
+
+6. Synthesise what the user needs to know.
 
    - Combine findings from Mark activity (step 3), board state (step 4), and adjustment review (step 5) into a single briefing.
    - Priority order:
@@ -61,7 +71,7 @@ Run project-specific startup checks for the Spem Player project.
    - If nothing significant changed, say so in one sentence.
    - End with a concrete question or next-step suggestion.
 
-2. Wait for script test results.
+7. Wait for script test results.
 
    - Use `TaskOutput` with the task ID from step 1.
    - If still running, wait (block) until completion.

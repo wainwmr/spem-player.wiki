@@ -1,5 +1,7 @@
 Use this template for architectural and design-decision tickets of any Difficulty (**XS** through **L**). These include repository restructuring, build pipeline changes, technology choices, dependency migrations, configuration overhauls, and editorial decisions about data ownership. The template is sized to the decision: an XS config change needs a brief Options Considered section; an L repository split needs full detail.
 
+**Platform note (GitHub issues):** Use the Title section to update the issue title field (`gh issue edit --title`). In the body, replace `1. Title` with `1. Original title` and quote the original issue title.
+
 ## Required Sections
 
 1. **Title.** One sentence, twelve words or less. Distinctive. Say what IS being decided or changed.

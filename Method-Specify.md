@@ -180,6 +180,14 @@ picks up the ticket needs the context you built. If the specification is so
 long that it would bury the original description, post it as a top-level
 comment instead and add a summary to the issue body.
 
+**Title handling:** The template's section 1 (Title) is for the GitHub issue title field, not the body. Before posting the specification:
+
+1. Update the issue title via `gh issue edit <number> --title "<specification title>"`.
+2. In the body, replace `### 1. Title` with `### 1. Original title` and quote the original issue title.
+3. Renumber subsequent sections accordingly (2→2, 3→3, etc.; the numbering stays the same but section 1 is repurposed).
+
+This avoids redundant title information in both the issue title and the body.
+
 #### Posting a re-specification
 
 Do not overwrite the original body. Post a comment titled

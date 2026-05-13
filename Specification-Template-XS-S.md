@@ -1,5 +1,7 @@
 Use this template for tickets with Difficulty **XS** or **S**. These are small fixes, clean-ups, configuration changes, and single-file refactors that a developer can complete in one sitting.
 
+**Platform note (GitHub issues):** Use the Title section to update the issue title field (`gh issue edit --title`). In the body, replace `1. Title` with `1. Original title` and quote the original issue title.
+
 ## Required Sections
 
 1. **Title.** One sentence, twelve words or less. Distinctive. Say what IS happening.

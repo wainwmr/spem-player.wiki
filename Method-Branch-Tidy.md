@@ -1,0 +1,101 @@
+```text
+branch-tidy [--confirm] [--include-origin]
+```
+
+Tidy stale branches by cross-referencing local and origin branches against GitHub PRs.
+
+## Scope
+
+This method covers branch pruning for the Spem Player repository. Branches are pushed directly to `origin` (Mark's repository) under the naming convention `authorname/NNN-short-description`.
+
+## Algorithm
+
+The source of truth is GitHub PR state. For each branch found locally or on `origin`:
+
+1. Find the PR whose `headRefName` matches the branch name.
+2. If the PR state is `MERGED` and all commits are reachable from `origin/main` → **safe to delete**.
+3. If the PR state is `CLOSED` without `mergedAt` and all commits are reachable from `origin/main` → **safe to delete**.
+4. If the PR state is `OPEN` → **keep**.
+5. If no PR is found and the branch matches the owner prefix → **anomaly** (orphan branch).
+6. If the branch does not match the owner prefix → **skip** (someone else's branch).
+
+## Safeguards
+
+1. **Dry-run by default.** Without `--confirm`, the script only prints what it would do.
+2. **Ownership gate.** Only branches matching `andrew/*` or `wainwright1000/*` are candidates for deletion.
+3. **Protected branches.** `main` and `dev` are never touched.
+4. **Git merge verification.** Even for merged PRs, `git merge-base --is-ancestor` confirms all commits are in `origin/main`.
+5. **Per-branch confirmation.** When `--confirm` is used, the script asks `[y/n]` for every branch before deleting.
+6. **Remote deletion requires explicit flag.** Deleting origin branches requires both `--confirm` and `--include-origin`.
+
+## Anomalies detected
+
+- **Orphan branches** — no associated PR.
+- **Merged PR with unmerged commits** — PR says merged but `git merge-base` disagrees.
+- **Closed PR with unmerged commits** — PR was closed without merge but the branch has unique commits.
+- **Stale open PRs** — branches with open PRs that have not been updated recently.
+- **Local-only branches** — exist locally but not on origin.
+- **Remote-only branches** — exist on origin but not locally.
+
+## Steps
+
+1. Pre-flight.
+
+   - Verify `gh` CLI is authenticated for `github.com`.
+   - Verify the working tree is clean (`git status --short`). If dirty, stop and ask the user whether to stash, commit, or abort.
+   - Verify `origin` remote points to `wainwmr/spem-player`.
+
+2. Collect data.
+
+   - Run `python scripts/branch_tidy.py` without flags to perform a dry run.
+   - The script fetches all PRs, local branches, and origin branches automatically.
+
+3. Review the dry-run report.
+
+   - Check the **Safe to delete** section.
+   - Review the **Anomalies** section for any unexpected entries.
+   - Verify no branches you want to keep appear in **Safe to delete**.
+   - Anomalies can be deleted with explicit user instruction if you accept the risk.
+
+4. Execute deletions.
+
+   - Standard workflow (local and origin): `python scripts/branch_tidy.py --confirm --include-origin`
+   - With batch approval (no per-branch prompt): `python scripts/branch_tidy.py --confirm --include-origin --yes`
+   - Local only (rare): `python scripts/branch_tidy.py --confirm`
+
+5. Post-execution verify.
+
+   - Run `git branch -a` to confirm deleted branches are gone.
+   - If an origin branch was deleted by mistake, it can be restored from the local branch if it still exists locally.
+
+## Commands
+
+Dry run (recommended first step):
+
+```console
+python scripts/branch_tidy.py
+```
+
+Standard tidy (local and origin):
+
+```console
+python scripts/branch_tidy.py --confirm --include-origin
+```
+
+Batch tidy without per-branch prompts:
+
+```console
+python scripts/branch_tidy.py --confirm --include-origin --yes
+```
+
+Local only:
+
+```console
+python scripts/branch_tidy.py --confirm
+```
+
+Use a different repository:
+
+```console
+python scripts/branch_tidy.py --repo owner/repo
+```
