@@ -16,7 +16,9 @@ Use this template for tickets with Difficulty **XS** or **S**. These are small f
 
 6. **Recommended fix** — step by step, with file and function names. Include short code snippets where they clarify the change. A developer should be able to start implementing from this section alone.
 
-7. **Test plan** — specific test cases. Note which test files to extend or create. Include a Playwright case only if the bug involves rendering, viewport, touch, CSS, or audio/video sync.
+7. **Test plan** — specific test cases. Note which test files to extend or create.
+
+   **Browser verification (UI/Controls/Audio only):** If the ticket involves keyboard shortcuts, focus management, or playback state, describe how the behaviour will be verified in a real browser. jsdom cannot test browser chrome shortcuts, focus persistence during rAF loops, or cross-browser differences. A Playwright case is required for these.
 
 8. **Dependencies** — other tickets this blocks or is blocked by. Include "None" if there are none.
 

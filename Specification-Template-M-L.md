@@ -24,7 +24,7 @@ Use this template for tickets with Difficulty **M** or **L**. These are structur
 
 10. **Test plan** — specific test cases, inputs, and expected outputs. Note which existing test files to extend or which new files to create. If manual visual testing is required, describe exactly what to look for.
 
-    **E2E consideration.** If the bug involves browser rendering, viewport scaling, touch input, CSS behaviour, or audio/video sync, include at least one Playwright test case. Keep unit tests as the primary fast-feedback layer.
+    **Browser verification.** If the ticket involves keyboard shortcuts, focus management, or playback state, describe how the behaviour will be verified in a real browser. jsdom cannot test browser chrome shortcuts, focus persistence during rAF loops, or cross-browser differences. Include at least one Playwright test case for these. Keep unit tests as the primary fast-feedback layer.
 
 11. **Dependencies** — other tickets or refactorings this blocks or is blocked by. Include "None" if there are none.
 

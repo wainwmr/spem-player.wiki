@@ -30,6 +30,7 @@ Use this template for architectural and design-decision tickets of any Difficult
 
 8. **Test Plan** — how to verify that the decision is correct and that the implementation works. For architectural tickets, include two layers:
    - **Automated verification:** build passes, CI succeeds, existing tests pass, new tests if applicable.
+   - **Browser verification (UI/Controls/Audio only):** If the architectural decision affects keyboard handling, focus management, or playback state, describe how the behaviour will be verified in a real browser. jsdom cannot test browser chrome shortcuts, focus persistence during rAF loops, or cross-browser differences. Include at least one Playwright test case for these.
    - **Pilot verification:** a time-boxed or usage-based check that the decision works in practice. For example: "After one week of normal development, check whether submodule updates cause friction" or "Monitor build times for two CI runs and confirm no regression."
 
    If the ticket is **XS** and the change is purely mechanical (e.g., updating a config value), the pilot verification can be as simple as: "Confirm the new value is active in the next CI run."
