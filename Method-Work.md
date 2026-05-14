@@ -105,7 +105,7 @@ At the end of each step, append the step number and a structured summary to `tem
 
 9. Write tests in accordance with guidance from step 3. Run the test and confirm they fail (red).
 
-   - Include at least one Playwright test if the ticket involves UI behaviour.
+   - For UI, Controls, or Audio tickets, verify the feature in a real browser with Playwright. Cover the interaction end-to-end, playback state if applicable, and keyboard shortcuts against browser defaults. Run in Chromium, Firefox, and WebKit.
    - Ensure `npm run build:ohm` has been run if tests import the Ohm grammar bundle.
 
 10. Write the fix.

@@ -92,6 +92,7 @@ Compare the ticket's description, claimed line numbers, and recommended fix agai
 - **Assumptions:** Does the ticket assume a behaviour that the code no longer exhibits? (e.g., a function was renamed, a constant was moved to config, an API was removed.)
 - **Contradictions:** Does the ticket's recommended fix conflict with the refactor report or established conventions?
 - **Scope accuracy:** Does the ticket's stated scope match what the code actually touches? Flag any undocumented files that would need to change.
+- **Browser behaviour (UI/Controls/Audio only):** If the ticket involves keyboard shortcuts, focus management, or playback state, does the specification describe how this will be verified in a real browser? jsdom cannot test browser chrome shortcuts, focus persistence during rAF loops, or cross-browser differences. Flag if a Playwright case is missing.
 - **Title quality:** Does the title describe the problem or the desired outcome?
   Does it mention all files or areas affected? Is it distinctive enough to avoid
   confusion with related tickets? Does it read as a complete sentence rather than
