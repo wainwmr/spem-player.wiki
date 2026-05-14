@@ -31,7 +31,8 @@ At the end of each step, append the step number and a structured summary to `tem
 
 1. Read all relevant material.
 
-   - The full ticket specification.
+   - The full ticket specification (issue body).
+   - **All comments on the ticket.** The issue body may be outdated; comments from the maintainer or the user may contain corrections, clarifications, or scope changes that supersede the original description.
    - Refactor reports in `tests-local/` and `wiki/` for files the ticket will touch.
    - Any closely related tickets that are Specified or Todo.
    - Existing test coverage for the affected files.
