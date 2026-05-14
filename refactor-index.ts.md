@@ -1,6 +1,6 @@
-- **Generated:** 2026-05-11 00:00 local time
-- **Commit:** d62328d
-- **Target file hash:** d051cad3a5843b6b40f2d70774622c02bb3fd6ca
+- **Generated:** 2026-05-14 13:36 local time
+- **Commit:** 8b88222
+- **Target file hash:** c9e18ad7926bb85287db18f5d341f7be716b1
 
 ## File-level summary
 
@@ -14,7 +14,7 @@
 - `init()` attaches all event listeners on `window.load`.
 - `keyboardTapped()` handles WASD, digits 1-8, arrow keys, Enter, Space, and modifier combinations. ArrowRight and ArrowLeft with `Alt` move by 0.0625 of a bar.
 
-**Recent changes:** Arrow key navigation now supports fractional bar increments when `Alt` is held. The old `HDSQTIME` hack was replaced with explicit 0.0625 increments.
+**Recent changes:** Arrow key navigation now supports fractional bar increments when `Alt` is held. The old `HDSQTIME` hack was replaced with explicit 0.0625 increments. Added `Ctrl/Cmd+B` shortcut to focus the bar input field for fast bar jumping ([#95](https://github.com/wainwmr/spem-player/issues/95)).
 
 ## Code character
 
