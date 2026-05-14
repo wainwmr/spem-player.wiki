@@ -60,7 +60,7 @@ Run this from the feature branch. If you are not on the feature branch, the wron
    - `git checkout main`
    - `git reset --hard origin/main`
 
-9. Add a reminder in `AGENTS-LOCAL.md` to delete the feature branch after Mark merges the PR.
+9. Create a Workbench item (type Meta) to delete the feature branch after Mark merges the PR.
 
    - Set `Ask on or after:` to 3 days hence.
 

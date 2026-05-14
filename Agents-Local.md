@@ -14,173 +14,21 @@ Local fork: `wainwright1000/spem-player`.
 - **Question:** "Should we rename 'learning' to something less misleading? The current term suggests education or training, but the actual purpose is actionable process retooling. Candidates: retooling, process-fix, method-gap, tooling-note."
 - **Answer:** Renamed to 'adjustment'. All files, methods, scripts, and references updated atomically.
 
-## Reminders
+## Workbench
 
-### Delete branch andrew/249-help-panel-overlap after merge
+Local work (Spem and Meta items) is tracked on the
+**Workbench** GitHub Project:
+`https://github.com/users/wainwright1000/projects/3`.
 
-- **Set:** 2026-05-12
-- **Ask on or after:** 2026-05-15
-- **Status:** Complete
-- **Question:** "Has PR #265 been merged? If yes, delete the `andrew/249-help-panel-overlap` branch from origin and locally."
-- **Answer:** Deleted 2026-05-12 via `branch_tidy`.
+Use `python scripts/workbench.py` to query and manage items.
 
-### Delete branch andrew/257-update-copyright-years after merge
-
-- **Set:** 2026-05-12
-- **Ask on or after:** 2026-05-15
-- **Question:** "Has PR #266 been merged? If yes, delete the `andrew/257-update-copyright-years` branch from origin and locally."
-
-### Fix stale build_score tests
-
-- **Set:** 2026-05-12
-- **Ask on or after:** immediate
-- **Question:** "`scripts/test/test_build_score.py` has 4 failing tests because `build/buildScore.sh` and `build/buildAllScores.sh` were deleted in PR #250 (replaced by Node.js `buildScores.mjs`). Shall we remove the obsolete tests or update them to test `buildScores.mjs` instead?"
-
-### Implement sync_tools improvement plan
-
-- **Set:** 2026-05-12
-- **Ask on or after:** immediate
-- **Question:** "Shall we implement the sync_tools improvement plan? See `tests-local/plan-sync-tools-improvements.md`. Five steps: write tests, add orphan reporting, add deletion handling, migrate to `.sync-manifest`, add `--prune`."
-
-### sync_tools subdirectory and ignore handling
-
-- **Set:** 2026-05-12
-- **Ask on or after:** 2026-05-19
-- **Question:** "Have we checked that sync_tools.py copes with adding, deleting, or renaming subdirectories under spem-tools? Also changes to .gitignore or .git/info/exclude. What is our exposure and how do we mitigate it?"
-
-### Consistency check across methods
-
-- **Set:** 2026-05-11
-- **Ask on or after:** immediate
-- **Question:** "Have we checked method consistency across the suite? Specifically: (1) `method-specify.md` vs `method-work.md` — both touch refactor reports and architecture docs, but with different ordering and depth. Are they aligned? (2) `method-ticket.md` vs `method-publish.md` — both mutate board state; do they have consistent pre-flight checks? (3) All methods that mention `temp/HANDOVER.md` — is the handover structure consistent across methods? (4) Validator scripts — does `validate_refactor_report.py` cover all report types it claims to validate? (5) Wiki sync — `update_wiki.py` is referenced in multiple methods; is the sync procedure consistent?"
-
-### Work on architecture knowledge base integration plan
-
-- **Set:** 2026-05-11
-- **Ask on or after:** immediate
-- **Status:** Complete
-- **Question:** "Has the architecture knowledge base integration plan been progressed? Check: method-restructure-architecture.md created, Architecture-Canvas.md and Architecture-Controls.md created, refactor reports rationalised as pilot, four methods updated with input/output steps."
-- **Answer:** method-restructure-architecture.md created. Architecture-Canvas.md and Architecture-Controls.md created and committed. Refactor reports for MusicCanvas.ts and MusicControls.ts rationalised. method-update-architecture-doc.md created. Four methods (specify, work, bug-hunt-per-file, bug-hunt-group) updated with architecture input checks and shared output steps.
-
-### Revisit script testing adjustments
-
-- **Set:** 2026-05-09
-- **Ask on or after:** 2026-05-23
-- **Question:** "Have we revisited `scripts/TEST_RESULTS_9MAY.md` (backup copy in `tests-local/`)? Check whether any new scripts were added without tests, whether the patterns still hold, and whether any test is flaky or slow enough to deserve a `skip` or `slow` mark."
-
-### Revisit create-copilot auto-trigger
-
-- **Set:** 2026-05-10
-- **Ask on or after:** 2026-05-24
-- **Question:** "Shall we make `create-copilot` run automatically when the user skill is edited? Review the heuristics in `~/.local/bin/method-create-copilot.md` and decide whether they are mature enough for automatic application."
-
-### Investigate ticket creation minimal info gap
-
-- **Set:** 2026-05-09
-- **Ask on or after:** immediate
-- **Question:** "Ticket #229 was created without Area being set (populate_board_fields.py had to run separately). Investigate why the ticket creation method did not set minimal fields (Type, Area, Difficulty) automatically. Is this a script bug, a method gap, or expected behaviour? Fix if needed."
-
-### Walkthrough another bug hunt
-
-- **Set:** 2026-05-09
-- **Ask on or after:** immediate
-- **Question:** "Review the bug hunt output for music-classes.ts and do a walkthrough of the method-bug-hunt-per-file.md method. Check whether the checklist, probe types, and classification principles need updates based on what we learned."
-
-### Review promoted scripts from temp/
-
-- **Set:** 2026-05-09
-- **Ask on or after:** 2026-05-16
-- **Question:** "Have we reviewed the 7 scripts promoted from `temp/` to `scripts/`? Check quality: module docstrings, hardcoded paths, hardcoded ticket/PR numbers, encoding consistency, and error handling. Decide which to keep, improve, or delete. (Note: `handover_board.py` overlap with `board_stats.py` resolved — `handover_board.py` deleted.)"
-
-### Revisit RECOVERY.md
-
-- **Set:** 2026-05-09
-- **Ask on or after:** 2026-05-16
-- **Question:** "Have we revisited `tests-local/RECOVERY.md`? Extract any process improvements or method changes suggested by the compaction incident documented there."
-
-### Test session_audit.py
-
-- **Set:** 2026-05-05
-- **Ask on or after:** 2026-05-08
-- **Question:** "Have we tested `~/.local/bin/session_audit.py`? Run it and verify it finds sessions within the default lookback window, extracts Shell failures, and writes valid JSON to `temp/session_failures.json`. If it fails or produces no output, fix the script."
-
-### Categorise adjustments by simplicity for auto-fixing
-
-- **Set:** 2026-05-10
-- **Ask on or after:** 2026-05-17
-- **Question:** "Shall we categorise adjustments by simplicity to allow auto-fixing with notification? Consider a triage system: trivial adjustments (typo fixes, stale reference updates) could be auto-applied with a notification; non-trivial adjustments (method changes, new scripts) always require explicit user agreement."
-
-### Authoritative wiki plan
-
-- **Set:** 2026-05-08
-- **Ask on or after:** 2026-05-10
-- **Question:** "Shall we work on the authoritative wiki plan (see `tests-local/plan-authoritative-wiki.md`)? Review the list of information types, decide which source is canonical for each, and implement any agreed moves."
-
-### Trial: permission logging
-
-- **Set:** 2026-05-10
-- **Ask on or after:** 2026-05-11
-- **Question:** "How is the permission logging trial going? Is `temp/PERMISSIONS.md` being maintained? Is it catching inferred intent violations? Should we keep, modify, or discard it?"
-
-### Create Agent Process project board on wainwright1000
-
-- **Set:** 2026-05-10
-- **Ask on or after:** 2026-05-17
-- **Question:** "Shall we create the Agent Process project board on `wainwright1000`? Plan: create GitHub Project with custom fields (Type: reminder/adjustment/investigation, Status: todo/processed/stale, Due Date, Source), migrate open items from `AGENTS-LOCAL.md`, write `scripts/agent_process.py` to add/query items via `gh project` API, and optionally set up a scheduled Action to surface due reminders. Do spem-tools first."
-
-### Consider moving reminders to a database
-
-- **Set:** 2026-05-10
-- **Ask on or after:** 2026-05-24
-- **Question:** "Shall we move reminders out of `AGENTS-LOCAL.md` and into a structured database like `scripts/adjustments/` and `scripts/investigations/`? Consider whether a simple JSON or YAML file per reminder would be easier to query and update."
-
-### Investigate GitHub offerings for reminder management
-
-- **Set:** 2026-05-10
-- **Ask on or after:** 2026-05-24
-- **Question:** "What does GitHub offer for reminder management? Investigate GitHub Issues milestones, project board due dates, GitHub Actions scheduled workflows, and third-party integrations. Could any of these replace or supplement the current reminder mechanism in `AGENTS-LOCAL.md`?"
-
-### Investigate update_wiki.py *.py discovery
-
-- **Set:** 2026-05-10
-- **Ask on or after:** 2026-05-17
-- **Question:** "Should `scripts/update_wiki.py` discover `*.py` files in `~/.local/bin/` and `scripts/`? Pros: wiki would have a complete catalog of all scripts, not just those with markdown docs. Cons: `.py` files are not markdown — syncing them to a markdown wiki is awkward, and auto-generating stubs adds complexity. Decide whether to extend discovery, generate stubs, or keep the current markdown-only approach."
-
-### Implement spem-tools sync script
-
-- **Set:** 2026-05-10
-- **Ask on or after:** 2026-05-17
-- **Question:** "Shall we implement the spem-tools sync script? Review `tests-local/plan-spem-tools-sync.md` and decide on manifest format, conflict resolution, and whether to auto-commit."
-
-### Build spem-tools web dashboard
-
-- **Set:** 2026-05-10
-- **Ask on or after:** 2026-05-24
-- **Question:** "Shall we build a web interface for spem-tools? In brief: a dashboard showing board status with visual queue indicators (green/red), maintenance checks and last-run dates (CI, scripts, board config, audit markers, bug hunt), plus counts of investigations, reminders, and adjustments. This needs a proper plan; treat as a feature request."
-
-### Create plan and reminder cleanup system
-
-- **Set:** 2026-05-10
-- **Ask on or after:** 2026-05-17
-- **Question:** "Shall we create a system to remove old plans and reminders? Requirements: not automatic — every removal needs a quick user check. The tricky bit is working out how to automate the detection of stale items while keeping the human in the loop. Consider: age thresholds, completion status, manual review queue, or a two-step confirm-then-delete workflow."
-
-### Create branch pruning system
-
-- **Set:** 2026-05-10
-- **Ask on or after:** 2026-05-17
-- **Question:** "Shall we create a system to manage pruning branches? Consider: stale local branches, merged branches on origin, abandoned feature branches, and branches that exist only in the wiki repo. Decide whether to automate (script or git alias), schedule (reminder-driven), or handle ad-hoc."
-
-### Close coverage gaps in Python scripts
-
-- **Set:** 2026-05-10
-- **Ask on or after:** immediate (do not wait)
-- **Question:** "Shall we close the coverage gaps in `scripts/`? See `tests-local/coverage-plan.md`. Priority order: investigation_check.py, audit_markers.py strict mode, update_wiki.py rebase logic. Do not add a CI threshold yet."
-
-### Board status reality check test
-
-- **Set:** 2026-05-12
-- **Ask on or after:** immediate
-- **Question:** "Shall we write a test that compares the board status reported by `gh project item-list` against reality? For example: verify that every item in Review has an open PR, every item in In Progress is assigned, and items in Done are actually complete. Consider running this at startup as part of `boot_check.py` or as a separate script."
+```text
+workbench list [--type Spem|Meta] [--state OPEN|CLOSED]
+workbench add <title> --type Spem|Meta [--due YYYY-MM-DD] [--body BODY] [--ticket TICKET]
+workbench close <issue-number>
+workbench show <issue-number>
+workbench due
+```
 
 ## Local Directory Layout
 
@@ -526,12 +374,17 @@ If `main` and `fork/main` diverge:
 
 Every ticket is a GitHub issue, but **not every issue is a ticket**.
 
-- **Ticket** — an issue that has been added to the project board. This is the
-  only form of work we track. The board is the canonical register.
+- **Ticket** — an issue that has been added to Mark's project board
+  (`wainwmr/spem-player`). This is the only form of work we track on Mark's
+  board. The board is the canonical register.
 
-- **Debris** — an issue that exists in the repo but is not on the board. This
-  includes hidden/archived items, mistakenly created issues, release PRs, and
-  anything else that was never added to the board or was removed from it.
+- **Item** — an issue in `wainwright1000/spem-tools` tracked on the Workbench
+  project. Items are local work: tooling changes (Meta) and code investigations
+  (Spem). Items are not tickets.
+
+- **Debris** — an issue that exists in a repo but is not on any board. This
+  includes hidden/archived issues, release PRs, and anything else that was never
+  added to a board or was removed from it.
 
 **We cannot delete issues or tickets.** GitHub does not allow deletion of
 issues. The ticket creation method (see `tests-local/method-ticket.md`) only
@@ -705,22 +558,14 @@ branch-tidy [--confirm] [--include-origin]
 Tidy stale branches by cross-referencing PRs. Dry-run by default. See `tests-local/method-branch-tidy.md`.
 
 ```text
-adjustment
-adjustment show <topic-or-date>
-adjustment add <topic> [--source <method>]
-adjustment process <topic-or-date>
+item
+item show <topic-or-date>
+item add <topic> [--type Spem|Meta] [--source <method>] [--due YYYY-MM-DD]
+item process <topic-or-date>
+reminder <title> [--due YYYY-MM-DD]
 ```
 
-Manage local adjustments — actionable insights about tooling, process and method gaps. Not for repo bugs or tech debt. See `tests-local/method-adjustment.md`.
-
-```text
-investigation
-investigation show <file-or-slug>
-investigation add <file> <slug> [--source <method>]
-investigation process <file-or-slug>
-```
-
-Manage local investigations — suspicious but unconfirmed anomalies discovered during bug hunts, code review, or testing. See `tests-local/method-investigation.md`.
+Manage local Workbench items — Spem (code anomalies) and Meta (tooling, process, reminders). See `tests-local/method-item.md`.
 
 ```text
 summarise activity [--hours N]
@@ -783,6 +628,10 @@ file operations.
 
 - `gh project item-edit` requires `--project-id` (the GraphQL node ID, not the
   number) and `--single-select-option-id` (not `--single-select-option`).
+
+### GitHub API Rate Limits
+
+The GraphQL API has a primary limit of 5,000 points per hour, resetting at the top of the hour. Bulk operations (creating issues, editing project fields, archiving items) consume approximately 10 points each. Monitor usage before large batches. The adaptive queue processor at `~/.local/bin/gh_queue.py` checks `rateLimit { remaining resetAt }` before each command and adjusts delay automatically.
 
 ### Helper Scripts
 
@@ -862,9 +711,3 @@ When arriving fresh into this folder, the likely activities are:
 3. **Check the board**: Look at Todo items and assigned items.
 4. **Specify tickets**: Run `specify all` or `specify <ticket>`.
 5. **Work on a ticket**: `work <ticket>`, code, test, then `publish <branch>`.
-
-### Work on v2 bug hunt method
-
-- **Set:** 2026-05-12
-- **Ask on or after:** immediate
-- **Question:** 'Shall we implement the v2 bug hunt method? See tests-local/plan-v2-bughunt.md. Seven submethods, checklist extraction, Architecture.md extension, parallel running with old methods.'

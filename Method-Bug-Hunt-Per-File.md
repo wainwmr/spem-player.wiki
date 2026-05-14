@@ -113,7 +113,7 @@ Every finding is sorted into one of three buckets:
 ### Investigation reminders
 
 - Items needing future research go in the refactor report, not `AGENTS-LOCAL.md`.
-- `AGENTS-LOCAL.md` is only used for cross-session reminders about processes, not per-file findings.
+- The Workbench is used for cross-session items about processes, not per-file findings.
 
 ## Context
 

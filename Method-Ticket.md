@@ -197,7 +197,7 @@ Kimi translates Bob's recommendations into concrete actions:
 
 - One-off glitches → record in `temp/HANDOVER.md` only; no persistent adjustment.
 - Repeatable process gaps → create an adjustment document in `scripts/adjustments/` and append to `scripts/ADJUSTMENTS.md`.
-- Method gaps → fix directly if low-risk, or add a reminder to `AGENTS-LOCAL.md` if discussion is needed.
+- Method gaps → fix directly if low-risk, or create a Workbench item (type Meta) if discussion is needed.
 
 #### 10b. Decision gate
 

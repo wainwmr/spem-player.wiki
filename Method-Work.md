@@ -174,7 +174,7 @@ At the end of each step, append the step number and a structured summary to `tem
 
     - One-off glitches → record in `temp/HANDOVER.md` only; no persistent adjustment.
     - Repeatable process gaps → create an adjustment document in `scripts/adjustments/` and append to `scripts/ADJUSTMENTS.md`.
-    - Method gaps → fix directly if low-risk, or add a reminder to `AGENTS-LOCAL.md` if discussion is needed.
+    - Method gaps → fix directly if low-risk, or create a Workbench item (type Meta) if discussion is needed.
 
     ### 19b. Decision gate
 

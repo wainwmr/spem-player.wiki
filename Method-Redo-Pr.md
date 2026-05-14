@@ -448,7 +448,7 @@ Bob gives recommendations on:
 Kimi translates Bob's recommendations into concrete actions mapped to subsequent steps:
 
 - Direct fixes → which method files or scripts to edit now (feeds Step 11: implement direct fixes).
-- Discussion needed → which items need user input and what the question is (feeds Step 11: add reminders to AGENTS-LOCAL.md).
+- Discussion needed → which items need user input and what the question is (feeds Step 11: create Workbench items).
 - One-off observations → record in `temp/HANDOVER.md` only; no persistent adjustment.
 - Repeatable process gaps → create an adjustment document in `scripts/adjustments/YYYY-MM-DD-redo-pr-<topic>.md` and append to `scripts/ADJUSTMENTS.md`.
 
@@ -486,7 +486,7 @@ Record Bob's assessment for each adjustment.
 
 3. Delete any remaining temporary files in `temp/` and `probes/`.
 
-4. For each discussion-needed item, add a reminder to `AGENTS-LOCAL.md` under `## Reminders` with enough detail to survive compaction:
+4. For each discussion-needed item, create a Workbench item (type Meta) with enough detail to survive compaction:
 
    ```markdown
    ### <short title>

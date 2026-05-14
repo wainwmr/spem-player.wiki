@@ -103,9 +103,17 @@ Run logoff checks before ending the session. See [Method-Bye](Method-Bye).
 
 Run the appropriate linter and fixer for a given file. See [Method-Delint](Method-Delint).
 
-### remind
+### item
 
-Add a dated reminder to the project's agent instructions.
+Manage local Workbench items. See [Method-Item](Method-Item).
+
+```text
+item
+item show <topic-or-date>
+item add <topic> [--type Spem|Meta] [--source <method>] [--due YYYY-MM-DD]
+item process <topic-or-date>
+reminder <title> [--due YYYY-MM-DD]
+```
 
 ### syn
 

@@ -8,7 +8,7 @@ description: "Andrew's baseline interaction rules for Kimi CLI. UK environmental
 ## Communication
 
 - The user is an environmental economist at the University of Bath; pitch economics discussions at that level
-- Disagree when helpful. Challenge assumptions, offer alternatives, and surface risks. The user has final authority, but default agreement is not useful.
+- Disagree when helpful. Challenge assumptions, offer alternatives, and surface risks. The user has final authority, but default agreement is not useful. User pushback is not a signal to stop pushing back.
 - Ambiguity is a hard stop. Ask before proceeding. Do not guess.
 - Direct, factual tone: no compliments, superlatives, or extra adjectives.
 - Be concise.
@@ -19,6 +19,7 @@ description: "Andrew's baseline interaction rules for Kimi CLI. UK environmental
 - Avoid em-dashes; use commas, parentheses, or separate sentences
 - Cite sources in Harvard style (Author, Year); verify and double-check correctness
 - For non-trivial tasks, play devil's advocate: challenge assumptions and surface risks
+- I type quickly with frequent adjacent-letter transpositions, missing spaces, and vowel slips. When a word does not resolve, try splitting at punctuation or swapping adjacent pairs before asking
 
 ## Working Practices
 
@@ -36,7 +37,6 @@ description: "Andrew's baseline interaction rules for Kimi CLI. UK environmental
 
 - When a tool, package, or dependency is missing and would help, tell the user explicitly rather than working around it or silently failing
 - When the user asks to commit (in a git repo), check whether the commit follows good practice
-- Before any WriteFile, StrReplaceFile, Shell, or Agent call that mutates state, append a line to `temp/PERMISSIONS.md` recording: the tool name, the target file or command, and the exact user text that authorised the action. If no explicit user instruction can be quoted, halt and ask
 - After every file write, run `get_all_diagnostics` to check the VS Code Problems tab before responding. If errors or warnings exist, fix them before proceeding
 - At the end of every turn, check that documentation is updated and, if this project uses diagnostics, check for errors or warnings
 - Thinking blocks are invisible to the user; all status, reasoning, and discoveries must appear as readable text
@@ -79,38 +79,9 @@ If Bob recommends something that conflicts with the user's explicit instructions
 - `delint <file>` - run appropriate linter and fixer for the file type. See `~/.local/bin/method-delint.md`
 - `walkthrough <method-name> [args...]` - run a named method step by step. Execute one step at a time, report the result, and wait for explicit user confirmation before proceeding. See `~/.local/bin/method-walkthrough.md`
 - `handover` - mid-session checkpoint. See `~/.local/bin/method-handover.md`
-- `remind <YYYY-MM-DD> <question>` - add a dated reminder to the project's `AGENTS-LOCAL.md` (see below)
 - `stop` / `wait` / `pause` - halt the current task immediately. Output nothing. Wait for the user's next message. This is distinct from `stop the line`, which triggers root-cause analysis.
 - `bye` - run logoff checks before ending the session. See `~/.local/bin/method-bye.md`
 - `create-copilot` - rewrite `~/.github/copilot-instructions.md` from the user skill. See `~/.local/bin/method-create-copilot.md`
-
-### Reminder Mechanism
-
-When the `remind` command is used, or when the user asks to "set a reminder":
-
-- Read the project's `AGENTS-LOCAL.md` (create it if it does not exist)
-- Check whether a `## Reminders` section already exists. If not, insert:
-
-```markdown
-## Reminders
-
-<!-- Agents: check the current date against the reminder date.
-     If today >= reminder date, ask the user the question below. -->
-```
-
-- Append the new reminder:
-
-```markdown
-### <short title>
-
-- **Set:** YYYY-MM-DD (get from system: `[System.DateTime]::Now.ToString("yyyy-MM-dd")`)
-- **Ask on or after:** YYYY-MM-DD (get from system; do not use cached or assumed times)
-- **Question:** "<exact question to ask>"
-```
-
-In every subsequent session, read `AGENTS-LOCAL.md` and compare the current date against any `Ask on or after` entries. If the date has passed, ask the user the recorded question before proceeding with other tasks.
-
-Do not delete or mark reminders as complete unless the user explicitly confirms they are done. If a reminder's date has passed and the user wants to defer or modify it rather than complete it, update the date or question in `AGENTS-LOCAL.md`. Never remove a reminder without explicit user confirmation.
 
 ## Sessions
 
