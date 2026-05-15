@@ -14,7 +14,7 @@
 - `init()` attaches all event listeners on `window.load`.
 - `keyboardTapped()` handles WASD, digits 1-8, arrow keys, Enter, Space, and modifier combinations. ArrowRight and ArrowLeft with `Alt` move by 0.0625 of a bar.
 
-**Recent changes:** Arrow key navigation now supports fractional bar increments when `Alt` is held. The old `HDSQTIME` hack was replaced with explicit 0.0625 increments. Added `Ctrl/Cmd+B` shortcut to focus the bar input field for fast bar jumping ([#95](https://github.com/wainwmr/spem-player/issues/95)).
+**Recent changes:** Arrow key navigation now supports fractional bar increments when `Alt` is held. The old `HDSQTIME` hack was replaced with explicit 0.0625 increments. Added `Alt+B` shortcut to focus the bar input field for fast bar jumping ([#95](https://github.com/wainwmr/spem-player/issues/95)). The `.control` guard now allows Alt combinations through so that `Alt+B` works even when focus is on a control widget. Focus return after Enter filters out `document.body` and `document.documentElement` because `focus()` on those elements is a no-op in Chromium.
 
 ## Code character
 
@@ -24,6 +24,7 @@ Moderate error proneness for an entry point. The dominant risk categories are:
 - **DOM lifecycle gaps:** `init()` attaches listeners without guarding against duplicate calls. DOM queries use type casts that suppress null errors.
 - **Input validation gaps:** `parseURL()` does not validate numeric parameters, allowing `NaN` to propagate to global state.
 - **Keyboard event complexity:** `keyboardTapped()` handles many key codes with overlapping concerns (arrow keys for both bar navigation and choir selection).
+- **Focus return fragility:** `setReturnFocus(document.activeElement)` stores the element that had focus before `Alt+B`. If that element is `document.body` or `<html>`, focus return falls back to `blur()`. Switches (`#darkswitch`, `#scoreswitch`, `#recordingswitch`) and the canvas/score were not focusable until `tabindex="-1"` was added; without it, clicking them left `activeElement` on `body` and focus return could not target them.
 
 Emotional indicators: 11 markers in the file (all mapped to board tickets). No console.logs in the current version. No commented-out code.
 
@@ -40,13 +41,15 @@ Emotional indicators: 11 markers in the file (all mapped to board tickets). No c
 - **Dark URL parameter ignored:** `parm[0] == "dark"` always sets `dark = true`, ignoring the parameter value. Attack vector: navigate to `?dark=0` and observe dark mode.
 - **Ineffective score recording attribute:** `setChoir()` sets `score.setAttribute("recording", String(current.recording))`, but `MusicScore.observedAttributes` does not include `"recording"`. The attribute is written to the DOM but never processed by the component. Attack vector: toggle recording to CotE without changing choir, then inspect `music-score.recording`; it remains 0.
 - **keyboardTapped return value:** When `e` is undefined, the function returns itself instead of `undefined`. Attack vector: call `keyboardTapped(undefined)` and observe a function object returned.
+- **Alt+B blocked on play button:** The play button (`#playpausebutton`) has class `control`, so the guard blocked `Alt+B` when focus was on it. The guard condition was changed to `classes.includes("control") && !e.altKey` so Alt combinations bypass it. This also means `Alt+B` works from any control input (choir select, part select, bar input).
+- **Focus return to non-focusable elements:** Before `tabindex="-1"` was added to `<music-canvas>` and `<music-score>`, clicking on them did not change `document.activeElement`. `setReturnFocus()` stored `document.body`, which was filtered to `null`, so Enter only blurred the bar input instead of returning focus to the canvas/score.
 
 ## Test coverage
 
 - **File:** `src/test/main.test.ts` (integration tests only).
 - **Status:** 2 tests pass.
 - **Coverage:** 56.81% statements, 38.65% branches, 53.84% functions, 58.85% lines.
-- **Untested paths:** All keyboard handlers, URL parsing, splitter drag logic, dark mode toggle, recording toggle, and help modal.
+- **Untested paths:** URL parsing, splitter drag logic, dark mode toggle, recording toggle, and help modal. Keyboard handlers are now partially covered by `src/test/keyboard.test.ts` (10 tests) and `e2e/keyboard-bar-jump.spec.ts` (11 scenarios across Chromium, Firefox, and WebKit).
 
 **Must test:**
 

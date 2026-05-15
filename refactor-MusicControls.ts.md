@@ -4,7 +4,7 @@
 
 ## File-level summary
 
-`src/ts/MusicControls.ts` (277 lines) implements the `music-controls` custom element: audio playback control, play/pause/loading icons, and input widgets for choir, part, and bar selection. It manages an HTML5 `Audio` element and synchronises playback position with the global bar state via `getBarFromTime` and `getTimeFromBar`.
+`src/ts/MusicControls.ts` (338 lines) implements the `music-controls` custom element: audio playback control, play/pause/loading icons, and input widgets for choir, part, and bar selection. It manages an HTML5 `Audio` element and synchronises playback position with the global bar state via `getBarFromTime` and `getTimeFromBar`. It also manages focus return for the `Alt+B` bar-jump shortcut via `returnFocusTarget`.
 
 Cross-cutting architecture for audio playback, bar-to-time mapping, and the rAF synchronisation loop has moved to [Architecture-Controls](Architecture-Controls). Per-file specifics remain below.
 
@@ -15,6 +15,7 @@ Moderate error proneness. The dominant risk categories are:
 - **Async state management:** `play()` schedules a `requestAnimationFrame` loop. A `#isLooping` guard now prevents duplicate loops when `play()` is called while already playing (fixed in #179).
 - **DOM lifecycle gaps:** `connectedCallback()` appends DOM without checking for existing children, and event listeners are bound with `.bind(this)` which creates unremovable references.
 - **Input validation gaps:** `setBar()` converts input values with `Number()` but does not validate the result, allowing `NaN` to propagate to the audio element and the UI. `#handleControlsChanged()` now validates and clamps bar input (fixed in #184).
+- **Focus management:** The rAF loop updates `barinput.value` every frame during playback. Setting `.value` programmatically deselects any selected text in the input. `Alt+B` therefore calls `controls.pause()` before focusing the bar input to prevent selection loss. Focus return after Enter happens in the bar input's `keydown` handler, not in `#handleControlsChanged()`, to avoid race conditions with the `change` event cascade.
 
 Emotional indicators: all console.logs have been removed in recent commits. No commented-out code, no dead code. One `constructor()` that only calls `super()`.
 
@@ -28,6 +29,8 @@ Emotional indicators: all console.logs have been removed in recent commits. No c
 - **Duplicate rAF loops:** ~~`play()` defines a new `loop()` function and schedules it via `requestAnimationFrame` without checking whether a loop is already running.~~ **Fixed in PR #210.** `play()` now returns early if `#isLooping` is true. The guard is cleared in `pause()` and when the loop terminates.
 - **NaN input propagation:** `#handleControlsChanged()` now sanitises and clamps input (fixed in #184). `setBar()` still accepts unvalidated input from programmatic callers. Attack vector: programmatically call `setBar("abc")` and observe the bar input display "NaN".
 - **Loose equality in `isSameAudio()`:** Uses `!=` and `==` instead of strict operators. Attack vector: pass a numeric string that coerces to the same value and observe an unexpected cache hit.
+- **rAF loop deselects bar input text:** During playback, `loop()` sets `barinput.value = String(intbar)` every frame. If the user has text selected in the bar input (for example, after `Alt+B`), this call clears the selection. The fix is to pause before focusing, but any future feature that keeps the bar input focused during playback will hit this issue.
+- **Focus return in keydown vs change:** Focus return was originally implemented in `#handleControlsChanged()`, but that method is called both by the `change` event and by the Enter `keydown` handler. If the user clicks away from the bar input (triggering `change`), focus return would steal focus back. The fix moves focus return to the Enter `keydown` handler only, with a guard `document.activeElement === this.barinput`.
 
 ## Test coverage
 
@@ -59,8 +62,10 @@ Emotional indicators: all console.logs have been removed in recent commits. No c
 - `pause()` — triggered by user click or `setPlaying(false)`.
 - `setBar()` — triggered by user input, keyboard navigation, or score click.
 - `setChoir()` / `setPart()` / `setRecording()` — triggered by user selection or URL params via `index.ts`.
-- `#handleControlsChanged()` — on every `change` event from the dropdowns or bar input.
+- `#handleControlsChanged()` — on every `change` event from the dropdowns or bar input, and on Enter keydown in the bar input.
 - `loop()` — once per animation frame during playback (typically 60 Hz).
+- `setReturnFocus()` — called by `index.ts` before focusing the bar input on `Alt+B`.
+- Enter `keydown` focus return — called after `#handleControlsChanged()` when Enter is pressed in the bar input.
 
 ## Refactor items
 
@@ -111,6 +116,22 @@ Uses `!=` instead of `!==` and `==` instead of `===`. While harmless for string 
 If the element is removed from the DOM while audio is playing, the Audio element continues playback and event listeners leak. The element is never removed in the current single-page app, so this is latent.
 
 **Recommended fix:** add `disconnectedCallback()` that calls `this.audio.pause()`, removes all event listeners, and cancels any pending rAF loop.
+
+### 6. returnFocusTarget is a public field
+
+**Location:** Line 28 (added in #95).
+
+`returnFocusTarget: Element | null = null` is a public instance field. The only legitimate external caller is `index.ts` via `setReturnFocus()`. The field itself should not be directly readable or settable from outside the class.
+
+**Recommended fix:** rename to `#returnFocusTarget` and update the reference inside the Enter `keydown` handler accordingly. `setReturnFocus()` stays public.
+
+### 7. #handleControlsChanged is declared async with no await
+
+**Location:** Line 168.
+
+`#handleControlsChanged()` is declared `async` but contains no `await` expressions. It executes synchronously and returns a Promise that resolves immediately. The Enter `keydown` handler calls it without `await`, which is currently correct but relies on this synchronous behaviour. If an `await` is added inside `#handleControlsChanged()` in future, the focus-return logic that follows the call would execute before the bar update completes, causing a subtle ordering bug.
+
+**Recommended fix:** remove the `async` keyword. This makes the synchronous contract explicit and safe.
 
 ## Investigation items
 

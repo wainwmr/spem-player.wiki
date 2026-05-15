@@ -162,7 +162,7 @@ All five custom elements extend `MusicElement` (`src/ts/MusicElement.ts`), which
 
 `keyboardTapped()` in `index.ts` handles all `keydown` events on `document`.
 
-**Guard conditions:** events are ignored when `e.target` has class `control` (inputs, selects), or during IME composition (`e.isComposing` or `e.keyCode === 229`).
+**Guard conditions:** events are ignored when `e.target` has class `control` (inputs, selects) **and** no modifier key is held, or during IME composition (`e.isComposing` or `e.keyCode === 229`). The guard was changed in #95 to allow `Alt` combinations through even when a control is focused, so that `Alt+B` works from any widget.
 
 **Key mappings:**
 
@@ -176,6 +176,7 @@ All five custom elements extend `MusicElement` (`src/ts/MusicElement.ts`), which
 - `ArrowRight` / `ArrowLeft` — change bar by 1 (pause first); with `Alt` change by 1/16 bar
 - `ArrowUp` / `ArrowDown` — change choir (wraps)
 - `Ctrl+ArrowRight` / `Ctrl+ArrowLeft` — seek to next/previous singing boundary via `canvas.seek()`
+- `Alt+B` — pause playback, focus the bar input, and select its text for fast bar jumping
 - `Shift+Slash` — show help overlay
 - `Escape` — hide help overlay
 
@@ -183,6 +184,48 @@ All five custom elements extend `MusicElement` (`src/ts/MusicElement.ts`), which
 
 - `ArrowUp` and `ArrowDown` scroll the page while changing choir. See [#240](https://github.com/wainwmr/spem-player/issues/240).
 - Digit keys are intercepted even when the bar input is focused. See [#182](https://github.com/wainwmr/spem-player/issues/182).
+- The `Alt` block must only handle keys it recognises and fall through for others. The original implementation returned for all `Alt` keys, which broke `Alt+ArrowRight/Left` micro-adjustments.
+
+## Focus Management
+
+### Focus return mechanism (`Alt+B` → bar input → Enter)
+
+When the user presses `Alt+B`, `index.ts`:
+
+1. Calls `controls.pause()` to stop the rAF loop (preventing `barinput.value` updates from deselecting text).
+2. Calls `controls.setReturnFocus(document.activeElement)` to store the previously focused element.
+3. Calls `barInput.focus()` and `barInput.select()`.
+
+`setReturnFocus()` filters out `document.body` and `document.documentElement` because calling `.focus()` on those elements is a no-op in Chromium. If the previous focus was one of those, `returnFocusTarget` is set to `null`.
+
+When the user presses `Enter` in the bar input, `MusicControls` calls `#handleControlsChanged()` and then:
+
+- If `returnFocusTarget` is a valid `HTMLElement`, focuses it.
+- If `returnFocusTarget` is `null`, blurs the bar input (returning focus to the browser's default).
+
+This logic lives in the bar input's `keydown` handler, not in `#handleControlsChanged()`, so that clicking away from the input (which fires `change`) does not trigger unwanted focus return.
+
+### Focusable elements
+
+For `document.activeElement` to track where the user's attention is, interactive elements must be focusable:
+
+- **Naturally focusable:** `<select>`, `<input>`, and any element with `tabindex="0"` (e.g. `#playpausebutton`).
+- **Made focusable in #95:** `<music-canvas>` and `<music-score>` received `tabindex="-1"` so clicking on them updates `activeElement` without adding them to the Tab order.
+- **Made focusable in #95:** `#darkswitch`, `#scoreswitch`, and `#recordingswitch` received `tabindex="-1"` for the same reason.
+
+Without `tabindex`, clicking on the canvas or score leaves `activeElement` on `document.body`. `setReturnFocus()` then stores `null`, and Enter only blurs the bar input instead of returning focus to the canvas/score.
+
+### rAF loop and text selection
+
+The playback loop in `MusicControls` updates `barinput.value` every frame:
+
+```typescript
+if (self.barinput && Number(self.barinput.value) != intbar) {
+  self.barinput.value = String(intbar);
+}
+```
+
+Setting `.value` programmatically clears any text selection in the input. This means if `Alt+B` focuses the bar input while music is playing, the selected text disappears after one beat. Pausing before focus prevents this.
 
 ## URL Parameters
 
