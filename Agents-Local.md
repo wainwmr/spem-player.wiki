@@ -170,14 +170,6 @@ and GitHub issue state, and inserts status annotations (for example, `(Todo)`,
 - **Writes LF line endings.** On Windows, run after verifying `.gitattributes`
   normalisation to avoid CRLF drift.
 
-### `scripts/verify_headers.py`
-
-Verify copyright headers are present in core source files and absent in
-generated files.
-
-- **When to run**: After adding new source files, or before publishing a PR
-  that touches copyright/licensing.
-
 ### `scripts/board_stats.py`
 
 Print a verified summary of board state. Delegates JSON parsing to

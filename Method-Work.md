@@ -144,19 +144,28 @@ At the end of each step, append the step number and a structured summary to `tem
     - Mark fixed items as closed and link to the ticket.
     - Add any new tickets created during the work.
     - Validate and push the wiki.
-    - After updating refactor reports, review whether the work revealed cross-cutting architectural knowledge. If so, run `method-update-architecture-doc.md` to capture it. Record in `temp/HANDOVER.md` whether architecture docs were updated.
 
-17. Tidy.
+17. Architecture documentation reconciliation.
+
+    For every file touched by this ticket, check whether `wiki/Architecture-*.md` and `wiki/refactor-*.md` capture the current behavior. If the file's public interface, event contract, or DOM behavior changed, update the corresponding section. If no doc exists, note the gap by creating a new Spem item in the workbench.
+
+    - Update commit hash, file hash, and `Updated:` date in refactor reports.
+    - Update coverage percentages if tests were added.
+    - Mark fixed items as closed and link to the ticket.
+    - Add any new architectural insights revealed during the work.
+    - Validate and push the wiki.
+
+18. Tidy.
 
     - Delete temporary files in `temp/` and `probes/`.
     - Do not delete refactor reports or method files.
 
-18. Return to the starting branch.
+19. Return to the starting branch.
 
     - `git checkout <starting-branch>`
     - Use the branch recorded in Step 0. If that branch no longer exists, default to `main`.
 
-19. Post-mortem and adjustment capture.
+20. Post-mortem and adjustment capture.
 
     After the PR is published and the board is updated, review the session for process gaps before deciding whether any adjustment is needed.
 
