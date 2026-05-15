@@ -31,6 +31,7 @@ Scripts that support the workflow live in `scripts/` and `~/.local/bin/`.
 - [Bug Hunt (per file)](Method-Bug-Hunt-Per-File)
 - [Bug Hunt (group)](Method-Bug-Hunt-Group)
 - [Board](Method-Board)
+- [Branch Tidy](Method-Branch-Tidy) — remove stale branches
 - [Boot](Method-Boot)
 - [Ensure Board Fields](Method-Ensure-Board-Fields) — populate Type, Area, Difficulty
 - [Mark](Method-Mark) — Mark's recent activity
