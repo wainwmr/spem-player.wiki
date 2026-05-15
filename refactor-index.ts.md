@@ -168,7 +168,7 @@ If any custom element is missing from the DOM, the cast suppresses the TypeScrip
 
 - **[#91](https://github.com/wainwmr/spem-player/issues/91)** — can scroll up and down a tiny bit in score.
 - **[#92](https://github.com/wainwmr/spem-player/issues/92)** — Forced reflow while executing JavaScript took 36ms.
-- **[#98](https://github.com/wainwmr/spem-player/issues/98)** — loop() never finishes after playing to the end of spem.
+- **[#98](https://github.com/wainwmr/spem-player/issues/98)** — loop() never finishes after playing to the end of spem. **Fix in PR #272.**
 - **[#176](https://github.com/wainwmr/spem-player/issues/176)** — `getBarFromTime` / `getTimeFromBar` return 0 at final boundary.
 - **[#177](https://github.com/wainwmr/spem-player/issues/177)** — Fixed in PR #206.
 - **[#235](https://github.com/wainwmr/spem-player/issues/235)** — parseURL sets NaN state when URL bar or choir parameters are non-numeric.

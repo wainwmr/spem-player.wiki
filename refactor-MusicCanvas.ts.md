@@ -1,7 +1,7 @@
 - **Generated:** 2026-05-10 09:18 local time
-- **Updated:** 2026-05-11 19:30 local time
-- **Commit:** d62328d
-- **Target file hash:** 4189819e35febf83970ef7fde3f440353061bb3f
+- **Updated:** 2026-05-15 17:54 local time
+- **Commit:** 0ee9d82
+- **Target file hash:** 6a315b86b18547fc485455fc012428b3b54cb0f1
 
 ## File-level summary
 
@@ -33,7 +33,7 @@ Placeholder attack vectors:
 
 ## Test coverage
 
-- File: `src/test/canvas.test.ts` (15 tests, all passing)
+- File: `src/test/canvas.test.ts` (17 tests, all passing)
 - Statements: 88.7% (191/220)
 - Branches: 73.1% (49/70)
 - Functions: 75% (21/28)
@@ -126,7 +126,7 @@ If `disconnectedCallback()` fires while `await this.#init()` is still pending (f
 
 Bugs already on the board for this file:
 
-- [#98](https://github.com/wainwmr/spem-player/issues/98) — (Todo) `loop()` never finishes after playing to the end of spem (Specified)
+- [#98](https://github.com/wainwmr/spem-player/issues/98) — (Review) `loop()` never finishes after playing to the end of spem. **Fix in PR #272.**
 - [#105](https://github.com/wainwmr/spem-player/issues/105) — (Todo) bad name and data type (Specified)
 - [#106](https://github.com/wainwmr/spem-player/issues/106) — (Todo) bad data type (Specified)
 - [#107](https://github.com/wainwmr/spem-player/issues/107) — (Todo) cannot return `dict`/`ranges` from `processLilypond()` (Specified)

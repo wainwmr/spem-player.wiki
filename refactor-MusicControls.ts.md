@@ -1,6 +1,7 @@
 - **Generated:** 2026-05-14 13:36 local time
-- **Commit:** 8b88222
-- **Target file hash:** abe96e2171c607cf21d71428b0ba81dfe61d2613
+- **Updated:** 2026-05-15 17:54 local time
+- **Commit:** 0ee9d82
+- **Target file hash:** 69a94d589dffbfd9b7ac4a29a522b904540aab95
 
 ## File-level summary
 
@@ -35,7 +36,7 @@ Emotional indicators: all console.logs have been removed in recent commits. No c
 ## Test coverage
 
 - **File:** `src/test/controls.test.ts`
-- **Status:** 12 tests pass (~253ms).
+- **Status:** 21 tests pass (~253ms).
 - **Coverage:** Statements 93.25%, Branches 73.52%, Functions 92.85%, Lines 97.38%.
 - **Uncovered lines:** 215 (`return` in `play()` catch block), 246–248 (`setRecording`).
 
