@@ -1,6 +1,7 @@
 - **Generated:** 2026-05-10 09:18 local time
-- **Commit:** 2e55307
-- **Scope:** `build/buildScore.sh`, `build/buildAllScores.sh`
+- **Updated:** 2026-05-15 14:17 local time
+- **Commit:** 96b905c
+- **Scope:** `build/buildScore.sh`, `build/buildAllScores.sh` (replaced by `build/buildScores.mjs`)
 
 ## Group-level summary
 
@@ -85,14 +86,15 @@ Neither script uses `set -e`, `set -u`, or `set -o pipefail`:
 ## Investigation items
 
 1. **`buildAllScores.sh` OUP exclusion.**
-**Investigation document:** `scripts/investigations/sh-buildallscoressh-oup-exclusion.md` (status: unprocessed) The glob pattern `"src/lilypond/Hugh Keyte"/**/Choir*.ly` explicitly excludes the OUP edition. Is this intentional, or should OUP scores also be built? If intentional, document the rationale in a comment.
+**Status (2026-05-15): Resolved by Ticket #94.** The replacement script `build/buildScores.mjs` defaults to `Hugh Keyte` and requires an explicit `--version OUP` flag to build OUP scores. This design choice is documented in the script's `--help` output and in `doc/BUILD.md`.
 
 2. **Script provenance.**
-**Investigation document:** `scripts/investigations/sh-script-provenance.md` (status: unprocessed) These scripts were created on 2026-05-03 as part of ticket #187. What build process existed before? If there was an older script, is it archived or referenced anywhere?
+**Status (2026-05-15): Superseded by Ticket #94.** The shell scripts have been replaced by `build/buildScores.mjs`. Any prior build process is no longer relevant to the current pipeline.
 
 3. **CRLF origin.**
-**Investigation document:** `scripts/investigations/sh-crlf-origin.md` (status: unprocessed) The files were created with CRLF line endings. Was this due to Windows auto-CRLF in git (`core.autocrlf`), or were they created by an editor on Windows? Checking `.gitattributes` would clarify whether this was accidental or expected.
+**Status (2026-05-15): Moot.** The shell scripts have been deleted as part of Ticket #94. The replacement `build/buildScores.mjs` is a Node.js script with LF line endings.
 
 ## Already tracked
 
 - Ticket #187 — "[build]: Tidy Spem folders" (Done or Ready for Main). This is the ticket that introduced both scripts on 2026-05-03.
+- **Ticket #94 — "build: generate SVG from lilypond as part of build process" (Review, PR #271).** Replaced both shell scripts with `build/buildScores.mjs`, a cross-platform Node.js script with error handling, mtime caching, and all-notation support.

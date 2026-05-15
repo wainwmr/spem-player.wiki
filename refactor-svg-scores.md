@@ -1,6 +1,7 @@
 - **Generated:** 2026-05-10 09:18 local time
 - **Commit:** `9b6bc37`
 - **Scope:** All score SVGs in `src/scores/` (Hugh Keyte and OUP editions)
+- **Status update (2026-05-15):** All 32 SVGs have been removed from the git index. They are now generated on demand by `build/buildScores.mjs` (run automatically as a `prebuild` step). See Ticket #94 / PR #271.
 
 ## Group-level summary
 
@@ -59,24 +60,25 @@ A sample file (`src/scores/Hugh Keyte/early/Choir I A.svg`) was parsed with Powe
 
 ## Refactor items
 
-1. **Remove or document OUP SVGs.** The 16 OUP SVGs occupy ~17 MB total and are never loaded by the application. If edition switching is not planned, consider removing them to reduce repo size and build time. If they must be retained, add a comment in `build/buildAllScores.sh` explaining why they are built separately (or not at all).
+1. **~~Remove or document OUP SVGs.~~** Addressed by Ticket #94. OUP SVGs are no longer tracked in git and are excluded from the default build. They can still be generated on demand with `--version OUP`.
 
-2. **Verify post-processing on all files.** The `sed` step was only spot-checked on two files. A one-time validation script (e.g., `grep -l 'height=' src/scores/**/*.svg`) would confirm that no file escaped the strip.
+2. **~~Verify post-processing on all files.~~** Addressed by Ticket #94. The new `build/buildScores.mjs` invokes `build/postprocessSvg.py` on every generated file, guaranteeing consistent post-processing.
 
-3. **Add SVG generation timestamp.** Inserting a comment or metadata element with the generation date into each SVG would make freshness checks trivial without relying on filesystem metadata.
+3. **~~Add SVG generation timestamp.~~** Addressed by Ticket #94 (partially). The `needsRebuild()` function in `build/buildScores.mjs` uses `.ly` vs `.svg` mtime comparison to determine freshness, making manual timestamp inspection unnecessary.
 
 ## Investigation items
 
 1. **OUP SVG provenance.**
-**Investigation document:** `scripts/investigations/svg-scores-oup-svg-provenance.md` (status: unprocessed) The OUP SVGs are tracked in git but `buildAllScores.sh` does not generate them. Were they created by a previous version of the script, by hand, or by a different build process? If they are stale relative to the OUP `.ly` source, they may contain outdated notation.
+**Status (2026-05-15): Moot.** The OUP SVGs are no longer tracked in git. They can be regenerated on demand with `node build/buildScores.mjs --version OUP`, ensuring they are always fresh relative to the `.ly` source.
 
 2. **Batch timestamp origin.**
-**Investigation document:** `scripts/investigations/svg-scores-batch-timestamp-origin.md` (status: unprocessed) All 32 SVGs and 41 `.ly` files share the same `2026-04-29 16:59` timestamp. What operation caused this? A `git checkout`, a build run, or a file-system copy? Understanding the origin would clarify whether the SVGs are actually fresh or merely touched.
+**Status (2026-05-15): Moot.** SVGs are no longer tracked in git. Freshness is now determined at build time by `needsRebuild()` in `build/buildScores.mjs`, which compares `.ly` and `.svg` mtimes.
 
 3. **File size consistency between editions.**
-**Investigation document:** `scripts/investigations/svg-scores-file-size-consistency-between-editions.md` (status: unprocessed) OUP early Choir 1 (1 142 KB) is slightly smaller than HK early Choir I A (1 158 KB), while OUP modern Choir 1 (1 316 KB) is slightly smaller than HK modern Choir I A (1 330 KB). The differences are small (~1-2 %) and likely due to different layout overrides (HK has larger accidentals). However, if the musical content is identical, the size differences should be investigated to ensure no truncated content.
+**Status (2026-05-15): Still relevant if investigating edition differences.** The size differences are explained by Hugh Keyte's enlarged accidentals (`AccidentalSuggestion` and `AccidentalCautionary` font-size overrides in `src/lilypond/Hugh Keyte/early/layout.ly`, added September 2025). OUP lacks these overrides. Since SVGs are now generated on demand, any future discrepancies can be verified by comparing freshly built outputs.
 
 ## Already tracked
 
 - Ticket #89 — "Visual effect for false relations" (In Progress). This may affect how accidentals are rendered in the SVGs, but the ticket is scoped to the canvas, not the scores.
 - The `sed -i ''` platform compatibility issue is documented in `AGENTS.md` and `wiki/refactor-lilypond.md`.
+- **Ticket #94 — "build: generate SVG from lilypond as part of build process" (Review, PR #271).** Replaced shell scripts with `build/buildScores.mjs`, removed all 32 tracked SVGs from git, added mtime-based caching, and integrated score generation into `npm run build`.

@@ -103,7 +103,7 @@ No missing files were detected in any variant. A full bar-by-bar count was not p
 
 3. **Sync OUP early layout with HK.** If OUP is retained, its early layout should receive the same `AccidentalSuggestion` and `AccidentalCautionary` font-size overrides that HK received in September 2025, to ensure visual parity.
 
-4. **Add `lilypond` version check to build script.** `buildScore.sh` assumes `lilypond` is on PATH. A version check (e.g., `lilypond --version`) would catch environment misconfigurations early.
+4. **~~Add `lilypond` version check to build script.~~** Addressed by Ticket #94. `build/buildScores.mjs` now calls `checkLilypond()` which runs `lilypond --version` and exits with a clear error if LilyPond is absent.
 
 ## Investigation items
 
@@ -111,15 +111,16 @@ No missing files were detected in any variant. A full bar-by-bar count was not p
 **Investigation document:** `scripts/investigations/lilypond-oup-edition-purpose.md` (status: unprocessed) The OUP edition occupies 20 source files, 16 generated SVGs, and 1 lyric file (37 files total, ~220 KB), yet it is never built, parsed, or loaded. Was it intended as a future feature? Should it be deleted, or should the UI be extended to support edition switching? Investigation needed: check GitHub issues and project board for edition-switching tickets.
 
 2. **OUP SVG provenance.**
-**Investigation document:** `scripts/investigations/lilypond-oup-svg-provenance.md` (status: unprocessed) The OUP SVGs in `src/scores/OUP/` are tracked in git but `buildAllScores.sh` does not generate them. How were they created? If they were generated manually or by an older script, they may be stale relative to the OUP `.ly` source.
+**Status (2026-05-15): Moot.** OUP SVGs are no longer tracked in git. They can be regenerated on demand with `node build/buildScores.mjs --version OUP`.
 
 3. **Bar check count gap.**
 **Investigation document:** `scripts/investigations/lilypond-bar-check-count-gap.md` (status: unprocessed) HK has 366 `\barNumberCheck` markers; OUP has 329. A 37-marker difference is large. Investigation needed: does OUP skip bar checks in some sections, or does HK add redundant checks? A programmatic count of actual barlines (`|` and `\bar`) in both files would clarify.
 
 4. **`sed -i ''` cross-platform behaviour.**
-**Investigation document:** `scripts/investigations/lilypond-sed--i-cross-platform-behaviour.md` (status: unprocessed) The build script uses macOS `sed` syntax. Investigation needed: what happens when this script runs on Linux or in Git Bash on Windows? Does it silently create a backup file named `''`, or does it fail? This is a known risk documented in `AGENTS.md` but its actual behaviour has not been verified.
+**Status (2026-05-15): Resolved by Ticket #94.** The shell scripts (`buildScore.sh`, `buildAllScores.sh`) have been replaced by the cross-platform Node.js script `build/buildScores.mjs`, which delegates post-processing to `build/postprocessSvg.py`. The macOS-specific `sed` step is no longer used.
 
 ## Already tracked
 
 - Ticket #89 — "Visual effect for false relations" (In Progress). This touches on the `\ficta` markup and musica ficta accidentals, which are present in both editions.
-- The `sed -i ''` macOS-specific syntax is documented as a known issue in `AGENTS.md` under "Build scripts".
+- The `sed -i ''` macOS-specific syntax is documented as a known issue in `AGENTS.md` under "Build scripts". **Resolved by Ticket #94.**
+- **Ticket #94 — "build: generate SVG from lilypond as part of build process" (Review, PR #271).** Replaced shell scripts with cross-platform Node.js build script, added lilypond version check, and removed tracked SVGs from git.
