@@ -62,10 +62,10 @@ At the end of each step, append the step number and a structured summary to `tem
 
    Kimi translates Bob's recommendations into concrete actions mapped to subsequent steps:
 
-   - Bundling → which tickets are included in this branch (feeds Step 8: move bundled tickets to In Progress; Step 13: loop back for each bundled ticket).
-   - Testing approach → which test files to write or modify (feeds Step 9: write unit/e2e tests).
-   - Branch name → exact branch name (feeds Step 6: create feature branch).
-   - Commit strategy → how many commits and what each contains (feeds Step 12: commit).
+   - Bundling → which tickets are included in this branch (feeds Step 6: move bundled tickets to In Progress; Step 11: loop back for each bundled ticket).
+   - Testing approach → which test files to write or modify (feeds Step 7: write unit/e2e tests).
+   - Branch name → exact branch name (feeds Step 5: create feature branch).
+   - Commit strategy → how many commits and what each contains (feeds Step 10: commit).
    - Overlap risk → whether to proceed, wait, or rebase (feeds Step 4: sync with origin/main).
    - Spec gaps → whether to proceed, clarify with Mark, or adjust the scope.
 
@@ -79,7 +79,7 @@ At the end of each step, append the step number and a structured summary to `tem
    - If `package-lock.json` changed during the rebase, `npm install` is run automatically as part of sync.
    - If rebase conflicts: resolve them, then run `git diff --check` to detect leftover conflict markers (`<<<<<<<`, `=======`, `>>>>>>>`). Fix any markers and re-run the check before continuing.
 
-5. Verification gate before branch creation.
+5. Verification gate and branch creation.
 
    Before creating the feature branch, verify the following are present in `temp/HANDOVER.md`:
 
@@ -89,28 +89,25 @@ At the end of each step, append the step number and a structured summary to `tem
 
    If any are missing, return to the missing step. Do not proceed.
 
-6. Create a feature branch from `origin/main`.
+   Create a feature branch from `origin/main`:
 
    - Use the name Bob agreed: `fix/<issue>-<brief-description>` or `feat/<issue>-<brief-description>`.
    - Record the starting branch in `temp/HANDOVER.md` before checkout (see Step 0).
 
-7. Ensure board fields are populated.
+6. Prepare board.
 
    - Run `method-ensure-board-fields.md` for the ticket.
    - If Type, Area, or Difficulty are missing, infer and set them before proceeding.
+   - Set the primary ticket status to **In Progress** on the board. If bundling, move all bundled tickets to In Progress.
 
-8. Set the primary ticket status to **In Progress** on the board.
-
-   - If bundling, move all bundled tickets to In Progress.
-
-9. Write tests in accordance with guidance from step 3. Run the test and confirm they fail (red).
+7. Write tests in accordance with guidance from step 3. Run the test and confirm they fail (red).
 
    - For UI, Controls, or Audio tickets, verify the feature in a real browser with Playwright. Cover the interaction end-to-end, playback state if applicable, and keyboard shortcuts against browser defaults. Run in Chromium, Firefox, and WebKit.
    - Ensure `npm run build:ohm` has been run if tests import the Ohm grammar bundle.
 
-10. Write the fix.
+8. Write the fix.
 
-11. Rerun all tests and confirm they pass (green).
+9. Rerun all tests and confirm they pass (green).
 
     - Run the full Vitest suite to catch regressions.
     - Run `npm run lint` and `npx tsc --noEmit` to catch static errors that Vitest might miss.
@@ -118,25 +115,25 @@ At the end of each step, append the step number and a structured summary to `tem
     - If `npm run build` fails due to pre-existing formatting issues in unrelated files, use `npx vite build` to verify the production build. Do not reformat unrelated files.
     - **Mid-work rebase:** if the branch has been active for more than one session or `origin/main` has new commits since Step 4, rebase onto `origin/main` now and rerun the full test suite. Resolve conflicts with `git diff --check` as in Step 4.
 
-12. Commit.
+10. Commit.
 
     - One commit per coherent thought: the fix, the tests, or a trivial refactor.
     - Write a clear commit message: `fix:`, `feat:`, `docs:`, `refactor:` prefix, imperative mood, no period at the end.
     - Do not amend commits that have already been pushed. Add new commits on top for corrections.
 
-13. If bundling additional tickets, loop back to step 9 for each ticket and repeat steps 9-12 on the same branch.
+11. If bundling additional tickets, loop back to step 7 for each ticket and repeat steps 7-10 on the same branch.
 
-14. Handover checkpoint.
+12. Handover checkpoint.
 
     - Write progress to `temp/HANDOVER.md`: commits made, tests status, any blockers.
     - This preserves state across compaction before the publish step performs rebase or force-push.
 
-15. Publish. Follow `method-publish.md`.
+13. Publish. Follow `method-publish.md`.
 
     - After the PR is successfully opened, move the board item from **In Progress** to **Review**.
     - This is the developer's out-tray: the PR is open and awaiting Mark's review.
 
-16. Update refactor reports for every file touched.
+14. Update refactor reports for every file touched.
 
     - Refresh the commit hash and file hash.
     - Update the `Updated:` date to the current local time. Get the datetime from the system; do not use cached or assumed times. Run `[System.DateTime]::Now.ToString("yyyy-MM-dd HH:mm:ss")`.
@@ -145,31 +142,28 @@ At the end of each step, append the step number and a structured summary to `tem
     - Add any new tickets created during the work.
     - Validate and push the wiki.
 
-17. Architecture documentation reconciliation.
+15. Architecture documentation reconciliation.
 
-    For every file touched by this ticket, check whether `wiki/Architecture-*.md` and `wiki/refactor-*.md` capture the current behavior. If the file's public interface, event contract, or DOM behavior changed, update the corresponding section. If no doc exists, note the gap by creating a new Spem item in the workbench.
+    Review whether the ticket revealed cross-cutting architectural knowledge.
 
-    - Update commit hash, file hash, and `Updated:` date in refactor reports.
-    - Update coverage percentages if tests were added.
-    - Mark fixed items as closed and link to the ticket.
-    - Add any new architectural insights revealed during the work.
-    - Validate and push the wiki.
+    - Does the knowledge explain how multiple files or components interact?
+    - Would a future agent working on a different ticket in the same area need to know this?
+    - Is the knowledge stable (unlikely to change with the next bug fix)?
 
-18. Tidy.
+    If all three are yes, run `method-update-architecture-doc.md` to capture it.
 
-    - Delete temporary files in `temp/` and `probes/`.
-    - Do not delete refactor reports or method files.
+    Record in `temp/HANDOVER.md` whether architecture docs were updated.
 
-19. Return to the starting branch.
+16. Tidy and return.
 
-    - `git checkout <starting-branch>`
-    - Use the branch recorded in Step 0. If that branch no longer exists, default to `main`.
+    - Delete temporary files in `temp/` and `probes/`. Do not delete refactor reports or method files.
+    - `git checkout <starting-branch>`. Use the branch recorded in Step 0. If that branch no longer exists, default to `main`.
 
-20. Post-mortem and adjustment capture.
+17. Post-mortem and adjustment capture.
 
     After the PR is published and the board is updated, review the session for process gaps before deciding whether any adjustment is needed.
 
-    ### 19a. Consult Bob
+    ### 17a. Consult Bob
 
     The agent plays both roles.
 
@@ -186,7 +180,7 @@ At the end of each step, append the step number and a structured summary to `tem
     - Repeatable process gaps → create an adjustment document in `scripts/adjustments/` and append to `scripts/ADJUSTMENTS.md`.
     - Method gaps → fix directly if low-risk, or create a Workbench item (type Meta) if discussion is needed.
 
-    ### 19b. Decision gate
+    ### 17b. Decision gate
 
     Create an adjustment **only** if the session reveals a tool, script, or method that needs retooling. An adjustment is a todo, not a historical record. The goal is zero open adjustments.
 
@@ -197,7 +191,7 @@ At the end of each step, append the step number and a structured summary to `tem
     1. Write the adjustment document to `scripts/adjustments/YYYY-MM-DD-work-<topic>.md`. Use the template in `tests-local/method-adjustment.md`. Set status to `unprocessed`. Append one line to `scripts/ADJUSTMENTS.md`.
     2. Also write session continuity notes to `temp/HANDOVER.md`.
 
-    ### 19c. Session continuity notes
+    ### 17c. Session continuity notes
 
     Write to `temp/HANDOVER.md` under `## Adjustments`:
 
