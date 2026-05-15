@@ -41,10 +41,13 @@ cognitive step in the bug hunt. Delegates static analysis to an Opus 4.7 subagen
 4. If per-file AND risk >= medium (decided in survey):
 
    Run coverage:
+
    ```text
    npm run coverage -- --reporter=text --reporter=json-summary
    ```
+
    Or targeted:
+
    ```text
    npx vitest run --coverage src/test/<relevant>.test.ts
    ```

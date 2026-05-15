@@ -25,6 +25,7 @@ drives how deeply the analysis and probe steps run.
    e. `git log --follow --oneline -20 <file>` — change frequency and last modifier
 
    f. File size and encoding:
+
       ```text
       wc -l <file>
       file <file>

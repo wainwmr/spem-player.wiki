@@ -88,7 +88,7 @@ per-file and group. Both end with wiki commit and investigation file updates.
 
 ## Both branches (continue here after per-file or group)
 
-5. Update `scripts/investigations/` files.
+1. Update `scripts/investigations/` files.
 
    For each investigation item in the report:
    - If a file already exists for this target + finding: check its status.
@@ -96,7 +96,7 @@ per-file and group. Both end with wiki commit and investigation file updates.
      - If no longer relevant: update status to `archived`.
    - If new: create a new investigation file.
 
-6. Commit and push to wiki.
+2. Commit and push to wiki.
 
    ```text
    cd wiki/
@@ -105,14 +105,14 @@ per-file and group. Both end with wiki commit and investigation file updates.
    git push
    ```
 
-7. Architecture update check.
+3. Architecture update check.
 
    Did this session reveal cross-cutting knowledge not in the architecture
    sub-page? (New invariants, previously unknown constraints, cross-file
    dependencies?) If yes: note it in the handover — do not update architecture
    docs mid-session.
 
-8. Update agent handover document.
+4. Update agent handover document.
 
    ```markdown
    ## Report
