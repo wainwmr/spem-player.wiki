@@ -12,10 +12,12 @@ This method covers global, cross-project checks. Project-specific startup is del
 
 ## Steps
 
-1. Check for `temp/HANDOVER.md` in the working directory.
+1. Check for your agent's handover file in `temp/`:
+   Kimi → `temp/HANDOVER-KIMI.md`, Claude Code → `temp/HANDOVER-CLAUDE.md`,
+   Copilot → `temp/HANDOVER-COPILOT.md`.
 
    - If it exists, read it to rebuild context from the previous session.
-   - Delete it after reading. The new session will create a fresh handover file and append to it throughout the session.
+   - Delete it after reading. The new session will create a fresh handover file.
 
 2. Read all project documentation.
 

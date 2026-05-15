@@ -13,7 +13,7 @@ Type `recover` after an unexpected context compaction, once you have reloaded th
 A typical compaction recovery looks like this:
 
 1. **Pre-compact:** Normal work occurs. Context fills up.
-2. **Compact:** Kimi compresses context. Knowledge is lost.
+2. **Compact:** Agent compresses context. Knowledge is lost.
 3. **Post-compact:** One turn of work happens before the user notices. This is where mistakes occur.
 4. **Reload:** User asks you to load user skill and run startup.
 5. **Recover:** You now run this method.
@@ -22,83 +22,157 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
 
 ## Steps
 
-1. Locate the current session directory.
+1. Locate the current session file.
 
-   - Find the most recent `wire.jsonl` under `~/.kimi/sessions/` by modification time.
-   - The directory containing it is the current session.
+   - **If you are Kimi:** find the most recent `wire.jsonl` under `~/.kimi/sessions/` by modification time.
+   - **If you are Claude Code:** find the most recent `.jsonl` in
+     `~/.claude/projects/<slug>/` where `<slug>` is derived from the working
+     directory by replacing non-alphanumeric characters with dashes
+     (e.g. `C:\Users\Andrew\Spem` → `C--Users-Andrew-Spem`).
+     Use `session_parse.find_recent_claude_sessions(cwd=<cwd>)` to locate it.
+
+   Use `~/.local/bin/session_parse.py` for all parsing. Do not hand-roll logic.
 
 2. Detect the context-loss event.
 
-   - Read `wire.jsonl` from the session directory. The file format is a stream of JSON lines, each with `timestamp` and `message` keys; `message` contains `type` and `payload`. Use `~/.local/bin/wire_parse.py` to parse it rather than hand-rolling logic.
-   - Search for compaction markers with `wire_parse.find_compaction_markers(wire_path)`.
-   - If `context.jsonl` exists, read it and search for `_system_prompt` or `_checkpoint` entries as a fallback.
-   - Record the timestamp of the most recent `CompactionEnd` (or `CompactionBegin` if no `CompactionEnd` follows it).
-   - If no compaction marker is found in the current session, repeat the search in the next most recent session directory. Compaction may have terminated the previous session.
-   - **If still no marker is found, keep searching backwards through older sessions.** The user invokes `recover` only when there is something to recover. Continue until you find either a compaction marker or significant work (mutating tool calls, detailed research, architecture discussions, ticket work).
-   - Once you find significant work, **go back further still** to ensure you capture the full context that led into it. The goal is to reconstruct the complete narrative, not just the endpoint.
-   - If you exhaust all sessions without finding any compaction marker or significant work, report what you searched and stop.
+   - Search for compaction markers with `session_parse.find_compaction_markers(session_path)`.
+
+   - **Kimi only:** if `context.jsonl` exists in the session directory, read it
+     and search for `_system_prompt` or `_checkpoint` entries as a fallback.
+
+   - Record the timestamp of the most recent compaction marker.
+     For Kimi the marker type is `CompactionEnd` (prefer over `CompactionBegin`
+     if both are present). For Claude the marker type is `compact_boundary`.
+
+   - If no compaction marker is found in the current session, repeat the search
+     in the next most recent session file. Compaction may have terminated the
+     previous session.
+
+   - **If still no marker is found, keep searching backwards through older
+     sessions.** The user invokes `recover` only when there is something to
+     recover. Continue until you find either a compaction marker or significant
+     work (mutating tool calls, detailed research, architecture discussions,
+     ticket work).
+
+   - Once you find significant work, **go back further still** to ensure you
+     capture the full context that led into it. The goal is to reconstruct the
+     complete narrative, not just the endpoint.
+
+   - If you exhaust all sessions without finding any compaction marker or
+     significant work, report what you searched and stop.
 
 3. Reconstruct the interrupted operation.
 
-   - In the session containing the compaction, read `wire.jsonl` backwards from the compaction timestamp.
-   - Find the most recent user prompt (message type `TurnBegin`) before compaction.
-   - Read that prompt and the agent's full response to it.
-   - If the response was truncated by compaction, or if the prompt refers to earlier context (for example, "continue", "next", "do it", "finish it"), keep reading backwards through prior prompts and responses until you can state clearly: what task was in progress, what the user's intent was, and what state the task had reached when compaction struck.
-   - Record this reconstruction. It will be used in step 5 to check whether post-compaction actions were consistent with the original intent.
+   - In the session containing the compaction, extract user prompts before the
+     compaction timestamp using `session_parse.extract_user_prompts(session_path)`.
+   - Find the most recent user prompt before compaction.
+   - Read that prompt and the agent's full response to it from the session file.
+   - If the response was truncated by compaction, or if the prompt refers to
+     earlier context (for example, "continue", "next", "do it", "finish it"),
+     keep reading backwards through prior prompts and responses until you can
+     state clearly: what task was in progress, what the user's intent was, and
+     what state the task had reached when compaction struck.
+   - Record this reconstruction. It will be used in step 5 to check whether
+     post-compaction actions were consistent with the original intent.
 
 4. Scan post-compaction activity.
 
-   - Identify every session that contains activity after the most recent `CompactionEnd`. This may include the session where compaction occurred and all subsequent sessions.
-   - Read `wire.jsonl` from each relevant session, starting after the `CompactionEnd` timestamp.
-   - Collect all mutating tool calls and all user messages. Delegate to `~/.local/bin/wire_parse.py`:
-     - `extract_user_prompts(wire_path, after_timestamp=...)` for user messages.
-     - `extract_tool_calls(wire_path, after_timestamp=..., tools=["Shell", "WriteFile", "StrReplaceFile", "Agent"])` for mutating tool calls.
-   - Cross-reference against the reconstruction from step 3. Flag any post-compaction activity that touches files, commands, or topics related to the interrupted task for priority review in step 5.
-   - Do not write a temporary file to hold this data. Read directly from `wire.jsonl` via `wire_parse.py`.
-   - **Python scripts only:** Use `wire_parse.py` for all `wire.jsonl` parsing logic. Do not use `python -c` one-liners in PowerShell. This is a hard rule, not a preference.
+   - Identify every session that contains activity after the most recent
+     compaction marker. This may include the session where compaction occurred
+     and all subsequent sessions.
+
+   - Collect all mutating tool calls and all user messages using
+     `~/.local/bin/session_parse.py`:
+     - `extract_user_prompts(session_path, after_timestamp=...)` for user messages.
+     - `extract_tool_calls(session_path, after_timestamp=..., tools=[...])` for
+       mutating tool calls.
+
+   Mutating tool names by agent:
+
+   - **Kimi:** `Shell`, `WriteFile`, `StrReplaceFile`, `Agent`
+   - **Claude Code:** `Bash`, `Edit`, `Write`, `Agent`
+
+   - Cross-reference against the reconstruction from step 3. Flag any
+     post-compaction activity that touches files, commands, or topics related
+     to the interrupted task for priority review in step 5.
+
+   - Do not write a temporary file to hold this data. Read directly from the
+     session file via `session_parse.py`.
+
+   - **Python scripts only:** Use `session_parse.py` for all session parsing
+     logic. Do not use `python -c` one-liners in PowerShell. This is a hard
+     rule, not a preference.
 
 5. Audit for errors.
 
-   Check the post-compaction activity from step 4 against the interrupted task from step 3. Look for:
+   Check the post-compaction activity from step 4 against the interrupted task
+   from step 3. Look for:
 
-   - **Abandoned task:** Was the interrupted task resumed, or was it abandoned without acknowledgement? If abandoned and not explicitly cancelled by the user, flag it.
-   - **Misinterpretations:** Did you misunderstand a user request because you had lost prior context about their intent?
+   - **Abandoned task:** Was the interrupted task resumed, or was it abandoned
+     without acknowledgement? If abandoned and not explicitly cancelled by the
+     user, flag it.
+   - **Misinterpretations:** Did you misunderstand a user request because you
+     had lost prior context about their intent?
    - **Skipped instructions:** Did you violate user skill rules?
-   - **Method violations:** Did you skip steps in the task you were doing when compacted?
-   - **Corrupted files:** Did you write or edit a file with non-ASCII content without verifying bytes? Did you use `Out-File` or `>` and produce UTF-16-LE BOM?
-   - **Stale plans:** Did you act on an outdated plan because you had lost the context that it had been superseded?
-   - **False assumptions:** Did you assume a file existed, a branch was current, or a ticket was in a particular status without checking?
-   - **Git mistakes:** Did you commit, merge, rebase, or push without following the git strategy in `AGENTS-LOCAL.md`?
-   - **Lost branch context:** Did `method-work.md` or `method-redo-pr.md` record a starting branch in `temp/HANDOVER.md` that you failed to return to after compaction?
+   - **Method violations:** Did you skip steps in the task you were doing when
+     compacted?
+   - **Corrupted files:** Did you write or edit a file with non-ASCII content
+     without verifying bytes? Did you use `Out-File` or `>` and produce
+     UTF-16-LE BOM?
+   - **Stale plans:** Did you act on an outdated plan because you had lost the
+     context that it had been superseded?
+   - **False assumptions:** Did you assume a file existed, a branch was current,
+     or a ticket was in a particular status without checking?
+   - **Git mistakes:** Did you commit, merge, rebase, or push without following
+     the git strategy in `AGENTS-LOCAL.md`?
+   - **Lost branch context:** Did `method-work.md` or `method-redo-pr.md` record
+     a starting branch in the agent handover file that you failed to return to
+     after compaction?
 
 6. Fix or capture.
 
    For each finding from step 5:
 
-   - **If the finding corrupted a repo file, produced a bad edit, or made an incorrect git mutation:** Revert or fix the mistake immediately.
+   - **If the finding corrupted a repo file, produced a bad edit, or made an
+     incorrect git mutation:** Revert or fix the mistake immediately.
 
-   Then consult Bob on whether the finding indicates a repeatable process gap or a one-off glitch.
+   Then consult Bob on whether the finding indicates a repeatable process gap
+   or a one-off glitch.
 
    Bob gives recommendations on:
 
-   - Whether the error was caused by context loss (no adjustment needed) or a process gap (adjustment needed).
+   - Whether the error was caused by context loss (no adjustment needed) or a
+     process gap (adjustment needed).
    - Whether any finding warrants retooling a script, method, or skill.
 
-   **Decision gate:** Create an adjustment **only** if the session reveals a tool, script, or method that needs retooling. An adjustment is a todo, not a historical record. The goal is zero open adjustments.
+   **Decision gate:** Create an adjustment **only** if the session reveals a
+   tool, script, or method that needs retooling. An adjustment is a todo, not a
+   historical record. The goal is zero open adjustments.
 
-   - **One-off glitches or context-loss errors:** Record a brief note in `temp/HANDOVER.md` only; no persistent adjustment.
-   - **Repeatable process gaps where the rule was in context and was still violated:** Write an adjustment document to `scripts/adjustments/YYYY-MM-DD-recover-<topic>.md`. Use the template in `tests-local/method-adjustment.md`. Set status to `unprocessed`. Append one line to `scripts/ADJUSTMENTS.md`.
+   - **One-off glitches or context-loss errors:** Record a brief note in the
+     agent handover file only; no persistent adjustment.
+   - **Repeatable process gaps where the rule was in context and was still
+     violated:** Write an adjustment document to
+     `scripts/adjustments/YYYY-MM-DD-recover-<topic>.md`. Use the template in
+     `tests-local/method-adjustment.md`. Set status to `unprocessed`. Append
+     one line to `scripts/ADJUSTMENTS.md`.
 
 7. Report completion.
 
-   Print a brief confirmation of what the recover method has done: which sessions were scanned, whether a compaction was found, how many issues were found, which were fixed immediately, and which were captured as adjustments.
+   Print a brief confirmation of what the recover method has done: which
+   sessions were scanned, whether a compaction was found, how many issues were
+   found, which were fixed immediately, and which were captured as adjustments.
 
 8. Decide on the abandoned task.
 
-   If step 5 identified an abandoned task that was not explicitly cancelled by the user, offer two options:
+   If step 5 identified an abandoned task that was not explicitly cancelled by
+   the user, offer two options:
 
-   - **Retry:** Resume the interrupted task from the state recorded in step 3. Explain what remains to be done and which files would be touched.
-   - **Back out:** Revert any partial changes made to repo files before compaction struck. Explain which changes would be reverted and what the repo state would be afterwards.
+   - **Retry:** Resume the interrupted task from the state recorded in step 3.
+     Explain what remains to be done and which files would be touched.
+   - **Back out:** Revert any partial changes made to repo files before
+     compaction struck. Explain which changes would be reverted and what the
+     repo state would be afterwards.
 
    Ask the user which option they prefer. The method ends here.
 
@@ -115,8 +189,9 @@ Recover found N issues:
 
 ## Limitations
 
-- You cannot recover knowledge that was in the compacted context. You can only detect and fix mistakes caused by its absence
-and identify steps needed to refresh needed knowledge.
-
-- If the user had given critical instructions in the compacted portion and you have no record of them, you must ask.
-- `wire.jsonl` and `context.jsonl` are read-only. Do not modify them.
+- You cannot recover knowledge that was in the compacted context. You can only
+  detect and fix mistakes caused by its absence and identify steps needed to
+  refresh needed knowledge.
+- If the user had given critical instructions in the compacted portion and you
+  have no record of them, you must ask.
+- Session files are read-only. Do not modify them.

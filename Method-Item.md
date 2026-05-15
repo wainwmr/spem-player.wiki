@@ -1,6 +1,6 @@
 # Item Method
 
-The Workbench project (`wainwright1000/spem-tools` #3) is the datastore for local scratchpad work. An item is a GitHub issue on that project. Reminders are just items. Items come in two flavours: **Spem** (repo maintenance, code anomalies, bug-hunt findings) and **Meta** (tooling, process, organisation). A due date in the future is a soft embargo: "do not think about this until at least XXX". It is not a deadline. Items with no due date are immediate.
+The Workbench project (`wainwright1000/spem-tools` #3) is the datastore for local scratchpad work. An item is a GitHub issue on that project. Reminders are just items. Items come in two flavours: **Spem** (repo maintenance, code anomalies, bug-hunt findings) and **Meta** (tooling, process, organisation). A due date in the future is a soft embargo: "do not think about this until at least XXX". It is not a deadline. There is no concept of "overdue". A past due date simply means the item is no longer embargoed. Items with no due date are immediate. Never flag items as overdue or use deadline language.
 
 ## Principles
 

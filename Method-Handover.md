@@ -4,18 +4,57 @@
 handover
 ```
 
-When this method is called, assume context compaction is imminent. Do not investigate further, do not verify details, and do not second-guess whether the report is complete. Record what you know now in the briefest form that will make sense to a fresh context, then stop. A rough handover that survives compaction is better than a perfect one that does not.
+When this method is called, assume context compaction is imminent. Do not
+investigate further, do not verify details, and do not second-guess whether
+the report is complete. Record what you know now in the briefest form that
+will make sense to a fresh context, then stop. A rough handover that survives
+compaction is better than a perfect one that does not.
 
-The handover file is a compaction-safe jotting pad. Append to it throughout the session whenever something important must survive compaction. At session end, the file is left in place for the next session to read and delete at boot.
+## Agent handover files
 
-1. If `temp/HANDOVER.md` does not exist, create it with a header including the date.
-2. Append whatever you know right now under the most relevant of these headings. Skip any you cannot fill without looking anything up.
+Each agent writes to its own handover file in `temp/`:
+
+- Kimi → `temp/HANDOVER-KIMI.md`
+- Claude Code → `temp/HANDOVER-CLAUDE.md`
+- Copilot → `temp/HANDOVER-COPILOT.md`
+
+When any method says "update HANDOVER.md" or "write to the handover", it means
+your agent's file from the list above. Create `temp/` if it does not exist.
+
+The handover file is a compaction-safe jotting pad. Append to it throughout
+the session whenever something important must survive compaction. At session
+end, the file is left in place for the next session to read and delete at boot.
+
+## Steps
+
+1. If your agent's handover file does not exist, create it with a header
+   including the date.
+2. Append what you know now under the most relevant of these headings. Skip
+   any you cannot fill without looking anything up.
    - What we are currently doing (the active task)
    - What the next step is
    - Any open questions, blockers, or decisions pending
    - Any files currently being edited or created
    - Any git state that matters (uncommitted changes, active branches, open PRs)
-   - The starting branch, if the user was mid-work or mid-rework when the handover was written
+   - The starting branch, if the user was mid-work or mid-rework
    - Any process or skill changes made during the session
    - Active plans and their status
-3. Report to the user that the handover file has been updated and summarise what was added.
+3. Always include this standard item at the end:
+   > At next session start: read `AGENTS.md` and `AGENTS-LOCAL.md`.
+4. Report to the user that the handover file has been updated and summarise
+   what was added.
+
+## If you are Claude Code
+
+After writing `temp/HANDOVER-CLAUDE.md`, also update persistent memory:
+
+1. Review the session for any project state changes that should survive beyond
+   this conversation (decisions made, plans written, tasks completed, new items
+   on the Workbench). Update or create the relevant memory file(s) in
+   `C:\Users\Andrew\.claude\projects\c--Users-Andrew-Spem\memory\`.
+2. If a plan was written or significantly revised this session, update the
+   project memory file that tracks it.
+3. Confirm to the user: "Memory updated: `<filename>` — `<one line>`."
+
+Note: Claude Code has no wire.jsonl session transcript. `temp/HANDOVER-CLAUDE.md`
+and memory files are the only recovery mechanisms. Prefer being thorough here.
