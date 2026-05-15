@@ -30,6 +30,7 @@ Scripts that support the workflow live in `scripts/` and `~/.local/bin/`.
 - [Publish](Method-Publish)
 - [Bug Hunt (per file)](Method-Bug-Hunt-Per-File)
 - [Bug Hunt (group)](Method-Bug-Hunt-Group)
+- [Finding Classification](Finding-Classification) — 5-bucket classification for bug hunt findings
 - [Board](Method-Board)
 - [Branch Tidy](Method-Branch-Tidy) — remove stale branches
 - [Boot](Method-Boot)
