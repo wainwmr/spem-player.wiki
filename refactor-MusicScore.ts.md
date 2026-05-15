@@ -1,10 +1,11 @@
 - **Generated:** 2026-05-10 09:18 local time
-- **Commit:** 2e55307
-- **Target file hash:** ae29ca72e7ef0a7b1a89a88b5a8bcf945932d25d91818767f175d632bf4b4745
+- **Updated:** 2026-05-15 22:45 local time
+- **Commit:** 6b72df7
+- **Target file hash:** 667d9ed4b3381d870210f1bcbd40032b27e865f3782f9396ecffa007b927cbb1
 
 ## File-level summary
 
-`src/ts/MusicScore.ts` (267 lines) implements the `music-score` custom element: SVG sheet music display with bar highlighting, auto-scroll during playback, and click-to-seek.
+`src/ts/MusicScore.ts` (359 lines) implements the `music-score` custom element: SVG sheet music display with bar highlighting, auto-scroll during playback, and click-to-seek.
 
 **Architecture:**
 
@@ -25,7 +26,7 @@ Low-to-moderate error proneness. The dominant risk categories are:
 
 - **SVG parsing fragility:** `getBars()` relies on hardcoded string slicing and numeric content detection. Format changes in LilyPond output or unexpected `<tspan>` content break bar detection silently.
 - **DOM lifecycle gaps:** `connectedCallback()` is incorrectly `async`, `disconnectedCallback()` removes only one of two event listeners, and the SVG reference is queried from the global document rather than the element scope.
-- **Async race conditions:** `setChoir()` and `setScoreType()` both `await` score loading without cancellation. Rapid consecutive calls can interleave.
+- **Async race conditions:** `setChoir()` and `setScoreType()` both `await` score loading without cancellation. Rapid consecutive calls can interleave. Fixed in PR #274: `music-score-loaded` event now fires at the end of `#loadScore()` rather than inside `#loadSvg()`, ensuring the event signals a fully-ready DOM.
 
 Emotional indicators: no console.logs in the current version, no commented-out code, no dead code. One detailed comment block explaining the SVG parsing strategy (lines 235–244).
 
@@ -42,8 +43,8 @@ Emotional indicators: no console.logs in the current version, no commented-out c
 ## Test coverage
 
 - **File:** `src/test/score.test.ts`
-- **Status:** 9 tests pass (individual run). One test (`Check that we can load the score correctly`) times out when run alongside the full suite, likely due to SVG load contention.
-- **Coverage:** Statements 93.23%, Branches 71.42%, Functions 95.23%, Lines 95.34%.
+- **Status:** 20 tests pass (individual run). All pass in the full suite.
+- **Coverage:** Statements 88.18%, Branches 64.13%, Functions 92.59%, Lines 91.18%.
 - **Uncovered lines:** 62–64 (`disconnectedCallback` / `#preventVerticalScroll`), 105–106 (`#loadSvg` error path), 252 (`getBars` missing parent fallback).
 
 **Must test:**
