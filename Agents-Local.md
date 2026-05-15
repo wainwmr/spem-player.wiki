@@ -339,7 +339,7 @@ force-push to `fork/main` to keep your fork in sync.
 `fork/main` is your fork. Force-pushing to it is safe because no one else
 bases work on it. Always use `--force-with-lease`.
 
-Never force-push to `origin` (Mark's repository).
+Never force-push to `origin/main`.
 
 ### Publishing to Mark
 
