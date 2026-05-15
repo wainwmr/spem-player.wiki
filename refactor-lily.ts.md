@@ -1,6 +1,7 @@
-- **Generated:** 2026-05-10 09:18 local time
-- **Commit:** 2e55307
-- **Target file hash:** 23784d147cf6426b5f11973314ea146417331dfa886dd7698cacf46a2cf66183
+- **Generated:** 2026-05-10 09:18 UTC
+- **Updated:** 2026-05-15 23:20:10 local time
+- **Commit:** 05e3d0b
+- **Target file hash:** a99c812df3d7db274715a6bde5b54f333e701bb2
 
 ## File-level summary
 
@@ -30,7 +31,7 @@ Emotional indicators: one HACK (line 128) and one console.error (line 168). No c
 
 ## Markers and attack vectors
 
-- **Mapped:** Line 128 HACK — "we're ignoring the denominator altogether. Let's hope it's not there" — mapped to [#100](https://github.com/wainwmr/spem-player/issues/100).
+- **Mapped:** None.
 - **Unmapped markers:** None.
 - **Placeholder:** None.
 - **Dict accumulation:** `processLilypond()` pushes into `dict` without clearing it first. Attack vector: call `processLilypond()` twice and observe the total entry count doubles (confirmed: 9,314 entries after first call, 18,628 after second).
@@ -42,7 +43,7 @@ Emotional indicators: one HACK (line 128) and one console.error (line 168). No c
 
 - **File:** `src/test/lily.test.ts`
 - **Status:** 4 tests pass (~2.5s, dominated by `processLilypond`).
-- **Coverage:** Statements 94.84%, Branches 79.41%, Functions 95.23%, Lines 94.56%.
+- **Coverage:** Statements 95.8%, Branches 85.13%, Functions 96%, Lines 95.39%.
 - **Uncovered lines:** 150–152 (`getFile`, dead code), 162 (`semantics` null guard), 168 (`result.failed()` error path).
 
 **Must test:**
@@ -58,7 +59,7 @@ Emotional indicators: one HACK (line 128) and one console.error (line 168). No c
 **Skip:**
 
 - `getFile()` — dead code, unused.
-- `durationScaled` with fraction multiplier — blocked by #100.
+- `durationScaled` with fraction multiplier — now tested (PR #275).
 
 ## Call frequency
 
@@ -141,5 +142,5 @@ If `lyGrammar.match(spem)` fails, the code logs an error but continues to call `
 
 ## Already tracked
 
-- **[#100](https://github.com/wainwmr/spem-player/issues/100)** — HACK: fraction denominator is ignored in LilyPond parsing.
+- **[#100](https://github.com/wainwmr/spem-player/issues/100)** — HACK: fraction denominator is ignored in LilyPond parsing. **Fixed in PR [#275](https://github.com/wainwmr/spem-player/pull/275).**
 - **[#178](https://github.com/wainwmr/spem-player/issues/178)** — `processLilypond()` accumulates duplicate entries in `dict` on repeated calls.
