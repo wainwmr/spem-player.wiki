@@ -1,7 +1,7 @@
 # Architecture — Scores and SVG Rendering
 
 - **Generated:** 2026-05-11 01:30 UTC
-- **Updated:** 2026-05-16 12:26:41 local
+- **Updated:** 2026-05-11 19:30 UTC
 - **Commit:** d62328d
 
 This page documents how the Spem Player generates, loads, parses, and renders musical scores. It is the canonical reference for any ticket touching `MusicScore.ts`, `lily.ts`, the SVG scores, the LilyPond source, or the build pipeline.
@@ -12,29 +12,12 @@ For state management, event flow, keyboard input, and URL parameter handling, se
 
 ### Source to SVG
 
-The scores start as LilyPond source files in `src/lilypond/Hugh Keyte/` (active) and `src/lilypond/OUP/` (present but unused by the UI). The active build script is:
+The scores start as LilyPond source files in `src/lilypond/Hugh Keyte/` (active) and `src/lilypond/OUP/` (present but unused by the UI). The build scripts are:
 
-- `build/buildScores.mjs` — invoked via `npm run build:scores`; loops over all `.ly` files matching the selected notation, runs `lilypond --svg`, then post-processes each SVG with `build/postprocessSvg.py`.
+- `build/buildScore.sh` — builds a single SVG from a single `.ly` file
+- `build/buildAllScores.sh` — loops over all choirs and builds all SVGs
 
-SVGs are written to `src/scores/Hugh Keyte/{early,modern}/`.
-
-**Two-run requirement:** `npm run build:scores` defaults to `--notation modern`. To regenerate all 16 active Hugh Keyte SVGs, two runs are required:
-
-```console
-npm run build:scores -- --notation modern
-npm run build:scores -- --notation early
-```
-
-Omitting either run leaves the other notation variant stale. A single `--choir` flag can target one choir if needed.
-
-**Post-processing pipeline** (`build/postprocessSvg.py`):
-
-1. Parse point-and-click anchor `href`s to determine voice part; add `data-part="N"` to child elements.
-2. Unwrap anchors (move children to parent, remove `<a>` element).
-3. Strip `height` and `width` from the root `<svg>` element.
-4. Deduplicate repeated `<path>` shapes: collect into a `<defs>` block, replace occurrences with `<use href="#id">` preserving `transform`. Paths with non-transform attribute collisions are skipped (defensive). Uses plain `href` (SVG 2.0), not `xlink:href`.
-
-**Deduplication result (PR #284):** ~28% file size reduction across all 16 Hugh Keyte SVGs. `<defs>/<use>` references are resolved correctly by the browser when the SVG is injected as `innerHTML`.
+Both scripts invoke `lilypond` directly. The SVGs are written to `src/scores/Hugh Keyte/{early,modern}/`.
 
 ### Key LilyPond settings
 
@@ -66,10 +49,10 @@ This changes how note heads are rendered in the SVG. Instead of `<path>` or `<po
 
 ### SVG generation command
 
-From `build/buildScores.mjs`:
+From `build/buildScore.sh`:
 
-```javascript
-execSync(`lilypond --svg -o "src/scores/${version}/${notation}/" "${ly}"`)
+```bash
+lilypond -dbackend=svg -o "$output_dir" "$input_file"
 ```
 
 No custom SVG options are passed. LilyPond uses its default SVG backend, which produces the flat, identifier-free output described below.

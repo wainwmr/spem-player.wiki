@@ -56,7 +56,7 @@ At the end of each step, append the step number and a structured summary to the 
    - Whether to bundle closely related tickets or keep the work atomic.
    - Whether the testing approach is adequate and appropriate.
    - Whether any trivial refactor items should be included as separate commits.
-   - What the branch should be named.
+   - What the branch should be named. Branch format must follow `doc/CONTRIBUTING.md`: `authorname/<issue>-<brief-description>`.
    - Whether overlapping open PRs create a sequencing risk.
    - Whether contradictions or gaps identified in Step 2 require clarification before coding.
 
