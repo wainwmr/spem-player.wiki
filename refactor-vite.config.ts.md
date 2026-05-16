@@ -1,6 +1,8 @@
-- **Generated:** 2026-05-10 09:18 local time
-- **Commit:** 97a6aa2
-- **Target file hash:** 8c3d0b45e6b08e6d338a2df59cd22a726b117ec9
+- **Generated:** 2026-05-10 09:18 UTC
+- **Updated:** 2026-05-16 22:00 UTC
+- **Commit:** 015f411
+- **Target file hash:** 266e831e2c180ec4ac85650fb87c71ebefabf6e28538ba64f1042590aa727ddb
+- **Scope:** vite.config.ts
 
 ## File-level summary
 
@@ -38,11 +40,15 @@ No markers (TODO, HACK, BUG). No console output. No commented-out code.
 - The `transformIndexHtml` plugin runs on every HTML request in dev mode and once during the production build.
 - The `defineConfig` object is also imported by Vitest on every test run.
 
+## Static analysis findings
+
+None identified.
+
 ## Refactor items
 
 ### 1. `readFileSync` assumes package.json exists
 
-**Location:** Lines 7–9.
+**Location:** Lines 7-9.
 
 ```typescript
 const pkg = JSON.parse(
@@ -54,7 +60,7 @@ If `package.json` is missing or unreadable, the build crashes with an unhelpful 
 
 ### 2. Branch name is not sanitised before HTML injection
 
-**Location:** Lines 59–61.
+**Location:** Lines 59-61.
 
 ```typescript
 branch && branch !== "main" ? `data-branch="${branch}"` : ""
@@ -64,21 +70,27 @@ If a branch name contains quotes (`release/"test"`) or angle brackets, the resul
 
 ### 3. Coverage exclusions may hide test utilities
 
-**Location:** Lines 31–40.
+**Location:** Lines 31-40.
 
 The coverage exclude list includes `**/test/**`, which excludes the entire `src/test/` directory. If any test utilities or helpers in `src/test/` are imported by application code, their coverage is hidden. Verify whether `src/test/` contains only test files or also shared helpers.
+
+### 4. Stale comment references non-existent npm script
+
+**Location:** Line 45.
+
+```typescript
+// (npm run ohm)
+```
+
+The script `npm run ohm` does not exist. The correct command is `npm run build:ohm`. A developer following this comment would get a "missing script" error.
 
 ## Investigation items
 
 ### A. Does the build work correctly outside a git repository?
 
-**Investigation document:** `scripts/investigations/vite.config.ts-does-the-build-work-correctly-outside-a-git-repository.md` (status: unprocessed)
-
 `execSync("git branch --show-current")` fails silently and sets `branch = ""`. Verify that the build produces correct version strings and no `data-branch` attribute when run from a tarball or CI checkout without `.git`.
 
 ### B. What is the impact of the commonjs plugin on build performance?
-
-**Investigation document:** `scripts/investigations/vite.config.ts-what-is-the-impact-of-the-commonjs-plugin-on-build-performan.md` (status: unprocessed)
 
 The `commonjs` plugin filters only `ly-grammar.ohm-bundle.js`, but Vite still evaluates the filter on every module. On a large dependency tree this is negligible, but it should be confirmed with a build timing benchmark if build times increase.
 
