@@ -589,20 +589,30 @@ Do not commit markdown files with linting errors.
 ## Tooling and CLI Reference
 
 Operational notes based on analysis of recent session failures.
-For the full list of PowerShell pitfalls and Windows encoding guidance,
+For the full list of shell pitfalls and Windows encoding guidance,
 see the user skill.
 
-### PowerShell
+### Shell
 
-- `&&` and `||` are not valid in PowerShell. Use `;` for sequential commands,
-  or use Git Bash (`C:\Program Files\Git\bin\bash.exe -c "..."`).
+**Default: Bash.** Use Bash for all shell commands. PowerShell is available
+for Windows-specific operations only when Bash cannot do the job.
 
+- Use forward slashes in paths: `c:/Users/Andrew/...` not `c:\Users\Andrew\...`.
 - Paths with spaces must be quoted: `"src/scores/Hugh Keyte/modern"`.
-- `~` is not expanded in arguments. Use `$env:USERPROFILE` or absolute paths.
+- `~` is not expanded in Git Bash arguments; use absolute paths or `$USERPROFILE`.
 - `findstr` fails on UTF-8 BOM files. Filter with Python instead.
 - `subprocess.run(..., text=True)` on Windows defaults to `cp1252`. Always pass
   an explicit `encoding=` parameter. See the user skill for the `utf-8` vs
   `utf-8-sig` mapping.
+
+**PowerShell hard rules (when PowerShell is unavoidable):**
+
+- Never use `&&` or `||` — use `;` for sequential commands, or Git Bash.
+- Never use Unix `<<` heredoc syntax — use a temp file.
+- Never redirect `gh` or `git` output with `>` or `Out-File` — transcodes to
+  UTF-16-LE with BOM, breaking Python `json.load()`.
+- Never pass free text via inline `--body` to CLI tools — use `--body-file`.
+- Never rely on `~` expansion in PowerShell arguments — use `$env:USERPROFILE`.
 
 ### Kimi Plan Mode
 

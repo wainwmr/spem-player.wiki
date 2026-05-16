@@ -360,7 +360,7 @@ After committing, update the "Changes made" field in the adjustment record from 
    - Which feedback points you accepted and what you changed.
    - Which points you disagree with and why, framed as questions.
    - Example: "I have removed the spy test as suggested. I kept the behaviour tests because they verify the hide logic without binding to implementation details. On the point about X: if we do Y, then how do we guard against Z?"
-   - Sign the comment with `Kimi.` on a new line at the end.
+   - End the comment with a blank line followed by `- Kimi`, `- Claude`, or `- Copilot` (whichever agent you are).
    - Use `gh pr comment <num> --body-file <file>` to post the comment.
 
 ### After Step 8, the handover document must contain

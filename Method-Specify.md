@@ -283,7 +283,7 @@ A specification is a hypothesis. If a PR based on it is later rejected because t
 
 If blocked by a question for Mark:
 
-- Post a comment with the question. Sign it with `Kimi.` on a new line at the end.
+- Post a comment with the question. End it with a blank line followed by `- Kimi`, `- Claude`, or `- Copilot` (whichever agent you are).
 - Add "question" label (`gh issue edit --add-label question`).
 - At-mention Mark (`@wainwmr`).
 - Leave Status as **Todo**.
