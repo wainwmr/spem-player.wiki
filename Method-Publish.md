@@ -41,12 +41,11 @@ Run this from the feature branch. If you are not on the feature branch, the wron
 
    - Include `Fixes #NNN` in the PR description to link the PR to the board item and auto-close the issue on merge to `main`.
 
-6. Manually link the PR to the board item.
+6. Board Development link.
 
-   `See #NNN` creates a timeline reference only. It does not create a formal board link.
-   Open the board at `https://github.com/users/wainwmr/projects/2`, find the item, click it,
-   then under `Development` click `Link pull request` and select the PR.
-   This makes the PR visible directly on the board item.
+   Both `Fixes #NNN` and `See #NNN` in the PR body create the Development link on
+   the board item automatically — no manual step needed. `Fixes` also closes the
+   issue on merge; `See` does not. Prefer `Fixes` when the PR fully resolves the ticket.
 
    If you are bundling tickets into a single PR, remove the old closed PR from the board item's linked PRs and add the new one. Board items retain links to closed PRs unless manually updated.
 
