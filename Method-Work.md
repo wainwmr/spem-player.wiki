@@ -91,7 +91,7 @@ At the end of each step, append the step number and a structured summary to the 
 
    Create a feature branch from `origin/main`:
 
-   - Use the name Bob agreed: `fix/<issue>-<brief-description>` or `feat/<issue>-<brief-description>`.
+   - Use the name Bob agreed: `authorname/<issue>-<brief-description>` (per `doc/CONTRIBUTING.md`).
    - Record the starting branch in the handover document before checkout (see Step 0).
 
 6. Prepare board.
