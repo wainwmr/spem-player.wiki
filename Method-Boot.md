@@ -19,7 +19,7 @@ This method covers global, cross-project checks. Project-specific startup is del
    - If it exists, read it to rebuild context from the previous session.
    - Delete it after reading. The new session will create a fresh handover file.
 
-2. Read all project documentation.
+2. Read all project documentation **in full, not as a reference**.
 
    - `AGENTS.md`
    - `AGENTS-LOCAL.md`

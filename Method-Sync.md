@@ -1,6 +1,7 @@
 ```text
 report
 sync [--push]
+```
 
 Synchronise with Mark's repository.
 
@@ -100,9 +101,9 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
 - **Push fails:** Stop. Do not restore stash until push is resolved.
 - **Detached HEAD:** Refuse to proceed.
 
-## Adjustment capture
+## Item capture
 
-After the sync is complete, review the session for process gaps before deciding whether any adjustment is needed.
+After the sync is complete, review the session for process gaps before deciding whether any item is needed.
 
 ### Consult Bob
 
@@ -114,15 +115,15 @@ Bob gives recommendations on:
 - Whether any errors were one-off glitches or indicate a repeatable process gap.
 - Whether any finding warrants retooling a script, method, or skill.
 
-Kimi translates Bob's recommendations into concrete actions:
+The agent translates Bob's recommendations into concrete actions:
 
-- One-off glitches → record in the handover document only; no persistent adjustment.
-- Repeatable process gaps → create an adjustment document in `scripts/adjustments/YYYY-MM-DD-sync-<topic>.md` and append to `scripts/ADJUSTMENTS.md`.
+- One-off glitches → record in the handover document only; no persistent item.
+- Repeatable process gaps → create a Workbench item via `python scripts/workbench.py add "<title>" --type Meta --source method-sync`.
 
 ### Decision gate
 
-Create an adjustment **only** if the session reveals a tool, script, or method that needs retooling. An adjustment is a todo, not a historical record. The goal is zero open adjustments.
+Create a Workbench item **only** if the session reveals a tool, script, or method that needs retooling. An item is a todo, not a historical record. The goal is zero open items.
 
 If no retooling is needed, write a brief note in the handover document and move on.
 
-If a persistent adjustment is needed, write the adjustment document to `scripts/adjustments/YYYY-MM-DD-sync-<topic>.md`. Use the template in `tests-local/method-adjustment.md`. Set status to `unprocessed`. Append one line to `scripts/ADJUSTMENTS.md`.
+If a persistent item is needed, run `python scripts/workbench.py add "<title>" --type Meta --source method-sync --body <body>`. See `tests-local/method-item.md` for the procedure.

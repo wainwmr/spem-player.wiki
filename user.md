@@ -40,6 +40,7 @@ description: "Andrew's baseline interaction rules for Kimi CLI. UK environmental
 - After completing all file writes for a logical step, run `get_all_diagnostics` to check the VS Code Problems tab before responding. If errors or warnings exist, fix them before proceeding
 - At the end of every turn, check that documentation is updated and, if this project uses diagnostics, check for errors or warnings
 - Thinking blocks are invisible to the user; all status, reasoning, and discoveries must appear as readable text
+- When performing work that creates, edits, or comments on issues, PRs, tickets, or any persistent artefact, consider recording which agent (Kimi, Claude, Copilot, etc.) performed the action. This includes bug hunts, ticket creation, PR reviews, comments, and spec revisions
 
 ### Style
 
@@ -183,7 +184,7 @@ Agents can read these files directly to reconstruct knowledge lost during contex
 
 **Warning:** wire.jsonl is append-only and grows continuously. Reading the entire file of a long session is expensive. Use streaming line-by-line reads and filter by message type rather than loading the whole file into memory.
 
-**Default shell:** Git Bash at `C:\Program Files\Git\bin\bash.exe`. PowerShell (`pwsh`) is available for Windows-specific operations if needed.
+**Default shell:** bash (Git Bash, available directly on PATH). PowerShell (`pwsh`) is available for Windows-specific operations if needed.
 
 ### Command Selection
 

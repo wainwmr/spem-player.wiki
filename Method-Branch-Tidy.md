@@ -30,10 +30,15 @@ The source of truth is GitHub PR state. For each branch found locally or on `ori
 
 ## Anomalies detected
 
-- **Orphan branches** — no associated PR.
-- **Merged PR with unmerged commits** — PR says merged but `git merge-base` disagrees.
-- **Closed PR with unmerged commits** — PR was closed without merge but the branch has unique commits.
-- **Stale open PRs** — branches with open PRs that have not been updated recently.
+- **Orphan branches** — no associated PR. Note: branches parked by `publish`
+  when the Review queue was full appear here. Cross-reference Workbench before
+  classifying — see step 3.
+- **Merged PR with unmerged commits** — PR says merged but `git merge-base`
+  disagrees.
+- **Closed PR with unmerged commits** — PR was closed without merge but the
+  branch has unique commits.
+- **Stale open PRs** — branches with open PRs that have not been updated
+  recently.
 - **Local-only branches** — exist locally but not on origin.
 - **Remote-only branches** — exist on origin but not locally.
 
@@ -42,31 +47,74 @@ The source of truth is GitHub PR state. For each branch found locally or on `ori
 1. Pre-flight.
 
    - Verify `gh` CLI is authenticated for `github.com`.
-   - Verify the working tree is clean (`git status --short`). If dirty, stop and ask the user whether to stash, commit, or abort.
+   - Verify the working tree is clean (`git status --short`). If dirty, stop
+     and ask the user whether to stash, commit, or abort.
    - Verify `origin` remote points to `wainwmr/spem-player`.
 
 2. Collect data.
 
    - Run `python scripts/branch_tidy.py` without flags to perform a dry run.
-   - The script fetches all PRs, local branches, and origin branches automatically.
+   - The script fetches all PRs, local branches, and origin branches
+     automatically.
 
 3. Review the dry-run report.
 
+   - Before reviewing the **Anomalies** section, check Workbench for parked
+     PR items (title prefix "PR ready:"). Any orphan branch that has a
+     matching Workbench item is a deliberate park, not a true anomaly —
+     exclude it from anomaly handling and leave it for step 6.
    - Check the **Safe to delete** section.
-   - Review the **Anomalies** section for any unexpected entries.
+   - Review remaining anomalies for any unexpected entries.
    - Verify no branches you want to keep appear in **Safe to delete**.
-   - Anomalies can be deleted with explicit user instruction if you accept the risk.
+   - True anomalies can be deleted with explicit user instruction if you
+     accept the risk.
 
 4. Execute deletions.
 
-   - Standard workflow (local and origin): `python scripts/branch_tidy.py --confirm --include-origin`
-   - With batch approval (no per-branch prompt): `python scripts/branch_tidy.py --confirm --include-origin --yes`
+   - Standard workflow (local and origin):
+     `python scripts/branch_tidy.py --confirm --include-origin`
+   - With batch approval (no per-branch prompt):
+     `python scripts/branch_tidy.py --confirm --include-origin --yes`
    - Local only (rare): `python scripts/branch_tidy.py --confirm`
 
 5. Post-execution verify.
 
    - Run `git branch -a` to confirm deleted branches are gone.
-   - If an origin branch was deleted by mistake, it can be restored from the local branch if it still exists locally.
+   - If an origin branch was deleted by mistake, it can be restored from the
+     local branch if it still exists locally.
+
+6. Parked PR drain.
+
+   - List Workbench items with title prefix "PR ready:":
+
+     ```console
+     python scripts/workbench.py list --type Meta --state OPEN
+     ```
+
+     Filter for items whose title starts with "PR ready:".
+
+   - If none: skip this step.
+
+   - If any exist:
+     - Count items currently in the Review column on the board (same query
+       as `publish` step 5).
+     - If count >= 3: report how many branches are parked and waiting; no
+       further action this run.
+     - If count < 3:
+       a. Offer the user the list of parked branches, oldest first.
+       b. For each one the user approves (stop when Review count reaches 3):
+          - Open the PR following `method-publish` steps 6–7 (source,
+            target, `Fixes #NNN`, verify).
+          - Move the board item from **In Progress** to **Review**.
+          - Close the Workbench item:
+            `python scripts/workbench.py close <issue-number>`
+          - Re-check Review count before offering the next branch.
+
+7. Triggered items check. *(Pending Workbench #94.)*
+
+   When `python scripts/workbench.py triggered` is implemented, run it here.
+   It surfaces Workbench items whose linked Mark ticket has since closed or
+   merged — signalling that a follow-up action in this clone is now due.
 
 ## Commands
 

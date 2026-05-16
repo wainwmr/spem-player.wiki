@@ -90,8 +90,8 @@ For each finding, note whether it is a problem or a legitimate difference. Not e
 
 If Step 5 found genuine gaps, overlaps, or mismatches that would improve clarity if resolved:
 
-1. Write an adjustment to `scripts/adjustments/YYYY-MM-DD-architecture-areas.md`. Use the template in `tests-local/method-adjustment.md`. Set status to `unprocessed`. Append one line to `scripts/ADJUSTMENTS.md`.
-2. The adjustment should contain:
+1. Create a Workbench item via `python scripts/workbench.py add "<title>" --type Meta --source method-restructure-architecture --body <body>`. See `tests-local/method-item.md` for the procedure.
+2. The item should contain:
    - The current area mapping
    - The proposed change (merge, split, rename, or create)
    - Rationale: why this improves clarity

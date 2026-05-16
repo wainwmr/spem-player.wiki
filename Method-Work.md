@@ -159,9 +159,9 @@ At the end of each step, append the step number and a structured summary to the 
     - Delete temporary files in `temp/` and `probes/`. Do not delete refactor reports or method files.
     - `git checkout <starting-branch>`. Use the branch recorded in Step 0. If that branch no longer exists, default to `main`.
 
-17. Post-mortem and adjustment capture.
+17. Post-mortem and item capture.
 
-    After the PR is published and the board is updated, review the session for process gaps before deciding whether any adjustment is needed.
+    After the PR is published and the board is updated, review the session for process gaps before deciding whether any item is needed.
 
     ### 17a. Consult Bob
 
@@ -174,29 +174,28 @@ At the end of each step, append the step number and a structured summary to the 
     - Whether the work method itself has gaps: unclear steps, missing verification gates, or inadequate guidance.
     - Whether any finding warrants retooling a script, method, or skill.
 
-    Kimi translates Bob's recommendations into concrete actions:
+    The agent translates Bob's recommendations into concrete actions:
 
-    - One-off glitches → record in the handover document only; no persistent adjustment.
-    - Repeatable process gaps → create an adjustment document in `scripts/adjustments/` and append to `scripts/ADJUSTMENTS.md`.
-    - Method gaps → fix directly if low-risk, or create a Workbench item (type Meta) if discussion is needed.
+    - One-off glitches → record in the handover document only; no persistent item.
+    - Repeatable process gaps or method gaps → create a Workbench item via `python scripts/workbench.py add "<title>" --type Meta --source method-work`.
 
     ### 17b. Decision gate
 
-    Create an adjustment **only** if the session reveals a tool, script, or method that needs retooling. An adjustment is a todo, not a historical record. The goal is zero open adjustments.
+    Create a Workbench item **only** if the session reveals a tool, script, or method that needs retooling. An item is a todo, not a historical record. The goal is zero open items.
 
-    If no retooling is needed, write session continuity notes to the handover document only and skip the persistent adjustment.
+    If no retooling is needed, write session continuity notes to the handover document only and skip the persistent item.
 
-    If a persistent adjustment is needed:
+    If a persistent item is needed:
 
-    1. Write the adjustment document to `scripts/adjustments/YYYY-MM-DD-work-<topic>.md`. Use the template in `tests-local/method-adjustment.md`. Set status to `unprocessed`. Append one line to `scripts/ADJUSTMENTS.md`.
+    1. Run `python scripts/workbench.py add "<title>" --type Meta --source method-work --body <body>`. See `tests-local/method-item.md` for the procedure.
     2. Also write session continuity notes to the handover document.
 
     ### 17c. Session continuity notes
 
-    Write to the handover document under `## Adjustments`:
+    Write to the handover document under `## Lessons`:
 
     ```markdown
-    ### Adjustment
+    ### Lesson
 
     - **File insight:** <what was learned about the file or pattern>
     - **What would have prevented the bug:** <process or tool change>
@@ -204,4 +203,4 @@ At the end of each step, append the step number and a structured summary to the 
     - **Retooling needed:** yes / no
     ```
 
-    Include enough detail to survive compaction. Link the adjustment to the ticket number so future sessions can trace the context.
+    Include enough detail to survive compaction. Link the lesson to the ticket number so future sessions can trace the context.

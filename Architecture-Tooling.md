@@ -92,6 +92,14 @@ Runs `build/buildAllScores.sh`, which iterates over all `Choir*.ly` files under 
 
 **Platform note:** the script uses `sed -i ''` (macOS syntax). On GNU sed systems the last line must be changed to `sed -i -E`.
 
+## Entry (index.html)
+
+_(stub — populated by bug-hunt sessions; expected topics: custom element host tags, version/branch placeholders consumed by `html-version` plugin, meta tags, asset references)_
+
+## SCSS (style.scss)
+
+_(stub — populated by bug-hunt sessions; expected topics: single-file structure, dark/light theme variables, PostCSS pipeline interaction via `.postcssrc.json`, autoprefixer)_
+
 ## Test Configuration
 
 ### Unit tests

@@ -6,14 +6,6 @@ that are local to this clone. It is not shared with upstream.
 Upstream repository: `wainwmr/spem-player` (Mark Wainwright).
 Local fork: `wainwright1000/spem-player`.
 
-## Rename "adjustment" terminology
-
-- **Set:** 2026-05-11
-- **Ask on or after:** immediate
-- **Status:** Complete
-- **Question:** "Should we rename 'learning' to something less misleading? The current term suggests education or training, but the actual purpose is actionable process retooling. Candidates: retooling, process-fix, method-gap, tooling-note."
-- **Answer:** Renamed to 'adjustment'. All files, methods, scripts, and references updated atomically.
-
 ## Workbench
 
 Local work (Spem and Meta items) is tracked on the
@@ -429,6 +421,21 @@ evaluate, not commands to obey. Before implementing feedback:
 
 3. Do not implement feedback you believe is incorrect just to avoid friction.
 
+### Signing AI-generated content
+
+When posting content where authorship may be unclear — GitHub issue or PR
+comments, ticket bodies, board notes, generated documents — sign at the end
+with a blank line followed by `- Kimi`, `- Claude`, or `- Copilot` (whichever
+agent you are).
+
+Systematic enforcement points:
+
+- `tests-local/method-specify.md` — questions to Mark on board issues.
+- `tests-local/method-redo-pr.md` — PR review-response comments.
+
+Apply elsewhere when authorship may be ambiguous (filed tickets, multi-paragraph
+issue comments, etc.).
+
 ## Session Startup
 
 1. If you are Kimi then run the project startup method: `tests-local/method-startup.md`;
@@ -442,7 +449,6 @@ The following actions require explicit user confirmation before proceeding:
 - Do not create tickets or move board items between statuses without explicit instruction.
 - Do not publish PRs or run `sync` (rebase, force-push) without explicit instruction.
 - Do not delete or hide board items without explicit instruction.
-- Do not run `handover` or `bye` unless explicitly requested.
 
 ## Commands
 
@@ -541,7 +547,7 @@ End-of-session wrap-up. See `~/.local/bin/method-handover.md` and `method-bye.md
 review-session-errors
 ```
 
-Analyse errors, unexpected results, and changes of direction from the current session. Identify tooling bugs and process gaps worth capturing as adjustments. Run after `bye` but before ending the session. See `tests-local/method-review-session-errors.md`.
+Analyse errors, unexpected results, and changes of direction from the current session. Identify tooling bugs and process gaps worth capturing as Workbench items. Run after `bye` but before ending the session. See `tests-local/method-review-session-errors.md`.
 
 ```text
 branch-tidy [--confirm] [--include-origin]

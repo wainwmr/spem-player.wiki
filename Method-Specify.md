@@ -43,7 +43,7 @@ Get the current date from the system: `[System.DateTime]::Now.ToString("yyyy-MM-
 - Template used: <XS-S / M-L / Architectural>
 - Posted to: <body / comment>
 
-### Adjustment
+### Lesson
 - <what was learned>
 
 ### Tidy
@@ -216,9 +216,9 @@ If yes, run `method-update-architecture-doc.md` to capture the knowledge. Record
 
 If no, record "No architecture update needed" and proceed.
 
-### Step 11: Post-mortem and adjustment capture
+### Step 11: Post-mortem and item capture
 
-After the specification is posted and the label is applied, review the session for process gaps before deciding whether any adjustment is needed.
+After the specification is posted and the label is applied, review the session for process gaps before deciding whether any item is needed.
 
 #### 11a. Consult Bob
 
@@ -231,21 +231,20 @@ Bob gives recommendations on:
 - Whether the specify method itself has gaps: unclear steps, missing verification gates, or inadequate guidance.
 - Whether any finding warrants retooling a script, method, or skill.
 
-Kimi translates Bob's recommendations into concrete actions:
+The agent translates Bob's recommendations into concrete actions:
 
-- One-off glitches → record in the handover document only; no persistent adjustment.
-- Repeatable process gaps → create an adjustment document in `scripts/adjustments/` and append to `scripts/ADJUSTMENTS.md`.
-- Method gaps → fix directly if low-risk, or create a Workbench item (type Meta) if discussion is needed.
+- One-off glitches → record in the handover document only; no persistent item.
+- Repeatable process gaps or method gaps → create a Workbench item via `python scripts/workbench.py add "<title>" --type Meta --source method-specify`.
 
 #### 11b. Decision gate
 
-Create an adjustment **only** if the session reveals a tool, script, or method that needs retooling. An adjustment is a todo, not a historical record. The goal is zero open adjustments.
+Create a Workbench item **only** if the session reveals a tool, script, or method that needs retooling. An item is a todo, not a historical record. The goal is zero open items.
 
-If no retooling is needed, write session continuity notes to the handover document only and skip the persistent adjustment.
+If no retooling is needed, write session continuity notes to the handover document only and skip the persistent item.
 
-If a persistent adjustment is needed:
+If a persistent item is needed:
 
-1. Write the adjustment document to `scripts/adjustments/YYYY-MM-DD-specify-<topic>.md`. Use the template in `tests-local/method-adjustment.md`. Set status to `unprocessed`. Append one line to `scripts/ADJUSTMENTS.md`.
+1. Run `python scripts/workbench.py add "<title>" --type Meta --source method-specify --body <body>`. See `tests-local/method-item.md` for the procedure.
 2. Also write session continuity notes to the handover document.
 
 #### 11c. Session continuity notes
@@ -253,7 +252,7 @@ If a persistent adjustment is needed:
 Write to the handover document:
 
 ```markdown
-### Adjustment
+### Lesson
 
 - **File insight:** <what was learned about the file or pattern>
 - **Specification surprise:** <anything that deviated from the ticket's original claims>
@@ -261,7 +260,7 @@ Write to the handover document:
 - **Retooling needed:** yes / no
 ```
 
-Include enough detail to survive compaction. Link the adjustment to the ticket number so future `work` or `bug-hunt` sessions can trace the context.
+Include enough detail to survive compaction. Link the lesson to the ticket number so future `work` or `bug-hunt` sessions can trace the context.
 
 ### Step 12: Tidy
 
@@ -279,7 +278,7 @@ If the ticket is assigned to Mark, still assess and specify it unless Mark has e
 
 ## Specification Quality Feedback Loop
 
-A specification is a hypothesis. If a PR based on it is later rejected because the specification was incomplete, wrong, or led to poor tests, update the specification comment with a delta (see Step 8, re-specification) and record the adjustment in the handover document. Link the adjustment to the ticket so future `redo-pr` sessions can trace the root cause.
+A specification is a hypothesis. If a PR based on it is later rejected because the specification was incomplete, wrong, or led to poor tests, update the specification comment with a delta (see Step 8, re-specification) and record the lesson in the handover document. Link the lesson to the ticket so future `redo-pr` sessions can trace the root cause.
 
 If blocked by a question for Mark:
 

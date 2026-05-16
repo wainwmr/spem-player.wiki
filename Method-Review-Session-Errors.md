@@ -2,7 +2,7 @@
 review-session-errors
 ```
 
-Analyse errors, unexpected results, and changes of direction from the current session. Identify tooling bugs, process gaps, and method deficiencies worth capturing as adjustments. Run after `bye` but before ending the session.
+Analyse errors, unexpected results, and changes of direction from the current session. Identify tooling bugs, process gaps, and method deficiencies worth capturing as Workbench items. Run after `bye` but before ending the session.
 
 ## When to Run
 
@@ -115,14 +115,14 @@ For each distinct error or pattern, classify it:
 - **Agent discipline.** The agent violated a known rule. Examples: used Python one-liner in PowerShell, ignored `AGENTS-LOCAL.md` state mutation rule, proceeded without user approval.
 - **One-off glitch.** Unlikely to recur. Examples: transient network failure, GitHub API timeout, user cancelled a command.
 
-**Decision gate:** Only tooling bugs and process gaps become adjustments. Agent discipline issues are recorded in the handover document only unless they recur across three sessions. One-off glitches are discarded.
+**Decision gate:** Only tooling bugs and process gaps become Workbench items. Agent discipline issues are recorded in the handover document only unless they recur across three sessions. One-off glitches are discarded.
 
-### Step 5: Create adjustments
+### Step 5: Create items
 
 For each tooling bug or process gap:
 
-1. Write an adjustment document to `scripts/adjustments/YYYY-MM-DD-<topic>.md`. Use the template in `tests-local/method-adjustment.md`. Set status to `unprocessed`. Append one line to `scripts/ADJUSTMENTS.md`.
-2. The adjustment must contain:
+1. Run `python scripts/workbench.py add "<title>" --type Meta --source method-review-session-errors --body <body>`. See `tests-local/method-item.md` for the procedure.
+2. The body must contain:
    - **Finding:** what failed and why.
    - **Action:** what to change (script fix, method update, new verification gate).
    - **Prevention:** how to avoid recurrence.
@@ -131,7 +131,7 @@ For each tooling bug or process gap:
 For agent discipline issues that recurred (three or more instances in the session):
 
 1. Record in the handover document only.
-2. If the same discipline issue appears in the next session, escalate to an adjustment.
+2. If the same discipline issue appears in the next session, escalate to a Workbench item.
 
 ### Step 6: Report
 
@@ -152,7 +152,7 @@ Agent discipline: <count>
 One-offs discarded: <count>
 ```
 
-Ask the user: "Shall I create adjustment documents for the tooling bugs and process gaps?" Wait for explicit confirmation before writing adjustments.
+Ask the user: "Shall I create Workbench items for the tooling bugs and process gaps?" Wait for explicit confirmation before creating items.
 
 ### Step 7: Tidy
 
@@ -162,7 +162,7 @@ Ask the user: "Shall I create adjustment documents for the tooling bugs and proc
 ```markdown
 ### Tidy
 - Errors reviewed: <count>
-- Adjustments created: <count>
+- Items created: <count>
 - Agent discipline notes: <count>
 - One-offs discarded: <count>
 - Temp files deleted: yes / no

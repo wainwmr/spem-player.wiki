@@ -178,9 +178,9 @@ Record in the handover document:
 - Temp files deleted: yes / no
 ```
 
-### Step 10: Post-mortem and adjustment capture
+### Step 10: Post-mortem and item capture
 
-After the ticket is created and verified, review the session for process gaps before deciding whether any adjustment is needed.
+After the ticket is created and verified, review the session for process gaps before deciding whether any item is needed.
 
 #### 10a. Consult Bob
 
@@ -193,21 +193,20 @@ Bob gives recommendations on:
 - Whether the ticket creation method itself has gaps: unclear steps, missing verification gates, or inadequate guidance.
 - Whether any finding warrants retooling a script, method, or skill.
 
-Kimi translates Bob's recommendations into concrete actions:
+The agent translates Bob's recommendations into concrete actions:
 
-- One-off glitches → record in the handover document only; no persistent adjustment.
-- Repeatable process gaps → create an adjustment document in `scripts/adjustments/` and append to `scripts/ADJUSTMENTS.md`.
-- Method gaps → fix directly if low-risk, or create a Workbench item (type Meta) if discussion is needed.
+- One-off glitches → record in the handover document only; no persistent item.
+- Repeatable process gaps or method gaps → create a Workbench item via `python scripts/workbench.py add "<title>" --type Meta --source method-ticket`.
 
 #### 10b. Decision gate
 
-Create an adjustment **only** if the session reveals a tool, script, or method that needs retooling. An adjustment is a todo, not a historical record. The goal is zero open adjustments.
+Create a Workbench item **only** if the session reveals a tool, script, or method that needs retooling. An item is a todo, not a historical record. The goal is zero open items.
 
-If no retooling is needed, write session continuity notes to the handover document only and skip the persistent adjustment.
+If no retooling is needed, write session continuity notes to the handover document only and skip the persistent item.
 
-If a persistent adjustment is needed:
+If a persistent item is needed:
 
-1. Write the adjustment document to `scripts/adjustments/YYYY-MM-DD-ticket-<topic>.md`. Use the template in `tests-local/method-adjustment.md`. Set status to `unprocessed`. Append one line to `scripts/ADJUSTMENTS.md`.
+1. Run `python scripts/workbench.py add "<title>" --type Meta --source method-ticket --body <body>`. See `tests-local/method-item.md` for the procedure.
 2. Also write session continuity notes to the handover document.
 
 #### 10c. Session continuity notes
@@ -215,7 +214,7 @@ If a persistent adjustment is needed:
 Write to the handover document:
 
 ```markdown
-### Adjustment
+### Lesson
 - **Tool/script insight:** <what was learned>
 - **Prevention:** <what would have avoided the issue>
 - **Retooling needed:** yes / no

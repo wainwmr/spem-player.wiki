@@ -1,5 +1,6 @@
 ```text
 board
+```
 
 Fetch fresh board data and produce a grouped ticket summary.
 
@@ -58,9 +59,9 @@ Raw counts are not enough. This method interprets the board state in context: wh
 
 Use short paragraphs, not bullet lists, where possible. Group related facts together.
 
-## Adjustment capture
+## Item capture
 
-After the board intelligence is complete, review the session for process gaps before deciding whether any adjustment is needed.
+After the board intelligence is complete, review the session for process gaps before deciding whether any item is needed.
 
 ### Consult Bob
 
@@ -72,15 +73,15 @@ Bob gives recommendations on:
 - Whether any errors were one-off glitches or indicate a repeatable process gap.
 - Whether any finding warrants retooling a script, method, or skill.
 
-Kimi translates Bob's recommendations into concrete actions:
+The agent translates Bob's recommendations into concrete actions:
 
-- One-off glitches → record in the handover document only; no persistent adjustment.
-- Repeatable process gaps → create an adjustment document in `scripts/adjustments/YYYY-MM-DD-board-<topic>.md` and append to `scripts/ADJUSTMENTS.md`.
+- One-off glitches → record in the handover document only; no persistent item.
+- Repeatable process gaps → create a Workbench item via `python scripts/workbench.py add "<title>" --type Meta --source method-board`.
 
 ### Decision gate
 
-Create an adjustment **only** if the session reveals a tool, script, or method that needs retooling. An adjustment is a todo, not a historical record. The goal is zero open adjustments.
+Create a Workbench item **only** if the session reveals a tool, script, or method that needs retooling. An item is a todo, not a historical record. The goal is zero open items.
 
 If no retooling is needed, write a brief note in the handover document and move on.
 
-If a persistent adjustment is needed, write the adjustment document to `scripts/adjustments/YYYY-MM-DD-board-<topic>.md`. Use the template in `tests-local/method-adjustment.md`. Set status to `unprocessed`. Append one line to `scripts/ADJUSTMENTS.md`.
+If a persistent item is needed, run `python scripts/workbench.py add "<title>" --type Meta --source method-board --body <body>`. See `tests-local/method-item.md` for the procedure.

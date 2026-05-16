@@ -156,11 +156,11 @@ After evaluation, ask: **would accepting the valid points produce code or tests 
 
 ---
 
-## Step 4 — Record Adjustment
+## Step 4 — Record Lesson
 
 ### Before starting Step 4, confirm Step 3 output exists in the handover document
 
-Write the adjustment to the handover document under `## Adjustments` immediately, before any git work, to survive compaction:
+Write the lesson to the handover document under `## Lessons` immediately, before any git work, to survive compaction:
 
 ```markdown
 ### <ticket-number> — <short description>
@@ -175,14 +175,14 @@ Write the adjustment to the handover document under `## Adjustments` immediately
 
 Include enough detail to survive compaction. A future session must be able to read this and understand the reasoning without access to the PR diff.
 
-Update the adjustment record after step 5 if Bob's conclusions change the root cause, assessment, or prevention strategy. Update the "Changes made" field after step 7.
+Update the lesson record after step 5 if Bob's conclusions change the root cause, assessment, or prevention strategy. Update the "Changes made" field after step 7.
 
 #### After Step 4, the handover document must contain
 
 ```markdown
-## Step 4 — Record Adjustment
+## Step 4 — Record Lesson
 
-- **Adjustment recorded:** yes
+- **Lesson recorded:** yes
 - **Ticket:** <number>
 - **Root cause:** <why the original PR failed>
 - **Prevention:** <how to avoid recurrence>
@@ -229,7 +229,7 @@ Kimi verifies that every topic Bob advised on has a corresponding concrete actio
 
 ### Before starting Step 6, verify the following are present in the handover document
 
-- [ ] `## Adjustments` section with ticket number, Mark's feedback, assessment, root cause, and prevention
+- [ ] `## Lessons` section with ticket number, Mark's feedback, assessment, root cause, and prevention
 - [ ] `## Bob Consultation` section with Kimi's question, Bob's response, and Kimi's synthesis
 - [ ] `## Starting Branch` recorded
 
@@ -332,7 +332,7 @@ After changes:
 
 If any check fails: stop. Fix before proceeding.
 
-After committing, update the "Changes made" field in the adjustment record from step 4.
+After committing, update the "Changes made" field in the lesson record from step 4.
 
 #### After Step 7, the handover document must contain
 
@@ -437,26 +437,26 @@ Update refactor reports for every file touched in Step 7.
 
 ### Before starting Step 10, confirm Step 9 output exists in the handover document
 
-For each adjustment recorded in step 4, consult Bob. The agent plays both roles. Do not ask the user to answer Bob's questions.
+For each lesson recorded in step 4, consult Bob. The agent plays both roles. Do not ask the user to answer Bob's questions.
 
 Bob gives recommendations on:
 
 - Whether this is a clear, simple case where a method or script can be fixed directly.
 - Or whether it requires discussion with the user.
-- Whether the adjustment represents a repeatable process gap that warrants retooling, or a one-off observation that does not.
+- Whether the lesson represents a repeatable process gap that warrants retooling, or a one-off observation that does not.
 
-Kimi translates Bob's recommendations into concrete actions mapped to subsequent steps:
+The agent translates Bob's recommendations into concrete actions mapped to subsequent steps:
 
 - Direct fixes → which method files or scripts to edit now (feeds Step 11: implement direct fixes).
 - Discussion needed → which items need user input and what the question is (feeds Step 11: create Workbench items).
-- One-off observations → record in the handover document only; no persistent adjustment.
-- Repeatable process gaps → create an adjustment document in `scripts/adjustments/YYYY-MM-DD-redo-pr-<topic>.md` and append to `scripts/ADJUSTMENTS.md`.
+- One-off observations → record in the handover document only; no persistent item.
+- Repeatable process gaps → create a Workbench item via `python scripts/workbench.py add "<title>" --type Meta --source method-redo-pr`.
 
-**Decision gate:** Create an adjustment **only** if the session reveals a tool, script, or method that needs retooling. An adjustment is a todo, not a historical record. The goal is zero open adjustments. If no retooling is needed, record a brief note in the handover document and skip the persistent adjustment.
+**Decision gate:** Create a Workbench item **only** if the session reveals a tool, script, or method that needs retooling. An item is a todo, not a historical record. The goal is zero open items. If no retooling is needed, record a brief note in the handover document and skip the persistent item.
 
-Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in the handover document under `## Step 10 — Consider Process Fixes`. She then proceeds with Step 11.
+The agent verifies that every topic Bob advised on has a corresponding concrete action. The mapping is recorded in the handover document under `## Step 10 — Consider Process Fixes`. Then proceed with Step 11.
 
-Record Bob's assessment for each adjustment.
+Record Bob's assessment for each lesson.
 
 ### After Step 10, the handover document must contain
 
@@ -493,7 +493,7 @@ Record Bob's assessment for each adjustment.
 
    - **Set:** YYYY-MM-DD (get from system: `[System.DateTime]::Now.ToString("yyyy-MM-dd")`)
    - **Ask on or after:** YYYY-MM-DD (get from system; do not use cached or assumed times)
-   - **Question:** "<exact question to ask, including context from the adjustment>"
+   - **Question:** "<exact question to ask, including context from the lesson>"
    ```
 
 #### After Step 11, the handover document must contain
