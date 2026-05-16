@@ -31,13 +31,13 @@ Scripts that support the workflow live in `scripts/` and `~/.local/bin/`.
 - [Bug Hunt (per file)](Method-Bug-Hunt-Per-File)
 - [Bug Hunt (group)](Method-Bug-Hunt-Group)
 - [Bug Hunt v3](Method-Bug-Hunt) — unified entry method (replaces per-file and group)
-- [Sub: Start](Method-Sub-Start) — preflight, Architecture.md lookup, HANDOVER init
-- [Sub: Survey](Method-Sub-Survey) — markers, tickets, tests, risk calibration
-- [Sub: Analyse](Method-Sub-Analyse) — static analysis, coverage, probes
-- [Sub: Classify](Method-Sub-Classify) — Bob classification pass, duplicate scan
-- [Sub: Ticket](Method-Sub-Ticket) — ticket and PR creation
-- [Sub: Report](Method-Sub-Report) — refactor report generation
-- [Sub: Tidy](Method-Sub-Tidy) — probe cleanup, post-mortem
+- [1: Start](Method-Bug-Hunt-1-Start) — preflight, Architecture.md lookup, HANDOVER init
+- [2: Survey](Method-Bug-Hunt-2-Survey) — markers, tickets, tests, risk calibration
+- [3: Analyse](Method-Bug-Hunt-3-Analyse) — static analysis, coverage, probes
+- [4: Classify](Method-Bug-Hunt-4-Classify) — Bob classification pass, duplicate scan
+- [5: Ticket](Method-Bug-Hunt-5-Ticket) — ticket and PR creation
+- [6: Report](Method-Bug-Hunt-6-Report) — refactor report generation
+- [7: Tidy](Method-Bug-Hunt-7-Tidy) — probe cleanup, post-mortem
 - [Finding Classification](Finding-Classification) — 5-bucket classification for bug hunt findings
 - [Board](Method-Board)
 - [Branch Tidy](Method-Branch-Tidy) — remove stale branches
