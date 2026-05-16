@@ -6,19 +6,40 @@ Agents should read the relevant architecture page before specifying or working o
 
 ## Pages
 
-| Area | Architecture page | Related files |
-| --- | --- | --- |
-| Audio | [Audio and Playback Controls](Architecture-Controls) | [MusicControls.ts](refactor-MusicControls.ts) |
-| Canvas | [Canvas Overview](Architecture-Canvas) | [MusicCanvas.ts](refactor-MusicCanvas.ts) |
-| Config | | |
-| Controls | [Audio and Playback Controls](Architecture-Controls) | [MusicControls.ts](refactor-MusicControls.ts) |
-| Docs | | |
-| Lily | [Scores and SVG Rendering](Architecture-Scores) | [MusicScore.ts](refactor-MusicScore.ts), [lily.ts](refactor-lily.ts) |
-| Other | | |
-| Score | [Scores and SVG Rendering](Architecture-Scores) | [MusicScore.ts](refactor-MusicScore.ts), [lily.ts](refactor-lily.ts) |
-| Test | | |
-| Tooling | [Tooling](Architecture-Tooling) | [vite.config.ts](refactor-vite.config.ts) |
-| UI | | |
+| Area | Architecture page | Related files | Bug hunt treatment |
+| --- | --- | --- | --- |
+| Audio | [Audio and Playback Controls](Architecture-Controls) | `MusicControls.ts` | per-file |
+| Canvas | [Canvas Overview](Architecture-Canvas) | `MusicCanvas.ts`, `MusicElement.ts`, `index.ts` | per-file |
+| Config | [Config](Architecture-Config) | `spem.json`, `public/site.webmanifest`, `common.ts`, `config.ts` | per-file |
+| Controls | [Audio and Playback Controls](Architecture-Controls) | `MusicControls.ts`, `MusicElement.ts`, `index.ts` | per-file |
+| Docs | | `AGENTS.md`, `AGENTS-LOCAL.md`, `README.md` | manual |
+| Lily | [Scores and SVG Rendering](Architecture-Scores) | `lily.ts`, `music-classes.ts` | per-file |
+| Lily | [Scores and SVG Rendering](Architecture-Scores) | `src/lilypond/**/*.ly` | group-lilypond |
+| Ohm | [Ohm Grammar](Architecture-Ohm) | `src/ohmjs/ly-grammar.ohm` | per-file |
+| Score | [Scores and SVG Rendering](Architecture-Scores) | `MusicScore.ts`, `MusicElement.ts`, `index.ts` | per-file |
+| Scripts | [Scripts](Architecture-Scripts) | `scripts/*.py` (local-only) | per-file |
+| SCSS | [Tooling](Architecture-Tooling) | `src/scss/style.scss` | per-file |
+| SVG | [SVG Icons](Architecture-Svg) | `src/icons/*.svg` | group-svg |
+| Test | [Test](Architecture-Test) | `src/test/*.test.ts` | per-file |
+| Tooling | [Tooling](Architecture-Tooling) | `vite.config.ts`, `playwright.config.ts`, `tsconfig.json`, `eslint.config.js`, `index.html`, `build/buildScores.mjs`, `build/postprocessSvg.py` | per-file |
+| SVG scores | | `src/scores/**/*.svg` — generated on demand, not in git (Ticket #94) | — |
+
+**Bug hunt treatment values:**
+
+- `per-file` — single file, deep analysis, probes allowed, coverage assessed
+- `group-*` — homogeneous group, shallow analysis, no coverage
+- `manual` — short/declarative; hard exit at entry — no formal method applies
+
+**Tiebreaker:** If a file appears in multiple rows with conflicting treatments, deepest wins: per-file > group-\* > manual. Surface the conflict in HANDOVER.
+
+**Fallback:** If a file is not in the table, default to `per-file` and tell the user before proceeding.
+
+**Exclusions (do not bug-hunt):**
+
+- Generated artefacts: `src/ohmjs/ly-grammar.ohm-bundle.js`, `src/ohmjs/ly-grammar.ohm-bundle.d.ts`, future generated SVGs
+- Binary content: `public/audio/**/*.mp3`, `*.png`, `*.ico`
+- `package-lock.json`
+- Local-only directories: `.claude/`, `.mcp/`, `temp/`, `probes/`, `wiki/`
 
 ## Linkback policy
 

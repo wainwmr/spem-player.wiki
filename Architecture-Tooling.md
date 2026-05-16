@@ -88,9 +88,9 @@ Invokes `@ohm-js/cli` to compile the `.ohm` grammar file into a self-contained J
 npm run build:scores
 ```
 
-Runs `build/buildAllScores.sh`, which iterates over all `Choir*.ly` files under `src/lilypond/Hugh Keyte/` and invokes `lilypond --svg`. The script strips `height` and `width` attributes from the first line of each generated SVG.
+Runs `build/buildScores.mjs` (Node.js), which iterates over all `Choir*.ly` files under `src/lilypond/Hugh Keyte/` and invokes LilyPond to generate SVG scores. Then runs `build/postprocessSvg.py` (Python), which annotates parts and strips `height` and `width` attributes from each generated SVG.
 
-**Platform note:** the script uses `sed -i ''` (macOS syntax). On GNU sed systems the last line must be changed to `sed -i -E`.
+**Bug-hunt note:** `build/postprocessSvg.py` applies structural transformations to LilyPond-generated SVG; it is a candidate for separate bug-hunt analysis under the Tooling area.
 
 ## Entry (index.html)
 
