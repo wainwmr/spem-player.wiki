@@ -6,11 +6,11 @@ Create a new ticket on the Spem Player GitHub Project board.
 
 ## Meta-instruction
 
-Follow these instructions step by step. Do not proceed to the next step until the current step is fully completed and its required output has been written to `temp/HANDOVER.md`.
+Follow these instructions step by step. Do not proceed to the next step until the current step is fully completed and its required output has been written to the handover document.
 
-At the end of each checkpoint step, append a structured summary to `temp/HANDOVER.md`. If context compaction occurs, read `temp/HANDOVER.md` to determine the current step before continuing.
+At the end of each checkpoint step, append a structured summary to the handover document. If context compaction occurs, read the handover document to determine the current step before continuing.
 
-## HANDOVER.md structure for ticket sessions
+## Handover document structure for ticket sessions
 
 ```markdown
 ## Ticket Session — YYYY-MM-DD
@@ -40,8 +40,8 @@ Get the current date from the system: `[System.DateTime]::Now.ToString("yyyy-MM-
 ### Step 0: Pre-flight
 
 - Verify `gh` CLI is authenticated for `github.com`.
-- Verify the working tree is clean (`git status --short`). If dirty, note it in `temp/HANDOVER.md` but do not block.
-- Record the current branch in `temp/HANDOVER.md` under `## Starting Branch`.
+- Verify the working tree is clean (`git status --short`). If dirty, note it in the handover document but do not block.
+- Record the current branch in the handover document under `## Starting Branch`.
 
 ### Step 1: Gather context
 
@@ -78,7 +78,7 @@ Wait for the user's explicit response. Do not proceed without it.
 
 - **Approve** → proceed to Step 4.
 - **Edit** → accept the user's change, update the draft, and present again. Repeat until approved or cancelled.
-- **Cancel** → stop. Record in `temp/HANDOVER.md` that creation was cancelled by user.
+- **Cancel** → stop. Record in the handover document that creation was cancelled by user.
 
 ### Step 4: Consult Bob (lightweight sanity check)
 
@@ -93,7 +93,7 @@ Bob does a quick sanity check on the approved draft:
 Kimi translates Bob's recommendations into concrete actions:
 
 - If Bob flags nothing significant → proceed.
-- If Bob suggests a minor title tweak → apply it and note in `temp/HANDOVER.md`. Do not re-present to the user; ticket quality rules will catch deviations at specification time.
+- If Bob suggests a minor title tweak → apply it and note in the handover document. Do not re-present to the user; ticket quality rules will catch deviations at specification time.
 - If Bob flags a likely duplicate → run Step 5 (duplicate scan) before creation, even for non-bug tickets.
 
 Kimi verifies that every topic Bob advised on has a corresponding concrete action. The user must never be asked to answer Bob's questions.
@@ -121,7 +121,7 @@ For **bug** tickets, scan open board items (status not Done, not Ready for Main)
 
 For **feature** and **tech debt** tickets, skip this step unless Bob flagged a likely duplicate in Step 4.
 
-Record the result in `temp/HANDOVER.md`.
+Record the result in the handover document.
 
 ### Step 6: Create the ticket
 
@@ -157,7 +157,7 @@ If any check fails, diagnose and recover:
 - Status not Todo: run `gh project item-edit` with the project ID, item ID, and Status field to set Todo.
 - Issue does not resolve: report the error and stop.
 
-Record issue number and URL in `temp/HANDOVER.md`.
+Record issue number and URL in the handover document.
 
 ### Step 8: Reference next steps
 
@@ -171,7 +171,7 @@ Inform the user:
 
 Delete temporary files created during creation (draft bodies, scratch scripts).
 
-Record in `temp/HANDOVER.md`:
+Record in the handover document:
 
 ```markdown
 ### Tidy
@@ -195,7 +195,7 @@ Bob gives recommendations on:
 
 Kimi translates Bob's recommendations into concrete actions:
 
-- One-off glitches → record in `temp/HANDOVER.md` only; no persistent adjustment.
+- One-off glitches → record in the handover document only; no persistent adjustment.
 - Repeatable process gaps → create an adjustment document in `scripts/adjustments/` and append to `scripts/ADJUSTMENTS.md`.
 - Method gaps → fix directly if low-risk, or create a Workbench item (type Meta) if discussion is needed.
 
@@ -203,16 +203,16 @@ Kimi translates Bob's recommendations into concrete actions:
 
 Create an adjustment **only** if the session reveals a tool, script, or method that needs retooling. An adjustment is a todo, not a historical record. The goal is zero open adjustments.
 
-If no retooling is needed, write session continuity notes to `temp/HANDOVER.md` only and skip the persistent adjustment.
+If no retooling is needed, write session continuity notes to the handover document only and skip the persistent adjustment.
 
 If a persistent adjustment is needed:
 
 1. Write the adjustment document to `scripts/adjustments/YYYY-MM-DD-ticket-<topic>.md`. Use the template in `tests-local/method-adjustment.md`. Set status to `unprocessed`. Append one line to `scripts/ADJUSTMENTS.md`.
-2. Also write session continuity notes to `temp/HANDOVER.md`.
+2. Also write session continuity notes to the handover document.
 
 #### 10c. Session continuity notes
 
-Write to `temp/HANDOVER.md`:
+Write to the handover document:
 
 ```markdown
 ### Adjustment

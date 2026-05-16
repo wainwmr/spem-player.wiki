@@ -10,7 +10,7 @@ User instruction overrides this default. If the user explicitly says "fix it", "
 
 Follow these instructions step by step. Do not proceed to the next step until the current step is fully completed.
 
-At the end of each **phase**, append a structured summary to `temp/HANDOVER.md` under `## Bug Hunt Session`. Phases are:
+At the end of each **phase**, append a structured summary to the handover document under `## Bug Hunt Session`. Phases are:
 
 1. Pre-flight + preparation
 2. Static analysis per file
@@ -19,7 +19,7 @@ At the end of each **phase**, append a structured summary to `temp/HANDOVER.md` 
 5. Refactor report writing
 6. Session wrap-up (adjustment + post-mortem + tidy)
 
-If context compaction occurs, read `temp/HANDOVER.md` to determine which files have been processed and which phase is current.
+If context compaction occurs, read the handover document to determine which files have been processed and which phase is current.
 
 For each target file, add a one-line summary to the session record as soon as the file is complete:
 
@@ -33,7 +33,7 @@ For each target file, add a one-line summary to the session record as soon as th
 
 This summary survives compaction and tells a resumed session which files remain.
 
-### HANDOVER.md structure for bug hunt sessions
+### Handover document structure for bug hunt sessions
 
 ```markdown
 ## Bug Hunt Session — YYYY-MM-DD
@@ -143,7 +143,7 @@ ls probes/
 
 If leftover probe files exist, delete them before proceeding.
 
-Record in `temp/HANDOVER.md` under `## Bug Hunt Session`:
+Record in the handover document under `## Bug Hunt Session`:
 
 ```markdown
 ### Pre-flight
@@ -274,7 +274,7 @@ Kimi translates Bob's recommendations into concrete actions mapped to subsequent
 - Bundling → single vs multiple tickets (feeds Step 7d).
 - Report structure → sections to add or modify (feeds Step 8).
 
-Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in `temp/HANDOVER.md` under the current file's section.
+Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in the handover document under the current file's section.
 
 The user must never be asked to answer Bob's questions.
 
@@ -482,13 +482,13 @@ If push fails, stop and ask the user.
 
 Probe results live in working data files (not the report) and are deleted after ticketing. Only confirmed findings go into the report.
 
-After writing and pushing the refactor report, review whether the session revealed cross-cutting architectural knowledge. If so, run `method-update-architecture-doc.md` to capture it. Record in `temp/HANDOVER.md` whether architecture docs were updated.
+After writing and pushing the refactor report, review whether the session revealed cross-cutting architectural knowledge. If so, run `method-update-architecture-doc.md` to capture it. Record in the handover document whether architecture docs were updated.
 
 ### Step 9: Record adjustment
 
 After all target files have been processed, capture local adjustments:
 
-1. Write to `temp/HANDOVER.md` for session continuity:
+1. Write to the handover document for session continuity:
 
    ```markdown
    ### Adjustment
@@ -532,7 +532,7 @@ Kimi translates Bob's recommendations into concrete actions:
 - Classification buckets → update definitions in "Classification Principles".
 - Method gaps → fix directly (if low-risk) or add reminder to `AGENTS-LOCAL.md` (if requires discussion).
 
-Record in `temp/HANDOVER.md`:
+Record in the handover document:
 
 ```markdown
 ### Post-mortem
@@ -554,7 +554,7 @@ If retooling is needed, write a persistent adjustment document to `scripts/adjus
 2. Delete all session files (coverage dumps, working notes, scratch scripts) in `temp/`.
 3. Do not delete refactor reports or method files.
 4. Verify `git status --short` shows no unexpected changes.
-5. Record in `temp/HANDOVER.md`:
+5. Record in the handover document:
 
 ```markdown
 ### Tidy

@@ -8,9 +8,9 @@ Work through a ticket.
 
 ## Meta-instruction
 
-Follow these instructions step by step. Do not proceed to the next step until the current step is fully completed and its required output has been written to `temp/HANDOVER.md`.
+Follow these instructions step by step. Do not proceed to the next step until the current step is fully completed and its required output has been written to the handover document.
 
-At the end of each step, append the step number and a structured summary to `temp/HANDOVER.md`. It is critical that no steps are omitted. If context compaction occurs, read `temp/HANDOVER.md` to determine the current step before continuing.
+At the end of each step, append the step number and a structured summary to the handover document. It is critical that no steps are omitted. If context compaction occurs, read the handover document to determine the current step before continuing.
 
 ## Steering principles
 
@@ -24,7 +24,7 @@ At the end of each step, append the step number and a structured summary to `tem
 0. Pre-flight.
 
    - Check the working tree: `git status --short`. If dirty, stop and ask the user whether to stash, commit, or abort.
-   - Check the current branch: `git branch --show-current`. Record it in `temp/HANDOVER.md` under `## Starting Branch` so a future session knows where to return if compaction occurs.
+   - Check the current branch: `git branch --show-current`. Record it in the handover document under `## Starting Branch` so a future session knows where to return if compaction occurs.
    - Verify `upstream` and `origin` remotes exist.
 
    This step exists so the agent can run humanless for steps 1–19. The user is only interrupted if the starting state is unsafe.
@@ -47,7 +47,7 @@ At the end of each step, append the step number and a structured summary to `tem
    - If the spec's scope touches files not mentioned, flag the expanded scope.
    - If the spec is unclear or incomplete, note the gaps.
    - Ask: does the recommended fix differ from what the code currently does in a way that requires justification?
-   - Record findings in `temp/HANDOVER.md`. If contradictions or gaps exist, flag them to Bob in Step 3.
+   - Record findings in the handover document. If contradictions or gaps exist, flag them to Bob in Step 3.
 
 3. Consult Bob. The agent plays both roles.
 
@@ -69,7 +69,7 @@ At the end of each step, append the step number and a structured summary to `tem
    - Overlap risk → whether to proceed, wait, or rebase (feeds Step 4: sync with origin/main).
    - Spec gaps → whether to proceed, clarify with Mark, or adjust the scope.
 
-   Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in `temp/HANDOVER.md` under `## Step 3 — Consult Bob`. She then proceeds with Step 4.
+   Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in the handover document under `## Step 3 — Consult Bob`. She then proceeds with Step 4.
 
    The user must never be asked to answer Bob's questions.
 
@@ -81,7 +81,7 @@ At the end of each step, append the step number and a structured summary to `tem
 
 5. Verification gate and branch creation.
 
-   Before creating the feature branch, verify the following are present in `temp/HANDOVER.md`:
+   Before creating the feature branch, verify the following are present in the handover document:
 
    - [ ] `## Starting Branch` recorded
    - [ ] `## Step 2 — Evaluate Spec Consistency` with findings
@@ -92,7 +92,7 @@ At the end of each step, append the step number and a structured summary to `tem
    Create a feature branch from `origin/main`:
 
    - Use the name Bob agreed: `fix/<issue>-<brief-description>` or `feat/<issue>-<brief-description>`.
-   - Record the starting branch in `temp/HANDOVER.md` before checkout (see Step 0).
+   - Record the starting branch in the handover document before checkout (see Step 0).
 
 6. Prepare board.
 
@@ -125,7 +125,7 @@ At the end of each step, append the step number and a structured summary to `tem
 
 12. Handover checkpoint.
 
-    - Write progress to `temp/HANDOVER.md`: commits made, tests status, any blockers.
+    - Write progress to the handover document: commits made, tests status, any blockers.
     - This preserves state across compaction before the publish step performs rebase or force-push.
 
 13. Publish. Follow `method-publish.md`.
@@ -152,7 +152,7 @@ At the end of each step, append the step number and a structured summary to `tem
 
     If all three are yes, run `method-update-architecture-doc.md` to capture it.
 
-    Record in `temp/HANDOVER.md` whether architecture docs were updated.
+    Record in the handover document whether architecture docs were updated.
 
 16. Tidy and return.
 
@@ -176,7 +176,7 @@ At the end of each step, append the step number and a structured summary to `tem
 
     Kimi translates Bob's recommendations into concrete actions:
 
-    - One-off glitches → record in `temp/HANDOVER.md` only; no persistent adjustment.
+    - One-off glitches → record in the handover document only; no persistent adjustment.
     - Repeatable process gaps → create an adjustment document in `scripts/adjustments/` and append to `scripts/ADJUSTMENTS.md`.
     - Method gaps → fix directly if low-risk, or create a Workbench item (type Meta) if discussion is needed.
 
@@ -184,16 +184,16 @@ At the end of each step, append the step number and a structured summary to `tem
 
     Create an adjustment **only** if the session reveals a tool, script, or method that needs retooling. An adjustment is a todo, not a historical record. The goal is zero open adjustments.
 
-    If no retooling is needed, write session continuity notes to `temp/HANDOVER.md` only and skip the persistent adjustment.
+    If no retooling is needed, write session continuity notes to the handover document only and skip the persistent adjustment.
 
     If a persistent adjustment is needed:
 
     1. Write the adjustment document to `scripts/adjustments/YYYY-MM-DD-work-<topic>.md`. Use the template in `tests-local/method-adjustment.md`. Set status to `unprocessed`. Append one line to `scripts/ADJUSTMENTS.md`.
-    2. Also write session continuity notes to `temp/HANDOVER.md`.
+    2. Also write session continuity notes to the handover document.
 
     ### 17c. Session continuity notes
 
-    Write to `temp/HANDOVER.md` under `## Adjustments`:
+    Write to the handover document under `## Adjustments`:
 
     ```markdown
     ### Adjustment

@@ -6,9 +6,9 @@ Reopen and rework a PR that Mark has rejected with `CHANGES_REQUESTED` or commen
 
 ## Meta-instruction
 
-Follow these instructions step by step. Do not proceed to the next step until the current step is fully completed and its required output has been written to `temp/HANDOVER.md`.
+Follow these instructions step by step. Do not proceed to the next step until the current step is fully completed and its required output has been written to the handover document.
 
-At the end of each step, append the step number and a structured summary to `temp/HANDOVER.md`. It is critical that no steps are omitted. If context compaction occurs, read `temp/HANDOVER.md` to determine the current step before continuing.
+At the end of each step, append the step number and a structured summary to the handover document. It is critical that no steps are omitted. If context compaction occurs, read the handover document to determine the current step before continuing.
 
 **Ambiguity guard:** If the user says "do it again," "start over," "verify," "redo," or similar while a PR is open or a branch contains unmerged work, stop and ask: "Do you want me to show you the existing steps, or create a fresh PR?" Do not delete branches or close PRs without explicit confirmation.
 
@@ -34,7 +34,7 @@ git branch --show-current
 
 This step exists so the agent can run humanless for steps 2–11. The user is only interrupted if the starting state is unsafe.
 
-### After Step 1, `temp/HANDOVER.md` must contain
+### After Step 1, the handover document must contain
 
 ```markdown
 ## Step 1 — Pre-flight Check
@@ -48,7 +48,7 @@ This step exists so the agent can run humanless for steps 2–11. The user is on
 
 ## Step 2 — Gather Information
 
-### Before starting Step 2, confirm Step 1 output exists in `temp/HANDOVER.md`
+### Before starting Step 2, confirm Step 1 output exists in the handover document
 
 Read the PR state, review feedback, and branch condition.
 
@@ -108,7 +108,7 @@ Read the PR state, review feedback, and branch condition.
 
    Summarise: PR state, branch existence, rebase needed, Mark's decision (`CHANGES_REQUESTED` vs comment), and the gist of his feedback.
 
-### After Step 2, `temp/HANDOVER.md` must contain
+### After Step 2, the handover document must contain
 
 ```markdown
 ## Step 2 — Gather Information
@@ -127,7 +127,7 @@ Read the PR state, review feedback, and branch condition.
 
 ## Step 3 — Evaluate Each Point
 
-### Before starting Step 3, confirm Step 2 output exists in `temp/HANDOVER.md`
+### Before starting Step 3, confirm Step 2 output exists in the handover document
 
 Assess Mark's feedback against project conventions, TDD principles, and established patterns. Evaluate each point independently.
 
@@ -140,7 +140,7 @@ After evaluation, ask: **would accepting the valid points produce code or tests 
 - **Yes:** proceed to step 4.
 - **No:** proceed to step 8 (reopen unchanged, but add a comment explaining your position on the debatable points).
 
-### After Step 3, `temp/HANDOVER.md` must contain
+### After Step 3, the handover document must contain
 
 ```markdown
 ## Step 3 — Evaluate Each Point
@@ -158,9 +158,9 @@ After evaluation, ask: **would accepting the valid points produce code or tests 
 
 ## Step 4 — Record Adjustment
 
-### Before starting Step 4, confirm Step 3 output exists in `temp/HANDOVER.md`
+### Before starting Step 4, confirm Step 3 output exists in the handover document
 
-Write the adjustment to `temp/HANDOVER.md` under `## Adjustments` immediately, before any git work, to survive compaction:
+Write the adjustment to the handover document under `## Adjustments` immediately, before any git work, to survive compaction:
 
 ```markdown
 ### <ticket-number> — <short description>
@@ -177,7 +177,7 @@ Include enough detail to survive compaction. A future session must be able to re
 
 Update the adjustment record after step 5 if Bob's conclusions change the root cause, assessment, or prevention strategy. Update the "Changes made" field after step 7.
 
-#### After Step 4, `temp/HANDOVER.md` must contain
+#### After Step 4, the handover document must contain
 
 ```markdown
 ## Step 4 — Record Adjustment
@@ -192,7 +192,7 @@ Update the adjustment record after step 5 if Bob's conclusions change the root c
 
 ## Step 5 — Consult Bob
 
-### Before starting Step 5, confirm Step 4 output exists in `temp/HANDOVER.md`
+### Before starting Step 5, confirm Step 4 output exists in the handover document
 
 The agent plays both roles. Do not ask the user to answer Bob's questions.
 
@@ -210,9 +210,9 @@ Kimi translates Bob's recommendations into concrete actions mapped to subsequent
 - Bundling → whether rework stays atomic or absorbs related changes (feeds Step 7: implement changes).
 - Commit strategy → number of commits and their contents (feeds Step 7: commit).
 
-Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in `temp/HANDOVER.md` under `## Step 5 — Consult Bob`. She then proceeds with Step 6.
+Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in the handover document under `## Step 5 — Consult Bob`. She then proceeds with Step 6.
 
-### After Step 5, `temp/HANDOVER.md` must contain
+### After Step 5, the handover document must contain
 
 ```markdown
 ## Step 5 — Consult Bob
@@ -227,7 +227,7 @@ Kimi verifies that every topic Bob advised on has a corresponding concrete actio
 
 ## Step 6 — Prepare Branch
 
-### Before starting Step 6, verify the following are present in `temp/HANDOVER.md`
+### Before starting Step 6, verify the following are present in the handover document
 
 - [ ] `## Adjustments` section with ticket number, Mark's feedback, assessment, root cause, and prevention
 - [ ] `## Bob Consultation` section with Kimi's question, Bob's response, and Kimi's synthesis
@@ -278,7 +278,7 @@ If any are missing, return to the missing step. Do not proceed.
 
    Must be empty before proceeding.
 
-### After Step 6, `temp/HANDOVER.md` must contain
+### After Step 6, the handover document must contain
 
 ```markdown
 ## Step 6 — Prepare Branch
@@ -294,7 +294,7 @@ If any are missing, return to the missing step. Do not proceed.
 
 ## Step 7 — Implement Changes
 
-### Before starting Step 7, confirm Step 6 output exists in `temp/HANDOVER.md`
+### Before starting Step 7, confirm Step 6 output exists in the handover document
 
 Make the minimal changes required to address the valid feedback.
 
@@ -334,7 +334,7 @@ If any check fails: stop. Fix before proceeding.
 
 After committing, update the "Changes made" field in the adjustment record from step 4.
 
-#### After Step 7, `temp/HANDOVER.md` must contain
+#### After Step 7, the handover document must contain
 
 ```markdown
 ## Step 7 — Implement Changes
@@ -350,7 +350,7 @@ After committing, update the "Changes made" field in the adjustment record from 
 
 ## Step 8 — Update PR Description and Add Comment
 
-### Before starting Step 8, confirm Step 7 output exists in `temp/HANDOVER.md`
+### Before starting Step 8, confirm Step 7 output exists in the handover document
 
 1. Update the PR description if needed.
    - Remove any closing keywords (`Fixes`, `Closes`, `Resolves`) if the issue should not auto-close. Replace with `Related to` or `See`.
@@ -363,7 +363,7 @@ After committing, update the "Changes made" field in the adjustment record from 
    - Sign the comment with `Kimi.` on a new line at the end.
    - Use `gh pr comment <num> --body-file <file>` to post the comment.
 
-### After Step 8, `temp/HANDOVER.md` must contain
+### After Step 8, the handover document must contain
 
 ```markdown
 ## Step 8 — Update PR Description and Add Comment
@@ -384,7 +384,7 @@ Update refactor reports for every file touched in Step 7.
 - Mark fixed items as closed and link to the ticket.
 - Validate and push the wiki.
 
-### After Step 8.5, `temp/HANDOVER.md` must contain
+### After Step 8.5, the handover document must contain
 
 ```markdown
 ## Step 8.5 — Update Refactor Reports
@@ -397,7 +397,7 @@ Update refactor reports for every file touched in Step 7.
 
 ## Step 9 — Reopen and Publish
 
-### Before starting Step 9, confirm Step 8 output exists in `temp/HANDOVER.md`
+### Before starting Step 9, confirm Step 8 output exists in the handover document
 
 1. Reopen the PR: `gh pr reopen <num>`.
 2. Force-push the rebased branch: `git push --force-with-lease origin <branch>`.
@@ -418,7 +418,7 @@ Update refactor reports for every file touched in Step 7.
 
    Use the branch recorded in step 6.1. If that branch no longer exists, default to `main`.
 
-### After Step 9, `temp/HANDOVER.md` must contain
+### After Step 9, the handover document must contain
 
 ```markdown
 ## Step 9 — Reopen and Publish
@@ -435,7 +435,7 @@ Update refactor reports for every file touched in Step 7.
 
 ## Step 10 — Consider Process Fixes
 
-### Before starting Step 10, confirm Step 9 output exists in `temp/HANDOVER.md`
+### Before starting Step 10, confirm Step 9 output exists in the handover document
 
 For each adjustment recorded in step 4, consult Bob. The agent plays both roles. Do not ask the user to answer Bob's questions.
 
@@ -449,16 +449,16 @@ Kimi translates Bob's recommendations into concrete actions mapped to subsequent
 
 - Direct fixes → which method files or scripts to edit now (feeds Step 11: implement direct fixes).
 - Discussion needed → which items need user input and what the question is (feeds Step 11: create Workbench items).
-- One-off observations → record in `temp/HANDOVER.md` only; no persistent adjustment.
+- One-off observations → record in the handover document only; no persistent adjustment.
 - Repeatable process gaps → create an adjustment document in `scripts/adjustments/YYYY-MM-DD-redo-pr-<topic>.md` and append to `scripts/ADJUSTMENTS.md`.
 
-**Decision gate:** Create an adjustment **only** if the session reveals a tool, script, or method that needs retooling. An adjustment is a todo, not a historical record. The goal is zero open adjustments. If no retooling is needed, record a brief note in `temp/HANDOVER.md` and skip the persistent adjustment.
+**Decision gate:** Create an adjustment **only** if the session reveals a tool, script, or method that needs retooling. An adjustment is a todo, not a historical record. The goal is zero open adjustments. If no retooling is needed, record a brief note in the handover document and skip the persistent adjustment.
 
-Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in `temp/HANDOVER.md` under `## Step 10 — Consider Process Fixes`. She then proceeds with Step 11.
+Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in the handover document under `## Step 10 — Consider Process Fixes`. She then proceeds with Step 11.
 
 Record Bob's assessment for each adjustment.
 
-### After Step 10, `temp/HANDOVER.md` must contain
+### After Step 10, the handover document must contain
 
 ```markdown
 ## Step 10 — Consider Process Fixes
@@ -473,7 +473,7 @@ Record Bob's assessment for each adjustment.
 
 ## Step 11 — Report and Implement Low-Risk Fixes
 
-### Before starting Step 11, confirm Step 10 output exists in `temp/HANDOVER.md`
+### Before starting Step 11, confirm Step 10 output exists in the handover document
 
 1. Report all process-fix findings to the user, grouped by type:
    - **Direct fixes:** clear code or script changes that can be implemented now.
@@ -496,7 +496,7 @@ Record Bob's assessment for each adjustment.
    - **Question:** "<exact question to ask, including context from the adjustment>"
    ```
 
-#### After Step 11, `temp/HANDOVER.md` must contain
+#### After Step 11, the handover document must contain
 
 ```markdown
 ## Step 11 — Report and Implement Low-Risk Fixes

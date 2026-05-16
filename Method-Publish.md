@@ -89,13 +89,13 @@ Bob gives recommendations on:
 
 Kimi translates Bob's recommendations into concrete actions:
 
-- One-off glitches → record in `temp/HANDOVER.md` only; no persistent adjustment.
+- One-off glitches → record in the handover document only; no persistent adjustment.
 - Repeatable process gaps → create an adjustment document in `scripts/adjustments/YYYY-MM-DD-publish-<topic>.md` and append to `scripts/ADJUSTMENTS.md`.
 
 ### Decision gate
 
 Create an adjustment **only** if the session reveals a tool, script, or method that needs retooling. An adjustment is a todo, not a historical record. The goal is zero open adjustments.
 
-If no retooling is needed, write a brief note in `temp/HANDOVER.md` and move on.
+If no retooling is needed, write a brief note in the handover document and move on.
 
 If a persistent adjustment is needed, write the adjustment document to `scripts/adjustments/YYYY-MM-DD-publish-<topic>.md`. Use the template in `tests-local/method-adjustment.md`. Set status to `unprocessed`. Append one line to `scripts/ADJUSTMENTS.md`.

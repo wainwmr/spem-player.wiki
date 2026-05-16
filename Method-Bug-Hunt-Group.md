@@ -6,7 +6,7 @@
 
 Follow these instructions step by step. Do not proceed to the next step until the current step is fully completed.
 
-At the end of each **phase**, append a structured summary to `temp/HANDOVER.md` under `## Bug Hunt Session — Group`. Phases are:
+At the end of each **phase**, append a structured summary to the handover document under `## Bug Hunt Session — Group`. Phases are:
 
 1. Pre-flight + preparation
 2. Static analysis + consumption-path verification
@@ -15,9 +15,9 @@ At the end of each **phase**, append a structured summary to `temp/HANDOVER.md` 
 5. Refactor report writing
 6. Session wrap-up (adjustment + post-mortem + tidy)
 
-If context compaction occurs, read `temp/HANDOVER.md` to determine which phase is current.
+If context compaction occurs, read the handover document to determine which phase is current.
 
-### HANDOVER.md structure for group bug hunt sessions
+### Handover document structure for group bug hunt sessions
 
 ```markdown
 ## Bug Hunt Session — Group — YYYY-MM-DD
@@ -109,7 +109,7 @@ git branch --show-current
 
 Also verify the group target files exist and are accessible.
 
-Record in `temp/HANDOVER.md` under `## Bug Hunt Session — Group`:
+Record in the handover document under `## Bug Hunt Session — Group`:
 
 ```markdown
 ### Pre-flight
@@ -204,7 +204,7 @@ Kimi translates Bob's recommendations into concrete actions mapped to subsequent
 - Consumption-path anomalies → ticket or investigation item (feeds Step 5).
 - Report structure → sections to add or modify (feeds Step 6).
 
-Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in `temp/HANDOVER.md` under the session's Bob consultation section.
+Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in the handover document under the session's Bob consultation section.
 
 The user must never be asked to answer Bob's questions.
 
@@ -287,13 +287,13 @@ git push origin master
 
 If push fails, stop and ask the user.
 
-After writing and pushing the group refactor report, review whether the session revealed cross-cutting architectural knowledge. If so, run `method-update-architecture-doc.md` to capture it. Record in `temp/HANDOVER.md` whether architecture docs were updated.
+After writing and pushing the group refactor report, review whether the session revealed cross-cutting architectural knowledge. If so, run `method-update-architecture-doc.md` to capture it. Record in the handover document whether architecture docs were updated.
 
 ### Step 7: Record adjustment
 
 After the group audit is complete, capture local adjustments:
 
-1. Write to `temp/HANDOVER.md` for session continuity:
+1. Write to the handover document for session continuity:
 
    ```markdown
    ### Adjustment
@@ -329,7 +329,7 @@ Kimi translates Bob's recommendations into concrete actions:
 - Consumption-path tracing → update the verification steps in Step 3.
 - Method gaps → fix directly (if low-risk) or add reminder to `AGENTS-LOCAL.md` (if requires discussion).
 
-Record in `temp/HANDOVER.md`:
+Record in the handover document:
 
 ```markdown
 ### Post-mortem
@@ -349,7 +349,7 @@ If retooling is needed, write a persistent adjustment document to `scripts/adjus
 1. Delete all session files (schema dumps, cross-file comparison scripts, working notes) in `temp/` and `probes/`.
 2. Do not delete refactor reports or method files.
 3. Verify `git status --short` shows no unexpected changes.
-4. Record in `temp/HANDOVER.md`:
+4. Record in the handover document:
 
 ```markdown
 ### Tidy

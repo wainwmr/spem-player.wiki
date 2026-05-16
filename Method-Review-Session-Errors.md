@@ -18,7 +18,7 @@ Do not run after sessions with zero mutating tool calls (pure research or readin
 
 Follow these instructions step by step. Do not proceed until the current step is fully completed.
 
-Record progress in `temp/HANDOVER.md` under `## Session Error Review`.
+Record progress in the handover document under `## Session Error Review`.
 
 ## Steps
 
@@ -26,7 +26,7 @@ Record progress in `temp/HANDOVER.md` under `## Session Error Review`.
 
 Check the session had activity worth reviewing:
 
-1. Read `temp/PERMISSIONS.md`. Count how many mutating tool calls (WriteFile, StrReplaceFile, Shell, Agent) were recorded. If zero, record "No activity to review" in `temp/HANDOVER.md` and stop.
+1. Read `temp/PERMISSIONS.md`. Count how many mutating tool calls (WriteFile, StrReplaceFile, Shell, Agent) were recorded. If zero, record "No activity to review" in the handover document and stop.
 2. Note the current branch: `git branch --show-current`.
 3. Verify `session_audit.py` is available: `python ~/.local/bin/session_audit.py --help`. If not found, record the gap and proceed with manual scanning in Step 2.
 
@@ -80,7 +80,7 @@ for e in errors[:20]:
     print(f"  line {e[0]}: {e[1]}: {e[2]}")
 ```
 
-Run this script. Record the failures in `temp/HANDOVER.md`.
+Run this script. Record the failures in the handover document.
 
 **Unexpected results:**
 
@@ -90,7 +90,7 @@ Scan the session for tool calls that succeeded but produced unexpected output. I
 - A WriteFile overwrote an existing file without the user explicitly requesting it.
 - An Agent call produced no actionable output or returned early.
 
-Read `temp/HANDOVER.md` for any notes the agent made about surprises or deviations.
+Read the handover document for any notes the agent made about surprises or deviations.
 
 ### Step 3: Analyse patterns
 
@@ -115,7 +115,7 @@ For each distinct error or pattern, classify it:
 - **Agent discipline.** The agent violated a known rule. Examples: used Python one-liner in PowerShell, ignored `AGENTS-LOCAL.md` state mutation rule, proceeded without user approval.
 - **One-off glitch.** Unlikely to recur. Examples: transient network failure, GitHub API timeout, user cancelled a command.
 
-**Decision gate:** Only tooling bugs and process gaps become adjustments. Agent discipline issues are recorded in `temp/HANDOVER.md` only unless they recur across three sessions. One-off glitches are discarded.
+**Decision gate:** Only tooling bugs and process gaps become adjustments. Agent discipline issues are recorded in the handover document only unless they recur across three sessions. One-off glitches are discarded.
 
 ### Step 5: Create adjustments
 
@@ -130,7 +130,7 @@ For each tooling bug or process gap:
 
 For agent discipline issues that recurred (three or more instances in the session):
 
-1. Record in `temp/HANDOVER.md` only.
+1. Record in the handover document only.
 2. If the same discipline issue appears in the next session, escalate to an adjustment.
 
 ### Step 6: Report
@@ -157,7 +157,7 @@ Ask the user: "Shall I create adjustment documents for the tooling bugs and proc
 ### Step 7: Tidy
 
 1. Delete the temporary Python script from Step 2.
-2. Record in `temp/HANDOVER.md`:
+2. Record in the handover document:
 
 ```markdown
 ### Tidy

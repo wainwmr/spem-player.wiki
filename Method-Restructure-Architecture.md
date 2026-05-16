@@ -18,7 +18,7 @@ Do not run after trivial edits (a few lines added or modified). The diff gate in
 
 Follow these instructions step by step. Do not proceed until the current step is fully completed.
 
-Record progress in `temp/HANDOVER.md` under `## Restructure Architecture Session`.
+Record progress in the handover document under `## Restructure Architecture Session`.
 
 ## Steps
 
@@ -40,7 +40,7 @@ Assess whether the change is substantial. The default is to stop unless the chan
 - A new architecture file created.
 - An architecture file deleted.
 
-If none of these are met, record "Diff gate: change too small to review" in `temp/HANDOVER.md`, update the baseline (write the current commit hash to `scripts/.last_architecture_review`), and stop.
+If none of these are met, record "Diff gate: change too small to review" in the handover document, update the baseline (write the current commit hash to `scripts/.last_architecture_review`), and stop.
 
 If the change is substantial, record "Diff gate: significant change detected" and proceed to Step 2.
 
@@ -74,7 +74,7 @@ For each architecture page, assess structural clarity:
 4. **Section purpose.** Does every section have a clear, single purpose? Sections that try to do two things should be split.
 5. **Readability.** Are the longest sections under 150 lines? If a section exceeds this, consider whether a sub-page is justified.
 
-Make structural edits directly: reorganise headings, merge thin sections, split overcrowded sections. Do not change factual content. Record each edit in `temp/HANDOVER.md`.
+Make structural edits directly: reorganise headings, merge thin sections, split overcrowded sections. Do not change factual content. Record each edit in the handover document.
 
 ### Step 5: Cross-document area audit
 
@@ -99,7 +99,7 @@ If Step 5 found genuine gaps, overlaps, or mismatches that would improve clarity
 
 Do not execute area changes. They require user consideration.
 
-If no area changes are needed, record "No area changes proposed" in `temp/HANDOVER.md`.
+If no area changes are needed, record "No area changes proposed" in the handover document.
 
 ### Step 7: Consult Bob
 
@@ -116,7 +116,7 @@ Kimi translates Bob's recommendations into concrete actions:
 
 - Approve structural edits → proceed to Step 8.
 - Modify structural edits → revise and re-consult.
-- Reject structural edits → revert them, record in `temp/HANDOVER.md`, and proceed to Step 9.
+- Reject structural edits → revert them, record in the handover document, and proceed to Step 9.
 
 ### Step 8: Commit structural changes
 
@@ -124,7 +124,7 @@ If Bob approved the structural edits:
 
 1. Run `markdownlint-cli2` on all modified architecture pages.
 2. Run `python scripts/update_wiki.py` to sync and commit.
-3. Record which pages were changed in `temp/HANDOVER.md`.
+3. Record which pages were changed in the handover document.
 
 If no structural edits were made, record "No structural changes committed".
 
@@ -141,7 +141,7 @@ This marks the review as complete. Future diff gates will compare against this c
 
 ### Step 10: Tidy
 
-Record in `temp/HANDOVER.md`:
+Record in the handover document:
 
 ```markdown
 ### Tidy

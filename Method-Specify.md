@@ -6,7 +6,7 @@ specify <issue-number-or-title>
 
 Follow these instructions step by step. Do not proceed to the next step until the current step is fully completed.
 
-At the end of each **phase**, append a structured summary to `temp/HANDOVER.md` under `## Specify Session`. Phases are:
+At the end of each **phase**, append a structured summary to the handover document under `## Specify Session`. Phases are:
 
 1. Investigation complete (after Step 4)
 2. Evaluation complete (after Step 5)
@@ -14,9 +14,9 @@ At the end of each **phase**, append a structured summary to `temp/HANDOVER.md` 
 4. Specification posted (after Step 8)
 5. Session wrap-up (after Step 12)
 
-If context compaction occurs, read `temp/HANDOVER.md` to determine the current step.
+If context compaction occurs, read the handover document to determine the current step.
 
-### HANDOVER.md structure for specify sessions
+### Handover document structure for specify sessions
 
 ```markdown
 ## Specify Session — YYYY-MM-DD
@@ -107,7 +107,7 @@ Compare the ticket's description, claimed line numbers, and recommended fix agai
   also duplicated. Flag any coupled duplicated state that must move with the
   function.
 
-Record findings in `temp/HANDOVER.md`. If stale references, contradictions, or
+Record findings in the handover document. If stale references, contradictions, or
 poor title quality exist, correct them in the specification. Do not propagate
 inaccuracies. For a poor title, update the issue title via `gh issue edit`
 before writing the specification.
@@ -140,7 +140,7 @@ Kimi translates Bob's recommendations into concrete actions mapped to subsequent
 - Minimal change → whether the recommended fix should be simplified (feeds Step 8: write specification).
 - Bundling/sequencing → whether this ticket should wait for or include another (feeds Step 8: Dependencies section).
 
-Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in `temp/HANDOVER.md` under `## Step 7 — Consult Bob`. She then proceeds with Step 8.
+Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in the handover document under `## Step 7 — Consult Bob`. She then proceeds with Step 8.
 
 The user must never be asked to answer Bob's questions.
 
@@ -151,7 +151,7 @@ Before writing the specification (Step 8), verify:
 - [ ] Board fields are populated (Type, Area, Difficulty).
 - [ ] Duplicate scan is complete (no unhandled duplicates).
 - [ ] Ticket claims are evaluated (no stale references or contradictions).
-- [ ] Bob consultation is recorded in `HANDOVER.md` (if conducted).
+- [ ] Bob consultation is recorded in the handover document (if conducted).
 - [ ] Title was updated via `gh issue edit` if Step 5 flagged it as poor.
 
 If any are missing, return to the missing step. Do not write the specification until the analysis is solid.
@@ -212,7 +212,7 @@ Review the specification for cross-cutting architectural knowledge:
 - Does the specification reveal system-level mechanisms, data flows, or integration patterns not already documented in an architecture page?
 - Would a future agent working on a different ticket in the same area need to know this?
 
-If yes, run `method-update-architecture-doc.md` to capture the knowledge. Record in `temp/HANDOVER.md` whether architecture docs were updated.
+If yes, run `method-update-architecture-doc.md` to capture the knowledge. Record in the handover document whether architecture docs were updated.
 
 If no, record "No architecture update needed" and proceed.
 
@@ -233,7 +233,7 @@ Bob gives recommendations on:
 
 Kimi translates Bob's recommendations into concrete actions:
 
-- One-off glitches → record in `temp/HANDOVER.md` only; no persistent adjustment.
+- One-off glitches → record in the handover document only; no persistent adjustment.
 - Repeatable process gaps → create an adjustment document in `scripts/adjustments/` and append to `scripts/ADJUSTMENTS.md`.
 - Method gaps → fix directly if low-risk, or create a Workbench item (type Meta) if discussion is needed.
 
@@ -241,16 +241,16 @@ Kimi translates Bob's recommendations into concrete actions:
 
 Create an adjustment **only** if the session reveals a tool, script, or method that needs retooling. An adjustment is a todo, not a historical record. The goal is zero open adjustments.
 
-If no retooling is needed, write session continuity notes to `temp/HANDOVER.md` only and skip the persistent adjustment.
+If no retooling is needed, write session continuity notes to the handover document only and skip the persistent adjustment.
 
 If a persistent adjustment is needed:
 
 1. Write the adjustment document to `scripts/adjustments/YYYY-MM-DD-specify-<topic>.md`. Use the template in `tests-local/method-adjustment.md`. Set status to `unprocessed`. Append one line to `scripts/ADJUSTMENTS.md`.
-2. Also write session continuity notes to `temp/HANDOVER.md`.
+2. Also write session continuity notes to the handover document.
 
 #### 11c. Session continuity notes
 
-Write to `temp/HANDOVER.md`:
+Write to the handover document:
 
 ```markdown
 ### Adjustment
@@ -267,7 +267,7 @@ Include enough detail to survive compaction. Link the adjustment to the ticket n
 
 1. Delete all temporary files created during specification (draft specs in `temp/`, working data dumps, scratch scripts).
 2. Verify `git status --short` shows no unexpected changes. Specify does not modify source code; any changes indicate an error.
-3. Record in `temp/HANDOVER.md`:
+3. Record in the handover document:
 
 ```markdown
 ### Tidy
@@ -279,7 +279,7 @@ If the ticket is assigned to Mark, still assess and specify it unless Mark has e
 
 ## Specification Quality Feedback Loop
 
-A specification is a hypothesis. If a PR based on it is later rejected because the specification was incomplete, wrong, or led to poor tests, update the specification comment with a delta (see Step 8, re-specification) and record the adjustment in `temp/HANDOVER.md`. Link the adjustment to the ticket so future `redo-pr` sessions can trace the root cause.
+A specification is a hypothesis. If a PR based on it is later rejected because the specification was incomplete, wrong, or led to poor tests, update the specification comment with a delta (see Step 8, re-specification) and record the adjustment in the handover document. Link the adjustment to the ticket so future `redo-pr` sessions can trace the root cause.
 
 If blocked by a question for Mark:
 
