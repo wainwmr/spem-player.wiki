@@ -1,7 +1,9 @@
 - **Generated:** 2026-05-10 09:18 local time
+- **Updated:** 2026-05-16 12:26:41 local
 - **Commit:** `9b6bc37`
 - **Scope:** All score SVGs in `src/scores/` (Hugh Keyte and OUP editions)
-- **Status update (2026-05-15):** All 32 SVGs have been removed from the git index. They are now generated on demand by `build/buildScores.mjs` (run automatically as a `prebuild` step). See Ticket #94 / PR #271.
+- **Status note (2026-05-15):** PR #271 (`andrew/94-build-scores`) proposes removing all 32 SVGs from the git index. **Not yet merged as of 2026-05-16.** SVGs are still tracked in git.
+- **Status note (2026-05-16):** PR #284 (`andrew/268-svg-dedup`) regenerates all 16 Hugh Keyte SVGs with path deduplication via `<defs>`/`<use>`. Representative reduction: Choir I A modern 1.40 MB → 1.01 MB (~28%). Pending merge.
 
 ## Group-level summary
 
@@ -81,4 +83,5 @@ A sample file (`src/scores/Hugh Keyte/early/Choir I A.svg`) was parsed with Powe
 
 - Ticket #89 — "Visual effect for false relations" (In Progress). This may affect how accidentals are rendered in the SVGs, but the ticket is scoped to the canvas, not the scores.
 - The `sed -i ''` platform compatibility issue is documented in `AGENTS.md` and `wiki/refactor-lilypond.md`.
-- **Ticket #94 — "build: generate SVG from lilypond as part of build process" (Review, PR #271).** Replaced shell scripts with `build/buildScores.mjs`, removed all 32 tracked SVGs from git, added mtime-based caching, and integrated score generation into `npm run build`.
+- **Ticket #94 — "build: generate SVG from lilypond as part of build process" (Review, PR #271).** Replaced shell scripts with `build/buildScores.mjs`, added mtime-based caching, and integrated score generation into `npm run build`. SVG git-tracking removal is part of this PR but not yet merged.
+- **Ticket #268 — "build: deduplicate SVG paths with \<defs\> and \<use\>" (Review, PR #284).** Adds `deduplicate_paths()` to `build/postprocessSvg.py`. All 16 Hugh Keyte SVGs regenerated with ~28% size reduction. Pending merge.

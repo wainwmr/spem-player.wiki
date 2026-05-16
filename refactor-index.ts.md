@@ -1,5 +1,5 @@
 - **Generated:** 2026-05-14 12:36 UTC
-- **Updated:** 2026-05-16 01:18:43 UTC
+- **Updated:** 2026-05-16 12:26:41 local
 - **Commit:** 015f411
 - **Target file hash:** 0c755fb9bd3b15abba4a91479c5209b6
 
@@ -177,3 +177,4 @@ If any custom element is missing from the DOM, the cast suppresses the TypeScrip
 - **[#237](https://github.com/wainwmr/spem-player/issues/237)** — Score displays ALC choir labels when CotE recording is selected.
 - **[#240](https://github.com/wainwmr/spem-player/issues/240)** — ArrowUp and ArrowDown scroll page while changing choir.
 - **[#241](https://github.com/wainwmr/spem-player/issues/241)** — parseURL uses ALC intro beats for initial bar when CotE recording requested.
+- **[#93](https://github.com/wainwmr/spem-player/issues/93)** / **[#268](https://github.com/wainwmr/spem-player/issues/268)** — TODO at line 62 "minimse SVGs using \<use\> and \<defs\>" removed in PR #284 (pending merge). Marker count will drop from 11 to 10 after merge.
