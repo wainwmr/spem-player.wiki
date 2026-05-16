@@ -18,8 +18,7 @@ Each agent writes to its own handover file in `temp/`:
 - Claude Code → `temp/HANDOVER-CLAUDE.md`
 - Copilot → `temp/HANDOVER-COPILOT.md`
 
-When any method says "update HANDOVER.md" or "write to the handover", it means
-your agent's file from the list above. Create `temp/` if it does not exist.
+Create `temp/` if it does not exist.
 
 The handover file is a compaction-safe jotting pad. Append to it throughout
 the session whenever something important must survive compaction. At session

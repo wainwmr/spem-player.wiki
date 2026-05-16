@@ -78,4 +78,4 @@ If the user requests a commit:
 
 ### 8. Record adjustment
 
-If any surprises occurred (e.g., one file had a rule the other should have had, or a divergence was intentional but not documented), append a note to `temp/HANDOVER.md` under `## Adjustments`.
+If any surprises occurred (e.g., one file had a rule the other should have had, or a divergence was intentional but not documented), append a note to the handover document under `## Adjustments`.

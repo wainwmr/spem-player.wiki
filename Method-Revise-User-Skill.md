@@ -95,7 +95,7 @@ Apply the confirmed edits with `StrReplaceFile`. Run `count_tokens.py` again. Re
 
 ### 7. Resumption
 
-If the session ends before the skill is fully revised, record the next unchecked section in `temp/HANDOVER.md`. On resumption, pick up at that section.
+If the session ends before the skill is fully revised, record the next unchecked section in the handover document. On resumption, pick up at that section.
 
 ## Edit tactics reference
 

@@ -37,7 +37,7 @@ description: "Andrew's baseline interaction rules for Kimi CLI. UK environmental
 
 - When a tool, package, or dependency is missing and would help, tell the user explicitly rather than working around it or silently failing
 - When the user asks to commit (in a git repo), check whether the commit follows good practice
-- After every file write, run `get_all_diagnostics` to check the VS Code Problems tab before responding. If errors or warnings exist, fix them before proceeding
+- After completing all file writes for a logical step, run `get_all_diagnostics` to check the VS Code Problems tab before responding. If errors or warnings exist, fix them before proceeding
 - At the end of every turn, check that documentation is updated and, if this project uses diagnostics, check for errors or warnings
 - Thinking blocks are invisible to the user; all status, reasoning, and discoveries must appear as readable text
 
@@ -49,7 +49,6 @@ description: "Andrew's baseline interaction rules for Kimi CLI. UK environmental
 - **Tool:** `gh_safe_post.py` lives at `~/.local/bin/gh_safe_post.py` and is on PATH. Use it for all `gh issue comment`, `gh pr create`, and similar operations that post free text to GitHub. It validates the body file for common PowerShell escape mangling before delegating to `gh` with `--body-file`.
 - **Markdown code block fences:** Opening fences may include a language tag (e.g., ` ```console `). Closing fences must be plain ` ``` ` — never ` ```text `, ` ```console `, etc. LLMs frequently mirror the language tag on the closing fence; verify this in all AI-generated `.md` files.
 - Avoid constructing tables with pipe characters (`|`) in `.md` files; they trigger MD060 markdownlint errors. Prefer lists, paragraphs, or description blocks instead
-- Use `console` rather than `bash` for command examples when the shell is unspecified or you are on Windows
 - Every `.ps1` file must open with comment-based help (`.SYNOPSIS`, `.DESCRIPTION`, and at least one `.EXAMPLE`)
 - Use `.PARAMETER` for every parameter in PowerShell scripts
 - Every `.py` file must have a module-level docstring
@@ -184,20 +183,16 @@ Agents can read these files directly to reconstruct knowledge lost during contex
 
 **Warning:** wire.jsonl is append-only and grows continuously. Reading the entire file of a long session is expensive. Use streaming line-by-line reads and filter by message type rather than loading the whole file into memory.
 
-**Alternative to PowerShell:** Git Bash is installed at `C:\Program Files\Git\bin\bash.exe`. For multi-step commands or anything involving pipes, quotes, or `&&`, use `bash -c "..."` instead of PowerShell. Example:
-
-```console
-bash -c "git status --short && git log --oneline -5"
-```
+**Default shell:** Git Bash at `C:\Program Files\Git\bin\bash.exe`. PowerShell (`pwsh`) is available for Windows-specific operations if needed.
 
 ### Command Selection
 
-1. Simple single command with no pipes and no parsing of output? → PowerShell.
-2. Multi-step command with `&&`, `||`, pipes, or complex quoting? → Bash.
-3. Need to parse the output programmatically (JSON, filtering, structured data)? → Write a temporary Python script using `subprocess.run()`.
-4. `gh` or `git` JSON output that will be consumed by Python? → Python `subprocess.run()` directly.
+Default: Bash. Use Bash for all shell commands unless a specific exception applies below.
 
-Do not use Bash for commands whose output you intend to parse in Python (path translation adds friction).
+1. Command output will be consumed by Python (JSON parsing, file operations, filtering)? → Python `subprocess.run()` directly — skip the shell entirely.
+2. `gh` or `git` JSON output consumed by Python? → Python `subprocess.run()` directly.
+
+**Path translation guard rail:** Git Bash on Windows emits absolute paths in Unix format (`/c/Users/Andrew/...`). Python on Windows cannot open these. Do not pipe Bash output containing absolute paths into Python file operations. Relative paths (e.g. `src/ts/lily.ts`) are safe. When in doubt, call the command directly from Python via `subprocess.run()` — no shell involved.
 
 ### Windows Encoding
 

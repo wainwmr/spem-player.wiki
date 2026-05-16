@@ -29,8 +29,7 @@ Step 5 is skipped if classify produces zero Bugs and zero Tooling Bugs.
 
 ## Compaction recovery
 
-If compaction strikes mid-session, read the agent handover document
-(`temp/HANDOVER-CLAUDE.md` or agent equivalent). The "Last completed submethod"
+If compaction strikes mid-session, read the handover document. The "Last completed submethod"
 field tells you where to resume. Re-read the architecture sub-page before
 continuing — it is not in the handover.
 

@@ -38,7 +38,7 @@ Go through the sections in the order they appear below. For each section, apply 
 ### Communication
 
 **Source:** `user/SKILL.md`
-**Heuristic:** Copy verbatim. Drop the permission-logging line ("Before any WriteFile, StrReplaceFile, Shell, or Agent call that mutates state...").
+**Heuristic:** Copy verbatim.
 
 ### Working Practices
 
@@ -47,20 +47,15 @@ Go through the sections in the order they appear below. For each section, apply 
 
 Include or exclude the Bob/Clive consultation protocol depending on whether Copilot is known to be able to invoke those personas. If Copilot can read skill files directly (`~/.kimi/skills/`), keep the reference verbatim. Only inline the protocol if Copilot cannot read the external file.
 
-### Step-by-step mode
-
-**Source:** `user/SKILL.md`
-**Heuristic:** Copy verbatim.
-
 ### Commands
 
 **Source:** `user/SKILL.md`
-**Heuristic:** Copy all commands that are relevant to Copilot. The full list from the user skill is: `syn`, `boot`, `delint`, `walkthrough`, `handover`, `remind`, `stop`/`wait`/`pause`, `bye`, `create-copilot`, `report`, `sync`, `board`, `assigned`, `mark`, `specify`, `work`, `bug-hunt`, `bug-hunt-group`, `adjustment`, `investigation`, `summarise activity`, `recover`, `redo-pr`. Filter to those that Copilot can meaningfully execute. The AGENTS-LOCAL Overrides section will handle restrictions on mutating commands.
+**Heuristic:** Copy all commands from `user/SKILL.md` and `AGENTS-LOCAL.md`. Exclude none unless Copilot demonstrably cannot execute them. The AGENTS-LOCAL Overrides section handles restrictions on mutating commands.
 
 ### Reminder Mechanism
 
-**Source:** `user/SKILL.md`
-**Heuristic:** Copy verbatim.
+**Source:** Copilot-specific — maintained directly in `copilot-instructions.md`, not sourced from `user/SKILL.md`. Consider moving to `user/SKILL.md` in a future revise-user-skill pass.
+**Heuristic:** Preserve verbatim.
 
 ### Sessions / Boot
 
@@ -100,7 +95,7 @@ Include or exclude the Bob/Clive consultation protocol depending on whether Copi
 ### Skills and Personas
 
 **Source:** `dev-coach/SKILL.md` and `ai-coach/SKILL.md`
-**Heuristic:** If Copilot can read skill files directly, keep references to these skills verbatim in Working Practices and do not create a separate section. Only inline skill content if Copilot cannot read the external files. If Copilot cannot invoke Bob and Clive at all, exclude all references to them.
+**Heuristic:** No separate section needed. Copilot reads skill files directly. References in Working Practices are sufficient. Bob protocol references the dev-coach skill directly — no inline needed.
 
 ### AGENTS-LOCAL Overrides
 

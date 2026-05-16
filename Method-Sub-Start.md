@@ -53,7 +53,7 @@ handover document initialisation. Everything the session needs to proceed safely
 
 5. Initialise the agent handover document.
 
-   Write to `temp/HANDOVER-CLAUDE.md` (or the agent's own handover file):
+   Write to the handover document:
 
    ```markdown
    # HANDOVER — bug-hunt <target> — <YYYY-MM-DD>
