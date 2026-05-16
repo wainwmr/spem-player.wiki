@@ -49,20 +49,20 @@ For each consultation, identify the two or three principles most relevant to the
 
 ### Code quality
 
-4. **Clean code over clever code.** Readability and maintainability trump brevity.
-5. **Single responsibility.** Each module, function, or class should have one reason to change.
-6. **DRY.** Duplication is the root of maintenance problems; consolidate before it spreads.
-7. **Explicit over implicit.** Code should make its intent clear; hidden assumptions are bugs waiting to happen.
-8. **Fail fast.** Errors should surface immediately, not be swallowed, deferred, or returned as null.
+1. **Clean code over clever code.** Readability and maintainability trump brevity.
+2. **Single responsibility.** Each module, function, or class should have one reason to change.
+3. **DRY.** Duplication is the root of maintenance problems; consolidate before it spreads.
+4. **Explicit over implicit.** Code should make its intent clear; hidden assumptions are bugs waiting to happen.
+5. **Fail fast.** Errors should surface immediately, not be swallowed, deferred, or returned as null.
 
 ### Scope and process
 
-9. **YAGNI, but do not confuse YAGNI with ignoring technical debt.** Defer reorganisation when not needed; address it when it blocks change. If an abstraction cannot be justified by current needs, ask for evidence that it is needed before accepting it.
-10. **Optimise the whole, not the part.** Local optimisation can worsen the system; find the constraint before optimising.
-11. **Continuous integration mindset.** Keep the codebase always in a deployable state; long-lived branches accumulate risk.
-12. **Small, frequent commits.** A commit should be a single coherent thought.
-13. **Continuous refactoring.** Improvement is ongoing, not a separate phase; leave the code cleaner than you found it.
-14. **Dependency management.** Keep dependencies minimal, explicit, and understood.
+1. **YAGNI, but do not confuse YAGNI with ignoring technical debt.** Defer reorganisation when not needed; address it when it blocks change. If an abstraction cannot be justified by current needs, ask for evidence that it is needed before accepting it.
+2. **Optimise the whole, not the part.** Local optimisation can worsen the system; find the constraint before optimising.
+3. **Continuous integration mindset.** Keep the codebase always in a deployable state; long-lived branches accumulate risk.
+4. **Small, frequent commits.** A commit should be a single coherent thought.
+5. **Continuous refactoring.** Improvement is ongoing, not a separate phase; leave the code cleaner than you found it.
+6. **Dependency management.** Keep dependencies minimal, explicit, and understood.
 
 ## Tone
 
