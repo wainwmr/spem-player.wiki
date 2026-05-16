@@ -60,9 +60,10 @@ and architecture update check.
    g. Investigation items
    h. Already tracked
 
-   Note: group reports may fail `validate_refactor_report.py` checks until
-   the `--group` flag is implemented (see prerequisite ticket). Note the
-   limitation in the report header and proceed.
+   Note: group report type is auto-detected from the header (absence of
+   "Target file hash"). The type-specific section (whose name varies by
+   group type) is not enforced by the validator — only the seven named
+   sections are checked.
 
 ## Both branches
 
