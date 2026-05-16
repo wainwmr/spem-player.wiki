@@ -101,7 +101,6 @@ This method is referenced from:
 
 - `method-specify.md` — after specification is written.
 - `method-work.md` — after refactor reports are updated.
-- `method-bug-hunt-per-file.md` — after the refactor report is written.
-- `method-bug-hunt-group.md` — after the group refactor report is written.
+- `method-bug-hunt.md` — after the refactor report is written (step 6 architecture update check).
 
 In each case, the calling method decides whether cross-cutting knowledge was discovered. This method handles the capture and documentation.

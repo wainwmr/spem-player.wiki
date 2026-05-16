@@ -1,7 +1,7 @@
 # Finding Classification
 
 Canonical 5-bucket definitions for the v3 bug hunt method. Referenced by
-`method-sub-classify.md`. All classification decisions map to exactly one bucket.
+`method-bug-hunt-4-classify.md`. All classification decisions map to exactly one bucket.
 
 ## The 5 Buckets
 
@@ -114,4 +114,4 @@ proposed bucket; Bob challenges from the user perspective. If Bob cannot
 reproduce a symptom from the description, it is not a Bug. If Bob would not
 notice it, it is Refactor or lower.
 
-See `method-sub-classify.md` for the full Bob dialogue protocol.
+See `method-bug-hunt-4-classify.md` for the full Bob dialogue protocol.

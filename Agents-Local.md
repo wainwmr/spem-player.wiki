@@ -506,11 +506,10 @@ board
 Print verified board summary. See `tests-local/method-board.md`.
 
 ```text
-bug-hunt <file>
-bug-hunt-group <files...>
+bug-hunt <target> [--pr]
 ```
 
-Systematic logic-error hunt. See `tests-local/method-bug-hunt-per-file.md` and `method-bug-hunt-group.md`.
+Systematic logic-error hunt. Treatment (per-file, group, or manual) is looked up from `wiki/Architecture.md`. See `tests-local/method-bug-hunt.md`.
 
 ```text
 delint <file>
