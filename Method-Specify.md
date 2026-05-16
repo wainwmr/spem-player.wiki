@@ -57,7 +57,7 @@ Assess and specify a ticket.
 
 ### Step 1: Verify the ticket exists
 
-Run `gh issue view <number>` and cross-check against `gh project item-list 2 --owner wainwmr`. Do not trust `tests-local/method-bug-hunt-per-file.md`, or `refactor-*.md` for issue numbers. These files may contain stale, invented, or locally-assigned references that collide with real issue numbers. If the number does not resolve to an existing ticket, stop and report the discrepancy to the user.
+Run `gh issue view <number>` and cross-check against `gh project item-list 2 --owner wainwmr`. Do not trust `refactor-*.md` for issue numbers. These files may contain stale, invented, or locally-assigned references that collide with real issue numbers. If the number does not resolve to an existing ticket, stop and report the discrepancy to the user.
 
 **Open PR overlap check:** list your open PRs (`gh pr list --repo wainwmr/spem-player --state open --author '@me' --json number,title`) and check whether any touch the same files as this ticket. If overlap exists, flag it to Bob in Step 7.
 

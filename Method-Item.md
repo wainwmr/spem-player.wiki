@@ -32,8 +32,7 @@ When the user confirms an item is done:
 
 The following methods should create Workbench items at the appropriate step, handling deduplication themselves:
 
-- `method-bug-hunt-per-file.md`
-- `method-bug-hunt-group.md`
+- `method-bug-hunt.md`
 - `method-work.md`
 - `method-specify.md`
 - `method-publish.md`
