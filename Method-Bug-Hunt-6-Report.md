@@ -17,9 +17,9 @@ and architecture update check.
    Target file hash: <sha256 of target file>
    ```
 
-   Set both `Generated` and `Updated` to the current UTC timestamp when
-   producing the report. On subsequent edits (post-work updates, re-specs),
-   change `Updated` only.
+   Set both `Generated` and `Updated` to the current UTC timestamp on every
+   bug hunt run. On non-bug-hunt edits (post-work updates, re-specs), change
+   `Updated` only.
 
 3. Required sections (write "None identified." if a section has no content):
 
