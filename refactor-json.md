@@ -1,5 +1,6 @@
 - **Generated:** 2026-05-10 09:18 local time
-- **Commit:** 9b6bc37
+- **Updated:** 2026-05-16 14:14:22
+- **Commit:** db79b26
 - **Scope:** public/spem.json, .postcssrc.json, tsconfig.json, package.json, package-lock.json, scripts/board_baseline.json, scripts/marker_registry.json, temp/assigned.json, temp/board.json, probes/board-items.json, probes/fields.json
 
 ## Group-level summary
@@ -51,11 +52,11 @@ The repository contains eleven JSON files in three categories.
   - Git tracked: yes (last commit 787a7c4)
 
 - `package.json`
-  - Size: 1709 bytes
+  - Size: 1902 bytes
   - Encoding: UTF-8 (no BOM)
-  - Last modified: 2026-05-03
+  - Last modified: 2026-05-16
   - Consumption path: Consumed by npm, Vite (`vite.config.ts` reads it for version injection)
-  - Git tracked: yes (last commit 440842e)
+  - Git tracked: yes (last commit db79b26)
 
 - `package-lock.json`
   - Size: 213334 bytes
