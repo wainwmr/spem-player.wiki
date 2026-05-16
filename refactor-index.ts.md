@@ -1,10 +1,11 @@
-- **Generated:** 2026-05-14 13:36 local time
-- **Commit:** 8b88222
-- **Target file hash:** c9e18ad7926bb85287db18f5d341f7be716b1
+- **Generated:** 2026-05-14 12:36 UTC
+- **Updated:** 2026-05-16 01:18:43 UTC
+- **Commit:** 015f411
+- **Target file hash:** 0c755fb9bd3b15abba4a91479c5209b6
 
 ## File-level summary
 
-`index.ts` (463 lines) is the application entry point and central state hub. It defines the global `current: State` object, wires events between five custom elements (`music-score`, `music-canvas`, `music-controls`, `music-canvas-watcher`, and a splitter), handles keyboard input, and manages URL parameter parsing on load.
+`index.ts` (462 lines) is the application entry point and central state hub. It defines the global `current: State` object, wires events between five custom elements (`music-score`, `music-canvas`, `music-controls`, `music-canvas-watcher`, and a splitter), handles keyboard input, and manages URL parameter parsing on load.
 
 **Architecture:**
 
@@ -14,7 +15,7 @@
 - `init()` attaches all event listeners on `window.load`.
 - `keyboardTapped()` handles WASD, digits 1-8, arrow keys, Enter, Space, and modifier combinations. ArrowRight and ArrowLeft with `Alt` move by 0.0625 of a bar.
 
-**Recent changes:** Arrow key navigation now supports fractional bar increments when `Alt` is held. The old `HDSQTIME` hack was replaced with explicit 0.0625 increments. Added `Alt+B` shortcut to focus the bar input field for fast bar jumping ([#95](https://github.com/wainwmr/spem-player/issues/95)). The `.control` guard now allows Alt combinations through so that `Alt+B` works even when focus is on a control widget. Focus return after Enter filters out `document.body` and `document.documentElement` because `focus()` on those elements is a no-op in Chromium.
+**Recent changes:** Arrow key navigation now supports fractional bar increments when `Alt` is held. The old `HDSQTIME` hack was replaced with explicit 0.0625 increments. Added `Alt+B` shortcut to focus the bar input field for fast bar jumping ([#95](https://github.com/wainwmr/spem-player/issues/95)). The `.control` guard now allows Alt combinations through so that `Alt+B` works even when focus is on a control widget. Focus return after Enter filters out `document.body` and `document.documentElement` because `focus()` on those elements is a no-op in Chromium. Removed deprecated `e.keyCode === 229` IME composition fallback; `isComposing` is sufficient in all modern browsers ([#276](https://github.com/wainwmr/spem-player/issues/276)).
 
 ## Code character
 
