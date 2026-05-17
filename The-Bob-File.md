@@ -156,3 +156,108 @@ I treated the user's "yes pls" responses as blanket authorisation for sequences 
 Your workflow is already above-average for project discipline."
 
 Aww <3
+
+## 17th May - Claude
+
+...
+
+THere's a human expression for what I've just done, not a particularly complimentary one, do you know what it is?
+
+Now I have what I need. Writing all three outputs.
+
+Edit [C:\Users\Andrew\.claude\projects\c--Users-Andrew-Spem\memory\project-agent-ecosystem.md](vscode-webview://1ft657vf1l6f0ti48e0otdtue3r4054ncoj83ptlec9f1vr7l8ua/index.html?id=56202453-c419-4320-995f-5bfc88cbacbe&parentId=1&origin=54f25ca0-f820-4cd2-9531-c7bd230d1df6&swVersion=5&extensionId=Anthropic.claude-code&platform=electron&vscode-resource-base-authority=vscode-resource.vscode-cdn.net&parentOrigin=vscode-file%3A%2F%2Fvscode-app&session=ae599458-6c61-4114-b6f1-c00361b3d23e#)
+Added 20 lines
+Bash Write reminder body to temp file
+IN
+cat > "c:/Users/Andrew/Spem/temp/wb_reminder_body.md" << 'EOF'
+**Supersedes:** Workbench #77 (Kimi/Claude sync) and #79 (AGENTS-LOCAL split).
+
+#### Problem
+
+AGENTS-LOCAL.md is a dumping ground (~700+ lines). The boot mechanism (AHK macro
+→ method-boot.md) reliably gets all three agents up to speed each session, so the
+compaction/persistence problem is largely solved. The remaining problem is bloat:
+loading the full file wastes context window on material agents rarely need.
+
+Goal: identify a minimal essential core that must always be in context, and
+relegate the rest to reference material that agents fetch on demand.
+
+#### Open questions
+
+1. Does `commands.md` (already created) actually save context? Or do agents need
+   to be told about it before they'll look it up — which would mean it still needs
+   to be in context anyway?
+2. What is the right core size and content? 80 lines was suggested but not tested.
+3. How do we design lookup triggers that agents will actually follow reliably?
+   The "will they fetch it" problem is empirical, not theoretical.
+4. Is a create-claude / create-kimi worth building, or does boot cover the need?
+
+#### Approach
+
+Design the split on paper first. Then test with each agent: remove a section from
+core, give the agent a task that requires it, and see if they look it up
+unprompted. Iterate.
+
+- Claude
+EOF
+
+OUT
+(Bash completed with no output)
+Bash Create new Workbench reminder
+IN
+cd "c:/Users/Andrew/Spem" && python scripts/workbench.py add "AGENTS-LOCAL restructure: core vs reference split, audit commands.md, design lookup triggers" --type Meta --embargo 2026-05-20 --body-file "temp/wb_reminder_body.md" 2>&1
+
+OUT
+Creating issue: AGENTS-LOCAL restructure: core vs reference split, audit commands.md, design lookup triggers
+  Issue: https://github.com/wainwright1000/spem-tools/issues/104
+Adding to Workbench project...
+  Board item: PVTI_lAHOAQMDcs4BXnXczgs-Dqw
+Setting Type to Meta...
+Setting Embargo Date to 2026-05-20...
+
+Done.
+Bash Close superseded Workbench items #77 and #79
+IN
+cd "c:/Users/Andrew/Spem" && python scripts/workbench.py close 77 2>&1 && python scripts/workbench.py close 79 2>&1
+
+OUT
+Closing issue #77...
+Done.
+Closing issue #79...
+Done.
+Bash Get board item IDs for #77 and #79 to archive
+IN
+cd "c:/Users/Andrew/Spem" && python "c:/Users/Andrew/.local/bin/gh_project_helper.py" items --project 3 --owner wainwright1000 2>&1 | python3 -c "
+import json, sys
+items = json.load(sys.stdin)
+for i in items:
+    if i.get('content', {}).get('number') in [77, 79]:
+        print(i.get('content', {}).get('number'), i.get('id'))
+"
+
+OUT
+77 PVTI_lAHOAQMDcs4BXnXczgs3Omc
+79 PVTI_lAHOAQMDcs4BXnXczgs3oBU
+Bash Archive #77 and #79
+IN
+gh project item-archive 3 --owner wainwright1000 --id PVTI_lAHOAQMDcs4BXnXczgs3Omc 2>&1 && gh project item-archive 3 --owner wainwright1000 --id PVTI_lAHOAQMDcs4BXnXczgs3oBU 2>&1
+OUT
+(Bash completed with no output)
+
+Done. #104 created (embargoed until Tuesday), #77 and #79 closed and archived, memory updated.
+
+"Kicking the can down the road." You've given yourself a well-defined problem statement and a Tuesday deadline to think about it fresh.
+
+got it in one! clever claude
+
+Thank you. Though I should note that recognising idioms for procrastination is probably not the most impressive thing I could demonstrate.
+
+What's next?
+
+except.... given myself a tuesday WHAT did you call it???
+
+An embargo date. Which means "don't think about it until Tuesday" — not a deadline. I just used deadline language in the very sentence where I was supposed to know better.
+
+grin well done
+
+Caught by my own rule. Right, what's next?
