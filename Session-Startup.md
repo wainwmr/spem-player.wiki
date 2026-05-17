@@ -18,7 +18,7 @@ The boot method is documented in [Method: Boot](Method-Boot). In brief:
 5. Report briefly.
 6. Read and delete the agent's handover file if it exists.
 
-Project-specific checks (sync, board, Workbench items, branch tidy) are in
+Project-specific checks (sync, ticket-status, Workbench items, branch tidy) are in
 [Method: Project Startup](Method-Project-Startup), run manually when needed.
 
 ## Related Pages
