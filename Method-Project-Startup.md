@@ -45,14 +45,6 @@ Run project-specific startup checks for the Spem Player project.
    - If yes, run `python scripts/branch_tidy.py --confirm --include-origin`.
    - If no, proceed.
 
-5b. Workbench due items.
-
-   - Run `python scripts/workbench.py due`.
-   - Report the count and one-line summaries of any due items.
-   - Ask: "Shall we address one of these now?"
-   - If yes, user selects one. Read the detailed item and propose a concrete action.
-   - If no, proceed.
-
 5. Synthesise what the user needs to know.
 
    - First, collect Mark's activity data following `tests-local/method-mark.md`.

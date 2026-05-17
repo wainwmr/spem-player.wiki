@@ -20,7 +20,7 @@ means the item is no longer embargoed. Items with no due date are immediate.
 Never flag items as overdue or use deadline language.
 
 ```text
-workbench list [--type Spem|Meta] [--state OPEN|CLOSED]
+workbench list [--type Spem|Meta] [--state OPEN|CLOSED] [--all]
 workbench add <title> --type Spem|Meta [--embargo YYYY-MM-DD] [--body BODY] [--ticket TICKET]
 workbench close <issue-number>
 workbench show <issue-number>
