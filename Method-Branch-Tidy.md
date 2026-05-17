@@ -42,6 +42,12 @@ The source of truth is GitHub PR state. For each branch found locally or on `ori
 - **Local-only branches** — exist locally but not on origin.
 - **Remote-only branches** — exist on origin but not locally.
 
+## Known exceptions
+
+These branches are intentional orphans — do not flag as anomalies or ask about them:
+
+- `andrew/birthday-rickroll` — one-off feature kept at Mark's request for his birthday.
+
 ## Steps
 
 1. Pre-flight.
