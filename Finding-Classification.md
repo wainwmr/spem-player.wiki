@@ -51,7 +51,7 @@ A finding that is suspicious but unconfirmed. The code might be wrong, or there
 might be a constraint that makes it correct. Resolution requires further evidence.
 
 **Disposition:** Add to the refactor report, section "Investigation items". Create
-a file in `scripts/investigations/` to track it across sessions.
+a Workbench item (Spem type) to track it across sessions.
 
 **Examples:**
 
