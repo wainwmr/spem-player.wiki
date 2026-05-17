@@ -259,7 +259,7 @@ The overlay width is calculated from the SVG scale:
 
 ```typescript
 const scale = this.svg.clientWidth / this.svgWidth;
-let overlayWidth = headerWidthSvg * scale; // headerWidthSvg = 11.5
+let overlayWidth = headerWidthSvg * scale; // headerWidthSvg = 8
 ```
 
 ### Highlight system
