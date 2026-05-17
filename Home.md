@@ -39,7 +39,7 @@ Scripts that support the workflow live in `scripts/` and `~/.local/bin/`.
 - [6: Report](Method-Bug-Hunt-6-Report) — refactor report generation
 - [7: Tidy](Method-Bug-Hunt-7-Tidy) — probe cleanup, post-mortem
 - [Finding Classification](Finding-Classification) — 5-bucket classification for bug hunt findings
-- [Board](Method-Board)
+- [Ticket Status](Method-Ticket-Status)
 - [Branch Tidy](Method-Branch-Tidy) — remove stale branches
 - [Boot](Method-Boot)
 - [Ensure Board Fields](Method-Ensure-Board-Fields) — populate Type, Area, Difficulty
