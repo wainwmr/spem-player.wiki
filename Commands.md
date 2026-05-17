@@ -63,11 +63,11 @@ Fetch upstream and report repository state. No mutation. Part of the sync workfl
 
 ### sync
 
-Report, then stash, rebase onto upstream/dev, force-push to origin, and restore stash. See [Method-Sync](Method-Sync).
+Report, then stash, rebase onto origin/main, force-push to fork, and restore stash. See [Method-Sync](Method-Sync).
 
-### board
+### ticket-status
 
-Fetch fresh board data and produce a grouped ticket summary. See [Method-Board](Method-Board).
+Fetch fresh board data and produce a grouped ticket summary. See [Method-Ticket-Status](Method-Ticket-Status).
 
 ### update-wiki
 
@@ -110,9 +110,9 @@ Manage local Workbench items. See [Method-Item](Method-Item).
 ```text
 item
 item show <topic-or-date>
-item add <topic> [--type Spem|Meta] [--source <method>] [--due YYYY-MM-DD]
+item add <topic> [--type Spem|Meta] [--source <method>] [--embargo YYYY-MM-DD]
 item process <topic-or-date>
-reminder <title> [--due YYYY-MM-DD]
+reminder <title> [--embargo YYYY-MM-DD]
 ```
 
 ### syn
