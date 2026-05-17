@@ -24,7 +24,6 @@ workbench list [--type Spem|Meta] [--state OPEN|CLOSED] [--all]
 workbench add <title> --type Spem|Meta [--embargo YYYY-MM-DD] [--body BODY] [--ticket TICKET]
 workbench close <issue-number>
 workbench show <issue-number>
-workbench due
 ```
 
 ## Local Directory Layout
