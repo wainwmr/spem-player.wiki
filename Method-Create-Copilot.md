@@ -60,7 +60,7 @@ Include or exclude the Bob/Clive consultation protocol depending on whether Copi
 ### Sessions / Boot
 
 **Source:** `user/SKILL.md`
-**Heuristic:** Replace the Sessions section with lightweight inline boot instructions: "At the start of every session, and whenever the user says 'boot', perform these checks and report briefly: read project documentation and then find the `C:/Users/Andrew/.local/bin/method-boot.md` file and follow its instructions." Omit the reporting, test running, and background tasks that the Kimi startup method performs.
+**Heuristic:** Replace the Sessions section with lightweight inline boot instructions: "At the start of every session, and whenever the user says 'boot', perform these checks and report briefly: read project documentation and then find the `C:/Users/Andrew/.local/bin/method-boot.md` file and follow its instructions." Omit the reporting, test running, and background tasks that the Kimi project startup method performs.
 
 ### System
 

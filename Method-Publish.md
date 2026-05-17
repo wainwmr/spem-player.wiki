@@ -3,8 +3,8 @@ publish <branch-name>
 ```
 
 Publish a feature branch as a pull request to `origin/main`. If the Review
-queue has 3 or more items, the branch is pushed but the PR is deferred; the
-method parks the branch, creates a Workbench item, and switches back to main.
+queue is at or over its WIP limit, the branch is pushed but the PR is deferred;
+the method parks the branch, creates a Workbench item, and switches back to main.
 
 Branch naming convention: `andrew/<ticket-number>-short-description`.
 Run this from the feature branch. If you are not on the feature branch, the
@@ -50,6 +50,12 @@ wrong commits will be pushed.
 
 5. Review queue gate.
 
+   - Read the current Review WIP limit from the board baseline:
+
+     ```console
+     python -c "import json; data=json.load(open('scripts/board_baseline.json')); print(data.get('limits', {}).get('Review', 3))"
+     ```
+
    - Count items currently in the Review column on the board:
 
      ```console
@@ -58,8 +64,8 @@ wrong commits will be pushed.
 
      Filter for `status == "Review"` and count.
 
-   - If count >= 3 (queue full):
-     - Tell the user: "Review queue has N items — deferring PR for
+   - If count >= limit (queue full):
+     - Tell the user: "Review queue has N items (limit is L) — deferring PR for
        `<branch-name>`."
      - Create a Workbench item to track the parked branch:
 
@@ -69,7 +75,7 @@ wrong commits will be pushed.
 
      - Skip to step 9 (switch back to main). Do not open a PR.
 
-   - If count < 3: proceed to step 6.
+   - If count < limit: proceed to step 6.
 
 6. Open PR to `origin/main`.
 

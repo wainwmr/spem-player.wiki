@@ -53,7 +53,7 @@ Raw counts are not enough. This method interprets the board state in context: wh
    - Bundling → which tickets are grouped together (feeds the grouped summary output).
    - Prioritisation → the order in which groups are presented (feeds the grouped summary output).
 
-   Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in the handover document under `## Step 6 — Grouped Ticket Summary`. She then presents the ticket list in Bob's suggested groups and returns the grouped summary to the caller (`method-startup.md`).
+   Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in the handover document under `## Step 6 — Grouped Ticket Summary`. She then presents the ticket list in Bob's suggested groups and returns the grouped summary to the caller (`method-project-startup.md`).
 
 ## Output format
 

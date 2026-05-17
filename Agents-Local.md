@@ -14,6 +14,11 @@ Local work (Spem and Meta items) is tracked on the
 
 Use `python scripts/workbench.py` to query and manage items.
 
+A due date is a soft embargo: "do not think about this until at least XXX". It
+is not a deadline. There is no concept of "overdue". A past due date simply
+means the item is no longer embargoed. Items with no due date are immediate.
+Never flag items as overdue or use deadline language.
+
 ```text
 workbench list [--type Spem|Meta] [--state OPEN|CLOSED]
 workbench add <title> --type Spem|Meta [--due YYYY-MM-DD] [--body BODY] [--ticket TICKET]
@@ -438,9 +443,9 @@ issue comments, etc.).
 
 ## Session Startup
 
-1. If you are Kimi then run the project startup method: `tests-local/method-startup.md`;
-if you are Copilot then run steps 1-7 and 9 from `.local/bin/method-boot.md`; if you are neither
-then please introduce yourself!
+All agents follow `~/.local/bin/method-boot.md`. The project startup method
+(`tests-local/method-project-startup.md`) covers project-specific checks
+and can be run manually when needed.
 
 ## State Mutation Rules
 

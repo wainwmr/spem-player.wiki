@@ -87,7 +87,7 @@ These commands manage the session itself.
 
 ### boot
 
-Run session startup checks. See [Method-Boot](Method-Boot) and [Method-Startup](Method-Startup).
+Run session startup checks. See [Method-Boot](Method-Boot) and [Method-Project-Startup](Method-Project-Startup).
 
 ### handover
 

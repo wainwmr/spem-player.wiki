@@ -96,13 +96,19 @@ The source of truth is GitHub PR state. For each branch found locally or on `ori
    - If none: skip this step.
 
    - If any exist:
+     - Read the current Review WIP limit from the board baseline:
+
+       ```console
+       python -c "import json; data=json.load(open('scripts/board_baseline.json')); print(data.get('limits', {}).get('Review', 3))"
+       ```
+
      - Count items currently in the Review column on the board (same query
        as `publish` step 5).
-     - If count >= 3: report how many branches are parked and waiting; no
+     - If count >= limit: report how many branches are parked and waiting; no
        further action this run.
-     - If count < 3:
+     - If count < limit:
        a. Offer the user the list of parked branches, oldest first.
-       b. For each one the user approves (stop when Review count reaches 3):
+       b. For each one the user approves (stop when Review count reaches limit):
           - Open the PR following `method-publish` steps 6–7 (source,
             target, `Fixes #NNN`, verify).
           - Move the board item from **In Progress** to **Review**.
