@@ -173,8 +173,8 @@ Print a verified summary of board state. Delegates JSON parsing to
 `gh_project_helper.py` and enforces spoken verification of schema shape before
 reporting numbers.
 
-- **When to run**: Part of the `board` command workflow
-  (`tests-local/method-board.md`). Usually invoked indirectly.
+- **When to run**: Part of the `ticket-status` command workflow
+  (`tests-local/method-ticket-status.md`). Usually invoked indirectly.
 
 ### `scripts/update_wiki.py`
 
@@ -505,10 +505,10 @@ sync
 See `tests-local/method-sync.md`.
 
 ```text
-board
+ticket-status
 ```
 
-Print verified board summary. See `tests-local/method-board.md`.
+Print ticket status summary. See `tests-local/method-ticket-status.md`.
 
 ```text
 bug-hunt <target> [--pr]

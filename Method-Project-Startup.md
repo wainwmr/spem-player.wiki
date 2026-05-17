@@ -20,19 +20,14 @@ Run project-specific startup checks for the Spem Player project.
    - Run via `Shell` with `run_in_background=true`.
    - Capture the task ID. Report: "Script tests running in background."
 
-2. Run `report`.
+2. Run `sync`.
 
    - See `tests-local/method-sync.md`.
-   - Fetch upstream. Report Mark's commits, your open PRs, branch divergence.
-   - No mutation.
+   - Fetches origin, rebases onto `origin/main`, pushes to fork.
 
-3. Run `mark`.
+3. Run `ticket-status`.
 
-   - See `tests-local/method-mark.md`.
-   - Produces a single briefing: Mark's recent activity, upstream commits, review status on your PRs.
-   - This step covers upstream intelligence and Mark activity in one pass.
-
-4. Delegate board intelligence to `tests-local/method-board.md`.
+   - See `tests-local/method-ticket-status.md`.
 
 5. Workbench item review.
 
@@ -58,17 +53,20 @@ Run project-specific startup checks for the Spem Player project.
    - If yes, user selects one. Read the detailed item and propose a concrete action.
    - If no, proceed.
 
-6. Synthesise what the user needs to know.
+5. Synthesise what the user needs to know.
 
-   - Combine findings from Mark activity (step 3), board state (step 4), and item review (step 5) into a single briefing.
+   - First, collect Mark's activity data following `tests-local/method-mark.md`.
+     Do not produce interim output — hold the findings for the briefing below.
+   - Combine all findings (sync state, Mark activity, board state, branch tidy,
+     Workbench items) into a single briefing.
    - Priority order:
      1. Actions required (respond to PR feedback, avoid conflicting files).
      2. New upstream work that affects your tickets.
      3. PR status changes.
      4. New or stale tickets assigned to you.
-     5. Unprocessed items that the user chose to address.
-     6. Due Workbench items that the user chose to address.
-     7. Mark's recent activity (if unusual or relevant).
+     5. Branch tidy candidates (if any).
+     6. Workbench items the user chose to address.
+     7. Mark's recent activity and focus (always include, even if quiet).
    - If nothing significant changed, say so in one sentence.
    - End with a concrete question or next-step suggestion.
 
