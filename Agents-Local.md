@@ -561,9 +561,9 @@ Tidy stale branches by cross-referencing PRs. Dry-run by default. See `tests-loc
 ```text
 item
 item show <topic-or-date>
-item add <topic> [--type Spem|Meta] [--source <method>] [--due YYYY-MM-DD]
+item add <topic> [--type Spem|Meta] [--source <method>] [--embargo YYYY-MM-DD]
 item process <topic-or-date>
-reminder <title> [--due YYYY-MM-DD]
+reminder <title> [--embargo YYYY-MM-DD]
 ```
 
 Manage local Workbench items — Spem (code anomalies) and Meta (tooling, process, reminders). See `tests-local/method-item.md`.
