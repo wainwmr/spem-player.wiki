@@ -57,7 +57,24 @@ The source of truth is GitHub PR state. For each branch found locally or on `ori
    - The script fetches all PRs, local branches, and origin branches
      automatically.
 
-3. Review the dry-run report.
+3. Check open branches for external commits.
+
+   For each open branch (`andrew/*`), check whether anyone other than you has
+   pushed commits since it diverged from `origin/main`. Mark may occasionally
+   push a tweak to your branch during review — if you then rebase or force-push
+   without knowing, you will overwrite his work.
+
+   ```bash
+   git branch -r | grep "origin/andrew/" | while read b; do
+     authors=$(git log origin/main..$b --format="%an" | sort -u)
+     echo "$b: $authors"
+   done
+   ```
+
+   If any branch lists an author other than you, **do not force-push it** until
+   you have reviewed those commits and decided whether to incorporate them.
+
+4. Review the dry-run report.
 
    - Before reviewing the **Anomalies** section, check Workbench for parked
      PR items (title prefix "PR ready:"). Any orphan branch that has a
@@ -69,7 +86,7 @@ The source of truth is GitHub PR state. For each branch found locally or on `ori
    - True anomalies can be deleted with explicit user instruction if you
      accept the risk.
 
-4. Execute deletions.
+5. Execute deletions.
 
    - Standard workflow (local and origin):
      `python scripts/branch_tidy.py --confirm --include-origin`
@@ -77,13 +94,13 @@ The source of truth is GitHub PR state. For each branch found locally or on `ori
      `python scripts/branch_tidy.py --confirm --include-origin --yes`
    - Local only (rare): `python scripts/branch_tidy.py --confirm`
 
-5. Post-execution verify.
+6. Post-execution verify.
 
    - Run `git branch -a` to confirm deleted branches are gone.
    - If an origin branch was deleted by mistake, it can be restored from the
      local branch if it still exists locally.
 
-6. Parked PR drain.
+7. Parked PR drain.
 
    - List Workbench items with title prefix "PR ready:":
 
@@ -116,7 +133,7 @@ The source of truth is GitHub PR state. For each branch found locally or on `ori
             `python scripts/workbench.py close <issue-number>`
           - Re-check Review count before offering the next branch.
 
-7. Triggered items check. *(Pending Workbench #94.)*
+8. Triggered items check. *(Pending Workbench #94.)*
 
    When `python scripts/workbench.py triggered` is implemented, run it here.
    It surfaces Workbench items whose linked Mark ticket has since closed or
