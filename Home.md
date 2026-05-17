@@ -44,7 +44,7 @@ Scripts that support the workflow live in `scripts/` and `~/.local/bin/`.
 - [Boot](Method-Boot)
 - [Ensure Board Fields](Method-Ensure-Board-Fields) — populate Type, Area, Difficulty
 - [Mark](Method-Mark) — Mark's recent activity
-- [Startup](Method-Startup)
+- [Project Startup](Method-Project-Startup)
 - [Sync](Method-Sync) — synchronise with upstream
 - [Handover](Method-Handover) — see [Session Startup](Session-Startup)
 - [Bye](Method-Bye) — see [Session Startup](Session-Startup)

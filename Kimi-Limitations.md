@@ -4,7 +4,7 @@ Things we CAN address:
 My current implentation is to have a AutoHotKey macro that sends the following three prompts in sequence (on ctrl-shift-; in my case):
   - handover.
   - /compact
-  - load user skill, dev-coach skill and ai-skill, then run session startup.
+  - load user skill, dev-coach skill and ai-skill, then run project startup.
 The first and third are "commands" I have taught Kimi via the user skill. Handover tells it to do a bunch of checks, output stuff to the screen (useful to remind ME of whatever the hell it was we've been doing) and creates a list of instructions to itself on what it should restore into its context.  This last set of instructions is also saved to disk.  The compact occurs next.  After that, Kimi loads its skills (interestingly, it knows where to look for them) and then we're golden.  The [user skill](user) has a lot of stuff in it, which we keep fresh because this handover mechanism ensures it's always there.
 
 - tone (good enough for me; though the ``character'' of Bob the dev-coach is annoying!)

@@ -9,20 +9,22 @@ As soon as you load the user skill, you're in control.  In my case, I get it to 
 
 ## Startup Sequence
 
-The full startup sequence is documented in [Method: Startup](Method-Startup). In brief:
+The boot method is documented in [Method: Boot](Method-Boot). In brief:
 
-1. Read `temp/HANDOVER.md` if it exists.
-2. Read `AGENTS.md`, `AGENTS-LOCAL.md`, and active plans.
-3. Confirm skills loaded (user, dev-coach, ai-coach).
-4. Check MCP servers and credentials.
-5. Check git repo state (branch, remotes, clean/dirty).
-6. Run training check and offer a micro-lesson.
-7. Delegate to project-specific startup: check git status, sync upstream, report Mark's activity, check open PRs, run board intelligence.
-8. Synthesise findings and suggest next steps.
+1. Read `AGENTS.md`, `AGENTS-LOCAL.md`, and active plans.
+2. Read skills in full (user, dev-coach/Bob, ai-coach/Clive).
+3. Check MCP servers and credentials.
+4. Check git repo state (branch, remotes, clean/dirty).
+5. Report briefly.
+6. Read and delete the agent's handover file if it exists.
+
+Project-specific checks (sync, board, Workbench items, branch tidy) are in
+[Method: Project Startup](Method-Project-Startup), run manually when needed.
 
 ## Related Pages
 
-- [Method: Startup](Method-Startup) — full project-specific startup procedure
+- [Method: Boot](Method-Boot) — global session boot sequence
+- [Method: Project Startup](Method-Project-Startup) — project-specific checks
 - [Agents Local](Agents-Local) — clone-specific instructions and workflows
 - [Method: Handover](Method-Handover)
 - [Method: Bye](Method-Bye)
