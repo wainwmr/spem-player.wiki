@@ -25,7 +25,15 @@ Run project-specific startup checks for the Spem Player project.
    - See `tests-local/method-sync.md`.
    - Fetches origin, rebases onto `origin/main`, pushes to fork.
 
-3. Run `ticket-status`.
+3. Branch tidy.
+
+   - Run `python scripts/branch_tidy.py` (dry run). This step is mandatory; do not skip it.
+   - Report any safe-to-delete branches and anomalies.
+   - If there are deletion candidates, ask: "Shall we delete these now?"
+   - If yes, run `python scripts/branch_tidy.py --confirm --include-origin`.
+   - If no, proceed.
+
+4. Run `ticket-status`.
 
    - See `tests-local/method-ticket-status.md`.
 
@@ -37,19 +45,11 @@ Run project-specific startup checks for the Spem Player project.
    - If yes, user selects one. Read the detailed item via `workbench.py show` and propose a concrete action.
    - If no, proceed.
 
-5a. Branch tidy.
-
-   - Run `python scripts/branch_tidy.py` (dry run). This step is mandatory; do not skip it.
-   - Report any safe-to-delete branches and anomalies.
-   - If there are deletion candidates, ask: "Shall we delete these now?"
-   - If yes, run `python scripts/branch_tidy.py --confirm --include-origin`.
-   - If no, proceed.
-
-5. Synthesise what the user needs to know.
+6. Synthesise what the user needs to know.
 
    - First, collect Mark's activity data following `tests-local/method-mark.md`.
      Do not produce interim output — hold the findings for the briefing below.
-   - Combine all findings (sync state, Mark activity, board state, branch tidy,
+   - Combine all findings (sync state, Mark activity, ticket status, branch tidy,
      Workbench items) into a single briefing.
    - Priority order:
      1. Actions required (respond to PR feedback, avoid conflicting files).
@@ -69,4 +69,4 @@ Run project-specific startup checks for the Spem Player project.
    - Report pass/fail count. If any failed, quote the failing test names and ask whether to investigate.
    - If all passed, report: "All N script tests passed."
 
-3. Do not auto-assess, auto-specify, or auto-work on tickets without explicit user instruction.
+Do not auto-assess, auto-specify, or auto-work on tickets without explicit user instruction.
