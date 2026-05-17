@@ -1,7 +1,7 @@
 - **Generated:** 2026-05-10 09:18 local time
-- **Updated:** 2026-05-16 17:01 local time
-- **Commit:** 015f411
-- **Target file hash:** 773128e167b9ee3ec516d668115db4bb5100d038dfebfd70e4b6e7acde1e5e00
+- **Updated:** 2026-05-18 00:47:30 local
+- **Commit:** 2f7683e
+- **Target file hash:** dc4c194cd281f716d021f2d2a6857f9293ffb2d8105213bbc14f5f0362b66604
 
 ## File-level summary
 
@@ -142,3 +142,6 @@ Bugs already on the board for this file:
 - [#204](https://github.com/wainwmr/spem-player/issues/204) — (Todo) Canvas click and touch return wrong bar on narrow viewports (Specified)
 - [#244](https://github.com/wainwmr/spem-player/issues/244) — (Todo) `seek()` throws TypeError when advancing through bars with no notes (Specified)
 - [#245](https://github.com/wainwmr/spem-player/issues/245) — (Todo) Duplicate animation loops waste CPU and shimmer fails to restart on reconnect (Specified)
+- **[#298](https://github.com/wainwmr/spem-player/issues/298)** — Centre
+  playhead on current note. Adjusted `#drawBarHighlight()` to centre the stroke
+  on the current bar using `(this.bar + 0.5) * this.barWidth`. *(In Progress)*

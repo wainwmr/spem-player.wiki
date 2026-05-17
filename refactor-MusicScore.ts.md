@@ -1,8 +1,8 @@
 - **Generated:** 2026-05-17 09:30 UTC
-- **Updated:** 2026-05-17 09:30 UTC
-- **Commit:** 015f411
+- **Updated:** 2026-05-18 00:47:30 local
+- **Commit:** 2f7683e
 - **Scope:** src/ts/MusicScore.ts
-- **Target file hash:** b281439a877acc42ea0c410dc1eaaecab7bf9285f818dbcb764c3a5522e26b7b
+- **Target file hash:** dd3755fe6910bcde495658532dcdb6c8f2564d6a91f8884a07b153bcfbe8dc41
 
 ## File-level summary
 
@@ -275,6 +275,9 @@ add a comment explaining the intent.
   indicator width is hard-coded to 7px in `MusicScore.ts`. *(Todo, specified)*
 - **[#273](https://github.com/wainwmr/spem-player/issues/273)** —
   `MusicScore` fires `music-score-loaded` before score is in the DOM. *(Review)*
+- **[#298](https://github.com/wainwmr/spem-player/issues/298)** — Centre
+  playhead on current note. Adjusted `scrollSmooth()` offset so the 7px
+  `highlightPosition` rect is centred on the playback position. *(In Progress)*
 - **Resolved:** Global DOM query (`document.querySelector("music-score svg")`)
   fixed — now uses `this.scrollArea?.querySelector("svg")` (line 153). Removed
   from refactor items.
