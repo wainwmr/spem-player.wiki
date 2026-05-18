@@ -18,8 +18,21 @@ notifications. When in doubt, leave it.
 
 - Check the working tree: `git status --short`. If dirty, stop and ask the
   user whether to stash, commit, or abort. Do not proceed with a dirty tree.
-- Check for a live workspace lock in `temp/agent-activity.json`. If another
-  agent holds `git_workspace`, stop and report.
+- Claim the workspace. First, check and report current state:
+
+  ```console
+  python scripts/workspace.py status
+  ```
+
+  Then claim:
+
+  ```console
+  python scripts/workspace.py claim <AGENT> main rebase-pr
+  ```
+
+  Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT).
+  If the claim fails (exit 1): run `workspace status`, report who holds it,
+  and do not proceed.
 - Confirm you are on `main`: `git branch --show-current`.
 
 ### Step 1: Fetch
@@ -156,6 +169,12 @@ Report:
 - Which were squashed or had commits dropped.
 - Which had conflicts and were skipped (with a note on what conflicted).
 - Any PRs skipped because Mark appeared active.
+
+Release the workspace:
+
+```console
+python scripts/workspace.py release
+```
 
 ## Error handling
 

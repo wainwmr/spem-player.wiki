@@ -235,7 +235,26 @@ The agent verifies that every topic Bob advised on has a corresponding concrete 
 
 If any are missing, return to the missing step. Do not proceed.
 
-1. Record the starting branch before switching:
+1. Claim the workspace.
+
+   First, check and report current state:
+
+   ```console
+   python scripts/workspace.py status
+   ```
+
+   Then claim:
+
+   ```console
+   python scripts/workspace.py claim <AGENT> <current-branch> redo-pr
+   ```
+
+   Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT) and
+   `<current-branch>` with the branch recorded in step 1.
+   If the claim fails (exit 1): run `workspace status`, report who holds it,
+   and do not proceed.
+
+2. Record the starting branch before switching:
 
    ```console
    git branch --show-current
@@ -244,7 +263,7 @@ If any are missing, return to the missing step. Do not proceed.
    Write the output to the handover under a `## Starting Branch` heading.
    If the output is empty (detached HEAD), record `main` as the return target.
 
-2. Check out the PR branch:
+3. Check out the PR branch:
 
    ```console
    git checkout <branch>
@@ -256,7 +275,7 @@ If any are missing, return to the missing step. Do not proceed.
    git checkout -b <branch> origin/<branch>
    ```
 
-3. Rebase onto `origin/main` if needed:
+4. Rebase onto `origin/main` if needed:
 
    ```console
    git rebase origin/main
@@ -270,7 +289,7 @@ If any are missing, return to the missing step. Do not proceed.
 
    This detects leftover conflict markers (`<<<<<<<`, `=======`, `>>>>>>>`) before you continue. If any markers remain, fix them and re-run the check.
 
-4. Verify clean state:
+5. Verify clean state:
 
    ```console
    git status --short
@@ -283,6 +302,7 @@ If any are missing, return to the missing step. Do not proceed.
 ```markdown
 ## Step 6 — Prepare Branch
 
+- **Workspace claimed:** yes
 - **Starting branch:** <name>
 - **PR branch checked out:** yes / no
 - **Rebased onto origin/main:** yes / no
@@ -414,7 +434,13 @@ Update refactor reports for every file touched in Step 7.
    git checkout <starting-branch>
    ```
 
-   Use the branch recorded in step 6.1. If that branch no longer exists, default to `main`.
+   Use the branch recorded in step 6.2. If that branch no longer exists, default to `main`.
+
+7. Release the workspace:
+
+   ```console
+   python scripts/workspace.py release
+   ```
 
 ### After Step 9, the handover document must contain
 
@@ -427,6 +453,7 @@ Update refactor reports for every file touched in Step 7.
 - **Fields verified:** yes
 - **Temp files deleted:** yes
 - **Returned to branch:** <name>
+- **Workspace released:** yes
 ```
 
 ---

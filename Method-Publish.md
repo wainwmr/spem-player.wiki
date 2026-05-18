@@ -91,7 +91,18 @@ Run this from the feature branch.
 
 7. Switch back to `main`.
 
-   - `git checkout main`
+   Unless calling from method-work (where the workspace lock is already held
+   for the entire work session), claim the workspace before the checkout and
+   release it after:
+
+   ```console
+   python scripts/workspace.py claim <AGENT> <branch-name> publish
+   git checkout main
+   python scripts/workspace.py release
+   ```
+
+   If calling from method-work: run only `git checkout main`. The workspace
+   lock is already held and will be released at method-work step 15.
 
 8. Item capture.
 

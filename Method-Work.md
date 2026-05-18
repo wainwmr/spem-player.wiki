@@ -195,6 +195,9 @@ At the end of each step, append the step number and a structured summary to the 
       **In Progress** to **Review** (handled inside method-publish.md).
     - This is the developer's out-tray: the PR is open and awaiting Mark's
       review.
+    - The workspace lock is already held from step 4. When publish reaches
+      step 7, skip its claim and release — the lock will be released at
+      step 15 of this method.
 
 15. Wrap up.
 

@@ -19,10 +19,21 @@ notifications.
 
 - Check the working tree: `git status --short`. If dirty, stop and ask the
   user whether to stash, commit, or abort. Do not proceed with a dirty tree.
-- Check for a live workspace lock in `temp/agent-activity.json`. If another
-  agent holds `git_workspace`, stop and report. (Once `scripts/workspace.py`
-  exists, use `python scripts/workspace.py claim rebase-parked` instead and
-  release at the end of Step 5.)
+- Claim the workspace. First, check and report current state:
+
+  ```console
+  python scripts/workspace.py status
+  ```
+
+  Then claim:
+
+  ```console
+  python scripts/workspace.py claim <AGENT> main rebase-parked
+  ```
+
+  Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT).
+  If the claim fails (exit 1): run `workspace status`, report who holds it,
+  and do not proceed.
 - Confirm you are on `main`: `git branch --show-current`.
 - Record the starting state in the handover document.
 
@@ -137,6 +148,12 @@ If any branch was skipped due to conflict, suggest next steps: "
 `andrew/293-remove-agents-md` has a conflict in `CONTRIBUTING.md`. Checkout
 the branch and resolve it manually, then `git push --force-with-lease
 origin andrew/293-remove-agents-md`."
+
+Release the workspace:
+
+```console
+python scripts/workspace.py release
+```
 
 ## Error handling
 
