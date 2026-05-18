@@ -1,6 +1,8 @@
-- **Generated:** 2026-05-10 09:18 local time
-- **Commit:** 424a7e8
-- **Target file hash:** 11a288e2478f7f0d131376148f1e840b4fa74586
+- **Generated:** 2026-05-18 20:23 UTC
+- **Updated:** 2026-05-18 20:23 UTC
+- **Commit:** 85a5ea3
+- **Scope:** src/ts/config.ts
+- **Target file hash:** 8e0b9787a109d58d956b1633b3507bd44caaffa3f5273ec94aba3adc240ff4a3
 
 ## File-level summary
 
@@ -57,6 +59,10 @@ No markers, no console output, no commented-out code, no dead code.
 - `barno` and `bartime` are read on every `getBarFromTime()` / `getTimeFromBar()` call during playback (typically 60 Hz).
 - `choirs`, `parts`, `recording`, `recording_label`, and `intro_beats` are read during component initialisation and user interactions.
 
+## Static analysis findings
+
+None. No lint errors, no TypeScript errors.
+
 ## Refactor items
 
 ### 1. No runtime validation of array parity
@@ -99,10 +105,35 @@ The export is an anonymous object. TypeScript infers the type, which means renam
 
 **Recommended fix:** add a runtime guard that verifies `barno[v][i] < barno[v][i+1]` and `bartime[v][i] < bartime[v][i+1]` for every recording and every valid index.
 
+### 6. `intro_beats` values are undocumented magic numbers
+
+**Location:** Line 16.
+
+`intro_beats: [2, 4]` has no inline documentation explaining what the values represent, how they relate to the first interval in `bartime`, or why ALC and CotE differ.
+
+**Recommended fix:** add a comment explaining that these are the number of beats in the intro bar (bar 0) for each recording, and that they differ because the recordings start at different points in the score.
+
 ## Investigation items
 
-None identified.
+### I1. HDSQTIME hardcodes ALC tempo for all recordings
+
+**Location:** `src/ts/common.ts`, lines 79–82 (consumes `config.ts`).
+
+`HDSQTIME` is calculated from `config.bartime[0]` and `config.barno[0]` only (ALC). It is used in `toNum()` for rounding across the entire application. If CotE has a different overall tempo, `HDSQTIME` may be incorrect for CotE calculations.
+
+**Evidence needed:** verify whether CotE's total time (540s for 139 bars) and ALC's total time (512s for 139 bars) produce the same hemidemisemiquaver duration. If not, `toNum()` rounding may accumulate errors during CotE playback.
+
+**Related Workbench item:** #47 (Does `HDSQTIME` correctly handle all rounding scenarios?).
+
+### I2. CotE sparse tempo mapping may reduce interpolation precision
+
+**Location:** `src/ts/config.ts`, lines 19–20 and 26–27.
+
+CotE has only 4 tempo entries (`[0, 1, 138, 139]`) versus ALC's 14. `getBarFromTime()` and `getTimeFromBar()` do linear interpolation between consecutive points. With fewer points, interpolation intervals are larger, which may reduce precision for seeking to intermediate bars.
+
+**Evidence needed:** compare `getTimeFromBar(65, 0)` (ALC, exact match at 234.3s) with `getTimeFromBar(65, 1)` (CotE, interpolated between 3.9s and 534.2s). The test expects 251.631s for CotE bar 65. Verify whether this level of precision is acceptable for user-visible audio sync.
 
 ## Already tracked
 
 - [#104](https://github.com/wainwmr/spem-player/issues/104) — (Todo) `getBarFromTime` / `getTimeFromBar` tempo calculation may fail at boundaries if `bartime`/`barno` arrays are out of sync.
+- [#176](https://github.com/wainwmr/spem-player/issues/176) — (Todo) `getBarFromTime` and `getTimeFromBar` return 0 at final boundary, breaking audio sync at end of piece.
