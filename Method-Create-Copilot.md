@@ -6,6 +6,16 @@ create-copilot
 
 Rewrite `~/.github/copilot-instructions.md` from the source skills and project docs.
 
+## Outputs
+
+This method produces two outputs on every run:
+
+1. **`~/.github/copilot-instructions.md`** — the regenerated copilot instructions file.
+2. **This file (`method-create-copilot.md`)** — updated section handlers to reflect any
+   structural changes discovered in the source files (renamed sections, new sections,
+   removed sections). If a handler name or source reference becomes stale during the
+   run, update it here before finishing.
+
 ## Important: regeneration, not patching
 
 This method regenerates `~/.github/copilot-instructions.md` from the source files every time it runs. It does not read or edit the existing copilot-instructions.md. The output is produced by applying heuristics to the source material. If a heuristic is removed, the corresponding content from the source naturally appears in the output. There is no "add back" step.
@@ -72,7 +82,7 @@ Include or exclude the Bob/Clive consultation protocol depending on whether Copi
 **Source:** `user/SKILL.md`
 **Heuristic:** Copy verbatim.
 
-### PowerShell Command Pitfalls
+### Shell Command Reliability Hierarchy
 
 **Source:** `user/SKILL.md`
 **Heuristic:** Copy verbatim.

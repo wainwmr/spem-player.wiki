@@ -115,19 +115,36 @@ Never assume a field exists because it is visible in the GitHub web UI. The CLI 
 
 When `gh` CLI JSON output is incomplete, try `gh api graphql` before assuming the data is inaccessible. The CLI JSON schema is often a subset of what the GraphQL API exposes.
 
-### PowerShell Command Pitfalls
+### Shell command reliability hierarchy
 
-- **Never use Unix `<<` heredoc syntax in PowerShell** — the `<` operator is reserved and produces a parser error. Use PowerShell here-strings (`@"..."@`), write a temporary file, or pipe from `Write-Output` instead.
-- **Never attempt Python one-liners in PowerShell** — this rule exists because repeated failures have been caused by pipes, quotes, braces, and dollar signs being parsed by the shell before reaching Python. Treat this as a hard rule, not a preference. Write a temporary `.py` file instead. If you find yourself reaching for a one-liner, stop and write the temp file.
-- **Never redirect `gh` or `git` output to a temp file with `>` or `Out-File`** — PowerShell transcodes to UTF-16-LE with BOM, breaking Python `json.load()`. Capture directly with Python `subprocess.run()` instead. Never debug encoding after the fact; avoid the redirect.
-- **Never use `&&` or `||` in PowerShell** — they are not valid statement separators. Use `;` for sequential commands, or write a Python temp script for conditional logic.
-- **Always quote paths that contain spaces** — `Get-ChildItem src/scores/Hugh Keyte/modern` splits on the space and fails. Use quotes: `Get-ChildItem "src/scores/Hugh Keyte/modern"`.
-- **Never rely on tilde expansion (`~`) in PowerShell arguments** — `~/.local/bin/script.py` resolves relative to the working directory, not the home directory. Use `$env:USERPROFILE\.local\bin\script.py` or absolute paths.
-- **Never use `findstr` on JSON or UTF-8 files** — `findstr` does not handle UTF-8 BOM correctly and produces "Unexpected UTF-8 BOM" errors. Filter JSON with Python instead.
-- **`gh api` does not accept a `--json` flag** — unlike `gh issue view` or `gh pr view`, `gh api` uses `--field`, `--header`, and `--jq` for output shaping. Do not pass `--json` to `gh api`.
-- **Never pass free text via inline `--body`, `--message`, `--description`, or any similar flag to any CLI tool in PowerShell** — backtick collision between PowerShell escape sequences (`` `n ``) and markdown code fences produces mangled output: stray `n` characters, consumed letters, and corrupted formatting. This affects `gh issue comment --body`, `gh pr create --body`, and any command that accepts inline text. Always write the text to a temporary file and use the corresponding `--*-file` flag. When creating the temp file, do not use `Write-Output` or `Out-File`; they still process PowerShell escape sequences. Use the `WriteFile` tool or a Python temp script instead. See the `gh_safe_post.py` tool reference in the Style section above.
-- **`gh pr list --json` fields must be space-separated, not comma-separated** — PowerShell strips quotes from comma-separated lists, causing `gh` to parse each field as a separate argument and fail with `unknown argument`. Use `--json "number title updatedAt reviewDecision"` (space-separated, double-quoted).
-- **`git credential fill` requires a pipe, not a heredoc** — Unix heredoc syntax (`<<EOF`) is invalid in PowerShell. Safe pattern: use Python `subprocess.Popen` with `communicate()`:
+When executing commands via the Shell tool, choose the highest-ranked approach that fits the task. Do not reach for a lower-ranked approach because it seems quicker.
+
+1. **Python temp script** — write a `.py` file and run it with `python temp/script.py`. This is the default for any command that:
+   - is written in Python
+   - contains quotes, dollar signs, backslashes, or pipes
+   - chains multiple commands with `&&` or `||`
+   - is longer than one line
+   - produces JSON output that will be parsed by Python
+
+2. **`bash -c "simple-command"`** — only for single, simple commands with no quotes, no `$` variables, and no backslashes. Example: `bash -c "cd ~/Spem && npm run test"`. The command string is still parsed by PowerShell before reaching bash, so quotes and escapes are still at risk.
+
+3. **Direct PowerShell** — only for Windows-specific operations that bash cannot do.
+
+**Forbidden in all contexts:**
+
+- Python one-liners in any shell (PowerShell or bash)
+- `&&` or `||` in PowerShell
+- `~` expansion in PowerShell arguments — use `$env:USERPROFILE` or absolute paths
+- `HEAD@{1}` or `stash@{0}` without quoting in PowerShell — braces are parsed as script blocks
+- Unix `<<` heredoc syntax in PowerShell
+- Redirecting `gh` or `git` output with `>` or `Out-File` — transcodes to UTF-16-LE with BOM
+- Passing free text via inline `--body`, `--message`, `--description` to any CLI tool
+- `findstr` on JSON or UTF-8 files
+- Comma-separated `--json` fields for `gh pr list` — use space-separated, double-quoted fields
+
+**Safe patterns:**
+
+- `git credential fill` requires a pipe, not a heredoc. Use Python `subprocess.Popen` with `communicate()`:
 
   ```python
   import subprocess
@@ -139,9 +156,11 @@ When `gh` CLI JSON output is incomplete, try `gh api graphql` before assuming th
   out, err = p.communicate("protocol=https\nhost=github.com\n\n")
   ```
 
-- **When using `argparse` subparsers on Windows, required parent-parser arguments must come BEFORE the subcommand** — or, better, duplicate the required arguments in each subparser. This affects `gh_project_helper.py` and any custom CLI scripts.
+- `gh api` does not accept a `--json` flag — use `--field`, `--header`, and `--jq` instead.
 
-  Safe pattern for `gh project` JSON:
+- When using `argparse` subparsers on Windows, duplicate required arguments in each subparser rather than relying on the parent parser.
+
+- `gh project` JSON parsing:
 
   ```python
   import json, subprocess
@@ -153,9 +172,9 @@ When `gh` CLI JSON output is incomplete, try `gh api graphql` before assuming th
   data = json.loads(result.stdout)
   ```
 
-  The helper script at `~/.local/bin/gh_project_helper.py` wraps this pattern. Note: on Windows, pass `--project` and `--owner` AFTER the subcommand (e.g., `gh_project_helper.py items --project 2 --owner wainwmr`).
+  The helper script at `~/.local/bin/gh_project_helper.py` wraps this pattern. On Windows, pass `--project` and `--owner` AFTER the subcommand.
 
-  **Session auditor:** `~/.local/bin/session_audit.py` scans Kimi session `wire.jsonl` files for Shell tool failures within a configurable lookback window (`--hours`, default 72). Use it to audit past sessions for recurring command errors.
+**Session auditor:** `~/.local/bin/session_audit.py` scans Kimi session `wire.jsonl` files for Shell tool failures within a configurable lookback window (`--hours`, default 72). Use it to audit past sessions for recurring command errors.
 
 ### Session Recovery and wire.jsonl Schema
 
@@ -192,6 +211,8 @@ Default: Bash. Use Bash for all shell commands unless a specific exception appli
 
 1. Command output will be consumed by Python (JSON parsing, file operations, filtering)? → Python `subprocess.run()` directly — skip the shell entirely.
 2. `gh` or `git` JSON output consumed by Python? → Python `subprocess.run()` directly.
+
+**`bash -c` on Windows:** The Shell tool executes via PowerShell. When you use `bash -c "command"`, PowerShell parses the string first, then passes it to bash. Quotes, `$` signs, and backslashes are still subject to PowerShell escaping rules. `bash -c` is safe only for simple commands without these characters. When in doubt, write a temp script.
 
 **Path translation guard rail:** Git Bash on Windows emits absolute paths in Unix format (`/c/Users/Andrew/...`). Python on Windows cannot open these. Do not pipe Bash output containing absolute paths into Python file operations. Relative paths (e.g. `src/ts/lily.ts`) are safe. When in doubt, call the command directly from Python via `subprocess.run()` — no shell involved.
 
