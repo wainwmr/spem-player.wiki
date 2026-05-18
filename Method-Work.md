@@ -143,7 +143,7 @@ At the end of each step, append the step number and a structured summary to the 
     - Would a future agent working on a different ticket in the same area need to know this?
     - Is the knowledge stable (unlikely to change with the next bug fix)?
 
-    If all three are yes, run `method-update-architecture-doc.md` to capture it.
+    If all three are yes, run `method-sub-update-architecture.md` to capture it.
 
     Record in the handover document whether architecture docs were updated.
 

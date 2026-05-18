@@ -219,7 +219,7 @@ Review the specification for cross-cutting architectural knowledge:
 - Does the specification reveal system-level mechanisms, data flows, or integration patterns not already documented in an architecture page?
 - Would a future agent working on a different ticket in the same area need to know this?
 
-If yes, run `method-update-architecture-doc.md` to capture the knowledge. Record in the handover document whether architecture docs were updated.
+If yes, run `method-sub-update-architecture.md` to capture the knowledge. Record in the handover document whether architecture docs were updated.
 
 If no, record "No architecture update needed" and proceed.
 

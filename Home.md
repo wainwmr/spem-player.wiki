@@ -52,7 +52,7 @@ Scripts that support the workflow live in `scripts/` and `~/.local/bin/`.
 - [Delint](Method-Delint)
 - [Recover](Method-Recover)
 - [Restructure Architecture](Method-Restructure-Architecture) — diff-driven review of architecture document structure and area alignment
-- [Update Architecture Doc](Method-Update-Architecture-Doc) — capture cross-cutting architectural knowledge
+- [Update Architecture Doc](Method-Sub-Update-Architecture) — capture cross-cutting architectural knowledge
 - [Redo PR](Method-Redo-Pr) — reopen and rework a rejected PR
 - [Create Copilot](Method-Create-Copilot)
 - [Update Copilot](Method-Update-Copilot)

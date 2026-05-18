@@ -8,7 +8,7 @@ Diff-driven review of the architecture knowledge base. Run this method after sig
 
 Run this method when:
 
-- An architecture page has been updated via `method-update-architecture-doc.md`.
+- An architecture page has been updated via `method-sub-update-architecture.md`.
 - You notice structural issues in an architecture page during normal work.
 - It has been more than two weeks since the last restructure review.
 
