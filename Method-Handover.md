@@ -43,6 +43,16 @@ end, the file is left in place for the next session to read and delete at boot.
 4. Report to the user that the handover file has been updated and summarise
    what was added.
 
+5. Commit the handover file to spem-tools.
+
+   Copy your handover file to its mirror location, then commit:
+
+   - `cp temp/HANDOVER-<AGENT>.md ~/spem-tools/spem/temp/HANDOVER-<AGENT>.md`
+   - `cd ~/spem-tools && git add spem/temp/HANDOVER-<AGENT>.md && git commit -m "handover: HANDOVER-<AGENT>.md"`
+
+   Substitute your agent name: `CLAUDE`, `KIMI`, or `COPILOT`. If git reports
+   nothing to commit, skip.
+
 ## If you are Claude Code
 
 After writing `temp/HANDOVER-CLAUDE.md`, also update persistent memory:
