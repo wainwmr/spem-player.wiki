@@ -495,6 +495,14 @@ sequences where approved. Keeps branches fresh for Mark between reviews.
 See `tests-local/method-rebase-parked.md`.
 
 ```text
+rebase-pr [<pr-number>]
+```
+
+Rebase open PR branches onto `origin/main` when Mark is not active, so he
+can merge cleanly without rebasing himself. Run only when there is no
+active review round in progress. See `tests-local/method-rebase-pr.md`.
+
+```text
 ticket-status
 ```
 

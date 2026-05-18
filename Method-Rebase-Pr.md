@@ -1,0 +1,175 @@
+```text
+rebase-pr [<pr-number>]
+```
+
+Rebase open PR branches onto the current `origin/main` so that Mark can merge
+cleanly without doing his own rebase. Optionally squash messy commit sequences
+where the split adds no review value.
+
+Run this only when Mark is clearly not active on the PR — rebasing shifts line
+anchors for existing review comments and re-triggers CI and GitHub
+notifications. When in doubt, leave it.
+
+<!-- markdownlint-disable MD007 MD029 -->
+
+## Steps
+
+### Step 0: Pre-flight
+
+- Check the working tree: `git status --short`. If dirty, stop and ask the
+  user whether to stash, commit, or abort. Do not proceed with a dirty tree.
+- Check for a live workspace lock in `temp/agent-activity.json`. If another
+  agent holds `git_workspace`, stop and report.
+- Confirm you are on `main`: `git branch --show-current`.
+
+### Step 1: Fetch
+
+```console
+git fetch origin
+```
+
+Do not proceed to branch inspection until the fetch is complete.
+
+### Step 2: Identify target PR(s)
+
+**If a PR number was given:** look up the branch name:
+
+```console
+gh pr view <number> --json headRefName,state,updatedAt,reviews,comments
+```
+
+Confirm the PR is still open. Record the branch name.
+
+**If no PR number was given:** list all open PRs:
+
+```console
+gh pr list --json number,title,headRefName,updatedAt --limit 200
+```
+
+For each open PR, consider whether it is a candidate:
+
+- **Candidate** — PR is open, no recent review activity from Mark
+  (no new review comments, no `CHANGES_REQUESTED`, no active back-and-forth
+  in the last few days). A clean rebase would reduce friction for Mark.
+- **Skip** — Mark has posted review comments recently, or a review round is
+  visibly in progress. Rebasing now would orphan his comment anchors.
+
+Present the candidate list to the user for confirmation before proceeding.
+Do not rebase any PR without explicit user confirmation.
+
+### Step 3: For each target PR (in order)
+
+Repeat this step for each confirmed PR. Record the outcome as you go.
+
+#### 3a. Inspect commits
+
+```console
+git log origin/main..<branch> --oneline
+```
+
+Categorise:
+
+- **Clean** — commits are each a coherent standalone change (e.g. "code
+  change" + "regenerate build artifacts"). Keep them separate.
+- **Squash candidate** — iterative fix-the-fix sequences that add noise to
+  the review history. Confirm squash message with the user before proceeding.
+- **Drop candidate** — a commit that is a leftover from an older base
+  (e.g. a shared doc commit that no longer belongs). Use `git rebase --onto`
+  to drop it.
+
+#### 3b. Checkout
+
+```console
+git checkout <branch>
+```
+
+#### 3c. Squash (if confirmed in Step 3a)
+
+Rebase first, then squash from the rebased position:
+
+```console
+git rebase origin/main
+git reset --soft HEAD~<n>
+git commit -m "<agreed commit message>"
+```
+
+Rebase before squashing — `git reset --soft origin/main` on a stale branch
+picks up the accumulated diff between the old and new origin/main, producing
+an unexpectedly large staged change.
+
+#### 3d. Drop a shared commit (if identified in Step 3a)
+
+```console
+git rebase --onto origin/main <commit-to-drop> <branch>
+```
+
+This replays commits after `<commit-to-drop>` onto `origin/main`, removing
+the unwanted commit entirely. Resolve any resulting conflicts the same way as
+Step 3e.
+
+#### 3e. Rebase (if no squash or drop)
+
+```console
+git rebase origin/main
+```
+
+If the rebase exits non-zero:
+
+- Note the conflict in the handover document.
+- Run `git rebase --abort`.
+- Check out `main` and continue to the next PR. Do not leave the repo
+  mid-rebase.
+
+#### 3f. Push
+
+```console
+git push --force-with-lease origin <branch>
+```
+
+`--force-with-lease` refuses if the remote branch has been updated since
+your last fetch. If it fails, run `git fetch origin` and inspect what changed
+before retrying.
+
+### Step 4: Return to main
+
+```console
+git checkout main
+```
+
+Always return to `main` after the last branch.
+
+### Step 5: Report
+
+Summarise outcomes:
+
+```markdown
+## rebase-pr — YYYY-MM-DD HH:MM
+
+| PR | Branch | Action | Result |
+|----|--------|--------|--------|
+| #284 | andrew/268-svg-dedup | rebase only | clean |
+```
+
+Report:
+
+- Which PRs were rebased cleanly.
+- Which were squashed or had commits dropped.
+- Which had conflicts and were skipped (with a note on what conflicted).
+- Any PRs skipped because Mark appeared active.
+
+## Error handling
+
+- **Dirty working tree at Step 0:** Stop. Do not stash automatically. Ask
+  the user.
+- **Rebase conflict:** Abort the rebase (`git rebase --abort`), note the
+  branch, continue to the next PR. Never leave the repo mid-rebase.
+- **Push fails (`--force-with-lease` rejected):** Do not retry blindly.
+  Run `git fetch origin` and inspect what changed before deciding.
+- **Branch not found locally:** Run `git checkout -t origin/<branch>` to
+  track it, then proceed.
+
+## When not to use
+
+- Mark has posted review comments on the PR in the last day or two.
+- A `CHANGES_REQUESTED` review round is open.
+- You are unsure whether Mark is active — when in doubt, leave it.
