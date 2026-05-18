@@ -46,6 +46,7 @@ Scripts that support the workflow live in `scripts/` and `~/.local/bin/`.
 - [Mark](Method-Mark) — Mark's recent activity
 - [Project Startup](Method-Project-Startup)
 - [Sync](Method-Sync) — synchronise with upstream
+- [Rebase Parked](Method-Rebase-Parked) — rebase parked branches onto origin/main
 - [Handover](Method-Handover) — see [Session Startup](Session-Startup)
 - [Bye](Method-Bye) — see [Session Startup](Session-Startup)
 - [Delint](Method-Delint)
