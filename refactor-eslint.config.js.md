@@ -1,0 +1,104 @@
+- **Generated:** 2026-05-18 02:03 UTC
+- **Updated:** 2026-05-18 02:03 UTC
+- **Commit:** 7caae73
+- **Target file hash:** a5b6d671a744a847c5d371bfab4902f1b7e6d7998f13cb98273d6bb7a98985d9
+- **Scope:** eslint.config.js
+
+## File-level summary
+
+`eslint.config.js` (56 lines, 1433 bytes) is the ESLint flat configuration for the Spem Player codebase. It composes four base configs (`@eslint/js` recommended, `typescript-eslint` recommended, `eslint-config-prettier`) with project-specific overrides for two file groups: application source (`src/**/*.ts`, `*.ts`) and unit tests (`src/**/*.test.ts`). A final config object defines ignores for generated artefacts, dependencies, and build scripts.
+
+The file is consumed by `eslint . --max-warnings 0` (via `npm run lint`) and is invoked as step 2 of the production build pipeline (`npm run build`). It is also read by the VS Code ESLint extension for real-time diagnostics.
+
+## Code character
+
+Low complexity but high change frequency. The dominant risks are:
+
+- **Pattern fragility:** The `files` array uses narrow glob patterns that do not cover all TypeScript files in the project, creating an implicit two-tier lint regime.
+- **Performance waste:** `parserOptions: { project: true }` enables type-aware parsing, yet no type-aware rules are configured.
+- **Version drift:** `ecmaVersion: 'latest'` tracks the newest ECMAScript version automatically, making lint behaviour unstable across ESLint upgrades.
+
+No markers (TODO, HACK, BUG). Comments acknowledge technical debt explicitly ("codebase predates these conventions").
+
+## Markers and attack vectors
+
+- **Mapped:** None.
+- **Unmapped:** None.
+- **Pattern gap:** `files: ['src/**/*.ts', '*.ts']` only matches root-level `.ts` files outside `src/`. Files in `e2e/` and other subdirectories receive the default recommended rules without the project's custom relaxations. Attack vector: add `var` or `any` to an e2e test and watch `npm run lint` fail while equivalent src code passes.
+- **Performance attack vector:** `parserOptions: { project: true }` forces the TypeScript compiler to build a program for every linted file, even though no rules consume type information. This adds overhead to every developer lint run and CI build.
+
+## Test coverage
+
+- **File:** No direct test file exists for `eslint.config.js`.
+- **Coverage:** N/A (configuration files are excluded from coverage reporting).
+- **Status:** The config is validated implicitly by `npm run lint` passing and by `eslint --print-config` probes. There is no automated test that asserts rule values for specific file paths.
+
+## Call frequency
+
+- `eslint.config.js` is read by the ESLint engine on every `npm run lint` invocation.
+- It is invoked on every CI build via `npm run build`.
+- It is read by the VS Code ESLint extension on every file open and edit.
+- It is never invoked at application runtime.
+
+## Static analysis findings
+
+### 1. Inconsistent rule application across file locations
+
+The config object at lines 10-35 applies custom rule overrides only to `src/**/*.ts` and `*.ts`. Files in `e2e/` match the global recommended configs but not this overrides block. Probe result:
+
+- `src/ts/common.ts`: `no-var: [0]` (off)
+- `e2e/smoke.spec.ts`: `no-var: [2]` (error)
+
+The same inconsistency affects `@typescript-eslint/no-explicit-any`, `@typescript-eslint/no-this-alias`, and `@typescript-eslint/no-unused-vars`.
+
+### 2. Unnecessary type-aware parsing
+
+`parserOptions: { project: true }` at line 20 enables type-aware parsing. However, the config uses `typescript-eslint.configs.recommended` (type-unaware) and enables no type-aware rules manually. The performance cost is incurred with no benefit.
+
+### 3. Unstable ECMAScript target
+
+`ecmaVersion: 'latest'` at line 13 defers the ECMAScript version to the installed ESLint version. An ESLint upgrade could change parser behaviour or introduce new recommended rules without any code change in this repository.
+
+## Refactor items
+
+### 1. Unify rule overrides across all TypeScript files
+
+**Location:** Lines 11, 23-35.
+
+Either expand `files` to cover `e2e/**/*.ts` and any other TypeScript directories, or add an explicit `e2e/` config object that applies the same relaxations. Current pattern:
+
+```javascript
+files: ['src/**/*.ts', '*.ts'],
+```
+
+Consider:
+
+```javascript
+files: ['src/**/*.ts', 'e2e/**/*.ts', '*.ts'],
+```
+
+Or, if e2e files are intentionally stricter, document the rationale in a comment.
+
+### 2. Remove or justify `parserOptions: { project: true }`
+
+**Location:** Lines 19-21.
+
+If type-aware rules are not planned, remove `parserOptions.project` to eliminate the TypeScript program overhead. If type-aware rules are desired, add them (for example, `recommendedTypeChecked`) and verify the performance impact.
+
+### 3. Pin `ecmaVersion` to a fixed version
+
+**Location:** Line 13.
+
+Replace `'latest'` with `'2022'` or `'2023'` to make lint behaviour predictable across ESLint updates. Update the value intentionally when the project adopts new language features.
+
+## Investigation items
+
+### A. Build scripts excluded from linting
+
+`ignores` at line 45-54 includes `build/`, excluding `buildScores.mjs` from all lint coverage. This was added intentionally in commit 4c507ee ("fix: Add build/ to eslint ignores, clean up buildScores.mjs"). Given recent build-script tickets (#300-#303), the rationale may be stale. Re-evaluate whether `buildScores.mjs` should be linted after those tickets resolve.
+
+## Already tracked
+
+None.
+
+- Kimi
