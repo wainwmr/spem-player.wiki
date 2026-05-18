@@ -1,14 +1,14 @@
 # Architecture — Test
 
-- **Generated:** 2026-05-16 (stub)
-- **Updated:** 2026-05-16
-- **Commit:** _stub — to be populated by first bug-hunt covering these files_
+- **Generated:** 2026-05-18 16:13 UTC
+- **Updated:** 2026-05-18 16:13 UTC
+- **Commit:** c0b846e
 
 This page documents the test architecture — unit tests via Vitest, end-to-end tests via Playwright, and shared dependencies. It is the canonical reference for any ticket touching `src/test/`, `e2e/`, or the test configuration.
 
 ## Overview
 
-_(stub — populated by bug-hunt sessions)_
+Unit tests run in Vitest with jsdom. E2E tests run in Playwright with Chromium, Firefox, and WebKit. The test suite is medium-sized: ~16 test files, ~136 tests total.
 
 ## Files in scope
 
@@ -18,7 +18,20 @@ _(stub — populated by bug-hunt sessions)_
 
 ## Test pyramid
 
-_(stub — populated by bug-hunt sessions; expected: which behaviours are unit-tested vs e2e, jsdom limitations, MusicElement lifecycle constraints)_
+Unit tests cover:
+
+- Parser logic (`lily.test.ts`) — Ohm grammar matching, note pitch classes, false-relation detection.
+- Custom elements (`score.test.ts`, `canvas.test.ts`, `controls.test.ts`, etc.) — DOM lifecycle, attribute changes, event dispatch.
+- State helpers (`common.test.ts`, `config.test.ts`) — bar/time conversion, URL parsing.
+- Integration (`main.test.ts`, `spem.test.ts`) — event wiring, global state.
+
+E2E tests cover:
+
+- Smoke tests (`smoke.spec.ts`) — page loads, basic interaction.
+- Bar navigation (`bar-navigation.spec.ts`) — keyboard and click navigation.
+- Keyboard shortcuts (`keyboard-bar-jump.spec.ts`) — jump-to-bar behaviour.
+
+jsdom limitations matter for custom-element tests. `music-canvas` requires the `canvas` package. `music-score` requires SVG parsing and `getBoundingClientRect` mocking.
 
 ## Prerequisites
 
@@ -29,8 +42,35 @@ Per CLAUDE.md:
 
 ## Coverage
 
-_(stub — populated by bug-hunt sessions)_
+Coverage is run via `@vitest/coverage-v8`. As of 2026-05-18:
+
+- `lily.ts`: 97.5% statements, 84.72% branch, 100% functions, 97.24% lines.
+- `music-classes.ts`: 51.51% statements (many classes are exercised only indirectly).
+- `config.ts`: 0% statements (no dedicated tests; consumed indirectly).
+
+Branch coverage gaps tend to cluster around defensive paths (error handling, null checks) and edge cases in parser semantic actions.
 
 ## Known fragility
 
-_(stub — populated by bug-hunt sessions; expected topics: Ohm bundle staleness causing test failures, jsdom DOM lifecycle, Playwright flakiness)_
+### Mutable global state and module isolation
+
+`lily.ts` exports module-level mutable globals: `dict`, `ranges`, `scores`, `barCount`, `frLocations`. Multiple test files import these. The `setupLilypondParser` test asserts `dict.length === 0`, which only passes because Vitest isolates modules per test file by default. If isolation were disabled, the assertion would fail after any test that calls `processLilypond`.
+
+Implication: tests of modules with mutable globals are silently dependent on Vitest's default isolation behaviour. Disabling isolation (e.g. for performance) would break tests in `lily.test.ts`, `canvas.test.ts`, `controls.test.ts`, and `spem.test.ts`.
+
+### Full-suite CPU contention
+
+Parser-intensive tests slow down ~3× under full suite load compared to isolation:
+
+- `lily.test.ts` / `processLilypond`: ~0.7s isolated, ~2.3s full suite.
+- `score.test.ts` / all-bars SVG load: ~7s isolated, times out at 20s full suite (ticket #307).
+
+The slowdown is CPU contention from parallel test file initialisation, not a code defect. Mitigation: raise default timeout for parser-intensive tests, or run them serially.
+
+### Ohm bundle staleness
+
+Any test importing `lily.ts` or the Ohm grammar bundle will fail if `npm run build:ohm` has not been run after a grammar change. The error is typically a module-not-found or parse failure on the bundled grammar file.
+
+### Playwright flakiness
+
+E2E tests require a production build (`npm run build`). Running against a stale build is a known risk (ticket #239).
