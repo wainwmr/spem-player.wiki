@@ -100,41 +100,6 @@ implementation.
 - **When to run**: When you want to add a new item manually.
 - **Flags**: `--type`, `--area`, `--body`.
 
-### `scripts/audit_markers.py`
-
-Scans tracked source files for TODO / FIXME / HACK / BUG / ARGH markers and
-audits them against `scripts/marker_registry.json`.
-
-- **When to run**: Periodically, or when you suspect new markers have been
-  introduced without corresponding tickets.
-
-- **Flags**:
-  - `--interactive` — prompts for action on each unmapped marker
-    ([m]ap to ticket / [n]ew ticket / [o]k no ticket / [s]kip)
-
-  - `--prune` — removes registry entries for markers no longer in the codebase
-  - `--strict` — exits with error if any marker is unmapped or pending (for CI)
-- **Registry**: `scripts/marker_registry.json` maps content hashes to ticket
-  numbers. The hash is based on `filepath + normalised text`, so it survives
-  line-number changes. Edit the JSON directly if needed.
-
-#### Marker workflow
-
-Every marker in application code must either:
-
-1. Be **mapped** to a board ticket (status `"mapped"`), or
-2. Be explicitly marked as **ok** (status `"ok"`) if it requires no ticket.
-
-When you add a new marker in code, run `python scripts/audit_markers.py
---interactive` to classify it. Do not leave markers in status `"pending"`.
-
-#### Local gate
-
-Before publishing a PR, run `python scripts/audit_markers.py --strict`. If any
-marker is unmapped or pending, fix it before opening the PR. This prevents
-drift: a marker added in code must be accompanied by a registry update (either
-mapping it to a ticket or marking it ok).
-
 ### `scripts/populate_board_fields.py`
 
 Populate missing Type, Area, and Difficulty fields on a board item.
@@ -462,10 +427,6 @@ violate it.
 
 3. **Do not run `create-copilot` on two agents simultaneously.** Last write
    wins silently on `~/.github/copilot-instructions.md`.
-
-4. **Do not run `audit_markers --interactive` on two agents simultaneously.**
-   Both sessions prompt the user and write back to `marker_registry.json`;
-   last write wins.
 
 ## State Mutation Rules
 
