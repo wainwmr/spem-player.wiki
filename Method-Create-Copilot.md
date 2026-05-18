@@ -24,6 +24,21 @@ This method regenerates `~/.github/copilot-instructions.md` from the source file
 
 The copilot instructions should stay as close to the source material as possible. Only omit or alter when there is a specific, justified reason. Default to verbatim copy.
 
+## Guard
+
+Before reading sources, check `temp/agent-activity.json` in the Spem directory:
+
+- If the file does not exist or the `create_copilot` key is absent: claim it by writing
+  `{"agent": "<AGENT_NAME>", "since": "<YYYY-MM-DDTHH:MM>"}` to that key and saving the
+  file. Proceed.
+- If the key exists and `since` is within the last 30 minutes: warn the user
+  ("Another agent is running create-copilot") and stop.
+- If the key exists but `since` is older than 30 minutes: it is stale. Remove the key,
+  save the file, then claim it as above. Proceed.
+
+After writing `~/.github/copilot-instructions.md` (step 6 of the interactive protocol):
+remove the `create_copilot` key from `temp/agent-activity.json` and save the file.
+
 ## Sources
 
 Read all of these before proceeding:
