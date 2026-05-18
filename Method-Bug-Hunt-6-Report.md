@@ -10,16 +10,16 @@ and architecture update check.
 2. Header block (required fields):
 
    ```text
-   Generated: <timestamp>
-   Updated: <timestamp>
+   Generated: <YYYY-MM-DD HH:MM>
+   Updated: <YYYY-MM-DD HH:MM>
    Commit: <short hash>
    Scope: <target file path>
    Target file hash: <sha256 of target file>
    ```
 
-   Set both `Generated` and `Updated` to the current UTC timestamp on every
-   bug hunt run. On non-bug-hunt edits (post-work updates, re-specs), change
-   `Updated` only.
+   Set both `Generated` and `Updated` to the current timestamp (`YYYY-MM-DD HH:MM`)
+   on every bug hunt run. On non-bug-hunt edits (post-work updates, re-specs),
+   change `Updated` only.
 
 3. Required sections (write "None identified." if a section has no content):
 
@@ -43,11 +43,14 @@ and architecture update check.
 2. Header block:
 
    ```text
-   Generated: <timestamp>
-   Updated: <timestamp>
+   Generated: <YYYY-MM-DD HH:MM>
+   Updated: <YYYY-MM-DD HH:MM>
    Commit: <short hash>
    Scope: <list of files covered>
    ```
+
+   Set both `Generated` and `Updated` to the current timestamp on every bug hunt
+   run. On non-bug-hunt edits, change `Updated` only.
 
    No target file hash (group reports are exempt from this field).
 
