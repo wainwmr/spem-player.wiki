@@ -1,0 +1,94 @@
+# Refactor Report: score.test.ts
+
+- **Generated:** 2026-05-18 02:50 UTC
+- **Updated:** 2026-05-18 02:50 UTC
+- **Commit:** c0b846e
+- **Scope:** src/test/score.test.ts
+- **Target file hash:** 84e641db755d10462ff3384ee78d31b1cc8fb76ab80700635ec426ac6726db03
+
+## 1. File-level summary
+
+`src/test/score.test.ts` contains Vitest unit tests for the `MusicScore` custom element. It verifies score loading, bar highlighting, score type switching, click handling, clef overlay creation, and part dimming.
+
+Consumption path:
+
+- `npm test` → Vitest discovers `src/test/*.test.ts`
+- `npm run coverage` → includes this file in coverage report
+
+## 2. Code character
+
+The test file is 563 lines with 19 test cases. It follows a repetitive pattern: set up a `music-score` element, wait for the `music-score-loaded` event, then assert on DOM state. Each test is self-contained but shares a `waitForEvent` helper and `handleScoreLoaded` callback at module scope.
+
+Emotional indicators: one explicit `HACK` comment (line 21) noting `waitForEvent` duplication with `controls.test.ts`.
+
+## 3. Markers and attack vectors
+
+Mapped markers:
+
+- `HACK` (line 21): duplicated `waitForEvent` helper
+
+Unmapped markers: none.
+
+Attack vectors:
+
+- Module-level mutable state (`expectedBar`, `expectedChoir`, `expectedPart`) shared across async tests.
+- Test loads 8 full SVG scores sequentially, making it I/O bound and slow.
+- Tests exercise actual DOM and SVG parsing rather than mocking.
+
+## 4. Test coverage
+
+This file is itself a test file. It exercises `MusicScore.ts` but does not achieve full coverage of that module.
+
+Coverage gaps in the tests themselves:
+
+- The `expectedBar` parameter in `handleScoreLoaded` is broken (checks `position.choir` instead of `position.bar`) and never triggered because `0` is falsy.
+- No test for `scoreClicked` with clicks outside the score area.
+- No test for `disconnectedCallback` cleanup.
+- No test for rapid attribute changes (choir switching race conditions).
+
+## 5. Call frequency
+
+This file runs on every `npm test` and `npm run coverage` invocation. Under CI, it runs with the full suite. Individual tests take 800-2300ms each; the full file takes ~48s in isolation and causes a timeout when run with the full suite.
+
+`waitForEvent` is invoked from 19 call sites, all within the `MusicScore custom element` describe block. The `music-score-loaded` event handler (`handleScoreLoaded`) is registered once per test invocation.
+
+## 6. Static analysis findings
+
+No syntax errors. File encoding is ASCII with LF line terminators. ESLint ignores test files.
+
+`waitForEvent` is called from 19 call sites within this file, all in the `MusicScore custom element` describe block. It is never called from outside this file.
+
+`handleScoreLoaded` is passed as the handler to every `waitForEvent` call. It is not exported and has no external consumers.
+
+Logic error in `handleScoreLoaded` (line 75): `expect(d.position.choir).toBe(expectedBar)` should be `expect(d.position.bar).toBe(expectedBar)`. The guard `if (expectedBar)` also prevents the assertion from running when `expectedBar` is `0`, which is the only value ever passed.
+
+## 7. Refactor items
+
+1. **`handleScoreLoaded` checks `position.choir` against `expectedBar` (line 75).**
+   Copy-paste error from line 73. The assertion should read `expect(d.position.bar).toBe(expectedBar)`. The `if (expectedBar)` guard is also wrong because `0` is falsy; use `expectedBar !== null` or similar.
+
+2. **`elem.scrollTo = vi.fn()` repeated in every test.**
+   Should be moved to `beforeEach` to reduce boilerplate.
+
+3. **Module-level mutable state (`expectedBar`, `expectedChoir`, `expectedPart`).**
+   These are `var` declarations at module scope, shared across all test invocations. If a test fails to clean up or an async callback fires late, state leaks to subsequent tests. Convert to parameters or local variables.
+
+4. **Typo in test names (lines 236, 264).**
+   "highligt" should be "highlight"; "highlited" should be "highlighted".
+
+5. **"Changing score type to a bad one works" is misleading (line 213).**
+   The test sets `score-type="frog"` but `MusicScore.setScoreType` falls back to `config.scores[0]` ("modern"). The name suggests error handling is being tested, but it actually tests fallback behaviour. Rename to something like "Changing score type to an invalid value falls back to modern".
+
+6. **The "all scores have the same number of bars" test is I/O bound and slow (lines 118-144).**
+   Loads 8 SVG scores sequentially. Under full suite CPU contention this exceeds the 20s timeout. Consider reducing to a sample of choirs, mocking SVG loading, or moving this validation to the build pipeline.
+
+## 8. Investigation items
+
+1. **Why does full-suite load make this test 2-3× slower?**
+   In isolation the all-bars test takes ~7s. With the full suite it exceeds 20s. Is this CPU contention, jsdom accumulation, or Vitest concurrency behaviour?
+
+## 9. Already tracked
+
+- #115: Extract duplicated waitForEvent test helper to src/test/helpers.ts (Todo, specified)
+- #307: score.test.ts all-bars test times out under full Vitest suite load (Todo)
+- Workbench #90: Investigate score.test.ts timeout under full Vitest suite load
