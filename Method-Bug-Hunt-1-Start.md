@@ -67,7 +67,8 @@ require no dev tools.
    `temp/HANDOVER-KIMI.md`, or `temp/HANDOVER-COPILOT.md`). No target suffix.
 
    Use the template below. Fill in all fields in the Target block. Leave
-   Survey, Findings, Tickets, Report, and Tidy blank for now.
+   Survey, Findings, Tickets, Report, and Tidy blank for now. Get the
+   timestamp from the system; do not use cached or assumed times.
 
 ## HANDOVER Template
 

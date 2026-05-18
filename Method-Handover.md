@@ -28,6 +28,7 @@ end, the file is left in place for the next session to read and delete at boot.
 
 1. If your agent's handover file does not exist, create it with a header
    including the date and time (e.g. `# Handover Notes — 2026-05-18 14:32`).
+   Get the time from the system; do not use cached or assumed times.
 2. Append what you know now under the most relevant of these headings. Skip
    any you cannot fill without looking anything up.
    - What we are currently doing (the active task)
