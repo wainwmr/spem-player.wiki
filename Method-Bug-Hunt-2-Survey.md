@@ -13,17 +13,17 @@ frequency, and risk calibration. Updates HANDOVER with survey findings.
    python scripts/board_check.py
    ```
 
-   c. `src/test/` — existing test files and their coverage status
+   b. `src/test/` — existing test files and their coverage status
 
-   d. Workbench — open Spem items for this target.
+   c. Workbench — open Spem items for this target.
 
-   e. Change frequency and last modifier.
+   d. Change frequency and last modifier.
 
    ```console
    git log --follow --oneline -- <target>
    ```
 
-   f. File size and encoding.
+   e. File size and encoding.
 
    ```console
    wc -c <target>
