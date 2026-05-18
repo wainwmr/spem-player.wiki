@@ -132,7 +132,7 @@ These branches are intentional orphans — do not flag as anomalies or ask about
      - If count < limit:
        a. Offer the user the list of parked branches, oldest first.
        b. For each one the user approves (stop when Review count reaches limit):
-          - Open the PR following `method-publish` steps 6–7 (source,
+          - Open the PR following `method-publish` steps 4–5 (source,
             target, `Fixes #NNN`, verify).
           - Move the board item from **In Progress** to **Review**.
           - Close the Workbench item:

@@ -112,7 +112,7 @@ Bob gives recommendations on:
 - Whether the area proposals in Step 6 are justified by current needs.
 - Whether the index structure in `Architecture.md` is scalable.
 
-Kimi translates Bob's recommendations into concrete actions:
+The agent translates Bob's recommendations into concrete actions:
 
 - Approve structural edits → proceed to Step 8.
 - Modify structural edits → revise and re-consult.

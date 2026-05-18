@@ -90,13 +90,13 @@ Bob does a quick sanity check on the approved draft:
 - Is the body likely to be understood by someone reading it in two weeks?
 - Is it obviously duplicative of a recent open ticket?
 
-Kimi translates Bob's recommendations into concrete actions:
+The agent translates Bob's recommendations into concrete actions:
 
 - If Bob flags nothing significant → proceed.
 - If Bob suggests a minor title tweak → apply it and note in the handover document. Do not re-present to the user; ticket quality rules will catch deviations at specification time.
 - If Bob flags a likely duplicate → run Step 5 (duplicate scan) before creation, even for non-bug tickets.
 
-Kimi verifies that every topic Bob advised on has a corresponding concrete action. The user must never be asked to answer Bob's questions.
+The agent verifies that every topic Bob advised on has a corresponding concrete action. The user must never be asked to answer Bob's questions.
 
 ### Step 3: Finalise title and body
 

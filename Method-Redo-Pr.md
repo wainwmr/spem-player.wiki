@@ -203,14 +203,14 @@ Bob gives recommendations on:
 - Whether to bundle closely related changes or keep the rework atomic.
 - Commit strategy for the rework.
 
-Kimi translates Bob's recommendations into concrete actions mapped to subsequent steps:
+The agent translates Bob's recommendations into concrete actions mapped to subsequent steps:
 
 - Testing approach → which existing tests to modify and which new tests to add (feeds Step 7: implement changes).
 - Additional tests → specific test cases beyond what Mark asked (feeds Step 7: implement changes).
 - Bundling → whether rework stays atomic or absorbs related changes (feeds Step 7: implement changes).
 - Commit strategy → number of commits and their contents (feeds Step 7: commit).
 
-Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in the handover document under `## Step 5 — Consult Bob`. She then proceeds with Step 6.
+The agent verifies that every topic Bob advised on has a corresponding concrete action, records the mapping in the handover document under `## Step 5 — Consult Bob`, and then proceeds with Step 6.
 
 ### After Step 5, the handover document must contain
 
@@ -230,7 +230,7 @@ Kimi verifies that every topic Bob advised on has a corresponding concrete actio
 ### Before starting Step 6, verify the following are present in the handover document
 
 - [ ] `## Lessons` section with ticket number, Mark's feedback, assessment, root cause, and prevention
-- [ ] `## Bob Consultation` section with Kimi's question, Bob's response, and Kimi's synthesis
+- [ ] `## Bob Consultation` section with the agent's question, Bob's response, and the agent's synthesis
 - [ ] `## Starting Branch` recorded
 
 If any are missing, return to the missing step. Do not proceed.

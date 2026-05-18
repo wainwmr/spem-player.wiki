@@ -494,7 +494,9 @@ Start work on a ticket. See `tests-local/method-work.md`.
 publish <branch-name>
 ```
 
-Publish a feature branch as a PR. See `tests-local/method-publish.md`.
+Open a PR for a branch already pushed to origin: check the Review queue,
+open the PR if space allows, update the board. Branch must be pushed before
+calling. See `tests-local/method-publish.md`.
 
 ```text
 report
@@ -510,7 +512,7 @@ ticket-status
 Print ticket status summary. See `tests-local/method-ticket-status.md`.
 
 ```text
-bug-hunt <target> [--pr]
+bug-hunt <target>
 ```
 
 Systematic logic-error hunt. Treatment (per-file, group, or manual) is looked up from `wiki/Architecture.md`. See `tests-local/method-bug-hunt.md`.

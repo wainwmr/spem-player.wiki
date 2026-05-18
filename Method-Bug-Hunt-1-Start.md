@@ -41,12 +41,11 @@ require no dev tools.
    - If multiple rows with conflicting treatments: apply tiebreaker
      (per-file > group-\* > manual). Record the conflict in HANDOVER.
 
-4. Note treatment, architecture page, and mode.
+4. Note treatment and architecture page.
 
    Record:
    - Treatment: `per-file` | `group-*` | `manual`
    - Architecture page name (or "none")
-   - Mode: `ticket` (default) or `PR` (if `--pr` was passed at entry)
 
 5. Read the architecture sub-page (if it exists).
 

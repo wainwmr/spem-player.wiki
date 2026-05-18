@@ -131,7 +131,7 @@ Bob gives recommendations on:
 - Whether the Difficulty rating matches the test and implementation effort.
 - If an open PR overlap was found in Step 1, whether the tickets should be bundled or sequenced.
 
-Kimi translates Bob's recommendations into concrete actions mapped to subsequent steps:
+The agent translates Bob's recommendations into concrete actions mapped to subsequent steps:
 
 - Root cause assessment → whether to strengthen or revise the root cause section (feeds Step 8: write specification).
 - Test plan specificity → which tests to add, remove, or rephrase (feeds Step 8: write specification).
@@ -140,7 +140,7 @@ Kimi translates Bob's recommendations into concrete actions mapped to subsequent
 - Minimal change → whether the recommended fix should be simplified (feeds Step 8: write specification).
 - Bundling/sequencing → whether this ticket should wait for or include another (feeds Step 8: Dependencies section).
 
-Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in the handover document under `## Step 7 — Consult Bob`. She then proceeds with Step 8.
+The agent verifies that every topic Bob advised on has a corresponding concrete action, records the mapping in the handover document under `## Step 7 — Consult Bob`, and then proceeds with Step 8.
 
 The user must never be asked to answer Bob's questions.
 

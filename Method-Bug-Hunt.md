@@ -9,12 +9,10 @@ or manual) is determined in step 1 by reading `wiki/Architecture.md`.
 ## Invocation
 
 ```text
-bug-hunt <target> [--pr]
+bug-hunt <target>
 ```
 
 - `<target>` — a single file path or a group name (e.g. `ohm`, `sh`, `scss`)
-- `--pr` — PR mode: fix confirmed bugs immediately on a branch rather than
-  just filing tickets
 
 ## Flow
 

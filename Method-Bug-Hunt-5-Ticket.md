@@ -5,13 +5,6 @@ no bugs or tooling bugs were found in step 4.
 
 ## Steps
 
-0. Determine mode.
-
-   - If `--pr` flag was set at entry: **PR mode**
-   - Otherwise: **ticket mode** (default)
-
-   Mode is already recorded in HANDOVER from step 1 (start).
-
 1. For each confirmed bug or tooling bug.
 
    a. **Early duplicate scan.** Check the board for the same symptom before
@@ -33,13 +26,13 @@ no bugs or tooling bugs were found in step 4.
 
    c. **Bob review.**
 
-      High risk or PR mode (full alternating-turns dialogue):
+      High risk (full alternating-turns dialogue):
       - "Can I reproduce this from the steps?"
       - "Is the symptom described in terms I would use?"
       - "Is the acceptance criterion something I can verify?"
       - Deeper challenge on root cause and scope.
 
-      Low risk and ticket mode (abbreviated):
+      Low risk (abbreviated):
       - "Can I reproduce this from the steps?"
       - "Is the symptom described in terms I would use?"
       - "Is the acceptance criterion something I can verify?"
@@ -55,17 +48,12 @@ no bugs or tooling bugs were found in step 4.
 
    h. Move ticket to Specified.
 
-   i. **If PR mode:** create branch, write fix, write passing test, then run
-      `method-publish.md`.
-
-   j. Delete any specification test code from the working tree if it was not
-      committed to a PR branch.
+   i. Delete any specification test code from the working tree.
 
 2. Update HANDOVER.
 
    In the Tickets block, fill in:
    - Created (numbers and titles)
    - Duplicates found (numbers and actions taken)
-   - Mode (ticket / PR)
 
    Update Submethod timings: Ticket timestamp.

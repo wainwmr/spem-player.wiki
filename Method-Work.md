@@ -27,7 +27,7 @@ At the end of each step, append the step number and a structured summary to the 
    - Check the current branch: `git branch --show-current`. Record it in the handover document under `## Starting Branch` so a future session knows where to return if compaction occurs.
    - Verify `upstream` and `origin` remotes exist.
 
-   This step exists so the agent can run humanless for steps 1–19. The user is only interrupted if the starting state is unsafe.
+   This step exists so the agent can run humanless for steps 1–15. The user is only interrupted if the starting state is unsafe.
 
 1. Read all relevant material.
 
@@ -60,26 +60,20 @@ At the end of each step, append the step number and a structured summary to the 
    - Whether overlapping open PRs create a sequencing risk.
    - Whether contradictions or gaps identified in Step 2 require clarification before coding.
 
-   Kimi translates Bob's recommendations into concrete actions mapped to subsequent steps:
+   The agent translates Bob's recommendations into concrete actions mapped to subsequent steps:
 
-   - Bundling → which tickets are included in this branch (feeds Step 6: move bundled tickets to In Progress; Step 11: loop back for each bundled ticket).
-   - Testing approach → which test files to write or modify (feeds Step 7: write unit/e2e tests).
-   - Branch name → exact branch name (feeds Step 5: create feature branch).
-   - Commit strategy → how many commits and what each contains (feeds Step 10: commit).
+   - Bundling → which tickets are included in this branch (feeds Step 5: move bundled tickets to In Progress; Step 9: loop back for each bundled ticket).
+   - Testing approach → which test files to write or modify (feeds Step 6: write unit/e2e tests).
+   - Branch name → exact branch name (feeds Step 4: sync and create feature branch).
+   - Commit strategy → how many commits and what each contains (feeds Step 9: commit).
    - Overlap risk → whether to proceed, wait, or rebase (feeds Step 4: sync with origin/main).
    - Spec gaps → whether to proceed, clarify with Mark, or adjust the scope.
 
-   Kimi verifies that every topic Bob advised on has a corresponding concrete action. She records the mapping in the handover document under `## Step 3 — Consult Bob`. She then proceeds with Step 4.
+   The agent verifies that every topic Bob advised on has a corresponding concrete action, records the mapping in the handover document under `## Step 3 — Consult Bob`, and then proceeds with Step 4.
 
    The user must never be asked to answer Bob's questions.
 
-4. Run `sync` before starting work.
-
-   - Run the full `sync` method (`tests-local/method-sync.md`). This fetches, rebases, pushes to fork, restores stashes, and checks `package-lock.json`.
-   - If `package-lock.json` changed during the rebase, `npm install` is run automatically as part of sync.
-   - If rebase conflicts: resolve them, then run `git diff --check` to detect leftover conflict markers (`<<<<<<<`, `=======`, `>>>>>>>`). Fix any markers and re-run the check before continuing.
-
-5. Verification gate and branch creation.
+4. Sync and create branch.
 
    Before creating the feature branch, verify the following are present in the handover document:
 
@@ -89,51 +83,52 @@ At the end of each step, append the step number and a structured summary to the 
 
    If any are missing, return to the missing step. Do not proceed.
 
+   Run the full `sync` method (`tests-local/method-sync.md`). This fetches, rebases, pushes to fork, restores stashes, and checks `package-lock.json`.
+
+   - If `package-lock.json` changed during the rebase, `npm install` is run automatically as part of sync.
+   - If rebase conflicts: resolve them, then run `git diff --check` to detect leftover conflict markers (`<<<<<<<`, `=======`, `>>>>>>>`). Fix any markers and re-run the check before continuing.
+
    Create a feature branch from `origin/main`:
 
    - Use the name Bob agreed: `authorname/<issue>-<brief-description>` (per `doc/CONTRIBUTING.md`).
    - Record the starting branch in the handover document before checkout (see Step 0).
 
-6. Prepare board.
+5. Prepare board.
 
    - Run `method-ensure-board-fields.md` for the ticket.
    - If Type, Area, or Difficulty are missing, infer and set them before proceeding.
    - Set the primary ticket status to **In Progress** on the board. If bundling, move all bundled tickets to In Progress.
 
-7. Write tests in accordance with guidance from step 3. Run the test and confirm they fail (red).
+6. Write tests in accordance with guidance from step 3. Run the test and confirm they fail (red).
 
    - For UI, Controls, or Audio tickets, verify the feature in a real browser with Playwright. Cover the interaction end-to-end, playback state if applicable, and keyboard shortcuts against browser defaults. Run in Chromium, Firefox, and WebKit.
    - Ensure `npm run build:ohm` has been run if tests import the Ohm grammar bundle.
 
-8. Write the fix.
+7. Write the fix.
 
-9. Rerun all tests and confirm they pass (green).
+8. Rerun all tests and confirm they pass (green).
 
-    - Run the full Vitest suite to catch regressions.
-    - Run `npm run lint` and `npx tsc --noEmit` to catch static errors that Vitest might miss.
-    - Run e2e tests if Playwright tests were added. Ensure `npm run build` has been run first and browser binaries are installed.
-    - If `npm run build` fails due to pre-existing formatting issues in unrelated files, use `npx vite build` to verify the production build. Do not reformat unrelated files.
-    - **Mid-work rebase:** if the branch has been active for more than one session or `origin/main` has new commits since Step 4, rebase onto `origin/main` now and rerun the full test suite. Resolve conflicts with `git diff --check` as in Step 4.
+   - Run the full Vitest suite to catch regressions.
+   - Run `npm run lint` and `npx tsc --noEmit` to catch static errors that Vitest might miss.
+   - Run e2e tests if Playwright tests were added. Ensure `npm run build` has been run first and browser binaries are installed.
+   - If `npm run build` fails due to pre-existing formatting issues in unrelated files, use `npx vite build` to verify the production build. Do not reformat unrelated files.
+   - **Mid-work rebase:** if the branch has been active for more than one session or `origin/main` has new commits since Step 4, rebase onto `origin/main` now and rerun the full test suite. Resolve conflicts with `git diff --check` as in Step 4.
 
-10. Commit.
+9. Commit.
 
-    - One commit per coherent thought: the fix, the tests, or a trivial refactor.
-    - Write a clear commit message: `fix:`, `feat:`, `docs:`, `refactor:` prefix, imperative mood, no period at the end.
-    - Do not amend commits that have already been pushed. Add new commits on top for corrections.
+   - One commit per coherent thought: the fix, the tests, or a trivial refactor.
+   - Write a clear commit message: `fix:`, `feat:`, `docs:`, `refactor:` prefix, imperative mood, no period at the end.
+   - Do not amend commits that have already been pushed. Add new commits on top for corrections.
+   - If bundling additional tickets, loop back to step 6 for each ticket and repeat steps 6-9.
 
-11. If bundling additional tickets, loop back to step 7 for each ticket and repeat steps 7-10 on the same branch.
-
-12. Handover checkpoint.
+10. Handover checkpoint.
 
     - Write progress to the handover document: commits made, tests status, any blockers.
-    - This preserves state across compaction before the publish step performs rebase or force-push.
+    - This preserves state across compaction and across the UI sign-off pause below.
 
-13. Publish. Follow `method-publish.md`.
+11. Update documentation.
 
-    - After the PR is successfully opened, move the board item from **In Progress** to **Review**.
-    - This is the developer's out-tray: the PR is open and awaiting Mark's review.
-
-14. Update refactor reports for every file touched.
+    **Refactor reports** — for every file touched:
 
     - Refresh the commit hash and file hash.
     - Update the `Updated:` date to the current local time. Get the datetime from the system; do not use cached or assumed times. Run `[System.DateTime]::Now.ToString("yyyy-MM-dd HH:mm:ss")`.
@@ -142,9 +137,7 @@ At the end of each step, append the step number and a structured summary to the 
     - Add any new tickets created during the work.
     - Validate and push the wiki.
 
-15. Architecture documentation reconciliation.
-
-    Review whether the ticket revealed cross-cutting architectural knowledge.
+    **Architecture documentation** — review whether the ticket revealed cross-cutting architectural knowledge.
 
     - Does the knowledge explain how multiple files or components interact?
     - Would a future agent working on a different ticket in the same area need to know this?
@@ -154,16 +147,54 @@ At the end of each step, append the step number and a structured summary to the 
 
     Record in the handover document whether architecture docs were updated.
 
-16. Tidy and return.
+12. Pre-publish checks.
 
-    - Delete temporary files in `temp/` and `probes/`. Do not delete refactor reports or method files.
-    - `git checkout <starting-branch>`. Use the branch recorded in Step 0. If that branch no longer exists, default to `main`.
+    - Verify the working tree is clean: `git status --short`.
+    - Verify `origin/main` has not moved since branching:
+      `git merge-base --is-ancestor origin/main HEAD`. If it has, rebase onto
+      `origin/main`, resolve conflicts with `git diff --check`, and rerun the
+      full test suite before continuing.
+    - Push the branch to origin: `git push -u origin <branch-name>`.
 
-17. Post-mortem and item capture.
+13. UI sign-off gate.
 
-    After the PR is published and the board is updated, review the session for process gaps before deciding whether any item is needed.
+    Check the ticket's Area field (set in step 5).
 
-    ### 17a. Consult Bob
+    - If Area is **not** one of UI, Score, Canvas, Controls, Audio: skip this
+      step and proceed to step 14.
+    - If Area **is** one of UI, Score, Canvas, Controls, Audio:
+      - Start the dev server: `npm run dev`.
+      - List the UI-facing changes on this branch (files and a one-line
+        description of each visible change).
+      - Pause and tell the user: "UI sign-off needed. Changes are listed above.
+        Start the dev server, review in a browser, then reply 'sign off' to
+        proceed or describe what needs fixing."
+      - Wait for explicit sign-off before continuing.
+      - If the user requests fixes: implement them as one or more new commits,
+        rerun tests (step 8), update refactor report hashes (step 11), then
+        re-present this step.
+      - Record in the handover document: UI sign-off received, date/time,
+        any fix commits made.
+
+14. Publish. Follow `method-publish.md`.
+
+    - The branch has already been pushed in step 12. Publish opens the PR,
+      checks the queue, and updates the board.
+    - After the PR is successfully opened, the board item moves from
+      **In Progress** to **Review** (handled inside method-publish.md).
+    - This is the developer's out-tray: the PR is open and awaiting Mark's
+      review.
+
+15. Wrap up.
+
+    Delete temporary files in `temp/` and `probes/`. Do not delete refactor
+    reports or method files. Run `git checkout <starting-branch>` (use the
+    branch recorded in Step 0; if it no longer exists, default to `main`).
+
+    After the PR is published and the board is updated, review the session for
+    process gaps before deciding whether any item is needed.
+
+    ### 15a. Consult Bob
 
     The agent plays both roles.
 
@@ -179,7 +210,7 @@ At the end of each step, append the step number and a structured summary to the 
     - One-off glitches → record in the handover document only; no persistent item.
     - Repeatable process gaps or method gaps → create a Workbench item via `python scripts/workbench.py add "<title>" --type Meta --source method-work`.
 
-    ### 17b. Decision gate
+    ### 15b. Decision gate
 
     Create a Workbench item **only** if the session reveals a tool, script, or method that needs retooling. An item is a todo, not a historical record. The goal is zero open items.
 
@@ -190,7 +221,7 @@ At the end of each step, append the step number and a structured summary to the 
     1. Run `python scripts/workbench.py add "<title>" --type Meta --source method-work --body <body>`. See `tests-local/method-item.md` for the procedure.
     2. Also write session continuity notes to the handover document.
 
-    ### 17c. Session continuity notes
+    ### 15c. Session continuity notes
 
     Write to the handover document under `## Lessons`:
 
