@@ -1,14 +1,16 @@
 # Architecture — Test
 
 - **Generated:** 2026-05-16 (stub)
-- **Updated:** 2026-05-16
-- **Commit:** _stub — to be populated by first bug-hunt covering these files_
+- **Updated:** 2026-05-18
+- **Commit:** c0b846e
 
 This page documents the test architecture — unit tests via Vitest, end-to-end tests via Playwright, and shared dependencies. It is the canonical reference for any ticket touching `src/test/`, `e2e/`, or the test configuration.
 
 ## Overview
 
-_(stub — populated by bug-hunt sessions)_
+The project uses two test layers: Vitest for unit tests (jsdom environment) and Playwright for end-to-end browser tests (real Chromium). There is no integration test layer between them.
+
+Unit tests cover individual modules in isolation. E2E tests cover user-facing paths through the full application. The e2e suite is small (3 files, ~15 tests) and focuses on smoke tests and boundary navigation.
 
 ## Files in scope
 
@@ -18,19 +20,39 @@ _(stub — populated by bug-hunt sessions)_
 
 ## Test pyramid
 
-_(stub — populated by bug-hunt sessions; expected: which behaviours are unit-tested vs e2e, jsdom limitations, MusicElement lifecycle constraints)_
+**Unit tests (Vitest + jsdom):**
+- Fast, run in Node.js with mocked DOM.
+- Cover module-level behaviour: parsing, state transitions, utility functions.
+- jsdom limitations: no layout engine, no CSS custom property computation unless explicitly mocked, no Web Audio API.
+
+**E2E tests (Playwright + Chromium):**
+- Slow, run against a built application served on `http://localhost:4173`.
+- Cover user paths: page load, interaction, keyboard input, URL state.
+- Only Chromium is installed in the CI/dev environment. Firefox and WebKit tests fail with missing binary errors unless `npx playwright install` is run for those engines.
+
+**Not covered:**
+- Audio playback (no e2e test clicks play).
+- Canvas interaction (no e2e test simulates hover or click on `music-canvas`).
+- SVG score loading verification (page-load test checks element visibility, not SVG content).
+- Mobile/touch behaviour (ticket #10 is unverified by e2e).
 
 ## Prerequisites
 
-Per CLAUDE.md:
+Per `AGENTS.md`:
 
 - `npm run build:ohm` must be run at least once before unit tests pass.
 - `npx playwright install chromium` must be run after `npm install` before E2E tests.
 
 ## Coverage
 
-_(stub — populated by bug-hunt sessions)_
+- Vitest coverage is reported via `@vitest/coverage-v8`.
+- E2E tests are excluded from coverage reporting.
+- `canvas` and `jsdom` are available in the unit test environment.
 
 ## Known fragility
 
-_(stub — populated by bug-hunt sessions; expected topics: Ohm bundle staleness causing test failures, jsdom DOM lifecycle, Playwright flakiness)_
+- **Ohm bundle staleness:** if `src/ohmjs/ly-grammar.ohm` changes but `npm run build:ohm` is not rerun, unit tests that depend on the grammar will pass against stale bundles.
+- **Stale build risk:** e2e tests run against the preview server. If a previous build is still running, tests may pass against stale code. See ticket #239.
+- **Browser binary gaps:** only Chromium is installed. Firefox and WebKit tests are skipped by default in this environment.
+- **jsdom DOM lifecycle:** custom elements may not fully initialise in jsdom the same way they do in a real browser. Event timing and `attributeChangedCallback` firing order can differ.
+- **Test asserting buggy behaviour:** `e2e/smoke.spec.ts` asserts that bar input clamps to 137, but `e2e/bar-navigation.spec.ts` confirms bar 139 is valid. This discrepancy suggests the test documents incorrect application behaviour rather than verifying correct behaviour. See Workbench #121.
