@@ -59,6 +59,9 @@ Run project-specific startup checks for the Spem Player project.
      5. Branch tidy candidates (if any).
      6. Workbench items the user chose to address.
      7. Mark's recent activity and focus (always include, even if quiet).
+     8. Bug hunt queue: read `tests-local/bughunt-queue.json`, show the next three
+        targets with empty `status` (lowest priority numbers), each with its reason.
+        If any entry has a non-empty `status`, note it: "Active: <target> — <status>".
    - If nothing significant changed, say so in one sentence.
    - End with a concrete question or next-step suggestion.
 

@@ -21,7 +21,17 @@ require no dev tools.
    If dirty: ask the user whether to stash, commit, or abort. Do not proceed
    until the tree is clean.
 
-2. Clear leftover probes.
+2. Mark target as running in the queue.
+
+   Read `tests-local/bughunt-queue.json`. Find the entry whose `target` matches
+   the resolved target (exact string match). Set its `status` to `"running: <agent>"`,
+   where `<agent>` is your own name (Claude, Kimi, or Copilot). Write the file back.
+
+   If no matching entry exists, add one with `priority` set to the current lowest
+   priority + 1, `reason` set to `"Added at runtime — not in original queue"`,
+   `status` set to `"running: <agent>"`, and `last_run` set to null.
+
+3. Clear leftover probes.
 
    ```console
    ls probes/
@@ -29,7 +39,7 @@ require no dev tools.
 
    Delete any leftover probe files from a prior session.
 
-3. Look up target in Architecture.md.
+4. Look up target in Architecture.md.
 
    Read `wiki/Architecture.md`. Find the row(s) whose Related files column
    matches the target file(s).
@@ -41,19 +51,19 @@ require no dev tools.
    - If multiple rows with conflicting treatments: apply tiebreaker
      (per-file > group-\* > manual). Record the conflict in HANDOVER.
 
-4. Note treatment and architecture page.
+5. Note treatment and architecture page.
 
    Record:
    - Treatment: `per-file` | `group-*` | `manual`
    - Architecture page name (or "none")
 
-5. Read the architecture sub-page (if it exists).
+6. Read the architecture sub-page (if it exists).
 
    Note known bugs, fragility notes, DOM lifecycle constraints, coverage gaps,
    and cross-cutting implications. If the sub-page is a stub, fall back to the
    Architecture.md table row notes and flag the gap to the user.
 
-6. Write HANDOVER to `temp/HANDOVER-CLAUDE.md` (agent-scoped; no target suffix).
+7. Write HANDOVER to `temp/HANDOVER-CLAUDE.md` (agent-scoped; no target suffix).
 
    Use the template below. Fill in all fields in the Target block. Leave
    Survey, Findings, Tickets, Report, and Tidy blank for now.

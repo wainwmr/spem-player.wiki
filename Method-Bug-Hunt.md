@@ -10,9 +10,21 @@ or manual) is determined in step 1 by reading `wiki/Architecture.md`.
 
 ```text
 bug-hunt <target>
+bug-hunt next
 ```
 
 - `<target>` — a single file path or a group name (e.g. `ohm`, `sh`, `scss`)
+- `next` — resolve the target automatically from `tests-local/bughunt-queue.json`
+
+### Resolving `next`
+
+1. Read `tests-local/bughunt-queue.json`.
+2. Find the entry with the lowest `priority` value where `status` is empty.
+   Skip any entries where `status` is non-empty (another agent is running them).
+3. Tell the user: "Next target: `<target>` (priority <N>) — <reason>. Proceeding."
+4. Use that `target` value for all subsequent steps.
+
+If every entry has a non-empty `status`, tell the user and stop.
 
 ## Flow
 

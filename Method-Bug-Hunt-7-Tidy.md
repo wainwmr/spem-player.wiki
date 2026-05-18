@@ -41,7 +41,31 @@ Probe cleanup, session file cleanup, Workbench gap items, and Bob post-mortem.
    python scripts/workbench.py add "<title>" --type Meta --source method-bug-hunt-7-tidy
    ```
 
-5. Bob post-mortem.
+5. Update the bug hunt queue.
+
+   Read `tests-local/bughunt-queue.json`. Find the entry for the current target.
+
+   - Set `last_run` to today's date (YYYY-MM-DD).
+   - Clear `status` to `""`.
+   - Write the file back.
+
+   Then re-rank all entries where `status` is empty. Considerations (keep this
+   loose — no fixed formula, some randomness is fine):
+
+   - Entries with `last_run: null` should generally rank higher than those with
+     a date.
+   - More time since `last_run` increases priority.
+   - Open Workbench items that mention a target push it up.
+   - The just-completed target should not immediately return to the top unless
+     there is a strong reason (e.g. many bugs found, open investigation items).
+   - Targets with recent relevant code changes (visible in `git log`) may
+     warrant a sooner re-scan.
+
+   Update the `priority` field on every entry with empty `status` to reflect
+   the new order (1 = next to run). Entries with non-empty `status` keep their
+   current priority unchanged.
+
+6. Bob post-mortem.
 
    Play developer and Bob in alternating turns.
 
@@ -51,7 +75,7 @@ Probe cleanup, session file cleanup, Workbench gap items, and Bob post-mortem.
    Capture candid observations. Do not filter for politeness. Write key
    post-mortem findings to HANDOVER.
 
-6. Update HANDOVER.
+7. Update HANDOVER.
 
    In the Tidy block, fill in:
    - Probes deleted: yes | no
