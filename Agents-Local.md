@@ -476,7 +476,8 @@ and since when. Exits 0 if free, 1 if held.
 claim workspace [--operation <label>]
 ```
 
-Claim the workspace lock for this agent. Blocks until the lock is free (default
+Claim the workspace lock under this agent's name (CLAUDE, KIMI, or COPILOT —
+whichever window you are working in). Blocks until the lock is free (default
 timeout: 5 minutes). Use `--operation` to label the intent (default: `manual`).
 Implemented by `python scripts/workspace.py claim <AGENT> <branch> <operation>`.
 
