@@ -152,7 +152,8 @@ python scripts/ticket.py "Fix canvas click returning wrong bar on narrow viewpor
 Before proceeding, confirm:
 
 - [ ] The issue URL resolves (`gh issue view <number>`).
-- [ ] The board item exists (`gh project item-list 2 --owner wainwmr --format json` and grep for the issue number).
+- [ ] The board item exists (`gh project item-list 2 --owner wainwmr --limit 200 --format json`
+  and grep for the issue number; verify `totalCount` matches item count before concluding).
 - [ ] Status is **Todo**.
 
 If any check fails, diagnose and recover:
