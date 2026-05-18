@@ -52,6 +52,10 @@ Run project-specific startup checks for the Spem Player project.
    - Combine all findings (sync state, Mark activity, ticket status, branch tidy,
      Workbench items) into a single briefing.
    - Priority order:
+     0. Agent activity: read `temp/agent-activity.json` if it exists. For each key
+        that is not stale (live PID and recent timestamp), surface it:
+        "Active: <key> — <agent> (PID <pid>, since <since>)". This warns the user
+        that another agent is currently running a guarded operation.
      1. Actions required (respond to PR feedback, avoid conflicting files).
      2. New upstream work that affects your tickets.
      3. PR status changes.
