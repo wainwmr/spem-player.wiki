@@ -54,9 +54,19 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
      work (mutating tool calls, detailed research, architecture discussions,
      ticket work).
 
-   - Once you find significant work, **go back further still** to ensure you
-     capture the full context that led into it. The goal is to reconstruct the
-     complete narrative, not just the endpoint.
+   - Once you have found the compaction or significant work, read backwards
+     through the session transcript to build context. Stop at whichever of
+     these comes first:
+
+     1. **A handover write** — a tool call that writes to
+        `temp/HANDOVER-CLAUDE.md` (or the Kimi/Copilot equivalent). If found,
+        read the content that was written; it is a pre-compaction state
+        snapshot and you need not look further back.
+     2. **The beginning of the session file** — no more history to read.
+     3. **One hour before the compaction timestamp** — or one hour before the
+        earliest activity found if no compaction marker was located.
+
+     Do not read further back than these bounds.
 
    - If you exhaust all sessions without finding any compaction marker or
      significant work, report what you searched and stop.
