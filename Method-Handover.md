@@ -10,6 +10,10 @@ the report is complete. Record what you know now in the briefest form that
 will make sense to a fresh context, then stop. A rough handover that survives
 compaction is better than a perfect one that does not.
 
+**Lint exception:** Do not run markdownlint on the handover file or any file
+edited solely to support the handover. Speed is the priority. The handover
+file is transient and never committed to the main repo.
+
 ## Agent handover files
 
 Each agent writes to its own handover file in `temp/`:

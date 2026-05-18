@@ -94,69 +94,7 @@ Runs `build/buildScores.mjs` (Node.js), which iterates over all `Choir*.ly` file
 
 ## Entry (index.html)
 
-File: `index.html`
-
-The single-page application shell. Defines the document structure, loads module scripts, hosts custom element tags, and contains static content (help panel, feedback modal, Netlify form).
-
-### Custom element host tags
-
-Four autonomous custom elements are declared:
-
-- `<music-score>` — SVG sheet music display
-- `<music-canvas>` — Canvas 2D overview of all 40 parts
-- `<music-controls>` — Audio playback controls
-- `<music-canvas-watcher>` — Footer status line
-
-These tags are not void elements in HTML5 and should have explicit closing tags (`</music-score>` etc.). Browsers auto-close them, but the markup is technically invalid without closers.
-
-### Script loading order
-
-Module scripts load in dependency order:
-
-1. `src/ts/common.ts` — shared types and utilities
-2. `src/ts/music-classes.ts` — domain models
-3. `src/ts/lily.ts` — Ohm.js grammar and LilyPond parsing
-4. `src/ts/MusicCanvas.ts` — deferred
-5. `src/ts/MusicControls.ts` — deferred
-6. `src/ts/MusicScore.ts` — deferred
-7. `index.ts` — application bootstrap, deferred
-
-The first three scripts have no `defer` attribute, but `type="module"` implies defer by default. The explicit `defer` on scripts 4-7 is redundant but harmless.
-
-### Placeholders consumed by `html-version` plugin
-
-The Vite `html-version` plugin replaces placeholders at build time:
-
-- `%VERSION%` → `package.json` version (with branch suffix on non-main branches)
-- `%YEAR%` → current year
-- `%BRANCH%` → branch name, consumed by `data-branch="%BRANCH%"` on `<body>` (removed on `main`)
-
-### Meta tags and assets
-
-- `charset="UTF-8"` and `viewport` are standard
-- Favicon set: `apple-touch-icon.png`, `favicon-32x32.png`, `favicon-16x32.png`
-- `site.webmanifest` for PWA support
-- No `<meta name="description">` for SEO
-
-### External scripts
-
-- Google Fonts via `@import` in `<style>` (render-blocking)
-- Google Analytics (`gtag.js`) — placed between `</head>` and `<body>`, suboptimal
-- Cloudflare Web Analytics — deferred, in `<head>`
-- Buy Me a Coffee button script — loaded twice (help panel and feedback modal)
-
-### Static content
-
-- **Help panel** (`#help`): keyboard shortcuts table, Buy Me a Coffee button, version/copyright footer
-- **Feedback modal** (`#feedback-modal`): star rating, message textarea, Netlify form submission
-- **Hidden Netlify form** (`name="feedback"`): honeypot field for bot protection
-
-### Fragility notes
-
-- Duplicate BMC script may not be idempotent; second execution could create duplicate buttons or overwrite state.
-- Missing `<main>` landmark affects screen reader navigation.
-- Custom element tags without explicit closers are invalid HTML5.
-- Commented-out dead code (lines 181-188) should be removed.
+_(stub — populated by bug-hunt sessions; expected topics: custom element host tags, version/branch placeholders consumed by `html-version` plugin, meta tags, asset references)_
 
 ## SCSS (style.scss)
 
