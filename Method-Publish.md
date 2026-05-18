@@ -49,6 +49,12 @@ Run this from the feature branch.
      - Tell the user: "Review queue has N items (limit is L) — deferring PR for
        `<branch-name>`."
      - Push a backup to fork: `git push fork <branch-name>`.
+     - Add the `pr park` label to the ticket:
+
+       ```console
+       gh issue edit <NNN> --add-label "pr park" --repo wainwmr/spem-player
+       ```
+
      - Create a Workbench item to track the parked branch:
 
        ```console
@@ -60,6 +66,13 @@ Run this from the feature branch.
    - If count < limit: proceed to step 4.
 
 4. Open PR to `origin/main`.
+
+   - If the ticket has a `pr park` label (it was previously deferred), remove
+     it now:
+
+     ```console
+     gh issue edit <NNN> --remove-label "pr park" --repo wainwmr/spem-player
+     ```
 
    - The PR source is `wainwmr/spem-player:<branch-name>`.
    - The PR target is `wainwmr/spem-player:main`.
