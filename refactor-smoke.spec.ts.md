@@ -1,15 +1,16 @@
-- **Generated:** 2026-05-10 09:18 local time
-- **Updated:** 2026-05-12 22:45:56
-- **Commit:** d92c9f1
-- **Target file hash:** 5082fce38eed8e7d
+- **Generated:** 2026-05-18 21:37 UTC
+- **Updated:** 2026-05-18 21:37 UTC
+- **Commit:** c0b846e
+- **Scope:** e2e/smoke.spec.ts
+- **Target file hash:** d24a205dc40a07c82e972f765464ece2dc56914459f5a4f275ceb9f2d2924cec
 
 ## File-level summary
 
-`e2e/smoke.spec.ts` (96 lines) contains seven Playwright end-to-end smoke tests verifying basic application functionality: page load with custom elements, dark mode toggle, help panel open/close, URL parameter initialisation, keyboard digit selection, bar input validation, and keyboard shortcut leak prevention.
+`e2e/smoke.spec.ts` (116 lines) contains eight Playwright end-to-end smoke tests verifying basic application functionality: page load with custom elements, dark mode toggle, help panel open/close, help panel header overlap, URL parameter initialisation, keyboard digit selection, bar input validation, and keyboard shortcut leak prevention.
 
 ## Code character
 
-Low error proneness. The tests are minimal and focused. The dominant risk is insufficient coverage of critical user paths.
+Low error proneness. The tests are minimal and focused. The dominant risk is insufficient coverage of critical user paths and boundary conditions.
 
 No markers, no console output, no commented-out code, no dead code.
 
@@ -24,11 +25,13 @@ No markers, no console output, no commented-out code, no dead code.
 - **Keyboard test is minimal:** Only digit "4" is tested. Attack vector: break handling for digits 1–3 or 5–8 and observe the smoke test still passes.
 - **Bar input validation tested:** `fill("999")` and `fill("-5")` verify clamping to max and min bar values. Attack vector: remove clamping in `#handleControlsChanged()` and observe the test fails.
 - **Keyboard leak tested:** `fill("2")` on the bar input verifies choir does not change. Attack vector: remove `class="control"` from the bar input and observe the test fails.
+- **URL params test is shallow:** Only tests `/?choir=3&part=2&bar=10`. Attack vector: break handling for `part=all`, `bar=0`, `bar=139`, or `recording=1` and observe the smoke test still passes.
+- **Dark mode test assumes initial state:** Expects body to start without `light-theme` class. Attack vector: set system preference or localStorage to light mode and observe the test fails.
 
 ## Test coverage
 
 - **File:** `e2e/smoke.spec.ts` itself.
-- **Status:** 7 tests pass when run against a working build.
+- **Status:** 8 tests pass when run against a working build on Chromium. Firefox and WebKit browsers are not installed in this environment.
 - **Coverage:** N/A (e2e tests are excluded from Vitest coverage reporting).
 
 ## Call frequency
@@ -38,6 +41,10 @@ No markers, no console output, no commented-out code, no dead code.
 - `page.keyboard.press` — called in the keyboard digit test to simulate user input.
 - `page.locator(...).click` — called in dark mode and help panel tests to simulate user interaction.
 - All tests run against the local preview server (`http://localhost:4173`) configured in `playwright.config.ts`.
+
+## Static analysis findings
+
+None. No lint errors. Playwright types resolve correctly.
 
 ## Refactor items
 
@@ -65,10 +72,51 @@ No test simulates hover or click on the canvas.
 
 **Recommended fix:** add a smoke test that clicks a canvas cell and verifies the bar and choir update in `music-controls`.
 
+### 4. URL parameters test is shallow
+
+**Location:** Lines 67–75.
+
+The URL params test only exercises `/?choir=3&part=2&bar=10`. It does not test boundary values (`bar=0`, `bar=139`), string values (`part=all`), recording selection (`recording=1`), or invalid inputs (non-numeric, negative, too large).
+
+**Recommended fix:** add assertions for `part=all`, boundary bar values, and invalid param handling.
+
+### 5. Keyboard digit test is shallow
+
+**Location:** Lines 77–86.
+
+Only digit "4" is tested. Digits 0, 1, 8 (boundaries) and 9 (out of range) are not covered.
+
+**Recommended fix:** add assertions for boundary digits and verify that out-of-range digits are ignored.
+
+### 6. Dark mode test assumes initial state
+
+**Location:** Lines 13–28.
+
+The test assumes the body starts without the `light-theme` class. If the user's system preference is light mode, or if localStorage persists a previous selection, the test will fail.
+
+**Recommended fix:** reset localStorage/state before the test, or make the assertion conditional on the expected initial state.
+
+### 7. Bar input clamping test may document incorrect behaviour
+
+**Location:** Lines 102–115.
+
+The test expects `bar="137"` when `999` is entered. However, `bar-navigation.spec.ts` confirms that bar 139 is valid and accessible via URL parameters. The clamping to 137 is derived from `barCount = 138` in `lily.ts`, which may be an off-by-one error.
+
+**Recommended fix:** verify whether `barCount` in `lily.ts` should be 140 (bars 0–139). If so, update the smoke test expectation to `bar="139"` and fix the clamping logic in `MusicControls.ts`.
+
 ## Investigation items
 
-None identified.
+### I1. Bar input max value discrepancy
+
+**Location:** `e2e/smoke.spec.ts` lines 102–115 (assertion); `src/ts/lily.ts` line 340 (`barCount` calculation); `src/ts/MusicControls.ts` lines 161–163 (clamping).
+
+The smoke test asserts that bar input clamps to 137, and `bar-navigation.spec.ts` confirms bar 139 is valid. `barCount` is computed as `Math.floor(max_pos) - 1` where `max_pos` comes from LilyPond parsing. The maximum `pos` appears to be 139, yielding `barCount = 138` and clamped max = 137.
+
+**Evidence needed:** determine whether the piece should have 140 bars (0–139) or 138 bars (0–137). If 140, `barCount` is undercounting by 1 or 2. Compare `barCount` against `config.barno[0][config.barno[0].length - 1]` and the LilyPond source to verify the true bar count.
+
+**Related:** Workbench #54 (barCount off-by-one for different intro bar lengths).
 
 ## Already tracked
 
-None.
+- [#238](https://github.com/wainwmr/spem-player/issues/238) — (Todo) Configure Playwright outputDir to use a descriptive directory name.
+- [#239](https://github.com/wainwmr/spem-player/issues/239) — (Todo) Playwright e2e tests pass against stale build when preview server is already running.
