@@ -1,10 +1,10 @@
 # Refactor Report: build/buildScores.mjs
 
 - **Generated:** 2026-05-18 09:28 UTC
-- **Updated:** 2026-05-18 02:35 UTC
-- **Commit:** c0b846e
+- **Updated:** 2026-05-18 22:17 local
+- **Commit:** 7402247
 - **Scope:** build/buildScores.mjs
-- **Target file hash:** 860673a2a30b67d2b6b076b58bc87c54f5e9e24e4166fdd24d24421254e3332a
+- **Target file hash:** 8e507c134b37a62752725ddede91454aeb80ebfd3b6e5c943aa8f14405d3b7b5
 
 ## 1. File-level summary
 
@@ -36,7 +36,7 @@ No TODO / FIXME / HACK / BUG / ARGH markers found in this file.
 Attack vectors identified from static analysis:
 
 - Unescaped shell metacharacters in `execSync` strings (lines 78, 90).
-- Hardcoded executable name `python3` (line 90) — not available on all Windows installations.
+- ~~Hardcoded executable name `python3` (line 90) — not available on all Windows installations.~~ Fixed by #302.
 - Unvalidated user input (`version`, `notation`, `choir`) passed into path construction (lines 64, 107-110).
 - Boolean flag values (`--notation`, `--version`, `--choir` with no value) treated as valid strings.
 
@@ -108,6 +108,6 @@ No syntax errors. File encoding is ASCII with CRLF line terminators. ESLint igno
 ## 9. Already tracked
 
 - #261: Add Vitest tests for buildScores.mjs argument parsing (Todo, specified)
-- #302: build: buildScores.mjs uses hardcoded python3, breaking on Windows (Todo)
+- #302: build: buildScores.mjs uses hardcoded python3, breaking on Windows (Review — PR pending)
 - #303: build: add prerequisite checks for Python and LilyPond to buildScores.mjs (Todo)
 - #306: buildScores.mjs --notation with no value causes cryptic failure (Todo)
