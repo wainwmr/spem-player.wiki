@@ -1,8 +1,8 @@
 # Refactor Report — src/ohmjs/ly-grammar.ohm
 
 - **Generated:** 2026-05-18 17:20 UTC
-- **Updated:** 2026-05-18 17:20 UTC
-- **Commit:** c0b846e
+- **Updated:** 2026-05-18 19:45 UTC
+- **Commit:** 0f88041
 - **Scope:** src/ohmjs/ly-grammar.ohm
 - **Target file hash:** 64dee76d9d005931734bd8475d0526f5c2060323e9e5651971f2a5a7360f168f
 
