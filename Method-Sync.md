@@ -82,14 +82,8 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
 6. Push to fork: `git push --force-with-lease fork <branch>`.
 
    - This keeps your fork in sync. Skip this step if you no longer use the fork.
-   - After a successful push, release the workspace:
-
-     ```console
-     python scripts/workspace.py release
-     ```
-
-   If the push fails, stop. Do not restore the stash until the push is resolved.
-   The workspace lock remains held; release it manually once the issue is resolved.
+   - If the push fails, stop. Do not restore the stash until the push is resolved.
+     Release the workspace manually once the issue is resolved.
 
 7. Restore stashed changes only if we created one in step 3.
 
@@ -98,6 +92,12 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
    - If it does not match (e.g. a pre-existing stash is now at `stash@{0}`), do not pop.
      Report: "Stash not restored: top of stash list does not match the auto-stash created in step 3."
    - If `git stash list` is empty, do nothing.
+
+   After the stash restore completes (or if no stash was created), release the workspace:
+
+   ```console
+   python scripts/workspace.py release
+   ```
 
 8. Check `package-lock.json`.
 
