@@ -59,8 +59,21 @@ Run project-specific startup checks for the Spem Player project.
      5. Branch tidy candidates (if any).
      6. Workbench items the user chose to address.
      7. Mark's recent activity and focus (always include, even if quiet).
-     8. Bug hunt queue: read `tests-local/bughunt-queue.json`, show the next three
-        targets with empty `status` (lowest priority numbers), each with its reason.
+     8. Bug hunt queue: read `tests-local/bughunt-queue.json`.
+
+        Re-rank check: if `min(priority)` across entries with empty `status` is ≥ 5,
+        re-rank all empty-status entries. Considerations:
+
+        - Entries with `last_run: null` rank higher than those with a date.
+        - More time since `last_run` increases priority.
+        - Open Workbench items mentioning a target push it up.
+        - Recent relevant git changes (visible in `git log`) push it up.
+
+        Renumber all empty-status entries from 1 upward. Entries with non-empty
+        `status` keep their current priority unchanged. Write the file back.
+
+        Show the next three targets with empty `status` (lowest priority numbers
+        after any re-rank), each with its reason.
         If any entry has a non-empty `status`, note it: "Active: <target> — <status>".
    - If nothing significant changed, say so in one sentence.
    - End with a concrete question or next-step suggestion.

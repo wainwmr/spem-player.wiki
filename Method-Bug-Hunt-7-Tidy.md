@@ -47,23 +47,10 @@ Probe cleanup, session file cleanup, Workbench gap items, and Bob post-mortem.
 
    - Set `last_run` to today's date (YYYY-MM-DD).
    - Clear `status` to `""`.
+   - Set `priority` to `max(priority across all entries) + 1`.
    - Write the file back.
 
-   Then re-rank all entries where `status` is empty. Considerations (keep this
-   loose — no fixed formula, some randomness is fine):
-
-   - Entries with `last_run: null` should generally rank higher than those with
-     a date.
-   - More time since `last_run` increases priority.
-   - Open Workbench items that mention a target push it up.
-   - The just-completed target should not immediately return to the top unless
-     there is a strong reason (e.g. many bugs found, open investigation items).
-   - Targets with recent relevant code changes (visible in `git log`) may
-     warrant a sooner re-scan.
-
-   Update the `priority` field on every entry with empty `status` to reflect
-   the new order (1 = next to run). Entries with non-empty `status` keep their
-   current priority unchanged.
+   Full re-ranking is done at project-startup, not here.
 
 6. Bob post-mortem.
 
