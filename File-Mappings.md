@@ -87,7 +87,7 @@ Reports: [refactor-ohm](refactor-ohm) for grammar and bundle; [refactor-ly-gramm
 Group refactor report covering Bash build scripts and the SVG generation pipeline.
 
 - `build/buildScores.mjs`
-- `build/postprocessSvg.py`
+- `build/postprocessSvg.py` — [refactor-postprocessSvg.py](refactor-postprocessSvg.py)
 
 Report: [refactor-sh](refactor-sh)
 

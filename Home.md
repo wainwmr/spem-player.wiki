@@ -92,6 +92,7 @@ Every file in the repository belongs to a group with a canonical refactor report
 
 ### Build Scripts and Grammar
 
+- [postprocessSvg.py](refactor-postprocessSvg.py)
 - [Shell scripts](refactor-sh)
 - [Ohm grammar](refactor-ohm)
 - [ly-grammar.ohm-bundle.d.ts](refactor-ly-grammar.ohm-bundle.d.ts)
