@@ -7,9 +7,7 @@ frequency, and risk calibration. Updates HANDOVER with survey findings.
 
 1. Query in parallel.
 
-   a. `scripts/marker_registry.json` — markers for target file(s)
-
-   b. GitHub Project board — open tickets related to target
+   a. GitHub Project board — open tickets related to target
 
    ```console
    python scripts/board_check.py

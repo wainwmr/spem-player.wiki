@@ -323,9 +323,7 @@ After changes:
 
    > Tooling tip: On Windows, `prettier --write` produces LF line endings while git may convert them to CRLF on checkout. Run `prettier --check` after checkout and before commit to catch line ending drift.
 
-4. Run `python scripts/audit_markers.py --strict`.
-   - If it fails: fix the markers before proceeding.
-5. Commit.
+4. Commit.
    - Add new commits on top for rework. Do not amend existing commits unless the change is a trivial correction (typo, removing a mistakenly added file, fixing line endings).
    - One commit per coherent thought: the fix, the tests, or a trivial refactor.
    - Write a clear commit message: `fix:`, `feat:`, `docs:`, `refactor:` prefix, imperative mood, no period at the end.

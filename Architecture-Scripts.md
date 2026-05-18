@@ -16,7 +16,7 @@ Categorised by purpose:
 
 - **Board maintenance:** `board_maintenance.py`, `board_check.py`, `board_stats.py`, `populate_board_fields.py`, `apply_board_status.py`, `cleanup_duplicates.py`
 - **Ticket / Workbench:** `ticket.py`, `workbench.py`, `find_assigned.py`
-- **Audit:** `audit_markers.py`, `check_encoding.py`, `boot_check.py`
+- **Audit:** `check_encoding.py`, `boot_check.py`
 - **Validation:** `validate_refactor_report.py`
 - **Wiki sync:** `update_wiki.py`
 - **Shared:** `_gh_runner.py`
