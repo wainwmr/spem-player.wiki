@@ -1,0 +1,152 @@
+```text
+rebase-parked
+```
+
+Rebase all parked feature branches onto the current `origin/main`, squashing
+messy commit sequences where appropriate, so that branches are ready for Mark
+when the review queue opens.
+
+Only parked branches are rebased (those in the Workbench with an associated
+branch but no open PR). Branches currently in Review are left alone — rebasing
+mid-review shifts line anchors for Mark's comments and re-triggers GitHub
+notifications.
+
+<!-- markdownlint-disable MD007 MD029 -->
+
+## Steps
+
+### Step 0: Pre-flight
+
+- Check the working tree: `git status --short`. If dirty, stop and ask the
+  user whether to stash, commit, or abort. Do not proceed with a dirty tree.
+- Check for a live workspace lock in `temp/agent-activity.json`. If another
+  agent holds `git_workspace`, stop and report. (Once `scripts/workspace.py`
+  exists, use `python scripts/workspace.py claim rebase-parked` instead and
+  release at the end of Step 5.)
+- Confirm you are on `main`: `git branch --show-current`.
+- Record the starting state in the handover document.
+
+### Step 1: Fetch
+
+```console
+git fetch origin
+```
+
+Do not proceed to branch inspection until the fetch is complete. All
+`origin/main` comparisons depend on fresh remote state.
+
+### Step 2: Identify parked branches
+
+Run `python scripts/branch_tidy.py` (dry run) and collect the branches listed
+under **Parked**. These are the candidates for this session.
+
+For each parked branch, run:
+
+```console
+git log origin/main..<branch> --oneline
+```
+
+Record the commit list in the handover document. Categorise each branch:
+
+- **Clean** — one commit, or multiple commits that are each a coherent
+  standalone change. Rebase only.
+- **Squash candidate** — multiple commits that together form one logical
+  change: iterative fixes, "fix the fix" sequences, or commits that would
+  read as noise in Mark's review history (e.g. "fix typo", "address lint").
+
+Present the categorisation to the user and ask for approval before
+proceeding. Do not squash without explicit confirmation.
+
+### Step 3: For each parked branch (in order)
+
+Repeat this step for each branch. Record the outcome in the handover
+document as you go.
+
+#### 3a. Checkout
+
+```console
+git checkout <branch>
+```
+
+#### 3b. Squash (if approved in Step 2)
+
+```console
+git reset --soft origin/main
+git commit -m "<agreed commit message>"
+```
+
+Use `git reset --soft origin/main` rather than interactive rebase — it
+collapses all branch commits into a single staged change and creates one
+clean commit. The commit message should follow the conventional commit
+format used by the project (`feat:`, `fix:`, `docs:`, `build:`, etc.).
+
+#### 3c. Rebase
+
+```console
+git rebase origin/main
+```
+
+If the rebase exits non-zero:
+
+- Note the conflict in the handover document.
+- Run `git rebase --abort` to restore the branch to its pre-rebase state.
+- Check out `main` and continue to the next branch. Do not leave the
+  repo in a mid-rebase state.
+
+#### 3d. Push
+
+```console
+git push --force-with-lease origin <branch>
+```
+
+`--force-with-lease` refuses if the remote branch has been updated since
+your last fetch, preventing silent overwrites. If it fails, investigate
+before retrying.
+
+### Step 4: Return to main
+
+```console
+git checkout main
+```
+
+Always return to `main` after the last branch regardless of whether any
+branch succeeded or failed.
+
+### Step 5: Report
+
+Summarise in the handover document:
+
+```markdown
+## rebase-parked — YYYY-MM-DD HH:MM
+
+| Branch | Squashed | Rebased | Conflicts |
+|--------|----------|---------|-----------|
+| andrew/297-help-icon | yes | yes | none |
+| andrew/298-centre-playhead | no | yes | none |
+```
+
+Report to the user:
+
+- Which branches were rebased cleanly.
+- Which were squashed before rebasing.
+- Which had conflicts and were skipped (with a note on what conflicted).
+- Whether any branch was already up-to-date (no commits behind `origin/main`
+  after rebase — rare but possible if the branch was rebased recently).
+
+If any branch was skipped due to conflict, suggest next steps: "
+`andrew/293-remove-agents-md` has a conflict in `CONTRIBUTING.md`. Checkout
+the branch and resolve it manually, then `git push --force-with-lease
+origin andrew/293-remove-agents-md`."
+
+## Error handling
+
+- **Dirty working tree at Step 0:** Stop. Do not stash automatically. Ask
+  the user.
+- **Rebase conflict:** Abort the rebase, note the branch, continue to the
+  next. Never leave the repo mid-rebase.
+- **Push fails (`--force-with-lease` rejected):** Do not retry blindly.
+  Run `git fetch origin` and inspect what changed on the remote branch
+  before deciding whether to push.
+- **Branch not found locally:** It may exist only on origin (pushed by
+  another agent). Run `git checkout -t origin/<branch>` to track it, then
+  proceed.

@@ -487,6 +487,14 @@ sync
 See `tests-local/method-sync.md`.
 
 ```text
+rebase-parked
+```
+
+Rebase all parked feature branches onto `origin/main`, squashing messy commit
+sequences where approved. Keeps branches fresh for Mark between reviews.
+See `tests-local/method-rebase-parked.md`.
+
+```text
 ticket-status
 ```
 
