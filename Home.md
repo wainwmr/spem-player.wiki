@@ -96,6 +96,7 @@ Every file in the repository belongs to a group with a canonical refactor report
 
 ### Tests
 
+- [canvas.test.ts](refactor-canvas.test.ts)
 - [score.test.ts](refactor-score.test.ts)
 - [lily.test.ts](refactor-lily.test.ts)
 - [smoke.spec.ts](refactor-smoke.spec.ts)

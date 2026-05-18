@@ -1,0 +1,74 @@
+# refactor-canvas.test.ts.md
+
+- **Generated:** 2026-05-18 17:08 UTC
+- **Updated:** 2026-05-18 17:08 UTC
+- **Commit:** c0b846e
+- **Scope:** src/test/canvas.test.ts
+- **Target file hash:** c983d7f6693f27f301b1f4c252dbd2af8322882bff68c376255c5b2f34a29ab1
+
+## File-level summary
+
+`src/test/canvas.test.ts` contains Vitest unit tests for `src/ts/MusicCanvas.ts`, the Canvas 2D overview custom element. It tests DOM lifecycle, `draw()` rendering, playback state, `seek()` navigation, mouse/touch event handling, and false-relation shimmer initialisation. The test file is 455 lines with 19 tests. Consumed via `npm test`, `npm run coverage`, and CI.
+
+## Code character
+
+Verbose but readable. Heavy use of `getBoundingClientRect` mocking duplicated across 6 tests. Mixes `const`, `let`, and `var` inconsistently. Test names are descriptive. Several tests only assert broad bounds rather than precise behaviour.
+
+## Markers and attack vectors
+
+No markers in the test file. The source file `MusicCanvas.ts` contains three mapped markers:
+
+- `MusicCanvas.ts:32` — `dict: Dictionary[][] = []; // HACK: bad name and data type`
+- `MusicCanvas.ts:33` — `ranges: Range[][][] = []; // HACK: bad data type`
+- `MusicCanvas.ts:171` — `// HACK: can't these just be returned from processLilypond()?`
+
+Attack vectors:
+
+- Global state mutation (`dict`, `ranges`) in test teardown/setup.
+- Fragile `setTimeout` dependency in `beforeAll`.
+- Missing coverage for `disconnectedCallback`, `play()`, `#shouldDraw`, and `#init` early return.
+- No narrow-viewport click/touch tests despite known bug #204.
+
+## Test coverage
+
+Coverage from isolated run (`npx vitest run --coverage src/test/canvas.test.ts`):
+
+- `MusicCanvas.ts`: 92.37% statements, 73.91% branch, 82.92% functions, 94.4% lines.
+- Uncovered: `#init` early return (lines 140-141), `play()` animation loop (lines 246-255).
+
+Branch coverage gaps (Must/Should/Skip):
+
+- Must: `disconnectedCallback` listener cleanup and reconnect behaviour (ticket #203).
+- Must: `#shouldDraw` 10ms throttle branch.
+- Should: `play()` animation loop start/stop.
+- Should: `#init` early return when canvas already exists.
+- Should: Narrow viewport click/touch clamping (ticket #204).
+- Skip: `getBoundingClientRect` null/undefined defensives (jsdom always returns a value).
+
+## Call frequency
+
+Test file is invoked by `npm test`, `npm run coverage`, and CI pipeline. The `beforeAll` hook calls `processLilypond` (a parser-heavy initialisation) and waits 500ms for the custom element's `connectedCallback` to complete. This makes it one of the slower test files (~3s isolated, ~4.7s with coverage). Event listener tests dispatch `click`, `mousemove`, `touchstart`, `touchmove`, and `touchend` events via jsdom.
+
+## Static analysis findings
+
+None. File parses cleanly.
+
+## Refactor items
+
+1. canvas.test.ts:14 `var canvas` — uses `var` instead of `let`.
+2. canvas.test.ts:20 `await new Promise((r) => setTimeout(r, 500))` — arbitrary 500ms delay in `beforeAll`; fragile under load. Replace with deterministic wait for `connectedCallback` completion.
+3. canvas.test.ts:40-47 `dict.splice(0)` / `push(...savedDict)` — mutates global `dict`/`ranges` directly; relies on Vitest module isolation. Use a sandboxed element or mock instead.
+4. canvas.test.ts:122-128 `seek()` forward test — weak assertions (`>= 0`, `<= barCount`) do not verify the seek actually finds a section change. Assert the exact expected bar.
+5. canvas.test.ts:28 vs :30 — inconsistent assertion style (`toBeNull()` vs `not.toBe(null)`).
+6. Extract duplicated `getBoundingClientRect` mock (used 6 times) into a test helper.
+
+## Investigation items
+
+1. `getTouchPos` returns `part: "all"` while `getMousePos` returns numeric part. A singer selecting a specific part and then touching the canvas would have their selection reset to "all". This may be intentional (touch is coarser) or a bug. Tracked as Workbench #51.
+
+## Already tracked
+
+- #203 `disconnectedCallback` leaves canvas listeners and breaks reconnect — missing test coverage.
+- #204 Canvas click and touch return wrong bar on narrow viewports — missing narrow-viewport test.
+- #245 Duplicate animation loops waste CPU and shimmer fails to restart on reconnect — missing `play()` and shimmer-restart tests.
+- Workbench #51 touchmove bound to handleCanvasClick — getTouchPos/getMousePos inconsistency.
