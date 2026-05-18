@@ -63,7 +63,8 @@ require no dev tools.
    and cross-cutting implications. If the sub-page is a stub, fall back to the
    Architecture.md table row notes and flag the gap to the user.
 
-7. Write HANDOVER to `temp/HANDOVER-CLAUDE.md` (agent-scoped; no target suffix).
+7. Write HANDOVER to your agent's handover file (`temp/HANDOVER-CLAUDE.md`,
+   `temp/HANDOVER-KIMI.md`, or `temp/HANDOVER-COPILOT.md`). No target suffix.
 
    Use the template below. Fill in all fields in the Target block. Leave
    Survey, Findings, Tickets, Report, and Tidy blank for now.
@@ -71,8 +72,8 @@ require no dev tools.
 ## HANDOVER Template
 
 ```markdown
-# HANDOVER — bug-hunt <target> — <YYYY-MM-DD>
-<!-- File: temp/HANDOVER-CLAUDE.md (agent-scoped, no target suffix) -->
+# HANDOVER — bug-hunt <target> — <YYYY-MM-DD HH:MM>
+<!-- File: temp/HANDOVER-<AGENT>.md (agent-scoped, no target suffix) -->
 
 ## Status
 Last completed step: start
