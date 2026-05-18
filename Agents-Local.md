@@ -472,6 +472,21 @@ work <issue-number>
 Start work on a ticket. See `tests-local/method-work.md`.
 
 ```text
+pause work
+```
+
+Suspend an active work session: commit any uncommitted changes as a WIP
+save point, return to `main`, and release the workspace lock. See
+`tests-local/method-pause-work.md`.
+
+```text
+resume work
+```
+
+Resume a paused work session: claim the workspace and return to the feature
+branch recorded in the handover. See `tests-local/method-resume-work.md`.
+
+```text
 publish <branch-name>
 ```
 
