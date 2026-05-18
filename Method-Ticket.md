@@ -130,6 +130,10 @@ Run `scripts/ticket.py` with the approved title and body.
 - **Only** pass `--type` or `--area` if the user explicitly requested them at creation time. Do not infer them.
 - Do not pass `--difficulty`. Difficulty is deferred to specification time.
 - The script always sets **Status = Todo**.
+- If step 1 identified a specific affected source file, pass `--target <file>`.
+  The script will check `bughunt-queue.json` and bail if another agent is
+  actively hunting that file — preventing duplicate tickets. If it bails, wait
+  for the hunt to finish before filing.
 
 Example (minimal):
 
@@ -137,10 +141,10 @@ Example (minimal):
 python scripts/ticket.py "Fix canvas click returning wrong bar on narrow viewports" --body-file temp/ticket-body.md
 ```
 
-Example (user requested fields):
+Example (with target guard):
 
 ```console
-python scripts/ticket.py "Fix canvas click returning wrong bar on narrow viewports" --type bug --area Canvas --body-file temp/ticket-body.md
+python scripts/ticket.py "Fix canvas click returning wrong bar on narrow viewports" --type bug --area Canvas --target src/ts/MusicScore.ts --body-file temp/ticket-body.md
 ```
 
 ### Step 7: Verification gate

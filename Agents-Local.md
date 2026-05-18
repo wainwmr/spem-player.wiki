@@ -446,11 +446,34 @@ All agents follow `~/.local/bin/method-boot.md`. The project startup method
 (`tests-local/method-project-startup.md`) covers project-specific checks
 and can be run manually when needed.
 
+## Agent Coordination Rules
+
+Rules to prevent concurrent agents from corrupting shared state. Any agent
+that reads these should surface the relevant rule if the user is about to
+violate it.
+
+1. **Before filing a ticket or Workbench item for a specific file:** check
+   `tests-local/bughunt-queue.json`. If that target has a non-empty `status`
+   field, wait for the hunt to finish first. A ticket filed during an active
+   hunt may duplicate one the hunting agent is about to create.
+
+2. **Do not run `sync` on two agents simultaneously.** Concurrent rebases and
+   force-pushes to `fork` will conflict.
+
+3. **Do not run `create-copilot` on two agents simultaneously.** Last write
+   wins silently on `~/.github/copilot-instructions.md`.
+
+4. **Do not run `audit_markers --interactive` on two agents simultaneously.**
+   Both sessions prompt the user and write back to `marker_registry.json`;
+   last write wins.
+
 ## State Mutation Rules
 
 The following actions require explicit user confirmation before proceeding:
 
-- Do not create tickets or move board items between statuses without explicit instruction.
+- Agents may create tickets autonomously. Do not also specify them in the same
+  action — specification requires explicit instruction.
+- Do not move board items between statuses without explicit instruction.
 - Do not publish PRs or run `sync` (rebase, force-push) without explicit instruction.
 - Do not delete or hide board items without explicit instruction.
 
