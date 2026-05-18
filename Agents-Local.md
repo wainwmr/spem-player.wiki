@@ -260,32 +260,11 @@ The `method-bye.md` end-of-session routine runs `sync_tools.py --auto-commit` au
   `scripts/`, IDE configs, backup files). Not tracked; never leaves this
   clone.
 
-### Tracked Build Artifacts
+### Build Prerequisites
 
-The following generated files are tracked in git (Mark wants them in the repo
-for convenience) but are regenerated during local development, causing them to
-appear modified in `git status`:
-
-- `src/ohmjs/ly-grammar.ohm-bundle.js`
-- `src/ohmjs/ly-grammar.ohm-bundle.d.ts`
-
-These files have `--skip-worktree` set locally so that git ignores working-tree
-changes. Do not commit local versions of these files. If Mark updates them in
-upstream and a rebase conflicts, accept the upstream version and re-run
-`npm run build:ohm` if needed.
-
-To check the skip-worktree status:
-
-```console
-git ls-files -v src/ohmjs/ | Select-String "^S"
-```
-
-To re-apply skip-worktree (for example, after cloning on a new machine):
-
-```console
-git update-index --skip-worktree src/ohmjs/ly-grammar.ohm-bundle.js
-git update-index --skip-worktree src/ohmjs/ly-grammar.ohm-bundle.d.ts
-```
+After a fresh clone, run `npm run build:ohm` before `npm test` or `npm run dev`.
+This generates `src/ohmjs/ly-grammar.ohm-bundle.{js,d.ts}` from the Ohm grammar
+source. The bundle files are gitignored and not tracked.
 
 ### Sync Strategy
 
@@ -485,6 +464,29 @@ resume work
 
 Resume a paused work session: claim the workspace and return to the feature
 branch recorded in the handover. See `tests-local/method-resume-work.md`.
+
+```text
+workspace status
+```
+
+Report the current workspace lock. Shows which agent holds it, on which branch,
+and since when. Exits 0 if free, 1 if held.
+
+```text
+claim workspace [--operation <label>]
+```
+
+Claim the workspace lock for this agent. Blocks until the lock is free (default
+timeout: 5 minutes). Use `--operation` to label the intent (default: `manual`).
+Implemented by `python scripts/workspace.py claim <AGENT> <branch> <operation>`.
+
+```text
+release workspace
+```
+
+Release the workspace lock unconditionally. Safe to call even if this agent does
+not currently hold it (idempotent). Implemented by
+`python scripts/workspace.py release`.
 
 ```text
 publish <branch-name>

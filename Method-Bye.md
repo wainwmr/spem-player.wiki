@@ -7,6 +7,8 @@ bye
 Run logoff checks before ending the session.
 
 1. Run the `handover` command to summarise the current state and pending items.
+   If this agent holds the workspace lock, `handover` releases it (step 1 of
+   that method) before writing the notes.
 2. Back up local tooling: run `python ~/spem-tools/sync_tools.py --auto-commit --agent <AGENT_NAME>`
    where `<AGENT_NAME>` is CLAUDE, KIMI, or COPILOT depending on which agent you are.
    If it exits non-zero (another agent is running it concurrently), report this and skip.

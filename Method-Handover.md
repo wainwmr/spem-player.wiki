@@ -30,10 +30,21 @@ end, the file is left in place for the next session to read and delete at boot.
 
 ## Steps
 
-1. If your agent's handover file does not exist, create it with a header
+1. If this agent holds the workspace lock, release it now — before writing the
+   handover. A handover written while holding the lock leaves a stale lock for
+   the next session to find.
+
+   ```console
+   python scripts/workspace.py status
+   ```
+
+   - If `HELD` by **this agent**: run `python scripts/workspace.py release`.
+   - If `FREE` or `HELD` by a different agent: no action.
+
+2. If your agent's handover file does not exist, create it with a header
    including the date and time (e.g. `# Handover Notes — 2026-05-18 14:32`).
    Get the time from the system; do not use cached or assumed times.
-2. Append what you know now under the most relevant of these headings. Skip
+3. Append what you know now under the most relevant of these headings. Skip
    any you cannot fill without looking anything up.
    - What we are currently doing (the active task)
    - What the next step is
@@ -43,12 +54,12 @@ end, the file is left in place for the next session to read and delete at boot.
    - The starting branch, if the user was mid-work or mid-rework
    - Any process or skill changes made during the session
    - Active plans and their status
-3. Always include this standard item at the end:
+4. Always include this standard item at the end:
    > At next session start: read `AGENTS.md` and `AGENTS-LOCAL.md`.
-4. Report to the user that the handover file has been updated and summarise
+5. Report to the user that the handover file has been updated and summarise
    what was added.
 
-5. Commit the handover file to spem-tools.
+6. Commit the handover file to spem-tools.
 
    Copy your handover file to its mirror location, then commit:
 

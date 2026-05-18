@@ -56,3 +56,14 @@ This method covers global, cross-project checks.
        note: "Handover is X days old — context may be stale." Then proceed.
      - Do not delete (it lives in git, not as a local file).
    - If no committed version exists either, proceed without handover context.
+
+8. Check for a stale workspace lock.
+
+   Run `python scripts/workspace.py status` from the Spem project root.
+
+   - If the script does not exist (not in a Spem session): skip.
+   - If `FREE`: no action needed.
+   - If `HELD`: report who holds it, on which branch, and since when. Do **not**
+     auto-release. Tell the user: "Workspace held by `<AGENT>` (`<op>` on
+     `<branch>`) since `<timestamp>`. If no agent is actively working, run
+     `release workspace` to clear it."
