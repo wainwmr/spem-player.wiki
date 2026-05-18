@@ -36,6 +36,10 @@ Omitting either run leaves the other notation variant stale. A single `--choir` 
 
 **Deduplication result (PR #284):** ~28% file size reduction across all 16 Hugh Keyte SVGs. `<defs>/<use>` references are resolved correctly by the browser when the SVG is injected as `innerHTML`.
 
+### Early/modern variant invariant
+
+Early and modern variants for the same choir should differ only in notation style (mensural vs modern noteheads, clefs, barlines). They must not differ in pitch, rhythm, or bar count. Any such divergence is a bug in the source, not an intentional edition difference.
+
 ### Key LilyPond settings
 
 `src/lilypond/Hugh Keyte/layout.ly`:

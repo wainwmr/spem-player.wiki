@@ -29,4 +29,4 @@ _(stub — populated by bug-hunt sessions)_
 
 ## Known fragility
 
-_(stub — populated by bug-hunt sessions)_
+- **Semantic action drift:** if a rule in the grammar is renamed without updating the corresponding semantic action in `lily.ts`, the mismatch is a silent failure at parse time — no error is thrown, but the canvas receives no data for affected constructs.

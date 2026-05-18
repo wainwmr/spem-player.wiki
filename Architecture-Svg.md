@@ -25,8 +25,10 @@ _(stub — populated by bug-hunt sessions; expected: Vite asset handling, inline
 
 ## Theming
 
-_(stub — populated by bug-hunt sessions; expected topics: dark/light mode handling, colour hard-coding, `currentColor` usage)_
+_(stub — populated by bug-hunt sessions)_
+
+Icons should use `currentColor` for stroke and fill values rather than hard-coded colours, so they adapt to dark and light themes automatically. Hard-coded colours that look correct in one theme may be invisible or clash in the other.
 
 ## Known fragility
 
-_(stub — populated by bug-hunt sessions)_
+- **Duplicate IDs:** if two SVG files define the same `id` (e.g., in gradient or clip definitions) and both are inlined on the same page simultaneously, the browser resolves ID references to whichever definition appears first in the DOM, silently breaking the other icon.
