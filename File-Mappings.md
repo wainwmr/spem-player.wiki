@@ -84,12 +84,12 @@ Reports: [refactor-ohm](refactor-ohm) for grammar and bundle; [refactor-ly-gramm
 
 ## Build Scripts
 
-Group refactor report covering Bash build scripts and the SVG generation pipeline.
+Individual and group refactor reports covering the SVG generation pipeline and legacy Bash scripts.
 
-- `build/buildScores.mjs`
+- `build/buildScores.mjs` — [refactor-buildScores.mjs](refactor-buildScores.mjs)
 - `build/postprocessSvg.py` — [refactor-postprocessSvg.py](refactor-postprocessSvg.py)
 
-Report: [refactor-sh](refactor-sh)
+Legacy shell scripts: [refactor-sh](refactor-sh)
 
 ## JSON Files
 
