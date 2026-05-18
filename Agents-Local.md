@@ -416,10 +416,14 @@ violate it.
    hunt may duplicate one the hunting agent is about to create.
 
 2. **Do not run `sync` on two agents simultaneously.** Concurrent rebases and
-   force-pushes to `fork` will conflict.
+   force-pushes to `fork` will conflict. Technical guard: `sync_tools.py` claims
+   the `sync_tools` key in `temp/agent-activity.json` before running and releases
+   it on exit. If another agent holds the key, `sync_tools.py` exits with a warning.
 
 3. **Do not run `create-copilot` on two agents simultaneously.** Last write
-   wins silently on `~/.github/copilot-instructions.md`.
+   wins silently on `~/.github/copilot-instructions.md`. Method-level guard:
+   `method-create-copilot.md` checks and claims `create_copilot` in
+   `temp/agent-activity.json` before proceeding.
 
 ## State Mutation Rules
 
