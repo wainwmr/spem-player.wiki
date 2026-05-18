@@ -130,8 +130,7 @@ If the rebase exits non-zero:
 
 - Note the conflict in the handover document.
 - Run `git rebase --abort`.
-- Check out `main` and continue to the next PR. Do not leave the repo
-  mid-rebase.
+- Proceed to step 3g. Do not leave the repo mid-rebase.
 
 #### 3f. Push
 
@@ -143,13 +142,31 @@ git push --force-with-lease origin <branch>
 your last fetch. If it fails, run `git fetch origin` and inspect what changed
 before retrying.
 
-### Step 4: Return to main
+#### 3g. Return to main and yield
+
+Return to `main`:
 
 ```console
 git checkout main
 ```
 
-Always return to `main` after the last branch.
+If more PRs remain, yield the workspace so other agents can claim it
+between iterations:
+
+```console
+python scripts/workspace.py release
+sleep 2
+python scripts/workspace.py claim <AGENT> main rebase-pr
+```
+
+If the re-claim blocks (another agent grabbed the lock), wait — it retries
+until the lock is free or the timeout is reached. Then continue to the next PR.
+
+### Step 4: Confirm on main
+
+Verify you are on `main` (`git branch --show-current`). Step 3g returns to
+`main` after each PR, so this should always be true. If not, run
+`git checkout main`.
 
 ### Step 5: Report
 
