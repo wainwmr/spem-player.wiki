@@ -44,7 +44,26 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
 
 1. Run `report` (steps 1-3 above).
 
-2. Stash uncommitted changes if present.
+2. Claim the workspace.
+
+   First, check and report current state:
+
+   ```console
+   python scripts/workspace.py status
+   ```
+
+   Then claim:
+
+   ```console
+   python scripts/workspace.py claim <AGENT> <branch> sync
+   ```
+
+   Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT) and
+   `<branch>` with the current branch (`git branch --show-current`).
+   If the claim fails (exit 1): run `workspace status`, report who holds it,
+   and do not proceed.
+
+3. Stash uncommitted changes if present.
 
    - Record the hash of the current top stash (if any):
      `git rev-parse stash@{0} 2>$null` (PowerShell) or `git rev-parse stash@{0} 2>/dev/null` (Bash).
@@ -52,35 +71,44 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
      `git stash push -m "sync auto-stash"`.
    - Record the new top stash hash after pushing.
 
-3. Rebase current branch onto `origin/main`: `git rebase origin/main`.
+4. Rebase current branch onto `origin/main`: `git rebase origin/main`.
 
-4. Handle rebase failure. If rebase exits non-zero, print
+5. Handle rebase failure. If rebase exits non-zero, print
    "Rebase failed. Conflicts detected." and the instructions
    `git rebase --continue` then restore the stash manually.
    **Stop immediately.** Do not push. Do not restore stash automatically.
    Exit with error.
 
-5. Push to fork: `git push --force-with-lease fork <branch>`.
-   - This keeps your fork in sync. Skip this step if you no longer use the fork.
+6. Push to fork: `git push --force-with-lease fork <branch>`.
 
-6. Restore stashed changes only if we created one in step 2.
+   - This keeps your fork in sync. Skip this step if you no longer use the fork.
+   - After a successful push, release the workspace:
+
+     ```console
+     python scripts/workspace.py release
+     ```
+
+   If the push fails, stop. Do not restore the stash until the push is resolved.
+   The workspace lock remains held; release it manually once the issue is resolved.
+
+7. Restore stashed changes only if we created one in step 3.
 
    - Query `git stash list` and verify `stash@{0}` has the message `sync auto-stash`.
    - If it matches, pop it: `git stash pop stash@{0}`.
    - If it does not match (e.g. a pre-existing stash is now at `stash@{0}`), do not pop.
-     Report: "Stash not restored: top of stash list does not match the auto-stash created in step 2."
+     Report: "Stash not restored: top of stash list does not match the auto-stash created in step 3."
    - If `git stash list` is empty, do nothing.
 
-7. Check `package-lock.json`.
+8. Check `package-lock.json`.
 
-   - After the rebase (step 3) and stash restore (step 6), check whether `package-lock.json` changed:
+   - After the rebase (step 4) and stash restore (step 7), check whether `package-lock.json` changed:
      `git diff --name-only HEAD@{1} HEAD | Select-String package-lock.json`
    - If it changed, run `npm install` to sync `node_modules` with the updated lockfile.
    - Report whether `npm install` was run.
 
-8. Report final branch position.
+9. Report final branch position.
 
-9. Back up local tooling.
+10. Back up local tooling.
 
     - Run `python ~/spem-tools/sync_tools.py --auto-commit --agent <AGENT_NAME>`
       where `<AGENT_NAME>` is CLAUDE, KIMI, or COPILOT depending on which agent you are.
@@ -94,8 +122,8 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
 
 - **Rebase conflict:** Stop. Leave the auto-stash in place. User resolves manually.
 - **Stash pop fails after successful rebase:** Stop. Report the stash reference. Do not continue.
-- **Pre-existing stash at `stash@{0}` after rebase:** If step 6 detects that `stash@{0}` is not the auto-stash created in step 2, stop and report. Do not pop a stash you did not create.
-- **Push fails:** Stop. Do not restore stash until push is resolved.
+- **Pre-existing stash at `stash@{0}` after rebase:** If step 7 detects that `stash@{0}` is not the auto-stash created in step 3, stop and report. Do not pop a stash you did not create.
+- **Push fails:** Stop. Do not restore stash until push is resolved. Release the workspace manually once the push issue is resolved.
 - **Detached HEAD:** Refuse to proceed.
 
 ## Item capture

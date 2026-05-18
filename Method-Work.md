@@ -93,6 +93,17 @@ At the end of each step, append the step number and a structured summary to the 
    - Use the name Bob agreed: `authorname/<issue>-<brief-description>` (per `doc/CONTRIBUTING.md`).
    - Record the starting branch in the handover document before checkout (see Step 0).
 
+   Claim the workspace for this work session:
+
+   ```console
+   python scripts/workspace.py claim <AGENT> <branch-name> work
+   ```
+
+   Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT) and
+   `<branch-name>` with the feature branch name agreed in step 3.
+   If the claim fails (exit 1): run `workspace status`, report who holds it,
+   and do not proceed.
+
 5. Prepare board.
 
    - Run `method-ensure-board-fields.md` for the ticket.
@@ -190,6 +201,12 @@ At the end of each step, append the step number and a structured summary to the 
     Delete temporary files in `temp/` and `probes/`. Do not delete refactor
     reports or method files. Run `git checkout <starting-branch>` (use the
     branch recorded in Step 0; if it no longer exists, default to `main`).
+
+    Release the workspace lock:
+
+    ```console
+    python scripts/workspace.py release
+    ```
 
     After the PR is published and the board is updated, review the session for
     process gaps before deciding whether any item is needed.
