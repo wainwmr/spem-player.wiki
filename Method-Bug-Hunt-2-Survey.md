@@ -15,9 +15,7 @@ frequency, and risk calibration. Updates HANDOVER with survey findings.
 
    c. `src/test/` — existing test files and their coverage status
 
-   d. Workbench — open Spem items for this target. Also check
-      `scripts/investigations/` for any pre-v3 legacy investigation files.
-      Mark any that are now resolved as stale.
+   d. Workbench — open Spem items for this target.
 
    e. Change frequency and last modifier.
 

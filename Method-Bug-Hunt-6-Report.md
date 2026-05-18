@@ -79,8 +79,6 @@ and architecture update check.
    For each investigation item in the report:
    - If new: create a Workbench Spem item.
    - If a Workbench item for this finding already exists and is now resolved: close it.
-   - Legacy (pre-v3): check `scripts/investigations/` for any existing files for
-     this target. If resolved: update status to "resolved". If stale: mark "archived".
 
 2. Validate (per-file only until `--group` flag ships).
 

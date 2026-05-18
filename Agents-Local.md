@@ -201,10 +201,6 @@ calls missing an explicit `encoding=` parameter.
 
 - **Exit codes**: `0` — all calls specify encoding; `1` — missing encoding found.
 
-### `scripts/publish.py.ARCHIVED`
-
-Old publish script. Retained for reference only. Do not use.
-
 ### Testing scripts
 
 Every Python script that mutates state, performs I/O, or is non-trivial must have pytest coverage, regardless of whether it lives in `scripts/`, `build/`, or `temp/`. `temp/` is not an exemption from testing; it is a staging area for scripts that may be promoted. Before writing the first test for any new script, consult `tests-local/method-test-new-script.md`. It contains a checklist of 7 recurring pytest patterns that have caused false test failures in this codebase.
@@ -307,9 +303,6 @@ Never force-push to `origin/main`.
 The `publish` command (see Commands below) replaces the old `publish.py`
 script. The agent reviews commits on a feature branch, confirms which to
 include, pushes the branch to `origin`, and opens a PR to `origin/main`.
-
-For docs-only changes where atomic commits do not matter, you may still use
-`python scripts/publish.py.ARCHIVED` at your own risk.
 
 ### Handling Divergence
 
