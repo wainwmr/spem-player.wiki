@@ -41,7 +41,7 @@ bucket. Updates HANDOVER with classification counts.
    - Bugs (count, titles)
    - Tooling bugs (count, titles)
    - Refactor items (count)
-   - Investigations (count)
+   - Investigations (count, titles)
    - False positives (count)
 
    Note any classification surprises (fodder for post-mortem).

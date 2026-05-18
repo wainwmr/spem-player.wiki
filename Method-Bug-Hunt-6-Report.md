@@ -80,6 +80,9 @@ and architecture update check.
    - If new: create a Workbench Spem item.
    - If a Workbench item for this finding already exists and is now resolved: close it.
 
+   After processing all investigation items, tell the user which Workbench items
+   were created and which were closed, by title and item number.
+
 2. Validate (per-file only until `--group` flag ships).
 
    ```console

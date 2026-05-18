@@ -102,7 +102,7 @@ Next step: survey
 - Bugs:
 - Tooling bugs:
 - Refactor items:
-- Investigations:
+- Investigations (count, titles):
 - False positives:
 
 ## Tickets
