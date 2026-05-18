@@ -27,6 +27,8 @@ Scripts that support the workflow live in `scripts/` and `~/.local/bin/`.
 - [Specification](Specification) — overview, templates, and summary
 - [Specify](Method-Specify) — full procedure
 - [Work](Method-Work)
+- [Pause Work](Method-Pause-Work) — suspend a work session with a WIP commit and release the workspace lock
+- [Resume Work](Method-Resume-Work) — reclaim the workspace and return to a paused feature branch
 - [Publish](Method-Publish)
 - [Bug Hunt (per file)](Method-Bug-Hunt-Per-File)
 - [Bug Hunt (group)](Method-Bug-Hunt-Group)
