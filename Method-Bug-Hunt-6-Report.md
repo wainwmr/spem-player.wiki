@@ -97,8 +97,8 @@ and architecture update check.
 5. Architecture doc update check.
 
    Did this session reveal cross-cutting knowledge not already on an
-   architecture page? If yes: note it in HANDOVER under "Architecture update
-   needed: yes" for follow-up. Do not update architecture docs mid-session.
+   architecture page? If yes: run `method-sub-update-architecture.md` to capture the knowledge.
+   Record in HANDOVER whether architecture docs were updated.
 
 6. Update HANDOVER.
 
