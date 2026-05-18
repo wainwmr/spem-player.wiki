@@ -33,6 +33,10 @@ If all three are yes, the finding is cross-cutting. Proceed to Step 2.
 
 If any are no, record the finding in the refactor report only and stop.
 
+If you are uncertain on any question, default to yes. An architecture page
+that is slightly over-specific is better than one that misses cross-cutting
+knowledge. Only skip if you can state explicitly why each question is no.
+
 ### Step 2: Identify target architecture page
 
 Consult `wiki/Architecture.md`. Check the Pages table:

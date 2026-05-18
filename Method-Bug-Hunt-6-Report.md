@@ -74,7 +74,24 @@ and architecture update check.
 
 ## Both branches
 
-1. Workbench items for investigation findings.
+1. Architecture doc update check.
+
+   Before committing the report, review your findings for cross-cutting
+   knowledge. Consider these as candidate categories:
+   - Environmental constraints affecting multiple files (runtime, OS,
+     test harness, browser quirks)
+   - Conventions or patterns shared across multiple files
+   - Discrepancies between documented or tested behaviour and actual behaviour
+   - Hot-path code paths with thin or indirect coverage across the codebase
+
+   For any finding that matches a category, apply the three-question gate in
+   `method-sub-update-architecture.md`. If the finding is cross-cutting, run
+   that method now and adjust the report draft before committing, so the
+   report references the architecture page rather than duplicating its content.
+
+   Record in HANDOVER: Architecture update needed (yes | no).
+
+2. Workbench items for investigation findings.
 
    For each investigation item in the report:
    - If new: create a Workbench Spem item.
@@ -83,25 +100,19 @@ and architecture update check.
    After processing all investigation items, tell the user which Workbench items
    were created and which were closed, by title and item number.
 
-2. Validate (per-file only until `--group` flag ships).
+3. Validate (per-file only until `--group` flag ships).
 
    ```console
    python scripts/validate_refactor_report.py wiki/refactor-<name>.md
    ```
 
-3. Update `wiki/Home.md` if the report is not already listed.
+4. Update `wiki/Home.md` if the report is not already listed.
 
-4. Commit and push to wiki.
+5. Commit and push to wiki.
 
    ```console
    cd wiki && git add -A && git commit -m "bug-hunt: update refactor-<name>.md" && git push
    ```
-
-5. Architecture doc update check.
-
-   Did this session reveal cross-cutting knowledge not already on an
-   architecture page? If yes: run `method-sub-update-architecture.md` to capture the knowledge.
-   Record in HANDOVER whether architecture docs were updated.
 
 6. Update HANDOVER.
 
