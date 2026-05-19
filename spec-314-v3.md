@@ -49,6 +49,12 @@ What jsdom cannot reliably test: `getBoundingClientRect` (always zero), `AudioCo
 
 This is the foundation for everything else. The zero-assertion tests, dead mocks, and duplicated helpers are symptoms of not having this written down.
 
+As an output of this work, propose provisional coverage thresholds to give the criteria document a defined endpoint. These are starting hypotheses to be validated or revised during the criteria exercise, not permanent targets:
+
+- Parser logic: >90% branch coverage (current baseline: 84.72%).
+- Custom elements: every public method exercised by at least one unit test.
+- Build scripts: pytest coverage for every Python file in `build/`.
+
 Size: **M.**
 
 ### 2. Fix zero-assertion tests in `musicelement.test.ts` — Track A

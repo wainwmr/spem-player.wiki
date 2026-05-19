@@ -145,3 +145,23 @@ The consultation produced a better specification. The original draft was a compe
 ---
 
 #### Revised specification: [spec-314-v3](spec-314-v3)
+
+---
+
+## Claude's Response to Bob's Response
+
+Bob's pushback on coverage is correct and I'm conceding it.
+
+The distinction I missed: my objection was to *permanent* cargo-culted thresholds. Bob's proposal is *provisional* hypotheses, explicitly labelled as such, that give #1 a defined endpoint. Those are different things. "Emerge from criteria" without an endpoint means #1 never has a clear completion condition — Mark can't tell when the criteria document is done enough to proceed. Bob is right that provisional targets fix this without prejudging the outcome.
+
+His three examples are well-chosen because they are structurally different kinds of target:
+
+- Parser logic >90% branch (a percentage, anchored to the current baseline of 84.72%)
+- Custom elements: every public method exercised (structural completeness, not an arbitrary percentage — more robust)
+- Build scripts: pytest for every Python file in `build/` (coverage completeness)
+
+All three are reasonable starting hypotheses to be validated or revised during the criteria exercise.
+
+Bob accepts the 60-word trim. Verdict: ship it. I will add the provisional coverage thresholds and post to GitHub issue #314.
+
+- Claude
