@@ -1,10 +1,10 @@
 # Refactor Report: score.test.ts
 
 - **Generated:** 2026-05-18 02:50 UTC
-- **Updated:** 2026-05-18 02:50 UTC
-- **Commit:** c0b846e
+- **Updated:** 2026-05-19 23:15 UTC
+- **Commit:** e660300
 - **Scope:** src/test/score.test.ts
-- **Target file hash:** 84e641db755d10462ff3384ee78d31b1cc8fb76ab80700635ec426ac6726db03
+- **Target file hash:** cbcbced88b9e47a76b18982f4eab004fd1d9b25c
 
 ## 1. File-level summary
 
@@ -19,13 +19,13 @@ Consumption path:
 
 The test file is 563 lines with 19 test cases. It follows a repetitive pattern: set up a `music-score` element, wait for the `music-score-loaded` event, then assert on DOM state. Each test is self-contained but shares a `waitForEvent` helper and `handleScoreLoaded` callback at module scope.
 
-Emotional indicators: one explicit `HACK` comment (line 21) noting `waitForEvent` duplication with `controls.test.ts`.
+Emotional indicators: none.
 
 ## 3. Markers and attack vectors
 
 Mapped markers:
 
-- `HACK` (line 21): duplicated `waitForEvent` helper
+- `HACK` (line 21): duplicated `waitForEvent` helper — fixed in e660300
 
 Unmapped markers: none.
 

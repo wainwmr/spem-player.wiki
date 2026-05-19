@@ -1,8 +1,8 @@
 - **Generated:** 2026-05-18 23:23 UTC
-- **Updated:** 2026-05-18 23:23 UTC
-- **Commit:** c0b846e
+- **Updated:** 2026-05-19 23:15 UTC
+- **Commit:** e660300
 - **Scope:** src/test/controls.test.ts
-- **Target file hash:** 9917975110ae33f51f8f269c2a0db53c6ef0b33761752e7b6b08f30b53f7a8a6
+- **Target file hash:** a658e5fd2060a72f04da3048df6880c837f8c532
 
 ## File-level summary
 
@@ -91,7 +91,7 @@ Missing call parentheses `()`. The expression evaluates the function reference, 
 
 **Location:** Lines 37–40.
 
-This utility is defined locally in the test file. Ticket #115 already tracks extracting `waitForEvent` to `src/test/helpers.ts`; `matchesWildcard` should move with it.
+This utility is defined locally in the test file. `waitForEvent` was extracted to `src/test/helpers.ts` in e660300; `matchesWildcard` remains local.
 
 **Recommended fix:** extract to `src/test/helpers.ts` alongside `waitForEvent`.
 
@@ -149,5 +149,5 @@ The bar input `max` is set to `String(barCount)`. If `barCount` is 138 (as `lily
 
 ## Already tracked
 
-- [#115](https://github.com/wainwmr/spem-player/issues/115) — (Todo) Extract duplicated waitForEvent test helper to `src/test/helpers.ts`.
+- [#115](https://github.com/wainwmr/spem-player/issues/115) — fixed in e660300. Extract duplicated waitForEvent test helper to `src/test/helpers.ts`.
 - [#121](https://github.com/wainwright1000/spem-tools/issues/121) — (Todo) Bar input clamps to 137 but bar 139 is valid (Workbench).
