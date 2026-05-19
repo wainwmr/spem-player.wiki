@@ -1,0 +1,130 @@
+- **Generated:** 2026-05-19 07:21 UTC
+- **Updated:** 2026-05-19 07:21 UTC
+- **Commit:** c0b846e
+- **Scope:** src/test/keyboard.test.ts
+- **Target file hash:** b6c18341bdc8460b22492bce25ff5fb86843978f7e73bcc20f8a64e7b0565aff
+
+## File-level summary
+
+`src/test/keyboard.test.ts` (172 lines) is an integration test that loads the full application (`index.ts`, `MusicCanvas`, `MusicScore`, `MusicControls`, `MusicCanvasWatcher`) and tests keyboard shortcut handling. It verifies that Space toggles play/pause when the document body is focused, and that Space and certain digit/letter keys are suppressed when input-like elements are focused.
+
+## Code character
+
+Integration-style test with a heavy `beforeAll` that constructs the full DOM and imports all modules. The 8 tests focus on a narrow slice of the `keyboardTapped` function in `index.ts`. Dominant risk is coverage: the vast majority of keyboard shortcuts are untested at the unit level.
+
+No markers, no console output, no commented-out code.
+
+## Markers and attack vectors
+
+- **Mapped markers:** None.
+- **Unmapped markers:** None.
+- **Placeholder:** None.
+- **Keyboard shortcut coverage gap:** `keyboardTapped` in `index.ts` handles ~20 shortcuts; only 4 distinct codes are tested (Space, Digit2, KeyD, and the implicit absence of action on input-like elements).
+- **Control-class blocking untested:** Elements with class `control` should block shortcuts (line 239 of `index.ts`), but the test only checks `HTMLInputElement`, `HTMLTextAreaElement`, and `HTMLSelectElement`.
+
+## Test coverage
+
+- **File:** `src/test/keyboard.test.ts`
+- **Status:** 8 tests pass.
+- **Execution time:** ~20 seconds (heavy integration setup).
+
+Because this is an integration test, coverage is spread thinly across many files:
+
+- `index.ts`: 39.68% statements, 24.3% branch
+- `MusicControls.ts`: 72.43% statements, 38.75% branch
+- `MusicScore.ts`: 58.64% statements, 35.86% branch
+- `MusicCanvas.ts`: 67.98% statements, 47.82% branch
+
+**Must test (unit level):**
+
+- `Enter` key toggles play/pause (already covered by e2e `playback-toggle.spec.ts`).
+- `Escape` closes help and feedback panels.
+- `ArrowUp` / `ArrowDown` changes choir (ticket #240).
+- `ArrowLeft` / `ArrowRight` changes bar.
+- `Digit1`–`Digit8` sets choir directly.
+- `KeyS` / `A` / `T` / `R` / `B` sets part.
+- `KeyX` sets part to "all".
+- `KeyV` toggles recording.
+- `KeyM` toggles score period.
+- `KeyD` toggles dark mode.
+- `KeyF` shows feedback.
+- `Shift+Slash` shows help.
+- `Alt+ArrowLeft` / `Alt+ArrowRight` fine-seeks by hemidemisemiquaver.
+- `Ctrl/Cmd+ArrowLeft` / `Ctrl/Cmd+ArrowRight` seeks by bar with pause.
+- `control` class elements block shortcuts.
+- `isComposing` / `keyCode === 229` guard.
+
+**Should test:**
+
+- `e.target` null/undefined guard at the top of `keyboardTapped`.
+- `e.target instanceof Element` guard.
+
+**Skip:**
+
+- Basic DOM construction already covered by other tests.
+
+## Call frequency
+
+- Executed once per `npm run test` or `npm run coverage` invocation.
+- `keyboardTapped` is invoked on every `keydown` event on the document (continuous during user interaction).
+
+## Static analysis findings
+
+None. No lint errors, no TypeScript errors.
+
+## Refactor items
+
+### 1. Most keyboard shortcuts are untested at unit level
+
+**Location:** `index.ts`, lines 222–339.
+
+The `keyboardTapped` function handles approximately 20 distinct keyboard shortcuts. The test file exercises only Space, Digit2, and KeyD (in limited contexts). E2E tests cover Space, Enter, ArrowRight, and digit choir selection, but many shortcuts have no automated coverage at any level.
+
+**Recommended fix:** expand `keyboard.test.ts` to cover the Must test list above, or add dedicated e2e tests for shortcuts that require full browser interaction.
+
+### 2. `control` class blocking is not tested
+
+**Location:** `index.ts`, line 239.
+
+`keyboardTapped` blocks shortcuts when the event target has class `control` or is an input-like element. The test verifies input/textarea/select but never checks a `control`-class element.
+
+**Recommended fix:** add a test with a focused element that has class `control` and verify that Space does not trigger play/pause.
+
+### 3. Text composition guard is not tested
+
+**Location:** `index.ts`, lines 242–245.
+
+The function returns early when `e.isComposing` is true or `e.keyCode === 229`. This prevents interference with IME input for Chinese/Japanese/Korean characters. No test simulates this state.
+
+**Recommended fix:** add a test that dispatches a `keydown` event with `isComposing: true` and verifies no state change occurs.
+
+### 4. Slow test execution
+
+**Location:** `beforeAll`, lines 5–57.
+
+The test takes approximately 20 seconds to run 8 tests. The `beforeAll` imports the entire application, parses SVGs, and initialises custom elements. This is an order of magnitude slower than typical unit tests.
+
+**Recommended fix:** consider splitting keyboard shortcut tests into pure unit tests that mock `keyboardTapped`'s dependencies (`controls`, `canvas`, `setChoir`, `setPart`, etc.) rather than booting the full app.
+
+### 5. Magic number cleanup delay
+
+**Location:** `afterAll`, line 62.
+
+`await new Promise((resolve) => setTimeout(resolve, 1000));` waits one second before restoring mocks. There is no documented reason why 1000ms is sufficient or necessary.
+
+**Recommended fix:** replace with an explicit cleanup signal (for example, waiting for a specific event or state) or document why the delay is needed.
+
+## Investigation items
+
+### I1. Does e2e coverage make unit-level keyboard tests redundant?
+
+**Location:** `e2e/playback-toggle.spec.ts`, `e2e/smoke.spec.ts`, `e2e/bar-navigation.spec.ts`.
+
+E2E tests cover Space, Enter, ArrowRight, and digit choir selection. The remaining shortcuts are untested at any level. The question is whether the remaining shortcuts should be added to e2e tests (slower but more realistic) or to unit tests (faster but requires mocking).
+
+**Evidence needed:** review which shortcuts are user-facing enough to warrant e2e coverage versus which can be tested with mocked dependencies.
+
+## Already tracked
+
+- [#10](https://github.com/wainwmr/spem-player/issues/10) — (Todo) Hitting space or arrows on iPad wiggles the page.
+- [#240](https://github.com/wainwmr/spem-player/issues/240) — (Todo) ArrowUp and ArrowDown scroll page while changing choir.
