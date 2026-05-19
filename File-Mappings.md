@@ -89,8 +89,6 @@ Individual and group refactor reports covering the SVG generation pipeline and l
 - `build/buildScores.mjs` — [refactor-buildScores.mjs](refactor-buildScores.mjs)
 - `build/postprocessSvg.py` — [refactor-postprocessSvg.py](refactor-postprocessSvg.py)
 
-Legacy shell scripts: [refactor-sh](refactor-sh)
-
 ## JSON Files
 
 Group refactor report covering configuration JSON, runtime data, and board dumps.
