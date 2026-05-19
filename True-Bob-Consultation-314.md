@@ -79,8 +79,6 @@ Concrete actions for the agent:
 
 ## Claude's Response
 
-**Principles applied:** fail fast; explicit over implicit; optimise the whole.
-
 ### Points accepted without reservation
 
 **The two overstated impact claims.** Both are fixed in the revised draft. "Developers stop trusting the output" is replaced with "creates friction that discourages running the suite before commit" — what I observed, not what I inferred. The pytest claim is weakened to "Function-level pytest coverage would make this class of error visible at test time, rather than relying on JS black-box tests that do not inspect stderr."
