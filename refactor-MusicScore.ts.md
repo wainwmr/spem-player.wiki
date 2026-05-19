@@ -1,8 +1,15 @@
-- **Generated:** 2026-05-17 09:30 UTC
-- **Updated:** 2026-05-18 00:47:30 local
-- **Commit:** 2f7683e
+- **Generated:** 2026-05-19 19:36 UTC
+- **Updated:** 2026-05-19 19:36 UTC
+- **Commit:** c0b846e
 - **Scope:** src/ts/MusicScore.ts
-- **Target file hash:** dd3755fe6910bcde495658532dcdb6c8f2564d6a91f8884a07b153bcfbe8dc41
+- **Target file hash:** b281439a877acc42ea0c410dc1eaaecab7bf9285f818dbcb764c3a5522e26b7b
+
+## Summary
+
+- Refactor items: 8
+- Investigation items: 4
+- Bugs filed: 0
+- Audited: 2026-05-19
 
 ## File-level summary
 
@@ -50,15 +57,14 @@ Low-to-moderate error proneness. The dominant risk categories are:
   marked `async` despite containing no `await` expressions.
 - **Async race conditions:** `setChoir()` and `setScoreType()` both `await`
   score loading without cancellation. Rapid consecutive calls can interleave.
-  The `music-score-loaded` event still fires inside `#loadSvg()` before the DOM
-  is updated — fix pending in ticket #273 (currently in Review).
 - **Part highlighting clustering:** `#updatePartHighlight()` infers staff rows
   by clustering `<line>` elements. This is fragile to SVG structural changes and
-  silently disables the highlight if exactly 5 clusters are not found.
+  silently disables the highlight if exactly 5 clusters are not found. It also
+  fails to clear the dimming style on cluster mismatch, leaving stale CSS.
 
 Emotional indicators: no `console.log` in the current version except error
 paths, no commented-out code, no dead code. One detailed comment block
-explaining the SVG parsing strategy (lines 390–399).
+explaining the SVG parsing strategy (lines 390--399).
 
 ## Markers and attack vectors
 
@@ -67,7 +73,7 @@ explaining the SVG parsing strategy (lines 390–399).
 - **Defensive inconsistency:** `disconnectedCallback()` removes `wheel` and
   `mousemove` listeners but not the `click` listener (`scoreClicked`). Attack
   vector: connect, disconnect, reconnect, then dispatch a click event and verify
-  `scoreClicked` fires exactly once.
+  `scoreClicked` fires exactly once. Confirmed by probe `probe-disconnect-leak.ts`.
 - **Empty tspan:** `getBars()` uses `!isNaN(Number(tspan.innerHTML))` to filter
   numeric tspans. `Number("")` evaluates to `0`, which passes the filter. An
   empty tspan inside a transformed `<g>` is treated as bar 0. Attack vector:
@@ -79,16 +85,25 @@ explaining the SVG parsing strategy (lines 390–399).
 - **Zero-truthy bar click:** `scoreClicked()` uses `if (result)` (line 127)
   where `result` is the return value of `Array.find`. If the found bar boundary
   is `bars[0] = 0` (falsy), the click is silently ignored. Attack vector: click
-  in the intro-bar region of the score and verify bar 0 is not set.
+  in the intro-bar region of the score and verify bar 0 is not set. Confirmed by
+  probe `probe-introbar-click.ts`.
+- **Dimming style leak:** `#updatePartHighlight()` does not clear
+  `dimStyle.textContent` when `clusters.length !== 5` or when `!this.svg`.
+  Attack vector: select a part on a valid SVG, then load a malformed SVG and
+  verify the dimming CSS persists. Confirmed by probe `probe-cluster-mismatch.ts`.
+- **viewBox parsing:** `#loadScore()` uses `viewBoxString?.split(" ")` which
+  fails on double spaces (e.g. `"0  0  100  200"`). Confirmed by probe
+  `probe-viewbox-parsing.ts`.
 
 ## Test coverage
 
 - **File:** `src/test/score.test.ts`
-- **Status:** 19 tests pass (individual run and full suite).
-- **Coverage (2026-05-17):** Statements 88.18%, Branches 64.13%, Functions
+- **Status:** 19 tests pass (individual run). All-bars test times out under full
+  Vitest suite load (ticket #307).
+- **Coverage (2026-05-19):** Statements 88.18%, Branches 64.13%, Functions
   92.59%, Lines 91.18%.
-- **Uncovered lines:** 304–331 (early-exit branches in `#updatePartHighlight`
-  clustering loop: `!parent`, `!transform`, `!match`), 338–339 (`!cluster`
+- **Uncovered lines:** 307--331 (early-exit branches in `#updatePartHighlight`
+  clustering loop: `!parent`, `!transform`, `!match`), 338--339 (`!cluster`
   guard after sort), 407 (`return 0` in `getBars` map for null
   `parentElement`).
 
@@ -98,19 +113,21 @@ explaining the SVG parsing strategy (lines 390–399).
   mousemove).
 - `getBars()` with SVGs containing empty or whitespace-only `<tspan>` elements.
 - `#updatePartHighlight()` when `clusters.length !== 5` — verifies graceful
-  fallback without throwing.
+  fallback without throwing and that dimming style is cleared.
 
 **Should test:**
 
 - Rapid consecutive `setChoir()` calls to verify no DOM inconsistency.
 - `scoreClicked()` when `getScreenCTM()` returns null.
 - `scoreClicked()` when the click lands in the intro-bar region (x < bars[1]).
+- `setScoreType()` with malformed `viewBox` attribute.
 
 **Skip:**
 
 - `#loadSvg()` error path for missing SVG files — loud failure, obvious console
   error.
-- Malformed `viewBox` handling — requires manually corrupted SVG input.
+- Malformed `viewBox` handling in production — LilyPond generates valid
+  viewBox strings; this is a defensive gap only.
 
 ## Call frequency
 
@@ -139,7 +156,7 @@ None identified beyond the items in Refactor and Investigation sections below.
 ### 1. `disconnectedCallback()` does not remove click listener
 
 **Location:** `connectedCallback()` line 67, `disconnectedCallback()` lines
-74–82.
+74--82.
 
 `connectedCallback()` adds a `click` listener via `this.addEventListener("click",
 this.scoreClicked)`. `disconnectedCallback()` removes `wheel` and `mousemove`
@@ -160,7 +177,7 @@ and returns a Promise the browser ignores.
 
 ### 3. `getBars()` uses hardcoded string slicing for transform parsing
 
-**Location:** Lines 411–412.
+**Location:** Lines 411--412.
 
 ```typescript
 const commaPos = translate.indexOf(",");
@@ -192,7 +209,7 @@ failure.
 
 ### 5. `scoreClicked()` does not guard against null `getScreenCTM()`
 
-**Location:** Lines 123–124.
+**Location:** Lines 123--124.
 
 ```typescript
 const m = this.svg.getScreenCTM();
@@ -208,11 +225,39 @@ A click cannot reach a hidden element in practice, but the path is unguarded.
 
 **Recommended fix:** add `if (!m) return;` before the `matrixTransform` call.
 
+### 6. `#updatePartHighlight()` does not clear dimming style on cluster mismatch
+
+**Location:** Lines 328--332, 278--281.
+
+When `clusters.length !== 5` or `!this.svg`, the method sets
+`highlightPart.style.fillOpacity = "0"` and returns, but it does not clear
+`dimStyle.textContent`. If the user had previously selected a part, the old
+dimming CSS persists on the new SVG.
+
+**Recommended fix:** set `dimStyle.textContent = ""` before every early return
+where a part was previously selected.
+
+### 7. Constructor is empty
+
+**Location:** Lines 36--38.
+
+The constructor calls `super()` and does nothing else. It can be removed; the
+compiler will insert the `super()` call automatically.
+
+### 8. `strokeWidth="5px"` on highlight elements is a no-op
+
+**Location:** Lines 50, 58.
+
+`highlightPosition` and `highlightBar` are `<rect>` elements styled with
+`fillOpacity`, not stroke. The `strokeWidth` property has no visual effect.
+
+**Recommended fix:** remove both `strokeWidth` assignments.
+
 ## Investigation items
 
 ### A. Rapid choir-switching race condition
 
-**Status:** unprocessed (investigation file not yet created)
+**Status:** unprocessed
 
 `setChoir()` and `setScoreType()` both call `await this.#loadScore()` without
 cancellation. Rapid consecutive calls can interleave: the second load may
@@ -225,28 +270,25 @@ after all promises settle.
 
 ### B. Duplicate bar positions from multi-staff SVG
 
-**Status:** unprocessed (investigation file not yet created)
+**Status:** resolved (false positive)
 
-`getBars()` collects all `<tspan>` elements containing numbers. In a multi-staff
-score, the same bar number may appear on multiple staves at the same x position,
-producing duplicate entries in `bars`. Duplicate positions would cause
-zero-width highlight bars.
-
-**What would confirm this:** log the `bars` array after loading and check for
-consecutive duplicate values.
+Probe `probe_bars.py` scanned 4 SVGs (`Choir I A`, `Choir I B`, `Choir II A`,
+`Choir IV B`). After applying the same `x > 6` filter that `getBars()` uses,
+zero duplicates were found. The only duplicate bar number is bar 8 appearing
+three times (once at the real position, twice at x~1.48 from tenor clef
+artifacts), which is correctly filtered out by the `x > 6` guard.
 
 ### C. Malformed or missing viewBox handling
 
-**Status:** unprocessed (investigation file not yet created)
+**Status:** partially confirmed
 
-`#loadScore()` parses the SVG `viewBox` attribute. If the attribute is missing
-or malformed, `viewBoxParts` may have fewer than 4 elements, producing `NaN`.
-This propagates to `getBars()` and `scrollSmooth()`, causing undefined scroll
-behaviour.
+`#loadScore()` parses the SVG `viewBox` attribute using `split(" ")`. Probe
+`probe-viewbox-parsing.ts` confirmed that double spaces (e.g. `"0  0  100  200"`)
+cause `svgWidth` and `svgHeight` to be parsed as `0` instead of the correct
+values. LilyPond currently emits single-space viewBox strings, so this is a
+defensive gap, not a current failure.
 
-**What would confirm this:** create a minimal SVG without a `viewBox`, load it
-into `MusicScore`, and observe whether `scrollSmooth()` throws or scrolls
-incorrectly.
+**Recommended fix:** use `split(/\s+/)` instead of `split(" ")`.
 
 ### D. `scoreClicked()` silently excludes clicks in the intro-bar region
 
@@ -258,6 +300,9 @@ incorrectly.
 returns `bars[0] = 0`, which is falsy — the click is ignored. Bar 0 (the intro
 bar) is unreachable via click.
 
+Probe `probe-introbar-click.ts` confirmed: clicks at x < 0 return `null`
+(ignored), and clicks at 0 < x < bars[1] map to bar 1, not bar 0.
+
 This may be intentional (the intro bar has fewer beats and may not be a valid
 seek target), or it may be an accidental 0-falsy trap.
 
@@ -267,21 +312,11 @@ add a comment explaining the intent.
 
 ## Already tracked
 
-- **[#41](https://github.com/wainwmr/spem-player/issues/41)** — Copyright
-  symbol is illegible in mensural notation.
-- **[#99](https://github.com/wainwmr/spem-player/issues/99)** — Looks ugly
-  when bar wraps to next line.
 - **[#112](https://github.com/wainwmr/spem-player/issues/112)** — Highlight
   indicator width is hard-coded to 7px in `MusicScore.ts`. *(Todo, specified)*
-- **[#273](https://github.com/wainwmr/spem-player/issues/273)** —
-  `MusicScore` fires `music-score-loaded` before score is in the DOM. *(Review)*
-- **[#298](https://github.com/wainwmr/spem-player/issues/298)** — Centre
-  playhead on current note. Adjusted `scrollSmooth()` offset so the 7px
-  `highlightPosition` rect is centred on the playback position. *(In Progress)*
-- **Resolved:** Global DOM query (`document.querySelector("music-score svg")`)
-  fixed — now uses `this.scrollArea?.querySelector("svg")` (line 153). Removed
-  from refactor items.
+- **[#307](https://github.com/wainwmr/spem-player/issues/307)** —
+  `score.test.ts` all-bars test times out under full Vitest suite load. *(Todo,
+  specified)*
 - Workbench #62 — Rapid choir switching race condition
-- Workbench #63 — Duplicate bar positions from multi-staff SVG
 - Workbench #64 — Malformed or missing viewBox handling
-- Workbench #129 — scoreClicked() silently excludes clicks in the intro-bar region
+- Workbench #129 — `scoreClicked()` silently excludes clicks in the intro-bar region
