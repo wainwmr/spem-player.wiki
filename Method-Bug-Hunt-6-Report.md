@@ -148,8 +148,15 @@ and architecture update check.
    c. **If already tracked and now resolved:** close it.
 
    d. **Back-link.** Update the report's "Already tracked" section to include
-      every item created or confirmed in this step, using the same format as
-      board ticket links.
+      every item created or confirmed in this step. Use the linked Workbench
+      item format:
+
+      ```text
+      Item [#NNN](https://github.com/wainwright1000/spem-tools/issues/NNN) — <title>
+      ```
+
+      Do not write plain-text `Workbench #NNN` — that form is legacy and
+      invisible to `apply_board_status.py`.
 
    After processing all investigation items, tell the user which Workbench
    items were created and which were closed, by title and item number.
@@ -166,7 +173,6 @@ and architecture update check.
 
    ```console
    cd wiki && git add -A && git commit -m "bug-hunt: update refactor-<name>.md" && git push
-   ```
 
 7. Update HANDOVER.
 

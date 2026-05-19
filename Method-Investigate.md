@@ -43,6 +43,7 @@ fix normally.
    - Grep or read the source file at the stated location.
    - Run existing tests if they exercise the relevant path
      (`npx vitest run src/test/<file>` — no workspace lock needed).
+
    - Check git log if history context is needed.
 
    If the evidence requires a temporary instrumented file, write it to
@@ -65,9 +66,13 @@ fix normally.
       issue body manually at `https://github.com/wainwright1000/spem-tools/issues/<N>`.
 
    b. Update the refactor report's investigation item in-place:
+
       - Append a **Resolution** line directly under the item:
         `**Resolved YYYY-MM-DD:** <conclusion>.`
-      - The Workbench back-link in "Already tracked" stays as-is.
+
+      - The Workbench back-link in "Already tracked" stays as-is. If for any
+        reason it is in plain-text form (`Workbench #NNN`), convert it to the
+        linked format: `Item [#NNN](https://github.com/wainwright1000/spem-tools/issues/NNN)`.
 
    c. If the conclusion is `Confirmed bug`, file a board ticket:
 
