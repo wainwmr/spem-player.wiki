@@ -102,8 +102,8 @@ None identified.
 
 ## Already tracked
 
-- [#238](https://github.com/wainwmr/spem-player/issues/238) — (Todo/specified)
+- [#238](https://github.com/wainwmr/spem-player/issues/238) — (Todo) (Todo/specified)
   Configure Playwright `outputDir` to use a descriptive directory name.
-- [#239](https://github.com/wainwmr/spem-player/issues/239) — (Todo/specified)
+- [#239](https://github.com/wainwmr/spem-player/issues/239) — (Todo) (Todo/specified)
   `reuseExistingServer` causes e2e tests to pass against stale build when
   preview server is already running.

@@ -137,4 +137,4 @@ None identified.
 ## Already tracked
 
 - [#190](https://github.com/wainwmr/spem-player/issues/190) — (Todo) "Dead code in MusicCanvasWatcher.ts handleCanvasHover". The ticket body describes a stale-text bug, but the reproduction path is unreachable in production because `#getMousePos` always returns a numeric part. The fix is trivial defensive coding.
-- [#195](https://github.com/wainwmr/spem-player/issues/195) — (Ready for Main) "Canvas watcher timer leaks on every hover". `setInterval` was used for a one-shot hide delay, causing timer accumulation. Fixed in PR #212.
+- [#195](https://github.com/wainwmr/spem-player/issues/195) — (closed — completed) (Ready for Main) "Canvas watcher timer leaks on every hover". `setInterval` was used for a one-shot hide delay, causing timer accumulation. Fixed in PR #212.
