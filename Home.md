@@ -102,6 +102,7 @@ Every file in the repository belongs to a group with a canonical refactor report
 - [canvas.test.ts](refactor-canvas.test.ts)
 - [canvaswatcher.test.ts](refactor-canvaswatcher.test.ts)
 - [config.test.ts](refactor-config.test.ts)
+- [spem.test.ts](refactor-spem.test.ts)
 - [darkmode.test.ts](refactor-darkmode.test.ts)
 - [controls.test.ts](refactor-controls.test.ts)
 - [keyboard.test.ts](refactor-keyboard.test.ts)
