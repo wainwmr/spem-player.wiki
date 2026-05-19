@@ -1,0 +1,153 @@
+- **Generated:** 2026-05-18 23:23 UTC
+- **Updated:** 2026-05-18 23:23 UTC
+- **Commit:** c0b846e
+- **Scope:** src/test/controls.test.ts
+- **Target file hash:** 9917975110ae33f51f8f269c2a0db53c6ef0b33761752e7b6b08f30b53f7a8a6
+
+## File-level summary
+
+`src/test/controls.test.ts` (563 lines) tests the `MusicControls` custom element. It covers DOM construction, play/pause lifecycle, choir/part/bar changes, keyboard input validation, rAF loop deduplication, and autoplay rejection handling. The file is consumed by `npm run test` (Vitest, jsdom environment).
+
+## Code character
+
+Moderate complexity with async event-driven tests. Uses a custom `waitForEvent` helper and module-level globals to correlate events with expected values. The dominant risks are: a silently passing no-op assertion, shared mutable state in the test helper, and coverage gaps in `MusicControls.ts`.
+
+No markers, no console output, no commented-out code.
+
+## Markers and attack vectors
+
+- **Mapped markers:** None.
+- **Unmapped markers:** None.
+- **Placeholder:** None.
+- **No-op assertion:** `expect(...).not.toBeNull` without call parentheses always passes.
+- **Global state in test helper:** `waitForEvent` mutates module-level `expectedBar/choir/part`, creating inter-test fragility.
+- **Coverage gaps in MusicControls.ts:** `setRecording()` and `barinput.value` update in the rAF loop are untested.
+
+## Test coverage
+
+- **File:** `src/test/controls.test.ts`
+- **Status:** 20 tests pass.
+- **Coverage of MusicControls.ts:** 94.05% statements, 77.5% branch, 93.33% functions, 97.7% lines.
+
+**Untested lines in MusicControls.ts:**
+
+- Line 257: `self.barinput.value = String(intbar)` inside the rAF loop (when bar input needs syncing during playback).
+- Lines 291–293: `setRecording()` method (changes recording, seeks audio, replays if playing).
+
+**Untested branches (inferred):**
+
+- `setChoir` / `setPart` / `setRecording` when `isPlaying()` is false.
+- `#handleControlsChanged` when `barCount <= 0`.
+- rAF loop branch where `barinput.value` already equals `intbar`.
+
+**Must test:**
+
+- `setRecording()` behaviour (seek, replay, audio source change).
+- `barinput.value` sync during playback loop.
+- `max` attribute on the bar input field.
+- Recording dropdown change via UI.
+
+**Should test:**
+
+- `setChoir` / `setPart` when not playing (no replay branch).
+- `#handleControlsChanged` defensive null guard.
+
+**Skip:**
+
+- Static DOM structure already well covered.
+
+## Call frequency
+
+- Executed once per `npm run test` or `npm run coverage` invocation.
+- `MusicControls.ts` is imported by `index.ts` and instantiated once per page load.
+
+## Static analysis findings
+
+None. No lint errors, no TypeScript errors.
+
+## Refactor items
+
+### 1. No-op assertion in `handleAudioStarted`
+
+**Location:** Line 123.
+
+```typescript
+expect((event as CustomEvent).detail).not.toBeNull;
+```
+
+Missing call parentheses `()`. The expression evaluates the function reference, which is always truthy, so the assertion never fails regardless of the `detail` value.
+
+**Recommended fix:** add parentheses: `expect(...).not.toBeNull()`.
+
+### 2. `waitForEvent` uses module-level mutable globals
+
+**Location:** Lines 5–8 and 11–35.
+
+`expectedBar`, `expectedChoir`, and `expectedPart` are declared at module scope and mutated by `waitForEvent`. The `handleChange` callback reads these globals. If two `waitForEvent` calls are in flight concurrently, the later call overwrites the expected values of the earlier one.
+
+**Recommended fix:** pass expected values through closure or return a structured object from `waitForEvent`, eliminating the globals.
+
+### 3. `matchesWildcard` should live in shared helpers
+
+**Location:** Lines 37–40.
+
+This utility is defined locally in the test file. Ticket #115 already tracks extracting `waitForEvent` to `src/test/helpers.ts`; `matchesWildcard` should move with it.
+
+**Recommended fix:** extract to `src/test/helpers.ts` alongside `waitForEvent`.
+
+### 4. `getMP3filename` test uses wildcard matching
+
+**Location:** Lines 315–325.
+
+The test asserts `/audio/*/default.mp3` and `/audio/*/Choir 3-Bass.mp3` using `matchesWildcard`. This masks exact filename formatting issues (for example, spaces, encoding, or path separators).
+
+**Recommended fix:** assert the exact expected string using `config.audio_prefix` and `config.recording` values.
+
+### 5. Missing `max` attribute assertion on bar input
+
+**Location:** Line 98.
+
+The test checks `min="0"` but never checks `max`. The actual `max` is set from `barCount` (line 110 of `MusicControls.ts`), which may be 138 or 139 depending on the unresolved off-by-one discrepancy (Workbench #121).
+
+**Recommended fix:** add an assertion for the `max` attribute value.
+
+### 6. No test for `setRecording()`
+
+**Location:** `MusicControls.ts`, lines 290–294.
+
+Changing the recording attribute is untested. This method seeks the audio to the correct time for the new recording and restarts playback if currently playing.
+
+**Recommended fix:** add a test that sets `recording`, verifies the audio source changes, and checks that playback continues.
+
+### 7. No test for `barinput.value` update during playback
+
+**Location:** `MusicControls.ts`, line 257.
+
+During the rAF loop, if the current bar differs from the input field value, the input is updated. The existing rAF tests mock `requestAnimationFrame` but do not verify this sync path.
+
+**Recommended fix:** in the rAF test, set `barinput.value` to a different bar before running the captured callback, then assert it updates.
+
+### 8. No test for recording dropdown UI changes
+
+**Location:** General.
+
+The test covers choir, part, and bar dropdown changes but not recording selection. The `MusicControls` constructor builds a recording dropdown (not visible in the test's HTML comment but present in `connectedCallback`).
+
+**Recommended fix:** add a test that changes the recording select and verifies the `music-controls-changed` event fires with the correct recording.
+
+## Investigation items
+
+### I1. Bar input `max` attribute may reflect barCount off-by-one
+
+**Location:** `MusicControls.ts`, line 110.
+
+The bar input `max` is set to `String(barCount)`. If `barCount` is 138 (as `lily.ts` calculates), the max is 138. However, Workbench #121 notes that bar 139 is valid. The test does not assert the max value, so this discrepancy is not guarded.
+
+**Evidence needed:** determine whether `barCount` should be 139 and whether the input max should match. If so, update both `MusicControls.ts` and the test.
+
+**Related Workbench item:** #121 (Bar input clamps to 137 but bar 139 is valid).
+
+## Already tracked
+
+- [#115](https://github.com/wainwmr/spem-player/issues/115) — (Todo) Extract duplicated waitForEvent test helper to `src/test/helpers.ts`.
+- [#121](https://github.com/wainwright1000/spem-tools/issues/121) — (Todo) Bar input clamps to 137 but bar 139 is valid (Workbench).

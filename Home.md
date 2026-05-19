@@ -100,6 +100,7 @@ Every file in the repository belongs to a group with a canonical refactor report
 
 - [canvas.test.ts](refactor-canvas.test.ts)
 - [config.test.ts](refactor-config.test.ts)
+- [controls.test.ts](refactor-controls.test.ts)
 - [lily.test.ts](refactor-lily.test.ts)
 - [score.test.ts](refactor-score.test.ts)
 - [setbar.test.ts](refactor-setbar.test.ts)
