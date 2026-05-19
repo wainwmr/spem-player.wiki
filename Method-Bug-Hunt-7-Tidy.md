@@ -48,6 +48,7 @@ Probe cleanup, session file cleanup, Workbench gap items, and Bob post-mortem.
    - Set `last_run` to today's date (YYYY-MM-DD).
    - Clear `status` to `""`.
    - Set `priority` to `max(priority across all entries) + 1`.
+   - Set `reason` to a one-line summary: `"Scanned YYYY-MM-DD. <N> bugs, <N> tooling, <N> refactor, <N> investigations."`. Use the classification counts from the HANDOVER Findings block.
    - Write the file back.
 
    Full re-ranking is done at project-startup, not here.
