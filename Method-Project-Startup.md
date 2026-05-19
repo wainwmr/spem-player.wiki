@@ -1,6 +1,5 @@
 ```text
 project-startup
-```
 
 Run project-specific startup checks for the Spem Player project.
 
@@ -40,7 +39,14 @@ Run project-specific startup checks for the Spem Player project.
    - Run `python scripts/workbench.py list`.
    - Report one-line summaries of all recent open items (both Spem and Meta).
 
-6. Synthesise what the user needs to know.
+6. Refresh refactor report status annotations.
+
+   - Run `python scripts/apply_board_status.py`.
+   - If any reports were updated, commit the wiki:
+     `cd wiki && git add -A && git commit -m "chore: refresh board status annotations" && git push`.
+   - Report: "N reports updated." or "No changes."
+
+7. Synthesise what the user needs to know.
 
    - First, collect Mark's activity data following `tests-local/method-mark.md`. Do not produce interim output — hold the findings for the briefing below.
    - Combine all findings (sync state, Mark activity, ticket status, branch tidy,
@@ -62,7 +68,7 @@ Run project-specific startup checks for the Spem Player project.
         next three bughunt targets. See that method for full detail.
    - If nothing significant changed, say so in one sentence.
 
-7. Wait for script test results.
+8. Wait for script test results.
 
    - Use `TaskOutput` with the task ID from step 1.
    - If still running, wait (block) until completion.

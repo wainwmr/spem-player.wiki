@@ -125,8 +125,8 @@ reports. Scans `wiki/refactor-*.md` for ticket links, queries the live board
 and GitHub issue state, and inserts status annotations (for example, `(Todo)`,
 `(Review)`, `closed — not_planned`).
 
-- **When to run**: After board status changes, or periodically to keep refactor
-  reports current.
+- **When to run**: Automatically as part of `project-startup` (step 6). Can
+  also be run manually after significant board status changes mid-session.
 
 - **Writes LF line endings.** On Windows, run after verifying `.gitattributes`
   normalisation to avoid CRLF drift.
@@ -338,6 +338,18 @@ pull requests (PRs use the same numbering sequence as issues). If you see a gap
 from #182 to #184, #183 was either a PR or a hidden/deleted issue. Do not
 assume it was a ticket that went missing.
 
+### Writing references
+
+When citing a board ticket or Workbench item in any document (refactor reports,
+investigation notes, method files), use a linked format so `apply_board_status.py`
+can annotate status automatically.
+
+- **Board ticket:** `[#315](https://github.com/wainwmr/spem-player/issues/315)` — no prefix, linked to Mark's repo.
+- **Workbench item:** `Item [#147](https://github.com/wainwright1000/spem-tools/issues/147)` — `Item` prefix, linked to the spem-tools repo.
+
+Plain-text references (`Workbench #NNN`, `Workbench item #NNN`) are legacy.
+Use the linked form for all new writing.
+
 ## Process
 
 See `doc/CONTRIBUTING.md` for the canonical board workflow, ticket lifecycle, and
@@ -413,6 +425,7 @@ The following actions require explicit user confirmation before proceeding:
 
 - Agents may create tickets autonomously. Do not also specify them in the same
   action — specification requires explicit instruction.
+
 - Do not move board items between statuses without explicit instruction.
 - Do not publish PRs or run `sync` (rebase, force-push) without explicit instruction.
 - Do not delete or hide board items without explicit instruction.
@@ -637,12 +650,13 @@ for Windows-specific operations only when Bash cannot do the job.
   an explicit `encoding=` parameter. See the user skill for the `utf-8` vs
   `utf-8-sig` mapping.
 
-**PowerShell hard rules (when PowerShell is unavoidable):**
+#### PowerShell hard rules (when PowerShell is unavoidable)
 
 - Never use `&&` or `||` — use `;` for sequential commands, or Git Bash.
 - Never use Unix `<<` heredoc syntax — use a temp file.
 - Never redirect `gh` or `git` output with `>` or `Out-File` — transcodes to
   UTF-16-LE with BOM, breaking Python `json.load()`.
+
 - Never pass free text via inline `--body` to CLI tools — use `--body-file`.
 - Never rely on `~` expansion in PowerShell arguments — use `$env:USERPROFILE`.
 
@@ -715,7 +729,7 @@ for opt in field.get("options", []):
 
 **Rule:** before filtering or searching the output of any `gh * list` command, verify `totalCount` (if present) against the length of the returned array. If they differ, fetch remaining pages.
 
-**Safe pattern for `gh project item-list`:**
+#### Safe pattern for `gh project item-list`
 
 ```python
 import subprocess, json
@@ -765,7 +779,6 @@ the GraphQL node IDs:
 
    ```console
    gh project item-edit --project-id <project-id> --id <item-id> --field-id <field-id> --single-select-option-id <option-id>
-   ```
 
 This removes the manual step for status transitions. PR linking to a board
 item's **Development** field still requires the GitHub web UI; `gh` CLI cannot
