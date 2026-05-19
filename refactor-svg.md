@@ -1,86 +1,177 @@
-- **Generated:** 2026-05-04 09:18 local time
-- **Commit:** `42f7622`
-- **Scope:** All SVG icon and asset files used by the application
+# Refactor Report — SVG Icons
+
+- **Generated:** 2026-05-04 09:18 UTC
+- **Updated:** 2026-05-19 20:45
+- **Commit:** `c0b846e`
+- **Scope:** `src/icons/*.svg`, `public/master-icon.svg`, `src/svg/*.svg`
+
+## Summary
+
+- Refactor items: 8
+- Investigation items: 1
+- Bugs filed: 0
+- Audited: 2026-05-19
 
 ## Group-level summary
 
-The application uses nine SVG files across three directories. Six are actively consumed by the UI (three toggle icons injected by `index.ts`, three playback icons injected by `MusicControls.ts`, and one logo referenced in `index.html`). Two files in `src/svg/` are completely unused, including a 1.7 MB file (`spem.svg`) that appears to be an orphaned full-score rendering.
+The application uses seven SVG icon files in `src/icons/` that are consumed by the UI.
+`index.ts` injects four toggle icons (`darkswitch`, `recordingswitch`, `scoreswitch`,
+`feedback`) into DOM elements. `MusicControls.ts` injects three playback icons
+(`play`, `pause`, `loading`) into `#playpausebutton`.
 
-None of the inspected icons contain `<title>` elements or ARIA attributes. They do not use `currentColor` for theme adaptability, relying instead on parent CSS for colour styling.
+`public/master-icon.svg` is referenced in `index.html` as the header logo.
+Two files in `src/svg/` (`bits.svg`, `spem.svg`) are unused and were flagged
+for removal in the previous audit.
+
+The icon set lacks consistency in XML structure, colour strategy, and markup
+hygiene. Some icons carry hardcoded colours that are overridden by CSS; others
+rely entirely on CSS with no fallback attributes. No icon uses `currentColor`
+for theme adaptability.
 
 ## File inventory
 
-**Active icons (`src/icons/`)**
+### Active icons (`src/icons/`)
 
-- `darkswitch.svg` (864 bytes, UTF-8, last modified 2026-04-30 23:04) — Injected into `#darkswitch` by `index.ts`. Used for dark/light mode toggle.
-- `recordingswitch.svg` (2 352 bytes, UTF-8, last modified 2026-04-30 23:04) — Injected into `#recordingswitch` by `index.ts`. Used for recording source toggle.
-- `scoreswitch.svg` (813 bytes, UTF-8, last modified 2026-04-30 23:04) — Injected into `#scoreswitch` by `index.ts`. Used for early/modern notation toggle.
-- `loading.svg` (276 bytes, UTF-8, last modified 2026-04-29 16:59) — Imported by `MusicControls.ts`. Injected into `#playpausebutton`. Spinner animation.
-- `pause.svg` (321 bytes, UTF-8, last modified 2026-04-29 16:59) — Imported by `MusicControls.ts`. Injected into `#playpausebutton`.
-- `play.svg` (725 bytes, UTF-8, last modified 2026-04-29 16:59) — Imported by `MusicControls.ts`. Injected into `#playpausebutton`.
+- `darkswitch.svg` (864 bytes, UTF-8, last modified 2026-04-30) — Injected into
+  `#darkswitch` by `index.ts`. Two stroke-based paths (`moon-icon`, `sun-icon`).
+  `sun-icon` uses `display="none"` and is toggled by JavaScript.
 
-**Active asset (`public/`)**
+- `feedback.svg` (374 bytes, UTF-8, last modified 2026-05-19) — Injected into
+  `#feedback-icon` by `index.ts`. Stroke-based speech-bubble outline.
 
-- `master-icon.svg` (1 241 bytes, UTF-8, last modified 2026-04-29 16:59) — Referenced in `index.html` as `<img src="master-icon.svg" class="logo">`. Favicon and header logo source.
+- `loading.svg` (276 bytes, UTF-8, last modified 2026-04-29) — Imported by
+  `MusicControls.ts`. Circle with `class="path"` for CSS animation.
 
-**Unused assets (`src/svg/`)**
+- `pause.svg` (321 bytes, UTF-8, last modified 2026-04-29) — Imported by
+  `MusicControls.ts`. Two vertical bars.
 
-- `bits.svg` (8 814 bytes, UTF-8, last modified 2026-04-29 16:59) — Present in repo. No references found in TypeScript source or HTML.
-- `spem.svg` (1 707 796 bytes, UTF-8, last modified 2026-04-29 16:59) — Present in repo. No references found in TypeScript source or HTML. Contains a full score SVG (`width="5500.00mm"`).
+- `play.svg` (725 bytes, UTF-8, last modified 2026-04-29) — Imported by
+  `MusicControls.ts`. Single right-pointing triangle.
 
-## XML integrity
+- `recordingswitch.svg` (2 352 bytes, UTF-8, last modified 2026-04-30) — Injected
+  into `#recordingswitch` by `index.ts`. Complex path with excessive coordinate
+  precision.
 
-All nine files parse as well-formed XML. Files in `src/icons/` begin with either `<svg` (bytes `3C 73 76`) or `<?xml` (bytes `3C 3F 78`). No BOMs were detected.
+- `scoreswitch.svg` (813 bytes, UTF-8, last modified 2026-04-30) — Injected into
+  `#scoreswitch` by `index.ts`. Single filled path.
 
-## Accessibility
+### Active asset (`public/`)
 
-None of the inspected icons contain a `<title>` element or `aria-label` / `aria-hidden` attribute:
+- `master-icon.svg` (1 241 bytes, UTF-8, last modified 2026-04-29) — Referenced in
+  `index.html` as `<img src="master-icon.svg" class="logo">`.
 
-- `darkswitch.svg`: no title, no aria attributes
-- `recordingswitch.svg`: no title, no aria attributes
-- `play.svg`: no title, no aria attributes
+### Unused assets (`src/svg/`)
 
-Because these SVGs are injected into parent elements (`<span id="darkswitch">`, `<div id="playpausebutton">`) that already have tooltips or visual context, the missing titles may not cause accessibility failures. However, screen readers may announce the SVG as an unlabeled graphic.
+- `bits.svg` (8 814 bytes, UTF-8, last modified 2026-04-29) — No references found.
 
-## Theme compatibility
+- `spem.svg` (1 707 796 bytes, UTF-8, last modified 2026-04-29) — No references
+  found. Contains a full score SVG (`width="5500.00mm"`).
 
-None of the inspected icons use `currentColor` for fill or stroke. Colour is controlled by CSS rules on the parent container:
+## Static errors
 
-- `#darkswitch path { stroke: var(--color-title); }`
-- `#scoreswitch path, #recordingswitch path { fill: var(--color-title); }`
+- All inspected files parse as well-formed XML. No BOMs detected.
 
-This works because the icons are simple line or path graphics that inherit styling from the parent. If any icon were to use inline `fill` or `stroke` attributes, the CSS override would fail.
+## Cross-file inconsistencies
 
-## ID collisions
+### Colour strategy fragmentation
 
-`play.svg` contains `id="play"`. When multiple instances of the same SVG are inlined on a page, duplicate IDs can cause rendering or DOM query issues. In this case, `play.svg` is only inserted once into `#playpausebutton`, so the collision risk is low.
+- `recordingswitch.svg` and `scoreswitch.svg` have no colour attributes. They rely
+  entirely on CSS (`#recordingswitch path { fill: var(--color-title); }`).
 
-No other IDs were detected in the inspected icon files.
+- `darkswitch.svg` and `feedback.svg` set `stroke-width="2"` but omit `stroke`.
+  They rely on CSS rules (`#darkswitch path { stroke: var(--color-title); }` and
+  `#feedback-trigger svg path { stroke: var(--color-title); }`).
+
+- `pause.svg` and `play.svg` set `stroke="#000000"`. `loading.svg` sets
+  `stroke="red"` and `fill="white"`. These are overridden by CSS in normal
+  operation, but the fallback values are inconsistent with the theme system.
+
+### XML declaration inconsistency
+
+- `loading.svg`, `pause.svg`, and `play.svg` begin with
+  `<?xml version="1.0" encoding="utf-8"?>`. The other four active icons do not.
+
+### Third-party attribution
+
+- `pause.svg` and `play.svg` carry a comment header:
+  `<!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools -->`.
+  No other icon has an attribution comment.
+
+### Hardcoded element IDs
+
+- `darkswitch.svg`: `id="moon-icon"`, `id="sun-icon"`
+- `loading.svg`: `id="spinner"`
+- `pause.svg`: `id="pause"`
+- `play.svg`: `id="play"`
+
+- The `#spinner` ID is referenced by CSS. The other IDs are not referenced in
+  source or styles. If multiple instances of any SVG were inlined, the duplicate
+  IDs would violate HTML validity.
+
+### Dimension inconsistency
+
+- `loading.svg` declares `width="800px" height="800px"` but is rendered at
+  `2rem × 2rem` by CSS. The declared dimensions are misleading.
+
+- `recordingswitch.svg` declares `width="20px" height="20px"` with a
+  `viewBox="0 0 256 256"`. The 20 px dimensions are scaled up by CSS to match
+  the other toggle icons.
 
 ## Refactor items
 
-1. **Delete unused SVGs.** `src/svg/bits.svg` and `src/svg/spem.svg` are dead data. `spem.svg` alone consumes 1.7 MB of repo space. If they are retained for a future feature, document the intended use; otherwise delete them.
+1. **Unify colour strategy.** Remove hardcoded `stroke` and `fill` attributes from
+   `pause.svg`, `play.svg`, and `loading.svg`. Either rely entirely on parent CSS
+   (like `recordingswitch.svg`) or switch to `currentColor` so icons inherit the
+   text colour automatically. Verify each icon renders correctly in both dark and
+   light modes after the change.
+
+2. **Normalize XML declarations.** Either add `<?xml ...?>` to all icons or remove
+   it from all. Since these are inlined as strings via `?raw`, the declaration is
+   optional but inconsistency is noise.
+
+3. **Remove or consolidate hardcoded IDs.** IDs that are not referenced in CSS or
+   JavaScript (`moon-icon`, `sun-icon`, `pause`, `play`) serve no purpose and
+   create collision risk. The `sun-icon` ID could be replaced with a class since
+   JavaScript toggles its `display` property.
+
+4. **Fix `loading.svg` dimensions.** Replace `width="800px" height="800px"` with
+   `width="24" height="24"` (matching the `viewBox` and intended render size) to
+   eliminate misleading markup.
+
+5. **Simplify `recordingswitch.svg` path.** The path contains excessive decimal
+   precision (e.g., `71.99316`, `13.65674`) and redundant segments. At 2 352 bytes
+   it is the largest icon by a wide margin. Running it through an SVG optimiser
+   (such as `svgo`) would reduce file size and improve readability.
+
+6. **Add `aria-hidden="true"` to decorative icons.** The toggle and playback icons
+   are decorative — their parent elements provide text context via tooltips or
+   visual position. Adding `aria-hidden="true"` prevents screen readers from
+   announcing unlabeled graphics.
+
+7. **Verify SVG Repo license for `pause.svg` and `play.svg`.** The attribution
+   comment indicates these were sourced from SVG Repo. Confirm the licence allows
+   modification and redistribution in an MIT-licensed project. If not, replace
+   with original or suitably licenced alternatives.
+
+8. **Delete unused SVGs.** `src/svg/bits.svg` and `src/svg/spem.svg` are dead data.
+   `spem.svg` alone consumes 1.7 MB of repo space.
 
    **Status:** Fixed in PR #213.
 
-2. **Add accessibility attributes.** Add `aria-hidden="true"` to decorative icons (darkswitch, recordingswitch, scoreswitch, loading, pause, play) since their parent elements provide equivalent text context via tooltips. If any icon needs to be independently meaningful, add a `<title>` element.
-
-3. **Verify inline colour overrides.** Confirm that no icon uses hard-coded `fill` or `stroke` attributes that would override the parent CSS. A quick audit of each icon's path attributes would suffice.
-
 ## Investigation items
 
-1. **`spem.svg` purpose.**
-**Investigation document:** `scripts/investigations/svg-spemsvg-purpose.md` (status: unprocessed) This 1.7 MB file contains a full score SVG with a 5.5 metre width. Was it an experiment in single-page score rendering? Is it referenced by a feature branch or a planned enhancement? If not, it should be removed.
-
-2. **`bits.svg` purpose.**
-**Investigation document:** `scripts/investigations/svg-bitssvg-purpose.md` (status: unprocessed) The filename suggests it may contain small UI chrome elements (scrollbars, splitters, etc.). If it is obsolete, it should be removed.
-
-3. **Icon colour hard-coding.**
-**Investigation document:** `scripts/investigations/svg-icon-colour-hard-coding.md` (status: unprocessed) A systematic check of all icon files for inline `fill` or `stroke` attributes would confirm whether the parent CSS colour strategy is robust.
+1. **SVG Repo licence provenance for `pause.svg` and `play.svg`.**
+   These files carry an SVG Repo attribution comment. The SVG Repo licence terms
+   for the specific assets must be verified to ensure compliance with the
+   project's MIT licence. If the assets require attribution or have restrictions,
+   the project documentation or source comments should be updated accordingly.
 
 ## Already tracked
 
-- Ticket #90 — "Better font/graphic for Spem Player title" (Done). This added the `Macondo Swash Caps` font and may have touched the logo SVG.
-- Ticket #155 — "Add Prettier for automatic code formatting" (Done). This may have reformatted SVG files but does not affect their content.
-- Workbench #41 — spem.svg purpose.
-- Workbench #42 — bits.svg purpose.
+- Ticket #90 — "Better font/graphic for Spem Player title" (Done).
+- Ticket #155 — "Add Prettier for automatic code formatting" (Done).
+- Ticket #268 — "build: deduplicate SVG paths with defs and use to reduce file size"
+  (Review). This concerns score SVGs, not icon SVGs.
+- Workbench #41 — `spem.svg` purpose.
+- Workbench #42 — `bits.svg` purpose.
+- Workbench #43 — Icon colour hard-coding (confirmed by this audit).
