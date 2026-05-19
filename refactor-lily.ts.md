@@ -90,6 +90,7 @@ Import sites:
 - Ticket #107: processLilypond() mutates global variables instead of returning parsed data (Todo)
 - Ticket #170: Protect against grammar/switch divergence in Duration parsing (Todo)
 - Ticket #178: processLilypond() accumulates duplicate entries in dict on repeated calls (Todo)
-- Workbench #138: barCount uses Math.floor(barCount) - 1 in processLilypond — the -1 subtraction is undocumented (Spem, Todo)
+- Workbench #138: barCount uses Math.floor(barCount) - 1 in processLilypond — the -1 subtraction is undocumented (Spem, Todo) — root cause confirmed by Ticket #315; fix changes to Math.ceil(barCount) - 1
+- Ticket #315: bar input clamps to 137 but valid maximum is 139 (Todo) — fix in lily.ts:340 and MusicControls.ts:163
 - Workbench #139: processLilypond takes ~2.3s in full Vitest suite vs 0.7s isolated (Spem, Todo)
 - Workbench #55: lastNote and lastDuration closure state (Spem, Todo)
