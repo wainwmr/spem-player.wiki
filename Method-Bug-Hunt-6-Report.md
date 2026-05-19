@@ -80,15 +80,38 @@ and architecture update check.
 
 ## Both branches
 
-1. Architecture doc update check.
+1. Write `## Summary` block.
+
+   After all sections are written, insert a `## Summary` block immediately after
+   the header bullet list (before section 1). Count numbered items in the Refactor
+   items and Investigation items sections, then write:
+
+   ```markdown
+   ## Summary
+
+   - Refactor items: N
+   - Investigation items: N
+   - Bugs filed: TBD
+   - Audited: YYYY-MM-DD
+   ```
+
+   `Bugs filed: TBD` is a placeholder. `method-bug-hunt-7-tidy.md` step 5 replaces
+   it with the real count from the HANDOVER Findings block.
+
+   If `## Summary` already exists (re-run on same report), update the counts and
+   `Audited` date in place.
+
+2. Architecture doc update check.
 
    Before committing the report, review findings for cross-cutting knowledge.
    **Mandatory trigger:** if the Survey block lists any cross-file patterns,
    you must evaluate them for architecture documentation.
 
    Consider these as candidate categories:
+
    - Environmental constraints affecting multiple files (runtime, OS,
      test harness, browser quirks)
+
    - Conventions or patterns shared across multiple files
    - Discrepancies between documented or tested behaviour and actual behaviour
    - Hot-path code paths with thin or indirect coverage across the codebase
@@ -104,7 +127,7 @@ and architecture update check.
 
    Record in HANDOVER: Architecture update needed (yes | no).
 
-2. Workbench items for investigation findings.
+3. Workbench items for investigation findings.
 
    For each investigation item in the report:
 
@@ -131,23 +154,24 @@ and architecture update check.
    After processing all investigation items, tell the user which Workbench
    items were created and which were closed, by title and item number.
 
-3. Validate (per-file only until `--group` flag ships).
+4. Validate (per-file only until `--group` flag ships).
 
    ```console
    python scripts/validate_refactor_report.py wiki/refactor-<name>.md
    ```
 
-4. Update `wiki/Home.md` if the report is not already listed.
+5. Update `wiki/Home.md` if the report is not already listed.
 
-5. Commit and push to wiki.
+6. Commit and push to wiki.
 
    ```console
    cd wiki && git add -A && git commit -m "bug-hunt: update refactor-<name>.md" && git push
    ```
 
-6. Update HANDOVER.
+7. Update HANDOVER.
 
    In the Report block, fill in:
+
    - Path (wiki/refactor-<name>.md)
    - Validation (passed | failed <reason>)
    - Architecture update needed (yes | no)

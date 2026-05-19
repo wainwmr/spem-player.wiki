@@ -2,7 +2,6 @@
 
 ```text
 rerank queue
-```
 
 Re-rank the bug hunt queue on demand. Can be called at any time — mid-session,
 after a hunt completes, or whenever priorities feel stale.
@@ -21,11 +20,23 @@ after a hunt completes, or whenever priorities feel stale.
 2. Reason hygiene pass.
 
    For every entry where `last_run` is set and `reason` is still `"Never scanned."`:
-   derive a replacement reason from the corresponding refactor report in `wiki/`.
+   derive a replacement reason using this lookup order:
 
-   Count items in the `## Refactor items` and `## Investigation items` sections.
+   a. Check `tests-local/bughunt-stats.json` for an entry matching the target
+      filename. If found, use `refactor_items` and `investigation_items` from there.
+
+   b. If not in the stats file, read `wiki/refactor-<name>.md` and look for a
+      `## Summary` block. If present, read counts from the `Refactor items:` and
+      `Investigation items:` lines.
+
+   c. If neither exists, count directly from the report: count numbered items or
+      `###` subheadings in the `## Refactor items` and `## Investigation items`
+      sections.
+
    Write: `"Scanned <last_run>. <N> refactor items, <N> investigations. See refactor-<name>.md."`
-   If no refactor report exists, write: `"Scanned <last_run>. No refactor report found."`
+
+   If no refactor report exists at all, write:
+   `"Scanned <last_run>. No refactor report found."`
 
    This pass is idempotent — entries with non-stale reasons are not touched.
 

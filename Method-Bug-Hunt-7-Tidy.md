@@ -41,7 +41,7 @@ Probe cleanup, session file cleanup, Workbench gap items, and Bob post-mortem.
    python scripts/workbench.py add "<title>" --type Meta --source method-bug-hunt-7-tidy
    ```
 
-5. Update the bug hunt queue.
+5. Update the bug hunt queue and refactor report stats.
 
    Read `tests-local/bughunt-queue.json`. Find the entry for the current target.
 
@@ -52,6 +52,49 @@ Probe cleanup, session file cleanup, Workbench gap items, and Bob post-mortem.
    - Write the file back.
 
    Full re-ranking is done at project-startup, not here.
+
+   Then update the refactor report and stats file:
+
+   a. Open `wiki/refactor-<target>.md`. Locate the `## Summary` block
+      (inserted by `method-bug-hunt-6-report.md` step 1).
+
+      If it exists: replace `Bugs filed: TBD` with `Bugs filed: N` (from the
+      HANDOVER Findings block bug count) and update `Audited:` to today.
+
+      If it does not exist (older report without a Summary block): insert one
+      immediately after the header bullet list, before the first `##` section:
+
+      ```text
+      ## Summary
+
+      - Refactor items: N
+      - Investigation items: N
+      - Bugs filed: N
+      - Audited: YYYY-MM-DD
+      ```
+
+      Use counts from the HANDOVER Findings block.
+
+   b. Commit the report change to the wiki repo:
+
+      ```console
+      cd wiki && git add refactor-<target>.md && git commit -m "tidy: update Summary in refactor-<target>.md" && git push
+      ```
+
+   c. Write or update `tests-local/bughunt-stats.json` for this target. If the
+      file does not exist, create it as an empty JSON object first. Preserve all
+      other entries. The entry format:
+
+      ```json
+      {
+        "refactor_items": N,
+        "investigation_items": N,
+        "bugs_filed": N,
+        "last_audited": "YYYY-MM-DD",
+        "last_hunt": "YYYY-MM-DD",
+        "report_type": "per-file"
+      }
+      ```
 
 6. Bob post-mortem.
 
@@ -66,6 +109,7 @@ Probe cleanup, session file cleanup, Workbench gap items, and Bob post-mortem.
 7. Update HANDOVER.
 
    In the Tidy block, fill in:
+
    - Probes deleted: yes | no
    - Session files deleted: yes | no
    - Working tree clean: yes | no
