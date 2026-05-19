@@ -1,7 +1,7 @@
 # Architecture — Test
 
 - **Generated:** 2026-05-18 16:13 UTC
-- **Updated:** 2026-05-18 23:18 UTC
+- **Updated:** 2026-05-18 23:40 UTC
 - **Commit:** c0b846e
 
 This page documents the test architecture — unit tests via Vitest, end-to-end tests via Playwright, and shared dependencies. It is the canonical reference for any ticket touching `src/test/`, `e2e/`, or the test configuration.
@@ -80,3 +80,9 @@ Implication: 0% coverage on data-only modules should not trigger alarm. Verify b
 ### Playwright flakiness
 
 E2E tests require a production build (`npm run build`). Running against a stale build is a known risk (ticket #239).
+
+### Shared test setup drift
+
+Four integration test files (`darkmode.test.ts`, `feedback.test.ts`, `keyboard.test.ts`, `setbar.test.ts`) share near-identical `beforeAll` blocks: DOM fixture construction, `matchMedia` mock, `requestAnimationFrame` mock, `HTMLMediaElement` prototype mocks, and custom element imports. The `matchMedia` mock is dead code — `index.ts` does not use it — propagated by copy-paste across all four files.
+
+Implication: duplicated setup is a maintenance liability. Changes to the app bootstrap (new DOM elements, changed mock requirements) must be updated in four places. Extracting shared setup into a helper would reduce drift and surface unnecessary mocks.
