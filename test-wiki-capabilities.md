@@ -1,234 +1,190 @@
-# Test Wiki Capabilities
+# 🧪 Test Wiki Capabilities
 
-This page is a scratchpad demonstrating what we can do with the GitHub wiki to solve our structural, navigational, and editorial problems.
-
----
-
-## Problem 1: We have too many pages in a flat list
-
-### Solution A: Use directories (sort of)
-
-GitHub wikis do support subdirectories if you clone the wiki repo locally.
-You create folders like `methods/`, `architecture/`, `refactor/`, etc.
-Pages then have URLs like `wiki/methods/ticket` instead of `wiki/Method-Ticket`.
-
-However, the web UI "Pages" list still shows them flat.
-So directories help with:
-- organisation in git
-- URL readability
-- local mental model
-
-But they do NOT fix the web UI list.
-
-### Solution B: Custom sidebar navigation
-
-Create a file called `_Sidebar.md` in the wiki root.
-It appears on EVERY page and can have its own structure.
-
-Example sidebar structure we could use:
-
-```markdown
-### Spem Player Wiki
-
-**Quick Start**
-- [Home](Home)
-- [Session Startup](Session-Startup)
-- [Commands](Commands)
-
-**Methods**
-- [Boot](Method-Boot)
-- [Ticket](Method-Ticket)
-- [Specify](Method-Specify)
-- [Work](Method-Work)
-- [Publish](Method-Publish)
-- [Bug Hunt](Method-Bug-Hunt)
-
-**Architecture**
-- [Overview](Architecture)
-- [Canvas](Architecture-Canvas)
-- [Controls](Architecture-Controls)
-- [Scores](Architecture-Scores)
-
-**Refactor Reports**
-- [All Reports](File-Mappings)
-- [TypeScript Core](refactor-common.ts)
-- [Tests](refactor-canvas.test.ts)
-
-**Reference**
-- [User Preferences](user)
-- [Bob (dev-coach)](dev-coach)
-- [Clive (ai-coach)](ai-coach)
-```
-
-### Solution C: Per-page footers
-
-Create `_Footer.md` for cross-cutting links:
-
-```markdown
-[Home](Home) | [Commands](Commands) | [Architecture](Architecture) | [All Methods](Method-Boot)
-```
-
-### Solution D: Hub-and-spoke pages
-
-Instead of linking 40 refactor reports from Home, have Home link to 5 hub pages, each linking to 8 reports.
+<div style="padding: 15px; background: linear-gradient(90deg, #1a1a2e 0%, #16213e 100%); color: #e94560; border-left: 8px solid #e94560; border-radius: 0 8px 8px 0;">
+<strong style="font-size: 1.2em;">DEMONSTRATION PAGE</strong><br>
+Everything below is a working example, not a description.
+Scroll down to see banners, layers, layouts, and navigation patterns in action.
+</div>
 
 ---
 
-## Problem 2: Navigation is hard
+## Breadcrumb
 
-### Solution A: In-page tables of contents
+[Wiki Home](Home) > **Test Wiki Capabilities**
 
-Use the `[[_TOC_]]` magic token (GitHub supports this in wikis) or manual anchors.
+---
 
-### Solution B: Breadcrumb-style headers
+## Table of Contents
 
-At the top of every sub-page, put:
+- [Status Banners](#status-banners)
+- [Layered Information](#layered-information)
+- [Two-Column Layout](#two-column-layout)
+- [Floating See-Also Box](#floating-see-also-box)
+- [Sequential Navigator](#sequential-navigator)
+- [Collapsible Sections](#collapsible-sections)
+- [Mermaid Diagram](#mermaid-diagram)
+- [Code & Data](#code--data)
+- [Badge Table](#badge-table)
+- [What Does Not Work](#what-does-not-work)
 
-```markdown
-[Wiki Home](Home) > [Methods](Method-Boot) > **Ticket**
-```
+---
 
-### Solution C: Tag-based grouping with badges
+## Status Banners
 
-Since we cannot do real tags, use consistent keyword headers:
+These would appear at the top of pages to tell users what they are looking at.
 
-```markdown
-Tags: `#method` `#boot` `#required`
-```
+<div style="padding: 12px; margin-bottom: 12px; background-color: #fff3cd; border-left: 6px solid #ffc107; color: #856404;">
+<strong>🔒 MIRRORED — DO NOT EDIT HERE</strong><br>
+This document is copied from <code>AGENTS.md</code> in the main repo.
+Edits made here will be overwritten on the next sync.
+<a href="#" style="color: #856404; text-decoration: underline;">Edit the source file instead →</a>
+</div>
 
-Then use the wiki search (which is just Ctrl+F across pages, sadly).
+<div style="padding: 12px; margin-bottom: 12px; background-color: #d1ecf1; border-left: 6px solid #17a2b8; color: #0c5460;">
+<strong>✏️ WIKI NATIVE — EDIT FREELY</strong><br>
+This document is authored and maintained in the wiki.
+It is the canonical version. No upstream source exists.
+</div>
 
-### Solution D: Navigation boxes with HTML tables
+<div style="padding: 12px; margin-bottom: 12px; background-color: #d4edda; border-left: 6px solid #28a745; color: #155724;">
+<strong>📝 SCRATCHPAD — NO RULES</strong><br>
+This page is informal. Anyone can edit. No review process. No consequences.
+</div>
 
-<table style="width:100%; border: 1px solid #444; background-color: #1a1a2e;">
+<div style="padding: 12px; margin-bottom: 12px; background-color: #f8d7da; border-left: 6px solid #dc3545; color: #721c24;">
+<strong>🤖 AUTO-GENERATED — EDITS WILL BE LOST</strong><br>
+This document is produced by a script. If you edit it, your changes disappear on the next run.
+</div>
+
+---
+
+## Layered Information
+
+Nested visual depth using blockquotes and coloured borders.
+
+> <div style="padding: 10px; background-color: #f0f4f8; border-left: 4px solid #4a90e2;">
+> <strong>Layer 1: Project Overview</strong><br>
+> Spem Player is a browser-based practice tool for Tallis's 40-part motet.
+>
+> > <div style="padding: 10px; background-color: #e8f5e9; border-left: 4px solid #43a047;">
+> > <strong>Layer 2: Component</strong><br>
+> > The <code>music-canvas</code> custom element renders all 40 voices.
+> >
+> > > <div style="padding: 10px; background-color: #fff3e0; border-left: 4px solid #fb8c00;">
+> > > <strong>Layer 3: Implementation Detail</strong><br>
+> > > Uses Canvas 2D with HSL choir colours and pulse animations during playback.
+> > > </div>
+> > </div>
+> </div>
+
+---
+
+## Two-Column Layout
+
+<table style="width: 100%; border: none;">
 <tr>
-<td style="width:33%; padding: 10px; vertical-align: top;">
-<strong>Prev</strong><br>
-<a href="Method-Bug-Hunt-5-Ticket">5: Ticket</a>
+<td style="width: 48%; vertical-align: top; padding: 15px; background-color: #f6f8fa; border-radius: 8px;">
+
+### 👤 Human Commands
+- [boot](Method-Boot)
+- [ticket](Method-Ticket)
+- [specify](Method-Specify)
+- [work](Method-Work)
+- [publish](Method-Publish)
+- [sync](Method-Sync)
+
 </td>
-<td style="width:33%; padding: 10px; text-align: center; vertical-align: top;">
-<strong>Up</strong><br>
-<a href="Method-Bug-Hunt">Bug Hunt</a>
-</td>
-<td style="width:33%; padding: 10px; text-align: right; vertical-align: top;">
-<strong>Next</strong><br>
-<a href="Method-Bug-Hunt-7-Tidy">7: Tidy</a>
+<td style="width: 4%;"></td>
+<td style="width: 48%; vertical-align: top; padding: 15px; background-color: #f6f8fa; border-radius: 8px;">
+
+### 🤖 Agent Internals
+- [Handover](Method-Handover)
+- [Recover](Method-Recover)
+- [Review Session Errors](Method-Review-Session-Errors)
+- [Ensure Board Fields](Method-Ensure-Board-Fields)
+- [Restructure Architecture](Method-Restructure-Architecture)
+
 </td>
 </tr>
 </table>
 
-### Solution E: Expanding sections to hide bulk
+---
 
-Use `<details>` tags to collapse long lists:
+## Floating See-Also Box
+
+<div style="float: right; width: 220px; margin: 0 0 15px 15px; padding: 12px; background-color: #f6f8fa; border: 1px solid #d0d7de; border-radius: 6px; font-size: 0.9em;">
+<strong style="color: #24292f;">See Also</strong>
+<ul style="margin: 8px 0; padding-left: 18px; color: #0969da;">
+<li><a href="Method-Boot">Boot Method</a></li>
+<li><a href="Session-Startup">Session Startup</a></li>
+<li><a href="Method-Handover">Handover</a></li>
+<li><a href="Method-Bye">Bye</a></li>
+</ul>
+<hr style="border: none; border-top: 1px solid #d0d7de; margin: 8px 0;">
+<em style="color: #656d76; font-size: 0.85em;">These four methods form the lifecycle of a session.</em>
+</div>
+
+This paragraph wraps around the floating box on wide screens. On mobile the box stacks above it. The box stays in view as you scroll because it is part of the document flow (not fixed positioning — that does not work in wikis). Still, it gives a sidebar feel without requiring an actual sidebar.
+
+Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus lacinia odio vitae vestibulum vestibulum. Cras venenatis euismod malesuada. Nullam ac odio ante. Sed vel quam at nunc tempor placerat. Proin tincidunt, nisl eget elementum euismod, libero nulla scelerisque sapien, ut hendrerit eros felis sit amet dolor.
+
+<div style="clear: both;"></div>
+
+---
+
+## Sequential Navigator
+
+<table style="width:100%; border-collapse: collapse; margin: 20px 0;">
+<tr>
+<td style="width:33%; padding: 12px; background-color: #f6f8fa; border: 1px solid #d0d7de; border-radius: 6px 0 0 6px; vertical-align: top;">
+<strong style="color: #656d76;">← Previous</strong><br>
+<a href="Method-Bug-Hunt-5-Ticket" style="font-size: 1.1em;">5: Ticket</a>
+</td>
+<td style="width:33%; padding: 12px; background-color: #ffffff; border-top: 1px solid #d0d7de; border-bottom: 1px solid #d0d7de; text-align: center; vertical-align: top;">
+<strong style="color: #656d76;">↑ Up</strong><br>
+<a href="Method-Bug-Hunt" style="font-size: 1.1em;">Bug Hunt</a>
+</td>
+<td style="width:33%; padding: 12px; background-color: #f6f8fa; border: 1px solid #d0d7de; border-radius: 0 6px 6px 0; text-align: right; vertical-align: top;">
+<strong style="color: #656d76;">Next →</strong><br>
+<a href="Method-Bug-Hunt-7-Tidy" style="font-size: 1.1em;">7: Tidy</a>
+</td>
+</tr>
+</table>
+
+---
+
+## Collapsible Sections
+
+Hide bulk until the user asks for it.
 
 <details>
-<summary>Click to show all 42 refactor reports</summary>
+<summary><strong>📁 Show all 42 refactor reports</strong></summary>
 
 - [refactor-common.ts](refactor-common.ts)
 - [refactor-config.ts](refactor-config.ts)
 - [refactor-index.ts](refactor-index.ts)
-- ... (40 more)
+- [refactor-lily.ts](refactor-lily.ts)
+- [refactor-MusicCanvas.ts](refactor-MusicCanvas.ts)
+- [refactor-MusicControls.ts](refactor-MusicControls.ts)
+- [refactor-MusicScore.ts](refactor-MusicScore.ts)
+- ... (35 more)
 
 </details>
 
----
-
-## Problem 3: Pages have different editorial statuses
-
-We have three kinds of pages. We need users to know WHICH kind they are looking at.
-
-### Visual indicator system using HTML blocks
-
-GitHub wikis allow basic inline styles. We can put a banner at the top of every page.
-
----
-
-<div style="padding: 12px; background-color: #fff3cd; border-left: 6px solid #ffc107; color: #856404;">
-<strong>Status: Mirrored Source of Truth</strong><br>
-This document is copied from <code>AGENTS.md</code> in the main repo.
-Edits made here will be overwritten on the next sync.
-Edit the source file instead.
-</div>
-
----
-
-<div style="padding: 12px; background-color: #d1ecf1; border-left: 6px solid #17a2b8; color: #0c5460;">
-<strong>Status: Wiki Native Authority</strong><br>
-This document is authored and maintained in the wiki.
-It is the canonical version. Edit freely.
-</div>
-
----
-
-<div style="padding: 12px; background-color: #d4edda; border-left: 6px solid #28a745; color: #155724;">
-<strong>Status: Community / Scratchpad</strong><br>
-This page is informal. Anyone can edit. No process required.
-</div>
-
----
-
-<div style="padding: 12px; background-color: #f8d7da; border-left: 6px solid #dc3545; color: #721c24;">
-<strong>Status: Downstream Consumer</strong><br>
-This document is generated from another source (e.g. a script).
-If you edit it, your changes will be lost when the generator runs again.
-</div>
-
----
-
-### Compact badge approach (for tight spaces)
-
-For inline use in lists or tables:
-
-| Page | Status |
-|------|--------|
-| [Architecture](Architecture) | <span style="background-color: #d1ecf1; color: #0c5460; padding: 2px 6px; border-radius: 3px; font-size: 12px;">WIKI AUTHORITY</span> |
-| [AGENTS.md mirror](Agents-Local) | <span style="background-color: #fff3cd; color: #856404; padding: 2px 6px; border-radius: 3px; font-size: 12px;">MIRRORED</span> |
-| [Scratch Notes](I-like-it!) | <span style="background-color: #d4edda; color: #155724; padding: 2px 6px; border-radius: 3px; font-size: 12px;">FREE EDIT</span> |
-
----
-
-## Problem 4: Formatting is extremely basic
-
-### We can use more Markdown features
-
-#### 1. Definition lists (HTML)
-
-<dl>
-<dt><strong>TDD</strong></dt>
-<dd>Test-Driven Development. Write the test first.</dd>
-<dt><strong>YAGNI</strong></dt>
-<dd>You Aren't Gonna Need It. Don't build speculative abstractions.</dd>
-</dl>
-
-#### 2. Blockquotes with attribution
-
-> "Default to Test-Driven Development for all bug fixes and features."
->
-> — Bob, dev-coach skill
-
-#### 3. Task lists with state
+<details>
+<summary><strong>🔍 Show method checklist</strong></summary>
 
 - [x] Write failing test
 - [x] Make it pass
 - [ ] Refactor
 - [ ] Update wiki
+- [ ] Run `delint`
 
-#### 4. Code blocks with language tags
+</details>
 
-```typescript
-// TypeScript example
-function clamp(n: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, n));
-}
-```
+---
 
-```python
-# Python example
-def hello():
-    print("world")
-```
-
-#### 5. Mermaid diagrams (GitHub supports these!)
+## Mermaid Diagram
 
 ```mermaid
 graph TD
@@ -236,120 +192,65 @@ graph TD
     B -->|Yes| C[Read handover]
     B -->|No| D[Run checks]
     C --> D
-    D --> E[Report]
+    D --> E[Report status]
+    E --> F{Errors found?}
+    F -->|Yes| G[Stop the line]
+    F -->|No| H[Proceed with task]
 ```
-
-#### 6. Emoji as visual shortcuts
-
-| Emoji | Meaning |
-|-------|---------|
-| :warning: | Warning / Mirrored doc |
-| :pencil: | Editable wiki page |
-| :robot: | Auto-generated |
-| :lock: | Source of truth elsewhere |
-| :white_check_mark: | Completed |
-| :construction: | Work in progress |
-
-> Note: On GitHub these render as actual emoji images.
 
 ---
 
-## Bonus: Advanced navigation patterns
+## Code & Data
 
-### Pattern: The "See Also" floating box
+Syntax-highlighted blocks:
 
-<div style="float: right; width: 250px; margin: 0 0 10px 10px; padding: 10px; background-color: #f6f8fa; border: 1px solid #e1e4e8; border-radius: 6px;">
-<strong>See Also</strong>
-<ul style="margin: 5px 0; padding-left: 20px;">
-<li><a href="Method-Boot">Boot Method</a></li>
-<li><a href="Session-Startup">Session Startup</a></li>
-<li><a href="Method-Handover">Handover</a></li>
-</ul>
+```typescript
+// TypeScript: clamp bar values
+function setBar(intbar: number): void {
+  const clamped = Math.max(0, Math.min(intbar, barCount - 1));
+  audio.currentTime = getTimeFromBar(clamped);
+}
+```
+
+```python
+# Python: board stats
+import json
+from pathlib import Path
+
+def load_board() -> dict:
+    return json.loads(Path("board.json").read_text())
+```
+
+Inline badges: <span style="background-color: #e3f2fd; color: #1565c0; padding: 2px 8px; border-radius: 12px; font-size: 0.85em; font-family: monospace;">v2.4.0</span> <span style="background-color: #fce4ec; color: #c2185b; padding: 2px 8px; border-radius: 12px; font-size: 0.85em; font-family: monospace;">P1</span> <span style="background-color: #e8f5e9; color: #2e7d32; padding: 2px 8px; border-radius: 12px; font-size: 0.85em; font-family: monospace;">merged</span>
+
+---
+
+## Badge Table
+
+| Page | Type | Status | Priority |
+|------|------|--------|----------|
+| [Architecture](Architecture) | <span style="background-color: #d1ecf1; color: #0c5460; padding: 2px 6px; border-radius: 3px; font-size: 11px;">WIKI</span> | <span style="background-color: #e8f5e9; color: #2e7d32; padding: 2px 6px; border-radius: 3px; font-size: 11px;">CURRENT</span> | P2 |
+| [AGENTS-LOCAL mirror](Agents-Local) | <span style="background-color: #fff3cd; color: #856404; padding: 2px 6px; border-radius: 3px; font-size: 11px;">MIRROR</span> | <span style="background-color: #fff3cd; color: #856404; padding: 2px 6px; border-radius: 3px; font-size: 11px;">STALE</span> | — |
+| [Commands](Commands) | <span style="background-color: #d1ecf1; color: #0c5460; padding: 2px 6px; border-radius: 3px; font-size: 11px;">WIKI</span> | <span style="background-color: #e8f5e9; color: #2e7d32; padding: 2px 6px; border-radius: 3px; font-size: 11px;">CURRENT</span> | P1 |
+| [I like it!](I-like-it!) | <span style="background-color: #d4edda; color: #155724; padding: 2px 6px; border-radius: 3px; font-size: 11px;">FREE</span> | <span style="background-color: #f8d7da; color: #721c24; padding: 2px 6px; border-radius: 3px; font-size: 11px;">DRAFT</span> | — |
+
+---
+
+## What Does Not Work
+
+| Feature | Status | Note |
+|---------|--------|------|
+| External CSS | ❌ Stripped | Use inline styles only |
+| JavaScript | ❌ Stripped | No `<script>` tags |
+| Iframes | ❌ Stripped | No embeds |
+| Custom fonts | ❌ Blocked | System fonts only |
+| Forms / inputs | ⚠️ Rendered but dead | Buttons look real but do nothing |
+| Wiki search | ⚠️ Weak | Use browser find or curated indexes |
+
+---
+
+<div style="padding: 15px; margin-top: 30px; background: linear-gradient(90deg, #16213e 0%, #1a1a2e 100%); color: #a0a0a0; border-radius: 8px; text-align: center; font-size: 0.9em;">
+<strong style="color: #e94560;">Footer</strong><br>
+<a href="Home" style="color: #a0a0a0;">Home</a> • <a href="Commands" style="color: #a0a0a0;">Commands</a> • <a href="Architecture" style="color: #a0a0a0;">Architecture</a> • <a href="Method-Boot" style="color: #a0a0a0;">Methods</a><br>
+<em>This page intentionally violates every style guideline to show what is possible.</em>
 </div>
-
-This box floats right on wide screens. (On narrow/mobile it stacks normally.)
-
-### Pattern: Multi-column layout using tables
-
-<table style="width: 100%;">
-<tr>
-<td style="width: 50%; vertical-align: top; padding-right: 10px;">
-
-### For Humans
-- [Commands](Commands)
-- [User Preferences](user)
-- [Session Startup](Session-Startup)
-
-</td>
-<td style="width: 50%; vertical-align: top; padding-left: 10px; border-left: 1px solid #ccc;">
-
-### For Agents
-- [Bob (dev-coach)](dev-coach)
-- [Clive (ai-coach)](ai-coach)
-- [Kimi Limitations](Kimi-Limitations)
-
-</td>
-</tr>
-</table>
-
-### Pattern: Directory-tree style listing
-
-```text
-Wiki/
-├── Home.md
-├── Commands.md
-├── Session-Startup.md
-├── methods/
-│   ├── boot.md
-│   ├── ticket.md
-│   ├── specify.md
-│   └── work.md
-├── architecture/
-│   ├── overview.md
-│   ├── canvas.md
-│   └── controls.md
-└── refactor/
-    ├── common-ts.md
-    └── MusicCanvas-ts.md
-```
-
-### Pattern: Auto-generated index with descriptions
-
-| Page | What it is | Status |
-|------|-----------|--------|
-| [Architecture](Architecture) | High-level system overview | :pencil: Wiki native |
-| [Architecture-Canvas](Architecture-Canvas) | Canvas component deep-dive | :pencil: Wiki native |
-| [AGENTS-LOCAL mirror](Agents-Local) | Local agent instructions | :warning: Mirrored from repo |
-| [File Mappings](File-Mappings) | Which refactor report owns which file | :pencil: Wiki native |
-
----
-
-## What does NOT work in GitHub wikis
-
-Keep expectations realistic:
-
-- :x: External CSS files (no `<link rel="stylesheet">`)
-- :x: JavaScript (`<script>` tags are stripped)
-- :x: Custom fonts (unless via images)
-- :x: Iframes
-- :x: Form inputs (buttons, text fields are rendered but not functional)
-- :x: Wiki does not have a built-in search that works well across pages
-
----
-
-## Proposed next steps
-
-1. **Create `_Sidebar.md`** with a curated tree (not alphabetical vomit)
-2. **Create `_Footer.md`** with minimal cross-links
-3. **Pick 3 banner colours** and apply them consistently:
-   - Yellow = mirrored / do not edit
-   - Blue = wiki native / edit freely
-   - Green = scratchpad / no rules
-4. **Reorganise Home.md** to be a hub with collapsed sections, not a flat scroll
-5. **Move refactor reports into a `refactor/` folder** (requires local git clone of wiki)
-6. **Add Mermaid diagrams** to Architecture pages
-7. **Add "See Also" boxes** to related method pages
-
----
-
-*This page intentionally breaks style guidelines to show raw capability.*
