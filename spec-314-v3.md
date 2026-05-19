@@ -35,6 +35,25 @@ The practical effect is that `npm test` on a developer machine produces failures
 
 The recommendations fall into four tracks that can be started in parallel. Track A (#5 and #2) delivers immediate trust in the suite; Track B (#1) runs concurrently and provides the strategic foundation; Track C (#3) follows once the criteria are agreed and #115 is done; Track D (#4) unblocks after PR #284 merges.
 
+```text
+         ┌── #2  zero-assertion tests   (S)  ───────────────────────────►
+         │
+now ─────┤
+         │
+         └── #5  timeout fix            (XS) ───────────────────────────►
+
+
+         ┌── #1  decision criteria      (M)  ──────────────────────┐
+         │                                                          ├─── #3  helpers.ts  (M–L) ──►
+now ─────┤                                                          │
+         └── #115  (existing ticket) ─────────────────────────────-┘
+
+
+ #284 merges
+      │
+      └── #4  pytest for build/         (S)  ───────────────────────────►
+```
+
 Coverage targets are an output of #1, not pre-decided here: the right thresholds will emerge from agreeing on the decision criteria.
 
 ### 1. Document decision criteria (no code change) — Track B
