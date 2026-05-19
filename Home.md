@@ -123,7 +123,6 @@ Every file in the repository belongs to a group with a canonical refactor report
 - [buildScores.mjs](refactor-buildScores.mjs)
 - [ly-grammar.ohm](refactor-ly-grammar.ohm)
 - [postprocessSvg.py](refactor-postprocessSvg.py)
-- [Shell scripts](refactor-sh)
 - [Ohm grammar](refactor-ohm)
 - [ly-grammar.ohm-bundle.d.ts](refactor-ly-grammar.ohm-bundle.d.ts)
 
