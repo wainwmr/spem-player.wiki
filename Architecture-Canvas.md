@@ -90,6 +90,8 @@ Wheel events scroll the score horizontally. The canvas listens for `wheel` event
 
 `connectedCallback()` initialises the canvas, attaches listeners, and calls `#init()` to run `processLilypond()`. `disconnectedCallback()` should remove all listeners, but currently only removes the `wheel` listener. The `click`, `mousemove`, and `touchstart` listeners leak because `.bind(this)` creates unremovable references. See [#203](https://github.com/wainwmr/spem-player/issues/203).
 
+The same `.bind(this)` leak exists in `MusicCanvasWatcher.ts` (no `disconnectedCallback` at all) and `MusicControls.ts` (no `disconnectedCallback` at all).
+
 ## Performance Notes
 
 - `draw()` is called on every `requestAnimationFrame` during playback and on every state change.
