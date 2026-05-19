@@ -103,6 +103,7 @@ Every file in the repository belongs to a group with a canonical refactor report
 - [controls.test.ts](refactor-controls.test.ts)
 - [keyboard.test.ts](refactor-keyboard.test.ts)
 - [lily.test.ts](refactor-lily.test.ts)
+- [main.test.ts](refactor-main.test.ts)
 - [musicelement.test.ts](refactor-musicelement.test.ts)
 - [postprocessSvg.test.ts](refactor-postprocessSvg.test.ts)
 - [score.test.ts](refactor-score.test.ts)
