@@ -96,6 +96,8 @@ bartime:[0, 3.9, 534.2, 540]
 
 An `<input type="number">` displays the current bar. It accepts direct text entry. Validation was added in PR #210: non-numeric input is clamped to the valid range 0–139.
 
+**`barCount` invariant:** `barCount` (exported from `lily.ts`) is the **inclusive upper bound** — the last valid bar index (139). It is not a count and not one beyond the maximum. Use `Math.min(bar, barCount)` to clamp; `Math.min(bar, barCount - 1)` is off by one. `MusicCanvas.ts:236` confirms the inclusive convention: `intbar + direction <= barCount`. Fixed in [#315](https://github.com/wainwmr/spem-player/issues/315).
+
 **Keyboard interaction:** when the bar input is focused, digit keys (1–8) are intercepted as choir shortcuts by `index.ts`. This causes typing "2" in the bar input to also switch to choir I-B. The fix is to ensure the input element has the `control` class so `index.ts` ignores keypresses inside it. See [#182](https://github.com/wainwmr/spem-player/issues/182).
 
 ### Choir and part selects
