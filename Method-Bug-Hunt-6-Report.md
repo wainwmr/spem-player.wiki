@@ -82,8 +82,11 @@ and architecture update check.
 
 1. Architecture doc update check.
 
-   Before committing the report, review your findings for cross-cutting
-   knowledge. Consider these as candidate categories:
+   Before committing the report, review findings for cross-cutting knowledge.
+   **Mandatory trigger:** if the Survey block lists any cross-file patterns,
+   you must evaluate them for architecture documentation.
+
+   Consider these as candidate categories:
    - Environmental constraints affecting multiple files (runtime, OS,
      test harness, browser quirks)
    - Conventions or patterns shared across multiple files
@@ -94,6 +97,10 @@ and architecture update check.
    `method-sub-update-architecture.md`. If the finding is cross-cutting, run
    that method now and adjust the report draft before committing, so the
    report references the architecture page rather than duplicating its content.
+
+   **Default:** update the architecture page unless you can justify why the
+   finding is strictly file-specific. "I did not see it in other files" is not
+   sufficient justification if the Survey step found 2+ occurrences.
 
    Record in HANDOVER: Architecture update needed (yes | no).
 

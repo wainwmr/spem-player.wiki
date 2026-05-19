@@ -97,6 +97,7 @@ Next step: survey
 - Existing investigations:
 - Coverage: run | skipped
 - Probes: run | skipped
+- Cross-file patterns: <count, list, or "none found">
 
 ## Findings
 - Bugs:

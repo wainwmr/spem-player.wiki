@@ -30,6 +30,32 @@ frequency, and risk calibration. Updates HANDOVER with survey findings.
    file <target>
    ```
 
+   f. Cross-file pattern check (all treatments).
+
+      After reading the target file(s), identify distinctive patterns:
+      - Shared setup blocks (mocks, fixtures, DOM construction)
+      - Copied functions or logic
+      - Common imports that suggest coupling
+      - Test files importing the same module(s)
+
+      Run `grep -rn` for each distinctive pattern across the relevant source tree:
+      - For test files: `src/test/`
+      - For source files: `src/ts/`
+      - For build scripts: `build/`
+      - For group hunts: the group's file scope
+
+      For any pattern found in 2+ files, grep the architecture docs:
+      ```console
+      grep -rn "<pattern>" tests-local/architecture-*.md
+      ```
+
+      If the pattern is NOT in the architecture docs, it is a candidate for
+      cross-cutting documentation. Record it in the Survey block under
+      "Cross-file patterns" with file locations.
+
+      For group hunts, this step is the core of the survey — use it to identify
+      cross-file inconsistencies and variant drift.
+
 2. Report concisely.
 
    - Mapped markers (count, list)
