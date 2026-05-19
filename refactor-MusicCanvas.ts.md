@@ -1,8 +1,8 @@
 - **Generated:** 2026-05-18 03:25 UTC
-- **Updated:** 2026-05-19 20:25 UTC
-- **Commit:** c0b846e
+- **Updated:** 2026-05-19 23:01 UTC
+- **Commit:** 5966c8f
 - **Scope:** src/ts/MusicCanvas.ts
-- **Target file hash:** a0d13b54e3cc03f83ecf34d5e4fad689fae043a7664380481e28ad888f131366
+- **Target file hash:** 0b899e80dea6de3bbac49a0826b7717f89da581c
 
 ## Summary
 
@@ -41,7 +41,7 @@ Attack vectors:
 
 - Listener leak on reconnect (`#init()` early return + `.bind(this)` listeners)
 - Duplicate animation loops when `play()` is called multiple times
-- `seek()` throws if `dict` has gaps (ticket #244) — confirmed by probe
+- `seek()` throws if `dict` has gaps (ticket #244) — fixed in 5966c8f
   `probe-seek-undefined.ts`
 - `#moveToPosition()` bypasses setters, allowing unvalidated state changes
 - Hardcoded `140` bars in `getMousePos()` and `getTouchPos()` instead of
