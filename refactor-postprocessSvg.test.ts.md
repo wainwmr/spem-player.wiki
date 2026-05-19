@@ -119,6 +119,6 @@ The default words path is `"spem words.ly"` (with a space). This is parsed corre
 ## Already tracked
 
 - [#300](https://github.com/wainwmr/spem-player/issues/300) — (Todo) build: postprocessSvg.py hard-coded to Hugh Keyte, silently fails for OUP scores.
-- [#301](https://github.com/wainwmr/spem-player/issues/301) — (Todo) build: invalid escape sequence in postprocessSvg.py docstring triggers SyntaxWarning.
-- [#302](https://github.com/wainwmr/spem-player/issues/302) — (In Progress) (Todo) build: buildScores.mjs uses hardcoded python3, breaking on Windows.
+- [#301](https://github.com/wainwmr/spem-player/issues/301) — (In Progress) build: invalid escape sequence in postprocessSvg.py docstring triggers SyntaxWarning.
+- [#302](https://github.com/wainwmr/spem-player/issues/302) — (In Progress) build: buildScores.mjs uses hardcoded python3, breaking on Windows.
 - Workbench #135 — Default words path in postprocessSvg.py contains a space — may break on some platforms
