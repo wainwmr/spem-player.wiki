@@ -1,8 +1,15 @@
 - **Generated:** 2026-05-10 09:18 UTC
-- **Updated:** 2026-05-16 22:00 UTC
-- **Commit:** 015f411
+- **Updated:** 2026-05-19 21:45 UTC
+- **Commit:** c0b846e
 - **Target file hash:** 266e831e2c180ec4ac85650fb87c71ebefabf6e28538ba64f1042590aa727ddb
 - **Scope:** vite.config.ts
+
+## Summary
+
+- Refactor items: 8
+- Investigation items: 3
+- Bugs filed: 0
+- Audited: 2026-05-19
 
 ## File-level summary
 
@@ -17,6 +24,7 @@ Low error proneness for a configuration file. The dominant risks are:
 - **Filesystem assumptions:** `readFileSync` assumes `package.json` exists in `__dirname`.
 - **Command execution:** `execSync` assumes `git` is available and the cwd is a git repository.
 - **HTML injection:** Unsanitised branch name is injected directly into HTML attributes.
+- **Regex fragility:** Multiple regex-based replacements assume strict formatting.
 
 No markers (TODO, HACK, BUG). No console output. No commented-out code.
 
@@ -32,6 +40,7 @@ No markers (TODO, HACK, BUG). No console output. No commented-out code.
 - **File:** No direct test file exists for `vite.config.ts`.
 - **Coverage:** N/A (configuration files are excluded from coverage reporting).
 - **Status:** The config is exercised implicitly on every `npm run dev`, `npm run build`, and `npm run test` invocation.
+- **Gap:** Zero automated test coverage for the `html-version` plugin logic, branch detection, or error handling paths.
 
 ## Call frequency
 
@@ -42,7 +51,11 @@ No markers (TODO, HACK, BUG). No console output. No commented-out code.
 
 ## Static analysis findings
 
-None identified.
+1. The `commonjs` plugin filter regex (`/[/]src[/]ohmjs[/]ly-grammar.ohm-bundle.js/`) uses forward-slash path separators only. While Vite normalises paths internally, the regex is fragile against any platform or version that passes native backslash paths. Probe: 3/5 synthetic backslash paths fail to match.
+
+2. The `html-version` plugin uses three independent regex replacements. None handle formatting variations (single quotes, whitespace around `=`, missing placeholders).
+
+3. `new Date().getFullYear()` uses the system local timezone. A build near the year boundary in a negative-offset timezone could produce the wrong copyright year.
 
 ## Refactor items
 
@@ -84,17 +97,60 @@ The coverage exclude list includes `**/test/**`, which excludes the entire `src/
 
 The script `npm run ohm` does not exist. The correct command is `npm run build:ohm`. A developer following this comment would get a "missing script" error.
 
+### 5. commonjs filter regex relies on Vite path normalisation
+
+**Location:** Line 49.
+
+```typescript
+return id.match(/[/]src[/]ohmjs[/]ly-grammar.ohm-bundle.js/) !== null;
+```
+
+The regex hardcodes forward-slash separators. While Vite currently normalises paths to POSIX style, this is an implicit dependency. Use `path.normalize` or a separator-agnostic pattern for robustness.
+
+### 6. html-version regex is fragile against HTML formatting variations
+
+**Location:** Lines 55-61.
+
+The regex `/data-branch="%BRANCH%"/g` requires double quotes and no whitespace around `=`. Single quotes or `data-branch = "%BRANCH%"` would fail to match. Consider parsing the HTML with a lightweight parser or using a more permissive regex.
+
+### 7. `new Date().getFullYear()` uses local time
+
+**Location:** Line 57.
+
+```typescript
+.replace(/%YEAR%/g, new Date().getFullYear().toString())
+```
+
+Use `new Date().getUTCFullYear()` to avoid year-boundary timezone issues.
+
+### 8. No automated tests for vite.config.ts
+
+**Location:** Entire file.
+
+The config file has zero unit tests. Consider adding tests for the `html-version` transform, branch detection logic, and error handling paths.
+
 ## Investigation items
 
 ### A. Does the build work correctly outside a git repository?
 
 `execSync("git branch --show-current")` fails silently and sets `branch = ""`. Verify that the build produces correct version strings and no `data-branch` attribute when run from a tarball or CI checkout without `.git`.
 
+Workbench #45.
+
 ### B. What is the impact of the commonjs plugin on build performance?
 
 The `commonjs` plugin filters only `ly-grammar.ohm-bundle.js`, but Vite still evaluates the filter on every module. On a large dependency tree this is negligible, but it should be confirmed with a build timing benchmark if build times increase.
 
+Workbench #48.
+
+### C. Branch name HTML injection — XSS exploitability
+
+A branch name containing `"` or `>` could break the generated HTML attribute syntax. Assess whether this is exploitable as XSS if a malicious branch name is built and deployed.
+
+Workbench #148.
+
 ## Already tracked
 
-- Workbench #45 — Does the build work correctly outside a git repository?
-- Workbench #48 — What is the impact of the commonjs plugin on build performance?
+- Item [#45](https://github.com/wainwright1000/spem-tools/issues/45) — Does the build work correctly outside a git repository?
+- Item [#48](https://github.com/wainwright1000/spem-tools/issues/48) — What is the impact of the commonjs plugin on build performance?
+- Item [#148](https://github.com/wainwright1000/spem-tools/issues/148) — Branch name HTML injection via html-version plugin
