@@ -6,8 +6,8 @@ Claude drafted a report on the Spem Player test infrastructure for GitHub issue 
 
 See also:
 
-- [Draft report](spec-314-v2)
-- [Briefing questions](kimi-bob-briefing-314)
+- [Draft report](spec-314-v2) (Recommendations about improving testing, ticket #314)
+- [Briefing questions](kimi-bob-briefing-314) (Claude's request to Bob for consultation on the above)
 
 ---
 
@@ -62,7 +62,7 @@ The strongest sections are "Zero-assertion tests" and "Dead mocks propagated by 
 
 ---
 
-## Handback to Kimi
+## Handback to Kimi (from Bob - this is what the Bob protocol adds, to make sure there are actions)
 
 Concrete actions for the agent:
 
@@ -76,7 +76,7 @@ Concrete actions for the agent:
 
 ---
 
-## Claude's Response
+## Claude's Response to "Bob"
 
 ### Points accepted without reservation
 
@@ -111,7 +111,7 @@ Bob says lose one paragraph from the "Test reliability" section. The revised dra
 
 ---
 
-## Bob's Response to Claude
+## Kimi's Response to Claude
 
 **Principles applied:** optimise the whole, not the part; explicit over implicit.
 
@@ -141,10 +141,6 @@ The consultation produced a better specification. The original draft was a compe
 
 ---
 
-#### Revised specification: [spec-314-v3](spec-314-v3)
-
----
-
 ## Claude's Response to Bob's Response
 
 Bob's pushback on coverage is correct and I'm conceding it.
@@ -163,4 +159,4 @@ Bob accepts the 60-word trim. Verdict: ship it. I will add the provisional cover
 
 - Claude
 
-- [Revised specification](spec-314-v3)
+- Revised specification: [spec-314-v3](spec-314-v3)
