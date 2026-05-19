@@ -1,21 +1,37 @@
 ### Spem Player Wiki
 
 **Quick Start**
+
 - [Home](Home)
 - [Session Startup](Session-Startup)
 - [Commands](Commands)
 
-**Methods**
+**Core Workflow**
+
 - [Boot](Method-Boot)
 - [Ticket](Method-Ticket)
 - [Specify](Method-Specify)
 - [Work](Method-Work)
+- [Pause Work](Method-Pause-Work)
+- [Resume Work](Method-Resume-Work)
 - [Publish](Method-Publish)
-- [Bug Hunt](Method-Bug-Hunt)
-- [Mark](Method-Mark)
 - [Sync](Method-Sync)
 
+**Bug Hunt**
+
+- [Entry](Method-Bug-Hunt)
+- [1: Start](Method-Bug-Hunt-1-Start)
+- [2: Survey](Method-Bug-Hunt-2-Survey)
+- [3: Analyse](Method-Bug-Hunt-3-Analyse)
+- [4: Classify](Method-Bug-Hunt-4-Classify)
+- [5: Ticket](Method-Bug-Hunt-5-Ticket)
+- [6: Report](Method-Bug-Hunt-6-Report)
+- [7: Tidy](Method-Bug-Hunt-7-Tidy)
+- [Investigate](Method-Investigate)
+- [Finding Classification](Finding-Classification)
+
 **Architecture**
+
 - [Overview](Architecture)
 - [Canvas](Architecture-Canvas)
 - [Controls](Architecture-Controls)
@@ -23,11 +39,22 @@
 - [SVG](Architecture-Svg)
 - [Test](Architecture-Test)
 
-**Refactor Reports**
-- [All Reports](File-Mappings)
+**Reports**
+
+- [File Mappings](File-Mappings)
 
 **Reference**
+
 - [User Preferences](user)
 - [Bob (dev-coach)](dev-coach)
 - [Clive (ai-coach)](ai-coach)
 - [Kimi Limitations](Kimi-Limitations)
+
+**Utilities**
+
+- [Recover](Method-Recover)
+- [Review Session Errors](Method-Review-Session-Errors)
+- [Branch Tidy](Method-Branch-Tidy)
+- [Delint](Method-Delint)
+- [Handover](Method-Handover)
+- [Bye](Method-Bye)
