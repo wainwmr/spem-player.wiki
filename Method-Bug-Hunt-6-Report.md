@@ -100,11 +100,29 @@ and architecture update check.
 2. Workbench items for investigation findings.
 
    For each investigation item in the report:
-   - If new: create a Workbench Spem item.
-   - If a Workbench item for this finding already exists and is now resolved: close it.
 
-   After processing all investigation items, tell the user which Workbench items
-   were created and which were closed, by title and item number.
+   a. **Dedup check.** Run `python scripts/workbench.py list --type Spem` and
+      scan for an existing item covering this specific finding — same evidence
+      gap, same proposed action. A related item on a neighbouring topic does
+      not count; create a new item unless the match is exact.
+
+   b. **If not already tracked:** create with:
+
+      ```console
+      python scripts/workbench.py add "<title>" --type Spem --source "bug hunt: <target-filename>"
+      ```
+
+      Reference any related existing items in the body, but do not substitute
+      them for a new item.
+
+   c. **If already tracked and now resolved:** close it.
+
+   d. **Back-link.** Update the report's "Already tracked" section to include
+      every item created or confirmed in this step, using the same format as
+      board ticket links.
+
+   After processing all investigation items, tell the user which Workbench
+   items were created and which were closed, by title and item number.
 
 3. Validate (per-file only until `--group` flag ships).
 
