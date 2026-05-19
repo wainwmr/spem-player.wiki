@@ -15,7 +15,7 @@ The Hugh Keyte edition is actively maintained (last modified September 2025) and
 - `spem.ly` (67 707 bytes, UTF-8, last modified 2025-09-24) — Main source file containing all note data for all choirs and parts. Consumed by `src/ts/lily.ts` via Vite raw import. Defines variables as `notesIASoprano`, `notesIAAlto`, etc.
 - `spem words.ly` (58 532 bytes, UTF-8, last modified 2025-09-24) — Lyrics data. Included by part files.
 - `basic.ly` (678 bytes, UTF-8, last modified 2025-09-24) — Shared macros (`leadMark`, `ficta`, `emphasize`, `normal`). Included by `spem.ly`.
-- `early/Choir I A.ly` through `early/Choir IV B.ly` (8 files, ~1 100 bytes each, UTF-8, last modified 2025-09-22 to 2025-09-24) — Score rendering files for mensural notation. Include `layout.ly`, `../spem.ly`, and `../spem words.ly`. Built by `build/buildAllScores.sh`.
+- `early/Choir I A.ly` through `early/Choir IV B.ly` (8 files, ~1 100 bytes each, UTF-8, last modified 2025-09-22 to 2025-09-24) — Score rendering files for mensural notation. Include `layout.ly`, `../spem.ly`, and `../spem words.ly`. Built by `build/buildScores.mjs` (replaced `build/buildAllScores.sh` in #94).
 - `modern/Choir I A.ly` through `modern/Choir IV B.ly` (8 files, ~1 300 bytes each, UTF-8, last modified 2025-09-22 to 2025-09-24) — Score rendering files for modern notation. Same include structure as early variants.
 - `early/layout.ly` (1 685 bytes, UTF-8, last modified 2025-09-24) — Mensural notation layout overrides (`petrucci` note heads, mensural rests, hidden barlines, larger accidentals).
 - `modern/layout.ly` (639 bytes, UTF-8, last modified 2025-09-22) — Modern notation layout overrides (`Ambitus_engraver`, `Completion_heads_engraver`).
@@ -24,7 +24,7 @@ The Hugh Keyte edition is actively maintained (last modified September 2025) and
 
 - `spem.ly` (65 640 bytes, UTF-8, last modified 2024-04-29 or earlier) — Main source file. Defines variables as `notesISoprano`, `notesIAlto`, etc. (no letter suffix). Self-contained (defines `ficta` inline, does not include `basic.ly`). Never consumed by the application.
 - `spem words.ly` (56 773 bytes, UTF-8, last modified 2024-04-29 or earlier) — Lyrics data. Never consumed.
-- `early/Choir 1.ly` through `early/Choir 8.ly` (8 files, ~1 100 bytes each, UTF-8, last modified 2024-04-29 or earlier) — Score rendering files for mensural notation. Never built by `buildAllScores.sh`.
+- `early/Choir 1.ly` through `early/Choir 8.ly` (8 files, ~1 100 bytes each, UTF-8, last modified 2024-04-29 or earlier) — Score rendering files for mensural notation. Never built by the build pipeline.
 - `modern/Choir 1.ly` through `modern/Choir 8.ly` (8 files, ~1 300 bytes each, UTF-8, last modified 2024-04-29 or earlier) — Score rendering files for modern notation. Never built.
 - `early/layout.ly` (1 498 bytes, UTF-8, last modified 2024-04-29 or earlier) — Mensural layout overrides. Similar to HK early layout but without the enlarged `AccidentalSuggestion` and `AccidentalCautionary` overrides added in HK.
 - `modern/layout.ly` (639 bytes, UTF-8, last modified 2024-04-29 or earlier) — Modern layout overrides. **Byte-identical to Hugh Keyte `modern/layout.ly`.**
@@ -124,4 +124,4 @@ No missing files were detected in any variant. A full bar-by-bar count was not p
 - Ticket #89 — "Visual effect for false relations" (In Progress). This touches on the `\ficta` markup and musica ficta accidentals, which are present in both editions.
 - The `sed -i ''` macOS-specific syntax is documented as a known issue in `AGENTS.md` under "Build scripts". **Resolved by Ticket #94.**
 - **Ticket #94 — "build: generate SVG from lilypond as part of build process" (Review, PR #271).** Replaced shell scripts with cross-platform Node.js build script, added lilypond version check, and removed tracked SVGs from git.
-- Workbench #56 — OUP edition purpose.
+- Item [#56](https://github.com/wainwright1000/spem-tools/issues/56) — (Todo) OUP edition purpose.
