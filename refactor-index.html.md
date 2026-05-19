@@ -161,3 +161,4 @@ Measure first paint timing before and after the change to quantify the impact.
 - [#10](https://github.com/wainwmr/spem-player/issues/10): Hitting space or arrows on iPad wiggles the page — viewport and scroll behaviour
 
 - Kimi
+- Workbench #132 — Font loading is render-blocking — evaluate preload or font-display

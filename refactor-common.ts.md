@@ -129,3 +129,6 @@ Both functions loop `index < config.bartime[v].length` and access `config.bartim
 - **[#104](https://github.com/wainwmr/spem-player/issues/104)** — `getBarFromTime` / `getTimeFromBar` tempo calculation may fail at boundaries if `bartime`/`barno` arrays are out of sync.
 - **[#101](https://github.com/wainwmr/spem-player/issues/101)** — TODO: use config to load choir hues dynamically.
 - **[#102](https://github.com/wainwmr/spem-player/issues/102)** — HACK: `HDSQTIME` needs to be time of a 64th note.
+- Workbench #47 — Does HDSQTIME correctly handle all rounding scenarios?
+- Workbench #49 — What happens when config.choirs changes?
+- Workbench #50 — Are bartime and barno arrays guaranteed to be the same length?

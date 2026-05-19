@@ -111,3 +111,6 @@ No syntax errors. File encoding is ASCII with CRLF line terminators. ESLint igno
 - #302: build: buildScores.mjs uses hardcoded python3, breaking on Windows (Review — PR pending)
 - #303: build: add prerequisite checks for Python and LilyPond to buildScores.mjs (Todo)
 - #306: buildScores.mjs --notation with no value causes cryptic failure (Todo)
+- Workbench #112 — Does lilypond auto-create output directories or does buildScores.mjs need to ensure they exist?
+- Workbench #136 — needsRebuild ignores postprocessSvg.py changes — may produce stale SVG output
+- Workbench #137 — needsRebuild may reuse stale SVG if a previous LilyPond run failed silently

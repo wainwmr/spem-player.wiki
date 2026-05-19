@@ -281,3 +281,7 @@ add a comment explaining the intent.
 - **Resolved:** Global DOM query (`document.querySelector("music-score svg")`)
   fixed — now uses `this.scrollArea?.querySelector("svg")` (line 153). Removed
   from refactor items.
+- Workbench #62 — Rapid choir switching race condition
+- Workbench #63 — Duplicate bar positions from multi-staff SVG
+- Workbench #64 — Malformed or missing viewBox handling
+- Workbench #129 — scoreClicked() silently excludes clicks in the intro-bar region

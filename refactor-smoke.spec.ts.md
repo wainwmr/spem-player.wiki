@@ -120,3 +120,4 @@ The smoke test asserts that bar input clamps to 137, and `bar-navigation.spec.ts
 
 - [#238](https://github.com/wainwmr/spem-player/issues/238) — (Todo) Configure Playwright outputDir to use a descriptive directory name.
 - [#239](https://github.com/wainwmr/spem-player/issues/239) — (Todo) Playwright e2e tests pass against stale build when preview server is already running.
+- Workbench #121 — Bar input clamps to 137 but bar 139 is valid

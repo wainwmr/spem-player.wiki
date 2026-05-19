@@ -145,3 +145,4 @@ Bugs already on the board for this file:
 - **[#298](https://github.com/wainwmr/spem-player/issues/298)** — Centre
   playhead on current note. Adjusted `#drawBarHighlight()` to centre the stroke
   on the current bar using `(this.bar + 0.5) * this.barWidth`. *(In Progress)*
+- Workbench #128 — Async reconnect race during #init() may leave listeners on a detached canvas

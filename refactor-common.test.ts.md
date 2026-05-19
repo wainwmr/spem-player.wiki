@@ -118,3 +118,4 @@ The test `expect(toNum(-1, true)).toBe(-1)` documents that negative values pass 
 
 - [#104](https://github.com/wainwmr/spem-player/issues/104) — (Todo) `getBarFromTime` and `getTimeFromBar` return 0 at boundary values.
 - [#176](https://github.com/wainwmr/spem-player/issues/176) — (Todo) `getBarFromTime` and `getTimeFromBar` return 0 at final boundary, breaking audio sync at end of piece.
+- Workbench #125 — toNum() without max allows negative bar values to propagate before clamping

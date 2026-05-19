@@ -73,3 +73,5 @@ Untested branches (categorized):
 - #105: `dict` global in `lily.ts` has vague name and opaque nested-array type.
 - #106: `ranges` triple-nested array in `lily.ts` lacks semantic type.
 - #107: `processLilypond()` mutates global variables instead of returning parsed data.
+- Workbench #139 — processLilypond takes ~2.3s in full Vitest suite vs 0.7s isolated — parallel CPU contention?
+- Workbench #138 — barCount uses Math.floor(barCount) - 1 in processLilypond — the -1 subtraction is undocumented

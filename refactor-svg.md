@@ -82,3 +82,5 @@ No other IDs were detected in the inspected icon files.
 
 - Ticket #90 — "Better font/graphic for Spem Player title" (Done). This added the `Macondo Swash Caps` font and may have touched the logo SVG.
 - Ticket #155 — "Add Prettier for automatic code formatting" (Done). This may have reformatted SVG files but does not affect their content.
+- Workbench #41 — spem.svg purpose.
+- Workbench #42 — bits.svg purpose.

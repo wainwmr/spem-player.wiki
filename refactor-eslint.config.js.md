@@ -102,3 +102,4 @@ Replace `'latest'` with `'2022'` or `'2023'` to make lint behaviour predictable 
 None.
 
 - Kimi
+- Workbench #131 — Build scripts in build/ are excluded from ESLint

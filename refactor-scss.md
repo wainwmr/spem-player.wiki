@@ -112,3 +112,4 @@ The source map (`style.css.map`) is four days older than the CSS and cannot be v
 
 - Ticket #90 — "Better font/graphic for Spem Player title" (likely Done or Ready for Main). This affected header styling and logo sizing.
 - Ticket #155 — "Add Prettier for automatic code formatting" (Done). This may have touched the SCSS but does not explain the CSS divergence.
+- Workbench #67 — CSS provenance.

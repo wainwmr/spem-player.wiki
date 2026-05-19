@@ -124,3 +124,4 @@ The test name describes logging that does not exist in the source. Either the lo
 ## Already tracked
 
 - [#115](https://github.com/wainwmr/spem-player/issues/115) — (Todo) Extract duplicated waitForEvent test helper to `src/test/helpers.ts`.
+- Workbench #134 — Is 'bad attribute logs warning' test documenting intended or actual behaviour?

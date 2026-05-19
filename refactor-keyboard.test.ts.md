@@ -128,3 +128,4 @@ E2E tests cover Space, Enter, ArrowRight, and digit choir selection. The remaini
 
 - [#10](https://github.com/wainwmr/spem-player/issues/10) — (Todo) Hitting space or arrows on iPad wiggles the page.
 - [#240](https://github.com/wainwmr/spem-player/issues/240) — (Todo) ArrowUp and ArrowDown scroll page while changing choir.
+- Workbench #133 — Does e2e keyboard coverage make unit-level keyboard tests redundant?

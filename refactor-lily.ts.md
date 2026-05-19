@@ -144,3 +144,5 @@ If `lyGrammar.match(spem)` fails, the code logs an error but continues to call `
 
 - **[#100](https://github.com/wainwmr/spem-player/issues/100)** — HACK: fraction denominator is ignored in LilyPond parsing. **Fixed in PR [#275](https://github.com/wainwmr/spem-player/pull/275).**
 - **[#178](https://github.com/wainwmr/spem-player/issues/178)** — `processLilypond()` accumulates duplicate entries in `dict` on repeated calls.
+- Workbench #54 — barCount off-by-one for different intro bar lengths
+- Workbench #55 — lastNote and lastDuration closure state

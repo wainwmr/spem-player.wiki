@@ -159,3 +159,5 @@ If `audio.src` is set to a non-existent file (network error, missing recording),
 - **[#180](https://github.com/wainwmr/spem-player/issues/180)** — Play button stuck on loading spinner when autoplay is blocked. **Fixed in PR #211.**
 - **[#182](https://github.com/wainwmr/spem-player/issues/182)** — Typing in bar input changes choir. **Fixed in PR #208.**
 - **[#184](https://github.com/wainwmr/spem-player/issues/184)** — Bar input accepts invalid characters and NaN. **Fixed in PR #208.**
+- Workbench #60 — Audio load failure handling
+- Workbench #61 — setBar() accepts out-of-range bar values

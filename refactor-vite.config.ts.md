@@ -96,4 +96,5 @@ The `commonjs` plugin filters only `ly-grammar.ohm-bundle.js`, but Vite still ev
 
 ## Already tracked
 
-None.
+- Workbench #45 — Does the build work correctly outside a git repository?
+- Workbench #48 — What is the impact of the commonjs plugin on build performance?

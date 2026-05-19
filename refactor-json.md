@@ -228,4 +228,7 @@ If no reference exists in the built output, `spem.json` is confirmed dead and ca
 
 ## Already tracked
 
-None identified. No open tickets on the Spem Player board reference JSON files, encoding, or configuration drift.
+No board tickets for JSON files, encoding, or configuration drift.
+
+- Workbench #52 — Why does tsc fail to resolve @playwright/test?
+- Workbench #53 — Does any built bundle or service worker fetch spem.json?
