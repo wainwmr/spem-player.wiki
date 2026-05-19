@@ -52,7 +52,7 @@ Skip:
 
 ## Call frequency
 
-`processLilypond()` runs once per `MusicCanvas` instance during `#init()` (called from `connectedCallback()`). In tests it runs during `beforeAll` or `beforeEach` in `lily.test.ts`, `canvas.test.ts`, and `controls.test.ts`. The function takes ~0.7s in isolation, ~2.3s under full suite load (Workbench #139).
+`processLilypond()` runs once per `MusicCanvas` instance during `#init()` (called from `connectedCallback()`). In tests it runs during `beforeAll` or `beforeEach` in `lily.test.ts`, `canvas.test.ts`, and `controls.test.ts`. The function takes ~0.7s in isolation, ~2.3s under full suite load (Item #139).
 
 `setupLilypondParser()` runs once at module load (line 37) and potentially again if `semantics` is falsy (line 265, uncovered).
 
@@ -90,7 +90,7 @@ Import sites:
 - Ticket #107: processLilypond() mutates global variables instead of returning parsed data (Todo)
 - Ticket #170: Protect against grammar/switch divergence in Duration parsing (Todo)
 - Ticket #178: processLilypond() accumulates duplicate entries in dict on repeated calls (Todo)
-- Workbench #138: barCount uses Math.floor(barCount) - 1 in processLilypond — the -1 subtraction is undocumented (Spem, Todo) — root cause confirmed by Ticket #315; fix changes to Math.ceil(barCount) - 1
+- Item [#138](https://github.com/wainwright1000/spem-tools/issues/138) — (Todo) barCount uses Math.floor(barCount) - 1 in processLilypond — the -1 subtraction is undocumented (Spem, Todo) — root cause confirmed by Ticket #315; fix changes to Math.ceil(barCount) - 1
 - Ticket #315: bar input clamps to 137 but valid maximum is 139 (Todo) — fix in lily.ts:340 and MusicControls.ts:163
-- Workbench #139: processLilypond takes ~2.3s in full Vitest suite vs 0.7s isolated (Spem, Todo)
-- Workbench #55: lastNote and lastDuration closure state (Spem, Todo)
+- Item [#139](https://github.com/wainwright1000/spem-tools/issues/139) — (Todo) processLilypond takes ~2.3s in full Vitest suite vs 0.7s isolated (Spem, Todo)
+- Item [#55](https://github.com/wainwright1000/spem-tools/issues/55) — (Todo) lastNote and lastDuration closure state (Spem, Todo)

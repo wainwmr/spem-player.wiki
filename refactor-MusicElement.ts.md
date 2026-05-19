@@ -248,7 +248,7 @@ run the full test suite.
 
 ### B. Async reconnect race during #init()
 
-**Status:** tracked in ticket #203 / Workbench #128
+**Status:** tracked in ticket #203 / Item #128
 
 `MusicCanvas.ts` calls `await this.#init()` inside `connectedCallback()`. If
 the element is disconnected while `#init()` is still running,
@@ -279,6 +279,6 @@ stress test and measure events per second.
   handler.
 - **[#203](https://github.com/wainwmr/spem-player/issues/203)** —
   disconnectedCallback leaves canvas listeners and breaks reconnect.
-- Workbench #61 — setBar() accepts out-of-range bar values
-- Workbench #128 — Async reconnect race during #init() may leave listeners on a
+- Item [#61](https://github.com/wainwright1000/spem-tools/issues/61) — (Todo) setBar() accepts out-of-range bar values
+- Item [#128](https://github.com/wainwright1000/spem-tools/issues/128) — (Todo) Async reconnect race during #init() may leave listeners on a
   detached canvas

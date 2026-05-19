@@ -91,4 +91,4 @@ Logic error in `handleScoreLoaded` (line 75): `expect(d.position.choir).toBe(exp
 
 - #115: Extract duplicated waitForEvent test helper to src/test/helpers.ts (Todo, specified)
 - #307: score.test.ts all-bars test times out under full Vitest suite load (Todo)
-- Workbench #90: Investigate score.test.ts timeout under full Vitest suite load
+- Item [#90](https://github.com/wainwright1000/spem-tools/issues/90) — (Todo) Investigate score.test.ts timeout under full Vitest suite load

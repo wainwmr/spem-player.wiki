@@ -156,7 +156,7 @@ Import sites:
 ## Investigation items
 
 1. Is the `#init()` early return (`if (this.canvas != null) return;`) the root
-   cause of Workbench #128 async reconnect race? If the element is reconnected
+   cause of Item #128 async reconnect race? If the element is reconnected
    after disconnection, the old canvas and stale listeners may still be
    present.
 
@@ -184,8 +184,8 @@ Import sites:
   animation loops waste CPU and shimmer fails to restart on reconnect *(Todo)*
 - **[#190](https://github.com/wainwmr/spem-player/issues/190)** — Dead code in
   MusicCanvasWatcher.ts handleCanvasHover *(Todo)*
-- Workbench #51 — touchmove bound to handleCanvasClick
-- Workbench #128 — Async reconnect race during #init() may leave listeners on a
+- Item [#51](https://github.com/wainwright1000/spem-tools/issues/51) — (Todo) touchmove bound to handleCanvasClick
+- Item [#128](https://github.com/wainwright1000/spem-tools/issues/128) — (Todo) Async reconnect race during #init() may leave listeners on a
   detached canvas
-- Workbench #142 — Does MusicCanvas.ts fire invalid position values in
+- Item [#142](https://github.com/wainwright1000/spem-tools/issues/142) — (Todo) Does MusicCanvas.ts fire invalid position values in
   music-canvas-hover events?

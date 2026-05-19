@@ -90,4 +90,4 @@ Run once per `npm test` invocation. Fast in isolation (~4.4s) but contributes to
 
 - Ticket #314: Review test infrastructure: coverage gaps, Python/JS boundary, and shared helpers (Todo)
 - Ticket #115: Extract duplicated waitForEvent test helper to `src/test/helpers.ts` (Todo)
-- Workbench #90: Investigate `score.test.ts` timeout under full Vitest suite load (Spem, Todo)
+- Item [#90](https://github.com/wainwright1000/spem-tools/issues/90) — (Todo) Investigate `score.test.ts` timeout under full Vitest suite load (Spem, Todo)

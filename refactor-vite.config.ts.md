@@ -135,22 +135,22 @@ The config file has zero unit tests. Consider adding tests for the `html-version
 
 `execSync("git branch --show-current")` fails silently and sets `branch = ""`. Verify that the build produces correct version strings and no `data-branch` attribute when run from a tarball or CI checkout without `.git`.
 
-Workbench #45.
+Item #45.
 
 ### B. What is the impact of the commonjs plugin on build performance?
 
 The `commonjs` plugin filters only `ly-grammar.ohm-bundle.js`, but Vite still evaluates the filter on every module. On a large dependency tree this is negligible, but it should be confirmed with a build timing benchmark if build times increase.
 
-Workbench #48.
+Item #48.
 
 ### C. Branch name HTML injection — XSS exploitability
 
 A branch name containing `"` or `>` could break the generated HTML attribute syntax. Assess whether this is exploitable as XSS if a malicious branch name is built and deployed.
 
-Workbench #148.
+Item #148.
 
 ## Already tracked
 
-- Item [#45](https://github.com/wainwright1000/spem-tools/issues/45) — Does the build work correctly outside a git repository?
-- Item [#48](https://github.com/wainwright1000/spem-tools/issues/48) — What is the impact of the commonjs plugin on build performance?
-- Item [#148](https://github.com/wainwright1000/spem-tools/issues/148) — Branch name HTML injection via html-version plugin
+- Item [#45](https://github.com/wainwright1000/spem-tools/issues/45) — (Todo) Does the build work correctly outside a git repository?
+- Item [#48](https://github.com/wainwright1000/spem-tools/issues/48) — (Todo) What is the impact of the commonjs plugin on build performance?
+- Item [#148](https://github.com/wainwright1000/spem-tools/issues/148) — (Todo) Branch name HTML injection via html-version plugin

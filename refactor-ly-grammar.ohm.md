@@ -21,7 +21,7 @@ No audit markers (AUDIT, BUG, HACK, TODO, FIXME, XXX) found.
 Attack vectors:
 
 - Grammar/semantic action drift between this file and `src/ts/lily.ts`.
-- `#(...)` lexification operator edge cases (Workbench #65).
+- `#(...)` lexification operator edge cases (Item #65).
 - Generated bundle staleness relative to grammar source.
 
 ## 4. Test coverage
@@ -58,7 +58,7 @@ No grammar ambiguities detected. No constructs in `spem.ly` fall outside the gra
 
 ## 8. Investigation items
 
-None identified. Workbench #65 (`#(...)` lexification edge cases) remains open but was not confirmed or disconfirmed by this session.
+None identified. Item #65 (`#(...)` lexification edge cases) remains open but was not confirmed or disconfirmed by this session.
 
 ## 9. Already tracked
 

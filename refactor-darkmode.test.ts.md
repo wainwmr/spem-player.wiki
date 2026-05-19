@@ -86,4 +86,4 @@ Run once per `npm test` invocation. Slow in isolation (~19s) due to full app boo
 - Ticket #236: `?dark=0` URL parameter has no effect; page always loads in dark mode (Todo)
 - Ticket #115: Extract duplicated waitForEvent test helper to `src/test/helpers.ts` (Todo)
 - Ticket #314: Review test infrastructure: coverage gaps, Python/JS boundary, and shared helpers (Todo)
-- Workbench #90: Investigate `score.test.ts` timeout under full Vitest suite load (Spem, Todo)
+- Item [#90](https://github.com/wainwright1000/spem-tools/issues/90) — (Todo) Investigate `score.test.ts` timeout under full Vitest suite load (Spem, Todo)

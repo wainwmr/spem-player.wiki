@@ -157,16 +157,16 @@ The same `HTMLAudioElement.prototype.play` mock is duplicated in two tests.
 files added before `.gitattributes` was configured, or is there an ongoing
 normalisation gap? Scan the repository for other files with CRLF.
 
-Workbench #71.
+Item #71.
 
 ### B. Why does tsc fail to resolve @playwright/test?
 
-Workbench #52 reports tsc failing to resolve `@playwright/test`. Current probe
+Item #52 reports tsc failing to resolve `@playwright/test`. Current probe
 shows `npx tsc --noEmit` passes. Determine whether the failure occurs in a
 different environment (IDE, pre-commit hook, older TypeScript version) or if
 it has been resolved.
 
-Workbench #52.
+Item #52.
 
 ## Already tracked
 

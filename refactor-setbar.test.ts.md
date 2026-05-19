@@ -59,9 +59,9 @@ None. File parses cleanly.
 
 ## Investigation items
 
-1. `MusicControls.setBar()` and `MusicElement.setBar()` do not bounds-check bar values. Wrapping only happens in `index.ts`. This may be intentional (centralised state management) or a defensive gap. If a caller invokes `controls.setBar(140)` directly, the component state is briefly invalid until `index.ts` intercepts the event and corrects it. Tracked as Workbench #61.
+1. `MusicControls.setBar()` and `MusicElement.setBar()` do not bounds-check bar values. Wrapping only happens in `index.ts`. This may be intentional (centralised state management) or a defensive gap. If a caller invokes `controls.setBar(140)` directly, the component state is briefly invalid until `index.ts` intercepts the event and corrects it. Tracked as Item #61.
 
 ## Already tracked
 
-- Workbench #61 setBar() accepts out-of-range bar values — component-level bounds checking gap.
+- Item [#61](https://github.com/wainwright1000/spem-tools/issues/61) — (Todo) setBar() accepts out-of-range bar values — component-level bounds checking gap.
 - #235 parseURL sets NaN state when URL bar or choir parameters are non-numeric — related to invalid input handling.

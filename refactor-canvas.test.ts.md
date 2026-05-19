@@ -64,11 +64,11 @@ None. File parses cleanly.
 
 ## Investigation items
 
-1. `getTouchPos` returns `part: "all"` while `getMousePos` returns numeric part. A singer selecting a specific part and then touching the canvas would have their selection reset to "all". This may be intentional (touch is coarser) or a bug. Tracked as Workbench #51.
+1. `getTouchPos` returns `part: "all"` while `getMousePos` returns numeric part. A singer selecting a specific part and then touching the canvas would have their selection reset to "all". This may be intentional (touch is coarser) or a bug. Tracked as Item #51.
 
 ## Already tracked
 
 - #203 `disconnectedCallback` leaves canvas listeners and breaks reconnect — missing test coverage.
 - #204 Canvas click and touch return wrong bar on narrow viewports — missing narrow-viewport test.
 - #245 Duplicate animation loops waste CPU and shimmer fails to restart on reconnect — missing `play()` and shimmer-restart tests.
-- Workbench #51 touchmove bound to handleCanvasClick — getTouchPos/getMousePos inconsistency.
+- Item [#51](https://github.com/wainwright1000/spem-tools/issues/51) — (Todo) touchmove bound to handleCanvasClick — getTouchPos/getMousePos inconsistency.

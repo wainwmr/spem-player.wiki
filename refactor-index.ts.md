@@ -279,4 +279,4 @@ intended selection, throttle or debounce the handler.
 - **#240** — ArrowUp and ArrowDown scroll page while changing choir.
 - **#241** — parseURL uses ALC intro beats for initial bar when CotE recording requested.
 - **#93** / **#268** — TODO at line 74 removed in PR #284 (pending merge). Marker count dropped from 11 to 10 after merge.
-- Workbench #51 — touchmove bound to handleCanvasClick
+- Item [#51](https://github.com/wainwright1000/spem-tools/issues/51) — (Todo) touchmove bound to handleCanvasClick

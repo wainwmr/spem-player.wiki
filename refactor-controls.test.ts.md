@@ -107,7 +107,7 @@ The test asserts `/audio/*/default.mp3` and `/audio/*/Choir 3-Bass.mp3` using `m
 
 **Location:** Line 98.
 
-The test checks `min="0"` but never checks `max`. The actual `max` is set from `barCount` (line 110 of `MusicControls.ts`), which may be 138 or 139 depending on the unresolved off-by-one discrepancy (Workbench #121).
+The test checks `min="0"` but never checks `max`. The actual `max` is set from `barCount` (line 110 of `MusicControls.ts`), which may be 138 or 139 depending on the unresolved off-by-one discrepancy (Item #121).
 
 **Recommended fix:** add an assertion for the `max` attribute value.
 
@@ -141,7 +141,7 @@ The test covers choir, part, and bar dropdown changes but not recording selectio
 
 **Location:** `MusicControls.ts`, line 110.
 
-The bar input `max` is set to `String(barCount)`. If `barCount` is 138 (as `lily.ts` calculates), the max is 138. However, Workbench #121 notes that bar 139 is valid. The test does not assert the max value, so this discrepancy is not guarded.
+The bar input `max` is set to `String(barCount)`. If `barCount` is 138 (as `lily.ts` calculates), the max is 138. However, Item #121 notes that bar 139 is valid. The test does not assert the max value, so this discrepancy is not guarded.
 
 **Evidence needed:** determine whether `barCount` should be 139 and whether the input max should match. If so, update both `MusicControls.ts` and the test.
 

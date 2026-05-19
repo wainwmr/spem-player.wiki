@@ -317,6 +317,6 @@ add a comment explaining the intent.
 - **[#307](https://github.com/wainwmr/spem-player/issues/307)** —
   `score.test.ts` all-bars test times out under full Vitest suite load. *(Todo,
   specified)*
-- Workbench #62 — Rapid choir switching race condition
-- Workbench #64 — Malformed or missing viewBox handling
-- Workbench #129 — `scoreClicked()` silently excludes clicks in the intro-bar region
+- Item [#62](https://github.com/wainwright1000/spem-tools/issues/62) — (Todo) Rapid choir switching race condition
+- Item [#64](https://github.com/wainwright1000/spem-tools/issues/64) — (Todo) Malformed or missing viewBox handling
+- Item [#129](https://github.com/wainwright1000/spem-tools/issues/129) — (Todo) `scoreClicked()` silently excludes clicks in the intro-bar region

@@ -48,7 +48,7 @@ no commented-out code.
 — mapped to [#101](https://github.com/wainwmr/spem-player/issues/101).
 - **Mapped: Line 79 HACK** — "needs to be time of a 64th note" — mapped to
 [#102](https://github.com/wainwmr/spem-player/issues/102).
-- **Workbench #130** — HDSQTIME hardcodes ALC tempo calculation for all recordings.
+- **Item #130** — HDSQTIME hardcodes ALC tempo calculation for all recordings.
 - **Unmapped:** None.
 - **Placeholder:** `defaultColors.choir` contains `[360]` (line 49) but the app
 expects 8 hues. Attack vector: force `colors()` to return defaults and read
@@ -241,7 +241,7 @@ arrays are out of sync.
 to load choir hues dynamically.
 - **[#102](https://github.com/wainwmr/spem-player/issues/102)** — HACK: `HDSQTIME`
 needs to be time of a 64th note.
-- Workbench #47 — Does HDSQTIME correctly handle all rounding scenarios?
-- Workbench #49 — What happens when config.choirs changes?
-- Workbench #50 — Are bartime and barno arrays guaranteed to be the same length?
-- Workbench #130 — HDSQTIME hardcodes ALC tempo calculation for all recordings.
+- Item [#47](https://github.com/wainwright1000/spem-tools/issues/47) — (Todo) Does HDSQTIME correctly handle all rounding scenarios?
+- Item [#49](https://github.com/wainwright1000/spem-tools/issues/49) — (Todo) What happens when config.choirs changes?
+- Item [#50](https://github.com/wainwright1000/spem-tools/issues/50) — (Todo) Are bartime and barno arrays guaranteed to be the same length?
+- Item [#130](https://github.com/wainwright1000/spem-tools/issues/130) — (Todo) HDSQTIME hardcodes ALC tempo calculation for all recordings.

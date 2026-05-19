@@ -82,9 +82,9 @@ Import sites:
 
 - Ticket #176: getBarFromTime and getTimeFromBar return 0 at final boundary, breaking audio sync at end of piece (Todo)
 - Ticket #298: Centre playhead on current note (In Progress)
-- Workbench #60: Audio load failure handling (Spem, Todo)
-- Workbench #121: Bar input clamps to 137 but bar 139 is valid (closed — superseded by Ticket #315)
+- Item [#60](https://github.com/wainwright1000/spem-tools/issues/60) — (Todo) Audio load failure handling (Spem, Todo)
+- Item [#121](https://github.com/wainwright1000/spem-tools/issues/121) — (closed — completed) Bar input clamps to 137 but bar 139 is valid (closed — superseded by Ticket #315)
 - Ticket #315: bar input clamps to 137 but valid maximum is 139 (Todo)
-- Workbench #132: Font loading is render-blocking (Spem, Todo)
+- Item [#132](https://github.com/wainwright1000/spem-tools/issues/132) — (Todo) Font loading is render-blocking (Spem, Todo)
 - Ticket #203: disconnectedCallback leaves canvas listeners and breaks reconnect (Todo) — same root cause in MusicCanvas.ts
 - Ticket #245: Duplicate animation loops waste CPU (Todo) — MusicControls.ts has #isLooping guard; MusicCanvas.ts does not

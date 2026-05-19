@@ -114,10 +114,10 @@ The smoke test asserts that bar input clamps to 137, and `bar-navigation.spec.ts
 
 **Evidence needed:** determine whether the piece should have 140 bars (0–139) or 138 bars (0–137). If 140, `barCount` is undercounting by 1 or 2. Compare `barCount` against `config.barno[0][config.barno[0].length - 1]` and the LilyPond source to verify the true bar count.
 
-**Related:** Workbench #54 (barCount off-by-one for different intro bar lengths).
+**Related:** Item #54 (barCount off-by-one for different intro bar lengths).
 
 ## Already tracked
 
 - [#238](https://github.com/wainwmr/spem-player/issues/238) — (Todo) Configure Playwright outputDir to use a descriptive directory name.
 - [#239](https://github.com/wainwmr/spem-player/issues/239) — (Todo) Playwright e2e tests pass against stale build when preview server is already running.
-- Workbench #121 — Bar input clamps to 137 but bar 139 is valid
+- Item [#121](https://github.com/wainwright1000/spem-tools/issues/121) — (closed — completed) Bar input clamps to 137 but bar 139 is valid

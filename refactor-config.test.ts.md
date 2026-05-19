@@ -112,4 +112,4 @@ Vitest with v8 coverage reports 0% for `config.ts` even though `config.test.ts` 
 
 - [#104](https://github.com/wainwmr/spem-player/issues/104) — (Todo) `getBarFromTime` / `getTimeFromBar` tempo calculation may fail at boundaries if `bartime`/`barno` arrays are out of sync.
 - [#176](https://github.com/wainwmr/spem-player/issues/176) — (Todo) `getBarFromTime` and `getTimeFromBar` return 0 at final boundary, breaking audio sync at end of piece.
-- Workbench #123 — v8 coverage reports 0% on plain object literal exports
+- Item [#123](https://github.com/wainwright1000/spem-tools/issues/123) — (Todo) v8 coverage reports 0% on plain object literal exports

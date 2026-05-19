@@ -230,5 +230,5 @@ If no reference exists in the built output, `spem.json` is confirmed dead and ca
 
 No board tickets for JSON files, encoding, or configuration drift.
 
-- Workbench #52 — Why does tsc fail to resolve @playwright/test?
-- Workbench #53 — Does any built bundle or service worker fetch spem.json?
+- Item [#52](https://github.com/wainwright1000/spem-tools/issues/52) — (Todo) Why does tsc fail to resolve @playwright/test?
+- Item [#53](https://github.com/wainwright1000/spem-tools/issues/53) — (Todo) Does any built bundle or service worker fetch spem.json?

@@ -78,9 +78,9 @@ None identified beyond the items listed in Refactor and Investigation.
 
 ## Investigation items
 
-1. Does `MusicCanvas.ts` ever fire `music-canvas-hover` with out-of-bounds `pos.part` or negative `pos.bar`? If so, `MusicCanvasWatcher.ts` displays `"Bar NaN"` or `"undefined"`. — Workbench #142.
+1. Does `MusicCanvas.ts` ever fire `music-canvas-hover` with out-of-bounds `pos.part` or negative `pos.bar`? If so, `MusicCanvasWatcher.ts` displays `"Bar NaN"` or `"undefined"`. — Item #142.
 
-2. Why do fake-timer tests (`adds hide class after timeout expires`, `does not repeatedly hide after timeout fires once`) still take 1-2 s despite `vi.useFakeTimers()`? Expected near-instant execution. — Workbench #143.
+2. Why do fake-timer tests (`adds hide class after timeout expires`, `does not repeatedly hide after timeout fires once`) still take 1-2 s despite `vi.useFakeTimers()`? Expected near-instant execution. — Item #143.
 
 ## Already tracked
 

@@ -81,4 +81,4 @@ Run once per `npm test` invocation. Very fast (~14ms). Imported by Vitest via st
 
 ## Already tracked
 
-- Workbench #55: lastNote and lastDuration closure state (Spem, Todo) — relates to `lily.ts` usage of these classes, not the classes themselves
+- Item [#55](https://github.com/wainwright1000/spem-tools/issues/55) — (Todo) lastNote and lastDuration closure state (Spem, Todo) — relates to `lily.ts` usage of these classes, not the classes themselves
