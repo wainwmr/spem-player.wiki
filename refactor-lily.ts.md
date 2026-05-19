@@ -137,5 +137,5 @@ Run 2026-05-19 with `npx vitest run --coverage src/test/lily.test.ts`:
 - Ticket [#178](https://github.com/wainwmr/spem-player/issues/178) - `processLilypond()` accumulates duplicate entries in `dict` on repeated calls (Todo)
 - Ticket [#217](https://github.com/wainwmr/spem-player/issues/217) - Split out Lilypond into separate repo (Todo)
 - Ticket [#315](https://github.com/wainwmr/spem-player/issues/315) - bar input clamps to 137 but valid maximum is 139 (Todo) - fix in `lily.ts:340` and `MusicControls.ts:163`
-- Item [#139](https://github.com/wainwright1000/spem-tools/issues/139) - `processLilypond` takes ~2.3s in full Vitest suite vs 0.7s isolated (Spem, Todo)
-- Item [#55](https://github.com/wainwright1000/spem-tools/issues/55) - `lastNote` and `lastDuration` closure state (Spem, Todo)
+- Item [#139](https://github.com/wainwright1000/spem-tools/issues/139) - (Todo) `processLilypond` takes ~2.3s in full Vitest suite vs 0.7s isolated (Spem, Todo)
+- Item [#55](https://github.com/wainwright1000/spem-tools/issues/55) - (Todo) `lastNote` and `lastDuration` closure state (Spem, Todo)
