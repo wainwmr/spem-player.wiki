@@ -121,6 +121,8 @@ The test name describes logging that does not exist in the source. Either the lo
 
 **Evidence needed:** check git history for when this test was added and whether a `console.warn` or similar was removed subsequently.
 
+**Resolved 2026-05-19:** Not a bug — `console.log` removed intentionally by #154; test name stale. Rename to "unknown attribute is ignored".
+
 ## Already tracked
 
 - [#115](https://github.com/wainwmr/spem-player/issues/115) — (Todo) Extract duplicated waitForEvent test helper to `src/test/helpers.ts`.
