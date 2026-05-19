@@ -1,8 +1,8 @@
 - **Generated:** 2026-05-18 06:55 UTC
-- **Updated:** 2026-05-18 06:55 UTC
-- **Commit:** 60350ba
+- **Updated:** 2026-05-19 20:15 local
+- **Commit:** f8bd321
 - **Scope:** build/postprocessSvg.py
-- **Target file hash:** 01b2c0c743274a1e9b185d45ceab6aff90a533085827f739647fd7194dafc88f
+- **Target file hash:** 4f418b8f81a94a0ca9fe0aa40c488ee226b70161deec6c42fcabae3b9c9686ed
 
 ## File-level summary
 
@@ -14,7 +14,7 @@ Consumption path: invoked by `build/buildScores.mjs` immediately after `lilypond
 
 Small (140 lines), procedural script with minimal error handling. Uses `xml.dom.minidom` for DOM manipulation. Two distinct concerns: (1) parsing LilyPond source to build a line-number-to-part-index map, and (2) mutating SVG DOM. No classes; pure functions plus a `main()` entry point.
 
-Emotional indicators: docstring contains a vague backslash escape (`\pointAndClickOn`) suggesting the author did not test under Python 3.12+. The hard-coded default path and regex show the script was written for a single edition and never generalised.
+Emotional indicators: the hard-coded default path and regex show the script was written for a single edition and never generalised.
 
 ## Markers and attack vectors
 
@@ -35,7 +35,7 @@ One integration test in `src/test/postprocessSvg.test.ts` (Vitest). It copies a 
 - `data-part` attributes exist for lyrics
 - root `<svg>` has no `height` or `width`
 
-No Python unit tests for `parse_variables`, `find_part_index`, or edge cases. The Python test file `scripts/test/test_postprocessSvg.py` exists but tests a `deduplicate_paths` function from a feature branch (ticket #268), not the current code.
+No Python unit tests for `parse_variables`, `find_part_index`, or edge cases. The Python test file `scripts/test/test_postprocessSvg.py` exists but tests a `deduplicate_paths` function from a feature branch (ticket #268), not the current code. A compile-check test in `build/test/test_postprocessSvg.py` verifies the module has no invalid escape sequences (added in #301).
 
 Coverage gaps:
 
@@ -51,7 +51,7 @@ Runs once per choir SVG during `npm run build:scores`. For a full build: 8 choir
 
 ## Static analysis findings
 
-1. Invalid escape sequence in docstring (line 6): `\pointAndClickOn` triggers `SyntaxWarning` in Python 3.12+ and will become a `SyntaxError` in a future version.
+1. ~~Invalid escape sequence in docstring (line 6): `\pointAndClickOn` triggers `SyntaxWarning` in Python 3.12+ and will become a `SyntaxError` in a future version.~~ Fixed by #301 (PR pending).
 
 2. Hard-coded default path (line 17): `DEFAULT_SPEM_PATH = "src/lilypond/Hugh Keyte/spem.ly"` means OUP scores are post-processed with the wrong source files.
 
@@ -78,4 +78,4 @@ None identified.
 ## Already tracked
 
 - #300 `build: postprocessSvg.py hard-coded to Hugh Keyte, silently fails for OUP scores` (Todo)
-- #301 `build: invalid escape sequence in postprocessSvg.py docstring triggers SyntaxWarning` (Todo)
+- #301 `build: invalid escape sequence in postprocessSvg.py docstring triggers SyntaxWarning` (Review — PR pending)
