@@ -23,7 +23,7 @@ releases it).
 2. Check and report workspace state.
 
    ```console
-   python scripts/workspace.py status
+   python scripts/lock.py status
    ```
 
    Report the result to the user: free (proceeding) or held by another
@@ -32,7 +32,7 @@ releases it).
 3. Claim the workspace.
 
    ```console
-   python scripts/workspace.py claim <AGENT> <branch-name> work
+   python scripts/lock.py claim <AGENT> <branch-name> work
    ```
 
    Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT).
@@ -51,7 +51,7 @@ releases it).
    report to the user:
 
    ```console
-   python scripts/workspace.py release
+   python scripts/lock.py release
    ```
 
 5. Report session state.

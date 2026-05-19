@@ -240,13 +240,13 @@ If any are missing, return to the missing step. Do not proceed.
    First, check and report current state:
 
    ```console
-   python scripts/workspace.py status
+   python scripts/lock.py status
    ```
 
    Then claim:
 
    ```console
-   python scripts/workspace.py claim <AGENT> <current-branch> redo-pr
+   python scripts/lock.py claim <AGENT> <current-branch> redo-pr
    ```
 
    Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT) and
@@ -439,7 +439,7 @@ Update refactor reports for every file touched in Step 7.
 7. Release the workspace:
 
    ```console
-   python scripts/workspace.py release
+   python scripts/lock.py release
    ```
 
 ### After Step 9, the handover document must contain

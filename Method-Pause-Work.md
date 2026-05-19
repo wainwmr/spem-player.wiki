@@ -59,7 +59,7 @@ suspension when you intend to resume.
 5. Release the workspace lock.
 
    ```console
-   python scripts/workspace.py release
+   python scripts/lock.py release
    ```
 
    This is idempotent — safe to run even if the lock was not held.

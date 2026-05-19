@@ -22,13 +22,13 @@ notifications.
 - Claim the workspace. First, check and report current state:
 
   ```console
-  python scripts/workspace.py status
+  python scripts/lock.py status
   ```
 
   Then claim:
 
   ```console
-  python scripts/workspace.py claim <AGENT> main rebase-parked
+  python scripts/lock.py claim <AGENT> main rebase-parked
   ```
 
   Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT).
@@ -125,9 +125,9 @@ If more branches remain, yield the workspace so other agents can claim it
 between iterations:
 
 ```console
-python scripts/workspace.py release
+python scripts/lock.py release
 sleep 2
-python scripts/workspace.py claim <AGENT> main rebase-parked
+python scripts/lock.py claim <AGENT> main rebase-parked
 ```
 
 If the re-claim blocks (another agent grabbed the lock), wait — it retries
@@ -169,7 +169,7 @@ origin andrew/293-remove-agents-md`."
 Release the workspace:
 
 ```console
-python scripts/workspace.py release
+python scripts/lock.py release
 ```
 
 ## Error handling

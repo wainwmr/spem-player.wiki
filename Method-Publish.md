@@ -96,9 +96,9 @@ Run this from the feature branch.
    release it after:
 
    ```console
-   python scripts/workspace.py claim <AGENT> <branch-name> publish
+   python scripts/lock.py claim <AGENT> <branch-name> publish
    git checkout main
-   python scripts/workspace.py release
+   python scripts/lock.py release
    ```
 
    If calling from method-work: run only `git checkout main`. The workspace

@@ -49,13 +49,13 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
    First, check and report current state:
 
    ```console
-   python scripts/workspace.py status
+   python scripts/lock.py status
    ```
 
    Then claim:
 
    ```console
-   python scripts/workspace.py claim <AGENT> <branch> sync
+   python scripts/lock.py claim <AGENT> <branch> sync
    ```
 
    Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT) and
@@ -96,7 +96,7 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
    After the stash restore completes (or if no stash was created), release the workspace:
 
    ```console
-   python scripts/workspace.py release
+   python scripts/lock.py release
    ```
 
 8. Check `package-lock.json`.

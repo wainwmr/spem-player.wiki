@@ -21,13 +21,13 @@ notifications. When in doubt, leave it.
 - Claim the workspace. First, check and report current state:
 
   ```console
-  python scripts/workspace.py status
+  python scripts/lock.py status
   ```
 
   Then claim:
 
   ```console
-  python scripts/workspace.py claim <AGENT> main rebase-pr
+  python scripts/lock.py claim <AGENT> main rebase-pr
   ```
 
   Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT).
@@ -154,9 +154,9 @@ If more PRs remain, yield the workspace so other agents can claim it
 between iterations:
 
 ```console
-python scripts/workspace.py release
+python scripts/lock.py release
 sleep 2
-python scripts/workspace.py claim <AGENT> main rebase-pr
+python scripts/lock.py claim <AGENT> main rebase-pr
 ```
 
 If the re-claim blocks (another agent grabbed the lock), wait — it retries
@@ -190,7 +190,7 @@ Report:
 Release the workspace:
 
 ```console
-python scripts/workspace.py release
+python scripts/lock.py release
 ```
 
 ## Error handling

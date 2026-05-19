@@ -33,7 +33,7 @@ New scripts that mutate state, perform I/O, or are non-trivial must have pytest 
 | `update_wiki.py` | Syncs method files from `tests-local/` and `~/.local/bin/` to `wiki/`; runs markdownlint; commits and pushes | Yes (wiki repo) | — |
 | `validate_refactor_report.py` | Validates a refactor report against the nine-section template | No | — |
 | `workbench.py` | Manages Workbench project items — list, add, close, show | Yes | — |
-| `workspace.py` | Manages the `git_workspace` lock in `temp/agent-activity.json` | Yes | Yes (`scripts/test/test_workspace.py`, 18 tests) |
+| `lock.py` | Manages the `agent_lock` in `tests-local/agent-locks.json` | Yes | Yes (`scripts/test/test_lock.py`, 18 tests) |
 
 ## Shared infrastructure
 
@@ -51,26 +51,26 @@ Scripts that bypass `_gh_runner.py` and call `subprocess.run(..., text=True)` wi
 
 Schema snapshot for the GitHub Project board. `board_maintenance.py` diffs the live schema against it on every session startup. Run with `--update-baseline` to accept detected changes. Never edit manually.
 
-### `temp/agent-activity.json`
+### `tests-local/agent-locks.json`
 
-Shared lock file for inter-agent coordination. Two keys are in use:
+Shared lock file for inter-agent coordination. One key is in use:
 
-- `git_workspace` — managed by `workspace.py`; prevents concurrent git operations
-- `sync_tools` — managed by `~/spem-tools/sync_tools.py`; prevents concurrent spem-tools syncs
+- `agent_lock` — managed by `lock.py`; all agents and operations use this single lock
 
-## Workspace lock (`workspace.py`)
+## Agent lock (`lock.py`)
 
-Written 2026-05-18 as Phase 1 of the inter-agent coordination system.
+Written 2026-05-18 (as `workspace.py`), renamed and consolidated 2026-05-19.
+Single lock for all inter-agent coordination: workspace operations, sync_tools, create-copilot.
 
 **Lock format:**
 
 ```json
 {
-  "git_workspace": {
+  "agent_lock": {
     "agent": "CLAUDE",
-    "branch": "andrew/287-untrack-ohm-bundles",
-    "since": "2026-05-18T21:00",
-    "operation": "work"
+    "branch": "main",
+    "since": "2026-05-19T13:00",
+    "operation": "sync"
   }
 }
 ```
@@ -84,9 +84,9 @@ Written 2026-05-18 as Phase 1 of the inter-agent coordination system.
 **CLI:**
 
 ```console
-python scripts/workspace.py claim AGENT BRANCH OP [--timeout N] [--interval N]
-python scripts/workspace.py release
-python scripts/workspace.py status
+python scripts/lock.py claim AGENT BRANCH OP [--timeout N] [--interval N]
+python scripts/lock.py release
+python scripts/lock.py status
 ```
 
 **Atomicity:** read-check-write is not atomic. The race window is acceptable on a single-developer workstation where agents take turns. Do not use in a multi-writer environment without a true atomic lock.
@@ -134,12 +134,12 @@ The `assignees` field in `gh project item-list` JSON is not uniform. It may be a
 
 - **`cp1252` trap in new scripts** — any script added without importing `_gh_runner.py` will inherit the Windows default encoding. `check_encoding.py` catches this but only for `subprocess.run(text=True)` patterns; other open calls may slip through.
 - **Pagination gaps** — not all scripts use the fully paginated fetch pattern. Scripts that call `gh project item-list` and assume the first page is complete may silently miss items on large boards.
-- **workspace.py race window** — `claim()` is read-check-write, not atomic. On a multi-agent workstation, two agents could both read "FREE" and both write their lock simultaneously. Acceptable in practice (agents take turns; the window is milliseconds) but not production-safe.
+- **lock.py race window** — `claim()` is read-check-write, not atomic. On a multi-agent workstation, two agents could both read "FREE" and both write their lock simultaneously. Acceptable in practice (agents take turns; the window is milliseconds) but not production-safe.
 - **`update_wiki.py` source dependency** — the script discovers method files by scanning `tests-local/` and `~/.local/bin/`. Method files edited directly in `wiki/` will be overwritten on the next sync. Always edit the source file, never the wiki copy.
 - **`board_baseline.json` staleness** — if Mark changes the board schema between sessions and `board_maintenance.py` is not run, scripts that hardcode field or option IDs will silently operate on stale IDs.
 
 ## Testing
 
-`workspace.py` has 18 pytest tests in `scripts/test/test_workspace.py` covering: status (free/held/other-keys), release (idempotent, preserves other keys), claim (success, timeout, succeeds-after-release), and CLI (all three subcommands). Run with `pytest scripts/test/test_workspace.py`.
+`lock.py` has 18 pytest tests in `scripts/test/test_lock.py` covering: status (free/held/other-keys), release (idempotent, preserves other keys), claim (success, timeout, succeeds-after-release), and CLI (all three subcommands). Run with `pytest scripts/test/test_lock.py`.
 
 All other scripts currently lack automated tests. Coverage gap tracked as Workbench #9.

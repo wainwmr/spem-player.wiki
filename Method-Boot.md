@@ -59,7 +59,7 @@ This method covers global, cross-project checks.
 
 8. Check for a stale workspace lock.
 
-   Run `python scripts/workspace.py status` from the Spem project root.
+   Run `python scripts/lock.py status` from the Spem project root.
 
    - If the script does not exist (not in a Spem session): skip.
    - If `FREE`: no action needed.

@@ -26,18 +26,20 @@ The copilot instructions should stay as close to the source material as possible
 
 ## Guard
 
-Before reading sources, check `temp/agent-activity.json` in the Spem directory:
+Before reading sources, claim the agent lock:
 
-- If the file does not exist or the `create_copilot` key is absent: claim it by writing
-  `{"agent": "<AGENT_NAME>", "since": "<YYYY-MM-DDTHH:MM>"}` to that key and saving the
-  file. Proceed.
-- If the key exists and `since` is within the last 30 minutes: warn the user
-  ("Another agent is running create-copilot") and stop.
-- If the key exists but `since` is older than 30 minutes: it is stale. Remove the key,
-  save the file, then claim it as above. Proceed.
+```console
+python scripts/lock.py claim <AGENT> main create-copilot
+```
+
+This blocks until the lock is free (5-minute timeout). If it times out, stop and
+tell the user. If it succeeds, proceed.
 
 After writing `~/.github/copilot-instructions.md` (step 6 of the interactive protocol):
-remove the `create_copilot` key from `temp/agent-activity.json` and save the file.
+
+```console
+python scripts/lock.py release
+```
 
 ## Sources
 

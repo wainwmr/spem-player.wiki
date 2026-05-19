@@ -35,10 +35,10 @@ end, the file is left in place for the next session to read and delete at boot.
    the next session to find.
 
    ```console
-   python scripts/workspace.py status
+   python scripts/lock.py status
    ```
 
-   - If `HELD` by **this agent**: run `python scripts/workspace.py release`.
+   - If `HELD` by **this agent**: run `python scripts/lock.py release`.
    - If `FREE` or `HELD` by a different agent: no action.
 
 2. If your agent's handover file does not exist, create it with a header

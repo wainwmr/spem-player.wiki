@@ -235,12 +235,15 @@ Run `python ~/spem-tools/sync_tools.py` from any directory. It copies sources in
 
 ```console
 python ~/spem-tools/sync_tools.py --dry-run
-python ~/spem-tools/sync_tools.py --auto-commit
+python ~/spem-tools/sync_tools.py --auto-commit --agent <AGENT>
 ```
 
 - `--dry-run` — preview without writing
 - `--force` — overwrite despite conflicts
 - `--auto-commit` — commit if changes detected
+- `--agent` — agent name recorded in `tests-local/agent-locks.json` during the sync
+  lock. Always pass this; omitting it logs the claim as "unknown".
+  Use `CLAUDE`, `KIMI`, or `COPILOT` — whichever you are.
 
 The `method-bye.md` end-of-session routine runs `sync_tools.py --auto-commit` automatically.
 
@@ -396,13 +399,13 @@ violate it.
 
 2. **Do not run `sync` on two agents simultaneously.** Concurrent rebases and
    force-pushes to `fork` will conflict. Technical guard: `sync_tools.py` claims
-   the `sync_tools` key in `temp/agent-activity.json` before running and releases
-   it on exit. If another agent holds the key, `sync_tools.py` exits with a warning.
+   the `agent_lock` in `tests-local/agent-locks.json` via `lock.py` before running
+   and releases it on exit. If another agent holds the lock, `sync_tools.py` blocks.
 
 3. **Do not run `create-copilot` on two agents simultaneously.** Last write
    wins silently on `~/.github/copilot-instructions.md`. Method-level guard:
-   `method-create-copilot.md` checks and claims `create_copilot` in
-   `temp/agent-activity.json` before proceeding.
+   `method-create-copilot.md` claims the `agent_lock` via `lock.py` before
+   proceeding and releases it after.
 
 ## State Mutation Rules
 
@@ -479,7 +482,7 @@ claim workspace [--operation <label>]
 Claim the workspace lock under this agent's name (CLAUDE, KIMI, or COPILOT —
 whichever window you are working in). Blocks until the lock is free (default
 timeout: 5 minutes). Use `--operation` to label the intent (default: `manual`).
-Implemented by `python scripts/workspace.py claim <AGENT> <branch> <operation>`.
+Implemented by `python scripts/lock.py claim <AGENT> <branch> <operation>`.
 
 ```text
 release workspace
@@ -487,7 +490,7 @@ release workspace
 
 Release the workspace lock unconditionally. Safe to call even if this agent does
 not currently hold it (idempotent). Implemented by
-`python scripts/workspace.py release`.
+`python scripts/lock.py release`.
 
 ```text
 publish <branch-name>

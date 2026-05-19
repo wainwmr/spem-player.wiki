@@ -96,7 +96,7 @@ At the end of each step, append the step number and a structured summary to the 
    Claim the workspace for this work session:
 
    ```console
-   python scripts/workspace.py claim <AGENT> <branch-name> work
+   python scripts/lock.py claim <AGENT> <branch-name> work
    ```
 
    Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT) and
@@ -208,7 +208,7 @@ At the end of each step, append the step number and a structured summary to the 
     Release the workspace lock:
 
     ```console
-    python scripts/workspace.py release
+    python scripts/lock.py release
     ```
 
     After the PR is published and the board is updated, review the session for
