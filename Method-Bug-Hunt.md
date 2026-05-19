@@ -11,10 +11,12 @@ or manual) is determined in step 1 by reading `wiki/Architecture.md`.
 ```text
 bug-hunt <target>
 bug-hunt next
+bug-hunt related
 ```
 
 - `<target>` — a single file path or a group name (e.g. `ohm`, `sh`, `scss`)
 - `next` — resolve the target automatically from `tests-local/bughunt-queue.json`
+- `related` — resolve the target as the queue entry most closely related to the previous hunt
 
 ### Resolving `next`
 
@@ -25,6 +27,51 @@ bug-hunt next
 4. Use that `target` value for all subsequent steps.
 
 If every entry has a non-empty `status`, tell the user and stop.
+
+### Resolving `related`
+
+**Purpose:** continue with a structurally similar file while patterns from the previous hunt are still in context. Most useful when the Survey step found cross-file patterns — those same files become the first candidates.
+
+1. Read your agent's HANDOVER file (`temp/HANDOVER-CLAUDE.md`, etc.). Extract:
+   - **Previous target:** the `File(s):` value from the `## Target` block.
+   - **Pattern candidates:** file paths listed under `Cross-file patterns:` in the `## Survey` block.
+
+   If the HANDOVER is absent or contains no completed Target block, fall back
+   to `next` behaviour and tell the user.
+
+2. Read `tests-local/bughunt-queue.json`. Collect all candidates: entries with
+   empty `status`.
+
+3. Score each candidate — first matching tier wins:
+
+   - **Tier 1 — pattern match:** the candidate's `target` appears in the
+     pattern candidates list. The Survey step already confirmed these files
+     share a specific pattern with the previous target.
+   - **Tier 2 — same area:** look up both the previous target and the candidate
+     in `wiki/Architecture.md`. Candidates whose area row matches the previous
+     target's area row qualify (e.g. both "Test", both "Canvas").
+   - **Tier 3 — same directory:** the candidate path shares a directory with
+     the previous target (e.g. both under `src/test/`).
+
+4. Within each tier, prefer the lowest `priority` value. Pick the
+   highest-tier, lowest-priority candidate overall.
+
+5. Tell the user:
+
+   ```text
+   Previous target: `<prev>`.
+   Related target: `<target>` (priority <N>) — <reason>.
+   Proceeding.
+   ```
+
+   The reason should name the specific basis: "shares `waitForEvent` pattern"
+   (tier 1), "same Test area" (tier 2), or "same directory `src/test/`" (tier 3).
+
+6. Use that `target` for all subsequent steps. All other behaviour is identical
+   to a normal bug hunt.
+
+If no candidate qualifies at any tier, fall back to `next` behaviour and tell
+the user: "No related target found — falling back to `next`."
 
 ## Flow
 
