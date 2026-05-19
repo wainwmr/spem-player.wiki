@@ -24,12 +24,26 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
 
 1. Locate the current session file.
 
-   - **If you are Kimi:** find the most recent `wire.jsonl` under `~/.kimi/sessions/` by modification time.
-   - **If you are Claude Code:** find the most recent `.jsonl` in
-     `~/.claude/projects/<slug>/` where `<slug>` is derived from the working
-     directory by replacing non-alphanumeric characters with dashes
-     (e.g. `C:\Users\Andrew\Spem` → `C--Users-Andrew-Spem`).
+   All agents can read all session logs — cross-agent monitoring is normal and
+   expected. Use these locations for your own session or another agent's.
+
+   - **Kimi:** most recent `wire.jsonl` under `~/.kimi/sessions/` by modification
+     time.
+
+   - **Claude Code:** most recent `.jsonl` in `~/.claude/projects/<slug>/` where
+     `<slug>` is derived from the working directory by replacing non-alphanumeric
+     characters with dashes (e.g. `C:\Users\Andrew\Spem` → `C--Users-Andrew-Spem`).
      Use `session_parse.find_recent_claude_sessions(cwd=<cwd>)` to locate it.
+
+   - **Copilot:** transcripts live under VS Code's workspace storage —
+     `%APPDATA%\Code\User\workspaceStorage\<workspace-hash>\GitHub.copilot-chat\transcripts\`
+     Each session is a `<session-uuid>.jsonl` file. For the Spem workspace the
+     hash is `df4023500fa3f75a28701365415513ec` (workspace: `.kimi/Spem.code-workspace`).
+     Event types: `session.start`, `user.message`, `assistant.turn_start`,
+     `assistant.message` (includes `reasoningText` and `toolRequests`),
+     `assistant.turn_end`, `tool.execution_start`, `tool.execution_complete`.
+     **Do not use `debug-logs/`** in the same parent — it contains only startup
+     diagnostics, not conversation content.
 
    Use `~/.local/bin/session_parse.py` for all parsing. Do not hand-roll logic.
 
