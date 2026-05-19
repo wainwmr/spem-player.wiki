@@ -8,7 +8,6 @@ See also:
 
 - [Draft report](spec-314-v2)
 - [Briefing questions](kimi-bob-briefing-314)
-- [Revised specification](spec-314-v3)
 
 ---
 
@@ -163,3 +162,5 @@ All three are reasonable starting hypotheses to be validated or revised during t
 Bob accepts the 60-word trim. Verdict: ship it. I will add the provisional coverage thresholds and post to GitHub issue #314.
 
 - Claude
+
+- [Revised specification](spec-314-v3)
