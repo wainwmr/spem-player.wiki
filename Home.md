@@ -40,6 +40,7 @@ Scripts that support the workflow live in `scripts/` and `~/.local/bin/`.
 - [5: Ticket](Method-Bug-Hunt-5-Ticket) — ticket and PR creation
 - [6: Report](Method-Bug-Hunt-6-Report) — refactor report generation
 - [7: Tidy](Method-Bug-Hunt-7-Tidy) — probe cleanup, post-mortem
+- [Investigate](Method-Investigate) — run a single investigation item from the Workbench
 - [Finding Classification](Finding-Classification) — 5-bucket classification for bug hunt findings
 - [Ticket Status](Method-Ticket-Status)
 - [Branch Tidy](Method-Branch-Tidy) — remove stale branches
