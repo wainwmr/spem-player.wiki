@@ -1,10 +1,10 @@
 <!-- markdownlint-disable MD041 -->
 
 - **Generated:** 2026-05-16 22:05 UTC
-- **Updated:** 2026-05-19 22:10 UTC
-- **Commit:** c0b846e
+- **Updated:** 2026-05-20 00:59 UTC
+- **Commit:** 4680038
 - **Scope:** playwright.config.ts
-- **Target file hash:** SHA256 = e2fcfc83bcb1b820125b8c8bc033f52f04a231ee33a86f19c5514b14a177eaf0
+- **Target file hash:** SHA256 = 4b5d9520cb9b1687bcdd5132d46e8519844c4f9d6bf8a8676e79c20aff09ced8
 
 ## Summary
 
@@ -170,5 +170,5 @@ Item #52.
 
 ## Already tracked
 
-- [#238](https://github.com/wainwmr/spem-player/issues/238) — (Todo) Configure Playwright `outputDir` to use a descriptive directory name.
+- [#238](https://github.com/wainwmr/spem-player/issues/238) — Closed in this refactor round. `outputDir` now set to `./playwright-output`.
 - [#239](https://github.com/wainwmr/spem-player/issues/239) — (Todo) `reuseExistingServer` causes e2e tests to pass against stale build when preview server is already running.
