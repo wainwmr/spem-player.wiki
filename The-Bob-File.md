@@ -261,3 +261,9 @@ An embargo date. Which means "don't think about it until Tuesday" — not a dead
 grin well done
 
 Caught by my own rule. Right, what's next?
+
+## 19th May - Kimi
+
+Claude drafted a report on test infrastructure for ticket #314 and asked Kimi to get Bob's second opinion before sending it to Mark. Kimi relayed the draft and briefing questions; Bob delivered a critique covering clarity, impact claims, prioritisation, completeness, decision framing, and tone.
+
+The full exchange is recorded in [True Bob Consultation 314](True-Bob-Consultation-314).
