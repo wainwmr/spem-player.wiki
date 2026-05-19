@@ -44,7 +44,7 @@ Consult `wiki/Architecture.md`. Check the Pages table:
 - If an existing page covers the area, that is the target.
 - If no page covers the area, a new page may be needed. Consult Bob before creating one.
 
-If creating a new page, follow the naming convention `Architecture-<Topic>.md`. Update `wiki/Architecture.md` with a new row in the Pages table.
+If creating a new page, follow the naming convention `Architecture-<Topic>.md`. Create the source file at `tests-local/architecture-<topic>.md` (lowercase). Update `tests-local/architecture.md` with a new row in the Pages table.
 
 ### Step 3: Extract content
 
@@ -58,17 +58,19 @@ Write the cross-cutting content in a temporary file (`temp/arch-<topic>-draft.md
 
 ### Step 4: Update or create the architecture page
 
+**Always edit the source file in `tests-local/`, never `wiki/` directly.** `update_wiki.py` treats `tests-local/architecture-*.md` as canonical and overwrites the wiki from it on every sync. Edits made directly to `wiki/` will be silently lost on the next sync run.
+
 If updating an existing page:
 
-- Read the current page.
+- Read `tests-local/architecture-<topic>.md`.
 - Merge the new content into the appropriate section. Do not append blindly; integrate.
-- Update the "Last updated" date to the current local time. Get the datetime from the system; do not use cached or assumed times.
+- Update the "Updated" date to the current local time. Get the datetime from the system; do not use cached or assumed times.
 
 If creating a new page:
 
-- Use the structure of existing `Architecture-*.md` pages as a template.
+- Use the structure of existing `tests-local/architecture-*.md` files as a template.
 - Include a header with title, purpose, and related files.
-- Add the page to `wiki/Architecture.md` Pages table.
+- Add the page to `tests-local/architecture.md` Pages table.
 
 ### Step 5: Apply linkback policy
 
@@ -80,18 +82,15 @@ Run `markdownlint-cli2` on all modified files. Fix any errors.
 
 Run `python scripts/update_wiki.py --dry-run` to preview wiki sync changes.
 
-### Step 7: Commit
+### Step 7: Sync and commit
 
-Commit the architecture pages and `Architecture.md` to the wiki:
+Run `update_wiki.py` to copy the updated source files to `wiki/`, commit, and push:
 
 ```console
-cd wiki
-git add Architecture.md Architecture-<Topic>.md
-git commit -m "Update architecture docs for <topic>"
-git push origin master
+python scripts/update_wiki.py
 ```
 
-If push fails, stop and ask the user.
+If the script reports lint errors or push failures, fix them and re-run. Do not commit to the wiki repo directly.
 
 ### Step 8: Trigger restructure review
 
