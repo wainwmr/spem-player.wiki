@@ -10,6 +10,7 @@ and whose title is phrased as a question or uncertainty. These items have an
 what to check.
 
 Good times to run an investigation:
+
 - Between bug hunts when the queue target is locked by another agent.
 - When a small amount of idle time exists and a quick read-only trace is feasible.
 
@@ -69,9 +70,11 @@ fix normally.
       - The Workbench back-link in "Already tracked" stays as-is.
 
    c. If the conclusion is `Confirmed bug`, file a board ticket:
+
       ```console
       python scripts/ticket.py "<title>" --type bug --body "<body>"
       ```
+
       Link the ticket number in the resolution line:
       `**Resolved YYYY-MM-DD:** Confirmed bug — filed as board ticket #NNN.`
 
