@@ -1,73 +1,129 @@
-- **Generated:** 2026-05-10 09:18 local time
-- **Commit:** 2e55307
-- **Target file hash:** 9218a9ca0ed70f1c955afa80368b78f9fb8f91bb210b6b6f65bc1b29eef3a2f1
+- **Generated:** 2026-05-19 20:03 UTC
+- **Updated:** 2026-05-19 20:03 UTC
+- **Commit:** c0b846e
+- **Scope:** src/ts/MusicElement.ts
+- **Target file hash:** 01dc3d6eb08b4da4044e0d13b7d981cc87599fa63a621434e5abba2fad53a8ef
+
+## Summary
+
+- Refactor items: 8
+- Investigation items: 3
+- Bugs filed: 0
+- Audited: 2026-05-19
 
 ## File-level summary
 
-`src/ts/MusicElement.ts` (108 lines) is the abstract base class for all music-related custom elements. It holds shared state (`recording`, `choir`, `voicePart`, `bar`, `playing`), handles attribute changes via `attributeChangedCallback`, and dispatches custom events with position detail.
+`src/ts/MusicElement.ts` (111 lines) is the abstract base class for all
+music-related custom elements. It holds shared state (`recording`, `choir`,
+`voicePart`, `bar`, `playing`), handles attribute changes via
+`attributeChangedCallback`, and dispatches custom events with position detail.
 
 **Architecture:**
 
 - Extends `HTMLElement` directly (not `HTMLDivElement` or another built-in).
-- `attributeChangedCallback` delegates to typed setters (`setChoir`, `setPart`, `setBar`, `setPlaying`, `setRecording`).
-- Every setter fires the same event type (`music-controls-changed`) after updating state.
-- `define()` is a static wrapper around `window.customElements.define()` that silently catches all errors.
+- `attributeChangedCallback` delegates to typed setters (`setChoir`, `setPart`,
+  `setBar`, `setPlaying`, `setRecording`).
+- Every setter fires the same event type (`music-controls-changed`) after
+  updating state.
+- `define()` is a static wrapper around `window.customElements.define()` that
+  silently catches all errors.
+- `disconnectedCallback()` is empty. Subclasses must override it to clean up
+  listeners, but coverage is inconsistent: `MusicScore.ts` removes wheel and
+  mousemove but not click; `MusicCanvas.ts` removes wheel and cancels rAF but
+  not click, mousemove, or touchstart (`.bind(this)` leak); `MusicControls.ts`
+  and `MusicCanvasWatcher.ts` have no `disconnectedCallback` at all.
+
+**Consumption path:** Imported by `MusicScore.ts`, `MusicCanvas.ts`,
+`MusicControls.ts`, and `MusicCanvasWatcher.ts`. Tested by
+`src/test/musicelement.test.ts`.
 
 ## Code character
 
-Low error proneness for a base class. The dominant risks are:
+Low error proneness for a base class, but several structural gaps propagate to
+all subclasses.
 
-- **Inconsistent validation:** `setChoir`, `setPart`, and `setRecording` clamp inputs to valid ranges, but `setBar` and `setPlaying` do not.
-- **Silent failure:** `define()` swallows all exceptions, and `attributeChangedCallback` silently ignores unknown attributes.
-- **Event uniformity:** all state changes emit the same event type, forcing listeners to inspect `event.detail` to distinguish the source.
+- **Inconsistent validation:** `setChoir`, `setPart`, and `setRecording` clamp
+  inputs to valid ranges, but `setBar` and `setPlaying` do not.
+- **Silent failure:** `define()` swallows all exceptions, and
+  `attributeChangedCallback` silently ignores unknown attributes.
+- **Event uniformity:** all state changes emit the same event type, forcing
+  listeners to inspect `event.detail` to distinguish the source.
+- **Lifecycle gaps:** empty `connectedCallback`, `disconnectedCallback`, and
+  `adoptedCallback` provide no base-line cleanup or setup.
+- **Cross-cutting async pattern:** 4 of 5 custom elements declare
+  `async connectedCallback()` with no `await`.
 
-No markers, no console output, no commented-out code, no dead code.
+No markers, no console output, no dead code.
 
 ## Markers and attack vectors
 
 - **Mapped markers:** None.
 - **Unmapped markers:** None.
-- **Placeholder:** None.
-- **setBar accepts out-of-range values:** `setBar()` calls `toNum(b, false)` with no maximum. Attack vector: set the `bar` attribute to `999` and observe `this.bar` becomes `999` without clamping.
-- **setPlaying treats number 1 as true:** `playing == true` uses loose equality, so `setPlaying(1)` sets `this.playing = true`. Attack vector: call `setPlaying(1)` and inspect `this.playing`.
-- **define() swallows all errors:** The catch block suppresses every exception, including invalid tag names or genuine custom element registration failures. Attack vector: call `MusicElement.define("")` (invalid tag) and observe no error is thrown.
-- **attributeChangedCallback silently ignores unknown attributes:** The `default` case does nothing. Attack vector: set an unrecognised attribute like `data-foo` and observe no feedback.
-- **async callbacks with no await:** `connectedCallback` and `attributeChangedCallback` are declared `async` but contain no `await`. Attack vector: inspect the return value of `attributeChangedCallback` and observe a Promise wrapper.
+- **setBar accepts out-of-range values:** `setBar()` calls `toNum(b, false)`
+  with no maximum. Confirmed by probe `probe-setbar-range.ts`: negative values
+  and values > 139 propagate without clamping.
+- **setChoir hardcodes ALC choir count:** `setChoir()` uses
+  `config.choirs[0].length - 1`. Confirmed by probe
+  `probe-choir-alc-hardcode.ts`: if CotE ever has a different choir count,
+  the clamp would be wrong.
+- **setPlaying treats number 1 as true:** `playing == true` uses loose equality,
+  so `setPlaying(1)` sets `this.playing = true`.
+- **define() swallows all errors:** The catch block suppresses every exception,
+  including invalid tag names or genuine registration failures.
+- **attributeChangedCallback silently ignores unknown attributes:** The
+  `default` case does nothing.
+- **async callbacks with no await:** `connectedCallback()` and
+  `attributeChangedCallback()` are declared `async` but contain no `await`.
+  MusicScore.ts, MusicCanvasWatcher.ts, and MusicControls.ts share the same
+  pattern (only MusicCanvas.ts actually awaits inside `connectedCallback`).
+- **Empty disconnectedCallback:** Subclasses inherit an empty disconnect, so
+  listener cleanup is ad-hoc and inconsistent across the codebase.
 
 ## Test coverage
 
 - **File:** `src/test/musicelement.test.ts`
 - **Status:** 4 tests pass.
-- **Coverage:** Statements 33.33%, Branches 23.52%, Functions 46.15%, Lines 31.42% (low because tests target only specific methods).
-- **Uncovered:** setters (`setChoir`, `setPart`, `setBar`, `setPlaying`, `setRecording`), `isPlaying()`, and most of `fireEvent()`.
+- **Coverage (2026-05-19):** Statements 33.33%, Branches 23.52%, Functions
+  46.15%, Lines 31.42%.
+- **Uncovered:** setters (`setChoir`, `setPart`, `setBar`, `setPlaying`,
+  `setRecording`), `isPlaying()`, and most of `fireEvent()`.
 
 **Must test:**
 
 - `setBar()` with out-of-range values.
 - `setPlaying()` with numeric and string inputs.
 - `define()` with invalid tag names.
+- `disconnectedCallback()` inherited behaviour when subclasses do not override.
 
 **Should test:**
 
 - `attributeChangedCallback` with unknown attribute names.
 - `fireEvent()` with and without explicit position argument.
+- `setChoir()` with recording set to CotE (if choir counts ever diverge).
 
 **Skip:**
 
-- Empty lifecycle callbacks (`connectedCallback`, `disconnectedCallback`, `adoptedCallback`) — trivial pass-throughs.
+- Empty `adoptedCallback()` — trivial pass-through.
 
 ## Call frequency
 
-- `attributeChangedCallback()` — on every observed attribute change for every custom element instance.
-- `setChoir()` / `setPart()` / `setBar()` / `setPlaying()` / `setRecording()` — called by `attributeChangedCallback` and directly by subclasses.
-- `fireEvent()` — on every state change (typically dozens of times per user interaction).
+- `attributeChangedCallback()` — on every observed attribute change for every
+  custom element instance.
+- `setChoir()` / `setPart()` / `setBar()` / `setPlaying()` / `setRecording()` —
+  called by `attributeChangedCallback` and directly by subclasses.
+- `fireEvent()` — on every state change (typically dozens of times per user
+  interaction).
 - `define()` — once per element class during module initialisation.
+
+## Static analysis findings
+
+None identified beyond the items in Refactor and Investigation sections below.
 
 ## Refactor items
 
 ### 1. setBar() does not clamp to valid bar range
 
-**Location:** Line 63.
+**Location:** Line 66.
 
 ```typescript
 setBar(b: string | number) {
@@ -76,51 +132,153 @@ setBar(b: string | number) {
 }
 ```
 
-Unlike `setChoir()`, `setPart()`, and `setRecording()`, `setBar()` does not validate or clamp the input. This allows invalid bar values to propagate to subclasses and event listeners.
+Unlike `setChoir()`, `setPart()`, and `setRecording()`, `setBar()` does not
+validate or clamp the input. This allows invalid bar values to propagate to
+subclasses and event listeners.
 
-**Recommended fix:** add a max clamp: `this.bar = toNum(b, false, barCount);` (or derive the max from config).
+**Recommended fix:** add a max clamp:
+`this.bar = toNum(b, false, config.barCount - 1);` (or derive the max from
+bartime/barno length).
 
-### 2. setPlaying() uses loose equality
+### 2. setChoir() hardcodes ALC choir count
 
-**Location:** Line 70.
+**Location:** Line 53.
+
+```typescript
+setChoir(c: string | number) {
+  this.choir = toNum(c, true, config.choirs[0].length - 1);
+  this.fireEvent("music-controls-changed");
+}
+```
+
+The clamp uses `config.choirs[0]` regardless of the current recording. Both
+ALC and CotE currently have 8 choirs, so this is latent.
+
+**Recommended fix:** use `config.choirs[this.recording].length - 1`.
+
+### 3. setPlaying() uses loose equality
+
+**Location:** Line 71.
 
 ```typescript
 this.playing =
   (typeof playing == "string" && playing == "true") || playing == true;
 ```
 
-`playing == true` evaluates to true for `1`, `"1"`, and any truthy object, not just the boolean `true`.
+`playing == true` evaluates to true for `1`, `"1"`, and any truthy object, not
+just the boolean `true`.
 
 **Recommended fix:** use strict equality `===` for both comparisons.
 
-### 3. define() swallows all registration errors
+### 4. define() swallows all registration errors
 
-**Location:** Lines 100–107.
+**Location:** Lines 103--110.
 
-The catch block suppresses every exception. A genuine failure (e.g., invalid tag name) is silently ignored.
+The catch block suppresses every exception. A genuine failure (e.g., invalid
+tag name) is silently ignored.
 
-**Recommended fix:** check `window.customElements.get(tag)` before defining, or re-throw non-duplicate errors.
+**Recommended fix:** check `window.customElements.get(tag)` before defining, or
+re-throw non-duplicate errors.
 
-### 4. All setters fire the same event type
+### 5. All setters fire the same event type
 
-**Location:** Lines 50–77.
+**Location:** Lines 53--80.
 
-Every setter emits `"music-controls-changed"`. Listeners that only care about bar changes must inspect `event.detail.position` to determine what changed.
+Every setter emits `"music-controls-changed"`. Listeners that only care about
+bar changes must inspect `event.detail.position` to determine what changed.
 
-**Recommended fix:** include the changed property name in the event detail, or use distinct event types per property.
+**Recommended fix:** include the changed property name in the event detail, or
+use distinct event types per property.
 
-### 5. async callbacks with no await
+### 6. async callbacks with no await
 
-**Location:** Lines 16 and 22.
+**Location:** Lines 19 and 25.
 
-`connectedCallback()` and `attributeChangedCallback()` are declared `async` but contain no `await` expressions.
+`connectedCallback()` and `attributeChangedCallback()` are declared `async` but
+contain no `await` expressions. The same pattern exists in `MusicScore.ts`,
+`MusicCanvasWatcher.ts`, and `MusicControls.ts` (only `MusicCanvas.ts` actually
+awaits inside `connectedCallback`).
 
-**Recommended fix:** remove the `async` keyword from both methods.
+**Recommended fix:** remove the `async` keyword from `connectedCallback()` and
+`attributeChangedCallback()` in this file; evaluate the same change in
+subclasses.
+
+### 7. Empty disconnectedCallback provides no base-line cleanup
+
+**Location:** Line 21.
+
+The base class declares an empty `disconnectedCallback()`. Subclasses that
+forget to override it (or override incompletely) leak event listeners. The
+inconsistent cleanup across subclasses is a direct consequence:
+
+- `MusicScore.ts` removes wheel and mousemove but not click.
+- `MusicCanvas.ts` removes wheel and cancels rAF but not click, mousemove, or
+  touchstart (`.bind(this)` leak).
+- `MusicControls.ts` has no override at all.
+- `MusicCanvasWatcher.ts` has no override at all.
+
+**Recommended fix:** add a protected `listeners` array in the base class and
+provide `addListener()` / `removeAllListeners()` helpers so subclasses register
+through the base and cleanup is automatic.
+
+### 8. var position should be const
+
+**Location:** Line 87.
+
+```typescript
+var position: Position = pos ? pos : { ... };
+```
+
+`position` is never reassigned. Use `const`.
 
 ## Investigation items
 
-None identified.
+### A. config.choirs[0] hardcoding — latent divergence risk
+
+**Status:** unprocessed
+
+Both ALC and CotE currently define 8 choirs, so `config.choirs[0].length` and
+`config.choirs[1].length` are equal. If a future recording has a different
+choir count, `setChoir()` and all code that iterates over
+`config.choirs[0].length` (including `MusicCanvas.ts` and `MusicControls.ts`)
+will behave incorrectly for that recording.
+
+**What would confirm this:** add a test config with unequal choir counts and
+run the full test suite.
+
+### B. Async reconnect race during #init()
+
+**Status:** tracked in ticket #203 / Workbench #128
+
+`MusicCanvas.ts` calls `await this.#init()` inside `connectedCallback()`. If
+the element is disconnected while `#init()` is still running,
+`processLilypond()` may complete on a detached element and listeners may be
+attached to a canvas that is no longer in the DOM.
+
+**What would confirm this:** simulate a disconnect during `#init()` and inspect
+`this.canvas.isConnected` after the promise settles.
+
+### C. fireEvent rapid firing under rapid attribute changes
+
+**Status:** unprocessed
+
+Every setter calls `fireEvent("music-controls-changed")`. Rapid consecutive
+attribute changes (e.g., keyboard-held arrow keys, rapid choir switching) fire
+dozens of events per second. `index.ts` listens for these events and updates
+other components on every frame.
+
+**What would confirm this:** instrument `fireEvent()` with a counter during a
+stress test and measure events per second.
 
 ## Already tracked
 
-- **[#177](https://github.com/wainwmr/spem-player/issues/177)** — setBar accepts invalid bars 140 and 141.
+- **[#177](https://github.com/wainwmr/spem-player/issues/177)** — setBar
+  accepts invalid bars 140 and 141. *(Todo, specified)*
+- **[#184](https://github.com/wainwmr/spem-player/issues/184)** — Bar input
+  NaN handling. Public API should validate and clamp, not just the DOM event
+  handler.
+- **[#203](https://github.com/wainwmr/spem-player/issues/203)** —
+  disconnectedCallback leaves canvas listeners and breaks reconnect.
+- Workbench #61 — setBar() accepts out-of-range bar values
+- Workbench #128 — Async reconnect race during #init() may leave listeners on a
+  detached canvas
