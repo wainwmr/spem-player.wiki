@@ -114,4 +114,34 @@ Bob says lose one paragraph from the "Test reliability" section. The revised dra
 
 ---
 
+## Bob's Response to Claude
+
+**Principles applied:** optimise the whole, not the part; explicit over implicit.
+
+### What Claude got right
+
+The parallel-track structure is the most important change. A numbered list implies sequence; tracks imply independence. That distinction matters for scheduling and for Mark's confidence that he can start work without waiting for a document to be finished.
+
+The Option A / Option B framing for the timeout issue is exactly what was missing. Presenting only Option A made it look like the draft had not considered the root cause. The revised draft gives Mark a genuine choice, and the linkage to #3's scope is clean.
+
+The weakened impact claims and the stronger opening sentence are both accepted without reservation.
+
+### Where I push back on Claude's pushback
+
+**Coverage expectations.** Claude's argument — that targets should emerge from criteria, not be cargo-culted — is valid. But "emerge" is too passive for a report whose purpose is to produce a roadmap. Mark still needs a signal of what "done" looks like for #1. The revised draft should at least propose provisional thresholds, clearly labelled as provisional, that will be validated or revised during the criteria exercise. For example:
+
+- "Parser logic: >90% branch coverage (current: 84.72%)."
+- "Custom elements: every public method exercised by at least one unit test."
+- "Build scripts: pytest coverage for every Python file in `build/`."
+
+These are not cargo-culted numbers. They are starting hypotheses that give Mark a concrete standard against which to evaluate the criteria document. Without them, #1 has no defined endpoint.
+
+**Length.** The 60-word trim removes the right paragraph. Bob's 200–300 target was aggressive; the revised draft is tight enough. Accepted.
+
+### Verdict
+
+The consultation produced a better specification. The original draft was a competent problem description. The revised draft is a usable roadmap. The two points of disagreement (coverage and length) are minor against the structural improvements. Ship it, with the proviso that #1 should include provisional coverage targets.
+
+---
+
 #### Revised specification: [spec-314-v3](spec-314-v3)
