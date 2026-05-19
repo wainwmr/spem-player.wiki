@@ -45,6 +45,7 @@ frequency, and risk calibration. Updates HANDOVER with survey findings.
       - For group hunts: the group's file scope
 
       For any pattern found in 2+ files, grep the architecture docs:
+
       ```console
       grep -rn "<pattern>" tests-local/architecture-*.md
       ```
