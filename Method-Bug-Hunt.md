@@ -30,35 +30,31 @@ If every entry has a non-empty `status`, tell the user and stop.
 
 ### Resolving `related`
 
-**Purpose:** continue with a structurally similar file while patterns from the previous hunt are still in context. Most useful when the Survey step found cross-file patterns — those same files become the first candidates.
+**Purpose:** continue with a target whose context overlaps with the previous hunt — so patterns, architecture knowledge, and mental model from that hunt remain useful. This is a judgment call, not a formula.
 
-1. Read your agent's HANDOVER file (`temp/HANDOVER-CLAUDE.md`, etc.). Extract:
-   - **Previous target:** the `File(s):` value from the `## Target` block.
-   - **Pattern candidates:** file paths listed under `Cross-file patterns:` in the `## Survey` block.
+1. Read your agent's HANDOVER file (`temp/HANDOVER-CLAUDE.md`, etc.). Find the
+   most recently completed hunt: `File(s):` in the `## Target` block, and any
+   cross-file patterns noted in the `## Survey` block.
 
-   If the HANDOVER is absent or contains no completed Target block, fall back
-   to `next` behaviour and tell the user.
+   If the HANDOVER is absent or has no completed Target block, fall back to
+   `next` and tell the user.
 
-2. Read `tests-local/bughunt-queue.json`. Collect all candidates: entries with
-   empty `status` and `last_run` not equal to today's date. Files completed
-   in the current session have their status cleared by tidy but `last_run` set
-   to today — `last_run` is the reliable guard against re-picking them.
+2. Read `tests-local/bughunt-queue.json`. Using the same judgment you would
+   apply when manually reordering the queue at session startup, identify the
+   unstarted target that would benefit most from being done while the previous
+   hunt's context is still warm.
 
-3. Score each candidate — first matching tier wins:
+   Factors to weigh (not a rigid checklist — use discretion):
+   - Files explicitly named in the Survey's cross-file pattern results share a
+     known structural pattern and are the strongest candidates.
+   - Files in the same Architecture.md area share conceptual domain and
+     architectural context.
+   - Files in the same directory share proximity and often shared conventions.
+   - A file with a lower `priority` number is generally more urgent.
+   - Avoid targets you have clearly already done — use `last_run` and `status`
+     as evidence of this, but apply common sense rather than a hard date rule.
 
-   - **Tier 1 — pattern match:** the candidate's `target` appears in the
-     pattern candidates list. The Survey step already confirmed these files
-     share a specific pattern with the previous target.
-   - **Tier 2 — same area:** look up both the previous target and the candidate
-     in `wiki/Architecture.md`. Candidates whose area row matches the previous
-     target's area row qualify (e.g. both "Test", both "Canvas").
-   - **Tier 3 — same directory:** the candidate path shares a directory with
-     the previous target (e.g. both under `src/test/`).
-
-4. Within each tier, prefer the lowest `priority` value. Pick the
-   highest-tier, lowest-priority candidate overall.
-
-5. Tell the user:
+3. If a clearly better related candidate exists, select it and tell the user:
 
    ```text
    Previous target: `<prev>`.
@@ -66,14 +62,15 @@ If every entry has a non-empty `status`, tell the user and stop.
    Proceeding.
    ```
 
-   The reason should name the specific basis: "shares `waitForEvent` pattern"
-   (tier 1), "same Test area" (tier 2), or "same directory `src/test/`" (tier 3).
+   The reason should be concrete: name the specific shared pattern, area, or
+   relationship — not just "related".
 
-6. Use that `target` for all subsequent steps. All other behaviour is identical
-   to a normal bug hunt.
+4. If nothing is clearly related (the previous hunt was an outlier, or all
+   plausible candidates are done), fall back to `next` and tell the user:
+   "No clearly related target found — falling back to `next`."
 
-If no candidate qualifies at any tier, fall back to `next` behaviour and tell
-the user: "No related target found — falling back to `next`."
+5. Use the selected target for all subsequent steps. All other behaviour is
+   identical to a normal bug hunt.
 
 ## Flow
 
