@@ -15,7 +15,7 @@ frequency, and risk calibration. Updates HANDOVER with survey findings.
 
    b. `src/test/` — existing test files and their coverage status
 
-   c. Workbench — open Spem items for this target.
+   c. Workbench — open Spem items for this target. Treat each as a pre-identified attack vector; carry them forward to the analyse step alongside any unmapped markers.
 
    d. Change frequency and last modifier.
 
@@ -34,7 +34,8 @@ frequency, and risk calibration. Updates HANDOVER with survey findings.
 
    - Mapped markers (count, list)
    - Unmapped markers (count, list — these are attack vectors for probes)
-   - Open tickets (count, list — note any that block this session)
+   - Open board tickets (count, list — note any that block this session)
+   - Open Workbench items (count, list — these are pre-identified attack vectors)
    - Existing investigations (count; flag stale ones)
    - Test files (which exist, coverage percentage if known)
    - Architecture page key points (fragility notes, known constraints)
