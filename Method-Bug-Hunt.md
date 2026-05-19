@@ -40,7 +40,9 @@ If every entry has a non-empty `status`, tell the user and stop.
    to `next` behaviour and tell the user.
 
 2. Read `tests-local/bughunt-queue.json`. Collect all candidates: entries with
-   empty `status`.
+   empty `status` and `last_run` not equal to today's date. Files completed
+   in the current session have their status cleared by tidy but `last_run` set
+   to today — `last_run` is the reliable guard against re-picking them.
 
 3. Score each candidate — first matching tier wins:
 
