@@ -1,6 +1,6 @@
 <!-- authoritative: true -->
 <!-- canonical_source: wiki -->
-<!-- last_reviewed: 2026-05-03 -->
+<!-- last_reviewed: 2026-05-19 -->
 
 > [!CAUTION]
 > **Authoritative source.** This refactor report is maintained in the wiki. The agent reads this page directly. Edits here affect how the agent investigates and specifies tickets.
@@ -11,77 +11,163 @@
 
 </div>
 
-- **Generated:** 2026-05-10 09:18 local time
-- **Updated:** 2026-05-16 17:01 local time
-- **Commit:** 015f411
-- **Target file hash:** 4ed669e206b985f333cfb115cf5559037a67e8a187e0fea8ab6f2641c7f7c473
+- **Generated:** 2026-05-19 20:05 UTC
+- **Updated:** 2026-05-19 20:05 UTC
+- **Commit:** c0b846e
+- **Target file hash:** 224e7dba83cff62c3be12d5094152a12f8423913b35ce2f8c0c1cdf7448a3ef9
 
-## File
+## Summary
 
-`src/ts/music-classes.ts` (161 lines)
+- Refactor items: 7
+- Investigation items: 2
+- Bugs filed: 0
+- Audited: 2026-05-19
 
-## Coverage
+## 1. File-level summary
 
-- Statements: 96.4% (53/55)
-- Branches: 75% (15/20)
-- Functions: 100% (12/12)
-- Lines: 96.4% (53/55)
+`src/ts/music-classes.ts` defines the domain model for musical elements parsed from LilyPond source. It exports six classes: `Duration`, `Component` (abstract base), `BarLine`, `Note`, `Rest`, and `Command`.
 
-## Bugs Found
+**Consumption path:** Imported by `src/ts/lily.ts` (runtime Ohm.js parser), `src/test/lily.test.ts`, and `src/test/music-classes.test.ts`. Objects are instantiated by Ohm.js semantic actions during `processLilypond()`.
 
-0 bugs.
+**File size:** 136 lines, 2963 bytes.
 
-## Refactor Opportunities
+## 2. Code character
 
-### 1. `Note` constructor sets `duration` twice
+Small, stable domain model. Last meaningful change was 2026-05-11 (knip/dead code removal). Prior change was 2026-05-03 (copyright year update). The double-dot duration formula was fixed in Ticket [#229](https://github.com/wainwmr/spem-player/issues/229).
 
-**Location:** Lines 118 and 122.
+Style is imperative with loose equality (`!=`) in several places. No TODO, FIXME, or HACK markers.
+
+## 3. Markers and attack vectors
+
+No markers found.
+
+Attack vectors:
+
+- Invalid duration strings reaching the constructor (defensive default sets `sfths = 0`)
+- Triple-dotted or higher notes in LilyPond source (formula accuracy unverified beyond double-dot)
+
+## 4. Test coverage
+
+Run 2026-05-19 with `npx vitest run --coverage src/test/music-classes.test.ts`:
+
+- Statements: 98.48%
+- Branches: 100%
+- Functions: 91.66%
+- Lines: 98.33%
+
+Uncovered: line 68 (`Component.toString()` returning `"huh"`).
+
+**Categorisation:**
+
+- Must: Cover `Component.toString()` — currently unreachable in tests.
+- Skip: All other branches are covered.
+
+## 5. Call frequency
+
+**Hot path:** `processLilypond()` in `lily.ts` creates thousands of `Duration`, `Note`, and `Rest` objects during initial parse. After parse, these objects are referenced by `scores`, `dict`, and `ranges` but not mutated.
+
+**Cold path:** `toString()` is called only in tests and debug output.
+
+## 6. Static analysis findings
+
+No TypeScript errors (`tsc --noEmit` clean). ESLint clean.
+
+## 7. Refactor items
+
+### 1. Loose equality in `Duration` constructor
+
+**Location:** Lines 46 and 49.
 
 ```typescript
+if (dotted != undefined && this.dotted.length > 0) {
+if (multiplier != undefined && multiplier !== 1) {
+```
 
-super(duration);       // sets this.duration = duration
+Use strict equality (`!==`). The `dotted` parameter has a default of `""`, so the `undefined` guard is technically unreachable unless `undefined` is passed explicitly.
+
+### 2. Loose equality in `Duration.toString`
+
+**Location:** Line 57.
+
+```typescript
+if (this.multiplier != 1) str += "*" + this.multiplier;
+```
+
+Use strict equality (`!== 1`).
+
+### 3. Loose equality in `Note.toString`
+
+**Location:** Lines 105, 106, 108.
+
+```typescript
+if (this.accidental != undefined) str += this.accidental;
+if (this.octave != undefined) str += this.octave;
+if (this.slur != undefined) str += this.slur;
+```
+
+Use strict equality (`!== undefined`). These properties are typed as `string | null`, so `!== null` may be more appropriate.
+
+### 4. Redundant `duration` assignment in `Note` and `Rest`
+
+**Location:** Lines 98 and 118.
+
+```typescript
+// Note constructor
+super(duration);
+this.duration = duration;  // redundant — super already sets it
+
+// Rest constructor
+super(duration);
 this.duration = duration;  // redundant
-
 ```
 
-Remove the redundant assignment.
+Remove the redundant assignments.
 
-### 2. `Duration` default case is a silent fallback
+### 5. `Component.toString()` placeholder
 
-**Location:** Lines 39--41.
-
-```typescript
-
-default:
-  this.sfths = 0; // How did you get here??
-  break;
-
-```
-
-An unknown duration string silently sets `sfths = 0`, which could cause notes to have zero length. Consider throwing an error or logging a warning.
-
-### 3. `Component.toString()` is a placeholder
-
-**Location:** Lines 89--91.
+**Location:** Lines 67--69.
 
 ```typescript
-
 toString() {
   return "huh";
 }
-
 ```
 
-This default implementation is unhelpful if called on a base `Component`. Consider making it abstract or returning the class name.
+The base class returns an unhelpful placeholder. Consider making `toString` abstract or returning the class name. This line is uncovered by tests.
 
-### 4. `Duration` constructor parameters lack types
+### 6. `Duration` default case silently accepts invalid durations
 
-**Location:** Line 7.
+**Location:** Lines 42--44.
 
 ```typescript
-
-constructor(duration = "", dotted = "", multiplier = 1) {
-
+default:
+  this.sfths = 0; // How did you get here??
+  break;
 ```
 
-Parameters are implicitly typed as `string` and `number`, but explicit types would improve readability.
+An unknown duration string produces `sfths = 0`, which would break timing calculations if it ever reached production. Consider throwing an error instead of silently defaulting.
+
+### 7. `Duration` constructor parameter types are implicit
+
+**Location:** Line 10.
+
+```typescript
+constructor(duration = "", dotted = "", multiplier = 1) {
+```
+
+Parameters are implicitly typed. Add explicit types: `constructor(duration: string = "", dotted: string = "", multiplier: number = 1)`.
+
+## 8. Investigation items
+
+### 1. Triple-dot duration accuracy
+
+The dotted duration formula `this.sfths * (2 - 0.5 ** this.dotted.length)` was fixed for double-dot in Ticket [#229](https://github.com/wainwmr/spem-player/issues/229). Verify correctness for triple dots and beyond. Does the LilyPond source contain any triple-dotted notes?
+
+### 2. Duration switch coverage
+
+The `Duration` switch covers `\longa`, `\breve`, `1`, `2`, `4`, `8`, `16`, `32`, `64`. Are there other duration values in the LilyPond source that are not handled? If so, they would silently produce `sfths = 0`.
+
+## 9. Already tracked
+
+- Ticket [#229](https://github.com/wainwmr/spem-player/issues/229) — fixed double-dot duration formula.
+- Ticket [#105](https://github.com/wainwmr/spem-player/issues/105) — `dict` global in `lily.ts` has vague name (related consumption path).
