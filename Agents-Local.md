@@ -340,15 +340,25 @@ assume it was a ticket that went missing.
 
 ### Writing references
 
-When citing a board ticket or Workbench item in any document (refactor reports,
-investigation notes, method files), use a linked format so `apply_board_status.py`
-can annotate status automatically.
+Use consistent terminology whenever you refer to a board ticket or Workbench
+item — whether in prose output, HANDOVER notes, or written documents.
+
+**Prose and output** (survey findings, HANDOVER blocks, verbal reports):
+
+- Board ticket → `Ticket #NNN`
+- Workbench item → `Item #NNN`
+
+Never say "Board #NNN" or "Workbench #NNN" — those forms are ambiguous
+and inconsistent.
+
+**Documents** (refactor reports, wiki pages, method files): use a linked
+format so `apply_board_status.py` can annotate status automatically.
 
 - **Board ticket:** `[#315](https://github.com/wainwmr/spem-player/issues/315)` — no prefix, linked to Mark's repo.
 - **Workbench item:** `Item [#147](https://github.com/wainwright1000/spem-tools/issues/147)` — `Item` prefix, linked to the spem-tools repo.
 
 Plain-text references (`Workbench #NNN`, `Workbench item #NNN`) are legacy.
-Use the linked form for all new writing.
+Use the linked form for all new document writing.
 
 ## Process
 
