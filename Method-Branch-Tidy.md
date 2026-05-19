@@ -44,9 +44,9 @@ The source of truth is GitHub PR state. For each branch found locally or on `ori
 
 ## Known exceptions
 
-These branches are intentional orphans — do not flag as anomalies or ask about them:
-
-- `andrew/birthday-rickroll` — one-off feature kept at Mark's request for his birthday.
+Branches listed in `KNOWN_ORPHANS` in `scripts/branch_tidy.py` are silently
+skipped — they appear in the "Skipped" section rather than "Anomalies" and
+require no action. Currently: `andrew/birthday-rickroll`.
 
 ## Steps
 

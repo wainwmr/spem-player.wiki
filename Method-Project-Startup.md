@@ -14,7 +14,7 @@ Run project-specific startup checks for the Spem Player project.
    - `doc/TESTING.md` — test conventions, running the suite, local tooling tests.
    - `doc/BUILD.md` — build instructions for scores and bundles.
 
-1. Start script tests in background.
+1. Start Pytest script tests in background.
 
    - `cd scripts; python -m pytest -q`
    - Run via `Shell` with `run_in_background=true`.
@@ -29,9 +29,7 @@ Run project-specific startup checks for the Spem Player project.
 
    - Run `python scripts/branch_tidy.py` (dry run). This step is mandatory; do not skip it.
    - Report any safe-to-delete branches and anomalies.
-   - If there are deletion candidates, ask: "Shall we delete these now?"
-   - If yes, run `python scripts/branch_tidy.py --confirm --include-origin`.
-   - If no, proceed.
+   - If the user wants to delete the deletion candidates, run `python scripts/branch_tidy.py --confirm --include-origin`.
 
 4. Run `ticket-status`.
 
@@ -40,15 +38,11 @@ Run project-specific startup checks for the Spem Player project.
 5. Workbench item review.
 
    - Run `python scripts/workbench.py list`.
-   - Report the count and one-line summaries of all open items (both Spem and Meta).
-   - Ask: "Shall we process one of these now?"
-   - If yes, user selects one. Read the detailed item via `workbench.py show` and propose a concrete action.
-   - If no, proceed.
+   - Report one-line summaries of all recent open items (both Spem and Meta).
 
 6. Synthesise what the user needs to know.
 
-   - First, collect Mark's activity data following `tests-local/method-mark.md`.
-     Do not produce interim output — hold the findings for the briefing below.
+   - First, collect Mark's activity data following `tests-local/method-mark.md`. Do not produce interim output — hold the findings for the briefing below.
    - Combine all findings (sync state, Mark activity, ticket status, branch tidy,
      Workbench items) into a single briefing.
    - Priority order:
@@ -61,13 +55,12 @@ Run project-specific startup checks for the Spem Player project.
      4. New or stale tickets assigned to you.
      5. Branch tidy candidates (if any).
      6. Workbench items the user chose to address.
-     7. Mark's recent activity and focus (always include, even if quiet).
+     7. When Mark was last seen and what he was doing (always include, even if quiet).
      8. Bug hunt queue: run `method-bughunt-rerank.md`.
 
         This handles reason hygiene, re-ranking if needed, and reporting the
-        next three targets. See that method for full detail.
+        next three bughunt targets. See that method for full detail.
    - If nothing significant changed, say so in one sentence.
-   - End with a concrete question or next-step suggestion.
 
 7. Wait for script test results.
 
