@@ -1,7 +1,15 @@
 - **Generated:** 2026-05-12 10:26 UTC
-- **Updated:** 2026-05-12 10:26 UTC
-- **Commit:** c63800d
-- **Target file hash:** 51649a29ce368a08d0ce8d2210c458485622c72a
+- **Updated:** 2026-05-19 22:35 UTC
+- **Commit:** c0b846e
+- **Target file hash:** 7a308b73e0bc8bccaff06e22047b3241badab76eb58ee008dd2d698717bc2e34
+- **Scope:** src/ts/MusicCanvasWatcher.ts
+
+## Summary
+
+- Refactor items: 9
+- Investigation items: 0
+- Bugs filed: 0
+- Audited: 2026-05-19
 
 ## File-level summary
 
@@ -57,6 +65,13 @@ No markers, no console output, no commented-out code, no dead code beyond the un
 
 - `connectedCallback()` — once per element instantiation (duplicates spans and listeners on reconnection).
 - `handleCanvasHover()` — on every `music-canvas-hover` event (typically many per second during mouse movement over the canvas).
+
+## Static analysis findings
+
+1. Probe confirmed: reconnecting the element creates duplicate spans (3 -> 6).
+2. `pos.part != "all"` uses loose equality (`!=`) instead of strict (`!==`).
+3. `config.parts[pos.part]` lacks bounds checking; an invalid index produces `"undefined"` as textContent.
+4. `const self = this` with old-style `function` callback could be replaced by an arrow function.
 
 ## Refactor items
 
@@ -118,6 +133,8 @@ If the element is disconnected and reconnected, it appends a second set of spans
 
 **Recommended fix:** Guard with an early-return or check for existing children.
 
+**Probe confirmation (2026-05-19):** Reconnecting the element produces 6 spans instead of 3.
+
 ### 6. Missing `disconnectedCallback`
 
 **Location:** Not present — should override `MusicElement.disconnectedCallback()`.
@@ -130,6 +147,49 @@ No cleanup is performed when the element is removed from the DOM. Event listener
 2. Clear any pending timeout via `clearTimeout(this.intId)`.
 3. Optionally clear the output spans.
 
+**Tracked:** [#203](https://github.com/wainwmr/spem-player/issues/203) — (Todo) "disconnectedCallback leaves canvas listeners and breaks reconnect".
+
+### 7. Loose equality (`!=`) instead of strict (`!==`)
+
+**Location:** Line 43.
+
+```typescript
+if (pos.part != "all") {
+```
+
+**Recommended fix:** Use `!==` for type-safe comparison.
+
+### 8. `config.parts` access without bounds check
+
+**Location:** Line 44.
+
+```typescript
+this.partoutput.textContent = config.parts[pos.part];
+```
+
+If `pos.part` is outside the array bounds, `textContent` is set to `"undefined"`.
+
+**Recommended fix:** Add a bounds check or use a lookup with a fallback.
+
+### 9. Old-style `const self = this` closure
+
+**Location:** Lines 49-51.
+
+```typescript
+const self = this;
+this.intId = setTimeout(function () {
+  self.classList.add("hide");
+}, 1500);
+```
+
+**Recommended fix:** Use an arrow function to avoid the `self` alias:
+
+```typescript
+this.intId = setTimeout(() => {
+  this.classList.add("hide");
+}, 1500);
+```
+
 ## Investigation items
 
 None identified.
@@ -137,4 +197,4 @@ None identified.
 ## Already tracked
 
 - [#190](https://github.com/wainwmr/spem-player/issues/190) — (Todo) "Dead code in MusicCanvasWatcher.ts handleCanvasHover". The ticket body describes a stale-text bug, but the reproduction path is unreachable in production because `#getMousePos` always returns a numeric part. The fix is trivial defensive coding.
-- [#195](https://github.com/wainwmr/spem-player/issues/195) — (closed — completed) (Ready for Main) "Canvas watcher timer leaks on every hover". `setInterval` was used for a one-shot hide delay, causing timer accumulation. Fixed in PR #212.
+- [#203](https://github.com/wainwmr/spem-player/issues/203) — (Todo) "disconnectedCallback leaves canvas listeners and breaks reconnect".
