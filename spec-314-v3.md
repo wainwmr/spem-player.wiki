@@ -98,6 +98,8 @@ The five timeout failures are a test design issue regardless of whether they app
 
 Option A can start now. Option B is scoped as part of #3 once the criteria from #1 are agreed. The choice between them is a decision for Mark — see below.
 
+#### Implementation tracks
+
 ```text
          ┌── A: #2  zero-assertion tests   (S)  ──────────────────────────────────►
          │
