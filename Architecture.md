@@ -13,7 +13,6 @@ Agents should read the relevant architecture page before specifying or working o
 | Config | [Config](Architecture-Config) | `spem.json`, `public/site.webmanifest`, `common.ts`, `config.ts` | per-file |
 | Config | [Config](Architecture-Config) | `public/spem.json`, `.postcssrc.json`, `package.json` | group-json |
 | Controls | [Audio and Playback Controls](Architecture-Controls) | `MusicControls.ts`, `MusicElement.ts`, `index.ts` | per-file |
-| Docs | | `AGENTS.md`, `AGENTS-LOCAL.md`, `README.md` | manual |
 | Lily | [Scores and SVG Rendering](Architecture-Scores) | `lily.ts`, `music-classes.ts` | per-file |
 | Lily | [Scores and SVG Rendering](Architecture-Scores) | `src/lilypond/**/*.ly` | group-lilypond |
 | Ohm | [Ohm Grammar](Architecture-Ohm) | `src/ohmjs/ly-grammar.ohm` | per-file |
@@ -29,9 +28,8 @@ Agents should read the relevant architecture page before specifying or working o
 
 - `per-file` — single file, deep analysis, probes allowed, coverage assessed
 - `group-*` — homogeneous group, shallow analysis, no coverage
-- `manual` — short/declarative; hard exit at entry — no formal method applies
 
-**Tiebreaker:** If a file appears in multiple rows with conflicting treatments, deepest wins: per-file > group-\* > manual. Surface the conflict in HANDOVER.
+**Tiebreaker:** If a file appears in multiple rows with conflicting treatments, deepest wins: per-file > group-\*. Surface the conflict in HANDOVER.
 
 **Fallback:** If a file is not in the table, default to `per-file` and tell the user before proceeding.
 

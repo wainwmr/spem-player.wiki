@@ -598,7 +598,7 @@ Print ticket status summary. See `tests-local/method-ticket-status.md`.
 bug-hunt <target>
 ```
 
-Systematic logic-error hunt. Treatment (per-file, group, or manual) is looked up from `wiki/Architecture.md`. See `tests-local/method-bug-hunt.md`.
+Systematic logic-error hunt. Treatment (per-file or group) is looked up from `wiki/Architecture.md`. See `tests-local/method-bug-hunt.md`.
 
 Architecture doc updates are the default, not the exception. If you are
 unsure whether a finding is architecture-worthy, update the page.

@@ -3,8 +3,8 @@
 Single entry point for systematic logic-error hunts. Replaces
 `method-bug-hunt-per-file.md` and `method-bug-hunt-group.md`.
 
-Delegates to numbered step methods. The treatment (per-file, group-\*,
-or manual) is determined in step 1 by reading `wiki/Architecture.md`.
+Delegates to numbered step methods. The treatment (per-file or group-\*)
+is determined in step 1 by reading `wiki/Architecture.md`.
 
 ## Invocation
 
@@ -92,7 +92,6 @@ Step 5 is skipped if no bugs or tooling bugs were found in step 4.
 | --- | --- | --- |
 | `per-file` | Single source file | Deep — probes allowed, coverage assessed |
 | `group-*` | Homogeneous file group | Shallow — no coverage, cross-file checks |
-| `manual` | Short/declarative files | Hard exit — no formal method applies |
 
 The treatment for any target is determined by `wiki/Architecture.md`. See
 `method-bug-hunt-1-start.md` for lookup rules and tiebreaker.

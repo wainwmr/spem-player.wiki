@@ -44,17 +44,15 @@ require no dev tools.
    Read `wiki/Architecture.md`. Find the row(s) whose Related files column
    matches the target file(s).
 
-   - If treatment is `manual`: tell the user "this file is marked manual —
-     no formal method applies" and stop.
    - If not found: default to `per-file`, tell the user, ask for confirmation
      before proceeding.
    - If multiple rows with conflicting treatments: apply tiebreaker
-     (per-file > group-\* > manual). Record the conflict in HANDOVER.
+     (per-file > group-\*). Record the conflict in HANDOVER.
 
 5. Note treatment and architecture page.
 
    Record:
-   - Treatment: `per-file` | `group-*` | `manual`
+   - Treatment: `per-file` | `group-*`
    - Architecture page name (or "none")
 
 6. Read the architecture sub-page (if it exists).
