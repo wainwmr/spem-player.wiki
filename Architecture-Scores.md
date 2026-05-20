@@ -285,7 +285,7 @@ this.svg.prepend(this.highlightBar);
 
 ## Score Switching and Wiggle
 
-Ticket [#219](https://github.com/wainwmr/spem-player/issues/219) reports that SVG scores "wiggle horizontally and vertically when switching choirs."
+[#219](https://github.com/wainwmr/spem-player/issues/219) reports that SVG scores "wiggle horizontally and vertically when switching choirs."
 
 The wiggle is caused by small variations in LilyPond's SVG output between choir files. Because LilyPond computes layout independently for each file, the same note at the same bar may have slightly different `x` coordinates in `Choir I A.svg` vs `Choir II B.svg`. Similarly, staff Y-positions may vary by fractions of a unit.
 
@@ -340,7 +340,7 @@ Because the SVG has no semantic identifiers, selecting a part's elements require
 
 1. **Background tint overlay:** Draw a tinted rectangle behind the selected staff using absolute positioning. Does not touch SVG DOM. Robust against SVG regeneration.
 2. **Build-time ID injection:** A post-processing script reads each SVG, clusters elements by Y-coordinate, and injects `data-part="soprano"` attributes. Runtime code selects by attribute. Requires re-running the script whenever LilyPond versions or layout settings change.
-3. **Y-coordinate inference at runtime:** On each `#loadScore()`, scan all elements and build an index mapping Y-ranges to parts. Fragile due to #219 wiggle and edition differences.
+3. **Y-coordinate inference at runtime:** On each `#loadScore()`, scan all elements and build an index mapping Y-ranges to parts. Fragile due to [#219](https://github.com/wainwmr/spem-player/issues/219) wiggle and edition differences.
 4. **Custom renderer:** Render notes from `dict` data instead of using LilyPond SVGs. Massive architectural change.
 
 ### Adding lyrics to footer (#97)

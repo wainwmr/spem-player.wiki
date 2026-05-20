@@ -23,6 +23,7 @@ Two config systems exist:
 ## Data flow
 
 `config.ts` is imported as a module by:
+
 - `common.ts` (for `HDSQTIME` calculation and `toNum` bounds)
 - `MusicElement.ts` (for choir count, part count, recording count)
 - `MusicScore.ts` (for SVG path prefix)
@@ -33,8 +34,8 @@ Two config systems exist:
 ## Known fragility
 
 - **`toNum()` max falsy check:** `if (max)` skips clamping when `max === 0`. Latent — no current caller passes `max === 0`.
-- **`HDSQTIME` hardcodes ALC:** Derived from `config.bartime[0]` and `config.barno[0]` regardless of recording. See Workbench #130.
-- **Boundary return 0:** `getBarFromTime()` and `getTimeFromBar()` return `0` when the input falls exactly on a boundary or beyond the last segment. See #104 and #176.
+- **`HDSQTIME` hardcodes ALC:** Derived from `config.bartime[0]` and `config.barno[0]` regardless of recording. See Item [#130](https://github.com/wainwright1000/spem-tools/issues/130).
+- **Boundary return 0:** `getBarFromTime()` and `getTimeFromBar()` return `0` when the input falls exactly on a boundary or beyond the last segment. See [#104](https://github.com/wainwmr/spem-player/issues/104) and [#176](https://github.com/wainwmr/spem-player/issues/176).
 - **Untyped export:** `config.ts` exports a plain object with no type annotation. The `Config` type in `common.ts` is exported but unused.
 
 ## Cross-cutting interactions
@@ -45,5 +46,5 @@ Two config systems exist:
 
 ## Open questions
 
-- Is `spem.json` dead code or consumed by external tooling? See Item #161.
+- Is `spem.json` dead code or consumed by external tooling? See Item [#161](https://github.com/wainwright1000/spem-tools/issues/161).
 - Should `config.ts` be typed with the `Config` interface?
