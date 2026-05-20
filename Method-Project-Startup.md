@@ -15,9 +15,14 @@ Run project-specific startup checks for the Spem Player project.
 
 1. Start Pytest script tests in background.
 
-   - `cd scripts; python -m pytest -q`
-   - Run via `Shell` with `run_in_background=true`.
-   - Capture the task ID. Report: "Script tests running in background."
+   Launch two background tasks:
+
+   - `cd scripts; python -m pytest -q` — covers `scripts/test/` (475 tests).
+   - `python -m pytest "C:/Users/Andrew/.local/bin/" -q` — covers cross-project
+     scripts in `~/.local/bin/` (e.g. `recover_extract.py`, `session_parse.py`).
+
+   Run each via `Shell` with `run_in_background=true`. Capture both task IDs.
+   Report: "Script tests running in background (2 suites)."
 
 2. Run `sync`.
 
@@ -70,7 +75,8 @@ Run project-specific startup checks for the Spem Player project.
 
 8. Wait for script test results.
 
-   - Use `TaskOutput` with the task ID from step 1.
+   - Use `TaskOutput` with each task ID from step 1.
    - If still running, wait (block) until completion.
-   - Report pass/fail count. If any failed, quote the failing test names and ask whether to investigate.
-   - If all passed, report: "All N script tests passed."
+   - Report pass/fail count for each suite. If any failed, quote the failing
+     test names and ask whether to investigate.
+   - If all passed, report: "All N script tests passed (M + K)."
