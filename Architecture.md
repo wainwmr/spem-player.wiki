@@ -22,7 +22,7 @@ Agents should read the relevant architecture page before specifying or working o
 | SVG | [SVG Icons](Architecture-Svg) | `src/icons/*.svg` | group-svg |
 | Test | [Test](Architecture-Test) | `src/test/*.test.ts` | per-file |
 | Tooling | [Tooling](Architecture-Tooling) | `vite.config.ts`, `playwright.config.ts`, `tsconfig.json`, `eslint.config.js`, `index.html`, `build/buildScores.mjs`, `build/postprocessSvg.py` | per-file |
-| SVG scores | | `src/scores/**/*.svg` — generated on demand, not in git ([#94](https://github.com/wainwmr/spem-player/issues/94)) | — |
+| SVG scores | | `src/scores/**/*.svg` — generated on demand, not in git (Ticket #94) | — |
 
 **Bug hunt treatment values:**
 

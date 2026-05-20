@@ -6,6 +6,13 @@ that are local to this clone. It is not shared with upstream.
 Upstream repository: `wainwmr/spem-player` (Mark Wainwright).
 Local fork: `wainwright1000/spem-player`.
 
+## Project Documentation
+
+- See `doc/BUILD.md` for build commands, development setup, and prerequisites.
+- See `doc/TESTING.md` for test framework configuration and commands.
+- See `doc/CONTRIBUTING.md` for board workflow, ticket lifecycle, PR process, and code style.
+- See `doc/CI.md` for CI pipeline, workflows, and branch protection rules.
+
 ## Workbench
 
 Local work (Spem and Meta items) is tracked on the
@@ -247,6 +254,39 @@ python ~/spem-tools/sync_tools.py --auto-commit --agent <AGENT>
 
 The `method-bye.md` end-of-session routine runs `sync_tools.py --auto-commit` automatically.
 
+## Local Tooling and Architecture
+
+Conventions for wiki documents, refactor reports, and architecture pages.
+
+### Ticket and item references
+
+Use consistent terminology whenever you refer to a board ticket or Workbench
+item — whether in prose output, HANDOVER notes, or written documents.
+
+**Prose and output** (survey findings, HANDOVER blocks, verbal reports):
+
+- Board ticket → `Ticket #NNN`
+- Workbench item → `Item #NNN`
+
+Never say "Board #NNN" or "Workbench #NNN" — those forms are ambiguous
+and inconsistent.
+
+**Documents** (refactor reports, wiki pages, method files): use a linked
+format so `apply_board_status.py` can annotate status automatically.
+
+- **Board ticket:** `[#315](https://github.com/wainwmr/spem-player/issues/315)` — no prefix, linked to Mark's repo.
+- **Workbench item:** `Item [#147](https://github.com/wainwright1000/spem-tools/issues/147)` — `Item` prefix, linked to the spem-tools repo.
+
+Plain-text references (`Workbench #NNN`, `Workbench item #NNN`) are legacy.
+Use the linked form for all new document writing.
+
+**Practical constraints for `apply_board_status.py` compatibility:**
+
+- Board ticket links in list items must be bare `[#NNN](url)`. The `Ticket` prefix breaks the annotation regex.
+- Only one board ticket per bullet line. Multiple tickets on the same line (e.g. `[#93](url) / [#268](url)`) are silently skipped.
+- Workbench items must keep the `Item` prefix: `Item [#NNN](url)`.
+- PR references in documents should use the same linked format (`[#NNN](url)`) since GitHub redirects issue URLs to PRs.
+
 ## Git Strategy
 
 ### Remotes
@@ -267,7 +307,31 @@ The `method-bye.md` end-of-session routine runs `sync_tools.py --auto-commit` au
 
 After a fresh clone, run `npm run build:ohm` before `npm test` or `npm run dev`.
 This generates `src/ohmjs/ly-grammar.ohm-bundle.{js,d.ts}` from the Ohm grammar
-source. The bundle files are gitignored and not tracked.
+source.
+
+### Skip-Worktree Files
+
+The generated Ohm bundle files are tracked in git (Mark's preference) but have
+`--skip-worktree` set locally so local changes do not pollute `git status`:
+
+- `src/ohmjs/ly-grammar.ohm-bundle.js`
+- `src/ohmjs/ly-grammar.ohm-bundle.d.ts`
+
+Do not commit local versions. If a rebase conflict touches these files, accept
+the upstream version and re-run `npm run build:ohm` if needed.
+
+To check the skip-worktree status:
+
+```console
+git ls-files -v src/ohmjs/ | grep "^S"
+```
+
+To re-apply skip-worktree (for example, after cloning on a new machine):
+
+```console
+git update-index --skip-worktree src/ohmjs/ly-grammar.ohm-bundle.js
+git update-index --skip-worktree src/ohmjs/ly-grammar.ohm-bundle.d.ts
+```
 
 ### Sync Strategy
 
@@ -337,28 +401,6 @@ the user explicitly asks about it.
 pull requests (PRs use the same numbering sequence as issues). If you see a gap
 from #182 to #184, #183 was either a PR or a hidden/deleted issue. Do not
 assume it was a ticket that went missing.
-
-### Writing references
-
-Use consistent terminology whenever you refer to a board ticket or Workbench
-item — whether in prose output, HANDOVER notes, or written documents.
-
-**Prose and output** (survey findings, HANDOVER blocks, verbal reports):
-
-- Board ticket → `Ticket #NNN`
-- Workbench item → `Item #NNN`
-
-Never say "Board #NNN" or "Workbench #NNN" — those forms are ambiguous
-and inconsistent.
-
-**Documents** (refactor reports, wiki pages, method files): use a linked
-format so `apply_board_status.py` can annotate status automatically.
-
-- **Board ticket:** `[#315](https://github.com/wainwmr/spem-player/issues/315)` — no prefix, linked to Mark's repo.
-- **Workbench item:** `Item [#147](https://github.com/wainwright1000/spem-tools/issues/147)` — `Item` prefix, linked to the spem-tools repo.
-
-Plain-text references (`Workbench #NNN`, `Workbench item #NNN`) are legacy.
-Use the linked form for all new document writing.
 
 ## Process
 

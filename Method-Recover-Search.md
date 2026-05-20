@@ -1,0 +1,92 @@
+```text
+recover-search
+```
+
+Search Claude Code session logs for past events, decisions, or discussions.
+Isolates keyword-search iteration cost in a subagent's context window so the
+parent window receives only a compact structured summary.
+
+## When to Use
+
+When the user asks you to find content from a prior session:
+
+- "Use the recover technique to find what we said about X"
+- "Find when we decided Y"
+- "Search the logs for Z"
+
+For post-compaction audit (finding mistakes made after a context compaction),
+use `method-recover.md` instead.
+
+**Current scope:** Claude Code session logs only. Kimi support is planned.
+For Kimi logs, follow the manual steps in `method-recover.md` until the
+extension is implemented.
+
+## Steps
+
+1. List recent sessions.
+
+   ```console
+   python "C:/Users/Andrew/.local/bin/recover_extract.py" --list-sessions --lookback 240
+   ```
+
+   Output shows modification time, size, and filename for each session.
+   Pick the session most likely to contain the content based on any time
+   reference the user gave ("yesterday", "last week", "the session where we
+   discussed X"). If unclear, start with the most recent and repeat the
+   method on older sessions if the first search returns nothing.
+
+2. Spawn a search subagent.
+
+   Call the `Agent` tool with `subagent_type="Explore"`. Construct the prompt
+   using the template below, substituting `SESSION_PATH` and `QUERY`.
+
+   The subagent's iteration cost stays inside its own context window. Only its
+   structured return enters the parent window.
+
+   ### Prompt template
+
+   ```text
+   You are a session log search agent. Find content matching a query in a
+   Claude Code session log file. Use keyword search only — do not read the
+   raw file.
+
+   Session file: SESSION_PATH
+   Query: QUERY
+
+   Steps:
+
+   1. Extract 2–4 search keywords from the query. Prefer specific terms:
+      method names, file names, ticket numbers, technical terms. Avoid
+      generic words like "the" or "when".
+
+   2. For each keyword, run this exact command:
+      python "C:/Users/Andrew/.local/bin/recover_extract.py" --search KEYWORD --session "SESSION_PATH"
+
+   3. Evaluate the results:
+      - 0 matches: try a variant or synonym and continue.
+      - More than 15 matches: try a more specific sub-term.
+      - Relevant matches found: record them and continue to the next keyword.
+
+   4. Stop when you have found the relevant content, or after 6 keywords
+      without useful matches.
+
+   5. Return ONLY the block below, filled in from your findings:
+
+   Session: FILENAME  (SIZE KB)
+   Keywords tried: ["k1", "k2", ...]
+
+   Findings:
+     [HH:MM:SS] line NNN — PROMPT — "excerpt"
+     [HH:MM:SS] line NNN — TOOL — ToolName detail
+
+   Reconstruction:
+     2–3 sentences synthesising what was happening at the relevant point,
+     and what was decided or done. If nothing was found, say so explicitly.
+
+3. Report to the user.
+
+   Read the subagent return. Report the Reconstruction section directly.
+   Offer the Findings list if the user wants detail on specific events.
+
+   If the Reconstruction says nothing was found, offer to search the next
+   most recent session and repeat from step 1.

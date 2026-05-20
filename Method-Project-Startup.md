@@ -74,5 +74,3 @@ Run project-specific startup checks for the Spem Player project.
    - If still running, wait (block) until completion.
    - Report pass/fail count. If any failed, quote the failing test names and ask whether to investigate.
    - If all passed, report: "All N script tests passed."
-
-Do not auto-assess, auto-specify, or auto-work on tickets without explicit user instruction.

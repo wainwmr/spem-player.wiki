@@ -2,15 +2,23 @@
 recover
 ```
 
-Recover from context compaction by auditing the current session for mistakes made post-compaction.
+Navigate session logs to locate past events, reconstruct what was said or decided, and (when invoked after an unnoticed compaction) audit for post-compaction mistakes.
 
 ## When to Use
 
-Type `recover` after an unexpected context compaction, once you have reloaded the user skill and completed the standard startup sequence (boot, board check, etc.).
+Two distinct modes:
 
-## Timeline
+**Session log search** — when the user asks you to find content from a prior
+session ("find what we said yesterday about X", "when did we decide Y"), use
+`method-recover-search.md` instead. It runs keyword searches inside a subagent
+so iteration cost stays out of the parent context window.
 
-A typical compaction recovery looks like this:
+**Compaction audit** — use after an unexpected context compaction, once you have
+reloaded the user skill and completed the standard startup sequence. All steps
+apply. The goal is to find errors made in the first post-compaction turn, caused
+by lost knowledge.
+
+## Timeline (compaction audit mode)
 
 1. **Pre-compact:** Normal work occurs. Context fills up.
 2. **Compact:** Agent compresses context. Knowledge is lost.
@@ -76,6 +84,7 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
         `temp/HANDOVER-CLAUDE.md` (or the Kimi/Copilot equivalent). If found,
         read the content that was written; it is a pre-compaction state
         snapshot and you need not look further back.
+
      2. **The beginning of the session file** — no more history to read.
      3. **One hour before the compaction timestamp** — or one hour before the
         earliest activity found if no compaction marker was located.
@@ -87,45 +96,41 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
 
 3. Reconstruct the interrupted operation.
 
-   - In the session containing the compaction, extract user prompts before the
-     compaction timestamp using `session_parse.extract_user_prompts(session_path)`.
-   - Find the most recent user prompt before compaction.
-   - Read that prompt and the agent's full response to it from the session file.
-   - If the response was truncated by compaction, or if the prompt refers to
-     earlier context (for example, "continue", "next", "do it", "finish it"),
-     keep reading backwards through prior prompts and responses until you can
-     state clearly: what task was in progress, what the user's intent was, and
-     what state the task had reached when compaction struck.
-   - Record this reconstruction. It will be used in step 5 to check whether
-     post-compaction actions were consistent with the original intent.
+   Run `~/.local/bin/recover_extract.py` (compaction audit mode) against the
+   session file located in step 1. The script does a single streaming pass and
+   produces a compact report (typically 1–2 KB) covering:
+
+   - The last compaction boundary (timestamp and line number).
+   - User prompts in the hour before compaction.
+   - Mutating tool calls (Bash, Edit, Write, Agent) before and after compaction.
+   - Any handover file write detected before compaction.
+
+   ```console
+   python ~/.local/bin/recover_extract.py --session <path> --hours 1
+   ```
+
+   Increase `--hours` if the last prompt before compaction is ambiguous
+   ("continue", "next", "do it") and more context is needed.
+
+   Read the script output. From it, state clearly: what task was in progress,
+   what the user's intent was, and what state the task had reached when
+   compaction struck. Record this reconstruction for use in step 5.
+
+   **Python scripts only.** Do not use `python -c` one-liners in PowerShell
+   for session parsing. This is a hard rule, not a preference.
 
 4. Scan post-compaction activity.
 
-   - Identify every session that contains activity after the most recent
-     compaction marker. This may include the session where compaction occurred
-     and all subsequent sessions.
+   The `recover_extract.py` output from step 3 already includes post-compaction
+   mutating tool calls and prompts. Use that output as the primary source.
 
-   - Collect all mutating tool calls and all user messages using
-     `~/.local/bin/session_parse.py`:
-     - `extract_user_prompts(session_path, after_timestamp=...)` for user messages.
-     - `extract_tool_calls(session_path, after_timestamp=..., tools=[...])` for
-       mutating tool calls.
+   If the session containing the compaction was followed by additional sessions,
+   run `recover_extract.py` against each subsequent session file with `--hours`
+   set to cover the full post-compaction window.
 
-   Mutating tool names by agent:
-
-   - **Kimi:** `Shell`, `WriteFile`, `StrReplaceFile`, `Agent`
-   - **Claude Code:** `Bash`, `Edit`, `Write`, `Agent`
-
-   - Cross-reference against the reconstruction from step 3. Flag any
-     post-compaction activity that touches files, commands, or topics related
-     to the interrupted task for priority review in step 5.
-
-   - Do not write a temporary file to hold this data. Read directly from the
-     session file via `session_parse.py`.
-
-   - **Python scripts only:** Use `session_parse.py` for all session parsing
-     logic. Do not use `python -c` one-liners in PowerShell. This is a hard
-     rule, not a preference.
+   Cross-reference against the reconstruction from step 3. Flag any
+   post-compaction activity that touches files, commands, or topics related
+   to the interrupted task for priority review in step 5.
 
 5. Audit for errors.
 
@@ -135,20 +140,27 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
    - **Abandoned task:** Was the interrupted task resumed, or was it abandoned
      without acknowledgement? If abandoned and not explicitly cancelled by the
      user, flag it.
+
    - **Misinterpretations:** Did you misunderstand a user request because you
      had lost prior context about their intent?
+
    - **Skipped instructions:** Did you violate user skill rules?
    - **Method violations:** Did you skip steps in the task you were doing when
      compacted?
+
    - **Corrupted files:** Did you write or edit a file with non-ASCII content
      without verifying bytes? Did you use `Out-File` or `>` and produce
      UTF-16-LE BOM?
+
    - **Stale plans:** Did you act on an outdated plan because you had lost the
      context that it had been superseded?
+
    - **False assumptions:** Did you assume a file existed, a branch was current,
      or a ticket was in a particular status without checking?
+
    - **Git mistakes:** Did you commit, merge, rebase, or push without following
      the git strategy in `AGENTS-LOCAL.md`?
+
    - **Lost branch context:** Did `method-work.md` or `method-redo-pr.md` record
      a starting branch in the agent handover file that you failed to return to
      after compaction?
@@ -167,6 +179,7 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
 
    - Whether the error was caused by context loss (no item needed) or a
      process gap (item needed).
+
    - Whether any finding warrants retooling a script, method, or skill.
 
    **Decision gate:** Create a Workbench item **only** if the session reveals a
@@ -175,6 +188,7 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
 
    - **One-off glitches or context-loss errors:** Record a brief note in the
      agent handover file only; no persistent item.
+
    - **Repeatable process gaps where the rule was in context and was still
      violated:** Run `python scripts/workbench.py add "<title>" --type Meta
      --source method-recover --body <body>`. See `tests-local/method-item.md`
@@ -193,6 +207,7 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
 
    - **Retry:** Resume the interrupted task from the state recorded in step 3.
      Explain what remains to be done and which files would be touched.
+
    - **Back out:** Revert any partial changes made to repo files before
      compaction struck. Explain which changes would be reverted and what the
      repo state would be afterwards.
@@ -208,7 +223,6 @@ Recover found N issues:
 
 - <description>
   Evidence: <tool call or message>
-```
 
 ## Limitations
 

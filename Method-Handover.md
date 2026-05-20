@@ -4,25 +4,37 @@
 handover
 ```
 
-When this method is called, assume context compaction is imminent. Do not
+When this method is called, context compaction is approaching. Do not
 investigate further, do not verify details, and do not second-guess whether
-the report is complete. Record what you know now in the briefest form that
-will make sense to a fresh context, then stop. A rough handover that survives
-compaction is better than a perfect one that does not.
+your previous task is complete.
+
+The intention of this method is to preserve important information from one session to the next.
 
 **Lint exception:** Do not run markdownlint on the handover file or any file
-edited solely to support the handover. Speed is the priority. The handover
-file is transient and never committed to the main repo.
+edited solely to support the handover. The priority is to preserve information
+without increasing context use and therefore bringing on compaction.
+
+## Emergency mode
+
+If a compaction event is extremely imminent there are modifications to this
+method which you should apply (see below).
+
+You cannot currently read your context usage directly, so rely on the user for
+that information.
+
+The user will let you know if this is an emergency handover, but if in doubt,
+ask them.
+
+Assume normal mode unless the user says otherwise (e.g. "compact now!"), or
+they report context usage of 98% or higher.
 
 ## Agent handover files
 
-Each agent writes to its own handover file in `temp/`:
+Each agent writes to its own handover file in `temp/` (create if absent):
 
 - Kimi → `temp/HANDOVER-KIMI.md`
 - Claude Code → `temp/HANDOVER-CLAUDE.md`
 - Copilot → `temp/HANDOVER-COPILOT.md`
-
-Create `temp/` if it does not exist.
 
 The handover file is a compaction-safe jotting pad. Append to it throughout
 the session whenever something important must survive compaction. At session
@@ -30,7 +42,9 @@ end, the file is left in place for the next session to read and delete at boot.
 
 ## Steps
 
-1. If this agent holds the workspace lock, release it now — before writing the
+1. Skip this step in emergency mode.
+
+   If this agent holds the workspace lock, release it now — before writing the
    handover. A handover written while holding the lock leaves a stale lock for
    the next session to find.
 
@@ -41,25 +55,69 @@ end, the file is left in place for the next session to read and delete at boot.
    - If `HELD` by **this agent**: run `python scripts/lock.py release`.
    - If `FREE` or `HELD` by a different agent: no action.
 
-2. If your agent's handover file does not exist, create it with a header
-   including the date and time (e.g. `# Handover Notes — 2026-05-18 14:32`).
-   Get the time from the system; do not use cached or assumed times.
-3. Append what you know now under the most relevant of these headings. Skip
-   any you cannot fill without looking anything up.
+2. Skip this step in emergency mode.
+
+   Get the current time from the system; do not use cached or assumed times.
+
+3. Append to the handover file. Start with a header including the date and
+   time (e.g. `# Handover Notes — 2026-05-18 14:32`). Add "(assumed)" if you
+   have not refreshed your time as above.
+
+   Working only from memory, provide the following information in as much
+   detail as needed to ensure that your future context-cleared self will be
+   able to regain important and necessary information:
+
    - What we are currently doing (the active task)
-   - What the next step is
-   - Any open questions, blockers, or decisions pending
+   - What we were doing before that, particularly if those tasks were not fully
+     completed (there is often a hierarchical stack of tasks leading to
+     subtasks, etc., which can result in tasks not being completed)
+   - What the next steps are
+   - Which files (methods, scripts, documentation, etc.) have to be loaded
+     into memory for the current task to be completed post-compaction at as
+     high a level of quality as possible
+   - Any changes agreed or in progress but not yet saved, committed, or applied
+     (these will be actioned in step 6)
+   - Open questions, blockers, or decisions pending
    - Any files currently being edited or created
    - Any git state that matters (uncommitted changes, active branches, open PRs)
    - The starting branch, if the user was mid-work or mid-rework
    - Any process or skill changes made during the session
    - Active plans and their status
+
+   Be thorough. Do not hurry or rush this step. There is no safety to be
+   gained by doing it quickly.
+
 4. Always include this standard item at the end:
+
    > At next session start: read `AGENTS.md` and `AGENTS-LOCAL.md`.
+
 5. Report to the user that the handover file has been updated and summarise
    what was added.
 
-6. Commit the handover file to spem-tools.
+6. Skip this step in emergency mode.
+
+   **Save in-progress work.** Before gathering additional information, apply
+   any agreed-but-unsaved changes. Prioritise saves with the lowest context
+   cost first — file edits and writes before commits. Once those are done,
+   commit any work in progress.
+
+   Append to the handover file a record of what was saved or committed.
+
+   Then look back at what you have written in step 3 and ask whether there is
+   any extra information you can determine now (by reading files, making calls,
+   or similar) that will help ensure a more successful handover. If so, read
+   those documents, make those calls, and append the information to your
+   handover file.
+
+   Always report to the user at the end of this step — a compaction event may
+   cut the session without warning. Use your judgement:
+
+   - Something was saved or gathered: "Additional info saved: [brief summary]."
+   - Nothing to save or gather: "No additional info to save."
+
+7. Skip this step in emergency mode.
+
+   Commit the handover file to spem-tools.
 
    Copy your handover file to its mirror location, then commit:
 
@@ -69,17 +127,19 @@ end, the file is left in place for the next session to read and delete at boot.
    Substitute your agent name: `CLAUDE`, `KIMI`, or `COPILOT`. If git reports
    nothing to commit, skip.
 
-## If you are Claude Code
+8. If you are Claude Code, also update persistent memory:
 
-After writing `temp/HANDOVER-CLAUDE.md`, also update persistent memory:
+   1. Review the session for any project state changes that should survive
+      beyond this conversation (decisions made, plans written, tasks completed,
+      new items on the Workbench). Update or create the relevant memory
+      file(s) in `C:\Users\Andrew\.claude\projects\c--Users-Andrew-Spem\memory\`.
+   2. If a plan was written or significantly revised this session, update the
+      project memory file that tracks it.
+   3. Confirm to the user: "Memory updated: `<filename>` — `<one line>`."
 
-1. Review the session for any project state changes that should survive beyond
-   this conversation (decisions made, plans written, tasks completed, new items
-   on the Workbench). Update or create the relevant memory file(s) in
-   `C:\Users\Andrew\.claude\projects\c--Users-Andrew-Spem\memory\`.
-2. If a plan was written or significantly revised this session, update the
-   project memory file that tracks it.
-3. Confirm to the user: "Memory updated: `<filename>` — `<one line>`."
+9. If this is emergency mode, go back and do the steps you omitted (1, 2, 6,
+   and 7).
 
-Note: Claude Code has no wire.jsonl session transcript. `temp/HANDOVER-CLAUDE.md`
-and memory files are the only recovery mechanisms. Prefer being thorough here.
+   Append the current time if different from what you previously recorded.
+
+   Report to the user "Full handover completed."

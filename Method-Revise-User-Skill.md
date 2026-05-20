@@ -66,17 +66,18 @@ Process the skill top to bottom: Communication → Working Practices → Command
 
 ### 3. Invoke Bob and Clive
 
-For each section, get verdicts from both personas.
+For each section, first present the current section text verbatim. Then get verdicts from both personas.
 
-- **Bob** (dev-coach): assesses methodology, redundancy, essential versus cruft, consolidation opportunities, and whether content belongs in this section.
-- **Clive** (ai-coach): assesses clarity, agent-followability, whether instructions will actually change behaviour, and naming of failure modes.
+- **Bob** (dev-coach): assesses methodology correctness, development practices (testing, git, commits, workflow), and whether content belongs in this section. Does not comment on phrasing, redundancy, or concision — those are Clive's domain.
+- **Clive** (ai-coach): assesses clarity, agent-followability, whether instructions will actually change behaviour, naming of failure modes, redundancy, and concision. Does not comment on methodology choices, git strategy, or development practices — those are Bob's domain.
 
-**Protocol:**
+Both personas should produce concrete recommendations, not just assessments. Present Bob's recommendations under a **Bob** heading with labels (A, B, C...) and Clive's recommendations under a **Clive** heading with their own labels. The user can respond by letter.
 
-- Heavy Bob → present Bob first, address his recommendations, then present Clive in the next turn.
-- Light Bob → present both in one pass.
+### 4. Recommendations
 
-### 4. Propose concrete edits
+After presenting Bob and Clive's input, synthesise a **Recommendations** section: a consolidated labelled list of concrete proposed changes. This is the most useful output for the user and the basis for step 5.
+
+### 5. Propose concrete edits
 
 Present before/after for each change. Include:
 
@@ -85,15 +86,27 @@ Present before/after for each change. Include:
 - What is being moved and where.
 - What is being reordered and the logic.
 
-### 5. Wait for explicit confirmation
+### 6. Wait for explicit confirmation
 
 Do not mutate the file until the user approves, amends, or rejects the proposal. Acceptable approval signals: "yes", "do it", "ok", "approved", "proceed", or any instruction to apply the change.
 
-### 6. Apply and measure
+After confirming individual changes for a section, present the full proposed section text. Ask Clive for sign-off, specifically: (a) are these clear, consistent and non-conflicting, (b) are there conflicts or overlaps with rules in other sections, (c) do any of these deserve to be moved? Get explicit user sign-off before moving to the next section.
+
+Accumulate all confirmed changes across sections. Apply in a single edit at step 7.
+
+### 7. Apply and measure
 
 Apply the confirmed edits with `StrReplaceFile`. Run `count_tokens.py` again. Report the delta.
 
-### 7. Resumption
+### 8. Reconcile with memories (Claude only)
+
+Go through the finalised skill section by section. For each section, compare against the relevant memory files in `C:\Users\Andrew\.claude\projects\c--Users-Andrew-Spem\memory\`.
+
+The skill is the master source — do not silently overwrite it with memory content. But memories may contain golden content discovered through experience that has not yet made it into the skill. The reconciliation is interactive: present each conflict or gap to the user and decide together. Every conflict must be resolved — do not skip.
+
+After each conflict is resolved, update the relevant memory file to match the decision: remove stale entries, correct outdated facts, or note that golden content was incorporated into the skill.
+
+### 9. Resumption
 
 If the session ends before the skill is fully revised, record the next unchecked section in the handover document. On resumption, pick up at that section.
 

@@ -2,65 +2,70 @@
 
 ```text
 rerank queue
+```
 
-Re-rank the bug hunt queue on demand. Can be called at any time — mid-session,
-after a hunt completes, or whenever priorities feel stale.
+Re-rank the bug hunt queue using LLM reasoning. Assesses every target with
+empty `status` and assigns new priorities based on risk, age, and topical
+signals.
+
+A fast scripted fallback exists at `scripts/rerank_bughunt.py`. Use it only
+when context is tight or the user explicitly asks for the script.
 
 ## When to call
 
-- At project startup (called automatically from `method-project-startup.md` Step 8).
-- After completing a bug hunt, if the relative priorities look wrong.
-- After adding new targets to the queue.
+- At project startup (step 8 of `method-project-startup.md`).
+- After completing a bug hunt, if priorities look wrong.
+- After adding new targets.
 - Whenever the user runs `rerank queue`.
 
 ## Steps
 
-1. Read `tests-local/bughunt-queue.json`.
+1. Read `tests-local/bughunt-queue.json` and `tests-local/bughunt-stats.json`.
 
-2. Reason hygiene pass.
+2. Read the wiki refactor reports for any target whose reason looks stale or
+   fabricated. Verify `last_run` dates against the report `Generated` / `Updated`
+   timestamps. If a target claims to have been hunted but the report does not
+   exist or has no bug hunt handover, treat it as never hunted.
 
-   For every entry where `last_run` is set and `reason` is still `"Never scanned."`:
-   derive a replacement reason using this lookup order:
+3. Gather topical signals for each target:
 
-   a. Check `tests-local/bughunt-stats.json` for an entry matching the target
-      filename. If found, use `refactor_items` and `investigation_items` from there.
+   a. **Open PRs** touching the target (`gh pr list --state open`).
+   b. **Open board tickets** for the target area (`python scripts/board_check.py`).
+   c. **Open Workbench items** mentioning the target (`python scripts/workbench.py list --type Spem`).
+   d. **Recent git changes** on all branches (`git log --all --since "30 days ago" -- <target>`).
 
-   b. If not in the stats file, read `wiki/refactor-<name>.md` and look for a
-      `## Summary` block. If present, read counts from the `Refactor items:` and
-      `Investigation items:` lines.
+4. Reason hygiene — rewrite ALL reason fields.
 
-   c. If neither exists, count directly from the report: count numbered items or
-      `###` subheadings in the `## Refactor items` and `## Investigation items`
-      sections.
+   For every target with empty `status`, derive a canonical reason:
 
-   Write: `"Scanned <last_run>. <N> refactor items, <N> investigations. See refactor-<name>.md."`
+   - If stats exist: `"Scanned <last_hunt>. <bugs> bugs, <refactor> refactor, <investigations> investigations."`
+   - If no stats but report exists: read the `## Summary` block or count items.
+   - If never hunted: `"Never hunted."`
+   - If hunted but no report: `"Scanned <date>. No refactor report found."`
 
-   If no refactor report exists at all, write:
-   `"Scanned <last_run>. No refactor report found."`
+   Do not preserve hand-written prose from previous sessions.
 
-   This pass is idempotent — entries with non-stale reasons are not touched.
+5. Re-rank using LLM judgment.
 
-3. Re-rank check.
+   Assign priorities 1..N to all entries with empty `status`. Weigh these
+   factors (no rigid formula — use judgment):
 
-   If `min(priority)` across entries with empty `status` is ≥ 5, re-rank is needed.
-   If `min(priority)` is already 1, no re-rank is needed — skip to step 4.
+   - **Never hunted** — strong signal for top priority
+   - **Time since last hunt** — older is more urgent
+   - **Risk from stats** — high refactor / investigation / bug counts push up
+   - **Topical activity** — open PRs, board tickets, Workbench items, git churn
+   - **Cross-file patterns** — if a recent hunt found patterns that implicate this target
 
-4. Re-rank (if needed).
+   Be willing to override raw age if risk or topicality demands it. A target
+   scanned yesterday that has three open PRs and five Workbench items may be
+   more urgent than a quiet target scanned two weeks ago.
 
-   Assign new priority numbers to all entries with empty `status`, numbered from 1
-   upward, using these signals (higher priority = lower number):
+6. Preserve active hunts.
 
-   - Entries with `last_run: null` rank higher than those with a date.
-   - More time since `last_run` increases priority.
-   - Open Workbench items that mention the target push it up.
-   - Recent relevant git changes (visible in `git log`) push it up.
+   Entries with non-empty `status` (`running: <agent>`) keep their current
+   priority. Do not reorder them.
 
-   Entries with non-empty `status` keep their current priority unchanged.
+7. Write `tests-local/bughunt-queue.json` back.
 
-5. Write `tests-local/bughunt-queue.json` back.
-
-6. Report.
-
-   Show the next three targets with empty `status` (lowest priority numbers),
-   each with its reason.
-   If any entry has a non-empty `status`, note it: "Active: `<target>` — `<status>`".
+8. Report the next three targets with empty `status`, each with its reason.
+   Note any active hunts.

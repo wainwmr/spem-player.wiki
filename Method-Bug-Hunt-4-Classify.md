@@ -24,7 +24,7 @@ bucket. Updates HANDOVER with classification counts.
    - **Bug:** reproducible user-facing failure → ticket in step 5
    - **Tooling bug:** current build/pipeline breakage → ticket in step 5
    - **Refactor:** code quality, no current impact → refactor report only
-   - **Investigation:** suspicious but unconfirmed → refactor report only
+   - **Investigation:** suspicious but unconfirmed → Spem Workbench item (for tracking) + refactor report
    - **False positive:** discard with a one-line note
 
    Note: mechanical ESLint/Prettier issues are always false positives,
