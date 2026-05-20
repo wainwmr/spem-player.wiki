@@ -77,5 +77,5 @@ None identified.
 
 ## Already tracked
 
-- #300 `build: postprocessSvg.py hard-coded to Hugh Keyte, silently fails for OUP scores` (Todo)
-- #301 `build: invalid escape sequence in postprocessSvg.py docstring triggers SyntaxWarning` (Review — PR pending)
+- [#300](https://github.com/wainwmr/spem-player/issues/300) — `build: postprocessSvg.py hard-coded to Hugh Keyte, silently fails for OUP scores` (Todo)
+- [#301](https://github.com/wainwmr/spem-player/issues/301) — (In Progress) `build: invalid escape sequence in postprocessSvg.py docstring triggers SyntaxWarning` (Review — PR pending)

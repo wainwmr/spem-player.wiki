@@ -270,13 +270,14 @@ intended selection, throttle or debounce the handler.
 
 - [#91](https://github.com/wainwmr/spem-player/issues/91) — (closed — completed) can scroll up and down a tiny bit in score.
 - [#92](https://github.com/wainwmr/spem-player/issues/92) — (Todo) Forced reflow while executing JavaScript took 36ms.
-- [#98](https://github.com/wainwmr/spem-player/issues/98) — (closed — completed) loop() never finishes after playing to the end of spem. Fix in PR #272.
+- [#98](https://github.com/wainwmr/spem-player/issues/98) — (closed — completed) loop() never finishes after playing to the end of spem. Fix in PR [#272](https://github.com/wainwmr/spem-player/issues/272).
 - [#176](https://github.com/wainwmr/spem-player/issues/176) — (Todo) `getBarFromTime` / `getTimeFromBar` return 0 at final boundary.
-- [#177](https://github.com/wainwmr/spem-player/issues/177) — (closed — completed) Fixed in PR #206.
+- [#177](https://github.com/wainwmr/spem-player/issues/177) — (closed — completed) Fixed in PR [#206](https://github.com/wainwmr/spem-player/issues/206).
 - [#235](https://github.com/wainwmr/spem-player/issues/235) — (Todo) parseURL sets NaN state when URL bar or choir parameters are non-numeric.
 - [#236](https://github.com/wainwmr/spem-player/issues/236) — (Todo) `?dark=0` URL parameter has no effect; page always loads in dark mode.
 - [#237](https://github.com/wainwmr/spem-player/issues/237) — (Todo) Score displays ALC choir labels when CotE recording is selected.
 - [#240](https://github.com/wainwmr/spem-player/issues/240) — (Todo) ArrowUp and ArrowDown scroll page while changing choir.
 - [#241](https://github.com/wainwmr/spem-player/issues/241) — (Todo) parseURL uses ALC intro beats for initial bar when CotE recording requested.
-- [#93](https://github.com/wainwmr/spem-player/issues/93) / [#268](https://github.com/wainwmr/spem-player/issues/268) — TODO at line 74 removed in PR #284 (pending merge). Marker count dropped from 11 to 10 after merge.
+- [#93](https://github.com/wainwmr/spem-player/issues/93) — (closed — completed) TODO at line 74 removed in PR #284 (pending merge). Marker count dropped from 11 to 10 after merge.
+- [#268](https://github.com/wainwmr/spem-player/issues/268) — build: deduplicate SVG paths with `<defs>` and `<use>` to reduce file size (Review).
 - Item [#51](https://github.com/wainwright1000/spem-tools/issues/51) — (Todo) touchmove bound to handleCanvasClick

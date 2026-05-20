@@ -121,7 +121,7 @@ No missing files were detected in any variant. A full bar-by-bar count was not p
 
 ## Already tracked
 
-- Ticket #89 — "Visual effect for false relations" (In Progress). This touches on the `\ficta` markup and musica ficta accidentals, which are present in both editions.
-- The `sed -i ''` macOS-specific syntax is documented as a known issue in `AGENTS.md` under "Build scripts". **Resolved by Ticket #94.**
-- **Ticket #94 — "build: generate SVG from lilypond as part of build process" (Review, PR #271).** Replaced shell scripts with cross-platform Node.js build script, added lilypond version check, and removed tracked SVGs from git.
+- [#89](https://github.com/wainwmr/spem-player/issues/89) — (closed — completed) "Visual effect for false relations" (In Progress). This touches on the `\ficta` markup and musica ficta accidentals, which are present in both editions.
+- The `sed -i ''` macOS-specific syntax is documented as a known issue in `AGENTS.md` under "Build scripts". **Resolved by [#94](https://github.com/wainwmr/spem-player/issues/94).**
+- **[#94](https://github.com/wainwmr/spem-player/issues/94) — "build: generate SVG from lilypond as part of build process" (Review, PR #271).** Replaced shell scripts with cross-platform Node.js build script, added lilypond version check, and removed tracked SVGs from git.
 - Item [#56](https://github.com/wainwright1000/spem-tools/issues/56) — (Todo) OUP edition purpose.

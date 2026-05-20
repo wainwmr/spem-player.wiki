@@ -68,10 +68,10 @@ Untested branches (categorized):
 
 ## Already tracked
 
-- #178: `processLilypond()` accumulates duplicate entries in `dict` on repeated calls.
-- #170: Protect against grammar/switch divergence in Duration parsing.
-- #105: `dict` global in `lily.ts` has vague name and opaque nested-array type.
-- #106: `ranges` triple-nested array in `lily.ts` lacks semantic type.
-- #107: `processLilypond()` mutates global variables instead of returning parsed data.
+- [#178](https://github.com/wainwmr/spem-player/issues/178) — (Todo) `processLilypond()` accumulates duplicate entries in `dict` on repeated calls.
+- [#170](https://github.com/wainwmr/spem-player/issues/170) — (Todo) Protect against grammar/switch divergence in Duration parsing.
+- [#105](https://github.com/wainwmr/spem-player/issues/105) — (Todo) `dict` global in `lily.ts` has vague name and opaque nested-array type.
+- [#106](https://github.com/wainwmr/spem-player/issues/106) — (Todo) `ranges` triple-nested array in `lily.ts` lacks semantic type.
+- [#107](https://github.com/wainwmr/spem-player/issues/107) — (Todo) `processLilypond()` mutates global variables instead of returning parsed data.
 - Item [#139](https://github.com/wainwright1000/spem-tools/issues/139) — (Todo) processLilypond takes ~2.3s in full Vitest suite vs 0.7s isolated — parallel CPU contention?
 - Item [#138](https://github.com/wainwright1000/spem-tools/issues/138) — (Todo) barCount uses Math.floor(barCount) - 1 in processLilypond — the -1 subtraction is undocumented
