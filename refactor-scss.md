@@ -1,4 +1,4 @@
-﻿- **Generated:** 2026-05-04 09:18 local time
+- **Generated:** 2026-05-04 09:18 local time
 - **Updated:** 2026-05-12 22:45:56
 - **Commit:** `ec8ce9f`
 - **Scope:** `src/scss/style.scss` (active source), `src/scss/style.css` and `src/scss/style.css.map` (deleted in #194)

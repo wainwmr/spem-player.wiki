@@ -1,4 +1,4 @@
-﻿- **Generated:** 2026-05-10 09:18 local time
+- **Generated:** 2026-05-10 09:18 local time
 - **Updated:** 2026-05-16 12:26:41 local
 - **Commit:** `9b6bc37`
 - **Scope:** All score SVGs in `src/scores/` (Hugh Keyte and OUP editions)
