@@ -17,9 +17,8 @@ When the user asks you to find content from a prior session:
 For post-compaction audit (finding mistakes made after a context compaction),
 use `method-recover.md` instead.
 
-**Current scope:** Claude Code session logs only. Kimi support is planned.
-For Kimi logs, follow the manual steps in `method-recover.md` until the
-extension is implemented.
+**Supported agents:** Claude Code and Kimi. Pass `--agent kimi` to
+`recover_extract.py` for Kimi sessions.
 
 ## Steps
 
@@ -27,6 +26,7 @@ extension is implemented.
 
    ```console
    python "C:/Users/Andrew/.local/bin/recover_extract.py" --list-sessions --lookback 240
+   python "C:/Users/Andrew/.local/bin/recover_extract.py" --list-sessions --agent kimi --lookback 240
    ```
 
    Output shows modification time, size, and filename for each session.
@@ -60,7 +60,7 @@ extension is implemented.
       generic words like "the" or "when".
 
    2. For each keyword, run this exact command:
-      python "C:/Users/Andrew/.local/bin/recover_extract.py" --search KEYWORD --session "SESSION_PATH"
+      python "C:/Users/Andrew/.local/bin/recover_extract.py" --search KEYWORD --session "SESSION_PATH" --agent AGENT
 
    3. Evaluate the results:
       - 0 matches: try a variant or synonym and continue.
