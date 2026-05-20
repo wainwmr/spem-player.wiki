@@ -268,15 +268,15 @@ intended selection, throttle or debounce the handler.
 
 ## Already tracked
 
-- **#91** — can scroll up and down a tiny bit in score.
-- **#92** — Forced reflow while executing JavaScript took 36ms.
-- **#98** — loop() never finishes after playing to the end of spem. Fix in PR #272.
-- **#176** — `getBarFromTime` / `getTimeFromBar` return 0 at final boundary.
-- **#177** — Fixed in PR #206.
-- **#235** — parseURL sets NaN state when URL bar or choir parameters are non-numeric.
-- **#236** — `?dark=0` URL parameter has no effect; page always loads in dark mode.
-- **#237** — Score displays ALC choir labels when CotE recording is selected.
-- **#240** — ArrowUp and ArrowDown scroll page while changing choir.
-- **#241** — parseURL uses ALC intro beats for initial bar when CotE recording requested.
-- **#93** / **#268** — TODO at line 74 removed in PR #284 (pending merge). Marker count dropped from 11 to 10 after merge.
+- Ticket [#91](https://github.com/wainwmr/spem-player/issues/91) — can scroll up and down a tiny bit in score.
+- Ticket [#92](https://github.com/wainwmr/spem-player/issues/92) — Forced reflow while executing JavaScript took 36ms.
+- Ticket [#98](https://github.com/wainwmr/spem-player/issues/98) — loop() never finishes after playing to the end of spem. Fix in PR #272.
+- Ticket [#176](https://github.com/wainwmr/spem-player/issues/176) — `getBarFromTime` / `getTimeFromBar` return 0 at final boundary.
+- Ticket [#177](https://github.com/wainwmr/spem-player/issues/177) — Fixed in PR #206.
+- Ticket [#235](https://github.com/wainwmr/spem-player/issues/235) — parseURL sets NaN state when URL bar or choir parameters are non-numeric.
+- Ticket [#236](https://github.com/wainwmr/spem-player/issues/236) — `?dark=0` URL parameter has no effect; page always loads in dark mode.
+- Ticket [#237](https://github.com/wainwmr/spem-player/issues/237) — Score displays ALC choir labels when CotE recording is selected.
+- Ticket [#240](https://github.com/wainwmr/spem-player/issues/240) — ArrowUp and ArrowDown scroll page while changing choir.
+- Ticket [#241](https://github.com/wainwmr/spem-player/issues/241) — parseURL uses ALC intro beats for initial bar when CotE recording requested.
+- Ticket [#93](https://github.com/wainwmr/spem-player/issues/93) / Ticket [#268](https://github.com/wainwmr/spem-player/issues/268) — TODO at line 74 removed in PR #284 (pending merge). Marker count dropped from 11 to 10 after merge.
 - Item [#51](https://github.com/wainwright1000/spem-tools/issues/51) — (Todo) touchmove bound to handleCanvasClick
