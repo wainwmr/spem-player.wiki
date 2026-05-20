@@ -11,6 +11,7 @@ Agents should read the relevant architecture page before specifying or working o
 | Audio | [Audio and Playback Controls](Architecture-Controls) | `MusicControls.ts` | per-file |
 | Canvas | [Canvas Overview](Architecture-Canvas) | `MusicCanvas.ts`, `MusicElement.ts`, `index.ts` | per-file |
 | Config | [Config](Architecture-Config) | `spem.json`, `public/site.webmanifest`, `common.ts`, `config.ts` | per-file |
+| Config | [Config](Architecture-Config) | `public/spem.json`, `.postcssrc.json`, `package.json` | group-json |
 | Controls | [Audio and Playback Controls](Architecture-Controls) | `MusicControls.ts`, `MusicElement.ts`, `index.ts` | per-file |
 | Docs | | `AGENTS.md`, `AGENTS-LOCAL.md`, `README.md` | manual |
 | Lily | [Scores and SVG Rendering](Architecture-Scores) | `lily.ts`, `music-classes.ts` | per-file |
