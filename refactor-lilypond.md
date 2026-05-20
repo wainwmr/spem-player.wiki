@@ -157,6 +157,7 @@ No missing files were detected in any variant. A full bar-by-bar count was not p
 
 3. **OUP SVG post-processing viability.**
 If OUP were ever enabled in the UI, its SVGs would need post-processing for part annotation. However, OUP disables `pointAndClickOn`, so `postprocessSvg.py` would fail to identify part boundaries. Investigation needed: can the post-processor be adapted to work without point-and-click anchors (e.g., by Y-coordinate clustering), or must OUP switch to `pointAndClickOn`?
+**Tracked:** Item [#173](https://github.com/wainwright1000/spem-tools/issues/173)
 **Related:** Ticket [#300](https://github.com/wainwmr/spem-player/issues/300)
 
 ## Already tracked
