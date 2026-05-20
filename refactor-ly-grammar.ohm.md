@@ -94,10 +94,10 @@ Handler: none.
    The grammar was validated against Hugh Keyte `spem.ly` only. The OUP edition may contain different accidentals, articulations, or other constructs not covered by the current grammar.
 
 2. **`#(...)` lexification edge cases.**
-   Workbench #65 questions whether the `#` operator on `fraction` has edge cases. While the operator is redundant in this context, verify that removing it does not change parse behavior for any valid input.
+   Item [#65](https://github.com/wainwright1000/spem-tools/issues/65) questions whether the `#` operator on `fraction` has edge cases. While the operator is redundant in this context, verify that removing it does not change parse behavior for any valid input.
 
 ## 9. Already tracked
 
-- Ticket [#170](https://github.com/wainwmr/spem-player/issues/170) — Protect against grammar/switch divergence in Duration parsing (Todo)
-- Ticket [#287](https://github.com/wainwmr/spem-player/issues/287) — tooling: tidy git-tracking of Ohm grammar build artifacts (Todo)
+- [#170](https://github.com/wainwmr/spem-player/issues/170) — Protect against grammar/switch divergence in Duration parsing (Todo)
+- [#287](https://github.com/wainwmr/spem-player/issues/287) — (Review) tooling: tidy git-tracking of Ohm grammar build artifacts (Todo)
 - Item [#65](https://github.com/wainwright1000/spem-tools/issues/65) — (Todo) `#(...)` lexification edge cases (Spem, Todo)

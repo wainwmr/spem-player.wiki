@@ -128,14 +128,14 @@ Run 2026-05-19 with `npx vitest run --coverage src/test/lily.test.ts`:
 
 ## 9. Already tracked
 
-- Ticket [#105](https://github.com/wainwmr/spem-player/issues/105) - `dict` global in `lily.ts` has vague name and opaque nested-array type (Todo)
-- Ticket [#106](https://github.com/wainwmr/spem-player/issues/106) - `ranges` triple-nested array in `lily.ts` lacks semantic type (Todo)
-- Ticket [#107](https://github.com/wainwmr/spem-player/issues/107) - `processLilypond()` mutates global variables instead of returning parsed data (Todo)
-- Ticket [#138](https://github.com/wainwmr/spem-player/issues/138) - `barCount` uses `Math.floor(barCount) - 1` in `processLilypond` - the `-1` subtraction is undocumented (Todo)
-- Ticket [#170](https://github.com/wainwmr/spem-player/issues/170) - Protect against grammar/switch divergence in Duration parsing (Todo)
-- Ticket [#176](https://github.com/wainwmr/spem-player/issues/176) - `getBarFromTime` and `getTimeFromBar` return 0 at final boundary, breaking audio sync at end of piece (Todo)
-- Ticket [#178](https://github.com/wainwmr/spem-player/issues/178) - `processLilypond()` accumulates duplicate entries in `dict` on repeated calls (Todo)
-- Ticket [#217](https://github.com/wainwmr/spem-player/issues/217) - Split out Lilypond into separate repo (Todo)
-- Ticket [#315](https://github.com/wainwmr/spem-player/issues/315) - bar input clamps to 137 but valid maximum is 139 (Todo) - fix in `lily.ts:340` and `MusicControls.ts:163`
+- [#105](https://github.com/wainwmr/spem-player/issues/105) - `dict` global in `lily.ts` has vague name and opaque nested-array type (Todo)
+- [#106](https://github.com/wainwmr/spem-player/issues/106) - `ranges` triple-nested array in `lily.ts` lacks semantic type (Todo)
+- [#107](https://github.com/wainwmr/spem-player/issues/107) - `processLilypond()` mutates global variables instead of returning parsed data (Todo)
+- [#138](https://github.com/wainwmr/spem-player/issues/138) - (closed — duplicate) `barCount` uses `Math.floor(barCount) - 1` in `processLilypond` - the `-1` subtraction is undocumented (Todo)
+- [#170](https://github.com/wainwmr/spem-player/issues/170) - Protect against grammar/switch divergence in Duration parsing (Todo)
+- [#176](https://github.com/wainwmr/spem-player/issues/176) - `getBarFromTime` and `getTimeFromBar` return 0 at final boundary, breaking audio sync at end of piece (Todo)
+- [#178](https://github.com/wainwmr/spem-player/issues/178) - `processLilypond()` accumulates duplicate entries in `dict` on repeated calls (Todo)
+- [#217](https://github.com/wainwmr/spem-player/issues/217) - Split out Lilypond into separate repo (Todo)
+- [#315](https://github.com/wainwmr/spem-player/issues/315) - (In Progress) bar input clamps to 137 but valid maximum is 139 (Todo) - fix in `lily.ts:340` and `MusicControls.ts:163`
 - Item [#139](https://github.com/wainwright1000/spem-tools/issues/139) - (Todo) `processLilypond` takes ~2.3s in full Vitest suite vs 0.7s isolated (Spem, Todo)
 - Item [#55](https://github.com/wainwright1000/spem-tools/issues/55) - (Todo) `lastNote` and `lastDuration` closure state (Spem, Todo)

@@ -76,7 +76,7 @@ Import sites:
 
 ## Investigation items
 
-1. ~~Bar input clamps to `barCount - 1` (line 163) but the valid bar range may include `barCount`. Is this the root cause of Workbench #121? `barCount` is derived from `processLilypond()` as `Math.floor(barCount) - 1` (Workbench #138), so the interaction between these two `-1` subtractions is unclear.~~ Resolved: both `-1` subtractions are confirmed bugs. `lily.ts` gives `barCount = 138` instead of 139; `MusicControls.ts` clamps to `barCount - 1 = 137`. Fix tracked in Ticket #315.
+1. ~~Bar input clamps to `barCount - 1` (line 163) but the valid bar range may include `barCount`. Is this the root cause of Item [#121](https://github.com/wainwright1000/spem-tools/issues/121)? `barCount` is derived from `processLilypond()` as `Math.floor(barCount) - 1` (Item [#138](https://github.com/wainwright1000/spem-tools/issues/138)), so the interaction between these two `-1` subtractions is unclear.~~ Resolved: both `-1` subtractions are confirmed bugs. `lily.ts` gives `barCount = 138` instead of 139; `MusicControls.ts` clamps to `barCount - 1 = 137`. Fix tracked in [#315](https://github.com/wainwmr/spem-player/issues/315).
 
 ## Already tracked
 
@@ -84,6 +84,7 @@ Import sites:
 - [#298](https://github.com/wainwmr/spem-player/issues/298) — Centre playhead on current note (In Progress)
 - Item [#60](https://github.com/wainwright1000/spem-tools/issues/60) — (Todo) Audio load failure handling (Spem, Todo)
 - Item [#121](https://github.com/wainwright1000/spem-tools/issues/121) — (closed — completed) Bar input clamps to 137 but bar 139 is valid (closed — superseded by [#315](https://github.com/wainwmr/spem-player/issues/315))
+- Item [#138](https://github.com/wainwright1000/spem-tools/issues/138) — (Todo) barCount uses Math.floor(barCount) - 1 in processLilypond — the -1 subtraction is undocumented
 - [#315](https://github.com/wainwmr/spem-player/issues/315) — (In Progress) bar input clamps to 137 but valid maximum is 139 (Todo)
 - Item [#132](https://github.com/wainwright1000/spem-tools/issues/132) — (Todo) Font loading is render-blocking (Spem, Todo)
 - [#203](https://github.com/wainwmr/spem-player/issues/203) — disconnectedCallback leaves canvas listeners and breaks reconnect (Todo) — same root cause in MusicCanvas.ts

@@ -33,7 +33,7 @@
 
 ## 2. Code character
 
-Small, stable domain model. Last meaningful change was 2026-05-11 (knip/dead code removal). Prior change was 2026-05-03 (copyright year update). The double-dot duration formula was fixed in Ticket [#229](https://github.com/wainwmr/spem-player/issues/229).
+Small, stable domain model. Last meaningful change was 2026-05-11 (knip/dead code removal). Prior change was 2026-05-03 (copyright year update). The double-dot duration formula was fixed in [#229](https://github.com/wainwmr/spem-player/issues/229).
 
 Style is imperative with loose equality (`!=`) in several places. No TODO, FIXME, or HACK markers.
 
@@ -161,7 +161,7 @@ Parameters are implicitly typed. Add explicit types: `constructor(duration: stri
 
 ### 1. Triple-dot duration accuracy
 
-The dotted duration formula `this.sfths * (2 - 0.5 ** this.dotted.length)` was fixed for double-dot in Ticket [#229](https://github.com/wainwmr/spem-player/issues/229). Verify correctness for triple dots and beyond. Does the LilyPond source contain any triple-dotted notes?
+The dotted duration formula `this.sfths * (2 - 0.5 ** this.dotted.length)` was fixed for double-dot in [#229](https://github.com/wainwmr/spem-player/issues/229). Verify correctness for triple dots and beyond. Does the LilyPond source contain any triple-dotted notes?
 
 ### 2. Duration switch coverage
 
@@ -169,7 +169,7 @@ The `Duration` switch covers `\longa`, `\breve`, `1`, `2`, `4`, `8`, `16`, `32`,
 
 ## 9. Already tracked
 
-- Ticket [#229](https://github.com/wainwmr/spem-player/issues/229) — fixed double-dot duration formula.
-- Ticket [#105](https://github.com/wainwmr/spem-player/issues/105) — `dict` global in `lily.ts` has vague name (related consumption path).
+- [#229](https://github.com/wainwmr/spem-player/issues/229) — (closed — completed) fixed double-dot duration formula.
+- [#105](https://github.com/wainwmr/spem-player/issues/105) — (Todo) `dict` global in `lily.ts` has vague name (related consumption path).
 - Item [#159](https://github.com/wainwright1000/spem-tools/issues/159) — (Todo) Triple-dot duration accuracy in music-classes.ts
 - Item [#160](https://github.com/wainwright1000/spem-tools/issues/160) — (Todo) Duration switch coverage gap in music-classes.ts
