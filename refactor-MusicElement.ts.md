@@ -1,5 +1,5 @@
 - **Generated:** 2026-05-19 20:03 UTC
-- **Updated:** 2026-05-19 20:03 UTC
+- **Updated:** 2026-05-20 01:20 UTC
 - **Commit:** c0b846e
 - **Scope:** src/ts/MusicElement.ts
 - **Target file hash:** 01dc3d6eb08b4da4044e0d13b7d981cc87599fa63a621434e5abba2fad53a8ef
@@ -258,7 +258,15 @@ attached to a canvas that is no longer in the DOM.
 **What would confirm this:** simulate a disconnect during `#init()` and inspect
 `this.canvas.isConnected` after the promise settles.
 
-### C. fireEvent rapid firing under rapid attribute changes
+### C. toNum max===0 latent clamping bug
+
+**Status:** unprocessed
+
+`toNum()` in `common.ts` uses `if (max)` to decide whether to clamp. When `max` is `0`, the condition is falsy and clamping is skipped. No current caller passes `max === 0` (`config.choirs[0].length - 1 = 7`, `config.parts.length - 1 = 4`, `config.recording.length - 1 = 1`), so the bug is latent.
+
+**What would confirm this:** add a test that calls `toNum(5, true, 0)` and assert the result is `0` (currently it returns `5`).
+
+### D. fireEvent rapid firing under rapid attribute changes
 
 **Status:** unprocessed
 
