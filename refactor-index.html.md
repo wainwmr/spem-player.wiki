@@ -156,7 +156,7 @@ Measure first paint timing before and after the change to quantify the impact.
 
 ## Already tracked
 
-- Ticket [#292](https://github.com/wainwmr/spem-player/issues/292) — Fix help panel copyright showing single year instead of range — help panel content
-- Ticket [#297](https://github.com/wainwmr/spem-player/issues/297) — Replace HELP text with ? icon — help button text
-- Ticket [#10](https://github.com/wainwmr/spem-player/issues/10) — Hitting space or arrows on iPad wiggles the page — viewport and scroll behaviour
+- [#292](https://github.com/wainwmr/spem-player/issues/292) — (Review) Fix help panel copyright showing single year instead of range — help panel content
+- [#297](https://github.com/wainwmr/spem-player/issues/297) — (In Progress) Replace HELP text with ? icon — help button text
+- [#10](https://github.com/wainwmr/spem-player/issues/10) — (Todo) Hitting space or arrows on iPad wiggles the page — viewport and scroll behaviour
 - Item [#132](https://github.com/wainwright1000/spem-tools/issues/132) — (Todo) Font loading is render-blocking — evaluate preload or font-display
