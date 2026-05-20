@@ -12,7 +12,7 @@
 </div>
 
 - **Generated:** 2026-05-19 21:12 UTC
-- **Updated:** 2026-05-19 21:12 UTC
+- **Updated:** 2026-05-20 10:15 UTC
 - **Commit:** c0b846e
 - **Scope:** src/ohmjs/ly-grammar.ohm
 - **Target file hash:** 64dee76d9d005931734bd8475d0526f5c2060323e9e5651971f2a5a7360f168f
@@ -22,7 +22,7 @@
 - Refactor items: 6
 - Investigation items: 2
 - Bugs filed: 0
-- Audited: 2026-05-19
+- Audited: 2026-05-20
 
 ## 1. File-level summary
 
