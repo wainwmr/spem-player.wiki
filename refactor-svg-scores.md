@@ -5,6 +5,13 @@
 - **Status note (2026-05-15):** PR #271 (`andrew/94-build-scores`) proposes removing all 32 SVGs from the git index. **Not yet merged as of 2026-05-16.** SVGs are still tracked in git.
 - **Status note (2026-05-16):** PR #284 (`andrew/268-svg-dedup`) regenerates all 16 Hugh Keyte SVGs with path deduplication via `<defs>`/`<use>`. Representative reduction: Choir I A modern 1.40 MB → 1.01 MB (~28%). Pending merge.
 
+## Summary
+
+- Refactor items: 3
+- Investigation items: 3
+- Bugs filed: 0
+- Audited: 2026-05-20
+
 ## Group-level summary
 
 The repository contains 32 generated score SVGs (16 Hugh Keyte + 16 OUP), split evenly between early (mensural) and modern notation variants. All SVGs are tracked in git. Only the Hugh Keyte SVGs are built by the current build script and loaded by the application. The OUP SVGs are present but never consumed.

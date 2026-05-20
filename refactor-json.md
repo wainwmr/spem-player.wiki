@@ -3,6 +3,13 @@
 - **Commit:** 015f411
 - **Scope:** public/spem.json, .postcssrc.json, tsconfig.json, package.json, package-lock.json, scripts/board_baseline.json, scripts/marker_registry.json, temp/assigned.json, temp/board.json, probes/board-items.json, probes/fields.json
 
+## Summary
+
+- Refactor items: 2
+- Investigation items: 3
+- Bugs filed: 0
+- Audited: 2026-05-20
+
 ## Group-level summary
 
 The repository contains eleven JSON files in three categories.

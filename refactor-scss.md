@@ -3,6 +3,13 @@
 - **Commit:** `ec8ce9f`
 - **Scope:** `src/scss/style.scss` (active source), `src/scss/style.css` and `src/scss/style.css.map` (deleted in #194)
 
+## Summary
+
+- Refactor items: 4
+- Investigation items: 3
+- Bugs filed: 0
+- Audited: 2026-05-20
+
 ## Group-level summary
 
 The application has one SCSS source file (`style.scss`) that is imported by `index.ts` and compiled by Vite at build time. Two generated artifacts (`style.css` and `style.css.map`) are also present in `src/scss/` but are stale and structurally diverged from the source. The CSS has a different theme architecture (light-mode default with `prefers-color-scheme` media query) than the SCSS (dark-mode default with `.light-theme` override).

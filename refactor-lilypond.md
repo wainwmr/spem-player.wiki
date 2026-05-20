@@ -2,6 +2,13 @@
 - **Commit:** `9b6bc37`
 - **Scope:** All `.ly` files in `src/lilypond/` (Hugh Keyte and OUP editions)
 
+## Summary
+
+- Refactor items: 4
+- Investigation items: 4
+- Bugs filed: 0
+- Audited: 2026-05-20
+
 ## Group-level summary
 
 The Spem Player repository contains 41 LilyPond source files organised into two independent editions (Hugh Keyte and OUP), each with two notation variants (early and modern). Only the Hugh Keyte edition is consumed by the application. The OUP edition is present in full — source files, generated SVG scores, and lyrics — but is never built, never parsed by the Ohm grammar, and never loaded by the UI. This makes the OUP corpus dead data.
