@@ -39,15 +39,18 @@ require no dev tools.
 
    Delete any leftover probe files from a prior session.
 
-4. Look up target in Architecture.md.
+4. Determine treatment.
 
-   Read `wiki/Architecture.md`. Find the row(s) whose Related files column
-   matches the target file(s).
+   Read `tests-local/bughunt-queue.json`. The entry for the current target
+   has a `treatment` field. Use that as the primary source.
 
-   - If not found: default to `per-file`, tell the user, ask for confirmation
-     before proceeding.
-   - If multiple rows with conflicting treatments: apply tiebreaker
-     (per-file > group-\*). Record the conflict in HANDOVER.
+   - If `treatment` is present and not empty: use it. Skip Architecture.md lookup.
+   - If `treatment` is missing or empty: fall back to `wiki/Architecture.md`.
+     Find the row(s) whose Related files column matches the target file(s).
+     - If not found: default to `per-file`, tell the user, ask for confirmation
+       before proceeding.
+     - If multiple rows with conflicting treatments: apply tiebreaker
+       (per-file > group-\*). Record the conflict in HANDOVER.
 
 5. Note treatment and architecture page.
 
