@@ -182,6 +182,8 @@ Import sites:
   TypeError when advancing through bars with no notes *(Todo)*
 - **[#245](https://github.com/wainwmr/spem-player/issues/245)** — Duplicate
   animation loops waste CPU and shimmer fails to restart on reconnect *(Todo)*
+- Item [#154](https://github.com/wainwright1000/spem-tools/issues/154) — (Todo) MusicCanvas.ts play() lacks isLooping guard — duplicate rAF loops possible
+- Item [#155](https://github.com/wainwright1000/spem-tools/issues/155) — (Todo) Does moveToPosition() in MusicCanvas.ts cause observable state desync?
 - **[#190](https://github.com/wainwmr/spem-player/issues/190)** — Dead code in
   MusicCanvasWatcher.ts handleCanvasHover *(Todo)*
 - Item [#51](https://github.com/wainwright1000/spem-tools/issues/51) — (Todo) touchmove bound to handleCanvasClick

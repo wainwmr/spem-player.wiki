@@ -290,3 +290,6 @@ stress test and measure events per second.
 - Item [#61](https://github.com/wainwright1000/spem-tools/issues/61) — (Todo) setBar() accepts out-of-range bar values
 - Item [#128](https://github.com/wainwright1000/spem-tools/issues/128) — (Todo) Async reconnect race during #init() may leave listeners on a
   detached canvas
+- Item [#156](https://github.com/wainwright1000/spem-tools/issues/156) — (Todo) config.choirs[0] hardcoding — latent divergence risk if recording choir counts differ
+- Item [#157](https://github.com/wainwright1000/spem-tools/issues/157) — (Todo) toNum() treats max===0 as no-max — latent clamping bug
+- Item [#158](https://github.com/wainwright1000/spem-tools/issues/158) — (Todo) fireEvent() called on every attribute change — rapid-fire event storm under held keys
