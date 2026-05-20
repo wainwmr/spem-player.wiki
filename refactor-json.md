@@ -1,4 +1,4 @@
-- **Generated:** 2026-05-10 09:18 local time
+﻿- **Generated:** 2026-05-10 09:18 local time
 - **Updated:** 2026-05-16 17:21 local time
 - **Commit:** 015f411
 - **Scope:** public/spem.json, .postcssrc.json, tsconfig.json, package.json, package-lock.json, scripts/board_baseline.json, scripts/marker_registry.json, temp/assigned.json, temp/board.json, probes/board-items.json, probes/fields.json

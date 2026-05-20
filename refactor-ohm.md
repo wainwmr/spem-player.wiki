@@ -1,4 +1,4 @@
-- **Generated:** 2026-05-10 09:18 local time
+﻿- **Generated:** 2026-05-10 09:18 local time
 - **Commit:** `9b6bc37`
 - **Scope:** `src/ohmjs/ly-grammar.ohm`, `src/ohmjs/ly-grammar.ohm-bundle.js`, `src/ohmjs/ly-grammar.ohm-bundle.d.ts`
 
