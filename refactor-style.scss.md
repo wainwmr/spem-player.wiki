@@ -51,6 +51,8 @@ Skip:
 
 The SCSS is compiled once per `npm run build` invocation and once when the Vite dev server starts. In production, the compiled CSS is loaded once per page load. No runtime recompilation occurs.
 
+Import path: `index.ts` imports `./src/scss/style.scss`, which triggers Vite's Sass compilation. The compiled CSS is injected into the DOM as a `<style>` block. Event handlers in `MusicControls.ts` and `MusicCanvas.ts` may trigger class changes that invoke CSS transitions defined in this file.
+
 ## Refactor items
 
 1. **Quote the font name.** Line 7: `font-family: Helvetica neue;` should be `font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;`.
