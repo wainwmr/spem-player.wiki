@@ -36,13 +36,15 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
    expected. Use these locations for your own session or another agent's.
 
    - **Kimi:** most recent `wire.jsonl` under `~/.kimi/sessions/` by modification
-     time.
+     time. Run `python C:/Users/Andrew/.local/bin/recover_extract.py --list-sessions --agent kimi`
+     to get a sorted list. This list is sufficient — do not also use `ls` or `find` to enumerate sessions.
 
    - **Claude Code:** most recent `.jsonl` in `~/.claude/projects/<slug>/` where
      `<slug>` is derived from the working directory by replacing non-alphanumeric
      characters with dashes (e.g. `C:\Users\Andrew\Spem` → `C--Users-Andrew-Spem`).
-     Run `python ~/.local/bin/recover_extract.py --list-sessions --agent claude`
-     to get a sorted list of recent session files.
+     Run `python C:/Users/Andrew/.local/bin/recover_extract.py --list-sessions --agent claude`
+     to get a sorted list of recent session files. This list is sufficient — do not
+     also use `ls` or `find` to enumerate sessions.
 
    - **Copilot:** transcripts live under VS Code's workspace storage —
      `%APPDATA%\Code\User\workspaceStorage\<workspace-hash>\GitHub.copilot-chat\transcripts\`
@@ -54,11 +56,13 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
      **Do not use `debug-logs/`** in the same parent — it contains only startup
      diagnostics, not conversation content.
 
-   Use `~/.local/bin/session_parse.py` for all parsing. Do not hand-roll logic.
+   Use `C:/Users/Andrew/.local/bin/session_parse.py` for all parsing. Do not hand-roll logic.
+   Do not use `tail`, `cat`, or `grep` directly on `wire.jsonl` or `.jsonl` session files —
+   the raw output is unreadable JSON blobs. The extractor is the only correct tool.
 
 2. Detect the context-loss event.
 
-   - Run `python ~/.local/bin/recover_extract.py --session <path> --agent claude` against
+   - Run `python C:/Users/Andrew/.local/bin/recover_extract.py --session <path> --agent <kimi|claude>` against
      the most recent session. The output reports the last compaction boundary if one exists.
      If no boundary appears, repeat against the next session in the list from step 1.
 
@@ -99,7 +103,7 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
 
 3. Reconstruct the interrupted operation.
 
-   Run `~/.local/bin/recover_extract.py` (compaction audit mode) against the
+   Run `C:/Users/Andrew/.local/bin/recover_extract.py` (compaction audit mode) against the
    session file located in step 1. The script does a single streaming pass and
    produces a compact report (typically 1–2 KB) covering:
 
@@ -109,7 +113,7 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
    - Any handover file write detected before compaction.
 
    ```console
-   python ~/.local/bin/recover_extract.py --session <path> --hours 1
+   python C:/Users/Andrew/.local/bin/recover_extract.py --session <path> --hours 1
    ```
 
    Increase `--hours` if the last prompt before compaction is ambiguous
