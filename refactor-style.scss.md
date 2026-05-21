@@ -1,121 +1,83 @@
 - **Generated:** 2026-05-04 09:18 local time
-- **Updated:** 2026-05-12 22:45:56
-- **Commit:** `ec8ce9f`
-- **Scope:** `src/scss/style.scss` (active source), `src/scss/style.css` and `src/scss/style.css.map` (deleted in #194)
+- **Updated:** 2026-05-21
+- **Commit:** `451ee0e`
+- **Scope:** `src/scss/style.scss`
+- **Target file hash:** `7c326c75426dd675d8dbd3380f487936d3f360fd`
 
 ## Summary
 
-- Refactor items: 4
+- Refactor items: 5
 - Investigation items: 3
-- Bugs filed: 0
-- Audited: 2026-05-20
+- Bugs filed: 1
+- Audited: 2026-05-21
 
-## Overview
+## File-level summary
 
-The application has one SCSS source file (`style.scss`) that is imported by `index.ts` and compiled by Vite at build time. Two generated artifacts (`style.css` and `style.css.map`) are also present in `src/scss/` but are stale and structurally diverged from the source. The CSS has a different theme architecture (light-mode default with `prefers-color-scheme` media query) than the SCSS (dark-mode default with `.light-theme` override).
+`src/scss/style.scss` is the sole SCSS source file. It is imported by `index.ts` and compiled by Vite at build and dev time. It defines CSS custom properties for the dark/light theme, layout for custom elements (`music-score`, `music-canvas`, `music-controls`, `music-canvas-watcher`), header and help panel styling, spinner animations, and the feedback modal introduced in #175. No other SCSS or CSS source files exist.
 
-Additionally, `index.html` contains invalid markup: a `<style>` element with a `src` attribute, which browsers ignore.
+Consumption path: imported by `index.ts`; Vite processes it into the bundled CSS.
 
-## File inventory
+## Code character
 
-- `src/scss/style.scss` (10 004 bytes, UTF-8, last modified 2026-05-12 22:45) — Source of truth. Imported by `index.ts` via Vite. Defines dark mode as default, light mode via `body.light-theme`.
-- `src/scss/style.css` (10 629 bytes, UTF-8, last modified 2026-05-03 00:47) — Generated artifact. **Stale by ~14 hours.** Structurally diverged from SCSS: uses light mode as default, dark mode via `body.dark-theme`, and includes `@media (prefers-color-scheme: dark)`.
-- `src/scss/style.css.map` (4 162 bytes, UTF-8, last modified 2026-04-29 16:59) — Generated source map. **Stale by ~4 days.** Likely invalid for the current SCSS.
+- Single monolithic file (686 lines) with no modular splitting
+- Deep nesting (up to 4 levels inside `music-score` and `#feedback-modal`)
+- Mix of element selectors (`header`, `body`), ID selectors (`#backdrop`), and class selectors (`.star-rating`)
+- Four separate `body` rule blocks that could be consolidated
+- Some dead code (duplicate `height` on `music-score`, stale `// BUG` comment)
+- SCSS variables (`$offset`, `$duration`) used only for spinner animations
 
-## Static errors
+## Markers and attack vectors
 
-### Invalid HTML in `index.html`
+- **BUG** (line 7): `font-family: Helvetica neue;` — unquoted font name prevents browsers from matching `Helvetica Neue`
+- **BUG** (line 361): `// BUG: looks ugly when Bar wraps to next line` — references [#99](https://github.com/wainwmr/spem-player/issues/99), closed as "Can't reproduce" but comment remains
+- **DEAD CODE** (lines 275, 286): `music-score` declares `height: 50%` then overrides it with `height: 350px`
+- **UNUSED CLASS** (line ~2084 in `index.html`): `<header class="header">` — `.header` is not targeted in the SCSS
 
-Line 18 of `index.html` contains:
+## Test coverage
 
-```html
-<style src="src/scss/style.scss"></style>
+No direct SCSS unit tests exist. Visual regression is covered indirectly by Playwright e2e tests. The build pipeline compiles the SCSS; compilation errors would fail `npm run build`.
 
-The `<style>` element does not support a `src` attribute per the HTML specification. Browsers ignore this attribute, so the SCSS is not loaded via this tag. The actual loading happens through `index.ts` (`import './src/scss/style.scss'`), which Vite processes correctly. The invalid `<style>` tag is harmless but incorrect and may confuse developers or future tools.
+Must test:
 
-### Generated artifact desync
+- Build succeeds without SCSS compilation warnings
+- Compiled CSS contains quoted font names after fix
+- Feedback modal renders correctly at mobile viewport widths
 
-The SCSS was last edited on 2026-05-03 at 14:51. The CSS was generated on 2026-05-03 at 00:47, approximately 14 hours earlier. The source map is even older (2026-04-29). Both artifacts do not reflect the latest SCSS content.
+Skip:
 
-### Theme architecture divergence
+- Pixel-perfect colour matching (too brittle across browsers)
 
-The SCSS and CSS have inverted default themes:
+## Call frequency
 
-#### SCSS (`style.scss`)
-
-- `body` = dark mode
-- `body.light-theme` = light mode override
-
-#### CSS (`style.css`)
-
-- `body` = light mode
-- `body.dark-theme` = dark mode override
-- `@media (prefers-color-scheme: dark)` = auto-detect dark mode at OS level
-
-This means the CSS cannot have been generated from the current SCSS. Either:
-
-- The CSS was generated from an older version of the SCSS that had a different architecture, or
-- The CSS was hand-edited after generation.
-
-The application code (`MusicCanvas.ts`) checks for `document.body.classList.contains("light-theme")`, which matches the SCSS architecture, not the CSS architecture. If someone were to load the CSS directly (bypassing Vite), the theme logic would behave differently.
-
-## Theme variable analysis
-
-All CSS custom properties defined in `style.scss` are consumed somewhere in the stylesheet:
-
-- `--color-background`, `--color-text`, `--color-title`, `--color-highlight` — used in body and theme overrides
-- `--color-border`, `--color-background-lighter`, `--color-active-button`, `--color-score-highlight` — used in buttons, borders, and highlights
-- `--color-c1` through `--color-c8` — used in choir colour strokes and animations
-- `--font` — used in `music-score svg text`
-
-No orphan CSS custom properties were identified.
-
-## Selector usage
-
-The SCSS contains selectors that target elements present in `index.html` and custom elements:
-
-- `header`, `.title-group`, `.logo`, `.title`, `#info`, `.help-button`, `.tooltip`, `.tooltiptext`, `.header-spacer` — all present in `index.html`
-- `#help`, `table`, `th`, `td`, `em`, `p`, `a`, `#recordings`, `.help-footer`, `.bmc-wrapper`, `.copyright`, `.version` — all present in `#help` markup
-- `.viewportDiv`, `#backdrop`, `.split-container`, `music-score`, `music-canvas`, `.splitter` — present in `index.html`
-- `music-controls`, `#playpausebutton`, `#spinner`, `.path`, `label`, `input`, `select` — present in `MusicControls.ts` (rendered DOM)
-- `music-canvas-watcher`, `.statusspacer` — present in `MusicCanvasWatcher.ts`
-- `.hide` — dynamically added/removed by `MusicCanvasWatcher.ts`
-
-**One potential unused class:** The `<header>` element in `index.html` has `class="header"`, but the SCSS uses the element selector `header` rather than `.header`. The class attribute may be redundant.
-
-## Generated artifact integrity
-
-The CSS contains vendor prefixes (`-webkit-`, `-moz-`, `-ms-`) that are absent from the SCSS. This is normal for generated CSS (autoprefixer), but the presence of these prefixes combined with the theme architecture divergence confirms that the CSS was generated by a tool chain, then possibly modified, or generated from a different source version.
-
-The source map (`style.css.map`) is four days older than the CSS and cannot be valid for either the current SCSS or the current CSS.
+The SCSS is compiled once per `npm run build` invocation and once when the Vite dev server starts. In production, the compiled CSS is loaded once per page load. No runtime recompilation occurs.
 
 ## Refactor items
 
-1. **Remove or fix the invalid `<style src>` tag.** Either delete the line from `index.html` or replace it with a `<link rel="stylesheet">` if a direct CSS link is desired. The current form is non-standard and misleading.
+1. **Quote the font name.** Line 7: `font-family: Helvetica neue;` should be `font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;`.
 
-   **Status:** Fixed in PR #213.
+   **Status:** Filed as [#316](https://github.com/wainwmr/spem-player/issues/316).
 
-2. **Delete stale generated files.** `style.css` and `style.css.map` are stale and structurally diverged. Since Vite compiles `style.scss` on demand during development and at build time, the generated files in `src/scss/` serve no purpose and create confusion. If they must be retained for a specific reason, document that reason in a README.
+2. **Remove dead `height` on `music-score`.** Line 275 sets `height: 50%;` but line 286 overrides it with `height: 350px;`. Remove the dead value.
 
-   **Status:** Fixed in PR #213. Added `.gitignore` entries to prevent re-commit.
+3. **Collapse `border-*` properties on `music-score`.** Lines 283-285 use three separate declarations. Collapse to `border: 4px solid hsla(var(--color-c1), 80%, 55%, 1);`.
 
-3. **Investigate theme architecture history.** Determine whether the CSS's inverted theme architecture (`light` default + `prefers-color-scheme`) was ever intentional. If it represents a planned feature (OS-level dark mode detection), that feature should be ported into the SCSS source. If it represents an abandoned experiment, the CSS should be regenerated from the current SCSS to confirm parity.
+4. **Remove stale `// BUG` comment.** Line 361 references [#99](https://github.com/wainwmr/spem-player/issues/99), closed as "Can't reproduce". The comment is misleading.
 
-4. **Remove redundant `class="header"`.** If `.header` is not used in CSS or JS, remove the class from the `<header>` element in `index.html`.
+5. **Remove redundant `class="header"`.** The `<header>` element in `index.html` has `class="header"` but the SCSS uses the element selector `header`. Remove the unused class.
 
 ## Investigation items
 
 1. **CSS provenance.**
-**Investigation document:** `scripts/investigations/scss-css-provenance.md` (status: unprocessed) The CSS's `@media (prefers-color-scheme: dark)` block and inverted theme defaults are not present in the SCSS. Was this CSS generated from an earlier commit, or was it hand-edited? A `git diff` between an old generated CSS and the current file would clarify.
+   Previously committed `style.css` contained `@media (prefers-color-scheme: dark)` and inverted theme defaults not present in the SCSS. Was it generated from an older commit or hand-edited? Investigation document: `scripts/investigations/scss-css-provenance.md` (status: unprocessed).
 
-2. **Source map validity.**
-**Investigation document:** `scripts/investigations/scss-source-map-validity.md` (status: unprocessed) `style.css.map` is four days old. Does any tool or debugger currently rely on it? Vite generates its own source maps during dev, so the committed `.map` file is likely unused.
+2. **Autoprefixer configuration.**
+   The deleted `style.css` contained vendor prefixes. Are these produced by a PostCSS/autoprefixer step in Vite, or were they added manually? Investigation document: `scripts/investigations/scss-autoprefixer-configuration.md` (status: unprocessed).
 
-3. **Autoprefixer configuration.**
-**Investigation document:** `scripts/investigations/scss-autoprefixer-configuration.md` (status: unprocessed) The CSS contains extensive vendor prefixes. Are these produced by a PostCSS/autoprefixer step configured in Vite, or were they added manually? Checking `vite.config.ts` and `package.json` for PostCSS plugins would answer this.
+3. **Issue #99 closure.**
+   [#99](https://github.com/wainwmr/spem-player/issues/99) was closed as "Can't reproduce" but `.footer` still has `flex-wrap: wrap` and the bug comment remains. Was the reproduction viewport wide enough to avoid wrapping?
 
 ## Already tracked
 
-- [#90](https://github.com/wainwmr/spem-player/issues/90) — (closed — completed) "Better font/graphic for Spem Player title" (likely Done or Ready for Main). This affected header styling and logo sizing.
-- [#155](https://github.com/wainwmr/spem-player/issues/155) — (closed — completed) "Add Prettier for automatic code formatting" (Done). This may have touched the SCSS but does not explain the CSS divergence.
-- Item [#67](https://github.com/wainwright1000/spem-tools/issues/67) — (Todo) CSS provenance.
+- [#90](https://github.com/wainwmr/spem-player/issues/90) — (closed — completed) "Better font/graphic for Spem Player title".
+- [#155](https://github.com/wainwmr/spem-player/issues/155) — (closed — completed) "Add Prettier for automatic code formatting".
+- [#316](https://github.com/wainwmr/spem-player/issues/316) — (Todo) "Unquoted font name Helvetica neue prevents correct font matching".
