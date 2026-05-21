@@ -10,6 +10,8 @@ Canonical 5-bucket definitions for the v3 bug hunt method. Referenced by
 A reproducible failure that a user can encounter during normal use of the
 application. The symptom is observable without reading source code.
 
+**Canonical definition:** See `AGENTS-LOCAL.md`, Issues vs Tickets > Bug definition.
+
 **Disposition:** Create a board ticket. Use the 11-section specification template.
 
 **Examples:**
