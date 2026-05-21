@@ -71,12 +71,15 @@ end, the file is left in place for the next session to read and delete at boot.
    - What we were doing before that, particularly if those tasks were not fully
      completed (there is often a hierarchical stack of tasks leading to
      subtasks, etc., which can result in tasks not being completed)
+
    - What the next steps are
    - Which files (methods, scripts, documentation, etc.) have to be loaded
      into memory for the current task to be completed post-compaction at as
      high a level of quality as possible
+
    - Any changes agreed or in progress but not yet saved, committed, or applied
      (these will be actioned in step 6)
+
    - Open questions, blockers, or decisions pending
    - Any files currently being edited or created
    - Any git state that matters (uncommitted changes, active branches, open PRs)
@@ -121,8 +124,8 @@ end, the file is left in place for the next session to read and delete at boot.
 
    Copy your handover file to its mirror location, then commit:
 
-   - `cp temp/HANDOVER-<AGENT>.md ~/spem-tools/spem/temp/HANDOVER-<AGENT>.md`
-   - `cd ~/spem-tools && git add spem/temp/HANDOVER-<AGENT>.md && git commit -m "handover: HANDOVER-<AGENT>.md"`
+   - `cp temp/HANDOVER-<AGENT>.md C:/Users/Andrew/spem-tools/spem/temp/HANDOVER-<AGENT>.md`
+   - `cd C:/Users/Andrew/spem-tools && git add spem/temp/HANDOVER-<AGENT>.md && git commit -m "handover: HANDOVER-<AGENT>.md"`
 
    Substitute your agent name: `CLAUDE`, `KIMI`, or `COPILOT`. If git reports
    nothing to commit, skip.
@@ -133,8 +136,10 @@ end, the file is left in place for the next session to read and delete at boot.
       beyond this conversation (decisions made, plans written, tasks completed,
       new items on the Workbench). Update or create the relevant memory
       file(s) in `C:\Users\Andrew\.claude\projects\c--Users-Andrew-Spem\memory\`.
+
    2. If a plan was written or significantly revised this session, update the
       project memory file that tracks it.
+
    3. Confirm to the user: "Memory updated: `<filename>` — `<one line>`."
 
 9. If this is emergency mode, go back and do the steps you omitted (1, 2, 6,

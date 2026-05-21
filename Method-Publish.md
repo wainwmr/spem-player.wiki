@@ -40,7 +40,7 @@ Run this from the feature branch.
    - Count items currently in the Review column on the board:
 
      ```console
-     python ~/.local/bin/gh_project_helper.py items --project 2 --owner wainwmr
+     python C:/Users/Andrew/.local/bin/gh_project_helper.py items --project 2 --owner wainwmr
      ```
 
      Filter for `status == "Review"` and count.
@@ -48,6 +48,7 @@ Run this from the feature branch.
    - If count >= limit (queue full):
      - Tell the user: "Review queue has N items (limit is L) — deferring PR for
        `<branch-name>`."
+
      - Push a backup to fork: `git push fork <branch-name>`.
      - Add the `pr park` label to the ticket:
 
@@ -99,7 +100,6 @@ Run this from the feature branch.
    python scripts/lock.py claim <AGENT> <branch-name> publish
    git checkout main
    python scripts/lock.py release
-   ```
 
    If calling from method-work: run only `git checkout main`. The workspace
    lock is already held and will be released at method-work step 15.

@@ -59,7 +59,7 @@ Read every `wiki/Architecture-*.md` page and `wiki/Architecture.md`. For each pa
 Query the GitHub Project board Area field to establish the canonical list of areas:
 
 ```console
-python ~/.local/bin/gh_project_helper.py fields --project 2 --owner wainwmr
+python C:/Users/Andrew/.local/bin/gh_project_helper.py fields --project 2 --owner wainwmr
 ```
 
 Record the current Area options. These are the authoritative areas.
@@ -151,6 +151,5 @@ Record in the handover document:
 - Area changes proposed: <count>
 - Baseline updated: yes / no
 - Working tree clean: yes / no
-```
 
 Delete any temporary draft files created during the audit.

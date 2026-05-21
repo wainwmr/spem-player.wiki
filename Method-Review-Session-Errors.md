@@ -28,21 +28,21 @@ Check the session had activity worth reviewing:
 
 1. Read `temp/PERMISSIONS.md`. Count how many mutating tool calls (WriteFile, StrReplaceFile, Shell, Agent) were recorded. If zero, record "No activity to review" in the handover document and stop.
 2. Note the current branch: `git branch --show-current`.
-3. Verify `session_audit.py` is available: `python ~/.local/bin/session_audit.py --help`. If not found, record the gap and proceed with manual scanning in Step 2.
+3. Verify `session_audit.py` is available: `python C:/Users/Andrew/.local/bin/session_audit.py --help`. If not found, record the gap and proceed with manual scanning in Step 2.
 
 ### Step 2: Collect errors
 
 Gather all failures from the session. The canonical source is the wire.jsonl files in `~/.kimi/sessions/`.
 
-**Shell failures:**
+#### Shell failures
 
 ```console
-python ~/.local/bin/session_audit.py --hours 1
+python C:/Users/Andrew/.local/bin/session_audit.py --hours 1
 ```
 
 This scans `~/.kimi/sessions/` and outputs a JSON file with Shell failures. Read it and list each failure: command, error output, line number in wire.jsonl if available.
 
-**Other tool failures:**
+#### Other tool failures
 
 Write a temporary Python script to scan the current session's wire.jsonl in `~/.kimi/sessions/` for non-Shell tool failures:
 
@@ -82,7 +82,7 @@ for e in errors[:20]:
 
 Run this script. Record the failures in the handover document.
 
-**Unexpected results:**
+#### Unexpected results
 
 Scan the session for tool calls that succeeded but produced unexpected output. Indicators:
 

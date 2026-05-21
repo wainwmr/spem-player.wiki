@@ -27,9 +27,11 @@ Fetch upstream and report repository state. No mutation.
 
    - Mark's commits on `origin/main` not yet in your branch:
      `git log --oneline HEAD..origin/main`
+
    - Your open PRs to Mark's repo with review status:
      `gh pr list --repo wainwmr/spem-player --state open --author @me --json number,title,updatedAt,reviewDecision`
      Flag any with `CHANGES_REQUESTED`.
+
    - Branch divergence against your fork:
      `git rev-list --left-right fork/main...main`
      Report commits ahead and behind.
@@ -67,8 +69,10 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
 
    - Record the hash of the current top stash (if any):
      `git rev-parse stash@{0} 2>$null` (PowerShell) or `git rev-parse stash@{0} 2>/dev/null` (Bash).
+
    - If uncommitted changes exist, push a uniquely identified stash:
      `git stash push -m "sync auto-stash"`.
+
    - Record the new top stash hash after pushing.
 
 4. Rebase current branch onto `origin/main`: `git rebase origin/main`.
@@ -91,6 +95,7 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
    - If it matches, pop it: `git stash pop stash@{0}`.
    - If it does not match (e.g. a pre-existing stash is now at `stash@{0}`), do not pop.
      Report: "Stash not restored: top of stash list does not match the auto-stash created in step 3."
+
    - If `git stash list` is empty, do nothing.
 
    After the stash restore completes (or if no stash was created), release the workspace:
@@ -103,6 +108,7 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
 
    - After the rebase (step 4) and stash restore (step 7), check whether `package-lock.json` changed:
      `git diff --name-only HEAD@{1} HEAD | Select-String package-lock.json`
+
    - If it changed, run `npm install` to sync `node_modules` with the updated lockfile.
    - Report whether `npm install` was run.
 
@@ -110,12 +116,15 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
 
 10. Back up local tooling.
 
-    - Run `python ~/spem-tools/sync_tools.py --auto-commit --agent <AGENT_NAME>`
+    - Run `python C:/Users/Andrew/spem-tools/sync_tools.py --auto-commit --agent <AGENT_NAME>`
       where `<AGENT_NAME>` is CLAUDE, KIMI, or COPILOT depending on which agent you are.
+
     - If the command exits non-zero with a "Warning: 'sync_tools' is already claimed" message,
       another agent is running concurrently. Report this to the user and skip this step.
+
     - This is a safety net against laptop failure. It is idempotent; if `bye` already ran it,
       this step completes instantly.
+
     - Report whether changes were detected and committed.
 
 ## Error handling

@@ -40,7 +40,11 @@ The following directories are excluded from git via `.git/info/exclude`
 shared with upstream. See Git Strategy for the full split.
 
 Files and directories listed here exist only in this clone and are never
-upstreamed:
+upstreamed. They are automatically backed up to `~/spem-tools` — a separate
+git repository on branch `core` — by `sync_tools.py`, which reads
+`.git/info/exclude` to determine what to mirror. Because `spem-tools` is
+version-controlled, accidental edits or deletions to local files can be
+recovered from the backup.
 
 - `AGENTS-LOCAL.md` — this file.
 - `scripts/` — Reusable local helper scripts (board maintenance, sync, ticket

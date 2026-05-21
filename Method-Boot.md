@@ -2,7 +2,6 @@
 
 ```text
 boot
-```
 
 Run session startup checks.
 
@@ -49,9 +48,9 @@ This method covers global, cross-project checks.
 
    - If it exists: read it, then delete it. The new session will create a fresh one.
    - If it does not exist: check spem-tools git for a committed version:
-     - `git -C ~/spem-tools log --oneline -1 -- spem/temp/HANDOVER-<AGENT>.md`
+     - `git -C C:/Users/Andrew/spem-tools log --oneline -1 -- spem/temp/HANDOVER-<AGENT>.md`
      - If a commit is found, read it with:
-       `git -C ~/spem-tools show HEAD:spem/temp/HANDOVER-<AGENT>.md`
+       `git -C C:/Users/Andrew/spem-tools show HEAD:spem/temp/HANDOVER-<AGENT>.md`
      - Read the timestamp from the file header. If it is more than 3 days old,
        note: "Handover is X days old — context may be stale." Then proceed.
      - Do not delete (it lives in git, not as a local file).
