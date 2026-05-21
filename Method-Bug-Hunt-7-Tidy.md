@@ -106,7 +106,38 @@ Probe cleanup, session file cleanup, Workbench gap items, and Bob post-mortem.
    Capture candid observations. Do not filter for politeness. Write key
    post-mortem findings to HANDOVER.
 
-7. Update HANDOVER.
+7. Next hunt recommendation.
+
+   Assess whether the context built up during this hunt is worth exploiting
+   immediately — in this session, or by running `bug-hunt related` before
+   the session ends.
+
+   Lead with an honest assessment of context temperature. A hunt that found
+   cross-file patterns, revealed unexpected architectural coupling, or produced
+   investigation items pointing at adjacent files is hot. A hunt that stayed
+   entirely within the target and found nothing pointing outward is not. Be
+   specific: "we traced the bar-scroll coupling into MusicScore.ts and know
+   exactly where the edge cases are" is a useful signal; "four self-contained
+   refactor items, no cross-file threads" is not worth exploiting.
+
+   Things worth drawing on — not exhaustive:
+
+   - Investigation items found: do they name specific adjacent files?
+   - Cross-file patterns from the Survey block: which other files share them?
+   - Architecture knowledge built up: what else in the same area would benefit
+     while that knowledge is live?
+
+   - Files read during the hunt beyond the target itself
+   - How long since candidate files were last hunted? (Check
+     `tests-local/bughunt-stats.json`.)
+
+   If context is worth exploiting, suggest up to three targets. For each: the
+   target, one sentence on why now beats later, and when it was last run.
+
+   Record the recommendation in HANDOVER under `## Next Hunt` — even if the
+   answer is "nothing to recommend." This is what `bug-hunt related` reads.
+
+8. Update HANDOVER.
 
    In the Tidy block, fill in:
 
@@ -116,5 +147,7 @@ Probe cleanup, session file cleanup, Workbench gap items, and Bob post-mortem.
    - Workbench items created (list)
 
    Add post-mortem notes to the Post-mortem notes section.
+
+   Record the next hunt recommendation under `## Next Hunt` (from step 7).
 
    Update Submethod timings: Tidy and End timestamps.

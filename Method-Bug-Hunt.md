@@ -23,6 +23,7 @@ bug-hunt related
 1. Read `tests-local/bughunt-queue.json`.
 2. Find the entry with the lowest `priority` value where `status` is empty.
    Skip any entries where `status` is non-empty (another agent is running them).
+
 3. Tell the user: "Next target: `<target>` (priority <N>) — <reason>. Proceeding."
 4. Use that `target` value for all subsequent steps.
 
@@ -30,46 +31,20 @@ If every entry has a non-empty `status`, tell the user and stop.
 
 ### Resolving `related`
 
-**Purpose:** continue with a target whose context overlaps with the previous hunt — so patterns, architecture knowledge, and mental model from that hunt remain useful. This is a judgment call, not a formula.
+**Purpose:** run a target recommended at the end of the previous hunt, while
+context is still warm. Only meaningful within the same session or immediately
+after one ends.
 
-1. Read your agent's HANDOVER file (`temp/HANDOVER-CLAUDE.md`, etc.). Find the
-   most recently completed hunt: `File(s):` in the `## Target` block, and any
-   cross-file patterns noted in the `## Survey` block.
+1. Read your agent's HANDOVER file (`temp/HANDOVER-CLAUDE.md`, etc.). Find
+   the `## Next Hunt` block.
 
-   If the HANDOVER is absent or has no completed Target block, fall back to
-   `next` and tell the user.
+   - If it contains one or more candidates: present them to the user, let the
+     user choose, and proceed with the chosen target.
 
-2. Read `tests-local/bughunt-queue.json`. Using the same judgment you would
-   apply when manually reordering the queue at session startup, identify the
-   unstarted target that would benefit most from being done while the previous
-   hunt's context is still warm.
+   - If it says "nothing to recommend", the block is absent, or there is no
+     HANDOVER file: fall back to `next` and tell the user why.
 
-   Factors to weigh (not a rigid checklist — use discretion):
-   - Files explicitly named in the Survey's cross-file pattern results share a
-     known structural pattern and are the strongest candidates.
-   - Files in the same Architecture.md area share conceptual domain and
-     architectural context.
-   - Files in the same directory share proximity and often shared conventions.
-   - A file with a lower `priority` number is generally more urgent.
-   - Avoid targets you have clearly already done — use `last_run` and `status`
-     as evidence of this, but apply common sense rather than a hard date rule.
-
-3. If a clearly better related candidate exists, select it and tell the user:
-
-   ```text
-   Previous target: `<prev>`.
-   Related target: `<target>` (priority <N>) — <reason>.
-   Proceeding.
-   ```
-
-   The reason should be concrete: name the specific shared pattern, area, or
-   relationship — not just "related".
-
-4. If nothing is clearly related (the previous hunt was an outlier, or all
-   plausible candidates are done), fall back to `next` and tell the user:
-   "No clearly related target found — falling back to `next`."
-
-5. Use the selected target for all subsequent steps. All other behaviour is
+2. Use the selected target for all subsequent steps. All other behaviour is
    identical to a normal bug hunt.
 
 ## Flow
@@ -88,10 +63,8 @@ Step 5 is skipped if no bugs or tooling bugs were found in step 4.
 
 ## Treatment types
 
-| Treatment | When used | Depth |
-| --- | --- | --- |
-| `per-file` | Single source file | Deep — probes allowed, coverage assessed |
-| `group-*` | Homogeneous file group | Shallow — no coverage, cross-file checks |
+- `per-file` - Single source file - Deep — probes allowed, coverage assessed
+- `group-*` - Homogeneous file group - Shallow — no coverage, cross-file checks
 
 The treatment for any target is determined by `wiki/Architecture.md`. See
 `method-bug-hunt-1-start.md` for lookup rules and tiebreaker.
@@ -109,5 +82,6 @@ the last completed step. The HANDOVER template is in
 
 - `wiki/Finding-Classification.md` — 5-bucket definitions (Bug, Tooling Bug,
   Refactor, Investigation, False Positive)
+
 - `wiki/Architecture.md` — canonical file-to-treatment mapping
 - Architecture sub-pages — analysis scope for each area
