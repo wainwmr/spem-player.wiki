@@ -1,5 +1,5 @@
 - **Generated:** 2026-05-21 11:40 UTC
-- **Updated:** 2026-05-21 19:02 UTC
+- **Updated:** 2026-05-21 19:25 UTC
 - **Commit:** 799f9ed
 - **Scope:** index.ts
 - **Target file hash:** b589d2268f01287427f6b3dbb9750f0768c6eee6
@@ -111,5 +111,5 @@ Board tickets:
 
 Workbench items:
 
-- Item [#51](https://github.com/wainwright1000/spem-tools/issues/51) — (Todo) touchmove bound to handleCanvasClick
+- Item [#51](https://github.com/wainwright1000/spem-tools/issues/51) — (Closed) touchmove bound to handleCanvasClick — fixed in PR #319
 - Item [#156](https://github.com/wainwright1000/spem-tools/issues/156) — (Todo) config.choirs[0] hardcoding
