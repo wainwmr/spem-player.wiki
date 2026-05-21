@@ -154,10 +154,12 @@ No missing files were detected in any variant. A full bar-by-bar count was not p
 
 2. **Bar check count gap.**
 **Investigation document:** `scripts/investigations/lilypond-bar-check-count-gap.md` (status: unprocessed) HK has 366 `\barNumberCheck` markers; OUP has 329. A 37-marker difference is large. Investigation needed: does OUP skip bar checks in some sections, or does HK add redundant checks? A programmatic count of actual barlines (`|` and `\bar`) in both files would clarify.
+**Tracked:** Item [#58](https://github.com/wainwright1000/spem-tools/issues/58)
 
 3. **OUP SVG post-processing viability.**
 If OUP were ever enabled in the UI, its SVGs would need post-processing for part annotation. However, OUP disables `pointAndClickOn`, so `postprocessSvg.py` would fail to identify part boundaries. Investigation needed: can the post-processor be adapted to work without point-and-click anchors (e.g., by Y-coordinate clustering), or must OUP switch to `pointAndClickOn`?
 **Tracked:** Item [#173](https://github.com/wainwright1000/spem-tools/issues/173)
+**Resolved 2026-05-21:** Not a bug — OUP is not consumed by the application, so the lack of point-and-click anchors causes no observable defect. If OUP is ever enabled, switching to `\pointAndClickOn` is the minimal fix; Y-coordinate clustering is feasible but unnecessary.
 **Related:** Ticket [#300](https://github.com/wainwmr/spem-player/issues/300)
 
 ## Already tracked
