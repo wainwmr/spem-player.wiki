@@ -60,8 +60,9 @@ consumption-path verification. Updates HANDOVER with findings.
    - Use `.cjs` extension for all probe scripts. The project has
      `"type": "module"` in `package.json`; `.js` files are treated as ESM
      and `require()` is unavailable. See `probes/README.md`.
-   - Copy the appropriate template from `probes/` (`template-logic.cjs` or
-     `template-jsdom.cjs`) and rename to `probe-<vector>.cjs`.
+   - Copy the appropriate template from `tests-local/`
+     (`probe-template-logic.cjs` or `probe-template-jsdom.cjs`) and rename to
+     `probes/probe-<vector>.cjs`.
    - Use jsdom where DOM is needed; note jsdom limitations inline
    - Quantify memory findings (before/after counts, not just "leaks")
    - Clean up DOM state between probes

@@ -238,6 +238,28 @@ separately; see `tests-local/plan-spem-tools-sync.md`. Key scripts include
 and `analyse_headings.py`. See Tooling and CLI Reference and relevant method files for
 usage.
 
+## Local Testing
+
+### Probe templates
+
+Bug-hunt probes are transient scripts written to verify attack vectors. Templates
+live in `tests-local/` (persistent) and are copied into `probes/` (transient) for
+each session.
+
+- `tests-local/probe-template-logic.cjs` — pure Node.js probe, no DOM required.
+- `tests-local/probe-template-jsdom.cjs` — jsdom probe for DOM simulation.
+
+**Conventions:**
+
+- Use `.cjs` extension. The project has `"type": "module"` in `package.json`,
+  so `.js` files are treated as ESM and `require()` is unavailable.
+- One probe per attack vector. Do not bundle multiple checks.
+- Use jsdom where DOM is needed (already in `node_modules` from Vitest).
+- Clean up DOM state between runs.
+- Exit `0` for pass, `1` for fail.
+
+For the full procedure, see `tests-local/method-bug-hunt-3-analyse.md` step 6.
+
 ## spem-tools
 
 Private backup repository for local tooling, configuration, and scripts that live outside the Spem repo. Located at `~/spem-tools`. The default branch is **`core`** (not `main`). This is a guard rail: if you see `main`, you are in the wrong repository.
