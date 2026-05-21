@@ -14,6 +14,18 @@ When the user asks you to find content from a prior session:
 - "Find when we decided Y"
 - "Search the logs for Z"
 
+When the user asks what an agent is currently doing or what it did most recently,
+use `--tail` mode instead of spawning a subagent:
+
+```console
+python "C:/Users/Andrew/.local/bin/recover_extract.py" --tail 20 --agent kimi
+python "C:/Users/Andrew/.local/bin/recover_extract.py" --tail 20 --agent claude
+```
+
+This returns the last 20 prompts and mutating tool calls without keyword
+iteration. Use this first whenever the query is "what is X doing?" or "what
+happened most recently?".
+
 For post-compaction audit (finding mistakes made after a context compaction),
 use `method-recover.md` instead.
 

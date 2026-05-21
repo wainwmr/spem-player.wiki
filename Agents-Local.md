@@ -733,6 +733,35 @@ file operations.
 
 The GraphQL API has a primary limit of 5,000 points per hour, resetting at the top of the hour. Bulk operations (creating issues, editing project fields, archiving items) consume approximately 10 points each. Monitor usage before large batches. The adaptive queue processor at `~/.local/bin/gh_queue.py` checks `rateLimit { remaining resetAt }` before each command and adjusts delay automatically.
 
+Check current usage at any time:
+
+```console
+gh api graphql -f query='{ rateLimit { limit remaining resetAt used } }'
+```
+
+#### REST vs GraphQL — separate limits
+
+`gh issue create`, `gh issue list`, `gh pr list`, and `gh pr view` use the
+**REST** API, which has its own separate 5,000 requests/hour limit. They are
+not affected by GraphQL exhaustion.
+
+`gh project` operations (item-list, item-edit, field-list) use **GraphQL**
+only. There is no REST equivalent for ProjectsV2.
+
+#### Fallback when GraphQL is exhausted
+
+If a `gh project` call fails with "API rate limit exceeded":
+
+1. **Do not silently move on.** Report the failure explicitly: "GitHub GraphQL
+   rate limit exhausted — this item was NOT filed. Reset at HH:MM UTC."
+2. **Create the issue via REST as a placeholder** (does not consume GraphQL
+   points):
+   `gh issue create --repo <owner>/<repo> --title "..." --body "..."`
+   The issue exists immediately. It will not appear on the project board until
+   the GraphQL limit resets and the board fields are set.
+3. **Note the issue number** in the handover so the next session can add it to
+   the board.
+
 ### Helper Scripts
 
 Scripts in `~/.local/bin/` are shared across projects.
