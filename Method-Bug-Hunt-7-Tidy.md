@@ -75,10 +75,25 @@ Probe cleanup, session file cleanup, Workbench gap items, and Bob post-mortem.
 
       Use counts from the HANDOVER Findings block.
 
-   b. Commit the report change to the wiki repo:
+   b. Claim the workspace lock before committing to the wiki repo:
+
+      ```console
+      python scripts/lock.py claim <AGENT> wiki bug-hunt-tidy
+      ```
+
+      Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT).
+      If the claim fails (exit 1): stop and do not commit until the lock is free.
+
+      Commit and push:
 
       ```console
       cd wiki && git add refactor-<target>.md && git commit -m "tidy: update Summary in refactor-<target>.md" && git push
+      ```
+
+      Release the lock:
+
+      ```console
+      python scripts/lock.py release
       ```
 
    c. Write or update `tests-local/bughunt-stats.json` for this target. If the

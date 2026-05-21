@@ -171,8 +171,30 @@ and architecture update check.
 
 6. Commit and push to wiki.
 
+   Claim the workspace lock to prevent conflict with a concurrent `update_wiki.py` run.
+
+   First, check and report current state:
+
+   ```console
+   python scripts/lock.py status
+   ```
+
+   Then claim:
+
+   ```console
+   python scripts/lock.py claim <AGENT> wiki bug-hunt-report
+   ```
+
+   Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT).
+   If the claim fails (exit 1): stop and do not commit until the lock is free.
+
    ```console
    cd wiki && git add -A && git commit -m "bug-hunt: update refactor-<name>.md" && git push
+   ```
+
+   ```console
+   python scripts/lock.py release
+   ```
 
 7. Update HANDOVER.
 

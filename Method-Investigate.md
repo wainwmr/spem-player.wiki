@@ -90,8 +90,29 @@ fix normally.
 
 7. **Commit the report update.**
 
+   Claim the workspace lock to prevent conflict with a concurrent `update_wiki.py` run.
+
+   First, check and report current state:
+
+   ```console
+   python scripts/lock.py status
+   ```
+
+   Then claim:
+
+   ```console
+   python scripts/lock.py claim <AGENT> wiki investigate
+   ```
+
+   Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT).
+   If the claim fails (exit 1): stop and do not commit until the lock is free.
+
    ```console
    cd wiki && git add refactor-<filename>.md && git commit -m "investigate: resolve <item-title-slug>" && git push
+   ```
+
+   ```console
+   python scripts/lock.py release
    ```
 
 8. **Update HANDOVER.** Note the investigation item number, the conclusion,
@@ -105,4 +126,3 @@ When reporting completion, say:
 Investigation <N> resolved: <Confirmed bug | Not a bug | Inconclusive>
 <One sentence summary.>
 <If confirmed: Board ticket #NNN filed.>
-```

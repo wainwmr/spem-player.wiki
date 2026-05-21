@@ -93,7 +93,15 @@ At the end of each step, append the step number and a structured summary to the 
    - Use the name Bob agreed: `authorname/<issue>-<brief-description>` (per `doc/CONTRIBUTING.md`).
    - Record the starting branch in the handover document before checkout (see Step 0).
 
-   Claim the workspace for this work session:
+   Claim the workspace for this work session.
+
+   First, check and report current state:
+
+   ```console
+   python scripts/lock.py status
+   ```
+
+   Then claim:
 
    ```console
    python scripts/lock.py claim <AGENT> <branch-name> work
@@ -260,7 +268,6 @@ At the end of each step, append the step number and a structured summary to the 
     - **What would have prevented the bug:** <process or tool change>
     - **Surprises:** <deviations from the spec>
     - **Retooling needed:** yes / no
-    ```
 
     Include enough detail to survive compaction. Link the lesson to the ticket number so future sessions can trace the context.
 

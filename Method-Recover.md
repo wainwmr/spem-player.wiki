@@ -37,14 +37,16 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
 
    - **Kimi:** most recent `wire.jsonl` under `~/.kimi/sessions/` by modification
      time. Run `python C:/Users/Andrew/.local/bin/recover_extract.py --list-sessions --agent kimi`
-     to get a sorted list. This list is sufficient — do not also use `ls` or `find` to enumerate sessions.
+     to get a sorted list with full paths, start/end times, and durations. This
+     list is sufficient — do not also use `ls` or `find` to enumerate sessions.
 
    - **Claude Code:** most recent `.jsonl` in `~/.claude/projects/<slug>/` where
      `<slug>` is derived from the working directory by replacing non-alphanumeric
      characters with dashes (e.g. `C:\Users\Andrew\Spem` → `C--Users-Andrew-Spem`).
      Run `python C:/Users/Andrew/.local/bin/recover_extract.py --list-sessions --agent claude`
-     to get a sorted list of recent session files. This list is sufficient — do not
-     also use `ls` or `find` to enumerate sessions.
+     to get a sorted list of recent session files with full paths, start/end
+     times, and durations. This list is sufficient — do not also use `ls` or
+     `find` to enumerate sessions.
 
    - **Copilot:** transcripts live under VS Code's workspace storage —
      `%APPDATA%\Code\User\workspaceStorage\<workspace-hash>\GitHub.copilot-chat\transcripts\`

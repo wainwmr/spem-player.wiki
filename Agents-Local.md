@@ -649,6 +649,10 @@ recover
 
 Recover from agent failure or context compaction. See `tests-local/method-recover.md`.
 
+**Reminder:** `recover_extract.py --list-sessions` shows recent sessions with
+full paths, start/end times, and durations. Use it to identify which session
+file to audit without guessing from opaque filenames.
+
 ```text
 redo-pr <pr-number>
 ```

@@ -12,7 +12,8 @@ Run logoff checks before ending the session.
    where `<AGENT_NAME>` is CLAUDE, KIMI, or COPILOT depending on which agent you are.
    If it exits non-zero (another agent is running it concurrently), report this and skip.
 3. Update all project documentation: `AGENTS.md`, `AGENTS-LOCAL.md`, and any active plans.
-   Then sync the wiki: `python scripts/update_wiki.py`.
+   Then sync the wiki: `python scripts/update_wiki.py --agent <AGENT_NAME>`
+   where `<AGENT_NAME>` is CLAUDE, KIMI, or COPILOT depending on which agent you are.
 4. Check for plans. For each plan, state which project or folder it belongs to (from its content or path context). Report the project, plan title, and status. Look for loose ends, stale items, or new reminders that need setting. Ask the user about anything unclear.
 5. Read `AGENTS-LOCAL.md` and report any upcoming reminders (future `Ask on or after` dates). Also check for a `## Logoff` section (or similar project-specific logoff instructions) and run any tasks listed there.
 

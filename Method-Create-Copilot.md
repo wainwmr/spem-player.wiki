@@ -26,7 +26,13 @@ The copilot instructions should stay as close to the source material as possible
 
 ## Guard
 
-Before reading sources, claim the agent lock:
+Before reading sources, check and report current state:
+
+```console
+python scripts/lock.py status
+```
+
+Then claim the agent lock:
 
 ```console
 python scripts/lock.py claim <AGENT> main create-copilot
