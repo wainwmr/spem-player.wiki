@@ -111,5 +111,5 @@ Board tickets:
 
 Workbench items:
 
-- Item [#51](https://github.com/wainwright1000/spem-tools/issues/51) — touchmove bound to handleCanvasClick
-- Item [#156](https://github.com/wainwright1000/spem-tools/issues/156) — config.choirs[0] hardcoding
+- Item [#51](https://github.com/wainwright1000/spem-tools/issues/51) — (Todo) touchmove bound to handleCanvasClick
+- Item [#156](https://github.com/wainwright1000/spem-tools/issues/156) — (Todo) config.choirs[0] hardcoding
