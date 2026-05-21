@@ -57,6 +57,9 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
      `assistant.turn_end`, `tool.execution_start`, `tool.execution_complete`.
      **Do not use `debug-logs/`** in the same parent — it contains only startup
      diagnostics, not conversation content.
+     Run `python C:/Users/Andrew/.local/bin/recover_extract.py --list-sessions --agent copilot`
+     to get a sorted list with full paths, start/end times, and durations. This
+     list is sufficient — do not also use `ls` or `find` to enumerate sessions.
 
    Use `C:/Users/Andrew/.local/bin/session_parse.py` for all parsing. Do not hand-roll logic.
    Do not use `tail`, `cat`, or `grep` directly on `wire.jsonl` or `.jsonl` session files —
@@ -64,7 +67,7 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
 
 2. Detect the context-loss event.
 
-   - Run `python C:/Users/Andrew/.local/bin/recover_extract.py --session <path> --agent <kimi|claude>` against
+   - Run `python C:/Users/Andrew/.local/bin/recover_extract.py --session <path> --agent <kimi|claude|copilot>` against
      the most recent session. The output reports the last compaction boundary if one exists.
      If no boundary appears, repeat against the next session in the list from step 1.
 
@@ -74,6 +77,10 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
    - Record the timestamp of the most recent compaction marker.
      For Kimi the marker type is `CompactionEnd` (prefer over `CompactionBegin`
      if both are present). For Claude the marker type is `compact_boundary`.
+     For Copilot the marker type is `turn_id_reset`: compaction is detected when
+     an `assistant.turn_start` event resets `turnId` to `0` after a non-zero
+     value. The transcript file is frozen during compaction (no events written)
+     and resumes in the same file afterwards — no new file is created.
 
    - If no compaction marker is found in the current session, repeat the search
      in the next most recent session file. Compaction may have terminated the
@@ -115,7 +122,7 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
    - Any handover file write detected before compaction.
 
    ```console
-   python C:/Users/Andrew/.local/bin/recover_extract.py --session <path> --hours 1
+   python C:/Users/Andrew/.local/bin/recover_extract.py --session <path> --agent <kimi|claude|copilot> --hours 1
    ```
 
    Increase `--hours` if the last prompt before compaction is ambiguous
