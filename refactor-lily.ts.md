@@ -1,6 +1,6 @@
 <!-- authoritative: true -->
 <!-- canonical_source: wiki -->
-<!-- last_reviewed: 2026-05-19 -->
+<!-- last_reviewed: 2026-05-21 -->
 
 > [!CAUTION]
 > **Authoritative source.** This refactor report is maintained in the wiki. The agent reads this page directly. Edits here affect how the agent investigates and specifies tickets.
@@ -12,23 +12,23 @@
 </div>
 
 - **Generated:** 2026-05-19 20:42 UTC
-- **Updated:** 2026-05-19 20:42 UTC
+- **Updated:** 2026-05-21 18:30 UTC
 - **Commit:** c0b846e
 - **Scope:** src/ts/lily.ts
-- **Target file hash:** 224e7dba83cff62c3be12d5094152a12f8423913b35ce2f8c0c1cdf7448a3ef9
+- **Target file hash:** de974cd1f66a8b8050f5f1dd508be595ade680b24f4a45f110c6db426fac0fbd
 
 ## Summary
 
 - Refactor items: 10
-- Investigation items: 2
+- Investigation items: 3
 - Bugs filed: 0
-- Audited: 2026-05-19
+- Audited: 2026-05-21
 
 ## 1. File-level summary
 
 `src/ts/lily.ts` is the LilyPond parser module. It uses Ohm.js grammar semantics to parse `spem.ly` into three global mutable data structures: `scores` (raw AST per choir/part), `dict` (sparse array of notes by position), and `ranges` (singing sections per choir/part). It also provides `noteToPitchClass()`, `detectFalseRelations()`, and a `romanise()` helper.
 
-**Consumption path:** Imported by `MusicCanvas.ts` (calls `processLilypond()` in `#init()`), `lily.test.ts`, `canvas.test.ts`, and `controls.test.ts`.
+**Consumption path:** Imported by `MusicCanvas.ts` (calls `processLilypond()` in `#init()`), `MusicControls.ts` (imports `barCount`), `lily.test.ts`, `canvas.test.ts`, `controls.test.ts`, and `spem.test.ts`.
 
 **File size:** 351 lines, 9462 bytes.
 
@@ -38,7 +38,7 @@
 - Mutable global exports (`dict`, `ranges`, `scores`, `barCount`, `frLocations`)
 - Closure state inside `setupLilypondParser()` (`lastNote`, `lastDuration`)
 - Scattered `var` usage throughout
-- One acknowledged HACK comment about fraction parsing
+- One acknowledged HACK comment about fraction parsing (but see Investigation 3 — the fix was reverted)
 - Active history: 35 commits, last modified 2026-05-18
 
 ## 3. Markers and attack vectors
@@ -51,12 +51,12 @@
 
 - Mutable globals are mutated by `processLilypond()` and consumed by `MusicCanvas.ts`
 - `lastNote`/`lastDuration` closure state is invisible to callers
-- Fraction parsing is incomplete
+- Fraction parsing is incomplete (fix in 05e3d0b was reverted in 451ee0e)
 - Parse failure is logged but not thrown
 
 ## 4. Test coverage
 
-Run 2026-05-19 with `npx vitest run --coverage src/test/lily.test.ts`:
+Run 2026-05-21 with `npx vitest run --coverage src/test/lily.test.ts`:
 
 - `lily.ts`: 97.5% statements, 84.72% branch, 100% functions, 97.24% lines
 - Uncovered lines: 123-124 (`detectFalseRelations` edge case), 265 (semantics re-init), 271 (parse error `console.error`)
@@ -75,16 +75,18 @@ Run 2026-05-19 with `npx vitest run --coverage src/test/lily.test.ts`:
 
 ## 5. Call frequency
 
-`processLilypond()` runs once per `MusicCanvas` instance during `#init()` (called from `connectedCallback()`). In tests it runs during `beforeAll` or `beforeEach` in `lily.test.ts`, `canvas.test.ts`, and `controls.test.ts`. The function takes ~0.7s in isolation, ~2.3s under full suite load (Item #139).
+`processLilypond()` runs once per `MusicCanvas` instance during `#init()` (called from `connectedCallback()`). In tests it runs during `beforeAll` or `beforeEach` in `lily.test.ts`, `canvas.test.ts`, `controls.test.ts`, and `spem.test.ts`. The function takes ~0.7s in isolation, ~2.3s under full suite load (Item [#139](https://github.com/wainwright1000/spem-tools/issues/139)).
 
 `setupLilypondParser()` runs once at module load (line 37) and potentially again if `semantics` is falsy (line 265, uncovered).
 
 **Import sites:**
 
 - `MusicCanvas.ts`: imports `processLilypond`, `dict`, `ranges`, `barCount`, `frLocations`
+- `MusicControls.ts`: imports `barCount`
 - `lily.test.ts`: imports `processLilypond`, `dict`, `ranges`, `frLocations`, `detectFalseRelations`, `exportedForTesting`
 - `canvas.test.ts`: imports `processLilypond`
 - `controls.test.ts`: imports `processLilypond`, `barCount`
+- `spem.test.ts`: imports `processLilypond`, `ranges`, `dict`
 
 ## 6. Static analysis findings
 
@@ -99,7 +101,7 @@ Run 2026-05-19 with `npx vitest run --coverage src/test/lily.test.ts`:
    - Line 327: `comp.duration != null`
    - Line 331: `from != undefined`
 4. `for...in` loop line 57 over `lookup` object keys. While safe for this plain object, `Object.entries` would be clearer.
-5. HACK comment line 237 documents that fraction denominators are ignored.
+5. HACK comment line 237 documents that fraction denominators are ignored. Commit `05e3d0b` fixed this but the fix was reverted in `451ee0e` (PR #175). The current `main` has the broken code.
 6. Parse failure (line 270-272) logs to `console.error` but does not throw or return early. Execution continues to `semantics(result).parse()` on line 274.
 7. `repeatedNote` hardcodes octave to `""` instead of `lastNote.octave` (line 204).
 8. `noteToPitchClass` silently returns 0 for unknown notename via `?? 0` (line 76).
@@ -111,7 +113,7 @@ Run 2026-05-19 with `npx vitest run --coverage src/test/lily.test.ts`:
 2. Fix typo "muic" to "music" in comment (line 31)
 3. Replace all loose equality (`== undefined`, `!= undefined`, `!= null`) with strict equality
 4. Replace `for...in` with `Object.entries` in `romanise()`
-5. Document or remove the fraction-denominator HACK; add a test if the behavior is intentional, or a ticket if it is not
+5. Re-apply the fraction-denominator fix from commit `05e3d0b` (reverted in `451ee0e`); add a test
 6. Parse failure should throw or return early instead of logging and continuing (lines 270-274)
 7. `repeatedNote` should use `lastNote.octave` instead of hardcoded `""` (line 204)
 8. `noteToPitchClass` should throw or warn on unknown notename instead of silently returning 0 (line 76)
@@ -124,18 +126,23 @@ Run 2026-05-19 with `npx vitest run --coverage src/test/lily.test.ts`:
    The code logs parse failure on line 271 but continues to call `semantics(result).parse()` on line 274. Ohm.js documentation says semantics require a successful match. Verify whether this throws an exception or produces undefined behavior.
 
 2. **Are there fraction denominators in the LilyPond source being silently ignored?**
-   The `fraction` semantic action ignores the denominator: `return parseInt(a.sourceString)`. Check `spem.ly` and included files for any duration patterns with non-1 denominators.
+   The `fraction` semantic action ignores the denominator: `return parseInt(a.sourceString)`. Check `spem.ly` and included files for any duration patterns with non-1 denominators. (Search result: none found in current source, but the fix from `05e3d0b` was reverted in `451ee0e` — re-apply or document.)
+
+3. **Fraction fix regression: commit `05e3d0b` was reverted in `451ee0e`**
+   The fix for fraction denominator parsing (commit `05e3d0b`) was accidentally reverted when PR #175 was merged. The current `main` branch has the old broken `fraction()` code. No fractions with denominators exist in the current LilyPond source, so this is latent. Re-apply the fix or add a guard/test to prevent future regression.
+   - Item [#185](https://github.com/wainwright1000/spem-tools/issues/185) - Fraction denominator fix (05e3d0b) was reverted in PR #175 (Spem, Todo)
 
 ## 9. Already tracked
 
 - [#105](https://github.com/wainwmr/spem-player/issues/105) - `dict` global in `lily.ts` has vague name and opaque nested-array type (Todo)
 - [#106](https://github.com/wainwmr/spem-player/issues/106) - `ranges` triple-nested array in `lily.ts` lacks semantic type (Todo)
 - [#107](https://github.com/wainwmr/spem-player/issues/107) - `processLilypond()` mutates global variables instead of returning parsed data (Todo)
-- [#138](https://github.com/wainwmr/spem-player/issues/138) - (closed — duplicate) `barCount` uses `Math.floor(barCount) - 1` in `processLilypond` - the `-1` subtraction is undocumented (Todo)
 - [#170](https://github.com/wainwmr/spem-player/issues/170) - Protect against grammar/switch divergence in Duration parsing (Todo)
 - [#176](https://github.com/wainwmr/spem-player/issues/176) - `getBarFromTime` and `getTimeFromBar` return 0 at final boundary, breaking audio sync at end of piece (Todo)
 - [#178](https://github.com/wainwmr/spem-player/issues/178) - `processLilypond()` accumulates duplicate entries in `dict` on repeated calls (Todo)
 - [#217](https://github.com/wainwmr/spem-player/issues/217) - Split out Lilypond into separate repo (Todo)
-- [#315](https://github.com/wainwmr/spem-player/issues/315) - (In Progress) bar input clamps to 137 but valid maximum is 139 (Todo) - fix in `lily.ts:340` and `MusicControls.ts:163`
-- Item [#139](https://github.com/wainwright1000/spem-tools/issues/139) - (Todo) `processLilypond` takes ~2.3s in full Vitest suite vs 0.7s isolated (Spem, Todo)
-- Item [#55](https://github.com/wainwright1000/spem-tools/issues/55) - (Todo) `lastNote` and `lastDuration` closure state (Spem, Todo)
+- [#315](https://github.com/wainwmr/spem-player/issues/315) - bar input clamps to 137 but valid maximum is 139 (In Progress) - fix in `lily.ts:340` and `MusicControls.ts:163`
+- Item [#55](https://github.com/wainwright1000/spem-tools/issues/55) - `lastNote` and `lastDuration` closure state (Spem, Todo)
+- Item [#65](https://github.com/wainwright1000/spem-tools/issues/65) - `#(...)` lexification edge cases (Spem, Todo)
+- Item [#138](https://github.com/wainwright1000/spem-tools/issues/138) - `barCount` uses `Math.floor(barCount) - 1` in `processLilypond` - the `-1` subtraction is undocumented (Spem, Todo)
+- Item [#139](https://github.com/wainwright1000/spem-tools/issues/139) - `processLilypond` takes ~2.3s in full Vitest suite vs 0.7s isolated (Spem, Todo)

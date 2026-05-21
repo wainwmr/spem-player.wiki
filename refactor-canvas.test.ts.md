@@ -71,4 +71,4 @@ None. File parses cleanly.
 - [#203](https://github.com/wainwmr/spem-player/issues/203) — (Todo) `disconnectedCallback` leaves canvas listeners and breaks reconnect — missing test coverage.
 - [#204](https://github.com/wainwmr/spem-player/issues/204) — (Todo) Canvas click and touch return wrong bar on narrow viewports — missing narrow-viewport test.
 - [#245](https://github.com/wainwmr/spem-player/issues/245) — (Todo) Duplicate animation loops waste CPU and shimmer fails to restart on reconnect — missing `play()` and shimmer-restart tests.
-- Item [#51](https://github.com/wainwright1000/spem-tools/issues/51) — (Todo) touchmove bound to handleCanvasClick — getTouchPos/getMousePos inconsistency.
+- Item [#51](https://github.com/wainwright1000/spem-tools/issues/51) — (closed — completed) touchmove bound to handleCanvasClick — getTouchPos/getMousePos inconsistency.

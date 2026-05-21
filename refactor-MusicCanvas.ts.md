@@ -188,7 +188,7 @@ Import sites:
 - Item [#155](https://github.com/wainwright1000/spem-tools/issues/155) — (Todo) Does moveToPosition() in MusicCanvas.ts cause observable state desync?
 - **[#190](https://github.com/wainwmr/spem-player/issues/190)** — Dead code in
   MusicCanvasWatcher.ts handleCanvasHover *(Todo)*
-- Item [#51](https://github.com/wainwright1000/spem-tools/issues/51) — (Closed) touchmove bound to handleCanvasClick — fixed in PR #319
+- Item [#51](https://github.com/wainwright1000/spem-tools/issues/51) — (closed — completed) touchmove bound to handleCanvasClick — fixed in PR #319
 - Item [#128](https://github.com/wainwright1000/spem-tools/issues/128) — (Todo) Async reconnect race during #init() may leave listeners on a
   detached canvas
 - Item [#142](https://github.com/wainwright1000/spem-tools/issues/142) — (Todo) Does MusicCanvas.ts fire invalid position values in
