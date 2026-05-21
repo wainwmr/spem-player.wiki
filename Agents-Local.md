@@ -652,6 +652,9 @@ Recover from agent failure or context compaction. See `tests-local/method-recove
 **Reminder:** `recover_extract.py --list-sessions` shows recent sessions with
 full paths, start/end times, and durations. Use it to identify which session
 file to audit without guessing from opaque filenames.
+`recover_extract.py --current-session` prints only the full path of the most
+recent session — useful for passing directly to `--session` or copying without
+fishing through a list.
 
 ```text
 redo-pr <pr-number>
