@@ -8,7 +8,7 @@
 
 - Refactor items: 4
 - Investigation items: 2
-- Bugs filed: TBD
+- Bugs filed: 1
 - Audited: 2026-05-21
 
 ## 1. File-level summary
