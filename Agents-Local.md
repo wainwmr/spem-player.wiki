@@ -198,6 +198,20 @@ scripts in this directory.
 
 - **Purpose**: Eliminates duplication and prevents cp1252 default encoding bugs.
 
+### `scripts/workbench_cache.py`
+
+Cache for the Workbench item list. Stores items in `tests-local/workbench-cache.json`
+with a 4-hour TTL to reduce GraphQL consumption during startup.
+
+- **When to use**: Do not call `run_gh_project(["item-list", ...])` directly for
+  Workbench reads. Call `workbench_cache.get_items(project, owner)` instead.
+
+- **Invalidation**: `workbench_cache.invalidate()` deletes the cache. Called
+  automatically by `workbench.py` after `add` and `close`. Call it manually
+  after any direct `gh project item-edit` that changes the Workbench item list.
+
+- **Tests**: `scripts/test/test_workbench_cache.py`.
+
 ### `scripts/check_encoding.py`
 
 Self-test script that scans `scripts/*.py` for `subprocess.run(..., text=True)`
@@ -280,7 +294,7 @@ format so `apply_board_status.py` can annotate status automatically.
 Plain-text references (`Workbench #NNN`, `Workbench item #NNN`) are legacy.
 Use the linked form for all new document writing.
 
-**Practical constraints for `apply_board_status.py` compatibility:**
+#### Practical constraints for `apply_board_status.py` compatibility
 
 - Board ticket links in list items must be bare `[#NNN](url)`. The `Ticket` prefix breaks the annotation regex.
 - Only one board ticket per bullet line. Multiple tickets on the same line (e.g. `[#93](url) / [#268](url)`) are silently skipped.
@@ -733,6 +747,8 @@ file operations.
 
 The GraphQL API has a primary limit of 5,000 points per hour, resetting at the top of the hour. Bulk operations (creating issues, editing project fields, archiving items) consume approximately 10 points each. Monitor usage before large batches. The adaptive queue processor at `~/.local/bin/gh_queue.py` checks `rateLimit { remaining resetAt }` before each command and adjusts delay automatically.
 
+**Startup cost reduction:** `scripts/workbench_cache.py` caches the Workbench item list with a 4-hour TTL so that the repeated reads during startup (`workbench.py list` and `branch_tidy.py`) cost at most one real API call per session. See `scripts/workbench_cache.py` and `ARCH.md § GitHub CLI Subsystem`.
+
 Check current usage at any time:
 
 ```console
@@ -754,11 +770,13 @@ If a `gh project` call fails with "API rate limit exceeded":
 
 1. **Do not silently move on.** Report the failure explicitly: "GitHub GraphQL
    rate limit exhausted — this item was NOT filed. Reset at HH:MM UTC."
+
 2. **Create the issue via REST as a placeholder** (does not consume GraphQL
    points):
    `gh issue create --repo <owner>/<repo> --title "..." --body "..."`
    The issue exists immediately. It will not appear on the project board until
    the GraphQL limit resets and the board fields are set.
+
 3. **Note the issue number** in the handover so the next session can add it to
    the board.
 
@@ -854,7 +872,6 @@ the GraphQL node IDs:
 
    ```console
    python ~/.local/bin/gh_project_helper.py fields --project 2 --owner wainwmr
-   ```
 
 3. Move an item:
 

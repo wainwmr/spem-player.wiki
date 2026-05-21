@@ -86,7 +86,7 @@ Before assuming you cannot interact with GitHub or other hosted services:
 
 ### Helper Tools
 
-- **Tool:** `gh_project_helper.py` lives at `~/.local/bin/gh_project_helper.py` and is on PATH. Use it for all `gh project` JSON parsing to avoid one-liners and encoding issues.
+- **Tool:** `gh_project_helper.py` lives at `~/.local/bin/gh_project_helper.py` and is on PATH. Use it for ad-hoc `gh project` JSON parsing (fields, board items for Mark's board) to avoid one-liners and encoding issues. **Exception:** for Workbench item reads, use `workbench_cache.get_items(project, owner)` from `scripts/workbench_cache.py` instead — it caches the result and avoids redundant GraphQL calls.
 - **Tool:** `gh_safe_post.py` lives at `~/.local/bin/gh_safe_post.py` and is on PATH. Use it for all `gh issue comment`, `gh pr create`, and similar operations that post free text to GitHub. It validates the body file for common PowerShell escape mangling before delegating to `gh` with `--body-file`.
 
 ### GitHub CLI JSON Schemas
@@ -121,7 +121,7 @@ When executing commands via the Shell tool, choose the highest-ranked approach t
 
 3. **Direct PowerShell** — only for Windows-specific operations that bash cannot do.
 
-**Forbidden in all contexts:**
+#### Forbidden in all contexts
 
 - Python one-liners in any shell (PowerShell or bash)
 - `&&` or `||` in PowerShell
@@ -133,7 +133,7 @@ When executing commands via the Shell tool, choose the highest-ranked approach t
 - `findstr` on JSON or UTF-8 files
 - Comma-separated `--json` fields for `gh pr list` — use space-separated, double-quoted fields
 
-**Safe patterns:**
+#### Safe patterns
 
 - `git credential fill` requires a pipe, not a heredoc. Use Python `subprocess.Popen` with `communicate()`:
 
@@ -161,7 +161,6 @@ When executing commands via the Shell tool, choose the highest-ranked approach t
       capture_output=True, text=True, encoding="utf-8-sig", check=True
   )
   data = json.loads(result.stdout)
-  ```
 
   The helper script at `~/.local/bin/gh_project_helper.py` wraps this pattern. On Windows, pass `--project` and `--owner` AFTER the subcommand.
 
