@@ -1,8 +1,8 @@
 - **Generated:** 2026-05-21 11:40 UTC
-- **Updated:** 2026-05-21 11:40 UTC
-- **Commit:** c9a2254
+- **Updated:** 2026-05-21 19:02 UTC
+- **Commit:** 799f9ed
 - **Scope:** index.ts
-- **Target file hash:** 4363c00e93278ee43bf7402c983e043c19412d97b152dcbae8cca8dbf21c637c
+- **Target file hash:** b589d2268f01287427f6b3dbb9750f0768c6eee6
 
 ## Summary
 
@@ -107,7 +107,7 @@ Board tickets:
 - [#240](https://github.com/wainwmr/spem-player/issues/240) (Todo) — ArrowUp/ArrowDown scroll page
 - [#241](https://github.com/wainwmr/spem-player/issues/241) (Todo) — parseURL uses ALC intro beats for CotE
 - [#10](https://github.com/wainwmr/spem-player/issues/10) (Todo) — Space/arrows on iPad wiggle page
-- [#317](https://github.com/wainwmr/spem-player/issues/317) (Todo) — Touch drag on canvas triggers rapid state updates
+- [#317](https://github.com/wainwmr/spem-player/issues/317) (In Progress) — Touch drag on canvas triggers rapid state updates — fixed in 799f9ed
 
 Workbench items:
 
