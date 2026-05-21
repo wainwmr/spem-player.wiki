@@ -23,13 +23,13 @@ Individual refactor reports for tool configuration files.
 - `playwright.config.ts` — [refactor-playwright.config.ts](refactor-playwright.config.ts)
 - `e2e/smoke.spec.ts` — [refactor-smoke.spec.ts](refactor-smoke.spec.ts)
 
-## SCSS and CSS
+## SCSS
 
-Group refactor report covering stylesheet source, generated artifacts, and theme architecture.
+Refactor report for the single SCSS source file. Coverage is excluded from Vitest; assess manually.
 
 - `src/scss/style.scss`
 
-Report: [refactor-scss](refactor-scss)
+Report: [refactor-style.scss](refactor-style.scss)
 
 ## SVG Icons and Assets
 

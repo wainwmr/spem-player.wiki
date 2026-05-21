@@ -10,7 +10,7 @@
 - Bugs filed: 0
 - Audited: 2026-05-20
 
-## Group-level summary
+## Overview
 
 The application has one SCSS source file (`style.scss`) that is imported by `index.ts` and compiled by Vite at build time. Two generated artifacts (`style.css` and `style.css.map`) are also present in `src/scss/` but are stale and structurally diverged from the source. The CSS has a different theme architecture (light-mode default with `prefers-color-scheme` media query) than the SCSS (dark-mode default with `.light-theme` override).
 
@@ -30,7 +30,6 @@ Line 18 of `index.html` contains:
 
 ```html
 <style src="src/scss/style.scss"></style>
-```
 
 The `<style>` element does not support a `src` attribute per the HTML specification. Browsers ignore this attribute, so the SCSS is not loaded via this tag. The actual loading happens through `index.ts` (`import './src/scss/style.scss'`), which Vite processes correctly. The invalid `<style>` tag is harmless but incorrect and may confuse developers or future tools.
 
@@ -42,12 +41,12 @@ The SCSS was last edited on 2026-05-03 at 14:51. The CSS was generated on 2026-0
 
 The SCSS and CSS have inverted default themes:
 
-**SCSS (`style.scss`):**
+#### SCSS (`style.scss`)
 
 - `body` = dark mode
 - `body.light-theme` = light mode override
 
-**CSS (`style.css`):**
+#### CSS (`style.css`)
 
 - `body` = light mode
 - `body.dark-theme` = dark mode override

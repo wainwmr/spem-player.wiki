@@ -129,7 +129,7 @@ Every file in the repository belongs to a group with a canonical refactor report
 
 ### Styling and Assets
 
-- [SCSS and CSS](refactor-scss)
+- [style.scss](refactor-style.scss)
 - [SVG icons and assets](refactor-svg)
 - [Generated SVG scores](refactor-svg-scores)
 
