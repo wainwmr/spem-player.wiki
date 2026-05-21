@@ -1,5 +1,5 @@
 - **Generated:** 2026-05-19 19:36 UTC
-- **Updated:** 2026-05-19 19:36 UTC
+- **Updated:** 2026-05-21 18:58 UTC
 - **Commit:** c0b846e
 - **Scope:** src/ts/MusicScore.ts
 - **Target file hash:** b281439a877acc42ea0c410dc1eaaecab7bf9285f818dbcb764c3a5522e26b7b
@@ -8,8 +8,8 @@
 
 - Refactor items: 8
 - Investigation items: 4
-- Bugs filed: 0
-- Audited: 2026-05-19
+- Bugs filed: 1
+- Audited: 2026-05-21
 
 ## File-level summary
 
@@ -257,7 +257,7 @@ compiler will insert the `super()` call automatically.
 
 ### A. Rapid choir-switching race condition
 
-**Status:** unprocessed
+**Status:** unprocessed. Tracked as Item [#62](https://github.com/wainwright1000/spem-tools/issues/62).
 
 `setChoir()` and `setScoreType()` both call `await this.#loadScore()` without
 cancellation. Rapid consecutive calls can interleave: the second load may
@@ -280,7 +280,7 @@ artifacts), which is correctly filtered out by the `x > 6` guard.
 
 ### C. Malformed or missing viewBox handling
 
-**Status:** partially confirmed
+**Status:** partially confirmed. Tracked as Item [#64](https://github.com/wainwright1000/spem-tools/issues/64).
 
 `#loadScore()` parses the SVG `viewBox` attribute using `split(" ")`. Probe
 `probe-viewbox-parsing.ts` confirmed that double spaces (e.g. `"0  0  100  200"`)
@@ -292,23 +292,18 @@ defensive gap, not a current failure.
 
 ### D. `scoreClicked()` silently excludes clicks in the intro-bar region
 
-**Status:** unprocessed
+**Status:** resolved — confirmed bug, converted to board ticket
+[#320](https://github.com/wainwmr/spem-player/issues/320). Workbench item
+[#129](https://github.com/wainwright1000/spem-tools/issues/129) closed.
 
 `scoreClicked()` uses `if (result)` (line 127) where `result` is returned by
 `Array.prototype.find`. The `bars` array starts with `bars[0] = 0` (from
 `bars.unshift(0)`). If the user clicks before the first real bar line, `find`
-returns `bars[0] = 0`, which is falsy — the click is ignored. Bar 0 (the intro
-bar) is unreachable via click.
+returns `bars[1]` (the first bar with x > cursorpt.x), which sets bar = 1.
+Bar 0 (the intro bar) is unreachable via click.
 
-Probe `probe-introbar-click.ts` confirmed: clicks at x < 0 return `null`
-(ignored), and clicks at 0 < x < bars[1] map to bar 1, not bar 0.
-
-This may be intentional (the intro bar has fewer beats and may not be a valid
-seek target), or it may be an accidental 0-falsy trap.
-
-**What would confirm this:** determine from `index.ts` or design intent whether
-bar 0 is a valid seek target. If yes, fix `if (result !== undefined)`. If no,
-add a comment explaining the intent.
+Probe `probe-introbar-click.ts` confirmed: clicks at 0 < x < bars[1] map to
+bar 1, not bar 0.
 
 ## Already tracked
 
@@ -317,6 +312,7 @@ add a comment explaining the intent.
 - **[#307](https://github.com/wainwmr/spem-player/issues/307)** —
   `score.test.ts` all-bars test times out under full Vitest suite load. *(Todo,
   specified)*
-- Item [#62](https://github.com/wainwright1000/spem-tools/issues/62) — (Todo) Rapid choir switching race condition
-- Item [#64](https://github.com/wainwright1000/spem-tools/issues/64) — (Todo) Malformed or missing viewBox handling
-- Item [#129](https://github.com/wainwright1000/spem-tools/issues/129) — (Todo) `scoreClicked()` silently excludes clicks in the intro-bar region
+- Item [#62](https://github.com/wainwright1000/spem-tools/issues/62) — (Todo) Rapid choir switching race condition (Workbench #62)
+- Item [#64](https://github.com/wainwright1000/spem-tools/issues/64) — (Todo) Malformed or missing viewBox handling (Workbench #64)
+- **[#320](https://github.com/wainwmr/spem-player/issues/320)** — Clicking
+  intro bar selects bar 1 instead of bar 0. *(Todo, unspecified)*
