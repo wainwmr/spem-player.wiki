@@ -126,10 +126,6 @@ Next step: survey
 - Working tree clean:
 - Workbench items created:
 
-## Next Hunt
-- Recommendation:
-- Candidates:
-
 ## Post-mortem notes
 
 ## Submethod timings

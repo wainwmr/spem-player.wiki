@@ -109,8 +109,7 @@ Probe cleanup, session file cleanup, Workbench gap items, and Bob post-mortem.
 7. Next hunt recommendation.
 
    Assess whether the context built up during this hunt is worth exploiting
-   immediately — in this session, or by running `bug-hunt related` before
-   the session ends.
+   immediately — in this session.
 
    Lead with an honest assessment of context temperature. A hunt that found
    cross-file patterns, revealed unexpected architectural coupling, or produced
@@ -134,9 +133,6 @@ Probe cleanup, session file cleanup, Workbench gap items, and Bob post-mortem.
    If context is worth exploiting, suggest up to three targets. For each: the
    target, one sentence on why now beats later, and when it was last run.
 
-   Record the recommendation in HANDOVER under `## Next Hunt` — even if the
-   answer is "nothing to recommend." This is what `bug-hunt related` reads.
-
 8. Update HANDOVER.
 
    In the Tidy block, fill in:
@@ -147,7 +143,5 @@ Probe cleanup, session file cleanup, Workbench gap items, and Bob post-mortem.
    - Workbench items created (list)
 
    Add post-mortem notes to the Post-mortem notes section.
-
-   Record the next hunt recommendation under `## Next Hunt` (from step 7).
 
    Update Submethod timings: Tidy and End timestamps.

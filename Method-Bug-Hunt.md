@@ -16,7 +16,6 @@ bug-hunt related
 
 - `<target>` — a single file path or a group name (e.g. `ohm`, `sh`, `scss`)
 - `next` — resolve the target automatically from `tests-local/bughunt-queue.json`
-- `related` — resolve the target as the queue entry most closely related to the previous hunt
 
 ### Resolving `next`
 
@@ -28,24 +27,6 @@ bug-hunt related
 4. Use that `target` value for all subsequent steps.
 
 If every entry has a non-empty `status`, tell the user and stop.
-
-### Resolving `related`
-
-**Purpose:** run a target recommended at the end of the previous hunt, while
-context is still warm. Only meaningful within the same session or immediately
-after one ends.
-
-1. Read your agent's HANDOVER file (`temp/HANDOVER-CLAUDE.md`, etc.). Find
-   the `## Next Hunt` block.
-
-   - If it contains one or more candidates: present them to the user, let the
-     user choose, and proceed with the chosen target.
-
-   - If it says "nothing to recommend", the block is absent, or there is no
-     HANDOVER file: fall back to `next` and tell the user why.
-
-2. Use the selected target for all subsequent steps. All other behaviour is
-   identical to a normal bug hunt.
 
 ## Flow
 
