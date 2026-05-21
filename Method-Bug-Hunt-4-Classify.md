@@ -21,6 +21,11 @@ bucket. Updates HANDOVER with classification counts.
 
 3. Final classification for each finding.
 
+   Before classifying a finding as **Bug**, re-read the definition in
+   `AGENTS-LOCAL.md` (Issues vs Tickets > Bug definition) and confirm the
+   symptom is observable without dev tools. If it does not meet the definition,
+   downgrade to Refactor, Investigation, or False Positive.
+
    - **Bug:** reproducible user-facing failure → ticket in step 5
    - **Tooling bug:** current build/pipeline breakage → ticket in step 5
    - **Refactor:** code quality, no current impact → refactor report only

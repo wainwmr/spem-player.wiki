@@ -54,6 +54,10 @@ fix normally.
    - `Not a bug: <one-line explanation of why the concern is unfounded.>`
    - `Inconclusive: <what additional evidence is needed and why it is hard to obtain.>`
 
+   Before writing `Confirmed bug`, verify the finding meets the definition of
+   `bug` in `AGENTS-LOCAL.md`. If it does not, use `Not a bug` or `Inconclusive`
+   instead.
+
 6. **Record the outcome.**
 
    a. Close the Workbench item with the conclusion in the body:
@@ -74,7 +78,8 @@ fix normally.
         reason it is in plain-text form (`Workbench #NNN`), convert it to the
         linked format: `Item [#NNN](https://github.com/wainwright1000/spem-tools/issues/NNN)`.
 
-   c. If the conclusion is `Confirmed bug`, file a board ticket:
+   c. If the conclusion is `Confirmed bug`, re-verify against the definition in
+      `AGENTS-LOCAL.md` one final time, then file a board ticket:
 
       ```console
       python scripts/ticket.py "<title>" --type bug --body "<body>"

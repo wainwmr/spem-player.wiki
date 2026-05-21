@@ -41,7 +41,8 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
    - **Claude Code:** most recent `.jsonl` in `~/.claude/projects/<slug>/` where
      `<slug>` is derived from the working directory by replacing non-alphanumeric
      characters with dashes (e.g. `C:\Users\Andrew\Spem` → `C--Users-Andrew-Spem`).
-     Use `session_parse.find_recent_claude_sessions(cwd=<cwd>)` to locate it.
+     Run `python ~/.local/bin/recover_extract.py --list-sessions --agent claude`
+     to get a sorted list of recent session files.
 
    - **Copilot:** transcripts live under VS Code's workspace storage —
      `%APPDATA%\Code\User\workspaceStorage\<workspace-hash>\GitHub.copilot-chat\transcripts\`
@@ -57,7 +58,9 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
 
 2. Detect the context-loss event.
 
-   - Search for compaction markers with `session_parse.find_compaction_markers(session_path)`.
+   - Run `python ~/.local/bin/recover_extract.py --session <path> --agent claude` against
+     the most recent session. The output reports the last compaction boundary if one exists.
+     If no boundary appears, repeat against the next session in the list from step 1.
 
    - **Kimi only:** if `context.jsonl` exists in the session directory, read it
      and search for `_system_prompt` or `_checkpoint` entries as a fallback.

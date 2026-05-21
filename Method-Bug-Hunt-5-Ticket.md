@@ -7,7 +7,11 @@ no bugs or tooling bugs were found in step 4.
 
 1. For each confirmed bug or tooling bug.
 
-   a. **Early duplicate scan.** Check the board for the same symptom before
+   a. **Definition check.** Re-read the `bug` definition in `AGENTS-LOCAL.md`
+      and confirm this finding meets it. If not, stop — it should not be
+      ticketed as a bug.
+
+   b. **Early duplicate scan.** Check the board for the same symptom before
       drafting.
 
    b. **Draft specification** using the 11-section template:

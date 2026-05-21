@@ -416,6 +416,16 @@ pull requests (PRs use the same numbering sequence as issues). If you see a gap
 from #182 to #184, #183 was either a PR or a hidden/deleted issue. Do not
 assume it was a ticket that went missing.
 
+### Bug definition
+
+A **bug** is a **defect**: a reproducible failure that a user can encounter
+during normal use of the application. The symptom is observable without reading
+source code.
+
+If a finding does not meet this definition, it is not a bug. Classify it as
+refactor, investigation, or false positive instead. See
+`wiki/Finding-Classification.md` for the full 5-bucket guide.
+
 ## Process
 
 See `doc/CONTRIBUTING.md` for the canonical board workflow, ticket lifecycle, and
