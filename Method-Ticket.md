@@ -74,7 +74,9 @@ Proposed ticket:
 Approve, edit, or cancel?
 ```
 
-Wait for the user's explicit response. Do not proceed without it.
+**If the user has already delegated a multi-step workflow** (for example, `bug-hunt next`, `specify all`, or `work <ticket>`), skip this gate and proceed to Step 4. The user reviews the ticket at specification time.
+
+**If the user invoked `ticket` directly,** wait for explicit response. Do not proceed without it.
 
 - **Approve** → proceed to Step 4.
 - **Edit** → accept the user's change, update the draft, and present again. Repeat until approved or cancelled.

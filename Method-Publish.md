@@ -40,10 +40,11 @@ Run this from the feature branch.
    - Count items currently in the Review column on the board:
 
      ```console
-     python C:/Users/Andrew/.local/bin/gh_project_helper.py items --project 2 --owner wainwmr
+     python scripts/board_check.py
      ```
 
-     Filter for `status == "Review"` and count.
+     Count the items listed under `=== Review ===`. Do not count from
+     truncated or paginated output — if the result is ambiguous, abort.
 
    - If count >= limit (queue full):
      - Tell the user: "Review queue has N items (limit is L) — deferring PR for
