@@ -165,6 +165,7 @@ At the end of each step, append the step number and a structured summary to the 
       `git merge-base --is-ancestor origin/main HEAD`. If it has, rebase onto
       `origin/main`, resolve conflicts with `git diff --check`, and rerun the
       full test suite before continuing.
+
     - Push the branch to origin: `git push -u origin <branch-name>`.
 
 13. UI sign-off gate.
@@ -173,17 +174,21 @@ At the end of each step, append the step number and a structured summary to the 
 
     - If Area is **not** one of UI, Score, Canvas, Controls, Audio: skip this
       step and proceed to step 14.
+
     - If Area **is** one of UI, Score, Canvas, Controls, Audio:
       - Start the dev server: `npm run dev`.
       - List the UI-facing changes on this branch (files and a one-line
         description of each visible change).
+
       - Pause and tell the user: "UI sign-off needed. Changes are listed above.
         Start the dev server, review in a browser, then reply 'sign off' to
         proceed or describe what needs fixing."
+
       - Wait for explicit sign-off before continuing.
       - If the user requests fixes: implement them as one or more new commits,
         rerun tests (step 8), update refactor report hashes (step 11), then
         re-present this step.
+
       - Record in the handover document: UI sign-off received, date/time,
         any fix commits made.
 
@@ -191,10 +196,13 @@ At the end of each step, append the step number and a structured summary to the 
 
     - The branch has already been pushed in step 12. Publish opens the PR,
       checks the queue, and updates the board.
+
     - After the PR is successfully opened, the board item moves from
       **In Progress** to **Review** (handled inside method-publish.md).
+
     - This is the developer's out-tray: the PR is open and awaiting Mark's
       review.
+
     - The workspace lock is already held from step 4. When publish reaches
       step 7, skip its claim and release — the lock will be released at
       step 15 of this method.
@@ -255,3 +263,21 @@ At the end of each step, append the step number and a structured summary to the 
     ```
 
     Include enough detail to survive compaction. Link the lesson to the ticket number so future sessions can trace the context.
+
+### 15d. Bug hunt opportunity
+
+Before wrapping up, assess whether this session leaves context worth exploiting now rather than losing to compaction.
+
+Lead with an honest assessment of context temperature — this is the most important output of this step. If the fix was narrow and mechanical and the session taught you little about the surrounding code, say so plainly. There is no value in manufacturing suggestions. "We went deep on the bar-scroll mechanism in MusicCanvas.ts and have a feel for its edge cases" is warm; "we renamed a constant in config.ts" is not.
+
+Things worth considering — not limited to these:
+
+- Which files did you read deeply to understand this fix, beyond the files you actually changed?
+- Did the work reveal architectural coupling, shared patterns, or mechanisms that span files?
+- Were there things you noticed in the code that were out of scope for this ticket?
+- Did the fix expose a class of problem that might recur elsewhere?
+- How long ago was the last bug hunt on adjacent files? (Check `tests-local/bughunt-stats.json`.)
+
+If context is warm enough to be useful, suggest up to three targets. For each: the target (a valid file or group per `wiki/Architecture.md`), one sentence on why now beats later, and whether it is in the queue and when it was last run.
+
+If the user wants to proceed, run the bug hunt immediately.
