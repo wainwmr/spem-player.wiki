@@ -1,283 +1,115 @@
-# Refactor Report — index.ts
-
-- **Generated:** 2026-05-14 12:36 UTC
-- **Updated:** 2026-05-19 21:05 UTC
-- **Commit:** c0b846e
+- **Generated:** 2026-05-21 11:40 UTC
+- **Updated:** 2026-05-21 11:40 UTC
+- **Commit:** c9a2254
+- **Scope:** index.ts
 - **Target file hash:** 4363c00e93278ee43bf7402c983e043c19412d97b152dcbae8cca8dbf21c637c
 
 ## Summary
 
-- Refactor items: 11
-- Investigation items: 1
-- Bugs filed: 0
-- Audited: 2026-05-19
-
-## File-level summary
-
-`index.ts` (627 lines) is the application entry point and central state hub. It
-defines the global `current: State` object, wires events between five custom
-elements (`music-score`, `music-canvas`, `music-controls`, `music-canvas-watcher`,
-and a splitter), handles keyboard input, and manages URL parameter parsing on load.
-
-**Architecture:**
-
-- Top-level DOM queries at module load time (lines 25-49) cast elements to their
-custom element types with `as`.
-- `current: State` is a mutable global holding recording, viewmode, period, choir,
-part, bar, and status.
-- State changes flow through `setChoir()`, `setPart()`, `setBar()`, `setRecording()`,
-and `toggleScore()` / `toggleDark()`, which update component attributes.
-Components react via `attributeChangedCallback` and fire custom events back to
-`index.ts`.
-- `init()` attaches all event listeners on `window.load`.
-- `keyboardTapped()` handles WASD, digits 1-8, arrow keys, Enter, Space, and
-modifier combinations. ArrowRight and ArrowLeft with `Alt` move by 0.0625 of a bar.
-
-**Recent changes:** Feedback modal added (#175). `feedback.svg` injected into
-`#feedback-icon`. `KeyF` shortcut opens feedback modal. `updateDarkIcon()` toggles
-moon/sun SVG display attributes.
-
-## Code character
-
-Moderate error proneness for an entry point. The dominant risk categories are:
-
-- **State sync fragility:** `setBar()` does not guard against unchanged values,
-causing unnecessary attribute updates across all components.
-- **DOM lifecycle gaps:** `init()` attaches listeners without guarding against
-duplicate calls. DOM queries use type casts that suppress null errors.
-- **Input validation gaps:** `parseURL()` does not validate numeric parameters,
-allowing `NaN` to propagate to global state.
-- **Keyboard event complexity:** `keyboardTapped()` handles many key codes with
-overlapping concerns.
-- **ALC hardcoding:** `setChoir()` uses `config.choirs[0].length - 1` instead of
-`config.choirs[current.recording].length - 1`.
-
-Emotional indicators: 10 markers in the file (all mapped to board tickets).
-No console.logs in the current version. No commented-out code.
-
-## Markers and attack vectors
-
-- **Mapped markers:**
-  - Line 72 BUG "can scroll up and down a tiny bit in score" — #91.
-  - Line 73 BUG "[Violation] Forced reflow while executing JavaScript took 36ms" — #92.
-  - Line 79 BUG "loop() never finishes after playing to the end of spem" — #98.
-  - Lines 70-78 TODOs — #88, #89, #90, #93, #94, #95, #96, #97.
-- **Unmapped markers:** None.
-- **NaN propagation from parseURL:** `Number(parm[1])` for `bar` and `choir`
-produces `NaN` for non-numeric strings. Attack vector: navigate to `?bar=abc`.
-- **Dark URL parameter ignored:** `parm[0] == "dark"` always sets `dark = true`,
-ignoring the parameter value. Attack vector: navigate to `?dark=0`.
-- **Ineffective score recording attribute:** `setChoir()` sets
-`score.setAttribute("recording", String(current.recording))`, but
-`MusicScore.observedAttributes` does not include `"recording"`.
-- **keyboardTapped return value:** When `e` is undefined, the function returns
-itself instead of `undefined`. Attack vector: call `keyboardTapped(undefined)`.
+- Refactor items: 4
+- Investigation items: 2
+- Bugs filed: TBD
+- Audited: 2026-05-21
 
-## Test coverage
+## 1. File-level summary
 
-- **File:** `src/test/main.test.ts` (integration tests only).
-- **Status:** 2 tests pass.
-- **Coverage:** `index.ts` does not appear in the Vitest coverage report for
-`main.test.ts`. The test file imports custom element classes directly, not
-`index.ts`, so the entry point is effectively untested.
-- **Untested paths:** URL parsing, splitter drag logic, dark mode toggle,
-recording toggle, help modal, feedback form, keyboard handlers, state setters.
+`index.ts` is the application entry point, state manager, and event wiring layer. It bootstraps the five custom elements (`music-canvas`, `music-canvas-watcher`, `music-controls`, `music-score`), reads URL parameters, attaches global event listeners (keyboard, resize, splitter drag), and mediates state changes between components via `setChoir()`, `setPart()`, `setBar()`, and `setRecording()`.
 
-**Must test:**
+Consumption path: imported by Vite as the entry module. Executed once per page load. Not imported by other source files.
 
-- `parseURL()` with invalid or missing parameters.
-- `parseURL()` with `?dark=0`.
-- `setRecording()` updates score recording attribute (once MusicScore observes it).
-- `setChoir()` with recording-dependent choir counts.
+## 2. Code character
 
-**Should test:**
+- Mixed `var` and `let`/`const` (lines 60-68, 163-169 use `var`)
+- Inline TODO/BUG comments (lines 70-79) serve as an informal backlog
+- Event listener wiring in `init()` is dense and linear
+- State mutations are direct (`current.choir = c`) rather than via a reducer or store
+- `exportedForTesting` only covers feedback functions; core state management is untestable
 
-- `keyboardTapped()` with target elements that have `.control` class.
-- `init()` called twice to verify listener duplication.
-- Feedback form submission success and error paths.
+## 3. Markers and attack vectors
 
-**Skip:**
+Mapped markers (already on board):
 
-- Splitter drag logic — requires real mouse events and layout.
-- Dark mode toggle — visual regression, not logic error.
+- Line 73: "[Violation] Forced reflow while executing JavaScript took 36ms" → [#92](https://github.com/wainwmr/spem-player/issues/92)
+- Line 74: "build: minimse SVGs using <use> and <defs> elements" → [#268](https://github.com/wainwmr/spem-player/issues/268)
+- Line 77: "highlight part on score?" → [#96](https://github.com/wainwmr/spem-player/issues/96)
+- Line 78: "Add lyrics to footer" → [#97](https://github.com/wainwmr/spem-player/issues/97)
 
-## Call frequency
+Unmapped markers:
 
-- `init()` — once on `window.load`.
-- `parseURL()` — once during `init()`.
-- `setChoir()` / `setPart()` / `setBar()` / `setRecording()` — on every user
-interaction and URL parameter change.
-- `keyboardTapped()` — on every `keydown` event.
-- `handleControlChange()` — on every `music-controls-changed` or
-`music-score-click` event.
-- `handleCanvasClick()` — on every `music-canvas-click`, `touchstart`, or
-`touchmove` event.
-- `handleAudioPlaying()` / `handleAudioPaused()` — on every play/pause state change.
-- `toggleDark()` / `toggleScore()` / `toggleRecording()` — on user click.
+- Line 72: "BUG: can scroll up and down a tiny bit in score"
+- Line 79: "BUG: loop() never finishes after playing to the end of spem"
+- Line 70: "TODO: Change dark mode to moon/sun icons"
+- Line 71: "TODO: Better font/graphic for Spem Player title"
+- Line 75: "TODO: build: generate SVG from lilypond as part of build process"
+- Line 76: "TODO: CMD-B to type in bar number"
 
-## Refactor items
+Attack vectors from unmapped markers and code review:
 
-### 1. keyboardTapped returns itself instead of undefined
+- `music-canvas-touchmove` bound to `handleCanvasClick` with no throttling
+- `keyboardTapped` returns the function reference on null target
+- `setBar(NaN)` propagates NaN through state because clamping checks return false for NaN
+- `parseURL` local `recording` shadows the URL-parsed value for intro beats
 
-**Location:** Line 224.
+## 4. Test coverage
 
-```typescript
-if (e === undefined || e.target === null) {
-  return keyboardTapped;
-}
-```
+`main.test.ts` covers only DOM presence assertions (2 tests, many commented-out stubs). Core functions (`setChoir`, `setPart`, `setBar`, `parseURL`, `keyboardTapped`) are not exported and have no unit tests.
 
-This returns the function object instead of `undefined`. Callers do not use the
-return value, so it is benign, but it violates the implicit void contract.
+Coverage run on `main.test.ts` reports 0% for `index.ts` (the file is not instrumented because it is not imported by the test suite).
 
-**Recommended fix:** change to `return;`.
+- Must: export core state functions for unit testing
+- Should: add tests for `parseURL` with valid and invalid parameters
+- Skip: e2e coverage of keyboard shortcuts (already covered by `keyboard.test.ts`)
 
-### 2. setChoir and setRecording are async with no await
+## 5. Call frequency
 
-**Location:** Lines 103 and 465.
+- `init()` runs once per page load
+- `keyboardTapped` runs on every `keydown` event (high frequency during use)
+- `handleControlChange` runs on every state change from any component
+- `handleCanvasClick` runs on every canvas click/touch event
+- `setBar` runs on every bar change (including during playback via the rAF loop)
 
-Both functions are declared `async` but contain no `await` expressions. This
-creates unnecessary Promise wrapping.
+## 6. Static analysis findings
 
-**Recommended fix:** remove the `async` keyword from both functions.
+- `keyboardTapped` line 224: `return keyboardTapped;` should be `return;` (returns function reference instead of void)
+- `parseURL` line 166: uses local `recording` (default 0) instead of parsed `r` for intro beats
+- `parseURL` lines 174, 179: `Number(parm[1])` produces NaN for non-numeric input without validation
+- `handleControlChange` line 213-215: no validation of `pos.choir`, `pos.part`, `pos.bar` before calling setters
+- `setRecording` line 465-473: does not propagate recording change to `music-score` or `music-canvas`
 
-### 3. setBar updates components even when unchanged
+## 7. Refactor items
 
-**Location:** Lines 139-157.
+1. Replace `var` with `let`/`const` in `parseURL` and `current` declaration
+2. Fix `keyboardTapped` return statement (line 224: `return keyboardTapped` → `return`)
+3. Add input validation to `handleControlChange` (guard against NaN and out-of-range values)
+4. Expand `exportedForTesting` to include `setChoir`, `setPart`, `setBar`, `parseURL`, `keyboardTapped` for unit testing
 
-`setBar()` does not check whether the new bar equals `current.bar` before setting
-attributes. In contrast, `setChoir()` and `setPart()` both early-return when the
-value is unchanged. Unnecessary attribute writes trigger
-`attributeChangedCallback` cascades in all three components.
+## 8. Investigation items
 
-**Recommended fix:** add an early-return guard after the clamping logic:
+1. **setRecording propagation gap**
 
-```typescript
-if (current.bar === b) {
-  return;
-}
-```
+   `setRecording()` updates `controls` but not `score` or `canvas`. This means toggling recording does not update score labels or canvas state. May be the root cause of [#237](https://github.com/wainwmr/spem-player/issues/237) (score displays ALC labels when CotE is selected). Verify whether `score.setAttribute("recording", ...)` and `canvas.setAttribute("recording", ...)` are missing or intentionally omitted.
 
-### 4. DOM queries cast without null checks
+   Item [#182](https://github.com/wainwright1000/spem-tools/issues/182)
 
-**Location:** Lines 25-49.
+2. **loop() never finishes comment**
 
-```typescript
-const score = document.querySelector("music-score") as MusicScore;
-```
+   Line 79 comment: "BUG: loop() never finishes after playing to the end of spem". The loop is in `MusicControls.ts`, not `index.ts`. Verify whether the `#isLooping` guard or the rAF termination logic is at fault, and whether an existing ticket tracks this.
 
-If any custom element is missing from the DOM, the cast suppresses the
-TypeScript error but the variable is `null` at runtime.
+   Item [#183](https://github.com/wainwright1000/spem-tools/issues/183)
 
-**Recommended fix:** add null checks after each query and throw a descriptive
-error if an expected element is missing.
+## 9. Already tracked
 
-### 5. init() can accumulate duplicate event listeners
+Board tickets:
 
-**Location:** Lines 508-620.
+- [#92](https://github.com/wainwmr/spem-player/issues/92) (Todo) — Forced reflow violation
+- [#235](https://github.com/wainwmr/spem-player/issues/235) (Todo) — parseURL NaN state
+- [#236](https://github.com/wainwmr/spem-player/issues/236) (Todo) — ?dark=0 has no effect
+- [#240](https://github.com/wainwmr/spem-player/issues/240) (Todo) — ArrowUp/ArrowDown scroll page
+- [#241](https://github.com/wainwmr/spem-player/issues/241) (Todo) — parseURL uses ALC intro beats for CotE
+- [#10](https://github.com/wainwmr/spem-player/issues/10) (Todo) — Space/arrows on iPad wiggle page
+- [#317](https://github.com/wainwmr/spem-player/issues/317) (Todo) — Touch drag on canvas triggers rapid state updates
 
-`init()` attaches 15+ event listeners. It is called once on `window.load`, but
-there is no guard preventing it from being called again.
+Workbench items:
 
-**Recommended fix:** add a module-level boolean flag (`let initialised = false;`)
-and return early from `init()` if already true.
-
-### 6. parseURL uses var instead of let/const
-
-**Location:** Lines 163-169.
-
-`parseURL` declares local variables with `var`. The rest of the file uses `let`
-and `const`.
-
-**Recommended fix:** replace `var` with `let` or `const`.
-
-### 7. setRecording does not update score attribute
-
-**Location:** Lines 465-477.
-
-`setRecording()` updates `controls` but not `score`. If `MusicScore` is fixed to
-observe `"recording"`, `setRecording()` must also update the score attribute.
-`setChoir()` currently sets the score recording attribute as a side effect,
-which is the wrong place for it.
-
-**Recommended fix:** add `score.setAttribute("recording", String(current.recording));`
-inside `setRecording()` and remove it from `setChoir()`.
-
-### 8. setChoir hardcodes ALC array length
-
-**Location:** Line 107.
-
-```typescript
-current.choir = Math.min(Math.max(0, c), config.choirs[0].length - 1);
-```
-
-This uses `config.choirs[0]` (ALC) regardless of the current recording. If a
-future recording has a different choir count, the clamp would be wrong.
-
-**Recommended fix:** use `config.choirs[current.recording].length - 1`.
-
-### 9. keyboardTapped still uses deprecated e.keyCode
-
-**Location:** Line 243.
-
-```typescript
-if (e.isComposing || e.keyCode === 229) {
-```
-
-The `keyCode` property is deprecated. The `Architecture-Controls` page claims
-this was removed in #276, but the code still contains it.
-
-**Recommended fix:** rely on `e.isComposing` alone, or use `e.code === "Process"`
-as a fallback.
-
-### 10. Feedback form fetch has no timeout or abort controller
-
-**Location:** Lines 606-616.
-
-The `fetch()` call for feedback submission has no timeout. On a slow or
-unavailable network, the promise may hang indefinitely.
-
-**Recommended fix:** add an `AbortController` with a timeout (for example,
-5 seconds) and handle the `AbortError` in the catch block.
-
-### 11. updateDarkIcon queries DOM on every toggle
-
-**Location:** Lines 433-441.
-
-`updateDarkIcon()` calls `document.getElementById("moon-icon")` and
-`document.getElementById("sun-icon")` every time the theme changes. These
-elements are static after initialisation.
-
-**Recommended fix:** cache the element references after first query, or query
-once during `init()`.
-
-## Investigation items
-
-### A. touchmove bound to handleCanvasClick
-
-**Investigation document:** `scripts/investigations/index.ts-touchmove-bound-to-handlecanvasclick.md` (status: unprocessed)
-
-**Location:** Line 544.
-
-`canvas.addEventListener("music-canvas-touchmove", handleCanvasClick)` fires on
-every touch move event. During a drag gesture this triggers rapid state updates.
-
-**What would confirm this:** use Chrome DevTools to simulate a touch drag on the
-canvas and count `music-canvas-touchmove` events. If more than one fires per
-intended selection, throttle or debounce the handler.
-
-## Already tracked
-
-- [#91](https://github.com/wainwmr/spem-player/issues/91) — (closed — completed) can scroll up and down a tiny bit in score.
-- [#92](https://github.com/wainwmr/spem-player/issues/92) — (Todo) Forced reflow while executing JavaScript took 36ms.
-- [#98](https://github.com/wainwmr/spem-player/issues/98) — (closed — completed) loop() never finishes after playing to the end of spem. Fix in PR [#272](https://github.com/wainwmr/spem-player/issues/272).
-- [#176](https://github.com/wainwmr/spem-player/issues/176) — (Todo) `getBarFromTime` / `getTimeFromBar` return 0 at final boundary.
-- [#177](https://github.com/wainwmr/spem-player/issues/177) — (closed — completed) Fixed in PR [#206](https://github.com/wainwmr/spem-player/issues/206).
-- [#235](https://github.com/wainwmr/spem-player/issues/235) — (Todo) parseURL sets NaN state when URL bar or choir parameters are non-numeric.
-- [#236](https://github.com/wainwmr/spem-player/issues/236) — (Todo) `?dark=0` URL parameter has no effect; page always loads in dark mode.
-- [#237](https://github.com/wainwmr/spem-player/issues/237) — (Todo) Score displays ALC choir labels when CotE recording is selected.
-- [#240](https://github.com/wainwmr/spem-player/issues/240) — (Todo) ArrowUp and ArrowDown scroll page while changing choir.
-- [#241](https://github.com/wainwmr/spem-player/issues/241) — (Todo) parseURL uses ALC intro beats for initial bar when CotE recording requested.
-- [#93](https://github.com/wainwmr/spem-player/issues/93) — (closed — completed) TODO at line 74 removed in PR #284 (pending merge). Marker count dropped from 11 to 10 after merge.
-- [#268](https://github.com/wainwmr/spem-player/issues/268) — build: deduplicate SVG paths with `<defs>` and `<use>` to reduce file size (Review).
-- Item [#51](https://github.com/wainwright1000/spem-tools/issues/51) — (Todo) touchmove bound to handleCanvasClick
+- Item [#51](https://github.com/wainwright1000/spem-tools/issues/51) — touchmove bound to handleCanvasClick
+- Item [#156](https://github.com/wainwright1000/spem-tools/issues/156) — config.choirs[0] hardcoding
