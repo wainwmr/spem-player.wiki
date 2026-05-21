@@ -1,14 +1,14 @@
 # Refactor Report — common.ts
 
 - **Generated:** 2026-05-10 09:18 UTC
-- **Updated:** 2026-05-21 19:38 UTC
+- **Updated:** 2026-05-21 19:50 UTC
 - **Commit:** c0b846e
 - **Target file hash:** 8b78b961eabde6f8cfc2df5ec29e00f3833f4dee549f84c8baf384bc6d85352b
 
 ## Summary
 
 - Refactor items: 10
-- Investigation items: 3
+- Investigation items: 4
 - Bugs filed: 0
 - Audited: 2026-05-21
 
@@ -229,6 +229,26 @@ matching lengths. The current configuration satisfies this, but there is no
 runtime guard. If the config drifts, one array will be traversed past the
 other's bounds.
 
+### D. `toNum()` without max allows negative bar values to propagate
+
+**Workbench item:** [#125](https://github.com/wainwright1000/spem-tools/issues/125)
+(status: resolved — not a distinct bug)
+
+`MusicElement.setBar(b)` calls `toNum(b, false)` with no max. Negative values
+propagate into `this.bar` and are carried by the `music-controls-changed` event.
+
+**Outcome:** The negative value is handled safely downstream.
+`MusicScore.scrollSmooth()` calls `toNum(this.bar, true, this.bars.length)` which
+clamps to 0. `index.ts setBar()` wraps negative values to 139 (end of piece).
+No component crashes on negative input.
+
+The wrap-around behaviour (`b < 0` → `b = 139`) is a separate bug tracked as
+Workbench [#61](https://github.com/wainwright1000/spem-tools/issues/61). #125 is
+not a duplicate — #61 is an overflow in `MusicControls.ts`, #125 is an
+underflow enabled by missing clamping in `MusicElement.ts` — but the user-visible
+symptom is the same wrap-around. Fix belongs in #61 or by adding a default
+`max` guard to `toNum()`.
+
 ## Already tracked
 
 - **[#176](https://github.com/wainwmr/spem-player/issues/176)** — `getBarFromTime`
@@ -244,4 +264,5 @@ needs to be time of a 64th note.
 - Item [#47](https://github.com/wainwright1000/spem-tools/issues/47) — (Todo) Does HDSQTIME correctly handle all rounding scenarios?
 - Item [#49](https://github.com/wainwright1000/spem-tools/issues/49) — (Todo) What happens when config.choirs changes?
 - Item [#50](https://github.com/wainwright1000/spem-tools/issues/50) — (Todo) Are bartime and barno arrays guaranteed to be the same length?
+- Item [#125](https://github.com/wainwright1000/spem-tools/issues/125) — (Todo) toNum() without max allows negative bar values to propagate before clamping
 - Item [#130](https://github.com/wainwright1000/spem-tools/issues/130) — (Todo) HDSQTIME hardcodes ALC tempo calculation for all recordings.
