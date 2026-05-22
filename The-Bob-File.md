@@ -170,7 +170,7 @@ Added 20 lines
 Bash Write reminder body to temp file
 IN
 cat > "c:/Users/Andrew/Spem/temp/wb_reminder_body.md" << 'EOF'
-**Supersedes:** Workbench #77 (Kimi/Claude sync) and #79 (AGENTS-LOCAL split).
+**Supersedes:** Item [#77](https://github.com/wainwright1000/spem-tools/issues/77) (Kimi/Claude sync) and Item [#79](https://github.com/wainwright1000/spem-tools/issues/79) (AGENTS-LOCAL split).
 
 #### Problem
 

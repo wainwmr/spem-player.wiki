@@ -139,7 +139,7 @@ require no action. Currently: `andrew/birthday-rickroll`.
             `python scripts/workbench.py close <issue-number>`
           - Re-check Review count before offering the next branch.
 
-8. Triggered items check. *(Pending Workbench #94.)*
+8. Triggered items check. *(Pending Item [#94](https://github.com/wainwright1000/spem-tools/issues/94).)*
 
    When `python scripts/workbench.py triggered` is implemented, run it here.
    It surfaces Workbench items whose linked Mark ticket has since closed or
