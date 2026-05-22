@@ -24,8 +24,8 @@ factor is decisive; the combination matters.
 
 ### Factors that raise the likelihood of invoking Vera
 
-- **Size:** more than 100 lines changed (additions + deletions), or more than
-  three non-trivial files touched (generated files, lock files, and SVG assets
+- **Size:** more than 50 lines changed (additions + deletions), or more than
+  two non-trivial files touched (generated files, lock files, and SVG assets
   do not count).
 
 - **Area:** the change touches UI, Canvas, Controls, or Audio. These areas have
@@ -43,19 +43,27 @@ factor is decisive; the combination matters.
   element (`music-canvas`, `music-score`, `music-controls`, etc.) or crosses
   the boundary between `index.ts` and component files.
 
+- **Cross-component data-flow change:** the change alters how data is produced
+  in one module and consumed in another — even without new user-facing
+  behaviour. Structural changes to return values, exports, or shared state
+  across the parser/canvas/controls boundary fall here. Evidence from PR #107:
+  a refactor of this kind produced 10 findings including critical issues.
+
 - **Agent confidence:** if the implementation felt difficult or involved
   non-obvious decisions, Vera is worth the cost.
 
 ### Factors that lower the likelihood of invoking Vera
 
 - **Narrow and mechanical:** a single file changed, the fix is a clear
-  correction of a specific defect, and the change is fully exercised by
-  existing or new tests.
+  correction of a specific defect, the change is fully exercised by existing
+  or new tests, and it does not cross a module boundary.
 
 - **Documentation or config only:** no TypeScript logic changed.
 
 - **Trivial refactor:** renaming, moving, or reformatting with no behavioural
-  change, fully covered by the type checker and existing tests.
+  change, fully covered by the type checker and existing tests, and confined
+  to a single module. A refactor that crosses a module boundary is not trivial
+  regardless of line count.
 
 ## Output
 

@@ -211,13 +211,27 @@ Check the ticket's Area field.
 
 This step runs only if the Vera gate ran in step 0b.
 
-Ask: was invoking Vera proportionate to what she found?
+The primary output of this step is a revised set of Vera guidelines. Do not
+ask whether invoking Vera was proportionate. Ask instead: **what should the
+guidelines become?**
 
-- **Yes (meaningful findings):** the guidelines are well-calibrated. Note this
-  in the handover.
-- **No (no useful findings):** consider tightening the threshold in
-  `method-sub-vera-guidelines.md`. Record the assessment and update the
-  guidelines file if warranted.
+1. List what Vera found: how many critical findings, how many important, how
+   many deferred. Note any findings that were genuinely surprising or that
+   would have shipped undetected without Vera.
+
+2. Apply the guidelines retrospectively to this ticket: would the guidelines
+   have triggered Vera? If not, was there a factor the guidelines missed?
+
+3. Revise `method-sub-vera-guidelines.md` based on the evidence:
+   - **Vera found critical or important issues the guidelines would have
+     missed:** loosen the threshold. Add the missing factor, lower a size
+     limit, or remove a lowering factor that no longer holds.
+   - **Vera found nothing of substance:** tighten the threshold. Strengthen
+     a lowering factor or raise a size limit.
+   - **Vera found issues and the guidelines would have triggered it anyway:**
+     no change needed. Record this briefly.
+
+4. Record the assessment and any guideline changes in the handover.
 
 ## Note: after Mark merges
 
