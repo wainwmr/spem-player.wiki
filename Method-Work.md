@@ -4,7 +4,7 @@ work <issue-number>
 
 Work through a ticket.
 
-<!-- markdownlint-disable MD007 MD029 -->
+<!-- markdownlint-disable MD007 MD029 MD046 -->
 
 ## Meta-instruction
 
@@ -140,6 +140,24 @@ At the end of each step, append the step number and a structured summary to the 
    - Do not amend commits that have already been pushed. Add new commits on top for corrections.
    - If bundling additional tickets, loop back to step 6 for each ticket and repeat steps 6-9.
 
+9a. Vera assessment.
+
+    Call `method-sub-vera-guidelines.md`. Record the decision and primary reason
+    in the handover document.
+
+    **If invoking Vera:**
+
+    ```console
+    gh issue edit <NNN> --add-label "Vera" --repo wainwmr/spem-player
+    git push -u origin <branch-name>
+    ```
+
+    Then run `pause work` (commit any uncommitted changes, checkout main,
+    release lock). Stop here. The user will later call `reopen NNN` then
+    `publish NNN`.
+
+    **If not invoking Vera:** continue to step 10.
+
 10. Handover checkpoint.
 
     - Write progress to the handover document: commits made, tests status, any blockers.
@@ -156,15 +174,9 @@ At the end of each step, append the step number and a structured summary to the 
     - Add any new tickets created during the work.
     - Validate and push the wiki.
 
-    **Architecture documentation** — review whether the ticket revealed cross-cutting architectural knowledge.
-
-    - Does the knowledge explain how multiple files or components interact?
-    - Would a future agent working on a different ticket in the same area need to know this?
-    - Is the knowledge stable (unlikely to change with the next bug fix)?
-
-    If all three are yes, run `method-sub-update-architecture.md` to capture it.
-
-    Record in the handover document whether architecture docs were updated.
+    Architecture documentation is updated in `method-publish.md` (step 0c),
+    after Vera is satisfied and all changes are final. Do not update architecture
+    pages here.
 
 12. Pre-publish checks.
 

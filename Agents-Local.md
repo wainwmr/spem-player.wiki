@@ -12,6 +12,10 @@ Local fork: `wainwright1000/spem-player`.
 - See `doc/TESTING.md` for test framework configuration and commands.
 - See `doc/CONTRIBUTING.md` for board workflow, ticket lifecycle, PR process, and code style.
 - See `doc/CI.md` for CI pipeline, workflows, and branch protection rules.
+- See `tests-local/ARCH.md` for the local tooling architecture: workflow methods
+  (Ticket, Specify, Work, Publish, Redo PR, Vera gate), bug hunt system, GitHub
+  CLI subsystem, locking mechanism, compaction control, and session log tooling.
+  This is the canonical cross-cutting reference for how the local tooling works.
 
 ## Workbench
 
@@ -521,6 +525,12 @@ violate it.
    `method-create-copilot.md` claims the `agent_lock` via `lock.py` before
    proceeding and releases it after.
 
+4. **Do not remove the `Vera` label from a ticket.** It is permanent. It is
+   set once during `work` (via `method-sub-vera-guidelines.md`) and signals
+   that every future rework cycle on this ticket requires Vera sign-off before
+   publish. The label is never cleared — only `VERA-NNN.md` (the session
+   checklist) is deleted when the gate passes.
+
 ## State Mutation Rules
 
 The following actions require explicit user confirmation before proceeding:
@@ -566,7 +576,9 @@ Report Mark's recent activity in detail. See `tests-local/method-mark.md`.
 work <issue-number>
 ```
 
-Start work on a ticket. See `tests-local/method-work.md`.
+Start work on a ticket. See `tests-local/method-work.md`. After committing
+(step 9), calls `method-sub-vera-guidelines.md` to decide whether to invoke
+Vera before publish.
 
 ```text
 pause work
@@ -582,6 +594,14 @@ resume work
 
 Resume a paused work session: claim the workspace and return to the feature
 branch recorded in the handover. See `tests-local/method-resume-work.md`.
+
+```text
+reopen <NNN>
+```
+
+Return to a branch paused mid-session (after a Vera gate or mid-work pause):
+preflight check, claim workspace, checkout branch. Call `publish NNN` once
+ready. See `tests-local/method-reopen.md`.
 
 ```text
 workspace status

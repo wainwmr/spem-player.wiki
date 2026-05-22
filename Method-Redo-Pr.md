@@ -32,7 +32,7 @@ git branch --show-current
 
 - If the working tree is **clean**, proceed automatically through the remaining steps.
 
-This step exists so the agent can run humanless for steps 2–11. The user is only interrupted if the starting state is unsafe.
+This step exists so the agent can run humanless for steps 2–7. The user is only interrupted if the starting state is unsafe.
 
 ### After Step 1, the handover document must contain
 
@@ -137,8 +137,9 @@ Assess Mark's feedback against project conventions, TDD principles, and establis
 
 After evaluation, ask: **would accepting the valid points produce code or tests that differ from the previous PR?**
 
-- **Yes:** proceed to step 4.
-- **No:** proceed to step 8 (reopen unchanged, but add a comment explaining your position on the debatable points).
+- **Yes:** proceed to step 4 (Consult Bob).
+- **No:** call `publish NNN` directly. The comment explaining your position on
+  debatable points is handled inside publish's step 4 (redo-pr mode).
 
 ### After Step 3, the handover document must contain
 
@@ -156,43 +157,9 @@ After evaluation, ask: **would accepting the valid points produce code or tests 
 
 ---
 
-## Step 4 — Record Lesson
+## Step 4 — Consult Bob
 
 ### Before starting Step 4, confirm Step 3 output exists in the handover document
-
-Write the lesson to the handover document under `## Lessons` immediately, before any git work, to survive compaction:
-
-```markdown
-### <ticket-number> — <short description>
-
-- **PR:** <pr-number>
-- **Mark's feedback:** <summary of what Mark said>
-- **Our assessment:** <which points we accepted, which we rejected, and why>
-- **Root cause:** <why we made the original mistake>
-- **Prevent:** <how to avoid this in future>
-- **Changes made:** <to be filled in after step 7>
-```
-
-Include enough detail to survive compaction. A future session must be able to read this and understand the reasoning without access to the PR diff.
-
-Update the lesson record after step 5 if Bob's conclusions change the root cause, assessment, or prevention strategy. Update the "Changes made" field after step 7.
-
-#### After Step 4, the handover document must contain
-
-```markdown
-## Step 4 — Record Lesson
-
-- **Lesson recorded:** yes
-- **Ticket:** <number>
-- **Root cause:** <why the original PR failed>
-- **Prevention:** <how to avoid recurrence>
-```
-
----
-
-## Step 5 — Consult Bob
-
-### Before starting Step 5, confirm Step 4 output exists in the handover document
 
 The agent plays both roles. Do not ask the user to answer Bob's questions.
 
@@ -205,17 +172,17 @@ Bob gives recommendations on:
 
 The agent translates Bob's recommendations into concrete actions mapped to subsequent steps:
 
-- Testing approach → which existing tests to modify and which new tests to add (feeds Step 7: implement changes).
-- Additional tests → specific test cases beyond what Mark asked (feeds Step 7: implement changes).
-- Bundling → whether rework stays atomic or absorbs related changes (feeds Step 7: implement changes).
-- Commit strategy → number of commits and their contents (feeds Step 7: commit).
+- Testing approach → which existing tests to modify and which new tests to add (feeds Step 6: implement changes).
+- Additional tests → specific test cases beyond what Mark asked (feeds Step 6: implement changes).
+- Bundling → whether rework stays atomic or absorbs related changes (feeds Step 6: implement changes).
+- Commit strategy → number of commits and their contents (feeds Step 6: commit).
 
-The agent verifies that every topic Bob advised on has a corresponding concrete action, records the mapping in the handover document under `## Step 5 — Consult Bob`, and then proceeds with Step 6.
+The agent verifies that every topic Bob advised on has a corresponding concrete action, records the mapping in the handover document under `## Step 4 — Consult Bob`, and then proceeds with Step 5.
 
-### After Step 5, the handover document must contain
+### After Step 4, the handover document must contain
 
 ```markdown
-## Step 5 — Consult Bob
+## Step 4 — Consult Bob
 
 - **Bob consulted:** yes
 - **Concrete actions mapped:** <list>
@@ -225,11 +192,10 @@ The agent verifies that every topic Bob advised on has a corresponding concrete 
 
 ---
 
-## Step 6 — Prepare Branch
+## Step 5 — Prepare Branch
 
-### Before starting Step 6, verify the following are present in the handover document
+### Before starting Step 5, verify the following are present in the handover document
 
-- [ ] `## Lessons` section with ticket number, Mark's feedback, assessment, root cause, and prevention
 - [ ] `## Bob Consultation` section with the agent's question, Bob's response, and the agent's synthesis
 - [ ] `## Starting Branch` recorded
 
@@ -297,10 +263,10 @@ If any are missing, return to the missing step. Do not proceed.
 
    Must be empty before proceeding.
 
-### After Step 6, the handover document must contain
+### After Step 5, the handover document must contain
 
 ```markdown
-## Step 6 — Prepare Branch
+## Step 5 — Prepare Branch
 
 - **Workspace claimed:** yes
 - **Starting branch:** <name>
@@ -312,9 +278,9 @@ If any are missing, return to the missing step. Do not proceed.
 
 ---
 
-## Step 7 — Implement Changes
+## Step 6 — Implement Changes
 
-### Before starting Step 7, confirm Step 6 output exists in the handover document
+### Before starting Step 6, confirm Step 5 output exists in the handover document
 
 Make the minimal changes required to address the valid feedback.
 
@@ -350,12 +316,10 @@ After changes:
 
 If any check fails: stop. Fix before proceeding.
 
-After committing, update the "Changes made" field in the lesson record from step 4.
-
-#### After Step 7, the handover document must contain
+#### After Step 6, the handover document must contain
 
 ```markdown
-## Step 7 — Implement Changes
+## Step 6 — Implement Changes
 
 - **Tests pass:** yes
 - **Lint / typecheck pass:** yes
@@ -366,168 +330,36 @@ After committing, update the "Changes made" field in the lesson record from step
 
 ---
 
-## Step 8 — Update PR Description and Add Comment
+## Step 7 — Vera check and publish
 
-### Before starting Step 8, confirm Step 7 output exists in the handover document
+### Before starting Step 7, confirm Step 6 output exists in the handover document
 
-1. Update the PR description if needed.
-   - Remove any closing keywords (`Fixes`, `Closes`, `Resolves`) if the issue should not auto-close. Replace with `Related to` or `See`.
-   - Use `gh pr edit <num> --body-file <file>` to update the description.
-   - Note: `Related to` and `See` do not create formal GitHub links. If the PR should be formally linked to the issue on the board, link it manually via the GitHub web UI.
-2. Post a PR comment that explains:
-   - Which feedback points you accepted and what you changed.
-   - Which points you disagree with and why, framed as questions.
-   - Example: "I have removed the spy test as suggested. I kept the behaviour tests because they verify the hide logic without binding to implementation details. On the point about X: if we do Y, then how do we guard against Z?"
-   - End the comment with a blank line followed by `- Kimi`, `- Claude`, or `- Copilot` (whichever agent you are).
-   - Use `gh pr comment <num> --body-file <file>` to post the comment.
+Check whether the `Vera` label is set on the ticket:
 
-### After Step 8, the handover document must contain
-
-```markdown
-## Step 8 — Update PR Description and Add Comment
-
-- **Description updated:** yes / no
-- **Comment posted:** yes / no
-- **Comment URL:** <url>
+```console
+gh issue view <NNN> --repo wainwmr/spem-player --json labels
 ```
 
----
+**If the `Vera` label is set:**
 
-## Step 8.5 — Update Refactor Reports
+The Vera gate is mandatory before publishing. Push the branch:
 
-Update refactor reports for every file touched in Step 7.
-
-- Refresh the commit hash and file hash.
-- Update coverage percentages if tests were added.
-- Mark fixed items as closed and link to the ticket.
-- Validate and push the wiki.
-
-### After Step 8.5, the handover document must contain
-
-```markdown
-## Step 8.5 — Update Refactor Reports
-
-- **Reports updated:** yes / no
-- **Wiki pushed:** yes / no
+```console
+git push --force-with-lease origin <branch>
 ```
 
----
+Then run `pause work` (commit any uncommitted changes, checkout main, release
+lock). Stop here. The user will call `reopen NNN` then `publish NNN`.
 
-## Step 9 — Reopen and Publish
+**If the `Vera` label is not set:**
 
-### Before starting Step 9, confirm Step 8 output exists in the handover document
+Call `publish NNN` directly.
 
-1. Reopen the PR: `gh pr reopen <num>`.
-2. Force-push the rebased branch: `git push --force-with-lease origin <branch>`.
-3. Re-request Mark's review.
-4. Update the board and verify fields:
-   - Run `method-ensure-board-fields.md` for the ticket if Type, Area, or Difficulty are missing.
-   - If you made changes in step 7: move the ticket to `Review`.
-   - If you reopened unchanged (step 3, "No" branch): move the ticket to `Review`.
-   - If you are waiting for Mark's reply before deciding: keep the ticket in `In Progress`.
-
-5. Delete temporary files in `temp/` and `probes/` created during the rework.
-
-6. Return to the starting branch:
-
-   ```console
-   git checkout <starting-branch>
-   ```
-
-   Use the branch recorded in step 6.2. If that branch no longer exists, default to `main`.
-
-7. Release the workspace:
-
-   ```console
-   python scripts/lock.py release
-   ```
-
-### After Step 9, the handover document must contain
+#### After Step 7, the handover document must contain
 
 ```markdown
-## Step 9 — Reopen and Publish
+## Step 7 — Vera check and publish
 
-- **PR reopened / published:** yes
-- **Force-pushed:** yes
-- **Board updated:** yes
-- **Fields verified:** yes
-- **Temp files deleted:** yes
-- **Returned to branch:** <name>
-- **Workspace released:** yes
+- **Vera label set:** yes / no
+- **Action:** paused for Vera gate / called publish NNN
 ```
-
----
-
-## Step 10 — Consider Process Fixes
-
-### Before starting Step 10, confirm Step 9 output exists in the handover document
-
-For each lesson recorded in step 4, consult Bob. The agent plays both roles. Do not ask the user to answer Bob's questions.
-
-Bob gives recommendations on:
-
-- Whether this is a clear, simple case where a method or script can be fixed directly.
-- Or whether it requires discussion with the user.
-- Whether the lesson represents a repeatable process gap that warrants retooling, or a one-off observation that does not.
-
-The agent translates Bob's recommendations into concrete actions mapped to subsequent steps:
-
-- Direct fixes → which method files or scripts to edit now (feeds Step 11: implement direct fixes).
-- Discussion needed → which items need user input and what the question is (feeds Step 11: create Workbench items).
-- One-off observations → record in the handover document only; no persistent item.
-- Repeatable process gaps → create a Workbench item via `python scripts/workbench.py add "<title>" --type Meta --source method-redo-pr`.
-
-**Decision gate:** Create a Workbench item **only** if the session reveals a tool, script, or method that needs retooling. An item is a todo, not a historical record. The goal is zero open items. If no retooling is needed, record a brief note in the handover document and skip the persistent item.
-
-The agent verifies that every topic Bob advised on has a corresponding concrete action. The mapping is recorded in the handover document under `## Step 10 — Consider Process Fixes`. Then proceed with Step 11.
-
-Record Bob's assessment for each lesson.
-
-### After Step 10, the handover document must contain
-
-```markdown
-## Step 10 — Consider Process Fixes
-
-- **Bob consulted on process:** yes
-- **Process fixes identified:** <count>
-- **Direct fixes:** <list>
-- **Discussion needed:** <list>
-```
-
----
-
-## Step 11 — Report and Implement Low-Risk Fixes
-
-### Before starting Step 11, confirm Step 10 output exists in the handover document
-
-1. Report all process-fix findings to the user, grouped by type:
-   - **Direct fixes:** clear code or script changes that can be implemented now.
-   - **Discussion needed:** changes that require user input before implementation.
-
-   If no discussion-needed items exist, report briefly: "All process fixes applied; no discussion needed."
-
-2. Implement all direct fixes immediately.
-   - Exception: changes to method files (`method-*.md`, `AGENTS.md`, `AGENTS-LOCAL.md`, `SKILL.md`) are never auto-implemented. Treat them as discussion-needed regardless of apparent simplicity.
-
-3. Delete any remaining temporary files in `temp/` and `probes/`.
-
-4. For each discussion-needed item, create a Workbench item (type Meta) with enough detail to survive compaction:
-
-   ```markdown
-   ### <short title>
-
-   - **Set:** YYYY-MM-DD (get from system: `[System.DateTime]::Now.ToString("yyyy-MM-dd")`)
-   - **Ask on or after:** YYYY-MM-DD (get from system; do not use cached or assumed times)
-   - **Question:** "<exact question to ask, including context from the lesson>"
-   ```
-
-#### After Step 11, the handover document must contain
-
-```markdown
-## Step 11 — Report and Implement Low-Risk Fixes
-
-- **Direct fixes applied:** <list>
-- **Discussion needed:** <list>
-- **Reminders added:** <list>
-- **Temp files deleted:** yes
-- **Method complete:** yes

@@ -16,6 +16,65 @@ Run this from the feature branch.
 
 ## Steps
 
+### Step 0 — Detect mode
+
+Check whether a closed PR already exists for the current branch:
+
+```console
+gh pr list --repo wainwmr/spem-player --head <branch> --state closed \
+  --json number,title
+```
+
+- **Closed PR found:** redo-pr mode. Record the PR number.
+- **No closed PR:** work mode. No prior PR.
+
+Record the mode in the handover document.
+
+### Step 0b — Vera gate
+
+Check whether the `Vera` label is set on the ticket:
+
+```console
+gh issue view <NNN> --repo wainwmr/spem-player --json labels
+```
+
+**If set:** call `method-sub-vera-gate.md`. This runs all five toolkit agents,
+works through findings interactively, and deletes `VERA-NNN.md` when the gate
+is clean. The `Vera` label is NOT removed (it is permanent). Return here when
+clean.
+
+**If not set:** skip.
+
+### Step 0c — Architecture documentation
+
+Run `method-sub-update-architecture.md` to capture any cross-cutting
+architectural knowledge revealed by the implementation.
+
+This step is intentionally in publish (not in work or redo-pr) so that
+architecture pages are committed only once — after Vera is satisfied and all
+changes are final. If redo-pr required reversing a previous arch-doc decision,
+explicitly review and correct the relevant architecture page here.
+
+### Step 0d — UI sign-off gate
+
+Check the ticket's Area field.
+
+- If Area is **not** one of UI, Score, Canvas, Controls, Audio: skip this step.
+
+- If Area **is** one of UI, Score, Canvas, Controls, Audio:
+  - List the UI-facing changes on this branch (files and a one-line description
+    of each visible change).
+  - Pause and tell the user: "UI sign-off needed. Changes are listed above.
+    Start the dev server, review in a browser, then reply 'sign off' to proceed
+    or describe what needs fixing."
+  - Wait for explicit sign-off before continuing.
+  - If the user requests fixes: implement them as one or more new commits,
+    rerun tests, update refactor report hashes, then re-present this step.
+  - Record in the handover document: UI sign-off received, date/time, any fix
+    commits made.
+
+---
+
 1. Verify you are on the correct branch and the working tree is clean.
 
    - `git branch --show-current` must match `<branch-name>`.
@@ -67,7 +126,7 @@ Run this from the feature branch.
 
    - If count < limit: proceed to step 4.
 
-4. Open PR to `origin/main`.
+4. Open or reopen PR to `origin/main`.
 
    - If the ticket has a `pr park` label (it was previously deferred), remove
      it now:
@@ -76,6 +135,8 @@ Run this from the feature branch.
      gh issue edit <NNN> --remove-label "pr park" --repo wainwmr/spem-player
      ```
 
+   **Work mode** (no prior closed PR):
+
    - The PR source is `wainwmr/spem-player:<branch-name>`.
    - The PR target is `wainwmr/spem-player:main`.
    - Include `Fixes #NNN` in the PR description to link the PR to the board
@@ -83,6 +144,19 @@ Run this from the feature branch.
      `See #NNN` create the Development link on the board item automatically;
      `Fixes` also closes the issue on merge, `See` does not. Prefer `Fixes`
      when the PR fully resolves the ticket.
+
+   **Redo-pr mode** (closed PR exists):
+
+   1. Update PR description if needed:
+      `gh pr edit <num> --body-file <file>`
+   2. Post a PR comment (via `gh_safe_post.py`) explaining:
+      - Which Vera findings were addressed and which were deferred (if Vera ran).
+      - Responses to any of Mark's prior feedback points that remain contested,
+        framed as questions.
+      - End the comment with a blank line followed by `- Claude`.
+   3. Reopen the PR: `gh pr reopen <num>`
+   4. Force-push the branch: `git push --force-with-lease origin <branch>`
+   5. Re-request Mark's review.
 
 5. Verify the PR opened successfully.
 
@@ -119,6 +193,8 @@ Run this from the feature branch.
    - Whether any errors were one-off glitches or indicate a repeatable
      process gap.
    - Whether any finding warrants retooling a script, method, or skill.
+   - (Redo-pr mode) Whether Mark's feedback pattern reveals a systematic gap
+     in how we approach this area of the code.
 
    The agent translates Bob's recommendations into concrete actions:
 
@@ -130,6 +206,18 @@ Run this from the feature branch.
    Create a Workbench item **only** if the session reveals a tool, script, or
    method that needs retooling. An item is a todo, not a historical record.
    The goal is zero open items.
+
+### Step 8b — Vera guidelines review
+
+This step runs only if the Vera gate ran in step 0b.
+
+Ask: was invoking Vera proportionate to what she found?
+
+- **Yes (meaningful findings):** the guidelines are well-calibrated. Note this
+  in the handover.
+- **No (no useful findings):** consider tightening the threshold in
+  `method-sub-vera-guidelines.md`. Record the assessment and update the
+  guidelines file if warranted.
 
 ## Note: after Mark merges
 
