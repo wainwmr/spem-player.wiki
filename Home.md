@@ -12,6 +12,7 @@ Welcome to the Spem Player wiki. This is a collection of documentation, guides, 
 - [Session Startup](Session-Startup) — automating session boot checks
 - [User Preferences and Commands](user) — customisation, commands, session management
 - [Kimi Limitations](Kimi-Limitations) — known constraints and avoidances
+- [Local Tooling Architecture](ARCH) — system-level descriptions of tools, workflows, and coordination mechanisms
 
 ## Commands
 
