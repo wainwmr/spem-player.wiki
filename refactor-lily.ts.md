@@ -144,19 +144,19 @@ New tests added 2026-05-22 (PR #107):
 
 3. **Fraction fix regression: commit `05e3d0b` was reverted in `451ee0e`**
    The fix for fraction denominator parsing (commit `05e3d0b`) was accidentally reverted when PR #175 was merged. The current `main` branch has the old broken `fraction()` code. No fractions with denominators exist in the current LilyPond source, so this is latent. Re-apply the fix or add a guard/test to prevent future regression.
-   - Item [#185](https://github.com/wainwright1000/spem-tools/issues/185) - Fraction denominator fix (05e3d0b) was reverted in PR #175 (Spem, Todo)
+   - Item [#185](https://github.com/wainwright1000/spem-tools/issues/185) - (closed — completed) Fraction denominator fix (05e3d0b) was reverted in PR #175 (Spem, Todo)
 
 ## 9. Already tracked
 
 - [#105](https://github.com/wainwmr/spem-player/issues/105) - `dict` global in `lily.ts` has vague name and opaque nested-array type (Todo)
 - [#106](https://github.com/wainwmr/spem-player/issues/106) - `ranges` triple-nested array in `lily.ts` lacks semantic type (Todo)
-- [#107](https://github.com/wainwmr/spem-player/issues/107) - `processLilypond()` mutates global variables instead of returning parsed data — **fixed in PR for this commit**
+- [#107](https://github.com/wainwmr/spem-player/issues/107) - (In Progress) `processLilypond()` mutates global variables instead of returning parsed data — **fixed in PR for this commit**
 - [#170](https://github.com/wainwmr/spem-player/issues/170) - Protect against grammar/switch divergence in Duration parsing (Todo)
 - [#176](https://github.com/wainwmr/spem-player/issues/176) - `getBarFromTime` and `getTimeFromBar` return 0 at final boundary, breaking audio sync at end of piece (Todo)
-- [#178](https://github.com/wainwmr/spem-player/issues/178) - `processLilypond()` accumulates duplicate entries in `dict` on repeated calls — **resolved as side-effect of #107 fix**
+- [#178](https://github.com/wainwmr/spem-player/issues/178) - (Todo) `processLilypond()` accumulates duplicate entries in `dict` on repeated calls — **resolved as side-effect of #107 fix**
 - [#217](https://github.com/wainwmr/spem-player/issues/217) - Split out Lilypond into separate repo (Todo)
 - [#315](https://github.com/wainwmr/spem-player/issues/315) - bar input clamps to 137 but valid maximum is 139 (In Progress) - fix in `lily.ts:340` and `MusicControls.ts:163`
-- Item [#55](https://github.com/wainwright1000/spem-tools/issues/55) - `lastNote` and `lastDuration` closure state (Spem, Todo)
-- Item [#65](https://github.com/wainwright1000/spem-tools/issues/65) - `#(...)` lexification edge cases (Spem, Todo)
-- Item [#138](https://github.com/wainwright1000/spem-tools/issues/138) - `barCount` uses `Math.floor(barCount) - 1` in `processLilypond` - the `-1` subtraction is undocumented (Spem, Todo)
-- Item [#139](https://github.com/wainwright1000/spem-tools/issues/139) - `processLilypond` takes ~2.3s in full Vitest suite vs 0.7s isolated (Spem, Todo)
+- Item [#55](https://github.com/wainwright1000/spem-tools/issues/55) - (Todo) `lastNote` and `lastDuration` closure state (Spem, Todo)
+- Item [#65](https://github.com/wainwright1000/spem-tools/issues/65) - (Todo) `#(...)` lexification edge cases (Spem, Todo)
+- Item [#138](https://github.com/wainwright1000/spem-tools/issues/138) - (Todo) `barCount` uses `Math.floor(barCount) - 1` in `processLilypond` - the `-1` subtraction is undocumented (Spem, Todo)
+- Item [#139](https://github.com/wainwright1000/spem-tools/issues/139) - (Todo) `processLilypond` takes ~2.3s in full Vitest suite vs 0.7s isolated (Spem, Todo)
