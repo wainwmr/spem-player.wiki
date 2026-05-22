@@ -95,11 +95,12 @@ in `src/ts/`.
 
 ## Refactor items
 
-### ~~1. `toNum()` uses truthy check on `max`~~
+### 1. `toNum()` uses truthy check on `max`
 
-**Status:** resolved in Item [#157](https://github.com/wainwright1000/spem-tools/issues/157).
+**Status:** resolved — defensive improvement, not bug. Tracked as Item [#157](https://github.com/wainwright1000/spem-tools/issues/157).
 
-Fixed: `if (max)` changed to `if (max !== undefined)`.
+`if (max)` skipped clamping when `max = 0`. Changed to `if (max !== undefined)`.
+Tests: `toNum(5, true, 0) → 0`, `toNum(-1, true, 0) → 0`, `toNum(0, true, 0) → 0`.
 
 ### 2. `toNum()` does not validate negative `max`
 
