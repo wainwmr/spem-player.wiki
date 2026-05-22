@@ -38,9 +38,8 @@ This method handles the bootstrap process.
    - Summarise findings in one or two sentences per check.
    - Expand only if something requires attention.
 
-7. Read your handover file. By default read only your own; you may read
-   another agent's deliberately, for a handoff or recovery, but never assume
-   another agent's file describes your state. Your files:
+7. Read your own handover file. Read another agent's only for a deliberate
+   handoff or recovery, never as your own state. Your files:
 
    - CLAUDE   → `temp/HANDOVER-CLAUDE.md`
    - KIMI     → `temp/HANDOVER-KIMI.md`
