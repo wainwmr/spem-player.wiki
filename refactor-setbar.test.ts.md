@@ -1,10 +1,17 @@
 # refactor-setbar.test.ts.md
 
 - **Generated:** 2026-05-18 17:15 UTC
-- **Updated:** 2026-05-18 17:15 UTC
-- **Commit:** c0b846e
+- **Updated:** 2026-05-21 19:06 UTC
+- **Commit:** ee846a5
 - **Scope:** src/test/setbar.test.ts
 - **Target file hash:** 30518d3cd148ebb72dcb845ae061b4f8db12e28b4900318dfd0ed40659429a66
+
+## Summary
+
+- Refactor items: 7
+- Investigation items: 1
+- Bugs filed: 0
+- Audited: 2026-05-21
 
 ## File-level summary
 
