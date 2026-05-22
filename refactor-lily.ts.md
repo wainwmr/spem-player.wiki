@@ -130,6 +130,7 @@ New tests added 2026-05-22 (PR #107):
 11. Wrap `semantics(result).parse()` in a try-catch that re-throws with "Lilypond semantic parse failed" to distinguish semantic evaluation failure from grammar match failure (line 284)
 12. Introduce named aliases for `Dictionary[][]` and `Range[][][]` in `LilypondData` to express choir/part indexing semantics (blocked on #105 and #106)
 13. `MusicCanvas.connectedCallback()` does not catch the throw from `processLilypond()`; a parse failure produces an unhandled promise rejection and a frozen loading spinner with no user feedback. Needs a try-catch with a user-visible error state on the canvas.
+14. `scores[key]` is not guarded before iteration in `processLilypond()` (line ~301); a missing voice key (e.g. from a variable name change in `spem.ly`) produces a context-free `TypeError` with no indication of which key was absent.
 
 ## 8. Investigation items
 
