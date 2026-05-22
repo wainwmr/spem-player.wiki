@@ -157,4 +157,4 @@ Cross-cutting architectural knowledge. See [Architecture](Architecture) for the 
 
 - [The Bob File](The-Bob-File) — log of Bob's more memorable interventions
 - [PR Rejection Workflow](Pr-Rejection-Workflow) — why PRs get closed instead of iterated, and how to fix it
-- [Plan: Workflow Redesign](Plan-Workflow-Redesign) — the plan was written to make the redesign compaction-safe; it is now flagged implemented
+- [Workflow Design Rationale](Workflow-Design-Rationale) — design decisions, findings, and entry-point analysis behind the workflow-method redesign
