@@ -135,6 +135,8 @@ The config file has zero unit tests. Consider adding tests for the `html-version
 
 `execSync("git branch --show-current")` fails silently and sets `branch = ""`. Verify that the build produces correct version strings and no `data-branch` attribute when run from a tarball or CI checkout without `.git`.
 
+**Resolved 2026-05-21:** Not a bug. Probe confirmed all three behaviours are correct when git fails: (1) `branch = ""` via catch block, (2) `versionWithBranch` falls back to plain `pkg.version`, (3) `data-branch="%BRANCH%"` is replaced with empty string, removing the attribute. Minor cosmetic issue: git stderr leaks to the build log (`fatal: not a git repository`), but this does not affect output.
+
 Item #45.
 
 ### B. What is the impact of the commonjs plugin on build performance?
