@@ -280,15 +280,19 @@ artifacts), which is correctly filtered out by the `x > 6` guard.
 
 ### C. Malformed or missing viewBox handling
 
-**Status:** partially confirmed. Tracked as Item [#64](https://github.com/wainwright1000/spem-tools/issues/64).
+**Status:** resolved. Tracked as Item [#64](https://github.com/wainwright1000/spem-tools/issues/64).
 
 `#loadScore()` parses the SVG `viewBox` attribute using `split(" ")`. Probe
 `probe-viewbox-parsing.ts` confirmed that double spaces (e.g. `"0  0  100  200"`)
 cause `svgWidth` and `svgHeight` to be parsed as `0` instead of the correct
-values. LilyPond currently emits single-space viewBox strings, so this is a
-defensive gap, not a current failure.
+values. Missing or malformed viewBox produces NaN, which propagates to
+`getBars()`, `scrollSmooth()`, and `#createClefOverlay()`. LilyPond emits valid
+viewBox strings, so this is a defensive gap.
 
-**Recommended fix:** use `split(/\s+/)` instead of `split(" ")`.
+**Recommended fix:** Extract viewBox parsing into `parseViewBox()` helper.
+Validate: attribute exists, 4 parts, all numeric, positive dimensions. Return
+early from `#loadScore()` with `console.error` if invalid. Test helper with
+null, short strings, non-numeric values, and zero/negative dimensions.
 
 ### D. `scoreClicked()` silently excludes clicks in the intro-bar region
 
