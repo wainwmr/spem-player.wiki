@@ -35,7 +35,7 @@ python scripts/lock.py status
 Then claim the agent lock:
 
 ```console
-python scripts/lock.py claim <AGENT> main create-copilot
+python scripts/lock.py claim <AGENT> main --method create-copilot --step "1 Guard"
 ```
 
 This blocks until the lock is free (5-minute timeout). If it times out, stop and

@@ -182,7 +182,7 @@ and architecture update check.
    Then claim:
 
    ```console
-   python scripts/lock.py claim <AGENT> wiki bug-hunt-report
+   python scripts/lock.py claim <AGENT> wiki --method bug-hunt --step "6 Report commit"
    ```
 
    Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT).

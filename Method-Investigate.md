@@ -101,7 +101,7 @@ fix normally.
    Then claim:
 
    ```console
-   python scripts/lock.py claim <AGENT> wiki investigate
+   python scripts/lock.py claim <AGENT> wiki --method investigate --step "7 Commit report"
    ```
 
    Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT).

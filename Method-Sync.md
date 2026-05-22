@@ -57,7 +57,7 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
    Then claim:
 
    ```console
-   python scripts/lock.py claim <AGENT> <branch> sync
+   python scripts/lock.py claim <AGENT> <branch> --method sync --step "2 Claim"
    ```
 
    Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT) and

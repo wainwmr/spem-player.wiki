@@ -28,7 +28,7 @@ notifications.
   Then claim:
 
   ```console
-  python scripts/lock.py claim <AGENT> main rebase-parked
+  python scripts/lock.py claim <AGENT> main --method rebase-parked --step "0 Pre-flight"
   ```
 
   Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT).
@@ -127,7 +127,7 @@ between iterations:
 ```console
 python scripts/lock.py release
 sleep 2
-python scripts/lock.py claim <AGENT> main rebase-parked
+python scripts/lock.py claim <AGENT> main --method rebase-parked --step "3e Yield"
 ```
 
 If the re-claim blocks (another agent grabbed the lock), wait — it retries

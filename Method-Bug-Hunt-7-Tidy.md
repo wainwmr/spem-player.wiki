@@ -78,7 +78,7 @@ Probe cleanup, session file cleanup, Workbench gap items, and Bob post-mortem.
    b. Claim the workspace lock before committing to the wiki repo:
 
       ```console
-      python scripts/lock.py claim <AGENT> wiki bug-hunt-tidy
+      python scripts/lock.py claim <AGENT> wiki --method bug-hunt --step "5b Tidy summary commit"
       ```
 
       Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT).
