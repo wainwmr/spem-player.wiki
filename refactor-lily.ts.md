@@ -122,11 +122,12 @@ New tests added 2026-05-22 (PR #107):
 3. Replace all loose equality (`== undefined`, `!= undefined`, `!= null`) with strict equality
 4. Replace `for...in` with `Object.entries` in `romanise()`
 5. Re-apply the fraction-denominator fix from commit `05e3d0b` (reverted in `451ee0e`); add a test
-6. Parse failure should throw or return early instead of logging and continuing (lines 270-274)
+6. ~~Parse failure should throw or return early instead of logging and continuing (lines 270-274)~~ — fixed in PR #107
 7. `repeatedNote` should use `lastNote.octave` instead of hardcoded `""` (line 204)
 8. `noteToPitchClass` should throw or warn on unknown notename instead of silently returning 0 (line 76)
 9. Extract magic number `0.0625` to a named constant (lines 130, 142, 293, 311)
-10. `console.error` on parse failure should be replaced with thrown error (line 271)
+10. ~~`console.error` on parse failure should be replaced with thrown error (line 271)~~ — fixed in PR #107
+11. Wrap `semantics(result).parse()` in a try-catch that re-throws with "Lilypond semantic parse failed" to distinguish semantic evaluation failure from grammar match failure (line 284)
 
 ## 8. Investigation items
 
