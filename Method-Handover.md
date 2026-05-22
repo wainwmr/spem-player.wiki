@@ -112,6 +112,17 @@ end, the file is left in place for the next session to read and delete at boot.
    those documents, make those calls, and append the information to your
    handover file.
 
+   **Always verify git push state explicitly.** Do not rely on memory. If on a
+   feature branch, run:
+
+   ```console
+   git log origin/<branch>..HEAD --oneline
+   ```
+
+   If any commits are listed, the branch has unpushed work. Update the handover
+   to reflect this accurately — do not write "up to date" unless the command
+   confirms it.
+
    Always report to the user at the end of this step — a compaction event may
    cut the session without warning. Use your judgement:
 
