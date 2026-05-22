@@ -106,16 +106,22 @@ The test `expect(toNum(-1, true)).toBe(-1)` documents that negative values pass 
 
 ### I1. `toNum()` without `max` allows negative values to propagate
 
+**Status:** resolved — code smell, not bug. Tracked as Item [#125](https://github.com/wainwright1000/spem-tools/issues/125).
+
 **Location:** `src/ts/common.ts` lines 84–92; `src/ts/MusicElement.ts` line 67.
 
-`MusicElement.setBar()` calls `toNum(b, false)` with no `max` parameter. Negative bar values are not clamped. They propagate through the system until clamped elsewhere (e.g., `MusicScore.ts` line 217). This may cause transient invalid state.
+`MusicElement.setBar()` calls `toNum(b, false)` with no `max` parameter. Negative bar values are not clamped. Three consumers read the negative value before clamping occurs elsewhere:
 
-**Evidence needed:** trace whether any consumer of `MusicElement.bar` reads the negative value before clamping occurs. If so, this is a bug. If not, it is a code smell.
+- `MusicControls.setBar()` calls `getTimeFromBar(this.bar, ...)` with the negative value, which returns 0 (audio jumps to start).
+- `MusicControls.setBar()` sets `barinput.value` to the negative string.
+- `MusicScore.scrollSmooth()` uses `this.bar` in `barcurrentpct` before `intbar` is clamped, producing a negative scroll percentage.
 
-**Related:** Item #61 (setBar() accepts out-of-range bar values).
+However, all user-facing entry points clamp before reaching `setBar()`: `index.ts setBar()` wraps negatives to 139; `#handleControlsChanged()` clamps input to `[0, barCount-1]`; and the bar input keydown handler rejects non-digit keys. The negative path is only reachable via direct programmatic calls bypassing `index.ts`.
+
+**Related:** Item #61 (setBar() accepts out-of-range bar values) — same class of problem: programmatic paths lack validation that user-facing paths already have.
 
 ## Already tracked
 
 - [#104](https://github.com/wainwmr/spem-player/issues/104) — (Todo) `getBarFromTime` and `getTimeFromBar` return 0 at boundary values.
 - [#176](https://github.com/wainwmr/spem-player/issues/176) — (Todo) `getBarFromTime` and `getTimeFromBar` return 0 at final boundary, breaking audio sync at end of piece.
-- Item [#125](https://github.com/wainwright1000/spem-tools/issues/125) — (Todo) toNum() without max allows negative bar values to propagate before clamping
+- Item [#125](https://github.com/wainwright1000/spem-tools/issues/125) — (closed — completed) toNum() without max allows negative bar values to propagate before clamping
