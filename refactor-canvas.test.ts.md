@@ -1,10 +1,17 @@
 # refactor-canvas.test.ts.md
 
 - **Generated:** 2026-05-18 17:08 UTC
-- **Updated:** 2026-05-18 17:08 UTC
-- **Commit:** c0b846e
+- **Updated:** 2026-05-21 19:10 UTC
+- **Commit:** 451ee0e
 - **Scope:** src/test/canvas.test.ts
 - **Target file hash:** c983d7f6693f27f301b1f4c252dbd2af8322882bff68c376255c5b2f34a29ab1
+
+## Summary
+
+- Refactor items: 6
+- Investigation items: 1
+- Bugs filed: 0
+- Audited: 2026-05-21
 
 ## File-level summary
 
