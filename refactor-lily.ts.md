@@ -12,10 +12,10 @@
 </div>
 
 - **Generated:** 2026-05-19 20:42 UTC
-- **Updated:** 2026-05-21 18:30 UTC
-- **Commit:** c0b846e
+- **Updated:** 2026-05-22 01:14 UTC
+- **Commit:** b60a7eb
 - **Scope:** src/ts/lily.ts
-- **Target file hash:** de974cd1f66a8b8050f5f1dd508be595ade680b24f4a45f110c6db426fac0fbd
+- **Target file hash:** 2678af3c1e082be25c692d2a292ef88d8f18e3ec0587be034126d444a96b430a
 
 ## Summary
 
@@ -26,33 +26,35 @@
 
 ## 1. File-level summary
 
-`src/ts/lily.ts` is the LilyPond parser module. It uses Ohm.js grammar semantics to parse `spem.ly` into three global mutable data structures: `scores` (raw AST per choir/part), `dict` (sparse array of notes by position), and `ranges` (singing sections per choir/part). It also provides `noteToPitchClass()`, `detectFalseRelations()`, and a `romanise()` helper.
+`src/ts/lily.ts` is the LilyPond parser module. It uses Ohm.js grammar semantics to parse `spem.ly` into data structures returned by `processLilypond()`: `dict` (sparse array of notes by position), `ranges` (singing sections per choir/part), `barCount` (total bars), and `frLocations` (false-relation hotspot locations). `scores` (raw AST per choir/part) remains a module-level variable. It also provides `noteToPitchClass()`, `detectFalseRelations()`, and a `romanise()` helper.
 
-**Consumption path:** Imported by `MusicCanvas.ts` (calls `processLilypond()` in `#init()`), `MusicControls.ts` (imports `barCount`), `lily.test.ts`, `canvas.test.ts`, `controls.test.ts`, and `spem.test.ts`.
+**Consumption path:** Imported by `MusicCanvas.ts` (calls `processLilypond()` in `#init()` and destructures result), `MusicControls.ts` (imports `barCount` global — backward-compat export, see HACK comment in source), `lily.test.ts`, `canvas.test.ts`, `controls.test.ts`, and `spem.test.ts`.
 
 **File size:** 351 lines, 9462 bytes.
 
 ## 2. Code character
 
 - Complex parser with Ohm.js semantic actions
-- Mutable global exports (`dict`, `ranges`, `scores`, `barCount`, `frLocations`)
+- `processLilypond()` returns `LilypondData` (`dict`, `ranges`, `barCount`, `frLocations`); `scores` and `semantics` remain module-level
+- `barCount` still exported as a module-level global for `MusicControls.ts` backward compatibility (HACK comment in source)
 - Closure state inside `setupLilypondParser()` (`lastNote`, `lastDuration`)
 - Scattered `var` usage throughout
 - One acknowledged HACK comment about fraction parsing (but see Investigation 3 — the fix was reverted)
-- Active history: 35 commits, last modified 2026-05-18
+- Active history: 36 commits, last modified 2026-05-22
 
 ## 3. Markers and attack vectors
 
 **Markers:**
 
-- **HACK** (line 237): fraction denominator is ignored in parser
+- **HACK** (line ~235): fraction denominator is ignored in parser
+- **HACK** (barCount export): backward-compat global for MusicControls.ts
 
 **Attack vectors:**
 
-- Mutable globals are mutated by `processLilypond()` and consumed by `MusicCanvas.ts`
 - `lastNote`/`lastDuration` closure state is invisible to callers
 - Fraction parsing is incomplete (fix in 05e3d0b was reverted in 451ee0e)
 - Parse failure is logged but not thrown
+- `barCount` global still mutated as a side effect for MusicControls.ts
 
 ## 4. Test coverage
 
@@ -61,17 +63,23 @@ Run 2026-05-21 with `npx vitest run --coverage src/test/lily.test.ts`:
 - `lily.ts`: 97.5% statements, 84.72% branch, 100% functions, 97.24% lines
 - Uncovered lines: 123-124 (`detectFalseRelations` edge case), 265 (semantics re-init), 271 (parse error `console.error`)
 
+New tests added 2026-05-22 (PR #107):
+
+- `processLilypond() returns a result object with dict, ranges, barCount, frLocations`
+- `processLilypond() is idempotent — repeated calls give same dict length`
+
 **Categorisation:**
 
 - Must:
   - Parse error path (lines 270-272)
-  - `processLilypond()` duplicate entry behavior on repeated calls
 - Should:
   - `detectFalseRelations` edge case where note name changes but accidental does not (lines 123-124)
   - Fraction behavior with non-trivial denominators
 - Skip:
   - `romanise()` is fully tested
   - `noteToPitchClass()` is fully tested
+- Fixed:
+  - `processLilypond()` duplicate entry behaviour on repeated calls — resolved by #107
 
 ## 5. Call frequency
 
@@ -81,12 +89,12 @@ Run 2026-05-21 with `npx vitest run --coverage src/test/lily.test.ts`:
 
 **Import sites:**
 
-- `MusicCanvas.ts`: imports `processLilypond`, `dict`, `ranges`, `barCount`, `frLocations`
-- `MusicControls.ts`: imports `barCount`
-- `lily.test.ts`: imports `processLilypond`, `dict`, `ranges`, `frLocations`, `detectFalseRelations`, `exportedForTesting`
+- `MusicCanvas.ts`: imports `processLilypond`, `Dictionary`, `Range`, `FRlocation` (uses return value; `dict`, `ranges`, `frLocations`, `barCount` now instance properties)
+- `MusicControls.ts`: imports `barCount` (global backward-compat export)
+- `lily.test.ts`: imports `processLilypond`, `detectFalseRelations`, `exportedForTesting`
 - `canvas.test.ts`: imports `processLilypond`
 - `controls.test.ts`: imports `processLilypond`, `barCount`
-- `spem.test.ts`: imports `processLilypond`, `ranges`, `dict`
+- `spem.test.ts`: imports `processLilypond` (destructures return value)
 
 ## 6. Static analysis findings
 
@@ -136,10 +144,10 @@ Run 2026-05-21 with `npx vitest run --coverage src/test/lily.test.ts`:
 
 - [#105](https://github.com/wainwmr/spem-player/issues/105) - `dict` global in `lily.ts` has vague name and opaque nested-array type (Todo)
 - [#106](https://github.com/wainwmr/spem-player/issues/106) - `ranges` triple-nested array in `lily.ts` lacks semantic type (Todo)
-- [#107](https://github.com/wainwmr/spem-player/issues/107) - `processLilypond()` mutates global variables instead of returning parsed data (Todo)
+- [#107](https://github.com/wainwmr/spem-player/issues/107) - `processLilypond()` mutates global variables instead of returning parsed data — **fixed in PR for this commit**
 - [#170](https://github.com/wainwmr/spem-player/issues/170) - Protect against grammar/switch divergence in Duration parsing (Todo)
 - [#176](https://github.com/wainwmr/spem-player/issues/176) - `getBarFromTime` and `getTimeFromBar` return 0 at final boundary, breaking audio sync at end of piece (Todo)
-- [#178](https://github.com/wainwmr/spem-player/issues/178) - `processLilypond()` accumulates duplicate entries in `dict` on repeated calls (Todo)
+- [#178](https://github.com/wainwmr/spem-player/issues/178) - `processLilypond()` accumulates duplicate entries in `dict` on repeated calls — **resolved as side-effect of #107 fix**
 - [#217](https://github.com/wainwmr/spem-player/issues/217) - Split out Lilypond into separate repo (Todo)
 - [#315](https://github.com/wainwmr/spem-player/issues/315) - bar input clamps to 137 but valid maximum is 139 (In Progress) - fix in `lily.ts:340` and `MusicControls.ts:163`
 - Item [#55](https://github.com/wainwright1000/spem-tools/issues/55) - `lastNote` and `lastDuration` closure state (Spem, Todo)
