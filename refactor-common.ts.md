@@ -33,8 +33,9 @@ Low error proneness for a utility file. The dominant risk categories are:
 - **Boundary arithmetic:** `getBarFromTime` and `getTimeFromBar` interpolate
 between tempo-change boundaries using linear interpolation. Off-by-one or
 exact-boundary conditions are the main risk.
-- **Type coercion:** `toNum` uses `Number(s)` and a truthy check on `max`, which
-can silently misbehave at edge values.
+- **Type coercion:** `toNum` uses `Number(s)` and an `undefined` check on `max`
+  (previously a truthy check, fixed in Item #157). Edge values are now clamped
+  correctly.
 - **DOM dependency:** `colors()` assumes `document.body` exists and CSS custom
 properties are populated. In test environments without full DOM setup, this path
 falls back to defaults.
@@ -53,9 +54,8 @@ no commented-out code.
 - **Placeholder:** `defaultColors.choir` contains `[360]` (line 49) but the app
 expects 8 hues. Attack vector: force `colors()` to return defaults and read
 `choir[c]` for `c > 0`.
-- **Defensive inconsistency:** `toNum()` clamps with `if (max)` (truthy check),
-which skips clamping when `max = 0`. Attack vector: call `toNum("5", true, 0)`
-and verify it returns `0`, not `5`.
+- ~~Defensive inconsistency: `toNum()` clamps with `if (max)` (truthy check),
+  which skips clamping when `max = 0`.~~ Resolved in Item #157.
 
 ## Test coverage
 
@@ -95,16 +95,11 @@ in `src/ts/`.
 
 ## Refactor items
 
-### 1. `toNum()` uses truthy check on `max`
+### ~~1. `toNum()` uses truthy check on `max`~~
 
-**Location:** Line 90.
+**Status:** resolved in Item [#157](https://github.com/wainwright1000/spem-tools/issues/157).
 
-```typescript
-if (max) nums = Math.min(Math.max(0, nums), max);
-```
-
-If `max = 0`, the condition is falsy and no clamping occurs, even though the
-intended range is `[0, 0]`. Use `max !== undefined` instead.
+Fixed: `if (max)` changed to `if (max !== undefined)`.
 
 ### 2. `toNum()` does not validate negative `max`
 
@@ -264,5 +259,6 @@ needs to be time of a 64th note.
 - Item [#47](https://github.com/wainwright1000/spem-tools/issues/47) — (Todo) Does HDSQTIME correctly handle all rounding scenarios?
 - Item [#49](https://github.com/wainwright1000/spem-tools/issues/49) — (Todo) What happens when config.choirs changes?
 - Item [#50](https://github.com/wainwright1000/spem-tools/issues/50) — (Todo) Are bartime and barno arrays guaranteed to be the same length?
-- Item [#125](https://github.com/wainwright1000/spem-tools/issues/125) — (Todo) toNum() without max allows negative bar values to propagate before clamping
+- Item [#125](https://github.com/wainwright1000/spem-tools/issues/125) — (closed — completed) toNum() without max allows negative bar values to propagate before clamping
+- Item [#157](https://github.com/wainwright1000/spem-tools/issues/157) — (closed — completed) toNum() treats max===0 as no-max — latent clamping bug
 - Item [#130](https://github.com/wainwright1000/spem-tools/issues/130) — (Todo) HDSQTIME hardcodes ALC tempo calculation for all recordings.
