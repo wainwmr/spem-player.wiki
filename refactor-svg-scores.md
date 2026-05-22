@@ -91,7 +91,7 @@ A sample file (`src/scores/Hugh Keyte/early/Choir I A.svg`) was parsed with Powe
 ## Already tracked
 
 - [#89](https://github.com/wainwmr/spem-player/issues/89) — (closed — completed) "Visual effect for false relations" (In Progress). This may affect how accidentals are rendered in the SVGs, but the ticket is scoped to the canvas, not the scores.
-- The `sed -i ''` platform compatibility issue is documented in `AGENTS.md` and `wiki/refactor-lilypond.md`.
+- ~~The `sed -i ''` platform compatibility issue.~~ Resolved: `buildScore.sh` (which used `sed -i ''`) was deleted in PR #96. The current `buildScores.mjs` / `postprocessSvg.py` pipeline does not use `sed`.
 - **[#94](https://github.com/wainwmr/spem-player/issues/94) — "build: generate SVG from lilypond as part of build process" (Review, PR #271).** Replaced shell scripts with `build/buildScores.mjs`, added mtime-based caching, and integrated score generation into `npm run build`. SVG git-tracking removal is part of this PR but not yet merged.
 - **[#268](https://github.com/wainwmr/spem-player/issues/268) — "build: deduplicate SVG paths with \<defs\> and \<use\>" (Review, PR #284).** Adds `deduplicate_paths()` to `build/postprocessSvg.py`. All 16 Hugh Keyte SVGs regenerated with ~28% size reduction. Pending merge.
 - Item [#40](https://github.com/wainwright1000/spem-tools/issues/40) — (closed — completed) File size consistency between editions
