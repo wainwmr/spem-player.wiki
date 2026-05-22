@@ -78,6 +78,16 @@ Import sites:
 
 1. ~~Bar input clamps to `barCount - 1` (line 163) but the valid bar range may include `barCount`. Is this the root cause of Item [#121](https://github.com/wainwright1000/spem-tools/issues/121)? `barCount` is derived from `processLilypond()` as `Math.floor(barCount) - 1` (Item [#138](https://github.com/wainwright1000/spem-tools/issues/138)), so the interaction between these two `-1` subtractions is unclear.~~ Resolved: both `-1` subtractions are confirmed bugs. `lily.ts` gives `barCount = 138` instead of 139; `MusicControls.ts` clamps to `barCount - 1 = 137`. Fix tracked in [#315](https://github.com/wainwmr/spem-player/issues/315).
 
+2. `setBar()` accepts out-of-range bar values
+
+**Status:** resolved — code smell, not bug. Tracked as Item [#61](https://github.com/wainwright1000/spem-tools/issues/61).
+
+`MusicControls.setBar()` does not clamp `intbar` to the valid range before assigning it to `this.bar` and calling `getTimeFromBar()`. A value of 140 or 141 reaches `getTimeFromBar()`, which returns 0, silently resetting the audio to the start. The bar input shows the invalid value.
+
+However, all user-facing entry points clamp before reaching the component: `index.ts setBar()` wraps 140+ to 0 (fixed in Ticket #177); `#handleControlsChanged()` clamps input to `[0, barCount-1]` (fixed in Ticket #184); and the bar input keydown handler rejects non-digit keys. The out-of-range path is only reachable via direct programmatic calls bypassing `index.ts`.
+
+**Related:** Item #125 (same class of problem: programmatic `setBar()` paths lack validation that user-facing paths already have).
+
 ## Already tracked
 
 - [#176](https://github.com/wainwmr/spem-player/issues/176) — getBarFromTime and getTimeFromBar return 0 at final boundary, breaking audio sync at end of piece (Todo)
