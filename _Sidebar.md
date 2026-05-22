@@ -28,7 +28,7 @@
 - [6: Report](Method-Bug-Hunt-6-Report)
 - [7: Tidy](Method-Bug-Hunt-7-Tidy)
 - [Investigate](Method-Investigate)
-- [Finding Classification](Finding-Classification)
+- [Bug Hunt Outcomes](Bug-Hunt-Outcomes)
 
 **Architecture**
 

@@ -43,7 +43,7 @@ Scripts that support the workflow live in `scripts/` and `~/.local/bin/`.
 - [Audit Refactor Reports](Method-Audit-Refactor-Reports) — backfill Summary blocks, build bughunt-stats.json, quality audit
 - [Re-rank Queue](Method-Bughunt-Rerank) — re-rank the bug hunt queue on demand
 - [Investigate](Method-Investigate) — run a single investigation item from the Workbench
-- [Finding Classification](Finding-Classification) — 5-bucket classification for bug hunt findings
+- [Bug Hunt Outcomes](Bug-Hunt-Outcomes) — the five outcomes when classifying a bug hunt finding
 - [Ticket Status](Method-Ticket-Status)
 - [Branch Tidy](Method-Branch-Tidy) — remove stale branches
 - [Boot](Method-Boot)
