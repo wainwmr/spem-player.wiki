@@ -7,7 +7,7 @@ Review queue is at or over its WIP limit, the PR is deferred; the method parks
 the branch, pushes a backup to fork, creates a Workbench item, and switches
 back to main.
 
-**Contract:** the branch must already be pushed to `origin` before calling
+Contract: the branch must already be pushed to `origin` before calling
 this method. When called from `method-work.md`, this is done in step 12.
 For manual calls, push first: `git push -u origin <branch-name>`.
 
@@ -25,8 +25,8 @@ gh pr list --repo wainwmr/spem-player --head <branch> --state closed \
   --json number,title
 ```
 
-- **Closed PR found:** redo-pr mode. Record the PR number.
-- **No closed PR:** work mode. No prior PR.
+- Closed PR found: redo-pr mode. Record the PR number.
+- No closed PR: work mode. No prior PR.
 
 Record the mode in the handover document.
 
@@ -38,14 +38,50 @@ Check whether the `Vera` label is set on the ticket:
 gh issue view <NNN> --repo wainwmr/spem-player --json labels
 ```
 
-**If set:** call `method-sub-vera-gate.md`. This runs all five toolkit agents,
+If set: call `method-sub-vera-gate.md`. This runs all five toolkit agents,
 works through findings interactively, and deletes `VERA-NNN.md` when the gate
-is clean. The `Vera` label is NOT removed (it is permanent). Return here when
+is clean. The `Vera` label is not removed (it is permanent). Return here when
 clean.
 
-**If not set:** skip.
+If not set: skip.
 
-### Step 0c — Architecture documentation
+### Step 0c — Refactor report updates
+
+For every file touched on this branch (identify via
+`git diff --name-only origin/main...HEAD`):
+
+1. Locate the corresponding refactor report(s) in `wiki/`.
+
+2. Classify the proposed changes:
+   - **Safe to commit now:** timestamp (`Updated:` date), commit hash,
+     closing items as `Fixed in #NNN`, linking new tickets filed during
+     this work. These are permanent facts regardless of merge status.
+
+   - **Branch-specific (not yet on main):** coverage percentages, new
+     sections describing behaviour introduced by this branch, structural
+     changes that depend on the fix being merged.
+
+3. For branch-specific changes: write them to
+   `temp/refactor-reminder-NNN.md` and create a post-merge reminder:
+
+   ```console
+   python scripts/workbench.py add \
+     "Post-merge: update refactor reports for #NNN" \
+     --type Meta --source method-publish
+   ```
+
+   Do not commit branch-specific changes now.
+
+4. Commit the safe changes: edit each report, run `delint`, then:
+
+   ```console
+   python scripts/update_wiki.py
+   ```
+
+If no refactor report exists for a touched file, skip it — creating a new
+report is a bug hunt task.
+
+### Step 0d — Architecture documentation
 
 Run `method-sub-update-architecture.md` to capture any cross-cutting
 architectural knowledge revealed by the implementation.
@@ -55,21 +91,25 @@ architecture pages are committed only once — after Vera is satisfied and all
 changes are final. If redo-pr required reversing a previous arch-doc decision,
 explicitly review and correct the relevant architecture page here.
 
-### Step 0d — UI sign-off gate
+### Step 0e — UI sign-off gate
 
 Check the ticket's Area field.
 
-- If Area is **not** one of UI, Score, Canvas, Controls, Audio: skip this step.
+- If Area is not one of UI, Score, Canvas, Controls, Audio: skip this step.
 
-- If Area **is** one of UI, Score, Canvas, Controls, Audio:
+- If Area is one of UI, Score, Canvas, Controls, Audio:
   - List the UI-facing changes on this branch (files and a one-line description
     of each visible change).
+
   - Pause and tell the user: "UI sign-off needed. Changes are listed above.
     Start the dev server, review in a browser, then reply 'sign off' to proceed
     or describe what needs fixing."
+
   - Wait for explicit sign-off before continuing.
   - If the user requests fixes: implement them as one or more new commits,
-    rerun tests, update refactor report hashes, then re-present this step.
+    rerun tests, re-run step 0c to refresh report hashes, then re-present
+    this step.
+
   - Record in the handover document: UI sign-off received, date/time, any fix
     commits made.
 
@@ -135,7 +175,7 @@ Check the ticket's Area field.
      gh issue edit <NNN> --remove-label "pr park" --repo wainwmr/spem-player
      ```
 
-   **Work mode** (no prior closed PR):
+   Work mode (no prior closed PR):
 
    - The PR source is `wainwmr/spem-player:<branch-name>`.
    - The PR target is `wainwmr/spem-player:main`.
@@ -145,25 +185,30 @@ Check the ticket's Area field.
      `Fixes` also closes the issue on merge, `See` does not. Prefer `Fixes`
      when the PR fully resolves the ticket.
 
-   **Redo-pr mode** (closed PR exists):
+   Redo-pr mode (closed PR exists):
 
    1. Update PR description if needed:
       `gh pr edit <num> --body-file <file>`
+
    2. Post a PR comment (via `gh_safe_post.py`) explaining:
       - Which Vera findings were addressed and which were deferred (if Vera ran).
       - Responses to any of Mark's prior feedback points that remain contested,
         framed as questions.
-      - End the comment with a blank line followed by `- Claude`.
+
+      - End the comment with a blank line followed by `- <Agent>`.
    3. Reopen the PR: `gh pr reopen <num>`
    4. Force-push the branch: `git push --force-with-lease origin <branch>`
    5. Re-request Mark's review.
 
-5. Verify the PR opened successfully.
+5. Verify the PR is open.
 
-   - Confirm the PR URL is returned by `gh pr create`.
-   - Use `gh pr view` to confirm it is accessible.
+   Work mode: `gh pr create` returns the PR URL. Run `gh pr view` to
+   confirm it is accessible and the description is correct.
 
-6. Move board item Status from **In Progress** to **Review**.
+   Redo-pr mode: `gh pr view <num>` to confirm the PR is open, the
+   description is current, and the force-push landed.
+
+6. Move board item Status from In Progress to Review.
 
 7. Switch back to `main`.
 
@@ -175,9 +220,11 @@ Check the ticket's Area field.
    python scripts/lock.py claim <AGENT> <branch-name> publish
    git checkout main
    python scripts/lock.py release
+   ```
 
-   If calling from method-work: run only `git checkout main`. The workspace
-   lock is already held and will be released at method-work step 15.
+   If calling from `method-work` or `method-redo-pr`: run only
+   `git checkout main`. The workspace lock is already held and will be
+   released at the end of the calling method.
 
 8. Item capture.
 
@@ -190,8 +237,10 @@ Check the ticket's Area field.
 
    - Whether anything went wrong: PR workflow issues, review feedback
      patterns, or tooling failures.
+
    - Whether any errors were one-off glitches or indicate a repeatable
      process gap.
+
    - Whether any finding warrants retooling a script, method, or skill.
    - (Redo-pr mode) Whether Mark's feedback pattern reveals a systematic gap
      in how we approach this area of the code.
@@ -200,10 +249,11 @@ Check the ticket's Area field.
 
    - One-off glitches → record in the handover document only; no persistent
      item.
+
    - Repeatable process gaps → create a Workbench item via
      `python scripts/workbench.py add "<title>" --type Meta --source method-publish`.
 
-   Create a Workbench item **only** if the session reveals a tool, script, or
+   Create a Workbench item only if the session reveals a tool, script, or
    method that needs retooling. An item is a todo, not a historical record.
    The goal is zero open items.
 
@@ -211,27 +261,40 @@ Check the ticket's Area field.
 
 This step runs only if the Vera gate ran in step 0b.
 
-The primary output of this step is a revised set of Vera guidelines. Do not
-ask whether invoking Vera was proportionate. Ask instead: **what should the
-guidelines become?**
+#### Retrieve the findings
 
-1. List what Vera found: how many critical findings, how many important, how
-   many deferred. Note any findings that were genuinely surprising or that
-   would have shipped undetected without Vera.
+`VERA-NNN.md` has been deleted, but gate step 6 posted its full contents as a
+GitHub comment before deletion.
 
-2. Apply the guidelines retrospectively to this ticket: would the guidelines
-   have triggered Vera? If not, was there a factor the guidelines missed?
+Check whether `VERA-NNN.md` is still present (edge case: gate was interrupted
+exactly at the deletion step):
 
-3. Revise `method-sub-vera-guidelines.md` based on the evidence:
-   - **Vera found critical or important issues the guidelines would have
-     missed:** loosen the threshold. Add the missing factor, lower a size
-     limit, or remove a lowering factor that no longer holds.
-   - **Vera found nothing of substance:** tighten the threshold. Strengthen
-     a lowering factor or raise a size limit.
-   - **Vera found issues and the guidelines would have triggered it anyway:**
-     no change needed. Record this briefly.
+```console
+git ls-files VERA-NNN.md
+```
 
-4. Record the assessment and any guideline changes in the handover.
+- File present: load findings from it directly.
+- File absent (normal): retrieve the GitHub comment posted by gate step 6.
+  The comment body starts with `# VERA-`. Mode was recorded in step 0:
+
+  - Work mode: `gh issue view <NNN> --repo wainwmr/spem-player --json comments`
+  - Redo-pr mode: `gh pr view <PR_num> --repo wainwmr/spem-player --json comments`
+
+  Find the most recent comment matching the pattern and load it as context.
+
+#### Retrospective
+
+1. Summarise what Vera found: count of critical and important findings, how
+   many addressed vs deferred, and any that were genuinely surprising or would
+   have shipped undetected without her.
+
+2. Update `method-sub-vera-guidelines.md` if the evidence suggests the
+   indicators need adjusting — add, remove, or reword indicators, or adjust
+   the general threshold.
+
+3. Record the assessment and any changes in the handover.
+
+The goal is calibration. No change is a valid outcome.
 
 ## Note: after Mark merges
 

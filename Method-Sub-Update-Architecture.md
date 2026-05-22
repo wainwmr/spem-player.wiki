@@ -13,7 +13,7 @@ Call this method when a session reveals knowledge that is relevant to multiple f
 - Specification work clarifies how a build pipeline step interacts with runtime behaviour.
 - A refactor shows that a data structure is coupled across modules.
 
-Do **not** invoke for per-file bugs, local refactors, or single-function issues. Those belong in refactor reports.
+Do not invoke for per-file bugs, local refactors, or single-function issues. Those belong in refactor reports.
 
 ## Meta-instruction
 
@@ -58,7 +58,7 @@ Write the cross-cutting content in a temporary file (`temp/arch-<topic>-draft.md
 
 ### Step 4: Update or create the architecture page
 
-**Always edit the source file in `tests-local/`, never `wiki/` directly.** `update_wiki.py` treats `tests-local/architecture-*.md` as canonical and overwrites the wiki from it on every sync. Edits made directly to `wiki/` will be silently lost on the next sync run.
+Always edit the source file in `tests-local/`, never `wiki/` directly. `update_wiki.py` treats `tests-local/architecture-*.md` as canonical and overwrites the wiki from it on every sync. Edits made directly to `wiki/` will be silently lost on the next sync run.
 
 If updating an existing page:
 
@@ -103,7 +103,8 @@ Record in the handover document whether the restructure review was triggered and
 This method is referenced from:
 
 - `method-specify.md` — after specification is written.
-- `method-work.md` — after refactor reports are updated.
+- `method-work.md` — step 11 defers to method-publish.md step 0d; not called directly from work.
+- `method-publish.md` — step 0d, arch docs committed after Vera is satisfied and changes are final.
 - `method-bug-hunt-6-report.md` — after the refactor report is written (step 5 architecture update check).
 
 In each case, the calling method decides whether cross-cutting knowledge was discovered. This method handles the capture and documentation.

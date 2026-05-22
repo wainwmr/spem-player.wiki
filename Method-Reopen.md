@@ -43,11 +43,13 @@ directly to `publish NNN`.
 
    ```console
    python scripts/lock.py release
-   ```
 
 4. Report state.
 
    - Run `git log --oneline -3` and show the top commits.
    - Run `git status --short` to confirm the working tree is clean.
    - Confirm: branch checked out, lock held by this agent.
+   - If the top commit message starts with `WIP:`: flag it to the user. It
+     must be amended or replaced with a proper commit message before calling
+     publish.
    - Remind: call `publish NNN` to proceed, or make manual changes first.

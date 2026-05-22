@@ -10,16 +10,27 @@ ready, or manual work if changes are still needed).
 
 ## Steps
 
+0. Record the current branch in the handover document.
+
+   Run `git branch --show-current`. Write to the handover document:
+
+   ```text
+   ## Paused Branch
+   <branch-name> — paused <timestamp>
+   ```
+
 1. Commit any uncommitted changes.
 
    Run `git status --short`. If the working tree is dirty:
 
    ```console
    git add -A
-   git commit -m "wip: work paused"
+   git commit -m "WIP: <brief description of work in progress>"
    ```
 
-   If the tree is already clean, skip. Do not create an empty commit.
+   Use a meaningful message prefixed with `WIP:` so it is easy to identify
+   and amend before publish. If the tree is already clean, skip. Do not
+   create an empty commit.
 
 2. Return to `main`.
 

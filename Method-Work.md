@@ -32,12 +32,12 @@ At the end of each step, append the step number and a structured summary to the 
 1. Read all relevant material.
 
    - The full ticket specification (issue body).
-   - **All comments on the ticket.** The issue body may be outdated; comments from the maintainer or the user may contain corrections, clarifications, or scope changes that supersede the original description.
+   - All comments on the ticket. The issue body may be outdated; comments from the maintainer or the user may contain corrections, clarifications, or scope changes that supersede the original description.
    - Refactor reports in `tests-local/` and `wiki/` for files the ticket will touch.
    - Any closely related tickets that are Specified or Todo.
    - Existing test coverage for the affected files.
    - The `method-publish.md` procedure if you have not published recently.
-   - **Open PR overlap check:** list your open PRs (`gh pr list --repo wainwmr/spem-player --state open --author '@me' --json number,title`) and note any that touch the same files as this ticket. If overlap exists, flag it in Step 3.
+   - Open PR overlap check: list your open PRs (`gh pr list --repo wainwmr/spem-player --state open --author '@me' --json number,title`) and note any that touch the same files as this ticket. If overlap exists, flag it in Step 3.
    - After reading refactor reports, check `wiki/Architecture.md` for architecture pages relevant to the ticket's Area. If an architecture page exists, read it before proceeding. Architecture pages contain cross-cutting knowledge that refactor reports do not cover.
 
 2. Evaluate spec consistency.
@@ -49,7 +49,7 @@ At the end of each step, append the step number and a structured summary to the 
    - Ask: does the recommended fix differ from what the code currently does in a way that requires justification?
    - Record findings in the handover document. If contradictions or gaps exist, flag them to Bob in Step 3.
 
-3. Consult Bob. The agent plays both roles.
+3. Consult Bob.
 
    Bob gives recommendations on:
 
@@ -60,7 +60,7 @@ At the end of each step, append the step number and a structured summary to the 
    - Whether overlapping open PRs create a sequencing risk.
    - Whether contradictions or gaps identified in Step 2 require clarification before coding.
 
-   The agent translates Bob's recommendations into concrete actions mapped to subsequent steps:
+   The agent translates Bob's recommendations into concrete actions:
 
    - Bundling → which tickets are included in this branch (feeds Step 5: move bundled tickets to In Progress; Step 9: loop back for each bundled ticket).
    - Testing approach → which test files to write or modify (feeds Step 6: write unit/e2e tests).
@@ -131,7 +131,7 @@ At the end of each step, append the step number and a structured summary to the 
    - Run `npm run lint` and `npx tsc --noEmit` to catch static errors that Vitest might miss.
    - Run e2e tests if Playwright tests were added. Ensure `npm run build` has been run first and browser binaries are installed.
    - If `npm run build` fails due to pre-existing formatting issues in unrelated files, use `npx vite build` to verify the production build. Do not reformat unrelated files.
-   - **Mid-work rebase:** if the branch has been active for more than one session or `origin/main` has new commits since Step 4, rebase onto `origin/main` now and rerun the full test suite. Resolve conflicts with `git diff --check` as in Step 4.
+   - Mid-work rebase: if the branch has been active for more than one session or `origin/main` has new commits since Step 4, rebase onto `origin/main` now and rerun the full test suite. Resolve conflicts with `git diff --check` as in Step 4.
 
 9. Commit.
 
@@ -145,7 +145,7 @@ At the end of each step, append the step number and a structured summary to the 
     Call `method-sub-vera-guidelines.md`. Record the decision and primary reason
     in the handover document.
 
-    **If invoking Vera:**
+    ### If invoking Vera
 
     ```console
     gh issue edit <NNN> --add-label "Vera" --repo wainwmr/spem-player
@@ -156,7 +156,12 @@ At the end of each step, append the step number and a structured summary to the 
     release lock). Stop here. The user will later call `reopen NNN` then
     `publish NNN`.
 
-    **If not invoking Vera:** continue to step 10.
+    The continuation from this point is `reopen NNN` → `publish NNN`, not
+    steps 10–14. Documentation updates, UI sign-off, and the PR are all
+    handled by `method-publish.md`. The workspace lock is released in
+    publish step 7.
+
+    If not invoking Vera: continue to step 10.
 
 10. Handover checkpoint.
 
@@ -165,18 +170,8 @@ At the end of each step, append the step number and a structured summary to the 
 
 11. Update documentation.
 
-    **Refactor reports** — for every file touched:
-
-    - Refresh the commit hash and file hash.
-    - Update the `Updated:` date to the current local time. Get the datetime from the system; do not use cached or assumed times. Run `[System.DateTime]::Now.ToString("yyyy-MM-dd HH:mm:ss")`.
-    - Update coverage percentages if tests were added.
-    - Mark fixed items as closed and link to the ticket.
-    - Add any new tickets created during the work.
-    - Validate and push the wiki.
-
-    Architecture documentation is updated in `method-publish.md` (step 0c),
-    after Vera is satisfied and all changes are final. Do not update architecture
-    pages here.
+    Refactor reports and architecture documentation are both updated in
+    `method-publish.md` (steps 0c and 0d) — no action in this step.
 
 12. Pre-publish checks.
 
@@ -188,46 +183,22 @@ At the end of each step, append the step number and a structured summary to the 
 
     - Push the branch to origin: `git push -u origin <branch-name>`.
 
-13. UI sign-off gate.
-
-    Check the ticket's Area field (set in step 5).
-
-    - If Area is **not** one of UI, Score, Canvas, Controls, Audio: skip this
-      step and proceed to step 14.
-
-    - If Area **is** one of UI, Score, Canvas, Controls, Audio:
-      - Start the dev server: `npm run dev`.
-      - List the UI-facing changes on this branch (files and a one-line
-        description of each visible change).
-
-      - Pause and tell the user: "UI sign-off needed. Changes are listed above.
-        Start the dev server, review in a browser, then reply 'sign off' to
-        proceed or describe what needs fixing."
-
-      - Wait for explicit sign-off before continuing.
-      - If the user requests fixes: implement them as one or more new commits,
-        rerun tests (step 8), update refactor report hashes (step 11), then
-        re-present this step.
-
-      - Record in the handover document: UI sign-off received, date/time,
-        any fix commits made.
-
-14. Publish. Follow `method-publish.md`.
+13. Publish. Follow `method-publish.md`.
 
     - The branch has already been pushed in step 12. Publish opens the PR,
       checks the queue, and updates the board.
 
     - After the PR is successfully opened, the board item moves from
-      **In Progress** to **Review** (handled inside method-publish.md).
+      In Progress to Review (handled inside method-publish.md).
 
     - This is the developer's out-tray: the PR is open and awaiting Mark's
       review.
 
     - The workspace lock is already held from step 4. When publish reaches
       step 7, skip its claim and release — the lock will be released at
-      step 15 of this method.
+      step 14 of this method.
 
-15. Wrap up.
+14. Wrap up.
 
     Delete temporary files in `temp/` and `probes/`. Do not delete refactor
     reports or method files. Run `git checkout <starting-branch>` (use the
@@ -242,7 +213,7 @@ At the end of each step, append the step number and a structured summary to the 
     After the PR is published and the board is updated, review the session for
     process gaps before deciding whether any item is needed.
 
-    ### 15a. Consult Bob
+    ### 14a. Consult Bob
 
     The agent plays both roles.
 
@@ -258,9 +229,9 @@ At the end of each step, append the step number and a structured summary to the 
     - One-off glitches → record in the handover document only; no persistent item.
     - Repeatable process gaps or method gaps → create a Workbench item via `python scripts/workbench.py add "<title>" --type Meta --source method-work`.
 
-    ### 15b. Decision gate
+    ### 14b. Decision gate
 
-    Create a Workbench item **only** if the session reveals a tool, script, or method that needs retooling. An item is a todo, not a historical record. The goal is zero open items.
+    Create a Workbench item only if the session reveals a tool, script, or method that needs retooling. An item is a todo, not a historical record. The goal is zero open items.
 
     If no retooling is needed, write session continuity notes to the handover document only and skip the persistent item.
 
@@ -269,7 +240,7 @@ At the end of each step, append the step number and a structured summary to the 
     1. Run `python scripts/workbench.py add "<title>" --type Meta --source method-work --body <body>`. See `tests-local/method-item.md` for the procedure.
     2. Also write session continuity notes to the handover document.
 
-    ### 15c. Session continuity notes
+    ### 14c. Session continuity notes
 
     Write to the handover document under `## Lessons`:
 
@@ -282,21 +253,22 @@ At the end of each step, append the step number and a structured summary to the 
     - **Retooling needed:** yes / no
 
     Include enough detail to survive compaction. Link the lesson to the ticket number so future sessions can trace the context.
+    ```
 
-### 15d. Bug hunt opportunity
+    ### 14d. Bug hunt opportunity
 
-Before wrapping up, assess whether this session leaves context worth exploiting now rather than losing to compaction.
+    Before wrapping up, assess whether this session leaves context worth exploiting now rather than losing to compaction.
 
-Lead with an honest assessment of context temperature — this is the most important output of this step. If the fix was narrow and mechanical and the session taught you little about the surrounding code, say so plainly. There is no value in manufacturing suggestions. "We went deep on the bar-scroll mechanism in MusicCanvas.ts and have a feel for its edge cases" is warm; "we renamed a constant in config.ts" is not.
+    Lead with an honest assessment of context temperature — this is the most important output of this step. If the fix was narrow and mechanical and the session taught you little about the surrounding code, say so plainly. There is no value in manufacturing suggestions. "We went deep on the bar-scroll mechanism in MusicCanvas.ts and have a feel for its edge cases" is warm; "we renamed a constant in config.ts" is not.
 
-Things worth considering — not limited to these:
+    Things worth considering — not limited to these:
 
-- Which files did you read deeply to understand this fix, beyond the files you actually changed?
-- Did the work reveal architectural coupling, shared patterns, or mechanisms that span files?
-- Were there things you noticed in the code that were out of scope for this ticket?
-- Did the fix expose a class of problem that might recur elsewhere?
-- How long ago was the last bug hunt on adjacent files? (Check `tests-local/bughunt-stats.json`.)
+    - Which files did you read deeply to understand this fix, beyond the files you actually changed?
+    - Did the work reveal architectural coupling, shared patterns, or mechanisms that span files?
+    - Were there things you noticed in the code that were out of scope for this ticket?
+    - Did the fix expose a class of problem that might recur elsewhere?
+    - How long ago was the last bug hunt on adjacent files? (Check `tests-local/bughunt-stats.json`.)
 
-If context is warm enough to be useful, suggest up to three targets. For each: the target (a valid file or group per `wiki/Architecture.md`), one sentence on why now beats later, and whether it is in the queue and when it was last run.
+    If context is warm enough to be useful, suggest up to three targets. For each: the target (a valid file or group per `wiki/Architecture.md`), one sentence on why now beats later, and whether it is in the queue and when it was last run.
 
-If the user wants to proceed, run the bug hunt immediately.
+    If the user wants to proceed, run the bug hunt immediately.

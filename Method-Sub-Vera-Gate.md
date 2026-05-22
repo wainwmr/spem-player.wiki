@@ -34,7 +34,7 @@ File: [file:line if applicable]
 Status: open | addressed | deferred
 Notes: [fix applied, or reason for deferral]
 
-### NNN-02 ...
+### NNN-02 
 ```
 
 Severity values: critical, important, suggestion. Only critical and important
@@ -51,9 +51,9 @@ Check whether `VERA-NNN.md` already exists on the branch:
 git ls-files VERA-NNN.md
 ```
 
-- **File present:** a prior session ran the toolkit and left unresolved
+- File present: a prior session ran the toolkit and left unresolved
   findings. Load the file. Skip to step 3 (evaluate open findings).
-- **File absent:** this is the first run. Proceed to step 1.
+- File absent: this is the first run. Proceed to step 1.
 
 ### Step 1 — Run the toolkit
 
@@ -91,28 +91,28 @@ Report a summary to the user: total findings by severity.
 
 For each finding with status `open`:
 
-1. **Present the finding** to the user (one at a time, labelled NNN-NN).
+1. Present the finding to the user (one at a time, labelled NNN-NN).
 
-2. **Evaluate** (agent plays both roles, as in `method-redo-pr.md` step 3):
-   - **Valid:** the finding identifies a real defect or gap.
-   - **Debatable:** the finding is plausible but the agent disagrees; frame
+2. Evaluate (agent plays both roles, as in `method-redo-pr.md` step 3):
+   - Valid: the finding identifies a real defect or gap.
+   - Debatable: the finding is plausible but the agent disagrees; frame
      the disagreement as a question (same convention as Mark's feedback).
-   - **Not applicable:** the finding does not apply to this codebase or context;
+   - Not applicable: the finding does not apply to this codebase or context;
      record the reason.
 
-3. **Consult Bob** on the approach for valid findings (agent plays both roles).
+3. Consult Bob on the approach for valid findings (agent plays both roles).
    Bob gives recommendations on testing strategy and implementation scope,
    exactly as in `method-redo-pr.md` step 5.
 
-4. **Decide:**
-   - **Address now:** proceed to step 4 (RGR).
-   - **Defer to Workbench:** create a Spem Workbench item
+4. Decide:
+   - Address now: proceed to step 4 (RGR).
+   - Defer to Workbench: create a Spem Workbench item
      (`python scripts/workbench.py add "..." --type Spem`) and mark the finding
      as `deferred` with the item number in Notes.
-   - **Reject:** mark as `deferred` with the reasoning. The agent must be
+   - Reject: mark as `deferred` with the reasoning. The agent must be
      prepared to defend this if asked.
 
-5. **Update VERA-NNN.md** with the status and notes. Commit the update after
+5. Update VERA-NNN.md with the status and notes. Commit the update after
    each finding to preserve state across compaction.
 
 ### Step 4 — Address the finding (RGR)
@@ -124,6 +124,7 @@ For each finding being addressed:
 3. Run the full test suite to confirm no regressions.
 4. Commit: one commit per finding. Message format: `fix: <short description>
    (Vera NNN-NN)`.
+
 5. Update the finding's status in VERA-NNN.md to `addressed`. Commit the update.
 
 If a finding requires a non-trivial refactor or reveals scope beyond the
@@ -134,8 +135,8 @@ here.
 
 Once all open findings are either addressed or deferred, re-run all five agents.
 
-- **Clean (no new critical or important findings):** proceed to step 6.
-- **New findings:** add them to VERA-NNN.md (numbered continuing from the last),
+- Clean (no new critical or important findings): proceed to step 6.
+- New findings: add them to VERA-NNN.md (numbered continuing from the last),
   commit, and loop back to step 3.
 
 A finding that reappears unchanged after a fix attempt is a signal that the fix
@@ -143,14 +144,45 @@ was insufficient. Treat it as still open.
 
 ### Step 6 — Close out
 
-Delete `VERA-NNN.md` and commit the deletion:
+#### Post findings to GitHub
+
+Before deleting the checklist, post the full contents of `VERA-NNN.md` as a
+GitHub comment. This is the durable record; it is what step 8b of
+`method-publish.md` retrieves for its retrospective.
+
+1. Detect where to post:
+
+   ```console
+   gh pr list --repo wainwmr/spem-player --head <branch> --state open \
+     --json number,title
+   ```
+
+   - PR found: post as a PR comment. Record the PR number.
+   - No PR: post as a ticket comment. Use ticket number NNN from the
+     `VERA-NNN.md` header.
+
+2. Append a blank line and `- <Agent>` to the end of `VERA-NNN.md`.
+
+3. Post via `gh_safe_post.py`:
+
+   ```console
+   # PR mode:
+   python ~/.local/bin/gh_safe_post.py pr comment <num> \
+     --repo wainwmr/spem-player --body-file VERA-NNN.md
+
+   # Ticket mode:
+   python ~/.local/bin/gh_safe_post.py issue comment <NNN> \
+     --repo wainwmr/spem-player --body-file VERA-NNN.md
+   ```
+
+#### Delete and commit
 
 ```console
 git rm VERA-NNN.md
 git commit -m "chore: Vera gate passed for #NNN"
 ```
 
-Do **not** remove the `Vera` label from the ticket. The label is permanent: it
+Do not remove the `Vera` label from the ticket. The label is permanent: it
 signals that this ticket requires Vera sign-off on every future rework cycle.
 
 Fall through to the next step in `method-publish.md`.
