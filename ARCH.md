@@ -1,0 +1,774 @@
+# Spem Local Tooling Architecture
+
+This document is the canonical reference for how the local tooling around the Spem Player project is organised. It captures cross-cutting system descriptions — the kind of information you would otherwise have to reverse-engineer by reading a dozen method files and guessing at the intent.
+
+**What belongs here:** system-level descriptions of local tools, workflows, data formats, and coordination mechanisms. If a concept spans multiple method files or scripts, it gets a section here.
+
+**What does not belong here:** per-file specifics (those live in refactor reports), ticket-level details (board or Workbench), or transient session notes (handover files).
+
+**Benefits:** agents can read one section instead of hunting across method files; design intent is explicit rather than implicit; gaps and inconsistencies become visible.
+
+**Guidance for agents updating this doc:** keep sections concise and summary-level. Link to canonical method files rather than duplicating their steps. Update a section when you change the underlying mechanism it describes.
+
+---
+
+## Startup
+
+The startup sequence has two layers: **boot** (cross-project) and **project startup** (Spem-specific).
+
+**Boot** (`~/.local/bin/method-boot.md`):
+
+1. Read project docs (`AGENTS.md`, `AGENTS-LOCAL.md`, active plans).
+2. Read skills (`user`, `dev-coach`, `ai-coach`).
+3. Check MCP servers.
+4. Check stored credentials.
+5. Verify git repo and branch.
+6. Report findings.
+7. Read own handover file (`temp/HANDOVER-<AGENT>.md`); another agent's only for a deliberate handoff or recovery, never as your own state. Summarise and wait for user instruction before acting.
+8. Reconcile against session log using `recover_extract.py`. Flag discrepancies between the handover and the session log.
+9. Check workspace lock (`python scripts/lock.py status`).
+
+**Project startup** (`tests-local/method-project-startup.md`):
+
+1. Start pytest script tests in background.
+2. Run `sync` (fetch origin, rebase onto `origin/main`, push to fork).
+3. Run `branch_tidy.py` (dry run).
+4. Run `ticket-status`.
+5. Review Workbench items.
+6. Run `apply_board_status.py` to refresh wiki report annotations.
+7. Synthesise briefing for user (sync state, Mark activity, PR status, board state, branch tidy, Workbench, bug hunt queue).
+8. Wait for script test results and report.
+
+Startup is the user's first interaction with the project in a session. It ensures the workspace is clean, the board is current, and the agent has full context before doing work.
+
+---
+
+## Compaction Control
+
+Context compaction is the primary failure mode for long sessions. A compacted
+agent has lost continuity; a fresh-booted agent never had it. The tooling has
+four defences, and one governing principle.
+
+**Decisions made cold are worse.** An agent reasoning without the relevant
+context produces shallower, more error-prone work. The defences below exist to
+restore context, not to excuse working without it — prefer preserving context
+(smaller sessions, subagents for fan-out work) over recovering it.
+
+### 1. Handover files
+
+Each agent writes to `temp/HANDOVER-<AGENT>.md` (one file per agent). The
+handover is **compaction memory, not load-bearing state** — a free-form
+jotting pad for what must survive compaction. No method gates its progress on
+the handover's contents; an agent resuming work re-derives its position from
+git and the ticket, not from a step log.
+
+The `method-handover.md` routine commits the handover to `~/spem-tools`, which
+is why handover files can conflict during `sync_tools.py` — the local copy and
+the spem-tools copy have both been modified.
+
+### 2. Re-deriving git state — the lock claim as checkpoint
+
+An agent can lose continuity without realising it: it yields the workspace,
+another agent acts, and it resumes against a changed tree. The workspace can
+only change while an agent does not hold the lock, so the lock claim is the
+natural checkpoint. `lock.py release` records the git state at release;
+`lock.py claim` reads it back and reports the factual delta — branch and HEAD
+then versus now. The claiming agent is told what changed; it need not
+remember. This is immune to compaction, crash, and restart, because the agent
+supplies none of the prior state.
+
+Every method states the git state it expects at its entry points; on a
+mismatch the agent reports it and asks the user rather than guessing.
+
+### 3. Recover method
+
+`tests-local/method-recover.md` is the post-compaction audit procedure:
+
+1. Locate the current session file (Kimi: `~/.kimi/sessions/*/wire.jsonl`).
+2. Detect the compaction marker (Kimi: `CompactionEnd`; Claude: `compact_boundary`; Copilot: `turn_id_reset` — a `turnId` reset to 0 in `assistant.turn_start`).
+3. Reconstruct the interrupted operation from pre-compaction tool calls.
+4. Scan post-compaction activity for mutating tool calls.
+5. Audit for errors (abandoned tasks, corrupted files, skipped instructions, stale plans).
+6. Fix immediate problems; capture process gaps as Workbench items.
+7. Report completion.
+8. Offer retry or back-out for abandoned tasks.
+
+### 4. Boot handover check
+
+Boot step 7 reads the agent's own handover file if it exists. If the previous
+session ended cleanly, the handover is already there and resumption is
+immediate.
+
+---
+
+## Wiki
+
+The wiki is a separate git repository at `wiki/`, cloned from `wainwright1000/spem-player.wiki`. It is not a subdirectory of the main repo; it is a sibling directory that happens to live inside the project tree.
+
+### Contents
+
+- `Architecture.md` and `Architecture-*.md` — cross-cutting architectural knowledge.
+- `refactor-*.md` — per-file or per-group refactor reports from bug hunts.
+- `Bug-Hunt-Outcomes.md` — canonical 5-bucket definitions.
+- Method files synced from `tests-local/` and `~/.local/bin/` via `scripts/update_wiki.py`.
+
+**Canonical sources:** `tests-local/architecture-*.md` files are canonical for architecture pages. `update_wiki.py` overwrites wiki copies from these sources. Edits made directly in `wiki/` are silently lost on the next sync.
+
+**Refactor reports** are written directly to `wiki/` during bug hunt tidy steps. They are not synced from `tests-local/`.
+
+**Sync script:** `scripts/update_wiki.py` discovers method files automatically, copies changed files, runs lint, commits, and pushes. Use `--dry-run` to preview.
+
+---
+
+## Spem-tools Repository
+
+`~/spem-tools` is a private backup repository for local tooling, configuration, and scripts that live outside the Spem repo. Default branch is **`core`** (not `main`).
+
+### What is backed up
+
+- From `~/Spem/`: everything listed in `.git/info/exclude` — `scripts/`, `tests-local/`, `AGENTS-LOCAL.md`, `pyproject.toml`, `.kimi/`
+- From Windows user profile: `~/.local/bin/*.py` and `method-*.md`, `~/.github/copilot-instructions.md`, `~/.kimi/skills/`
+
+**Sync script:** `~/spem-tools/sync_tools.py`
+
+- Copies sources into `~/spem-tools`
+- Detects conflicts via SHA-256 checksums in `.sync-state.json`
+- `--dry-run` to preview; `--auto-commit` to commit if changes detected; `--agent <AGENT>` to record who ran it
+- Conflicts require `--force` to resolve (e.g. handover files that were committed directly to spem-tools)
+
+---
+
+## Locking Mechanism
+
+The workspace lock prevents concurrent agents from corrupting shared state.
+
+**Script:** `scripts/lock.py`
+
+- `lock.py claim <AGENT> <branch> --method <m> --step <s>` — blocks until the
+  lock is free; on success reports the git-state delta since the last release.
+  The legacy positional `<operation>` is still accepted.
+- `lock.py release` — idempotent release; records the git state (branch, HEAD,
+  position vs `origin/main`) under `last_release`.
+- `lock.py status` — reports FREE, or HELD with agent, method, step, and
+  branch.
+
+The lock claim doubles as the workspace state checkpoint: because the
+workspace can only change while no agent holds the lock, comparing the
+recorded `last_release` against the state at claim time tells the claiming
+agent what changed (see Compaction Control).
+
+### Rules enforced by convention (not code)
+
+- Do not file a ticket for a file that has an active bug hunt (`status` non-empty in queue).
+- Do not run `sync` on two agents simultaneously.
+- Do not run `create-copilot` on two agents simultaneously.
+
+**Agent locks:** `tests-local/agent-locks.json` records which agent holds which resource lock. `sync_tools.py` claims the `agent_lock` before running and releases it on exit.
+
+---
+
+## GitHub CLI Subsystem
+
+The GitHub CLI subsystem is a layered stack of helpers that addresses four problems in sequence: Windows encoding corruption, safe free-text posting, Workbench item caching, and GraphQL rate-limit management. Scripts in `scripts/` never call `subprocess.run(["gh", ...])` directly; they go through one of these helpers.
+
+### Components
+
+**`scripts/_gh_runner.py`** — the lowest-level subprocess wrapper used by all scripts in `scripts/`. Provides three functions:
+
+- `run(cmd, encoding, check, cwd)` — runs any command and returns stdout as a string. Defaults to `utf-8` encoding and raises `RuntimeError` on non-zero exit.
+- `run_gh_project(args)` — wraps `gh project` with `utf-8-sig` encoding. `gh project` commands on Windows prepend a BOM to JSON output; `utf-8-sig` strips it silently.
+- `run_gh_api(args)` — wraps `gh api` with `utf-8` encoding.
+
+The encoding split (`utf-8-sig` for `gh project`, `utf-8` for everything else) is the single source of truth for this project-wide rule. Scripts must not inline `subprocess.run` with `encoding="utf-8-sig"` themselves.
+
+**`~/.local/bin/gh_project_helper.py`** — higher-level board item and field fetch, on PATH for interactive use. Provides `get_project_items()`, `get_project_fields()`, and `inspect_option_keys()`. Also has a CLI (`python gh_project_helper.py fields --project 3 --owner wainwright1000`). Uses `utf-8-sig` internally. Use this rather than raw `gh project` one-liners to avoid BOM and schema-shape surprises.
+
+**`~/.local/bin/gh_safe_post.py`** — mandatory wrapper for all free-text posts to GitHub (issue comments, PR bodies). Never passes `--body` inline; always writes content to a temp file and posts with `--body-file`. Before posting, validates the file for common PowerShell escape corruption: backtick-n patterns, backslash escape leakage, and suspicious backtick counts at line starts. Aborts with a clear error if validation fails.
+
+Use this whenever the body text contains markdown, newlines, or user-generated content. Plain single-word arguments (titles, labels) can go inline.
+
+**`scripts/workbench_cache.py`** — caches the full Workbench item list in `tests-local/workbench-cache.json` with a 4-hour TTL. Reduces startup GraphQL consumption by eliminating redundant fetches: during a normal boot, `workbench.py list` and `branch_tidy.py` both need the item list; without the cache, each makes a separate `gh project item-list` call against the 93-item board. With the cache, the second call costs zero points.
+
+- `get_items(project, owner)` — returns cached items if fresh, otherwise fetches from GitHub and writes the cache.
+- `invalidate()` — deletes the cache file. Called automatically by `workbench.py` after `add` and `close` mutations, so the next read always reflects current board state.
+
+**`~/.local/bin/gh_queue.py`** — persistent, rate-limited command queue for bulk operations. Queue stored at `~/.config/gh_queue.json`. Reads the remaining GraphQL points before each command and adjusts delay adaptively (1–5 s, or pauses until reset when below 100 points). Supports `add`, `add-batch`, `run`, `status`, `pause`, `resume`, `clear`, and `retry`. Use for large batches (e.g. closing 30 Workbench items) where executing them immediately would exhaust the hourly limit.
+
+### API Limits
+
+GitHub has two independent rate limits:
+
+- **GraphQL** — 5,000 points/hour. All `gh project` operations (item-list, item-edit, field-list) use GraphQL only. Expensive at startup due to Workbench reads and board stats queries.
+- **REST** — 5,000 requests/hour. `gh issue create/list/view`, `gh pr list/view`, and `gh pr create` use REST. Unaffected by GraphQL exhaustion.
+
+Check current GraphQL usage:
+
+```console
+gh api graphql -f query='{ rateLimit { limit remaining resetAt used } }'
+```
+
+### Fallback When GraphQL Is Exhausted
+
+When a `gh project` call fails with "API rate limit exceeded":
+
+1. Report the failure explicitly and include the reset time. Do not silently continue.
+2. Create any required GitHub issues via REST (`gh issue create --repo ...`) as placeholders. They will appear as issues but will not be on the project board until the limit resets.
+3. Note the issue numbers in the handover so the next session can add them to the board.
+
+This procedure is documented at `AGENTS-LOCAL.md § GitHub API Rate Limits`.
+
+### Usage Rules
+
+- All scripts in `scripts/` import from `_gh_runner`, never from `subprocess` directly for `gh` calls.
+- Free-text bodies go through `gh_safe_post.py`, not inline `--body`.
+- Workbench reads go through `workbench_cache.get_items()`, not `run_gh_project(["item-list", ...])` directly.
+- Bulk mutations (many `gh project item-edit` calls) go through `gh_queue.py run`.
+- After any mutation via `workbench.py`, the cache is invalidated automatically. After direct `gh project item-edit` calls outside `workbench.py`, call `workbench_cache.invalidate()` manually if the Workbench item list needs to be fresh.
+
+---
+
+## Workflow Methods
+
+The main agent workflow covers the full lifecycle of a board ticket. Methods are
+defined in `tests-local/method-*.md`. The full command reference is in
+`AGENTS-LOCAL.md § Commands`.
+
+### Ticket lifecycle
+
+```text
+ticket → specify → [bug-hunt] → work → publish
+                                          ↑
+                              redo-pr ────┘   (after Mark requests changes)
+```
+
+`pause work` suspends an active session; `resume NNN` returns to it and routes
+to `work`, `redo-pr`, or `publish`. Either can happen at any point on a
+feature branch.
+
+### Method summaries
+
+**Ticket** (`method-ticket.md`) — creates a GitHub issue on Mark's board.
+Sets Type, Area, and Difficulty. Does not specify; that is a separate step.
+
+**Specify** (`method-specify.md`) — reads the ticket and relevant codebase
+context (refactor reports, architecture pages), writes a full specification
+to the issue body, and consults Bob on testing approach and scope. Leaves the
+ticket in Todo with the `specified` label.
+
+**Bug Hunt** (`method-bug-hunt.md`) — see [Bug Hunt System](#bug-hunt-system)
+below.
+
+**Work** (`method-work.md`) — moves the ticket from Todo to In Progress and
+implements it test-first: write failing tests, write the code, commit. It
+claims the workspace lock before creating the branch and releases it after the
+final commit. It has no Vera step — Vera is decided and run entirely in
+publish. Work ends with a bug-hunt-opportunity assessment, then hands to
+publish.
+
+**Publish** (`method-publish.md`) — the keystone of the workflow. Twelve
+steps: detect mode (an open PR for the branch means redo-pr mode, none means
+work mode); verify entry state; the Vera decision and gate; UI sign-off;
+prepare the post-merge documentation update; push; the Review queue gate; open
+or update the PR; move the board item to Review; retrospective. Publish owns
+both the Vera decision and the gate, and claims the lock only around its own
+mutations.
+
+**Redo PR** (`method-redo-pr.md`) — reworks a PR after Mark requests changes,
+signalled by a `CHANGES_REQUESTED` review or a comment. Seven steps:
+pre-flight, gather PR state and feedback, evaluate each point (valid /
+debatable / wrong), consult Bob, prepare the branch, implement, then hand to
+publish. It releases the lock before handing over.
+
+**Pause / Resume** (`method-pause-work.md`, `method-resume.md`) — `pause work`
+suspends a session: commit any WIP, check out `main`, release the lock.
+`resume NNN` returns: claim the lock, check out the branch for `NNN`, and
+report whether to continue `work`, run `redo-pr`, or run `publish`.
+
+### Vera gate
+
+Vera is the pr-review-toolkit used as a pre-publish quality gate. Five
+specialist agents run in parallel against the branch diff:
+
+- `pr-review-toolkit:code-reviewer`
+- `pr-review-toolkit:pr-test-analyzer`
+- `pr-review-toolkit:silent-failure-hunter`
+- `pr-review-toolkit:type-design-analyzer`
+- `pr-review-toolkit:comment-analyzer`
+
+**Decision and label.** Publish step 3 decides whether to invoke Vera. If it
+does, it sets the `Vera` label on the ticket. The label is permanent: once
+set, every future publish of that ticket runs the gate. The decision
+indicators (large change; Area UI/Canvas/Controls/Audio; new user-facing
+behaviour; async or error-handling code; component boundaries crossed; felt
+difficult) live in publish step 3.
+
+**Session state:** `VERA-NNN.md` on the feature branch is transient. Present =
+gate in progress; absent = gate passed (or never invoked). Committed to the
+branch to survive context compaction; deleted via `git rm` when clean.
+
+**Gate loop** (`method-sub-vera-gate.md`): for each critical/important finding,
+evaluate (valid/debatable/not-applicable), consult Bob, RGR per valid finding,
+commit status update to `VERA-NNN.md`. Re-run all five agents once all findings
+are resolved or deferred. Repeat until clean. The gate claims the lock around
+its own commits.
+
+### Sub-methods
+
+- `method-sub-vera-gate.md` — Vera gate loop (called from publish step 3)
+- `method-sub-update-architecture.md` — architecture-doc capture (called from
+  specify and from the post-merge documentation update)
+- `method-ensure-board-fields.md` — verify Type/Area/Difficulty on a ticket
+
+---
+
+## Bug Hunt System
+
+### Goal
+
+Systematic, repeatable logic-error hunts across the Spem Player codebase. Every
+source file (or homogeneous file group) is periodically deep-scanned for bugs,
+tooling breakages, refactoring opportunities, and suspicious patterns requiring
+investigation. Findings are classified into five buckets per
+`wiki/Bug-Hunt-Outcomes.md`; tickets are created for real bugs, and
+Workbench items (type=Spem) are created for investigations. Everything is
+recorded in per-file refactor reports.
+
+Refactor reports describe reality (what the code does, what is wrong with it).
+Architecture pages describe intent (how the system should work). Both are
+required reading before specifying or working on a ticket in the relevant area.
+
+### bughunt-queue.json and the reranking method
+
+This is the canonical list of all targets, with priorities and tracking metadata. Its purpose is to ensure bug hunts are directed at the target most in need of attention.
+
+**Reranking is scripted.** `scripts/rerank_bughunt.py` computes a score per target and sorts. The script runs at project startup (step 8) and can be run manually any time. It completely rewrites all priority and reason fields every time it runs.
+
+#### Scoring signals
+
+- **Never hunted** — maximum score (1000 points)
+- **Days since last hunt** — 10 points per day
+- **Stats risk** — refactor items (+5), investigations (+10), bugs filed (+20)
+- **Open Workbench items** mentioning the target — +15 per match
+- **Open board items** mentioning the target — +20 per match
+- **Open PRs** mentioning the target — +25 per match
+- **Git commits on main** — +8 per commit in last 30 days
+- **Git commits on other branches** — +15 per commit (work-in-progress bonus)
+
+Higher score = higher priority = lower priority number. After sorting, the script assigns contiguous priorities 1..N.
+
+### Intended Use Pattern
+
+Ad-hoc: user says bug hunt and specifies a target file, or file group.
+
+Priority handling: user says bug hunt next — the agent resolves the target from `bughunt-queue.json` (the one with the lowest priority).
+
+Maximising context value: at the end of each hunt the tidy step assesses context temperature and recommends up to three candidates for the next hunt, based on what was discovered — cross-file patterns, architectural coupling, investigation threads pointing at adjacent files. The user then runs `bug-hunt <target>` directly on the recommended target while context is still live.
+
+1. **Project startup** runs `scripts/rerank_bughunt.py` to recalculate priorities. Reports the next three targets.
+
+The bug hunt method has seven submethods which run sequentially:
+
+#### start → survey → analyse → classify → ticket → report → tidy
+
+- **Start** — claims the target in the queue (`status: running`), reads the
+  architecture sub-page for the target area, loads the refactor report if one
+  exists, and writes the initial HANDOVER block.
+
+- **Survey** — high-level scan: file size, dependency count, entry points,
+  comment density, test file existence and rough coverage. Sets `risk` (low /
+  medium / high) which gates the coverage run and probe writing in step 3.
+
+- **Analyse (v3)** — the main investigation. Reads the file end to end, uses
+  the architecture sub-page to identify invariants and fragile areas, then:
+
+  - Manual static analysis: boundary conditions, off-by-one, type confusion,
+    range errors, error-handling patterns, and comment-density heuristics.
+
+  - Consumption-path verification: traces how the file is invoked and flags
+    unverified paths as investigation items.
+
+  - Coverage run (per-file and risk >= medium): `npm run coverage` or targeted
+    vitest. Categorises gaps as Must / Should / Skip.
+
+  - Probe writing (per-file and risk = high): one `.cjs` probe per attack
+    vector in `probes/`; forces extremes (null, empty, maximum, concurrent).
+
+- **Classify** — sorts findings into the five buckets (`wiki/Bug-Hunt-Outcomes.md`):
+  Bug, Tooling Bug, Refactor, Investigation, False Positive. Bob consulted on
+  borderline cases.
+
+- **Ticket** — creates GitHub issues for confirmed bugs; creates Workbench items
+  (type=Spem) for investigations.
+
+- **Report** — writes or updates the per-file refactor report in `wiki/`.
+- **Tidy** — updates `bughunt-queue.json` (`last_run`, clears `status`, pushes
+  to bottom at `max + 1`), writes `bughunt-stats.json`, assesses context
+  temperature and recommends up to three next targets.
+
+### Prototype: Bug Hunt v4
+
+v4 augments step 3 (analyse) with three pr-review-toolkit agents, replacing the
+manual comment-density heuristic and the standalone error-handling scan. All
+other steps (1, 2, 4–7) remain unchanged. The prototype lives at
+`method-bug-hunt-v4-analyse.md`; validation via walkthrough is pending before
+the full suite is rewritten as v4.
+
+The toolkit agents used in the bug hunt are `comment-analyzer`,
+`pr-test-analyzer`, and `silent-failure-hunter` (part of the same
+`pr-review-toolkit` plugin used by the Vera gate, but briefed differently —
+see Vera gate section above). In bug hunt mode they receive the full file
+content directly rather than a PR diff, and are told: "bug hunt, not PR review;
+find attack vectors; skip style issues; critical and important findings only."
+
+The new step 3 structure:
+
+- **Step 3a** — comment-analyzer + pr-test-analyzer in parallel. comment-analyzer
+  surfaces comments that contradict the code, HAKs, TODOs, and invariant claims
+  the code cannot enforce. pr-test-analyzer surfaces untested behaviours and
+  paths. Each finding becomes a labelled attack vector (AV-01, AV-02, …).
+
+- **Step 3b** — silent-failure-hunter. Finds swallowed errors, optional-chain
+  silent defaults, bare catch blocks, and unhandled Promise rejections.
+  Attack vectors continue the AV-NN sequence.
+
+- **Step 3c** — existing static analysis, unchanged except error-handling
+  patterns are skipped (step 3b covers them).
+
+- **Step 3d** — deduplicate and rank the combined AV list from 3a, 3b, 3c.
+  This list feeds step 4 (classify) unchanged.
+
+#### `wiki/Architecture.md`
+
+- Table maps files → architecture pages → bug hunt treatment (`per-file`, `group-*`).
+  - `per-file` — deep analysis: probes allowed, coverage assessed, architecture sub-page read
+  - `group-*` — shallow analysis of a homogeneous file group: cross-file consistency checks, no coverage
+- Looked up in Step 1 (start) of the bug hunt method **only as a fallback**. The primary source for treatment is the `treatment` field on the queue entry itself.
+- Architecture sub-pages (e.g. `Architecture-Scores.md`) scope the analysis in Step 3 (analyse).
+
+#### `wiki/Bug-Hunt-Outcomes.md`
+
+- Canonical 5-bucket definitions (Bug, Tooling Bug, Refactor, Investigation, False Positive).
+- Referenced in Step 4 (classify). Bob consultation happens here.
+
+#### `tests-local/bughunt-queue.json`
+
+- Array of targets with `target`, `priority`, `reason`, `status`, `last_run`, `treatment`.
+- `status` is set to `"running: <agent>"` during a hunt, cleared at tidy.
+- `priority` is an integer; lower = more urgent. Assigned at tidy time as `max(priority) + 1` (pushes completed hunts to the bottom).
+- `last_run` is the date of the most recent completed hunt.
+- `treatment` is `per-file`, `group-*`, or `N/A`. Set when the entry is created or updated.
+
+#### `tests-local/bughunt-stats.json`
+
+- Dict keyed by target name. Each entry has:
+  - `refactor_items`, `investigation_items`, `bugs_filed` (counts)
+  - `last_audited`, `last_hunt` (dates)
+  - `report_type` (`per-file` or `group`)
+- Written at tidy time. Used by rerank for reason hygiene.
+
+#### `temp/HANDOVER-<AGENT>.md`
+
+- Session state checkpoint. Written at step 1, updated after each submethod.
+- If compaction strikes mid-hunt, the next session reads this to resume.
+
+### The JSON Files
+
+#### `bughunt-queue.json`
+
+```json
+{
+  "targets": [
+    {
+      "target": "MusicCanvas.ts",
+      "priority": 6,
+      "reason": "Scanned 2026-05-19. 0 bugs, 8 refactor, 4 investigations.",
+      "status": "",
+      "last_run": "2026-05-19",
+      "treatment": "per-file"
+    }
+  ]
+}
+
+##### Rules
+
+- `status` non-empty = an agent is currently hunting this target. Skip it when resolving `next`.
+- `priority` is assigned at tidy time as `max(all priorities) + 1`. This means completed hunts sink to the bottom automatically.
+- `reason` is updated at tidy time with a one-line summary from the HANDOVER Findings block.
+- `last_run` is the date the hunt finished (tidy step), not when it started.
+- `treatment` is written at creation time (or when the queue is regenerated). It should match the Architecture.md row for the target.
+
+#### `bughunt-stats.json`
+
+```json
+{
+  "MusicCanvas.ts": {
+    "refactor_items": 8,
+    "investigation_items": 4,
+    "bugs_filed": 0,
+    "last_audited": "2026-05-19",
+    "last_hunt": "2026-05-19",
+    "report_type": "per-file"
+  }
+}
+
+##### Rules
+
+- Every target that has been bug-hunted must have an entry here.
+- Used by `method-bughunt-rerank.md` for reason hygiene (step 2).
+- If a target has `last_run` in the queue but no entry here, the queue is lying.
+
+##### Validation and backfill tools
+
+- `scripts/validate_bughunt_queue.py` — checks queue/stats integrity, validates `treatment` fields, and flags Architecture.md mapping gaps.
+- `scripts/backfill_bughunt_stats.py` — reconstructs missing stats entries from existing refactor reports.
+
+### Project Startup Check
+
+`method-project-startup.md` Step 8:
+
+1. Run `scripts/rerank_bughunt.py`.
+2. Report the next three targets (lowest priority, empty status).
+
+The script rewrites all priorities and reasons from canonical sources every time it runs. There is no conditional skip — the cost of running the script is negligible compared to the context cost of reasoning about whether the queue is stale.
+
+### Reranking Mechanism
+
+Reranking is normally performed by LLM reasoning (see `method-bughunt-rerank.md`). A fast scripted fallback exists at `scripts/rerank_bughunt.py` for when context is tight or the user wants a quick sort. The script uses a weighted heuristic (age + risk + topical signals) and assigns contiguous priorities. It is deterministic and low-cost but lacks nuanced judgment.
+
+1. Reads `bughunt-queue.json` and `bughunt-stats.json`.
+2. Fetches open Workbench items, open board items, and open PRs (once each, cached).
+3. For every target with empty `status`, computes a score from age + risk + topical signals.
+4. Sorts by score descending, assigns contiguous priorities 1..N.
+5. Generates canonical reason strings from stats or refactor reports.
+6. Preserves active hunts (non-empty `status`) at their current priority.
+7. Writes the queue back.
+
+The tidy step (method-bug-hunt-7) still pushes completed hunts to the bottom by setting priority to `max + 1`. The next startup rerank will properly reintegrate them into the sorted list.
+
+---
+
+## Local Python Testing
+
+Every Python script that mutates state, performs I/O, or is non-trivial must have
+pytest coverage. `temp/` is not an exemption — it is a staging area for scripts
+that may be promoted. Tests live in one of two locations depending on where the
+script under test lives.
+
+### `scripts/test/`
+
+Tests for scripts in `scripts/`, `build/`, and cross-project helpers imported
+from `~/.local/bin/`. The pytest config at `scripts/pytest.ini` points here.
+
+- Run from the `scripts/` directory: `cd scripts && python -m pytest`
+- Also launched at project startup (step 1) as a background task.
+- `scripts/test/conftest.py` adds `scripts/`, `~/.local/bin/`, `temp/`, and
+  `build/` to `sys.path` so tests can import any of these without relative
+  path gymnastics.
+
+- Shared fixtures in `conftest.py`: `repo_root`, `scripts_dir`,
+  `sample_board_items` (a representative board item list covering all status
+  values and assignee shapes).
+
+### `~/.local/bin/`
+
+Tests for cross-project scripts that live outside the Spem repo. Test files
+sit alongside the scripts they test (e.g. `test_recover_extract.py` next to
+`recover_extract.py`). Each test file adds `~/.local/bin/` to `sys.path`
+directly via `sys.path.insert`.
+
+- Run with an explicit path: `python -m pytest "C:/Users/Andrew/.local/bin/test_<name>.py"`
+- Also launched at project startup (step 1) as a background task:
+  `python -m pytest "C:/Users/Andrew/.local/bin/" -q`
+
+- No shared conftest; each file is self-contained.
+
+### Before writing the first test for a new script
+
+Consult `tests-local/method-test-new-script.md`. It documents seven recurring
+pitfalls that have caused false test failures in this codebase:
+
+1. Argparse `sys.argv` leak — monkeypatch `sys.argv` before calling `main()`.
+2. Windows paths passed to Bash — use `.as_posix()`.
+3. `ast.walk` node types — filter with `isinstance()`.
+4. GraphQL mock shape — copy the exact field selection from the real query.
+5. Markdownlint blank lines — include blank lines around headings and fences
+   in test markdown strings.
+
+6. Registry semantics — read docstrings before asserting on `prune_*` return values.
+7. GitHub API defensive parsing — handle `assignees` as `str | list[dict] |
+   list[str] | None`.
+
+### Encoding self-test
+
+`scripts/check_encoding.py` scans `scripts/*.py` for `subprocess.run(..., text=True)`
+calls missing an explicit `encoding=` parameter. Run it after adding a new script
+or before publishing a PR that modifies scripts. Exit code 1 if any are found.
+
+---
+
+## Reading Session Logs
+
+Two use cases require reading agent session files: **session log search** (finding
+past decisions, agreements, or events) and **compaction audit** (checking for
+mistakes made in the turn immediately after a context compaction).
+
+Method files handle both:
+
+- **Session log search** — `tests-local/method-recover-search.md`. Spawns an
+  Explore subagent to run keyword searches inside its own context window. The
+  parent receives only a compact structured summary (~10 lines). Iteration cost
+  stays out of the main window.
+
+- **Compaction audit** — `tests-local/method-recover.md`. Full post-compaction
+  check: locate the session file, detect the compaction marker, reconstruct
+  the interrupted operation, audit post-compaction tool calls for errors, fix
+  or capture findings.
+
+### Tooling
+
+Both methods are built on two shared scripts:
+
+- `~/.local/bin/recover_extract.py` — single-pass streaming extractor. Never
+  loads the full session file into context. Modes:
+
+  - Default (compaction audit): finds the last compaction boundary, reports
+    user prompts and mutating tool calls in the surrounding window, detects
+    handover writes.
+
+  - `--search KEYWORD`: finds all prompts and tool calls containing a keyword
+    with surrounding context.
+
+  - `--tail N`: shows the last N prompts and mutating tool calls regardless of
+    compaction — useful for "what is X doing right now?" queries.
+
+  - `--responses N`: shows the last N agent text responses (conclusions,
+    findings, decisions) — the missing half of `--tail`, which shows tool
+    calls but not what the agent actually said.
+
+  - `--list-sessions`: enumerates recent session files with full paths,
+    start/end times, and durations.
+
+  - `--current-session`: prints only the full path of the most recent session
+    and exits — useful for passing directly to `--session` without fishing
+    through the list output.
+
+  - `--agent kimi|claude|copilot` selects the session format (default: `claude`).
+  - Report headers show the full session path (not just the filename) so the
+    path can be copied directly for follow-up commands.
+
+- `~/.local/bin/session_parse.py` — lower-level library used by
+  `recover_extract.py` and directly by method files when fine-grained access
+  is needed. Handles format detection, compaction marker extraction, prompt
+  extraction, and tool call pairing for Claude Code, Kimi, and Copilot.
+
+### Session file locations
+
+- Claude Code: `~/.claude/projects/<slug>/<uuid>.jsonl`. The slug is the
+  working directory path with non-alphanumeric characters replaced by dashes
+  (e.g. `C:\Users\Andrew\Spem` → `C--Users-Andrew-Spem`).
+
+- Kimi: `~/.kimi/sessions/<hash>/<uuid>/wire.jsonl`.
+- Copilot: `%APPDATA%\Code\User\workspaceStorage\<workspace-hash>\GitHub.copilot-chat\transcripts\<uuid>.jsonl`.
+  For the Spem workspace the hash is `df4023500fa3f75a28701365415513ec`.
+  Compaction does not create a new file — the same `.jsonl` continues after
+  the compaction pause. Old sessions accessed via VS Code history are
+  read-only; the history feature is display-only, not a new session.
+
+### Mutating tool sets
+
+`recover_extract.py` tracks only tools that mutate state:
+
+- Claude: `Bash`, `Edit`, `Write`, `Agent`
+- Kimi: `Shell`, `WriteFile`, `StrReplaceFile`, `Agent`
+- Copilot: `run_in_terminal`, `replace_string_in_file`, `create_file`, `insert_edit_into_file`
+
+Handover write detection is restricted to file-write tools with `HANDOVER` in
+the path, to avoid false positives from shell commands that reference handover
+files. The full set: `Edit`, `Write`, `WriteFile`, `StrReplaceFile`,
+`replace_string_in_file`, `create_file`, `insert_edit_into_file`.
+
+### Copilot session format
+
+Copilot transcripts use a flat event stream — every line is `{type, data, id, parentId, timestamp}`.
+Seven event types: `session.start`, `user.message`, `assistant.turn_start`,
+`assistant.turn_end`, `assistant.message`, `tool.execution_start`,
+`tool.execution_complete`.
+
+**Compaction detection:** Copilot has no dedicated compaction event type.
+Instead, compaction is detectable via a `turnId` reset: `assistant.turn_start`
+events have a `turnId` that increments (1, 2, 3…). After compaction a new
+`assistant.turn_start` appears with `turnId: 0`, with no intervening
+`turn_end` for the previous turn. This is deterministic. The transcript file
+freezes during compaction (no events written) and resumes in the same file.
+
+`tool.execution_start.data` carries `{toolCallId, toolName, arguments}` where
+`arguments` is already a parsed JSON object (not a string). `tool.execution_complete.data`
+carries only `{toolCallId, success}` — no result body.
+
+### Why a subagent for search
+
+A naive keyword search loads raw JSONL into the main context window. A 55 MB
+session file can produce tens of KB of output per query. The subagent wrapper
+in `method-recover-search.md` isolates this cost: the subagent runs
+`recover_extract.py --search` iteratively, reasons about keyword selection, and
+returns only a structured summary. The main window sees no intermediate output.
+
+---
+
+## Design Principles
+
+### Fields over visible signatures
+
+Where possible, use metadata fields rather than visible signatures to distinguish between agents. When a process systematically produces output (bug hunt reports, ticket creation, automated comments), record the agent in a structured field — for example a GitHub project field, a JSON property in a data file, or a handover block — rather than appending a human-visible `- Kimi` / `- Claude` signature to the content.
+
+Visible signatures are appropriate only when no field mechanism exists and authorship would otherwise be ambiguous to a human reader.
+
+### Handover is never load-bearing state
+
+The handover file is compaction memory — a jotting pad. No method may gate its
+progress on the handover's contents. A method that needs its position
+re-derives it from git, the ticket, and the PR, not from a remembered step
+log.
+
+### Verify reality, not paperwork
+
+A check that confirms a previous step wrote a summary verifies paperwork and
+is worthless — the summary can be written without the work, or the reverse.
+Verify reality instead: the branch exists, the tests are green, the working
+tree is clean, the label is set. Reality checks are stateless and catch
+genuine skips.
+
+### Reports and architecture docs describe `main`
+
+Refactor reports and architecture pages describe the merged state of the code.
+They are updated to reflect a change only after it merges. The update is
+prepared while the implementing context is warm and applied post-merge, so it
+is neither premature nor lost.
+
+### Locks: claim late, release early, hold briefly
+
+Claim the workspace lock immediately before mutating and release it
+immediately after. No method stops, pauses, or hands off while holding the
+lock. Keep every hold short; in a loop, release each iteration. The single
+user is the real guard against contention — build no lock machinery beyond
+this.
+
+### State lives in the world, not in agent memory
+
+Agents re-derive their position from durable facts — git, the ticket, the PR,
+the lock file — rather than trusting remembered state across compaction. The
+lock claim doubles as the git-state checkpoint, and the prior state it
+compares against is recorded in the lock file, not in any agent's memory.
+
+### One step, one topic
+
+Every step of a method covers a single topic and carries a short title. The
+title is the test: a step that resists one is doing too much and should be
+split. The lock's `step` field quotes the title.
+
+### Git commit timestamps are not stable
+
+Rebasing rewrites commit timestamps, so no logic may key on them. To decide
+whether maintainer feedback has been addressed, compare GitHub timeline order
+— the maintainer's latest review or comment against the agent's latest reply —
+not commit dates.
