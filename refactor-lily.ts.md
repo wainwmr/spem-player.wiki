@@ -128,6 +128,7 @@ New tests added 2026-05-22 (PR #107):
 9. Extract magic number `0.0625` to a named constant (lines 130, 142, 293, 311)
 10. ~~`console.error` on parse failure should be replaced with thrown error (line 271)~~ — fixed in PR #107
 11. Wrap `semantics(result).parse()` in a try-catch that re-throws with "Lilypond semantic parse failed" to distinguish semantic evaluation failure from grammar match failure (line 284)
+12. Introduce named aliases for `Dictionary[][]` and `Range[][][]` in `LilypondData` to express choir/part indexing semantics (blocked on #105 and #106)
 
 ## 8. Investigation items
 
