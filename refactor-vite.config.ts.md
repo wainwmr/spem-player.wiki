@@ -6,7 +6,7 @@
 
 ## Summary
 
-- Refactor items: 9
+- Refactor items: 10
 - Investigation items: 3
 - Bugs filed: 0
 - Audited: 2026-05-21
@@ -141,6 +141,12 @@ branch = execSync("git branch --show-current", {
 ```
 
 `execSync` inherits the parent process's stderr by default. When git fails (for example, no `.git` directory), the error message `fatal: not a git repository` is printed to the build log even though the catch block handles the failure gracefully. Add `stdio: "pipe"` to suppress the leak.
+
+### 10. `maxWorkers` and `testTimeout` accidentally reverted in PR #175
+
+**Location:** Lines 27-41 (test config block).
+
+Commit `5789502` added `maxWorkers: 4` and `testTimeout: 10000` to fix DOM-heavy test timeouts under parallel load ([#215](https://github.com/wainwmr/spem-player/issues/215)). Commit `451ee0e` (PR #175) accidentally removed both lines. With 8 logical cores and no cap, Vitest spawns 8 fork workers; `score.test.ts` and `setbar.test.ts` now time out non-deterministically under full-suite load. Restore the two settings.
 
 ## Investigation items
 
