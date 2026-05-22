@@ -1,8 +1,8 @@
 # Refactor Report — SVG Icons
 
 - **Generated:** 2026-05-04 09:18 UTC
-- **Updated:** 2026-05-19 20:45
-- **Commit:** `c0b846e`
+- **Updated:** 2026-05-22 02:28
+- **Commit:** `603e9e9`
 - **Scope:** `src/icons/*.svg`, `public/master-icon.svg`, `src/svg/*.svg`
 
 ## Summary
@@ -10,7 +10,7 @@
 - Refactor items: 8
 - Investigation items: 1
 - Bugs filed: 0
-- Audited: 2026-05-19
+- Audited: 2026-05-22
 
 ## Group-level summary
 
@@ -20,8 +20,8 @@ The application uses seven SVG icon files in `src/icons/` that are consumed by t
 (`play`, `pause`, `loading`) into `#playpausebutton`.
 
 `public/master-icon.svg` is referenced in `index.html` as the header logo.
-Two files in `src/svg/` (`bits.svg`, `spem.svg`) are unused and were flagged
-for removal in the previous audit.
+The `src/svg/` directory previously contained unused files (`bits.svg`,
+`spem.svg`) which have since been removed.
 
 The icon set lacks consistency in XML structure, colour strategy, and markup
 hygiene. Some icons carry hardcoded colours that are overridden by CSS; others
@@ -60,12 +60,10 @@ for theme adaptability.
 - `master-icon.svg` (1 241 bytes, UTF-8, last modified 2026-04-29) — Referenced in
   `index.html` as `<img src="master-icon.svg" class="logo">`.
 
-### Unused assets (`src/svg/`)
+### Removed assets (`src/svg/` — deleted in PR #213)
 
-- `bits.svg` (8 814 bytes, UTF-8, last modified 2026-04-29) — No references found.
-
-- `spem.svg` (1 707 796 bytes, UTF-8, last modified 2026-04-29) — No references
-  found. Contains a full score SVG (`width="5500.00mm"`).
+- `bits.svg` and `spem.svg` were removed. No references were found at time of
+  deletion.
 
 ## Static errors
 
@@ -166,6 +164,8 @@ for theme adaptability.
    project's MIT licence. If the assets require attribution or have restrictions,
    the project documentation or source comments should be updated accordingly.
 
+   Tracked as Item [#186](https://github.com/wainwright1000/spem-tools/issues/186).
+
 ## Already tracked
 
 - [#90](https://github.com/wainwmr/spem-player/issues/90) — (closed — completed) "Better font/graphic for Spem Player title" (Done).
@@ -174,3 +174,4 @@ for theme adaptability.
 - Item [#41](https://github.com/wainwright1000/spem-tools/issues/41) — (closed — completed) `spem.svg` purpose.
 - Item [#42](https://github.com/wainwright1000/spem-tools/issues/42) — (Todo) `bits.svg` purpose.
 - Item [#43](https://github.com/wainwright1000/spem-tools/issues/43) — (Todo) Icon colour hard-coding (confirmed by this audit).
+- Item [#186](https://github.com/wainwright1000/spem-tools/issues/186) — (Todo) SVG Repo licence provenance for pause.svg and play.svg.
