@@ -1,10 +1,17 @@
 # refactor-lily.test.ts.md
 
 - **Generated:** 2026-05-18 16:07 UTC
-- **Updated:** 2026-05-18 16:07 UTC
-- **Commit:** c0b846e
+- **Updated:** 2026-05-21 18:50 UTC
+- **Commit:** 451ee0e
 - **Scope:** src/test/lily.test.ts
 - **Target file hash:** 3ded01878fea32f9c5a47ee8221059b67821ad0f84431b2a3fe83cce4b3d933d
+
+## Summary
+
+- Refactor items: 7
+- Investigation items: 2
+- Bugs filed: 0
+- Audited: 2026-05-21
 
 ## File-level summary
 
@@ -72,6 +79,6 @@ Untested branches (categorized):
 - [#170](https://github.com/wainwmr/spem-player/issues/170) — (Todo) Protect against grammar/switch divergence in Duration parsing.
 - [#105](https://github.com/wainwmr/spem-player/issues/105) — (Todo) `dict` global in `lily.ts` has vague name and opaque nested-array type.
 - [#106](https://github.com/wainwmr/spem-player/issues/106) — (Todo) `ranges` triple-nested array in `lily.ts` lacks semantic type.
-- [#107](https://github.com/wainwmr/spem-player/issues/107) — (Todo) `processLilypond()` mutates global variables instead of returning parsed data.
+- [#107](https://github.com/wainwmr/spem-player/issues/107) — (In Progress) `processLilypond()` mutates global variables instead of returning parsed data.
 - Item [#139](https://github.com/wainwright1000/spem-tools/issues/139) — (Todo) processLilypond takes ~2.3s in full Vitest suite vs 0.7s isolated — parallel CPU contention?
 - Item [#138](https://github.com/wainwright1000/spem-tools/issues/138) — (Todo) barCount uses Math.floor(barCount) - 1 in processLilypond — the -1 subtraction is undocumented
