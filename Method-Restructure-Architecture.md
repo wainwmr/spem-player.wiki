@@ -123,7 +123,7 @@ The agent translates Bob's recommendations into concrete actions:
 If Bob approved the structural edits:
 
 1. Run `markdownlint-cli2` on all modified architecture pages.
-2. Run `python scripts/update_wiki.py` to sync and commit.
+2. Run `python scripts/update_wiki.py --agent <AGENT> --called-from restructure-architecture` to sync and commit.
 3. Record which pages were changed in the handover document.
 
 If no structural edits were made, record "No structural changes committed".

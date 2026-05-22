@@ -116,7 +116,7 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
 
 10. Back up local tooling.
 
-    - Run `python C:/Users/Andrew/spem-tools/sync_tools.py --auto-commit --agent <AGENT_NAME>`
+    - Run `python C:/Users/Andrew/spem-tools/sync_tools.py --auto-commit --agent <AGENT_NAME> --called-from sync`
       where `<AGENT_NAME>` is CLAUDE, KIMI, or COPILOT depending on which agent you are.
 
     - If the command exits non-zero with a "Warning: 'sync_tools' is already claimed" message,

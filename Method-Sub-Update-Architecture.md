@@ -87,7 +87,7 @@ Run `python scripts/update_wiki.py --dry-run` to preview wiki sync changes.
 Run `update_wiki.py` to copy the updated source files to `wiki/`, commit, and push:
 
 ```console
-python scripts/update_wiki.py
+python scripts/update_wiki.py --agent <AGENT> --called-from sub-update-architecture
 ```
 
 If the script reports lint errors or push failures, fix them and re-run. Do not commit to the wiki repo directly.
