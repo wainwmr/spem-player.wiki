@@ -1,6 +1,6 @@
 - **Generated:** 2026-05-10 09:18 UTC
-- **Updated:** 2026-05-19 21:45 UTC
-- **Commit:** c0b846e
+- **Updated:** 2026-05-21 18:45 UTC
+- **Commit:** 451ee0e
 - **Target file hash:** 266e831e2c180ec4ac85650fb87c71ebefabf6e28538ba64f1042590aa727ddb
 - **Scope:** vite.config.ts
 
@@ -9,7 +9,7 @@
 - Refactor items: 8
 - Investigation items: 3
 - Bugs filed: 0
-- Audited: 2026-05-19
+- Audited: 2026-05-21
 
 ## File-level summary
 
@@ -51,7 +51,7 @@ No markers (TODO, HACK, BUG). No console output. No commented-out code.
 
 ## Static analysis findings
 
-1. The `commonjs` plugin filter regex (`/[/]src[/]ohmjs[/]ly-grammar.ohm-bundle.js/`) uses forward-slash path separators only. While Vite normalises paths internally, the regex is fragile against any platform or version that passes native backslash paths. Probe: 3/5 synthetic backslash paths fail to match.
+1. The `commonjs` plugin filter regex (`/[/]src[/]ohmjs[/]ly-grammar.ohm-bundle.js/`) uses forward-slash path separators only. While Vite normalises paths internally, the regex is fragile against any platform or version that passes native backslash paths. Probe (2026-05-21): 7/11 passed; failures on Windows backslash paths, bare relative paths, and null/undefined inputs.
 
 2. The `html-version` plugin uses three independent regex replacements. None handle formatting variations (single quotes, whitespace around `=`, missing placeholders).
 
@@ -145,7 +145,7 @@ Item #48.
 
 ### C. Branch name HTML injection — XSS exploitability
 
-A branch name containing `"` or `>` could break the generated HTML attribute syntax. Assess whether this is exploitable as XSS if a malicious branch name is built and deployed.
+A branch name containing `"` or `>` could break the generated HTML attribute syntax. Assess whether this is exploitable as XSS if a malicious branch name is built and deployed. Probe (2026-05-21): normal branch names work correctly; branch names with quotes produce malformed HTML attributes.
 
 Item #148.
 
