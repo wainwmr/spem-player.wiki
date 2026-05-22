@@ -7,7 +7,7 @@
 
 ## Summary
 
-- Refactor items: 8
+- Refactor items: 6
 - Investigation items: 1
 - Bugs filed: 0
 - Audited: 2026-05-22
