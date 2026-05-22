@@ -6,7 +6,7 @@
 
 ## Summary
 
-- Refactor items: 8
+- Refactor items: 9
 - Investigation items: 3
 - Bugs filed: 0
 - Audited: 2026-05-21
@@ -128,6 +128,19 @@ Use `new Date().getUTCFullYear()` to avoid year-boundary timezone issues.
 **Location:** Entire file.
 
 The config file has zero unit tests. Consider adding tests for the `html-version` transform, branch detection logic, and error handling paths.
+
+### 9. `execSync` stderr leaks into build log on git failure
+
+**Location:** Lines 14-20.
+
+```typescript
+branch = execSync("git branch --show-current", {
+  encoding: "utf-8",
+  cwd: __dirname,
+}).trim();
+```
+
+`execSync` inherits the parent process's stderr by default. When git fails (for example, no `.git` directory), the error message `fatal: not a git repository` is printed to the build log even though the catch block handles the failure gracefully. Add `stdio: "pipe"` to suppress the leak.
 
 ## Investigation items
 
