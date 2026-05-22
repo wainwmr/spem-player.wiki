@@ -132,6 +132,7 @@ New tests added 2026-05-22 (PR #107):
 13. `MusicCanvas.connectedCallback()` does not catch the throw from `processLilypond()`; a parse failure produces an unhandled promise rejection and a frozen loading spinner with no user feedback. Needs a try-catch with a user-visible error state on the canvas.
 14. `scores[key]` is not guarded before iteration in `processLilypond()` (line ~301); a missing voice key (e.g. from a variable name change in `spem.ly`) produces a context-free `TypeError` with no indication of which key was absent.
 15. `MusicCanvas` stores `dict`, `ranges`, `barCount`, and `frLocations` as four separate instance fields, but they are invariantly populated together from a single `processLilypond()` call. Collapsing them into a single `lilyData: LilypondData | null = null` field would make the uninitialised state explicit and prevent partial population.
+16. `draw() early returns` test in `canvas.test.ts` exercises the `!this.canvas` guard (element not in DOM) rather than the `ranges.length === 0` guard it names. The `ranges.length` guard is untested; fixing requires either DOM attachment with a drawing context or guard restructuring.
 
 ## 8. Investigation items
 
