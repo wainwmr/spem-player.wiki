@@ -156,6 +156,8 @@ Item #45.
 
 The `commonjs` plugin filters only `ly-grammar.ohm-bundle.js`, but Vite still evaluates the filter on every module. On a large dependency tree this is negligible, but it should be confirmed with a build timing benchmark if build times increase.
 
+**Resolved 2026-05-21:** Not a bug. Instrumented production build (`npx vite build`) shows the filter is called **2 times** and takes **0.136 ms total** — negligible. The plugin as a whole accounts for **19% of build time**, but this is the required CommonJS-to-ESM transformation work, not filter overhead. The suspicion that the filter is evaluated on every module is incorrect; esbuild's `onLoad` only fires for modules the plugin actually processes.
+
 Item #48.
 
 ### C. Branch name HTML injection — XSS exploitability
