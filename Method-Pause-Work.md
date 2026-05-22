@@ -2,46 +2,35 @@
 pause work
 ```
 
-Safely suspend an active work session. Commits any uncommitted changes as a
-WIP save point, returns to `main`, and releases the workspace lock.
-
-Use `reopen NNN` to return to the branch later (followed by `publish NNN` if
-ready, or manual work if changes are still needed).
+Suspend an active work session: commit any work in progress, return to
+`main`, and release the workspace lock. Return later with the `resume`
+command.
 
 ## Steps
 
-0. Record the current branch in the handover document.
+### 1. Commit WIP
 
-   Run `git branch --show-current`. Write to the handover document:
+Run `git status --short`. If the working tree is dirty:
 
-   ```text
-   ## Paused Branch
-   <branch-name> — paused <timestamp>
-   ```
+```console
+git add -A
+git commit -m "WIP: <brief description of work in progress>"
+```
 
-1. Commit any uncommitted changes.
+The `WIP:` prefix marks the commit for amendment before publish. If the tree
+is already clean, skip; do not create an empty commit.
 
-   Run `git status --short`. If the working tree is dirty:
+### 2. Return to main
 
-   ```console
-   git add -A
-   git commit -m "WIP: <brief description of work in progress>"
-   ```
+```console
+git checkout main
+```
 
-   Use a meaningful message prefixed with `WIP:` so it is easy to identify
-   and amend before publish. If the tree is already clean, skip. Do not
-   create an empty commit.
+### 3. Release the lock
 
-2. Return to `main`.
+```console
+python scripts/lock.py release
+```
 
-   ```console
-   git checkout main
-   ```
-
-3. Release the workspace lock.
-
-   ```console
-   python scripts/lock.py release
-   ```
-
-   This is idempotent — safe to run even if the lock is not held.
+`release` records the git state at the moment of release and is idempotent —
+safe to run even if the lock is not held.

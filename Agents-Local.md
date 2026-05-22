@@ -406,45 +406,25 @@ If `main` and `fork/main` diverge:
 
 3. Force-push `main` to `fork/main` once parity is confirmed.
 
-## Issues vs Tickets
+## Issues, Tickets, and Items
 
-Every ticket is a GitHub issue, but **not every issue is a ticket**.
+Every ticket is a GitHub issue, but not every issue is a ticket.
 
-- **Ticket** — an issue that has been added to Mark's project board
-  (`wainwmr/spem-player`). This is the only form of work we track on Mark's
+- Ticket — an issue that has been added to Mark's project board
+  (wainwmr/spem-player). This is the only form of work we track on Mark's
   board. The board is the canonical register.
 
-- **Item** — an issue in `wainwright1000/spem-tools` tracked on the Workbench
+- Item — an issue in wainwright1000/spem-tools tracked on the Workbench
   project. Items are local work: tooling changes (Meta) and code investigations
   (Spem). Items are not tickets.
 
-- **Debris** — an issue that exists in a repo but is not on any board. This
-  includes hidden/archived issues, release PRs, and anything else that was never
-  added to a board or was removed from it.
+In conversation, an unqualified "items" defaults to Workbench items. Say
+"tickets" or "board tickets" when you mean Mark's board. Avoid using "issue"
+where possible because of the potential ambiguity.
 
-**We cannot delete issues or tickets.** GitHub does not allow deletion of
-issues. The ticket creation method (see `tests-local/method-ticket.md`) only
-creates; there is no remove or
-delete command. The board itself has no delete function for items — only a
-"hide" toggle that moves an item to an archived state. Hidden items still exist
-as issues and still consume issue numbers.
-
-### How to tell the difference
-
-```console
-# See if an issue is on the board
-gh project item-list 2 --owner wainwmr --limit 200 --format json
-# Then grep for the issue number in the JSON output
-```
-
-If the number appears in the `item-list` output, it is a ticket. If it does not
-appear, it is debris. Do not investigate, specify, or report on debris unless
-the user explicitly asks about it.
-
-**Practical consequence:** Issue numbers can be consumed by hidden debris or by
-pull requests (PRs use the same numbering sequence as issues). If you see a gap
-from #182 to #184, #183 was either a PR or a hidden/deleted issue. Do not
-assume it was a ticket that went missing.
+GitHub does not allow deletion of issues or tickets. A gap in issue numbers
+means the missing number was a PR or an item not on the board. Do not assume
+a ticket went missing.
 
 ### Bug definition
 
@@ -542,6 +522,11 @@ The following actions require explicit user confirmation before proceeding:
 - Do not publish PRs or run `sync` (rebase, force-push) without explicit instruction.
 - Do not delete or hide board items without explicit instruction.
 
+Source-code changes are made only on a feature branch claimed for `work` or
+`redo-pr`, never directly on `main`. Investigations (`method-investigate.md`)
+are read-only and never edit source; a fix an investigation reveals is a
+separate `work` task on its own branch.
+
 ## Commands
 
 These are natural-language instructions you give to the agent. Detailed
@@ -589,19 +574,13 @@ save point, return to `main`, and release the workspace lock. See
 `tests-local/method-pause-work.md`.
 
 ```text
-resume work
+resume <NNN>
 ```
 
-Resume a paused work session: claim the workspace and return to the feature
-branch recorded in the handover. See `tests-local/method-resume-work.md`.
-
-```text
-reopen <NNN>
-```
-
-Return to a branch paused mid-session (after a Vera gate or mid-work pause):
-preflight check, claim workspace, checkout branch. Call `publish NNN` once
-ready. See `tests-local/method-reopen.md`.
+Return to the feature branch for ticket `NNN`: claim the workspace, check out
+the branch, and report whether to continue `work`, run `redo-pr`, or run
+`publish`. Replaces the former `reopen` and `resume work`. See
+`tests-local/method-resume.md`.
 
 ```text
 workspace status
@@ -611,13 +590,15 @@ Report the current workspace lock. Shows which agent holds it, on which branch,
 and since when. Exits 0 if free, 1 if held.
 
 ```text
-claim workspace [--operation <label>]
+claim workspace [--method <m>] [--step <s>]
 ```
 
 Claim the workspace lock under this agent's name (CLAUDE, KIMI, or COPILOT —
 whichever window you are working in). Blocks until the lock is free (default
-timeout: 5 minutes). Use `--operation` to label the intent (default: `manual`).
-Implemented by `python scripts/lock.py claim <AGENT> <branch> <operation>`.
+timeout: 5 minutes). Use `--method` and `--step` to label what holds the lock
+(default method: `manual`). Implemented by `python scripts/lock.py claim
+<AGENT> <branch> --method <method> --step <step>`; the legacy positional
+`<operation>` is still accepted.
 
 ```text
 release workspace
@@ -672,6 +653,22 @@ Systematic logic-error hunt. Treatment (per-file or group) is looked up from `wi
 
 Architecture doc updates are the default, not the exception. If you are
 unsure whether a finding is architecture-worthy, update the page.
+
+```text
+investigate [<item-number>]
+```
+
+Run a single Workbench investigation: pick a question-form Spem item (or the
+one given), gather read-only evidence, write a conclusion, and record the
+outcome. See `tests-local/method-investigate.md`.
+
+```text
+audit-refactor-reports
+```
+
+Read every refactor report in `wiki/`, count structured items, insert or
+update `## Summary` blocks, and refresh `tests-local/bughunt-stats.json`. See
+`tests-local/method-audit-refactor-reports.md`.
 
 ```text
 delint <file>
@@ -751,6 +748,23 @@ create-copilot
 ```
 
 Rewrite `~/.github/copilot-instructions.md` from the user skill. See `~/.local/bin/method-create-copilot.md`.
+
+```text
+update-copilot
+```
+
+Reconcile the user skill and `~/.github/copilot-instructions.md`
+bidirectionally, reporting divergences for the user to resolve. Distinct from
+`create-copilot`, which regenerates the instructions from the skill. See
+`~/.local/bin/method-update-copilot.md`.
+
+```text
+revise-user-skill
+```
+
+Slim down `~/.kimi/skills/user/SKILL.md` section by section with Bob and Clive,
+cutting bloat while preserving critical value. See
+`~/.local/bin/method-revise-user-skill.md`.
 
 ## Markdown Linting
 

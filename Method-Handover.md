@@ -36,7 +36,9 @@ Each agent writes to its own handover file in `temp/` (create if absent):
 - Claude Code → `temp/HANDOVER-CLAUDE.md`
 - Copilot → `temp/HANDOVER-COPILOT.md`
 
-The handover file is a compaction-safe jotting pad. Append to it throughout
+The handover file is a compaction-safe jotting pad. It is memory, not
+load-bearing state: no method gates its progress on the handover's contents.
+Append to it throughout
 the session whenever something important must survive compaction. At session
 end, the file is left in place for the next session to read and delete at boot.
 

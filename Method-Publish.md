@@ -2,301 +2,163 @@
 publish <branch-name>
 ```
 
-Open a PR for a feature branch that has already been pushed to origin. If the
-Review queue is at or over its WIP limit, the PR is deferred; the method parks
-the branch, pushes a backup to fork, creates a Workbench item, and switches
-back to main.
+Open or update the pull request for a feature branch, and carry it through the
+Vera gate, the documentation prep, the Review queue gate, and the board move.
+Run from the feature branch.
 
-Contract: the branch must already be pushed to `origin` before calling
-this method. When called from `method-work.md`, this is done in step 12.
-For manual calls, push first: `git push -u origin <branch-name>`.
+`publish` may be called from `method-work.md` or `method-redo-pr.md`, or
+directly by the user. It owns both the Vera decision and the Vera gate.
 
-Branch naming convention: `andrew/<ticket-number>-short-description`.
-Run this from the feature branch.
+`publish` claims the workspace lock only around its own mutations — the push
+in step 6, the park backup in step 7, the checkout in step 11. The Vera gate
+manages its own claims. Every claim records the method and step, so the lock
+file shows what is in progress.
 
 ## Steps
 
-### Step 0 — Detect mode
+### 1. Detect mode
 
-Check whether a closed PR already exists for the current branch:
-
-```console
-gh pr list --repo wainwmr/spem-player --head <branch> --state closed \
-  --json number,title
-```
-
-- Closed PR found: redo-pr mode. Record the PR number.
-- No closed PR: work mode. No prior PR.
-
-Record the mode in the handover document.
-
-### Step 0b — Vera gate
-
-Check whether the `Vera` label is set on the ticket:
+Check for an open PR on this branch:
 
 ```console
-gh issue view <NNN> --repo wainwmr/spem-player --json labels
+gh pr list --repo wainwmr/spem-player --head <branch> --state open \
+  --json number,title,reviewDecision
 ```
 
-If set: call `method-sub-vera-gate.md`. This runs all five toolkit agents,
-works through findings interactively, and deletes `VERA-NNN.md` when the gate
-is clean. The `Vera` label is not removed (it is permanent). Return here when
-clean.
-
-If not set: skip.
-
-### Step 0c — Refactor report updates
-
-For every file touched on this branch (identify via
-`git diff --name-only origin/main...HEAD`):
-
-1. Locate the corresponding refactor report(s) in `wiki/`.
-
-2. Classify the proposed changes:
-   - **Safe to commit now:** timestamp (`Updated:` date), commit hash,
-     closing items as `Fixed in #NNN`, linking new tickets filed during
-     this work. These are permanent facts regardless of merge status.
-
-   - **Branch-specific (not yet on main):** coverage percentages, new
-     sections describing behaviour introduced by this branch, structural
-     changes that depend on the fix being merged.
-
-3. For branch-specific changes: write them to
-   `temp/refactor-reminder-NNN.md` and create a post-merge reminder:
-
-   ```console
-   python scripts/workbench.py add \
-     "Post-merge: update refactor reports for #NNN" \
-     --type Meta --source method-publish
-   ```
-
-   Do not commit branch-specific changes now.
-
-4. Commit the safe changes: edit each report, run `delint`, then:
-
-   ```console
-   python scripts/update_wiki.py
-   ```
-
-If no refactor report exists for a touched file, skip it — creating a new
-report is a bug hunt task.
-
-### Step 0d — Architecture documentation
-
-Run `method-sub-update-architecture.md` to capture any cross-cutting
-architectural knowledge revealed by the implementation.
-
-This step is intentionally in publish (not in work or redo-pr) so that
-architecture pages are committed only once — after Vera is satisfied and all
-changes are final. If redo-pr required reversing a previous arch-doc decision,
-explicitly review and correct the relevant architecture page here.
-
-### Step 0e — UI sign-off gate
-
-Check the ticket's Area field.
-
-- If Area is not one of UI, Score, Canvas, Controls, Audio: skip this step.
-
-- If Area is one of UI, Score, Canvas, Controls, Audio:
-  - List the UI-facing changes on this branch (files and a one-line description
-    of each visible change).
-
-  - Pause and tell the user: "UI sign-off needed. Changes are listed above.
-    Start the dev server, review in a browser, then reply 'sign off' to proceed
-    or describe what needs fixing."
-
-  - Wait for explicit sign-off before continuing.
-  - If the user requests fixes: implement them as one or more new commits,
-    rerun tests, re-run step 0c to refresh report hashes, then re-present
-    this step.
-
-  - Record in the handover document: UI sign-off received, date/time, any fix
-    commits made.
-
----
-
-1. Verify you are on the correct branch and the working tree is clean.
-
-   - `git branch --show-current` must match `<branch-name>`.
-   - `git status --short` must be clean.
-   - Verify a ticket exists for this change. The branch naming convention
-     (`authorname/NNN-short-description`) requires a ticket number. If no
-     ticket exists, run `ticket` before proceeding.
-
-2. Review commits on the branch.
-
-   - Print the commit list with `git log origin/main..HEAD --oneline`.
-   - Summarise each commit for the user.
-
-3. Review queue gate.
-
-   - Read the current Review WIP limit from the board baseline:
-
-     ```console
-     python -c "import json; data=json.load(open('scripts/board_baseline.json')); print(data.get('limits', {}).get('Review', 3))"
-     ```
-
-   - Count items currently in the Review column on the board:
-
-     ```console
-     python scripts/board_check.py
-     ```
-
-     Count the items listed under `=== Review ===`. Do not count from
-     truncated or paginated output — if the result is ambiguous, abort.
-
-   - If count >= limit (queue full):
-     - Tell the user: "Review queue has N items (limit is L) — deferring PR for
-       `<branch-name>`."
-
-     - Push a backup to fork: `git push fork <branch-name>`.
-     - Add the `pr park` label to the ticket:
-
-       ```console
-       gh issue edit <NNN> --add-label "pr park" --repo wainwmr/spem-player
-       ```
-
-     - Create a Workbench item to track the parked branch:
-
-       ```console
-       python scripts/workbench.py add "PR ready: <branch-name> (#NNN) — Review queue full" --type Meta --source method-publish
-       ```
-
-     - Skip to step 7 (switch back to main). Do not open a PR.
-
-   - If count < limit: proceed to step 4.
-
-4. Open or reopen PR to `origin/main`.
-
-   - If the ticket has a `pr park` label (it was previously deferred), remove
-     it now:
-
-     ```console
-     gh issue edit <NNN> --remove-label "pr park" --repo wainwmr/spem-player
-     ```
-
-   Work mode (no prior closed PR):
-
-   - The PR source is `wainwmr/spem-player:<branch-name>`.
-   - The PR target is `wainwmr/spem-player:main`.
-   - Include `Fixes #NNN` in the PR description to link the PR to the board
-     item and auto-close the issue on merge to `main`. Both `Fixes #NNN` and
-     `See #NNN` create the Development link on the board item automatically;
-     `Fixes` also closes the issue on merge, `See` does not. Prefer `Fixes`
-     when the PR fully resolves the ticket.
-
-   Redo-pr mode (closed PR exists):
-
-   1. Update PR description if needed:
-      `gh pr edit <num> --body-file <file>`
-
-   2. Post a PR comment (via `gh_safe_post.py`) explaining:
-      - Which Vera findings were addressed and which were deferred (if Vera ran).
-      - Responses to any of Mark's prior feedback points that remain contested,
-        framed as questions.
-
-      - End the comment with a blank line followed by `- <Agent>`.
-   3. Reopen the PR: `gh pr reopen <num>`
-   4. Force-push the branch: `git push --force-with-lease origin <branch>`
-   5. Re-request Mark's review.
-
-5. Verify the PR is open.
-
-   Work mode: `gh pr create` returns the PR URL. Run `gh pr view` to
-   confirm it is accessible and the description is correct.
-
-   Redo-pr mode: `gh pr view <num>` to confirm the PR is open, the
-   description is current, and the force-push landed.
-
-6. Move board item Status from In Progress to Review.
-
-7. Switch back to `main`.
-
-   Unless calling from method-work (where the workspace lock is already held
-   for the entire work session), claim the workspace before the checkout and
-   release it after:
-
-   ```console
-   python scripts/lock.py claim <AGENT> <branch-name> publish
-   git checkout main
-   python scripts/lock.py release
-   ```
-
-   If calling from `method-work` or `method-redo-pr`: run only
-   `git checkout main`. The workspace lock is already held and will be
-   released at the end of the calling method.
-
-8. Item capture.
-
-   After the publish is complete, review the session for process gaps before
-   deciding whether any item is needed.
-
-   The agent plays both roles (developer and Bob).
-
-   Bob gives recommendations on:
-
-   - Whether anything went wrong: PR workflow issues, review feedback
-     patterns, or tooling failures.
-
-   - Whether any errors were one-off glitches or indicate a repeatable
-     process gap.
-
-   - Whether any finding warrants retooling a script, method, or skill.
-   - (Redo-pr mode) Whether Mark's feedback pattern reveals a systematic gap
-     in how we approach this area of the code.
-
-   The agent translates Bob's recommendations into concrete actions:
-
-   - One-off glitches → record in the handover document only; no persistent
-     item.
-
-   - Repeatable process gaps → create a Workbench item via
-     `python scripts/workbench.py add "<title>" --type Meta --source method-publish`.
-
-   Create a Workbench item only if the session reveals a tool, script, or
-   method that needs retooling. An item is a todo, not a historical record.
-   The goal is zero open items.
-
-### Step 8b — Vera guidelines review
-
-This step runs only if the Vera gate ran in step 0b.
-
-#### Retrieve the findings
-
-`VERA-NNN.md` has been deleted, but gate step 6 posted its full contents as a
-GitHub comment before deletion.
-
-Check whether `VERA-NNN.md` is still present (edge case: gate was interrupted
-exactly at the deletion step):
+- Open PR found: redo-pr mode. Record the PR number.
+- None: work mode.
+
+Backstop: in redo-pr mode, if Mark's feedback is unaddressed — his most recent
+review or comment is more recent than the agent's most recent PR comment —
+stop and tell the user to run `redo-pr` first. Do not bounce the PR back
+unchanged.
+
+### 2. Verify entry state
+
+- `git branch --show-current` is the feature branch for `NNN`.
+- `git status --short` is clean.
+- Expected git state: on the feature branch, clean, not behind `origin/main`.
+  On any mismatch, report what was expected against what was found, and ask
+  the user. Do not proceed on a guess.
+- A ticket exists for the change. The branch name `andrew/NNN-...` requires a
+  ticket number; if none exists, run `ticket` first.
+
+### 3. Vera
+
+If the `Vera` label is not set on the ticket, assess whether to invoke Vera.
+Indicators to invoke: a large change (many lines or files); the Area is UI,
+Canvas, Controls, or Audio; new user-facing behaviour; async or error-handling
+code; the change crosses component or module boundaries; it felt difficult.
+Indicators to skip: a single file, a narrow defect fix, no TypeScript logic
+changed, a trivial rename. If in doubt, invoke. If the assessment says invoke:
 
 ```console
-git ls-files VERA-NNN.md
+gh issue edit <NNN> --add-label "Vera" --repo wainwmr/spem-player
 ```
 
-- File present: load findings from it directly.
-- File absent (normal): retrieve the GitHub comment posted by gate step 6.
-  The comment body starts with `# VERA-`. Mode was recorded in step 0:
+If the `Vera` label is set — now, or from a prior cycle — run the Vera gate
+(`method-sub-vera-gate.md`). The gate runs the toolkit, works through the
+findings, commits fixes to the branch, and manages its own lock claims.
 
-  - Work mode: `gh issue view <NNN> --repo wainwmr/spem-player --json comments`
-  - Redo-pr mode: `gh pr view <PR_num> --repo wainwmr/spem-player --json comments`
+If the gate ran, run the bug-hunt-opportunity assessment while the gate's code
+work is still warm: an honest context-temperature read, and up to three
+suggested targets if the context is worth exploiting now.
 
-  Find the most recent comment matching the pattern and load it as context.
+### 4. UI sign-off
 
-#### Retrospective
+If the ticket's Area is UI, Score, Canvas, Controls, or Audio: list the
+UI-facing changes (each file with a one-line description of the visible
+change), then pause and ask the user to review in a browser and reply "sign
+off" or describe fixes. Wait for explicit sign-off. If fixes are requested,
+make them as new commits, rerun tests, and re-present this step.
 
-1. Summarise what Vera found: count of critical and important findings, how
-   many addressed vs deferred, and any that were genuinely surprising or would
-   have shipped undetected without her.
+If the Area is none of those, skip.
 
-2. Update `method-sub-vera-guidelines.md` if the evidence suggests the
-   indicators need adjusting — add, remove, or reword indicators, or adjust
-   the general threshold.
+### 5. Prepare documentation updates
 
-3. Record the assessment and any changes in the handover.
+For every file touched on the branch (`git diff --name-only
+origin/main...HEAD`), locate the refactor report(s) in `wiki/` and any
+relevant architecture page. Write the intended updates — timestamps, commit
+hashes, items closed as `Fixed in #NNN`, coverage changes, new sections —
+into the post-merge Workbench item for this ticket ("Post-merge: update docs
+for #NNN"). Find or create that item; there is one per ticket, never a
+duplicate.
 
-The goal is calibration. No change is a valid outcome.
+Do not edit the wiki here. Refactor reports and architecture pages describe
+`main`; the update is applied after the PR merges, by the project-startup
+Workbench review.
 
-## Note: after Mark merges
+### 6. Push
 
-`Fixes #NNN` in the PR body auto-closes the issue on merge. Branch cleanup
-(deleting the feature branch from origin) is handled by `branch-tidy`.
+```console
+python scripts/lock.py claim <AGENT> <branch> --method publish --step "6 Push"
+git push --force-with-lease origin <branch>
+python scripts/lock.py release
+```
+
+The branch must carry every commit, including any Vera-gate fixes, before the
+PR is opened or updated.
+
+### 7. Review queue gate
+
+Read the Review WIP limit:
+
+```console
+python -c "import json; print(json.load(open('scripts/board_baseline.json')).get('limits', {}).get('Review', 3))"
+```
+
+Count the items under `=== Review ===` in `python scripts/board_check.py`. Do
+not count from truncated output; if ambiguous, abort.
+
+- Count at or over the limit (queue full): tell the user the queue is full and
+  the PR is deferred. Claim the lock briefly, `git push fork <branch>`,
+  release. Add the `pr park` label. Create a Workbench item: "PR ready:
+  <branch> (#NNN) — Review queue full". Skip to step 11; do not open a PR.
+- Count under the limit: proceed.
+
+### 8. Open or update the PR
+
+If the ticket carries a `pr park` label from an earlier deferral, remove it.
+
+Work mode: `gh pr create`, source `wainwmr/spem-player:<branch>`, target
+`main`. The body includes `Fixes #NNN`, so the PR links to the board item and
+closes the ticket on merge.
+
+Redo-pr mode: update the PR body if needed (`gh pr edit <num> --body-file`).
+Post a comment via `gh_safe_post.py` explaining which Vera findings were
+addressed or deferred, and responding to any contested feedback as questions;
+end it with a blank line and `- <Agent>`. Re-request Mark's review. There is
+no reopen; PRs are not closed.
+
+### 9. Verify the PR
+
+`gh pr view <num>` — confirm the PR is open and its description current.
+
+### 10. Move the board item
+
+Set the ticket's Status from In Progress to Review.
+
+### 11. Return to main
+
+```console
+python scripts/lock.py claim <AGENT> <branch> --method publish --step "11 Return to main"
+git checkout main
+python scripts/lock.py release
+```
+
+### 12. Retrospective
+
+Bob reviews the session for process gaps: was anything a one-off glitch or a
+repeatable gap; does any finding warrant retooling a script, method, or skill.
+Create a Meta Workbench item only if retooling is genuinely needed; the goal
+is zero open items.
+
+If the Vera gate ran, also calibrate: how many findings Vera produced, how
+many were genuine, whether any would have shipped undetected. Adjust the
+step 3 indicators if the evidence warrants. No change is a valid outcome.
+
+## After Mark merges
+
+`Fixes #NNN` auto-closes the ticket on merge. Branch cleanup is handled by
+`branch-tidy`. The post-merge documentation update prepared in step 5 is
+applied by the project-startup Workbench review once the ticket is closed.

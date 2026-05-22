@@ -142,4 +142,4 @@ The `assignees` field in `gh project item-list` JSON is not uniform. It may be a
 
 `lock.py` has 18 pytest tests in `scripts/test/test_lock.py` covering: status (free/held/other-keys), release (idempotent, preserves other keys), claim (success, timeout, succeeds-after-release), and CLI (all three subcommands). Run with `pytest scripts/test/test_lock.py`.
 
-All other scripts currently lack automated tests. Coverage gap tracked as Item [#9](https://github.com/wainwright1000/spem-tools/issues/9).
+All other scripts currently lack automated tests. Coverage gap tracked as Workbench #9.
