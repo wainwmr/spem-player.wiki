@@ -61,7 +61,7 @@ the last completed step. The HANDOVER template is in
 
 ## Reference
 
-- `wiki/Finding-Classification.md` — 5-bucket definitions (Bug, Tooling Bug,
+- `wiki/Bug-Hunt-Outcomes.md` — 5-bucket definitions (Bug, Tooling Bug,
   Refactor, Investigation, False Positive)
 
 - `wiki/Architecture.md` — canonical file-to-treatment mapping

@@ -5,7 +5,7 @@ bucket. Updates HANDOVER with classification counts.
 
 ## Steps
 
-1. Read `wiki/Finding-Classification.md` (canonical 5-bucket definitions).
+1. Read `wiki/Bug-Hunt-Outcomes.md` (canonical 5-bucket definitions).
 
 2. Bob consultation — classification pass.
 
@@ -33,7 +33,7 @@ bucket. Updates HANDOVER with classification counts.
    - **False positive:** discard with a one-line note
 
    Note: mechanical ESLint/Prettier issues are always false positives,
-   regardless of file type or linter severity. See `wiki/Finding-Classification.md`.
+   regardless of file type or linter severity. See `wiki/Bug-Hunt-Outcomes.md`.
 
 4. Duplicate scan (before ticketing).
 

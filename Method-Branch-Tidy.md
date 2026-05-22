@@ -94,11 +94,24 @@ require no action. Currently: `andrew/birthday-rickroll`.
 
 5. Execute deletions.
 
+   Deleting branches mutates the local repository, so claim the workspace
+   lock first:
+
+   ```console
+   python scripts/lock.py claim <AGENT> main --method branch-tidy --step "5 Execute deletions"
+   ```
+
    - Standard workflow (local and origin):
      `python scripts/branch_tidy.py --confirm --include-origin`
    - With batch approval (no per-branch prompt):
      `python scripts/branch_tidy.py --confirm --include-origin --yes`
    - Local only (rare): `python scripts/branch_tidy.py --confirm`
+
+   Release the lock once the deletions are done:
+
+   ```console
+   python scripts/lock.py release
+   ```
 
 6. Post-execution verify.
 

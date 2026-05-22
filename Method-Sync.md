@@ -98,11 +98,8 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
 
    - If `git stash list` is empty, do nothing.
 
-   After the stash restore completes (or if no stash was created), release the workspace:
-
-   ```console
-   python scripts/lock.py release
-   ```
+   After the stash restore completes (or if no stash was created), continue
+   to step 8 before releasing the workspace.
 
 8. Check `package-lock.json`.
 
@@ -111,6 +108,12 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
 
    - If it changed, run `npm install` to sync `node_modules` with the updated lockfile.
    - Report whether `npm install` was run.
+
+   Then release the workspace:
+
+   ```console
+   python scripts/lock.py release
+   ```
 
 9. Report final branch position.
 
