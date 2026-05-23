@@ -635,8 +635,8 @@ Claim the workspace lock under this agent's name (CLAUDE, KIMI, or COPILOT —
 whichever window you are working in). Blocks until the lock is free (default
 `--timeout` 5 minutes; extend it when waiting on another agent's method). Use
 `--method` and `--step` to label what holds the lock (default method:
-`manual`). Run as a background task so the conversation stays live and the
-user can interrupt; the harness notifies you on completion. Implemented by
+`manual`). Run synchronously — `claim` blocks by design and background
+execution risks leaving the lock orphaned on timeout. Implemented by
 `python scripts/lock.py claim <AGENT> <branch> --method <method> --step
 <step>`.
 
