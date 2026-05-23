@@ -317,6 +317,6 @@ bar 1, not bar 0.
   `score.test.ts` all-bars test times out under full Vitest suite load. *(Todo,
   specified)*
 - Item [#62](https://github.com/wainwright1000/spem-tools/issues/62) — (Todo) Rapid choir switching race condition
-- Item [#64](https://github.com/wainwright1000/spem-tools/issues/64) — (Todo) Malformed or missing viewBox handling
+- Item [#64](https://github.com/wainwright1000/spem-tools/issues/64) — (closed — completed) Malformed or missing viewBox handling
 - **[#320](https://github.com/wainwmr/spem-player/issues/320)** — Clicking
   intro bar selects bar 1 instead of bar 0. *(Todo, unspecified)*

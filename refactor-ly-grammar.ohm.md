@@ -92,6 +92,7 @@ Handler: none.
 
 1. **Does the grammar support all constructs in the OUP edition source?**
    The grammar was validated against Hugh Keyte `spem.ly` only. The OUP edition may contain different accidentals, articulations, or other constructs not covered by the current grammar.
+   Tracked as Item [#210](https://github.com/wainwright1000/spem-tools/issues/210).
 
 2. **`#(...)` lexification edge cases.**
    Item [#65](https://github.com/wainwright1000/spem-tools/issues/65) questions whether the `#` operator on `fraction` has edge cases. While the operator is redundant in this context, verify that removing it does not change parse behavior for any valid input.
@@ -99,5 +100,5 @@ Handler: none.
 ## 9. Already tracked
 
 - [#170](https://github.com/wainwmr/spem-player/issues/170) — Protect against grammar/switch divergence in Duration parsing (Todo)
-- [#287](https://github.com/wainwmr/spem-player/issues/287) — (Review) tooling: tidy git-tracking of Ohm grammar build artifacts (Todo)
+- [#287](https://github.com/wainwmr/spem-player/issues/287) — (In Progress) tooling: tidy git-tracking of Ohm grammar build artifacts (Todo)
 - Item [#65](https://github.com/wainwright1000/spem-tools/issues/65) — (Todo) `#(...)` lexification edge cases (Spem, Todo)

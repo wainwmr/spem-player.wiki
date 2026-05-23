@@ -70,5 +70,5 @@ None. File parses cleanly.
 
 ## Already tracked
 
-- Item [#61](https://github.com/wainwright1000/spem-tools/issues/61) — (Todo) setBar() accepts out-of-range bar values — component-level bounds checking gap.
+- Item [#61](https://github.com/wainwright1000/spem-tools/issues/61) — (closed — completed) setBar() accepts out-of-range bar values — component-level bounds checking gap.
 - [#235](https://github.com/wainwmr/spem-player/issues/235) — (Todo) parseURL sets NaN state when URL bar or choir parameters are non-numeric — related to invalid input handling.

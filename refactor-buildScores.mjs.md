@@ -98,12 +98,15 @@ No syntax errors. File encoding is ASCII with CRLF line terminators. ESLint igno
 
 1. **Does lilypond auto-create the output directory?**
    Line 78 passes `-o "src/scores/${version}/${notation}/"` without first ensuring the directory exists. If lilypond does not auto-create directories on all platforms/versions, the script will fail. Verify and, if needed, add `fs.mkdirSync(..., { recursive: true })`.
+   Tracked as Item [#112](https://github.com/wainwright1000/spem-tools/issues/112).
 
 2. **`needsRebuild` ignores postprocessSvg.py changes (lines 53-60).**
    If `postprocessSvg.py` is modified but `.ly` files are unchanged, SVGs will not be rebuilt because only `.ly` mtime is checked. Could lead to stale output.
+   Tracked as Item [#136](https://github.com/wainwright1000/spem-tools/issues/136).
 
 3. **`needsRebuild` uses old SVG if previous LilyPond run failed (lines 53-60).**
    If LilyPond fails to generate an SVG but an old one exists, the next run will skip rebuilding if the `.ly` mtime is not newer than the old SVG. Could hide persistent build failures.
+   Tracked as Item [#137](https://github.com/wainwright1000/spem-tools/issues/137).
 
 ## 9. Already tracked
 

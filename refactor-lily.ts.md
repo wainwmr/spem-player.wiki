@@ -138,9 +138,11 @@ New tests added 2026-05-22 (PR #107):
 
 1. **Does `semantics(result).parse()` on a failed Ohm.js match throw or produce garbage?**
    The code logs parse failure on line 271 but continues to call `semantics(result).parse()` on line 274. Ohm.js documentation says semantics require a successful match. Verify whether this throws an exception or produces undefined behavior.
+   Tracked as Item [#208](https://github.com/wainwright1000/spem-tools/issues/208).
 
 2. **Are there fraction denominators in the LilyPond source being silently ignored?**
    The `fraction` semantic action ignores the denominator: `return parseInt(a.sourceString)`. Check `spem.ly` and included files for any duration patterns with non-1 denominators. (Search result: none found in current source, but the fix from `05e3d0b` was reverted in `451ee0e` — re-apply or document.)
+   Tracked as [#321](https://github.com/wainwmr/spem-player/issues/321) and Item [#209](https://github.com/wainwright1000/spem-tools/issues/209).
 
 3. **Fraction fix regression: commit `05e3d0b` was reverted in `451ee0e`**
    The fix for fraction denominator parsing (commit `05e3d0b`) was accidentally reverted when PR #175 was merged. The current `main` branch has the old broken `fraction()` code. No fractions with denominators exist in the current LilyPond source, so this is latent. Re-apply the fix or add a guard/test to prevent future regression.

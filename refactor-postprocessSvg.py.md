@@ -1,81 +1,128 @@
-- **Generated:** 2026-05-18 06:55 UTC
-- **Updated:** 2026-05-19 20:15 local
-- **Commit:** f8bd321
+# Refactor Report: build/postprocessSvg.py
+
+- **Generated:** 2026-05-23 19:52 UTC
+- **Updated:** 2026-05-23 19:52 local
+- **Commit:** 3c78980
 - **Scope:** build/postprocessSvg.py
-- **Target file hash:** 4f418b8f81a94a0ca9fe0aa40c488ee226b70161deec6c42fcabae3b9c9686ed
+- **Target file hash:** d340119f6a0692bd6e3c112c5bf30be1b8f0c1be3da1ad9278e1dea7902e64c4
 
-## File-level summary
+## 1. File-level summary
 
-Post-processes LilyPond-generated SVG scores. Parses `\pointAndClickOn` anchor tags to determine which voice part each graphical element belongs to, adds `data-part="N"` attributes, removes anchor wrappers, and strips `height` and `width` from the SVG root element.
+`build/postprocessSvg.py` is a Python build script that post-processes LilyPond-generated SVG scores. It is invoked by `build/buildScores.mjs` after each SVG generation.
 
-Consumption path: invoked by `build/buildScores.mjs` immediately after `lilypond --svg` for each choir SVG. Not imported by application code; runs at build time only.
+The script:
 
-## Code character
+1. Parses `spem.ly` and `spem words.ly` to map line numbers to voice parts.
+2. Reads the SVG, finds `\pointAndClickOn` anchor tags, and determines which part each graphical element belongs to.
+3. Adds `data-part="N"` attributes to child elements.
+4. Unwraps anchor tags (moves children to parent, removes anchor).
+5. Strips `height` and `width` from the root `<svg>` element.
+6. Deduplicates repeated `<path>` shapes via `<defs>` and `<use>`.
 
-Small (140 lines), procedural script with minimal error handling. Uses `xml.dom.minidom` for DOM manipulation. Two distinct concerns: (1) parsing LilyPond source to build a line-number-to-part-index map, and (2) mutating SVG DOM. No classes; pure functions plus a `main()` entry point.
+Consumption path:
 
-Emotional indicators: the hard-coded default path and regex show the script was written for a single edition and never generalised.
+- `build/buildScores.mjs` → `python build/postprocessSvg.py <svg> --spem <path> --words <path>`
+- Manual invocation: `python build/postprocessSvg.py <svg> --spem <path> --words <path>`
 
-## Markers and attack vectors
+## 2. Code character
 
-No TODO / FIXME / HACK / BUG / ARGH markers found in source.
+The script is procedural and concise (201 lines). It uses `xml.dom.minidom` for SVG DOM manipulation and hand-rolled regex for LilyPond parsing. No external dependencies beyond the Python standard library.
 
-Attack vectors identified during analysis:
+Emotional indicators: none. The code is straightforward but contains fragility points around regex string escapes, hardcoded paths, and DOM edge cases.
 
-- Missing or mismatched source files (silent empty `part_map`)
-- SVG anchor hrefs using plain `href` instead of `xlink:href` (future LilyPond output change)
-- Concurrent or repeated calls (not an issue for current build pipeline)
+## 3. Markers and attack vectors
 
-## Test coverage
+No TODO / FIXME / HACK / BUG / ARGH markers found in this file.
 
-One integration test in `src/test/postprocessSvg.test.ts` (Vitest). It copies a real SVG and source files to a temp directory, runs the script via `execSync`, and asserts:
+Attack vectors identified from static analysis:
 
-- no anchor tags remain
-- `data-part` attributes exist for parts 0 and 4
-- `data-part` attributes exist for lyrics
-- root `<svg>` has no `height` or `width`
+- Invalid escape sequence in module docstring (`\pointAndClickOn`, line 4).
+- Non-raw regex strings with unrecognised escapes (`\s`, `\\relative`, lines 113-118).
+- Hardcoded relative path to `spem.ly` (line 19).
+- No validation that input SVG or `.ly` files exist before parsing.
+- No error handling if `words_ly_path` does not exist.
+- `writexml` may drop XML declaration or alter formatting (line 173).
+- `tagName == "svg"` may fail with namespace-prefixed SVG (line 164).
+- `deduplicate_paths` creates a new `<defs>` even if one already exists.
 
-No Python unit tests for `parse_variables`, `find_part_index`, or edge cases. The Python test file `scripts/test/test_postprocessSvg.py` exists but tests a `deduplicate_paths` function from a feature branch (ticket #268), not the current code. A compile-check test in `build/test/test_postprocessSvg.py` verifies the module has no invalid escape sequences (added in #301).
+## 4. Test coverage
 
-Coverage gaps:
+One Vitest integration test: `src/test/postprocessSvg.test.ts`.
 
-- Must: missing source files, empty `part_map`, malformed hrefs
-- Should: SVG with no anchors, nested anchor children, already-present `data-part`
-- Skip: performance stress (file sizes are bounded by LilyPond output)
+Coverage: low. The single test exercises the happy path only (anchor removal, data-part injection, dimension stripping). It does not cover:
 
-## Call frequency
+- `deduplicate_paths` (no repeated paths in test fixture).
+- Missing or malformed input files.
+- `words_ly_path` resolution logic.
+- OUP edition paths.
+- Namespace-prefixed SVG.
+- Existing `<defs>` element.
 
-Runs once per choir SVG during `npm run build:scores`. For a full build: 8 choirs by 2 notations = 16 invocations. Not on a hot path; total runtime is dominated by LilyPond itself.
+Untested branches:
 
-`parse_variables` is called twice per invocation (once for notes, once for lyrics). `find_part_index` is called once per anchor element; a typical choir SVG contains hundreds of anchors.
+- `deduplicate_paths` with repeated paths.
+- `deduplicate_paths` with paths that have differing non-transform attributes.
+- Missing `--words` argument (default resolution).
+- Non-existent `--spem` or `--words` files.
+- Malformed SVG input.
+- SVG with `svg:` namespace prefix.
+- Anchor tags whose `href` does not match expected patterns.
 
-## Static analysis findings
+Categorisation:
 
-1. ~~Invalid escape sequence in docstring (line 6): `\pointAndClickOn` triggers `SyntaxWarning` in Python 3.12+ and will become a `SyntaxError` in a future version.~~ Fixed by #301 (PR pending).
+- Must: `deduplicate_paths`, missing-input error paths.
+- Should: namespace handling, XML declaration preservation.
+- Skip: integration tests requiring real LilyPond output.
 
-2. Hard-coded default path (line 17): `DEFAULT_SPEM_PATH = "src/lilypond/Hugh Keyte/spem.ly"` means OUP scores are post-processed with the wrong source files.
+## 5. Call frequency
 
-3. Regex assumes A/B naming (line 54): `notes(?:I{1,3}|IV)[AB](Soprano|...)` requires A/B suffix; OUP uses `notesISoprano` without A/B.
+This script is invoked once per SVG file during `npm run build:scores`. With 16 choir files (8 choirs × 2 notations) plus potential OUP editions, it runs ~16–32 times per build. Call frequency is low — only when LilyPond sources change.
 
-4. No validation: missing files raise `FileNotFoundError` with no context; empty `part_map` exits 0 silently.
+## 6. Static analysis findings
 
-5. `child.attributes.keys()` (line 92) relies on CPython-specific `NamedNodeMap.keys()`, not part of the DOM spec.
+No syntax errors. File encoding is UTF-8 with LF line terminators.
 
-## Refactor items
+Python 3.12+ emits `SyntaxWarning: invalid escape sequence '\p'` on the docstring (line 4). This is already tracked as [#301](https://github.com/wainwmr/spem-player/issues/301).
 
-1. Replace `"data-part" not in child.attributes.keys()` with `not child.hasAttribute("data-part")` for DOM spec compliance.
+## 7. Refactor items
 
-2. Add unit tests for `parse_variables` and `find_part_index` covering empty input, single variable, and missing part name.
+1. **Invalid escape sequence in docstring (line 4).**
+   `\pointAndClickOn` is not a valid Python escape. Change to `\\pointAndClickOn` or use a raw string for the docstring. Tracked as [#301](https://github.com/wainwmr/spem-player/issues/301).
 
-3. Add integration test for missing source file (expect non-zero exit).
+2. **Regex patterns use non-raw strings (lines 113-118).**
+   `\s` and `\\relative` are unrecognised escapes in ordinary Python strings. While the regex engine still interprets them correctly, Python 3.12+ emits `SyntaxWarning`. Prefix both patterns with `r`.
 
-4. Add integration test for SVG with no matching anchors (expect empty `part_map` warning).
+3. **No input file validation.**
+   The script calls `minidom.parse(svg_path)` and `open(path, "r")` without checking that the files exist. Missing files raise unhandled exceptions with unhelpful tracebacks.
 
-## Investigation items
+4. **Linear search in `find_part_index` (line 48-52).**
+   Performs O(n) scan of `part_map` for every anchor tag. For scores with thousands of elements this is inefficient. Since `part_map` is sorted by start line, binary search would reduce to O(log n).
 
-None identified.
+5. **Hardcoded default path (line 19).**
+   `DEFAULT_SPEM_PATH = "src/lilypond/Hugh Keyte/spem.ly"` assumes the script is run from the repository root. If invoked from another directory, the default is wrong. Tracked as [#300](https://github.com/wainwmr/spem-player/issues/300).
 
-## Already tracked
+## 8. Investigation items
 
-- [#300](https://github.com/wainwmr/spem-player/issues/300) — `build: postprocessSvg.py hard-coded to Hugh Keyte, silently fails for OUP scores` (Todo)
-- [#301](https://github.com/wainwmr/spem-player/issues/301) — (In Progress) `build: invalid escape sequence in postprocessSvg.py docstring triggers SyntaxWarning` (Review — PR pending)
+1. **Does `writexml` preserve XML declaration?**
+   `minidom.parse` consumes the `<?xml ...?>` declaration, and `documentElement.writexml` does not re-emit it. If downstream tools expect the declaration, this could cause issues.
+
+2. **Namespace-prefixed SVG root element.**
+   `svg_elem.tagName == "svg"` (line 164) assumes no namespace prefix. If LilyPond ever emits `xmlns:svg` or similar, `tagName` would be `"svg:svg"` and dimensions would not be stripped.
+
+3. **`deduplicate_paths` creates duplicate `<defs>`.**
+   If the input SVG already contains a `<defs>` element, the script inserts a second one. Verify whether LilyPond-generated SVGs ever contain `<defs>`; if so, consolidate rather than append.
+
+4. **Heuristic href matching is fragile.**
+   Lines 137-145 use substring checks (`"spem words.ly" in href`, `"spem.ly:" in href`) to determine which LilyPond file an anchor references. If file paths change or contain unexpected characters, matching could fail silently.
+   Tracked as Item [#135](https://github.com/wainwright1000/spem-tools/issues/135).
+
+## 9. Already tracked
+
+- [#300](https://github.com/wainwmr/spem-player/issues/300): build: postprocessSvg.py hard-coded to Hugh Keyte, silently fails for OUP scores (Todo)
+- [#301](https://github.com/wainwmr/spem-player/issues/301): build: invalid escape sequence in postprocessSvg.py docstring triggers SyntaxWarning (In Progress)
+- Item [#135](https://github.com/wainwright1000/spem-tools/issues/135): Default words path in postprocessSvg.py contains a space — may break on some platforms (Todo)
+- Item [#136](https://github.com/wainwright1000/spem-tools/issues/136): needsRebuild ignores postprocessSvg.py changes — may produce stale SVG output (Todo)
+- Item [#137](https://github.com/wainwright1000/spem-tools/issues/137): needsRebuild may reuse stale SVG if a previous LilyPond run failed silently (Todo)
+- Item [#205](https://github.com/wainwright1000/spem-tools/issues/205): postprocessSvg.py: writexml may drop XML declaration (Todo)
+- Item [#206](https://github.com/wainwright1000/spem-tools/issues/206): postprocessSvg.py: tagName check fails with namespace-prefixed SVG (Todo)
+- Item [#207](https://github.com/wainwright1000/spem-tools/issues/207): postprocessSvg.py: deduplicate_paths creates duplicate defs element (Todo)

@@ -170,7 +170,7 @@ for theme adaptability.
 
 - [#90](https://github.com/wainwmr/spem-player/issues/90) — (closed — completed) "Better font/graphic for Spem Player title" (Done).
 - [#155](https://github.com/wainwmr/spem-player/issues/155) — (closed — completed) "Add Prettier for automatic code formatting" (Done).
-- [#268](https://github.com/wainwmr/spem-player/issues/268) — "build: deduplicate SVG paths with defs and use to reduce file size" (Review). This concerns score SVGs, not icon SVGs.
+- [#268](https://github.com/wainwmr/spem-player/issues/268) — (closed — completed) "build: deduplicate SVG paths with defs and use to reduce file size" (Review). This concerns score SVGs, not icon SVGs.
 - Item [#41](https://github.com/wainwright1000/spem-tools/issues/41) — (closed — completed) `spem.svg` purpose.
 - Item [#42](https://github.com/wainwright1000/spem-tools/issues/42) — (closed — completed) `bits.svg` purpose.
 - Item [#43](https://github.com/wainwright1000/spem-tools/issues/43) — (Todo) Icon colour hard-coding (confirmed by this audit).

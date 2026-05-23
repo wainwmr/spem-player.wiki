@@ -86,6 +86,7 @@ Logic error in `handleScoreLoaded` (line 75): `expect(d.position.choir).toBe(exp
 
 1. **Why does full-suite load make this test 2-3× slower?**
    In isolation the all-bars test takes ~7s. With the full suite it exceeds 20s. Is this CPU contention, jsdom accumulation, or Vitest concurrency behaviour?
+   Tracked as [#307](https://github.com/wainwmr/spem-player/issues/307) and Item [#211](https://github.com/wainwright1000/spem-tools/issues/211).
 
    **Resolved 2026-05-21:** Confirmed worker-contention issue. `vite.config.ts` previously had `maxWorkers: 4` and `testTimeout: 10000` (added in commit `5789502` to fix [#215](https://github.com/wainwmr/spem-player/issues/215)), but these were accidentally reverted in commit `451ee0e` (PR #175). With 8 logical cores and no cap, Vitest spawns 8 fork workers; DOM-heavy tests starve each other. Full-suite run shows the test timing out at 20 000 ms after 21 191 ms. Isolation run shows the same test passing in ~32 s. Restoring `maxWorkers: 4` and `testTimeout: 10000` is the minimal fix. Ticket [#307](https://github.com/wainwmr/spem-player/issues/307) also recommends splitting the 8-choir loop into separate `it()` blocks for granular timeouts.
 
@@ -93,4 +94,4 @@ Logic error in `handleScoreLoaded` (line 75): `expect(d.position.choir).toBe(exp
 
 - #115: Extract duplicated waitForEvent test helper to src/test/helpers.ts (Todo, specified)
 - #307: score.test.ts all-bars test times out under full Vitest suite load (Todo)
-- Item [#90](https://github.com/wainwright1000/spem-tools/issues/90) — (Todo) Investigate score.test.ts timeout under full Vitest suite load
+- Item [#90](https://github.com/wainwright1000/spem-tools/issues/90) — (closed — completed) Investigate score.test.ts timeout under full Vitest suite load
