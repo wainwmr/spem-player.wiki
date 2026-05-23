@@ -65,7 +65,6 @@ Scripts that support the workflow live in `scripts/` and `~/.local/bin/`.
 - [Vera Gate](Method-Sub-Vera-Gate) — sub-method invoked by publish for Vera-labelled tickets
 - [Redo PR](Method-Redo-Pr) — reopen and rework a rejected PR
 - [Create Copilot](Method-Create-Copilot)
-- [Update Copilot](Method-Update-Copilot)
 - [Revise User Skill](Method-Revise-User-Skill)
 - [Review Session Errors](Method-Review-Session-Errors) — harvest tooling bugs and process gaps before session end
 - [Test New Script](Method-Test-New-Script)
