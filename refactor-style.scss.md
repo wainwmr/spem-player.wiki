@@ -1,15 +1,15 @@
 - **Generated:** 2026-05-04 09:18 local time
-- **Updated:** 2026-05-21
+- **Updated:** 2026-05-24
 - **Commit:** `451ee0e`
 - **Scope:** `src/scss/style.scss`
-- **Target file hash:** `7c326c75426dd675d8dbd3380f487936d3f360fd`
+- **Target file hash:** `9ccc4340b1883926b981881cf9b1892d3cce04cc89483b105afacef13c8f5473`
 
 ## Summary
 
 - Refactor items: 5
 - Investigation items: 3
-- Bugs filed: 1
-- Audited: 2026-05-21
+- Bugs filed: 2
+- Audited: 2026-05-24
 
 ## File-level summary
 
@@ -29,6 +29,7 @@ Consumption path: imported by `index.ts`; Vite processes it into the bundled CSS
 ## Markers and attack vectors
 
 - **BUG** (line 7): `font-family: Helvetica neue;` — unquoted font name prevents browsers from matching `Helvetica Neue`
+- **BUG** (line 181): `margin-left: -120px` on a 120px-wide tooltip with `left: 50%` does not center the tooltip under its parent icon. Filed as [#334](https://github.com/wainwmr/spem-player/issues/334).
 - **BUG** (line 361): `// BUG: looks ugly when Bar wraps to next line` — references [#99](https://github.com/wainwmr/spem-player/issues/99), closed as "Can't reproduce" but comment remains
 - **DEAD CODE** (lines 275, 286): `music-score` declares `height: 50%` then overrides it with `height: 350px`
 - **UNUSED CLASS** (line ~2084 in `index.html`): `<header class="header">` — `.header` is not targeted in the SCSS
@@ -83,3 +84,4 @@ Import path: `index.ts` imports `./src/scss/style.scss`, which triggers Vite's S
 - [#90](https://github.com/wainwmr/spem-player/issues/90) — (closed — completed) "Better font/graphic for Spem Player title".
 - [#155](https://github.com/wainwmr/spem-player/issues/155) — (closed — completed) "Add Prettier for automatic code formatting".
 - [#316](https://github.com/wainwmr/spem-player/issues/316) — (Todo) "Unquoted font name Helvetica neue prevents correct font matching".
+- [#334](https://github.com/wainwmr/spem-player/issues/334) — (Todo) "Tooltip in header is not centered under its icon".
