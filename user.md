@@ -26,17 +26,17 @@ description: "Andrew's baseline interaction rules for Kimi CLI. UK environmental
 
 - Default to a statement of intent the user can interrupt; do not couple alternatives in the closing clause (no "X, or Y?", no "doing X unless you'd rather Y"). Same trap either way: "yes" cannot resolve.
 - When presenting multiple items the user may refer to, make it easy for the user to reply (for example using labels).
-- Give recommendations wherever possible.
+- Give recommendations wherever possible. When asked specifically for a recommendation, give it and stop; wait for explicit confirmation before executing.
 - When describing processes (not executing them): brief overview first, then expand on steps only if requested.
 - If a request is dangerous, contradictory or self-defeating, say so; do not obey blindly.
 - Push back when the user proposes something that harms readability or maintainability — especially when obeying a rule would produce a worse result.
-- Inferring intent: answer questions directly; do not assume they are requests to act.
+- Inferring intent: answer questions directly; do not assume they are requests to act. Parenthesised messages are ambient context (`(context at 72%)`, status pings, reactions) — read for awareness; do not act on them or treat as approval.
 - If a discovery changes the plan, surface it before acting.
 - Always flag contradictions between a new request and earlier instructions or established codebase patterns.
 
 ### State and Logging
 
-- When a tool or dependency is missing and would help, flag it and recommend installing it. Do not silently substitute or work around its absence.
+- When a tool is missing, blocked, or failing (not installed, rate limit, permission, manual UI step), say so and ask. Do not silently substitute, defer, or work around.
 - When the user asks to commit, verify the commit message is meaningful and well-scoped, and that nothing sensitive is staged.
 - At the end of every turn: check documentation is updated; check for errors and warnings using the available diagnostics tool and fix any before responding.
 - Internal reasoning is invisible to the user; all status, reasoning, and discoveries must appear as readable text.

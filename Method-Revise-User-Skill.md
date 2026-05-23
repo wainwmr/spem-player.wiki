@@ -10,6 +10,29 @@ Slim down `~/.kimi/skills/user/SKILL.md` section by section. Reduce bloat, incre
 
 Edit the user skill in place. Do not regenerate from a source file. The skill is the canonical document; heuristics are applied directly to it.
 
+## Guard
+
+Two concurrent runs of this method would last-write-wins on
+`~/.kimi/skills/user/SKILL.md`. Claim the workspace lock before reading:
+
+```console
+python scripts/lock.py claim <AGENT> main --method revise-user-skill --step "1 Read and measure"
+```
+
+The lock is held through the walkthrough and the final write (step 7).
+Memory reconciliation (step 8) and resumption (step 9) operate on
+per-agent memory files, not the shared skill — release before those:
+
+```console
+python scripts/lock.py release
+```
+
+Apply the same yield-between-rounds pattern used in `method-create-copilot.md`:
+release the lock immediately before pausing for user input during the
+section walkthrough, reclaim before presenting the next round. Update the
+`--step` label to the section being walked. The skill file is held only
+briefly per round, so a peer agent's work is not blocked.
+
 ## Principles
 
 ### What gets cut
@@ -53,6 +76,29 @@ The idea is that the agent reads the most important rules first, before context 
 - Format examples that specify exact syntax (Harvard "Author, Year").
 - Tool references that prevent known errors (`gh_project_helper.py` encoding).
 - The intent behind a rule, even when tightening the wording.
+
+### How to place a new rule
+
+When considering content for addition (whether from memory, from session
+feedback, or proposed by Bob or Clive), apply these checks in order before
+writing the bullet:
+
+1. **Scope check.** Cross-project → user skill. Spem-specific tooling,
+   workflow, or convention → `AGENTS-LOCAL.md`. Method-specific →
+   the relevant method file. Place at the narrowest scope that fits.
+2. **Overlap check.** Scan the target file for a rule that shares the same
+   principle. If found, broaden the existing rule's trigger conditions to
+   absorb the new case, rather than adding a parallel bullet. Duplicates
+   erode trust in the document.
+3. **Generality check.** Strip caveats that anchor the rule to a current
+   agent's capabilities ("Claude-specific", "Kimi cannot do X"). Describe
+   behaviour, not implementation states. Tools evolve; gaps close. A rule
+   scoped to today's capabilities is noise next month.
+4. **One-in-one-out check.** Every addition pairs with a removal,
+   merger, or broadening of an existing rule. If no offset is available,
+   the new content probably belongs in memory or a method, not the
+   canonical document. Merging the new content into an existing related
+   bullet often satisfies this without losing clarity.
 
 ## Steps
 
@@ -105,6 +151,28 @@ Go through the finalised skill section by section. For each section, compare aga
 The skill is the master source — do not silently overwrite it with memory content. But memories may contain golden content discovered through experience that has not yet made it into the skill. The reconciliation is interactive: present each conflict or gap to the user and decide together. Every conflict must be resolved — do not skip.
 
 After each conflict is resolved, update the relevant memory file to match the decision: remove stale entries, correct outdated facts, or note that golden content was incorporated into the skill.
+
+#### Memory triage heuristics
+
+Classify each memory file by where its content actually belongs:
+
+- **Already in the canonical document** (skill, `AGENTS-LOCAL.md`, or a
+  method file): the memory is now noise. Delete after confirming the
+  canonical version is current.
+- **Should be in the canonical document but is not:** propose the addition
+  using the "How to place a new rule" checks above. On approval, add and
+  delete the memory.
+- **Spem-specific (workflow, tooling, conventions):** move to
+  `AGENTS-LOCAL.md` or the relevant method file, then delete the memory.
+- **Method-specific (step procedure, tool quirk inside one method):** move
+  to that method file, then delete the memory.
+- **Genuinely supplementary** (deep examples, situational technique,
+  multi-paragraph rationale that would bloat the skill): keep as memory.
+- **Stale, contradicted, or referencing removed features:** delete.
+
+Memories with `name: ""` or missing frontmatter fields are bugs in the
+memory itself — fix on the way past. Present a single labelled summary
+table of the triage to the user before mutating; let the user redirect.
 
 ### 9. Resumption
 

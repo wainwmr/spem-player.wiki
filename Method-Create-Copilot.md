@@ -149,6 +149,25 @@ Include or exclude the Bob/Clive consultation protocol depending on whether Copi
 python scripts/lock.py update <AGENT> --step "4 Walk through sections"
 ```
 
+### Yield while waiting for user input
+
+The walkthrough is the long part of this method, and each round of
+section confirmation is interactive — the agent presents, waits for the
+user, presents the next. The wait is real work-blocking time for any
+peer agent. Apply the "claim late, release early, hold briefly"
+principle:
+
+- **Release the lock immediately before pausing for user input.**
+- **Reclaim** (with `claim <AGENT> main --method create-copilot --step "4 Walk: <section>"`)
+  **before presenting the next round.** Use the section name in the step
+  label so the lock's state reflects the live position.
+- A peer agent that wants the workspace during a user-input wait gets it
+  for the seconds-to-minutes between rounds. The reclaim adds a few
+  seconds of lag per round, which is acceptable.
+
+Skip the yield only if the session is observably the only agent active
+(no parallel work in flight). The default is yield.
+
 1. Ask the user: "Are there any specific sections you want to revisit, or shall I walk through all of them?"
 2. If the user names specific sections, jump to those. For all other sections, state "Fast-forward: [section name] — applying previous heuristic" and move on without asking.
 3. If the user says "all", "walk through all", or gives no guidance, visit every section in order.

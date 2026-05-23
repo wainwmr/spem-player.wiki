@@ -505,7 +505,13 @@ violate it.
    `method-create-copilot.md` claims the `agent_lock` via `lock.py` before
    proceeding and releases it after.
 
-4. **Do not remove the `Vera` label from a ticket.** It is permanent. It is
+4. **Do not run `revise-user-skill` on two agents simultaneously.** Last
+   write wins silently on `~/.kimi/skills/user/SKILL.md`. Method-level
+   guard: `method-revise-user-skill.md` claims the `agent_lock` for the
+   walkthrough and write, with the same yield-between-rounds pattern as
+   create-copilot.
+
+5. **Do not remove the `Vera` label from a ticket.** It is permanent. It is
    set once during `work` (via `method-sub-vera-guidelines.md`) and signals
    that every future rework cycle on this ticket requires Vera sign-off before
    publish. The label is never cleared — only `VERA-NNN.md` (the session
