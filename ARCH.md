@@ -71,11 +71,15 @@ the spem-tools copy have both been modified.
 An agent can lose continuity without realising it: it yields the workspace,
 another agent acts, and it resumes against a changed tree. The workspace can
 only change while an agent does not hold the lock, so the lock claim is the
-natural checkpoint. `lock.py release` records the git state at release;
-`lock.py claim` reads it back and reports the factual delta — branch and HEAD
-then versus now. The claiming agent is told what changed; it need not
-remember. This is immune to compaction, crash, and restart, because the agent
-supplies none of the prior state.
+natural checkpoint. `lock.py release` records the git state into two slots:
+a global `last_release` (most recent across all agents) and
+`releases_by_agent[<AGENT>]` (this agent's own resume-point reference).
+`lock.py claim` reads both back and reports two factual deltas: the global
+delta (nothing should change while no agent holds the lock — the invariant)
+and the agent's personal delta (did anything change since I was last here).
+The claiming agent is told what changed; it need not remember. This is
+immune to compaction, crash, and restart, because the agent supplies none of
+the prior state.
 
 Every method states the git state it expects at its entry points; on a
 mismatch the agent reports it and asks the user rather than guessing.
@@ -144,26 +148,74 @@ The workspace lock prevents concurrent agents from corrupting shared state.
 
 **Script:** `scripts/lock.py`
 
-- `lock.py claim <AGENT> <branch> --method <m> --step <s>` — blocks until the
-  lock is free; on success reports the git-state delta since the last release.
-  The legacy positional `<operation>` is still accepted.
-- `lock.py release` — idempotent release; records the git state (branch, HEAD,
-  position vs `origin/main`) under `last_release`.
+- `lock.py claim <AGENT> <branch> --method <m> --step "<n Title>"` — blocks
+  until the lock is free; on success reports two deltas: the global delta
+  since the last release across all agents (the D19 invariant check), and
+  the personal delta since this agent's own last release (resume-point
+  check). Use `--timeout <secs>` to extend the default 5-minute wait when
+  expecting a peer agent to hold the lock for longer.
+- `lock.py update <AGENT> --step "<n Title>" [--method <m>]` — updates the
+  held lock's `step` (and optionally `method`) in place. Only the holder
+  may update. Methods call this at the start of each step inside long
+  lock windows so the displayed state reflects the holder's live position
+  rather than where it was when it first claimed.
+- `lock.py release` — idempotent release. Records the git state (branch,
+  HEAD, position vs `origin/main`) into both `last_release` (most recent
+  across all agents) and `releases_by_agent[<AGENT>]` (per-agent
+  resume-point reference).
 - `lock.py status` — reports FREE, or HELD with agent, method, step, and
   branch.
 
-The lock claim doubles as the workspace state checkpoint: because the
-workspace can only change while no agent holds the lock, comparing the
-recorded `last_release` against the state at claim time tells the claiming
-agent what changed (see Compaction Control).
+### agent-locks.json schema
+
+- `agent_lock` — active lock record (`agent`, `branch`, `method`, `step`)
+  while held; absent when free.
+- `last_release` — most recent release across all agents. Drives the
+  invariant check at the next claim (nothing should have changed in the
+  free window).
+- `releases_by_agent[<AGENT>]` — this agent's own resume-point reference.
+  Drives the personal-delta check at the agent's next claim ("did
+  anyone disturb the workspace since I was last here?").
+
+The lock claim doubles as the workspace state checkpoint (see Compaction
+Control).
+
+### Lock-hold discipline
+
+- **Claim late, release early, hold briefly.** A method claims the lock
+  immediately before a workspace mutation and releases immediately after.
+  No method holds the lock across a yield, a user-input wait, or a
+  handoff to another method.
+- **Run claims as background tasks** in interactive sessions. A
+  foreground claim blocks the agent for the full wait (up to the
+  timeout). Background claims let the agent stay reachable; the harness
+  notifies on completion. Extend `--timeout` past the 5-minute default
+  when waiting on another agent's long-running method.
+- **Update the step as you progress.** Inside a long lock window, call
+  `lock.py update` at the start of each step so the lock's `step` field
+  reflects the live position. Peer agents can read it and judge wait
+  time, which discourages bypass-the-lock thinking. Adopted by
+  `method-work.md`, `method-redo-pr.md`, `method-sync.md`,
+  `method-sub-vera-gate.md`, `method-rebase-parked.md`,
+  `method-rebase-pr.md`, and `method-create-copilot.md`.
+- **Yield between interactive rounds.** Methods with user-driven loops
+  (rebase-parked per branch, create-copilot per section,
+  revise-user-skill per section) release the lock immediately before
+  pausing for user input and reclaim before the next round. The reclaim
+  costs a few seconds; the alternative would block peers for the full
+  duration of the walkthrough.
 
 ### Rules enforced by convention (not code)
 
-- Do not file a ticket for a file that has an active bug hunt (`status` non-empty in queue).
+- Do not file a ticket for a file that has an active bug hunt
+  (`status` non-empty in queue).
 - Do not run `sync` on two agents simultaneously.
 - Do not run `create-copilot` on two agents simultaneously.
+- Do not run `revise-user-skill` on two agents simultaneously.
 
-**Agent locks:** `tests-local/agent-locks.json` records which agent holds which resource lock. `sync_tools.py` claims the `agent_lock` before running and releases it on exit.
+**Agent locks:** `tests-local/agent-locks.json` records which agent holds
+which resource lock. `sync_tools.py` claims the `agent_lock` before
+running and releases it on exit.
 
 ---
 
