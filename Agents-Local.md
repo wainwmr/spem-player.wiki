@@ -161,6 +161,13 @@ Syncs method files (`tests-local/method-*.md` and `~/.local/bin/method-*.md`)
 to the wiki repository. Discovers files automatically, copies changed files,
 runs lint, commits, and pushes.
 
+Most wiki pages are generated from sources in `tests-local/`, `~/.local/bin/`,
+or `EXTRA_SOURCES` inside this script. Edit the source, then run
+`update_wiki.py` — direct edits to `wiki/` for these pages get overwritten on
+the next sync. The exceptions are pages with no source (e.g. `Home.md`,
+`_Sidebar.md`, refactor reports); those are edited directly in `wiki/` and
+committed there.
+
 - **When to run**: After editing any method file, or periodically to ensure the
   wiki is current.
 
@@ -297,6 +304,26 @@ python ~/spem-tools/sync_tools.py --auto-commit --agent <AGENT>
   Use `CLAUDE`, `KIMI`, or `COPILOT` — whichever you are.
 
 The `method-bye.md` end-of-session routine runs `sync_tools.py --auto-commit` automatically.
+
+### Which repo gets the commit
+
+Three separate git repos coexist for this work; the file location decides
+where a commit goes:
+
+- **Spem** (this repo, `c:/Users/Andrew/Spem`): tracked source — TypeScript,
+  SCSS, HTML, `package.json`, `AGENTS.md`, `doc/`, `src/`, `public/`,
+  `index.ts`, `index.html`, configs. Commit on a feature branch via the
+  usual workflow.
+- **spem-tools** (`~/spem-tools`, branch `core`): everything in
+  `.git/info/exclude` plus the external Windows-profile files listed
+  above. Commit via `sync_tools.py --auto-commit`, not directly.
+- **wiki** (`~/Spem/wiki`, separate repo): wiki pages. Edit the source in
+  `tests-local/` or `~/.local/bin/` and run `update_wiki.py`, except for
+  no-source pages which are edited and committed directly inside `wiki/`
+  (see the `update_wiki.py` script entry above).
+
+When unsure, `git status --short` in Spem first. If Spem is clean, the
+changes are in excluded files — `sync_tools.py --dry-run` will show them.
 
 ## Local Tooling and Architecture
 
@@ -485,6 +512,10 @@ All agents follow `~/.local/bin/method-boot.md`. The project startup method
 and can be run manually when needed.
 
 ## Agent Coordination Rules
+
+Three agents work in this repository: **Claude** (Claude Code), **Kimi**
+(Kimi CLI), and **Copilot** (VS Code Copilot Chat). Assume you are not
+alone; coordinate via the workspace lock and the method files.
 
 Rules to prevent concurrent agents from corrupting shared state. Any agent
 that reads these should surface the relevant rule if the user is about to
@@ -713,7 +744,10 @@ full paths, start/end times, and durations. Use it to identify which session
 file to audit without guessing from opaque filenames.
 `recover_extract.py --current-session` prints only the full path of the most
 recent session — useful for passing directly to `--session` or copying without
-fishing through a list.
+fishing through a list. For "what is agent X doing?" queries use
+`recover_extract.py --tail N --agent <kimi|claude|copilot>`; keyword search
+misses the session tail on large files because matches are returned in file
+order rather than recency order.
 
 ```text
 redo-pr <pr-number>

@@ -7,7 +7,10 @@ Work a ticket: take it from Todo to an open PR, test-first.
 Steering principles: one coherent change per commit (a commit is a single
 thought expressible in one sentence); TDD by default — write the failing test
 first, then the minimal code to pass; do not expand scope without Bob's
-agreement; do not reformat unrelated files in a bug-fix PR.
+agreement; do not reformat unrelated files in a bug-fix PR; treat the
+ticket spec as a starting suggestion, not a binding requirement — if the
+work reveals a better approach, take it and note any significant
+deviation on the ticket.
 
 `work` is a long method. Jot progress to your handover file as you go, so a
 post-compaction session can resume. The handover is memory, not a gate — do
