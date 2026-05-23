@@ -1,15 +1,15 @@
-- **Generated:** 2026-05-21 11:40 UTC
-- **Updated:** 2026-05-21 19:25 UTC
-- **Commit:** 799f9ed
+- **Generated:** 2026-05-23 23:22 UTC
+- **Updated:** 2026-05-23 23:22 UTC
+- **Commit:** 3c78980
 - **Scope:** index.ts
-- **Target file hash:** b589d2268f01287427f6b3dbb9750f0768c6eee6
+- **Target file hash:** a078d1eac144707277e7185e3b55781ea7f760770c364ea6df7bea41e5c5f482
 
 ## Summary
 
-- Refactor items: 4
-- Investigation items: 2
+- Refactor items: 5
+- Investigation items: 3
 - Bugs filed: 1
-- Audited: 2026-05-21
+- Audited: 2026-05-23
 
 ## 1. File-level summary
 
@@ -45,10 +45,12 @@ Unmapped markers:
 
 Attack vectors from unmapped markers and code review:
 
-- `music-canvas-touchmove` bound to `handleCanvasClick` with no throttling
+- `music-canvas-touchstart` and `music-canvas-touchend` both bind to
+  `handleCanvasClick`, causing duplicate state updates on every tap
 - `keyboardTapped` returns the function reference on null target
 - `setBar(NaN)` propagates NaN through state because clamping checks return false for NaN
 - `parseURL` local `recording` shadows the URL-parsed value for intro beats
+- `parseURL` splits parameters on `"="`, truncating values that contain embedded `"="`
 
 ## 4. Test coverage
 
@@ -70,11 +72,13 @@ Coverage run on `main.test.ts` reports 0% for `index.ts` (the file is not instru
 
 ## 6. Static analysis findings
 
-- `keyboardTapped` line 224: `return keyboardTapped;` should be `return;` (returns function reference instead of void)
-- `parseURL` line 166: uses local `recording` (default 0) instead of parsed `r` for intro beats
+- `keyboardTapped` line 224: `return keyboardTapped;` should be `return;` (returns function reference instead of void). Confirmed by code read; no probe needed.
+- `parseURL` line 166: uses local `recording` (default 0) instead of parsed `r` for intro beats. Confirmed by probe `probe-index-parseurl.cjs`.
 - `parseURL` lines 174, 179: `Number(parm[1])` produces NaN for non-numeric input without validation
+- `parseURL` line 171: `parm[i].split("=")` truncates values containing embedded `"="`
 - `handleControlChange` line 213-215: no validation of `pos.choir`, `pos.part`, `pos.bar` before calling setters
 - `setRecording` line 465-473: does not propagate recording change to `music-score` or `music-canvas`
+- `parseURL` line 180: `dark = true` ignores the parameter value entirely. Confirmed by probe `probe-index-dark-param.cjs`.
 
 ## 7. Refactor items
 
@@ -82,6 +86,9 @@ Coverage run on `main.test.ts` reports 0% for `index.ts` (the file is not instru
 2. Fix `keyboardTapped` return statement (line 224: `return keyboardTapped` → `return`)
 3. Add input validation to `handleControlChange` (guard against NaN and out-of-range values)
 4. Expand `exportedForTesting` to include `setChoir`, `setPart`, `setBar`, `parseURL`, `keyboardTapped` for unit testing
+
+5. Replace `parm[i].split("=")` with a split that limits to 2 parts
+   (`parm[i].split(/=(.*)/)`) to preserve values containing `"="`
 
 ## 8. Investigation items
 
@@ -97,6 +104,15 @@ Coverage run on `main.test.ts` reports 0% for `index.ts` (the file is not instru
 
    Item [#183](https://github.com/wainwright1000/spem-tools/issues/183)
 
+3. **URL parameter split on "="**
+
+   `parseURL` splits each parameter on `"="` without limiting the number of parts.
+   A value such as `?message=hello=world` is truncated to `"hello"`. This is an
+   edge case for manually constructed URLs. Evaluate whether `URLSearchParams`
+   should replace the hand-rolled parser.
+
+   Item [#213](https://github.com/wainwright1000/spem-tools/issues/213)
+
 ## 9. Already tracked
 
 Board tickets:
@@ -111,5 +127,7 @@ Board tickets:
 
 Workbench items:
 
-- Item [#51](https://github.com/wainwright1000/spem-tools/issues/51) — (closed — completed) touchmove bound to handleCanvasClick — fixed in PR #319
 - Item [#156](https://github.com/wainwright1000/spem-tools/issues/156) — (Todo) config.choirs[0] hardcoding
+- Item [#182](https://github.com/wainwright1000/spem-tools/issues/182) — (Todo) setRecording does not propagate to score or canvas
+- Item [#183](https://github.com/wainwright1000/spem-tools/issues/183) — (Todo) loop() never finishes after playing to end
+- Item [#213](https://github.com/wainwright1000/spem-tools/issues/213) — (Todo) index.ts: URL parameter split on '=' truncates values containing '='
