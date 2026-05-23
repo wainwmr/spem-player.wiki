@@ -640,6 +640,8 @@ user can interrupt; the harness notifies you on completion. Implemented by
 `python scripts/lock.py claim <AGENT> <branch> --method <method> --step
 <step>`.
 
+If the lock is held by another agent, wait — do not work around it. While waiting, note the holder's `method` and `step` fields to gauge the likely wait. If the timeout expires, ask the user.
+
 ```text
 update lock --step "<n Title>" [--method <m>]
 ```

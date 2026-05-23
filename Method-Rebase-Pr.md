@@ -35,13 +35,20 @@ notifications. When in doubt, leave it.
   and do not proceed.
 - Confirm you are on `main`: `git branch --show-current`.
 
-### Step 1: Fetch
+### Step 1: Fetch and fast-forward main
 
 ```console
 git fetch origin
+git merge --ff-only origin/main
 ```
 
-Do not proceed to branch inspection until the fetch is complete.
+`git fetch` updates remote-tracking refs (`origin/main`) but does **not**
+move the local `main` branch. Without the fast-forward, subsequent tools
+that compare against local `main` instead of `origin/main` silently use
+stale data. The `--ff-only` flag refuses any non-fast-forward, guarding
+against accidentally merging local work on `main`.
+
+Do not proceed to branch inspection until both commands are complete.
 
 ### Step 2: Identify target PR(s)
 

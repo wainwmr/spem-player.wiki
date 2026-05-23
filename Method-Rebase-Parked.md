@@ -37,14 +37,23 @@ notifications.
 - Confirm you are on `main`: `git branch --show-current`.
 - Record the starting state in the handover document.
 
-### Step 1: Fetch
+### Step 1: Fetch and fast-forward main
 
 ```console
 git fetch origin
+git merge --ff-only origin/main
 ```
 
-Do not proceed to branch inspection until the fetch is complete. All
-`origin/main` comparisons depend on fresh remote state.
+`git fetch` updates remote-tracking refs (`origin/main`) but does **not**
+move the local `main` branch. Without the fast-forward, subsequent tools
+that compare against local `main` instead of `origin/main` silently use
+stale data. The `--ff-only` flag refuses if a non-fast-forward would be
+required, which guards against accidentally merging local work; on a
+clean rebase-parked entry there should be no local commits on main.
+
+Do not proceed to branch inspection until both commands are complete.
+All downstream `origin/main` and `main` comparisons depend on fresh
+state.
 
 ### Step 2: Identify parked branches
 

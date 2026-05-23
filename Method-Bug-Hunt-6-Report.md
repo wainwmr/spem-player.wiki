@@ -195,7 +195,7 @@ and architecture update check.
    ```
 
    Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT).
-   If the claim fails (exit 1): stop and do not commit until the lock is free.
+   If the lock is held by another agent, wait — do not work around it. Run `claim workspace` to block until it is free (default timeout 5 minutes). While waiting, note the holder's `method` and `step` fields to gauge the likely wait. If the timeout expires, ask the user.
 
    ```console
    cd wiki && git add -A && git commit -m "bug-hunt: update refactor-<name>.md" && git push
