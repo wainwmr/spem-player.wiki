@@ -3,84 +3,127 @@
 Refactor report creation or update, investigation file management, wiki sync,
 and architecture update check.
 
-## Per-file branch
-
-1. Create or update `wiki/refactor-<filename>.md`. Use LF line endings.
-
-   **Naming collision guard:** `<filename>` is the bare filename, not the full
-   path. If two files in different directories share the same name, use a
-   path-stem form instead: `<dir>-<filename>` (e.g.
-   `refactor-build-postprocessSvg.py.md`). The `Scope:` field in the header
-   always records the full path regardless.
-
-2. Header block (required fields):
-
-   ```text
-   Generated: <YYYY-MM-DD HH:MM>
-   Updated: <YYYY-MM-DD HH:MM>
-   Commit: <short hash>
-   Scope: <target file path>
-   Target file hash: <sha256 of target file>
-   ```
-
-   Set both `Generated` and `Updated` to the current timestamp (`YYYY-MM-DD HH:MM`)
-   on every bug hunt run. On non-bug-hunt edits (post-work updates, re-specs),
-   change `Updated` only.
-
-3. Required sections (write "None identified." if a section has no content):
-
-   a. File-level summary (purpose, role, consumption path)
-   b. Code character (style, complexity, emotional indicators)
-   c. Markers and attack vectors
-   d. Test coverage (percentages, untested branches, Must/Should/Skip).
-      Note: for tooling files (`build/*.mjs`, `build/*.py`), custom-element
-      analysis items (DOM lifecycle, `attributeChangedCallback`, etc.) do not
-      apply.
-   e. Call frequency (how often invoked, hot paths)
-   f. Static analysis findings
-   g. Refactor items
-   h. Investigation items
-   i. Already tracked (ticket links with board status)
-
-## Group branch
-
-1. Create or update `wiki/refactor-<groupname>.md`. Use LF line endings.
-
-2. Header block:
-
-   ```text
-   Generated: <YYYY-MM-DD HH:MM>
-   Updated: <YYYY-MM-DD HH:MM>
-   Commit: <short hash>
-   Scope: <list of files covered>
-   ```
-
-   Set both `Generated` and `Updated` to the current timestamp on every bug hunt
-   run. On non-bug-hunt edits, change `Updated` only.
-
-   No target file hash (group reports are exempt from this field).
-
-3. Required sections (write "None identified." if a section has no content):
-
-   a. Group-level summary (what the files are, how they relate)
-   b. File inventory (one block per file: path, purpose, encoding,
-      consumption path, last modified)
-   c. Static errors (syntax, encoding, parse failures)
-   d. Cross-file inconsistencies (variant drift, edition divergence,
-      desync between source and generated artefacts)
-   e. Type-specific section — see the relevant architecture sub-page for scope
-   f. Refactor items
-   g. Investigation items
-   h. Already tracked
-
-   Note: group report type is auto-detected from the header (absence of
-   "Target file hash"). The type-specific section (whose name varies by
-   group type) is not enforced by the validator — only the seven named
-   sections are checked.
-
 ## Both branches
 
-1. Write `## Summary` block.
+1. Workbench items for investigation findings — MANDATORY GATE.
+
+   Do not write or update any section of the refactor report until this
+   step is complete. Every investigation item identified during
+   Analyse/Classify must have a tracking number before it is written
+   into the report. No exceptions.
+
+   For each investigation item:
+
+   a. **Dedup check.** Run `python scripts/workbench.py list --type Spem` and
+      scan for an existing item covering this specific finding — same evidence
+      gap, same proposed action. A related item on a neighbouring topic does
+      not count; create a new item unless the match is exact.
+
+   b. **If not already tracked:** create with:
+
+      ```console
+      python scripts/workbench.py add "<title>" --type Spem --source "bug hunt: <target-filename>"
+      ```
+
+      Reference any related existing items in the body, but do not substitute
+      them for a new item.
+
+   c. **If already tracked and now resolved:** close it.
+
+   d. **Record the item number.** You will need it for step 2.
+
+   After processing all investigation items, tell the user which Workbench
+   items were created and which were closed, by title and item number.
+
+   **Checkpoint:** read the investigation list aloud and confirm each item
+   has a number. Only proceed to step 2 once confirmed.
+
+2. Write or update the refactor report.
+
+   ### Per-file branch
+
+   1. Create or update `wiki/refactor-<filename>.md`. Use LF line endings.
+
+      **Naming collision guard:** `<filename>` is the bare filename, not the full
+      path. If two files in different directories share the same name, use a
+      path-stem form instead: `<dir>-<filename>` (e.g.
+      `refactor-build-postprocessSvg.py.md`). The `Scope:` field in the header
+      always records the full path regardless.
+
+   2. Header block (required fields):
+
+      ```text
+      Generated: <YYYY-MM-DD HH:MM>
+      Updated: <YYYY-MM-DD HH:MM>
+      Commit: <short hash>
+      Scope: <target file path>
+      Target file hash: <sha256 of target file>
+      ```
+
+      Set both `Generated` and `Updated` to the current timestamp (`YYYY-MM-DD HH:MM`)
+      on every bug hunt run. On non-bug-hunt edits (post-work updates, re-specs),
+      change `Updated` only.
+
+   3. Required sections (write "None identified." if a section has no content):
+
+      a. File-level summary (purpose, role, consumption path)
+      b. Code character (style, complexity, emotional indicators)
+      c. Markers and attack vectors
+      d. Test coverage (percentages, untested branches, Must/Should/Skip).
+         Note: for tooling files (`build/*.mjs`, `build/*.py`), custom-element
+         analysis items (DOM lifecycle, `attributeChangedCallback`, etc.) do not
+         apply.
+      e. Call frequency (how often invoked, hot paths)
+      f. Static analysis findings
+      g. Refactor items
+      h. Investigation items — must back-link every item to its Workbench
+         item or board ticket using the linked format:
+         `Item [#NNN](https://github.com/wainwright1000/spem-tools/issues/NNN) — <title>`.
+         Do not write plain-text `Workbench #NNN` — that form is legacy and
+         invisible to `apply_board_status.py`.
+      i. Already tracked (ticket links with board status)
+
+   ### Group branch
+
+   1. Create or update `wiki/refactor-<groupname>.md`. Use LF line endings.
+
+   2. Header block:
+
+      ```text
+      Generated: <YYYY-MM-DD HH:MM>
+      Updated: <YYYY-MM-DD HH:MM>
+      Commit: <short hash>
+      Scope: <list of files covered>
+      ```
+
+      Set both `Generated` and `Updated` to the current timestamp on every bug hunt
+      run. On non-bug-hunt edits, change `Updated` only.
+
+      No target file hash (group reports are exempt from this field).
+
+   3. Required sections (write "None identified." if a section has no content):
+
+      a. Group-level summary (what the files are, how they relate)
+      b. File inventory (one block per file: path, purpose, encoding,
+         consumption path, last modified)
+      c. Static errors (syntax, encoding, parse failures)
+      d. Cross-file inconsistencies (variant drift, edition divergence,
+         desync between source and generated artefacts)
+      e. Type-specific section — see the relevant architecture sub-page for scope
+      f. Refactor items
+      g. Investigation items — must back-link every item to its Workbench
+         item or board ticket using the linked format:
+         `Item [#NNN](https://github.com/wainwright1000/spem-tools/issues/NNN) — <title>`.
+         Do not write plain-text `Workbench #NNN` — that form is legacy and
+         invisible to `apply_board_status.py`.
+      h. Already tracked
+
+      Note: group report type is auto-detected from the header (absence of
+      "Target file hash"). The type-specific section (whose name varies by
+      group type) is not enforced by the validator — only the seven named
+      sections are checked.
+
+3. Write `## Summary` block.
 
    After all sections are written, insert a `## Summary` block immediately after
    the header bullet list (before section 1). Count numbered items in the Refactor
@@ -101,7 +144,7 @@ and architecture update check.
    If `## Summary` already exists (re-run on same report), update the counts and
    `Audited` date in place.
 
-2. Architecture doc update check.
+4. Architecture doc update check.
 
    Before committing the report, review findings for cross-cutting knowledge.
    **Mandatory trigger:** if the Survey block lists any cross-file patterns,
@@ -127,49 +170,15 @@ and architecture update check.
 
    Record in HANDOVER: Architecture update needed (yes | no).
 
-3. Workbench items for investigation findings.
-
-   For each investigation item in the report:
-
-   a. **Dedup check.** Run `python scripts/workbench.py list --type Spem` and
-      scan for an existing item covering this specific finding — same evidence
-      gap, same proposed action. A related item on a neighbouring topic does
-      not count; create a new item unless the match is exact.
-
-   b. **If not already tracked:** create with:
-
-      ```console
-      python scripts/workbench.py add "<title>" --type Spem --source "bug hunt: <target-filename>"
-      ```
-
-      Reference any related existing items in the body, but do not substitute
-      them for a new item.
-
-   c. **If already tracked and now resolved:** close it.
-
-   d. **Back-link.** Update the report's "Already tracked" section to include
-      every item created or confirmed in this step. Use the linked Workbench
-      item format:
-
-      ```text
-      Item [#NNN](https://github.com/wainwright1000/spem-tools/issues/NNN) — <title>
-      ```
-
-      Do not write plain-text `Workbench #NNN` — that form is legacy and
-      invisible to `apply_board_status.py`.
-
-   After processing all investigation items, tell the user which Workbench
-   items were created and which were closed, by title and item number.
-
-4. Validate (per-file only until `--group` flag ships).
+5. Validate (per-file only until `--group` flag ships).
 
    ```console
    python scripts/validate_refactor_report.py wiki/refactor-<name>.md
    ```
 
-5. Update `wiki/Home.md` if the report is not already listed.
+6. Update `wiki/Home.md` if the report is not already listed.
 
-6. Commit and push to wiki.
+7. Commit and push to wiki.
 
    Claim the workspace lock to prevent conflict with a concurrent `update_wiki.py` run.
 
@@ -196,7 +205,7 @@ and architecture update check.
    python scripts/lock.py release
    ```
 
-7. Update HANDOVER.
+8. Update HANDOVER.
 
    In the Report block, fill in:
 

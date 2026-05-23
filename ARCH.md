@@ -320,7 +320,8 @@ publish.
 **Publish** (`method-publish.md`) — the keystone of the workflow. Twelve
 steps: detect mode (an open PR for the branch means redo-pr mode, none means
 work mode); verify entry state; the Vera decision and gate; UI sign-off;
-prepare the post-merge documentation update; push; the Review queue gate; open
+prepare the post-merge documentation update; push; the conflict gate (trial
+merge against each open Review PR); open
 or update the PR; move the board item to Review; retrospective. Publish owns
 both the Vera decision and the gate, and claims the lock only around its own
 mutations.

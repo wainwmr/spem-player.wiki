@@ -26,7 +26,7 @@ The copilot instructions should stay as close to the source material as possible
 
 ## Guard
 
-Before reading sources, check and report current state:
+If `scripts/lock.py` exists, check and report current state:
 
 ```console
 python scripts/lock.py status
@@ -47,11 +47,17 @@ After writing `~/.github/copilot-instructions.md` (step 6 of the interactive pro
 python scripts/lock.py release
 ```
 
+If `scripts/lock.py` does not exist, skip this guard entirely.
+
 ## Sources
+
+If `scripts/lock.py` exists:
 
 ```console
 python scripts/lock.py update <AGENT> --step "2 Read sources"
 ```
+
+If `AGENTS.md` does not exist, bail — this method cannot run without it.
 
 Read all of these before proceeding:
 
@@ -59,10 +65,12 @@ Read all of these before proceeding:
 - `~/.kimi/skills/dev-coach/SKILL.md`
 - `~/.kimi/skills/ai-coach/SKILL.md`
 - `AGENTS.md`
-- `AGENTS-LOCAL.md`
-- `doc/CONTRIBUTING.md`
+- `AGENTS-LOCAL.md` (if it exists)
+- `doc/CONTRIBUTING.md` (if it exists)
 
 ## Preparation
+
+If `scripts/lock.py` exists:
 
 ```console
 python scripts/lock.py update <AGENT> --step "3 Map sections"
@@ -144,6 +152,10 @@ Include or exclude the Bob/Clive consultation protocol depending on whether Copi
 **Heuristic:** Generate a list of commands and actions that Copilot should not perform without explicit user instruction. This prevents Copilot from mutating board state, publishing PRs, or running Kimi-specific workflows. Review the State Mutation Rules and Commands sections in `AGENTS-LOCAL.md` to build the list.
 
 ## Interactive protocol
+
+All `python scripts/lock.py` calls in this section are conditional on
+`scripts/lock.py` existing. If it does not exist, skip those lines and
+proceed.
 
 ```console
 python scripts/lock.py update <AGENT> --step "4 Walk through sections"

@@ -80,31 +80,42 @@ python scripts/lock.py update <AGENT> --step "3a Checkout <branch>"
 git checkout <branch>
 ```
 
-#### 3b. Squash (if approved in Step 2)
+#### 3b. Rebase
 
 ```console
-python scripts/lock.py update <AGENT> --step "3b Squash <branch>"
-git reset --soft origin/main
-git commit -m "<agreed commit message>"
-```
-
-Use `git reset --soft origin/main` rather than interactive rebase — it
-collapses all branch commits into a single staged change and creates one
-clean commit. The commit message should follow the conventional commit
-format used by the project (`feat:`, `fix:`, `docs:`, `build:`, etc.).
-
-#### 3c. Rebase
-
-```console
-python scripts/lock.py update <AGENT> --step "3c Rebase <branch>"
+python scripts/lock.py update <AGENT> --step "3b Rebase <branch>"
 git rebase origin/main
 ```
+
+Rebase **before** squashing. If the branch is significantly behind
+`origin/main`, `git reset --soft origin/main` on the un-rebased branch
+captures the diff between current `main` and the old branch state,
+which includes reversals of every upstream change merged since the
+branch diverged. A clean rebase first guarantees the squash captures
+only the branch's own work.
 
 If the rebase exits non-zero:
 
 - Note the conflict in the handover document.
 - Run `git rebase --abort` to restore the branch to its pre-rebase state.
-- Proceed to step 3e. Do not leave the repo in a mid-rebase state.
+- Skip the squash step and proceed to step 3e. Do not leave the repo
+  in a mid-rebase state.
+
+#### 3c. Squash (if approved in Step 2)
+
+```console
+python scripts/lock.py update <AGENT> --step "3c Squash <branch>"
+git reset --soft origin/main
+git commit -m "<agreed commit message>"
+```
+
+Use `git reset --soft origin/main` rather than interactive rebase — it
+collapses all branch commits into a single staged change and creates
+one clean commit. Because step 3b already rebased the branch onto
+`origin/main`, the soft-reset captures only the branch's own changes,
+not upstream history. The commit message should follow the
+conventional commit format used by the project (`feat:`, `fix:`,
+`docs:`, `build:`, etc.).
 
 #### 3d. Push
 

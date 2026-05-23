@@ -99,22 +99,67 @@ python scripts/lock.py release
 The branch must carry every commit, including any Vera-gate fixes, before the
 PR is opened or updated.
 
-### 7. Review queue gate
+### 7. Conflict gate
 
-Read the Review WIP limit:
+Mark's constraint is merge difficulty, not queue depth. Park only when the
+candidate would conflict with an open PR already in Review; otherwise
+proceed regardless of queue length.
 
-```console
-python -c "import json; print(json.load(open('scripts/board_baseline.json')).get('limits', {}).get('Review', 3))"
-```
+The gate is a real trial merge, not a heuristic. Trial merges run on a
+throwaway branch under the workspace lock; nothing touches `main` or the
+candidate's own branch.
 
-Count the items under `=== Review ===` in `python scripts/board_check.py`. Do
-not count from truncated output; if ambiguous, abort.
+#### Procedure
 
-- Count at or over the limit (queue full): tell the user the queue is full and
-  the PR is deferred. Claim the lock briefly, `git push fork <branch>`,
-  release. Add the `pr park` label. Create a Workbench item: "PR ready:
-  <branch> (#NNN) — Review queue full". Skip to step 11; do not open a PR.
-- Count under the limit: proceed.
+1. **List open Review PRs.** Get board items with status Review
+   (`python scripts/board_check.py`), then for each ticket number find the
+   matching open PR. Skip items with no associated open PR.
+
+2. **Claim the lock** for the trial work:
+
+   ```console
+   python scripts/lock.py claim <AGENT> <branch> --method publish --step "7 Conflict gate"
+   ```
+
+3. **Snapshot candidate.** Record `candidate_head=$(git rev-parse HEAD)`.
+
+4. **For each Review PR** (call it PR_R, head SHA `R_head`):
+
+   - Fetch the PR head: `git fetch origin pull/<R_num>/head:trial-R`.
+   - Create a trial branch from `origin/main`:
+     `git checkout -b trial-publish-<R_num> origin/main`.
+   - Merge PR_R into trial (no commit, no fast-forward):
+     `git merge --no-commit --no-ff trial-R`. If this conflicts, abort the
+     merge (`git merge --abort`) and skip this PR — PR_R itself is stale
+     against `origin/main`, not our problem.
+   - Merge candidate into trial:
+     `git merge --no-commit --no-ff <candidate_head>`. If this conflicts,
+     **the candidate is parked** — see step 7b.
+   - Abort the merge and discard the trial branch:
+     `git merge --abort; git checkout main; git branch -D trial-publish-<R_num>`.
+   - Delete the fetched ref: `git branch -D trial-R`.
+
+5. **No conflicts after all Review PRs are checked.** Release the lock,
+   return to the candidate branch (`git checkout <branch>`), and proceed
+   to step 8.
+
+#### 7b. Park on conflict
+
+If step 4 found a conflict with PR_R:
+
+- Abort and clean up the trial branch as above.
+- `git push fork <branch>` (still under the lock).
+- Release the lock.
+- Add the `pr park` label to the candidate's ticket:
+  `gh issue edit <NNN> --add-label "pr park" --repo wainwmr/spem-player`.
+- Create a Workbench item: `PR ready: <branch> (#NNN) — conflict with PR #<R_num>`.
+- Skip to step 11; do not open a PR.
+
+The parked branch will be rebased onto `origin/main` periodically by
+`rebase-parked`. Once Mark merges PR_R, the next `rebase-parked` will pull
+the conflicting change into `main`; the rebase will surface the conflict for
+local resolution. After resolution, rerun `publish` — the trial merge will
+then pass.
 
 ### 8. Open or update the PR
 

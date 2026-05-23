@@ -10,8 +10,10 @@ This method handles the bootstrap process.
 
 1. Read the following **in full, not as a reference**.
 
+   If `AGENTS.md` does not exist, bail — this method cannot run without it.
+
    - `AGENTS.md`
-   - `AGENTS-LOCAL.md`
+   - `AGENTS-LOCAL.md` (if it exists)
 
 2. Read skills in full.
 
@@ -37,6 +39,16 @@ This method handles the bootstrap process.
 
    - Summarise findings in one or two sentences per check.
    - Expand only if something requires attention.
+   - **Surface the agent's reasoning/effort setting prominently** if a
+     readout is discoverable. The UI indicator is often hidden behind a
+     flap and easy to leave in an unintended state, so showing it on
+     every boot is valuable. Probe by capability, not by agent name:
+     check the candidate config locations the running agent knows about
+     (e.g. `~/.claude/settings.json` with field `effortLevel` and/or
+     `fastMode`, or any equivalent the agent is aware of). If a readable
+     setting is found, report it. If none, skip silently. File updates
+     live when the user toggles the UI, so a fresh read each boot
+     reflects current state.
 
 7. Read your own handover file. Read another agent's only for a deliberate
    handoff or recovery, never as your own state. Your files:
@@ -45,18 +57,54 @@ This method handles the bootstrap process.
    - KIMI     → `temp/HANDOVER-KIMI.md`
    - COPILOT  → `temp/HANDOVER-COPILOT.md`
 
-   - If it does not exist: check for a committed version of your file.
-     If a commit is found, read it and check the timestamp from the file
-     header. If it is more than 2 days old, note: "Handover is X days
-     old — context may be stale."
-     Do not delete (it lives in git, not as a local file).
+   - Note whether the file exists. Do not skip subsequent steps.
 
-   - If no committed version exists either, proceed to step 9.
+8. Session history recovery.
 
-8. If a handover was found: read it, then reconcile against the session log.
+   Timerange: ending now, starting either two compaction events prior to now,
+   or at 05:00 of the previous day, whichever is later. Two compaction events
+   with no intervening prompt count as one.
 
+   1. List recent sessions:
+
+      ```console
+      python ~/.local/bin/recover_extract.py --list-sessions --agent kimi --lookback 48
+      ```
+
+   2. Identify sessions that fall within the timerange. Categorise each by
+      project: read the first few prompts and shell commands in the wire.jsonl
+      to determine which project it belongs to. Only include sessions for the
+      current project in the output.
+
+   3. Extract all prompts and responses from the included sessions. Parse the
+      wire.jsonl directly:
+      - `message.type == "TurnBegin"` → prompt
+      - `message.type == "ContentPart"` with `payload.type == "text"` → response
+
+   4. Present as a grouped summary using these conventions:
+      - Prefix each line with a rough time (no date, no precision), taken from
+        the session start or the first event in the group.
+      - `-->` marks a single user prompt that stands alone.
+      - `<--` marks a single agent response that stands alone.
+      - `<->` collapses a sequence of related exchanges into one summary line.
+        Include a line count and a brief topic summary.
+      - Keep each line to roughly 80 characters.
+      - Example:
+
+        ```text
+        11:14 --> boot and project startup
+        11:15 <-> 10 lines: load skills, bug hunt MusicCanvas.ts, investigate #51
+        11:20 --> work 317
+        11:22 <-> 6 lines: publish #317, fix review queue miscount, patch method
+        ```
+
+   5. Report the total: "N grouped lines, down from M raw lines."
+
+9. If a handover was found: reconcile it against the session log.
    Run `recover_extract.py` in default compaction audit mode to find the
-   last compaction boundary, verify what was actually in progress,
+   last compaction boundary, go back a few prompts until you get a clear
+   idea of what was going on and the goals at the time.
+   Verify what was actually in progress,
    and get a better idea of the what needs to happen next.
 
    ```console
@@ -71,20 +119,23 @@ This method handles the bootstrap process.
    - **Discrepancy found:** flag it explicitly to the user. Do not accept
      claims in the handover that the session log contradicts.
 
-   If the handover was in `temp/`: delete it now. The new session will create
-   a fresh one. Do not delete spem-tools copies.
+   Delete the handover file from `temp/` now. The new session will create
+   a fresh one.
 
    Summarise the handover to the user: what was in progress, the proposed
    next action, and any flags. Do not begin execution of any of the tasks
    mentioned until the user has given explicit instruction to proceed.
 
-9. Check for a stale workspace lock.
+10. Check for a stale workspace lock.
 
-   Run `python scripts/lock.py status` from the Spem project root.
+    If `scripts/lock.py` does not exist, skip. Otherwise:
 
-   - If the script does not exist: skip.
-   - If `FREE`: no action needed.
-   - If `HELD`: report who holds it, on which branch, and since when. Do **not**
-     auto-release. Tell the user: "Workspace held by `<AGENT>` (`<op>` on
-     `<branch>`) since `<timestamp>`. If no agent is actively working, run
-     `release workspace` to clear it."
+    ```console
+    python scripts/lock.py status
+    ```
+
+    - If `FREE`: no action needed.
+    - If `HELD`: report who holds it, on which branch, and since when. Do **not**
+      auto-release. Tell the user: "Workspace held by `<AGENT>` (`<op>` on
+      `<branch>`) since `<timestamp>`. If no agent is actively working, run
+      `release workspace` to clear it."

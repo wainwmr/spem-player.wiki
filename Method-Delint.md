@@ -7,7 +7,7 @@ Detect file type from extension and run the appropriate lint and fix pipeline.
 
 ## Markdown
 
-Run all `markdownlint-cli2` commands from the Spem project root so it resolves `.markdownlint.json` correctly, even when `<file>` is outside the project (e.g., `~/.local/bin/method-*.md`).
+Run all `markdownlint-cli2` commands from the project root so it resolves `.markdownlint.json` correctly, even when `<file>` is outside the project (e.g., `~/.local/bin/method-*.md`).
 
 1. Run `markdownlint-cli2 --fix <file>`.
 2. Run `fix_markdown.py <file>`.

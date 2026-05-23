@@ -303,7 +303,7 @@ python ~/spem-tools/sync_tools.py --auto-commit --agent <AGENT>
   lock. Always pass this; omitting it logs the claim as "unknown".
   Use `CLAUDE`, `KIMI`, or `COPILOT` — whichever you are.
 
-The `method-bye.md` end-of-session routine runs `sync_tools.py --auto-commit` automatically.
+The `tests-local/method-bye.md` end-of-session routine runs `sync_tools.py --auto-commit` automatically.
 
 ### Which repo gets the commit
 
@@ -664,9 +664,19 @@ not currently hold it (idempotent). Implemented by
 publish <branch-name>
 ```
 
-Open a PR for a branch already pushed to origin: check the Review queue,
-open the PR if space allows, update the board. Branch must be pushed before
-calling. See `tests-local/method-publish.md`.
+Open a PR for a branch already pushed to origin: run the conflict gate
+(trial merge against each open Review PR), then open the PR or park the
+branch. See `tests-local/method-publish.md`.
+
+```text
+publish-queue [--dry-run]
+```
+
+Plan a publish sweep across all parked branches: compute file footprints
+and a conflict graph via `scripts/park_planner.py`, reason over the
+suggested order, loop `publish` over the queue, and reorder Mark's Review
+column so the top item is the recommended first-merge. See
+`tests-local/method-publish-queue.md`.
 
 ```text
 report
@@ -761,7 +771,7 @@ handover
 bye
 ```
 
-End-of-session wrap-up. See `~/.local/bin/method-handover.md` and `method-bye.md`.
+End-of-session wrap-up. See `~/.local/bin/method-handover.md` and `tests-local/method-bye.md`.
 
 ```text
 review-session-errors
@@ -803,15 +813,6 @@ create-copilot
 ```
 
 Rewrite `~/.github/copilot-instructions.md` from the user skill. See `~/.local/bin/method-create-copilot.md`.
-
-```text
-update-copilot
-```
-
-Reconcile the user skill and `~/.github/copilot-instructions.md`
-bidirectionally, reporting divergences for the user to resolve. Distinct from
-`create-copilot`, which regenerates the instructions from the skill. See
-`~/.local/bin/method-update-copilot.md`.
 
 ```text
 revise-user-skill

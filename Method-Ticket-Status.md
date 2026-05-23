@@ -8,7 +8,7 @@ Report the current state of Mark's board.
 
 1. Run `python scripts/board_maintenance.py`.
 
-   - This refreshes the local Review WIP limit and checks for schema changes.
+   - This checks for schema changes against the local baseline.
    - If schema changes are detected, pause and offer to update scripts and
      documentation before proceeding.
 
@@ -29,13 +29,13 @@ Report the current state of Mark's board.
    - List tickets assigned to you that are not in Review or Done.
    - Report count and titles.
 
-5. Review queue depth.
+5. Review queue.
 
    - Count items currently in Review.
-   - Read the WIP limit from the board baseline.
-   - Report: "Review queue: N / limit M."
-   - If N >= M: note that the queue is full; no new PRs should be opened until
-     a slot clears.
+   - Report: "Review queue: N items."
+   - Mark's constraint is merge difficulty, not queue depth — the queue is
+     never "full". `publish` step 7 (conflict gate) decides whether a new PR
+     can join based on file overlap, not count.
 
 ## Output format
 

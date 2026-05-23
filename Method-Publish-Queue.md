@@ -1,0 +1,173 @@
+# Method: Publish Queue
+
+```text
+publish-queue [--dry-run]
+```
+
+Plan a publication sweep across the entire park: compute file footprints
+and a conflict graph for every parked branch, suggest an order, then
+loop `publish` over the queue. After successful PRs are open, reorder
+Mark's Review column so the top item is what we recommend he merge first.
+
+The conflict gate inside `publish` is the real safety check. The
+planner's order is a starting suggestion; the agent may rearrange it.
+A re-park during the loop is a normal outcome, not a failure.
+
+## When to call
+
+- After clearing a backlog of parked work, to push it through Review.
+- When Mark has just merged a tranche and Review has space (or genuinely
+  uncoordinated PRs would otherwise pile up out of order).
+- Not for a single branch — that's `publish <branch>`.
+
+## Steps
+
+### 1. Pre-flight
+
+```console
+python scripts/lock.py status
+python scripts/lock.py claim <AGENT> main --method publish-queue --step "1 Pre-flight"
+git status --short          # must be clean
+git branch --show-current   # must be main
+git fetch origin
+```
+
+If the working tree is dirty, stop and ask. If a peer agent holds the
+lock, wait. Replace `<AGENT>` with `CLAUDE`, `KIMI`, or `COPILOT`.
+
+### 2. Rebase the park
+
+Parked branches must be current against `origin/main` before the
+planner runs — otherwise the file-footprint diffs include reversals of
+upstream changes (`doc/CI.md`-style false overlaps).
+
+```console
+python scripts/lock.py update <AGENT> --step "2 Rebase parked"
+```
+
+Invoke `tests-local/method-rebase-parked.md` for all parked branches.
+On completion, return to `main`. The planner in step 3 checks for any
+remaining behind-`origin/main` branches and will warn.
+
+### 3. Plan
+
+```console
+python scripts/lock.py update <AGENT> --step "3 Plan"
+python scripts/park_planner.py --human --json-out temp/publish-queue-$(date +%Y-%m-%d).json
+```
+
+Read the JSON and the human table. The script suggests an order using
+a deterministic heuristic (type weight → size → age). The output also
+includes a conflict graph (`predicted_conflicts` per branch).
+
+### 4. Agent reasons over the order
+
+The script's suggestion is not necessarily the best plan. Reason over
+the data using these factors at your discretion:
+
+- **Conflict-free preferred.** Front-load branches with no predicted
+  conflicts; sequence branches that share files behind their siblings.
+- **Smaller diffs first.** Easier for Mark to review.
+- **Bugs > features > tech debt** by default.
+- **Vera passed** signals confidence; tiebreaker only.
+- **Age** as a tiebreaker — older items have been waiting.
+- **Dependencies** (rare): if branch B logically builds on branch A, A first.
+
+Produce a final ordered list with one-line reasoning per branch.
+Present to the user.
+
+### 5. Approval
+
+Wait for explicit user approval of the order. If the user rearranges,
+update the list. Acceptable approval signals: "yes", "do it", "ok",
+"approved", "proceed".
+
+### 6. Publish loop
+
+For each branch in the approved order:
+
+```console
+python scripts/lock.py update <AGENT> --step "6 Publish <branch>"
+```
+
+Invoke `tests-local/method-publish.md` against the branch. Record the
+outcome:
+
+- **PR opened:** add to the success list.
+- **Parked (conflict gate tripped):** record the conflict and continue
+  with the next branch. Do not abort the sweep.
+
+Update the JSON log file with each outcome.
+
+### 7. Reorder Mark's Review column
+
+After the loop completes, list the items that successfully reached
+Review and reorder Mark's board to match the recommended merge order.
+Top of column = first to merge.
+
+GitHub Projects v2 supports item position via GraphQL. For each
+ticket-PR pair that landed in Review, in reverse order (so the top
+item is set last), set its position:
+
+```console
+gh api graphql -f query='
+mutation($project: ID!, $item: ID!, $after: ID) {
+  updateProjectV2ItemPosition(input: {
+    projectId: $project,
+    itemId: $item,
+    afterPositionId: $after
+  }) { clientMutationId }
+}' -F project=<PROJECT_NODE_ID> -F item=<ITEM_NODE_ID> -F after=<AFTER_NODE_ID>
+```
+
+For the first item (top of column), pass `after` as null
+(`afterPositionId: null` puts it at the top).
+
+Use `python ~/.local/bin/gh_project_helper.py items` to look up node
+IDs. Project node ID for Mark's board: see
+`tests-local/ARCH.md § Moving board items via GraphQL`.
+
+### 8. Per-branch Workbench updates
+
+For each parked branch's existing "PR ready" Workbench item, append a
+short comment with the position and reasoning:
+
+```text
+Queued at position N of M; reasoning: <agent's one-line justification>.
+Outcome: <PR #NNN opened | re-parked: conflict with #X>.
+```
+
+Close items whose PRs successfully opened (those tickets are now in
+Review; the Workbench item has done its job).
+
+### 9. Report
+
+Summarise to the user:
+
+- Total branches considered.
+- Number of PRs opened.
+- Number that re-parked, with the conflicting PR.
+- Final Review column order.
+
+Release the workspace:
+
+```console
+python scripts/lock.py release
+```
+
+## Error handling
+
+- **Planner reports branches behind `origin/main`:** Stop. Re-run
+  step 2 (rebase the park) before proceeding.
+- **Publish loop fails for non-gate reasons** (test fail, push fail,
+  unrelated): stop the sweep; report the branch and the failure;
+  release the lock; ask the user.
+- **GraphQL position update fails:** report and continue. Mark can
+  reorder manually if necessary.
+
+## After this method
+
+Mark works through the Review column in the order presented. Each
+merge triggers `branch-tidy` cleanup. Once the column drains, run
+`publish-queue` again on the remaining park (re-parked items plus any
+new ones).

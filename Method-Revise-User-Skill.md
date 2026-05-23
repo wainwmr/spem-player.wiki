@@ -13,7 +13,8 @@ Edit the user skill in place. Do not regenerate from a source file. The skill is
 ## Guard
 
 Two concurrent runs of this method would last-write-wins on
-`~/.kimi/skills/user/SKILL.md`. Claim the workspace lock before reading:
+`~/.kimi/skills/user/SKILL.md`. If `scripts/lock.py` exists, claim the
+workspace lock before reading:
 
 ```console
 python scripts/lock.py claim <AGENT> main --method revise-user-skill --step "1 Read and measure"
@@ -32,6 +33,8 @@ release the lock immediately before pausing for user input during the
 section walkthrough, reclaim before presenting the next round. Update the
 `--step` label to the section being walked. The skill file is held only
 briefly per round, so a peer agent's work is not blocked.
+
+If `scripts/lock.py` does not exist, skip all lock commands in this method.
 
 ## Principles
 
@@ -146,7 +149,10 @@ Apply the confirmed edits with `StrReplaceFile`. Run `count_tokens.py` again. Re
 
 ### 8. Reconcile with memories (Claude only)
 
-Go through the finalised skill section by section. For each section, compare against the relevant memory files in `C:\Users\Andrew\.claude\projects\c--Users-Andrew-Spem\memory\`.
+Go through the finalised skill section by section. For each section, compare
+against the relevant memory files in the project memory directory (derive
+the path from your working directory — see step 8 of `method-handover.md`
+for the derivation rule).
 
 The skill is the master source — do not silently overwrite it with memory content. But memories may contain golden content discovered through experience that has not yet made it into the skill. The reconciliation is interactive: present each conflict or gap to the user and decide together. Every conflict must be resolved — do not skip.
 
