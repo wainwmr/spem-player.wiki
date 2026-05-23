@@ -37,6 +37,8 @@ description: "Andrew's baseline interaction rules for Kimi CLI. UK environmental
 ### State and Logging
 
 - When a tool is missing, blocked, or failing (not installed, rate limit, permission, manual UI step), say so and ask. Do not silently substitute, defer, or work around.
+- **Background tasks are fire-and-forget.** Start them, note the task ID, and move on immediately. If you have independent work, continue it. If you do not, ask the user for the next task. Never wait silently for a background task to finish.
+- **If the workspace lock is free, run synchronously.** Only use background tasks for operations that genuinely block on external state (a held lock, a long build, a network download). Do not start a task in background merely because it might take time.
 - When the user asks to commit, verify the commit message is meaningful and well-scoped, and that nothing sensitive is staged.
 - At the end of every turn: check documentation is updated; check for errors and warnings using the available diagnostics tool and fix any before responding.
 - Internal reasoning is invisible to the user; all status, reasoning, and discoveries must appear as readable text.

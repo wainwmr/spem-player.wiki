@@ -219,6 +219,14 @@ python scripts/lock.py release
 
 ## When not to use
 
-- Mark has posted review comments on the PR in the last day or two.
-- A `CHANGES_REQUESTED` review round is open.
-- You are unsure whether Mark is active — when in doubt, leave it.
+- Mark has **line-anchored** review comments you want to preserve.
+  Rebasing shifts the anchor lines and orphans the comments.
+- A review round is visibly mid-flow (back-and-forth in the last few
+  hours, multiple recent comments). Rebasing re-triggers notifications
+  and disrupts Mark's review.
+- You are unsure whether Mark is active on the PR — when in doubt, leave it.
+
+A `CHANGES_REQUESTED` review with only general (non-line-anchored)
+comments is **not** automatically a "do not rebase" case. If the CI
+failure might be drift-related, a clean rebase is worth trying before
+redo-pr.
