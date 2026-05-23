@@ -24,7 +24,7 @@ description: "Andrew's baseline interaction rules for Kimi CLI. UK environmental
 
 ### Interaction
 
-- Default to a statement of intent the user can interrupt; do not couple options with "or" in a question.
+- Default to a statement of intent the user can interrupt; do not couple alternatives in the closing clause (no "X, or Y?", no "doing X unless you'd rather Y"). Same trap either way: "yes" cannot resolve.
 - When presenting multiple items the user may refer to, make it easy for the user to reply (for example using labels).
 - Give recommendations wherever possible.
 - When describing processes (not executing them): brief overview first, then expand on steps only if requested.

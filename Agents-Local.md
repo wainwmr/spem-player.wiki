@@ -595,10 +595,24 @@ claim workspace [--method <m>] [--step <s>]
 
 Claim the workspace lock under this agent's name (CLAUDE, KIMI, or COPILOT —
 whichever window you are working in). Blocks until the lock is free (default
-timeout: 5 minutes). Use `--method` and `--step` to label what holds the lock
-(default method: `manual`). Implemented by `python scripts/lock.py claim
-<AGENT> <branch> --method <method> --step <step>`; the legacy positional
-`<operation>` is still accepted.
+`--timeout` 5 minutes; extend it when waiting on another agent's method). Use
+`--method` and `--step` to label what holds the lock (default method:
+`manual`). Run as a background task so the conversation stays live and the
+user can interrupt; the harness notifies you on completion. Implemented by
+`python scripts/lock.py claim <AGENT> <branch> --method <method> --step
+<step>`.
+
+```text
+update lock --step "<n Title>" [--method <m>]
+```
+
+Update the held lock's `step` (and optionally `method`) so the displayed
+state reflects the holder's live progress. Only the lock-holder may update.
+Call this at the start of each step in long methods (`work`, `redo-pr`,
+`publish`); peers waiting on the lock can then read `step` to judge how
+long the wait is likely to be. Implemented by `python scripts/lock.py
+update <AGENT> --step "<n Title>"`; exits 1 if the lock is not held by
+this agent.
 
 ```text
 release workspace

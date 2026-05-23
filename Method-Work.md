@@ -75,11 +75,19 @@ is created and held for the rest of the implementation.
 
 ### 7. Prepare board
 
+```console
+python scripts/lock.py update <AGENT> --step "7 Prepare board"
+```
+
 Run `ensure-fields` (`method-ensure-board-fields.md`) for the ticket; infer
 and set Type, Area, and Difficulty if missing. Set the ticket Status to In
 Progress. If bundling, move the bundled tickets too.
 
 ### 8. Write tests (red)
+
+```console
+python scripts/lock.py update <AGENT> --step "8 Write tests"
+```
 
 Write the tests per Bob's guidance. Run them and confirm they fail. For UI,
 Score, Canvas, Controls, or Audio tickets, verify the behaviour in a real
@@ -89,9 +97,17 @@ the Ohm grammar bundle.
 
 ### 9. Write the fix
 
+```console
+python scripts/lock.py update <AGENT> --step "9 Write fix"
+```
+
 Write the minimal code to make the failing tests pass.
 
 ### 10. Rerun tests (green)
+
+```console
+python scripts/lock.py update <AGENT> --step "10 Rerun tests"
+```
 
 Run the full Vitest suite to catch regressions. Run `npm run lint` and `npx
 tsc --noEmit`. Run e2e tests if Playwright tests were added (`npm run build`
@@ -101,6 +117,10 @@ build`; do not reformat unrelated files. If `origin/main` has moved since
 step 6, rebase onto it now and rerun the full suite.
 
 ### 11. Commit
+
+```console
+python scripts/lock.py update <AGENT> --step "11 Commit"
+```
 
 One commit per coherent thought — the fix, the tests, a trivial refactor.
 Clear message: a `fix:` / `feat:` / `docs:` / `refactor:` prefix, imperative

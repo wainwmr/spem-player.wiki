@@ -67,6 +67,10 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
 
 3. Stash uncommitted changes if present.
 
+   ```console
+   python scripts/lock.py update <AGENT> --step "3 Stash"
+   ```
+
    - Record the hash of the current top stash (if any):
      `git rev-parse stash@{0} 2>$null` (PowerShell) or `git rev-parse stash@{0} 2>/dev/null` (Bash).
 
@@ -75,7 +79,12 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
 
    - Record the new top stash hash after pushing.
 
-4. Rebase current branch onto `origin/main`: `git rebase origin/main`.
+4. Rebase current branch onto `origin/main`.
+
+   ```console
+   python scripts/lock.py update <AGENT> --step "4 Rebase"
+   git rebase origin/main
+   ```
 
 5. Handle rebase failure. If rebase exits non-zero, print
    "Rebase failed. Conflicts detected." and the instructions
@@ -83,13 +92,22 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
    **Stop immediately.** Do not push. Do not restore stash automatically.
    Exit with error.
 
-6. Push to fork: `git push --force-with-lease fork <branch>`.
+6. Push to fork.
+
+   ```console
+   python scripts/lock.py update <AGENT> --step "6 Push to fork"
+   git push --force-with-lease fork <branch>
+   ```
 
    - This keeps your fork in sync. Skip this step if you no longer use the fork.
    - If the push fails, stop. Do not restore the stash until the push is resolved.
      Release the workspace manually once the issue is resolved.
 
 7. Restore stashed changes only if we created one in step 3.
+
+   ```console
+   python scripts/lock.py update <AGENT> --step "7 Restore stash"
+   ```
 
    - Query `git stash list` and verify `stash@{0}` has the message `sync auto-stash`.
    - If it matches, pop it: `git stash pop stash@{0}`.
@@ -102,6 +120,10 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
    to step 8 before releasing the workspace.
 
 8. Check `package-lock.json`.
+
+   ```console
+   python scripts/lock.py update <AGENT> --step "8 Check package-lock"
+   ```
 
    - After the rebase (step 4) and stash restore (step 7), check whether `package-lock.json` changed:
      `git diff --name-only HEAD@{1} HEAD | Select-String package-lock.json`

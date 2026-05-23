@@ -71,6 +71,10 @@ run `git diff --check` to catch leftover conflict markers. `git status
 
 ### 6. Implement changes
 
+```console
+python scripts/lock.py update <AGENT> --step "6 Implement changes"
+```
+
 Make the minimal changes the valid feedback requires. Test-first: a new test
 Mark wants is written failing first; a test he wants rewritten is changed to
 fail against current code first; a code change without test changes still
