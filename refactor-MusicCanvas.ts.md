@@ -1,15 +1,15 @@
-- **Generated:** 2026-05-18 03:25 UTC
-- **Updated:** 2026-05-21 19:25 UTC
-- **Commit:** 5966c8f
+- **Generated:** 2026-05-23 23:07 UTC
+- **Updated:** 2026-05-23 23:07 UTC
+- **Commit:** 3c78980
 - **Scope:** src/ts/MusicCanvas.ts
-- **Target file hash:** 0b899e80dea6de3bbac49a0826b7717f89da581c
+- **Target file hash:** a0d13b54e3cc03f83ecf34d5e4fad689fae043a7664380481e28ad888f131366
 
 ## Summary
 
-- Refactor items: 8
-- Investigation items: 4
-- Bugs filed: 0
-- Audited: 2026-05-21
+- Refactor items: 10
+- Investigation items: 6
+- Bugs filed: 2
+- Audited: 2026-05-23
 
 ## File-level summary
 
@@ -41,18 +41,21 @@ Attack vectors:
 
 - Listener leak on reconnect (`#init()` early return + `.bind(this)` listeners)
 - Duplicate animation loops when `play()` is called multiple times
-- `seek()` throws if `dict` has gaps (ticket #244) — fixed in 5966c8f
-  `probe-seek-undefined.ts`
+- `seek()` throws if `dict` has gaps (ticket #244)
 - `#moveToPosition()` bypasses setters, allowing unvalidated state changes
 - Hardcoded `140` bars in `getMousePos()` and `getTouchPos()` instead of
   `barCount`
+- Hover mutates state via `moveToPosition()` on every mousemove
+- Touch and mouse use inconsistent bar formulas
+- `getTouchPos` hardcodes `part: "all"` preventing individual part selection on mobile
+- `getTouchPos` accesses `targetTouches[0]` without length check
 
 ## Test coverage
 
 When run in isolation:
 
 - `MusicCanvas.ts`: 92.37% statements, 73.91% branch, 82.92% funcs, 94.4% lines
-- Uncovered lines: 123-124, 136, 141, 246-255
+- Uncovered lines: 136, 141, 246-255
 
 Must test:
 
@@ -60,12 +63,15 @@ Must test:
 - `play()` duplicate loop guard (currently untested)
 - `seek()` with empty `dict` entries (ticket #244)
 - `#moveToPosition()` bypassing setters (currently untested)
+- Hover does not mutate state (currently untested)
+- `getTouchPos` returns numeric part matching `getMousePos` (currently untested)
 
 Should test:
 
 - `#init()` reconnect behaviour (lines 140-141)
 - Touch event handling on narrow viewports (ticket #204)
 - `getMousePos()` / `getTouchPos()` bar accuracy against `barCount`
+- Touch and mouse bar consistency at identical coordinates
 
 Skip:
 
@@ -130,6 +136,33 @@ Import sites:
     `window.requestAnimationFrame` but `disconnectedCallback` uses
     `cancelAnimationFrame(this.shimmerLoopId)` without the `window` prefix.
 
+11. `draw()` (line 261) reads global `ranges` and `dict` for the empty-check
+    guard, but uses instance `this.ranges` and `this.dict` in all other
+    methods. The globals and instance properties are the same reference
+    (assigned at line 172-173), so this is an inconsistency, not a runtime
+    bug, but it creates confusion about which source of truth is intended.
+
+12. `#shouldDraw()` (lines 278-285) throttles using `Date.now()` wall-clock
+    time with a 0.01s threshold instead of `requestAnimationFrame` timing.
+    This can drop frames on high-refresh-rate monitors and causes jitter
+    unrelated to the display refresh cycle.
+
+13. `getMousePos` (line 578) and `getTouchPos` (line 617) use different bar
+    formulas. Mouse: `Math.floor((clampedX * 140) / rect.width)`. Touch:
+    `Math.floor(((clampedX - canvasPadding) * 140) / rect.width)`. The same
+    physical coordinate produces a different bar index depending on input
+    method. Probe `probe-musiccanvas-touch-mouse-bar.cjs` confirms 8/10 test
+    positions mismatch.
+
+14. `canvasHovered` (lines 593-596) calls `#moveToPosition()`, mutating
+    `this.choir`, `this.voicePart`, and `this.bar` on every mousemove.
+    This means hovering changes the active position without any click.
+    Confirmed by probe `probe-musiccanvas-hover-state.cjs`.
+
+15. `getTouchPos` (line 616) hardcodes `part: "all"` while `getMousePos`
+    (line 577) computes a numeric part index. Mobile users cannot select
+    individual parts via the canvas.
+
 ## Refactor items
 
 1. Add duplicate-loop guard to `play()` (mirror `MusicControls.ts` `#isLooping`
@@ -150,8 +183,14 @@ Import sites:
 7. `#getMousePos()` and `#getTouchPos()` should use `barCount` instead of the
    hardcoded literal `140`
 
-8. `config.choirs[0]` appears 7 times in this file; evaluate whether all should
-   use `config.choirs[this.recording]` instead
+8. `config.choirs[0]` appears 3 times in this file (lines 177, 205, 573);
+   evaluate whether all should use `config.choirs[this.recording]` instead
+
+9. `draw()` should use instance `this.ranges` and `this.dict` instead of
+   global `ranges` and `dict` for consistency
+
+10. `#shouldDraw()` should use `requestAnimationFrame` delta timing instead of
+    `Date.now()` wall-clock throttle
 
 ## Investigation items
 
@@ -172,6 +211,10 @@ Import sites:
    finding section boundaries. The `ranges` array is the correct data source
    for this operation, per Architecture-Canvas.
 
+5. `getTouchPos` accesses `e.targetTouches[0]` without checking `length`.
+   If a touch is cancelled or interrupted, this throws a TypeError.
+   Confirmed by probe `probe-musiccanvas-empty-touches.cjs`.
+
 ## Already tracked
 
 - **[#203](https://github.com/wainwmr/spem-player/issues/203)** —
@@ -182,14 +225,25 @@ Import sites:
   TypeError when advancing through bars with no notes *(Todo)*
 - **[#245](https://github.com/wainwmr/spem-player/issues/245)** — Duplicate
   animation loops waste CPU and shimmer fails to restart on reconnect *(Todo)*
-- **[#317](https://github.com/wainwmr/spem-player/issues/317)** — Touch drag on
-  canvas triggers rapid state updates *(Todo)*
-- Item [#154](https://github.com/wainwright1000/spem-tools/issues/154) — (Todo) MusicCanvas.ts play() lacks isLooping guard — duplicate rAF loops possible
-- Item [#155](https://github.com/wainwright1000/spem-tools/issues/155) — (Todo) Does moveToPosition() in MusicCanvas.ts cause observable state desync?
-- **[#190](https://github.com/wainwmr/spem-player/issues/190)** — Dead code in
-  MusicCanvasWatcher.ts handleCanvasHover *(Todo)*
-- Item [#51](https://github.com/wainwright1000/spem-tools/issues/51) — (closed — completed) touchmove bound to handleCanvasClick — fixed in PR #319
-- Item [#128](https://github.com/wainwright1000/spem-tools/issues/128) — (Todo) Async reconnect race during #init() may leave listeners on a
-  detached canvas
-- Item [#142](https://github.com/wainwright1000/spem-tools/issues/142) — (Todo) Does MusicCanvas.ts fire invalid position values in
-  music-canvas-hover events?
+- **[#326](https://github.com/wainwmr/spem-player/issues/326)** — Canvas hover
+  mutates active position without click *(Todo)*
+- **[#327](https://github.com/wainwmr/spem-player/issues/327)** — Touch on canvas
+  always selects entire choir instead of individual part *(Todo)*
+- Item [#128](https://github.com/wainwright1000/spem-tools/issues/128) — (Todo)
+  Async reconnect race during #init() may leave listeners on a detached canvas
+- Item [#142](https://github.com/wainwright1000/spem-tools/issues/142) — (Todo)
+  Does MusicCanvas.ts fire invalid position values in music-canvas-hover events?
+- Item [#154](https://github.com/wainwright1000/spem-tools/issues/154) — (Todo)
+  MusicCanvas.ts play() lacks isLooping guard — duplicate rAF loops possible
+- Item [#155](https://github.com/wainwright1000/spem-tools/issues/155) — (Todo)
+  Does moveToPosition() in MusicCanvas.ts cause observable state desync?
+- Item [#156](https://github.com/wainwright1000/spem-tools/issues/156) — (Todo)
+  config.choirs[0] hardcoding — latent divergence risk if recording choir counts
+  differ
+- Item [#158](https://github.com/wainwright1000/spem-tools/issues/158) — (Todo)
+  fireEvent() called on every attribute change — rapid-fire event storm under
+  held keys
+- Item [#193](https://github.com/wainwright1000/spem-tools/issues/193) — (Todo)
+  getTouchPos returns part: all while getMousePos returns numeric part
+- Item [#212](https://github.com/wainwright1000/spem-tools/issues/212) — (Todo)
+  MusicCanvas.ts: getTouchPos crashes when targetTouches is empty
