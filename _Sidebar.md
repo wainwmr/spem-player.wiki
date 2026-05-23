@@ -15,6 +15,7 @@
 - [Pause Work](Method-Pause-Work)
 - [Resume Work](Method-Resume-Work)
 - [Publish](Method-Publish)
+- [Publish Queue](Method-Publish-Queue)
 - [Sync](Method-Sync)
 
 **Bug Hunt**
