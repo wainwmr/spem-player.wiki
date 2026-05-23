@@ -513,9 +513,10 @@ and can be run manually when needed.
 
 ## Agent Coordination Rules
 
-Three agents work in this repository: **Claude** (Claude Code), **Kimi**
-(Kimi CLI), and **Copilot** (VS Code Copilot Chat). Assume you are not
-alone; coordinate via the workspace lock and the method files.
+Three agents work in this repository: **Claude Code** (often shortened to
+Claude), **Kimi Code CLI** (often shortened to Kimi), and **GitHub Copilot**
+(often shortened to Copilot). Assume you are not alone; coordinate via the
+workspace lock and the method files.
 
 Rules to prevent concurrent agents from corrupting shared state. Any agent
 that reads these should surface the relevant rule if the user is about to

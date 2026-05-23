@@ -26,61 +26,34 @@ Record progress in the handover document under `## Session Error Review`.
 
 Check the session had activity worth reviewing:
 
-1. Read `temp/PERMISSIONS.md`. Count how many mutating tool calls (WriteFile, StrReplaceFile, Shell, Agent) were recorded. If zero, record "No activity to review" in the handover document and stop.
-2. Note the current branch: `git branch --show-current`.
-3. Verify `session_audit.py` is available: `python C:/Users/Andrew/.local/bin/session_audit.py --help`. If not found, record the gap and proceed with manual scanning in Step 2.
+1. Note the current branch: `git branch --show-current`.
+2. Verify `session_audit.py` is available:
+   `python C:/Users/Andrew/.local/bin/session_audit.py --help`. If not
+   found, record the gap and stop.
 
 ### Step 2: Collect errors
 
-Gather all failures from the session. The canonical source is the wire.jsonl files in `~/.kimi/sessions/`.
-
-#### Shell failures
+Run the audit against your own agent's session logs. The script supports
+Kimi (`~/.kimi/sessions/`), Claude (`~/.claude/projects/`), and Copilot
+(`%APPDATA%/Code/User/workspaceStorage/.../GitHub.copilot-chat/transcripts/`):
 
 ```console
-python C:/Users/Andrew/.local/bin/session_audit.py --hours 1
+python C:/Users/Andrew/.local/bin/session_audit.py --hours N --agent <kimi|claude|copilot|all>
 ```
 
-This scans `~/.kimi/sessions/` and outputs a JSON file with Shell failures. Read it and list each failure: command, error output, line number in wire.jsonl if available.
+- `--agent` defaults to `all`; pass your own agent name to scope the scan.
+- `--hours` defaults to 72; widen it for low-traffic agents (Copilot is
+  often used less; a week (168) is typical).
 
-#### Other tool failures
+The script pairs tool calls with tool results across the agent-specific
+log format, flags failures (`is_error: true` for any tool; output keyword
+matches only for execute tools — Bash, Shell, run_in_terminal — to avoid
+false positives on file-read content), and writes the full structured
+output to `temp/session_failures.json`. Console output groups failures by
+command pattern.
 
-Write a temporary Python script to scan the current session's wire.jsonl in `~/.kimi/sessions/` for non-Shell tool failures:
-
-```python
-import json, os, glob
-
-session_dir = os.path.expanduser("~/.kimi/sessions")
-files = []
-for root, dirs, filenames in os.walk(session_dir):
-    for f in filenames:
-        if f == "wire.jsonl":
-            path = os.path.join(root, f)
-            files.append((path, os.path.getmtime(path)))
-
-files.sort(key=lambda x: x[1], reverse=True)
-current = files[0][0]
-
-errors = []
-with open(current, "r", encoding="utf-8") as f:
-    for line_num, line in enumerate(f):
-        try:
-            obj = json.loads(line)
-            msg = obj.get("message", {})
-            if msg.get("type") == "ToolResult":
-                payload = msg.get("payload", {})
-                if payload.get("return_value", {}).get("is_error", False):
-                    tool_id = payload.get("tool_call_id", "?")
-                    output = payload.get("return_value", {}).get("output", "")[:200]
-                    errors.append((line_num, tool_id, output))
-        except:
-            continue
-
-print(f"Found {len(errors)} tool failures in {current}")
-for e in errors[:20]:
-    print(f"  line {e[0]}: {e[1]}: {e[2]}")
-```
-
-Run this script. Record the failures in the handover document.
+Read the JSON and list each failure: agent, command, error output. Record
+the list in the handover document.
 
 #### Unexpected results
 
