@@ -49,6 +49,10 @@ python scripts/lock.py release
 
 ## Sources
 
+```console
+python scripts/lock.py update <AGENT> --step "2 Read sources"
+```
+
 Read all of these before proceeding:
 
 - `~/.kimi/skills/user/SKILL.md`
@@ -59,6 +63,10 @@ Read all of these before proceeding:
 - `doc/CONTRIBUTING.md`
 
 ## Preparation
+
+```console
+python scripts/lock.py update <AGENT> --step "3 Map sections"
+```
 
 1. List the current h2 and h3 sections in each source file.
 2. Map each section to the most relevant handler below.
@@ -137,6 +145,10 @@ Include or exclude the Bob/Clive consultation protocol depending on whether Copi
 
 ## Interactive protocol
 
+```console
+python scripts/lock.py update <AGENT> --step "4 Walk through sections"
+```
+
 1. Ask the user: "Are there any specific sections you want to revisit, or shall I walk through all of them?"
 2. If the user names specific sections, jump to those. For all other sections, state "Fast-forward: [section name] — applying previous heuristic" and move on without asking.
 3. If the user says "all", "walk through all", or gives no guidance, visit every section in order.
@@ -147,5 +159,11 @@ Include or exclude the Bob/Clive consultation protocol depending on whether Copi
    - If the heuristic says "adapt", show the adapted text and ask "Confirm or amend?"
    - If the heuristic says "exclude", state what is excluded and why, and ask "Confirm?"
    - If the heuristic says "include new content", show the proposed content and ask "Confirm or amend?"
-5. After all sections are confirmed, assemble the file in the order defined by the handlers and write `~/.github/copilot-instructions.md`.
+5. After all sections are confirmed, update the lock and assemble the file:
+
+   ```console
+   python scripts/lock.py update <AGENT> --step "5 Write file"
+   ```
+
+   Write `~/.github/copilot-instructions.md` in the order defined by the handlers.
 6. Report: "`copilot-instructions.md` written. [N] sections unchanged, [M] sections adapted, [P] sections added."

@@ -91,13 +91,28 @@ For each finding with status `open`, one at a time, labelled NNN-NN:
 For each finding being addressed:
 
 ```console
-python scripts/lock.py claim <AGENT> <branch> --method vera-gate --step "5 Address finding"
+python scripts/lock.py claim <AGENT> <branch> --method vera-gate --step "5a Red"
 ```
 
-Write a failing test that catches the defect (red), then the minimal fix
-(green). Run the full test suite for regressions. Commit, one commit per
-finding, message `fix: <short description> (Vera NNN-NN)`. Set the finding's
-status to `addressed` in `VERA-NNN.md`, commit that, then release the lock.
+Write a failing test that catches the defect.
+
+```console
+python scripts/lock.py update <AGENT> --step "5b Green"
+```
+
+Write the minimal fix and run the full test suite for regressions.
+
+```console
+python scripts/lock.py update <AGENT> --step "5c Commit fix"
+```
+
+Commit, one commit per finding, message `fix: <short description> (Vera NNN-NN)`.
+
+```console
+python scripts/lock.py update <AGENT> --step "5d Update checklist"
+```
+
+Set the finding's status to `addressed` in `VERA-NNN.md`, commit that, then release the lock.
 
 If a finding needs a non-trivial refactor or reveals scope beyond the ticket,
 create a Workbench item and defer rather than expanding scope here.

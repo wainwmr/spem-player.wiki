@@ -77,6 +77,7 @@ Repeat this step for each confirmed PR. Record the outcome as you go.
 #### 3a. Inspect commits
 
 ```console
+python scripts/lock.py update <AGENT> --step "3a Inspect <branch>"
 git log origin/main..<branch> --oneline
 ```
 
@@ -93,6 +94,7 @@ Categorise:
 #### 3b. Checkout
 
 ```console
+python scripts/lock.py update <AGENT> --step "3b Checkout <branch>"
 git checkout <branch>
 ```
 
@@ -101,6 +103,7 @@ git checkout <branch>
 Rebase first, then squash from the rebased position:
 
 ```console
+python scripts/lock.py update <AGENT> --step "3c Squash <branch>"
 git rebase origin/main
 git reset --soft HEAD~<n>
 git commit -m "<agreed commit message>"
@@ -113,6 +116,7 @@ an unexpectedly large staged change.
 #### 3d. Drop a shared commit (if identified in Step 3a)
 
 ```console
+python scripts/lock.py update <AGENT> --step "3d Drop commit <branch>"
 git rebase --onto origin/main <commit-to-drop> <branch>
 ```
 
@@ -123,6 +127,7 @@ Step 3e.
 #### 3e. Rebase (if no squash or drop)
 
 ```console
+python scripts/lock.py update <AGENT> --step "3e Rebase <branch>"
 git rebase origin/main
 ```
 
@@ -135,6 +140,7 @@ If the rebase exits non-zero:
 #### 3f. Push
 
 ```console
+python scripts/lock.py update <AGENT> --step "3f Push <branch>"
 git push --force-with-lease origin <branch>
 ```
 

@@ -76,12 +76,14 @@ document as you go.
 #### 3a. Checkout
 
 ```console
+python scripts/lock.py update <AGENT> --step "3a Checkout <branch>"
 git checkout <branch>
 ```
 
 #### 3b. Squash (if approved in Step 2)
 
 ```console
+python scripts/lock.py update <AGENT> --step "3b Squash <branch>"
 git reset --soft origin/main
 git commit -m "<agreed commit message>"
 ```
@@ -94,6 +96,7 @@ format used by the project (`feat:`, `fix:`, `docs:`, `build:`, etc.).
 #### 3c. Rebase
 
 ```console
+python scripts/lock.py update <AGENT> --step "3c Rebase <branch>"
 git rebase origin/main
 ```
 
@@ -106,6 +109,7 @@ If the rebase exits non-zero:
 #### 3d. Push
 
 ```console
+python scripts/lock.py update <AGENT> --step "3d Push <branch>"
 git push --force-with-lease origin <branch>
 ```
 
