@@ -1,7 +1,7 @@
 # Refactor Report — canvaswatcher.test.ts / MusicCanvasWatcher.ts
 
-- **Generated:** 2026-05-19 14:58 UTC
-- **Updated:** 2026-05-21 19:12 UTC
+- **Generated:** 2026-05-24 13:58 UTC
+- **Updated:** 2026-05-24 13:58 UTC
 - **Commit:** 47780d7
 - **Scope:** src/test/canvaswatcher.test.ts, src/ts/MusicCanvasWatcher.ts
 - **Target file hash:** 88f2e4bc913c8d4f6e4e93f06f9c8cbfe391a3a8e5c9e87d2f641288db79f4ae
@@ -11,7 +11,7 @@
 - Refactor items: 6
 - Investigation items: 2
 - Bugs filed: 0
-- Audited: 2026-05-21
+- Audited: 2026-05-24
 
 ## File-level summary
 
