@@ -157,7 +157,7 @@ New tests added 2026-05-22 (PR #107):
 - [#176](https://github.com/wainwmr/spem-player/issues/176) - `getBarFromTime` and `getTimeFromBar` return 0 at final boundary, breaking audio sync at end of piece (Todo)
 - [#178](https://github.com/wainwmr/spem-player/issues/178) - (Todo) `processLilypond()` accumulates duplicate entries in `dict` on repeated calls — **resolved as side-effect of #107 fix**
 - [#217](https://github.com/wainwmr/spem-player/issues/217) - Split out Lilypond into separate repo (Todo)
-- [#315](https://github.com/wainwmr/spem-player/issues/315) - bar input clamps to 137 but valid maximum is 139 (In Progress) - fix in `lily.ts:340` and `MusicControls.ts:163`
+- [#315](https://github.com/wainwmr/spem-player/issues/315) - (closed — completed) bar input clamps to 137 but valid maximum is 139 (In Progress) - fix in `lily.ts:340` and `MusicControls.ts:163`
 - Item [#55](https://github.com/wainwright1000/spem-tools/issues/55) - (Todo) `lastNote` and `lastDuration` closure state (Spem, Todo)
 - Item [#65](https://github.com/wainwright1000/spem-tools/issues/65) - (Todo) `#(...)` lexification edge cases (Spem, Todo)
 - Item [#138](https://github.com/wainwright1000/spem-tools/issues/138) - (Todo) `barCount` uses `Math.floor(barCount) - 1` in `processLilypond` - the `-1` subtraction is undocumented (Spem, Todo)

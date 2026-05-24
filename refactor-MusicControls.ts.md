@@ -95,7 +95,7 @@ However, all user-facing entry points clamp before reaching the component: `inde
 - Item [#60](https://github.com/wainwright1000/spem-tools/issues/60) — (Todo) Audio load failure handling (Spem, Todo)
 - Item [#121](https://github.com/wainwright1000/spem-tools/issues/121) — (closed — completed) Bar input clamps to 137 but bar 139 is valid (closed — superseded by [#315](https://github.com/wainwmr/spem-player/issues/315))
 - Item [#138](https://github.com/wainwright1000/spem-tools/issues/138) — (Todo) barCount uses Math.floor(barCount) - 1 in processLilypond — the -1 subtraction is undocumented
-- [#315](https://github.com/wainwmr/spem-player/issues/315) — (In Progress) bar input clamps to 137 but valid maximum is 139 (Todo)
+- [#315](https://github.com/wainwmr/spem-player/issues/315) — (closed — completed) bar input clamps to 137 but valid maximum is 139 (Todo)
 - Item [#132](https://github.com/wainwright1000/spem-tools/issues/132) — (Todo) Font loading is render-blocking (Spem, Todo)
 - [#203](https://github.com/wainwmr/spem-player/issues/203) — disconnectedCallback leaves canvas listeners and breaks reconnect (Todo) — same root cause in MusicCanvas.ts
 - [#245](https://github.com/wainwmr/spem-player/issues/245) — Duplicate animation loops waste CPU (Todo) — MusicControls.ts has #isLooping guard; MusicCanvas.ts does not
