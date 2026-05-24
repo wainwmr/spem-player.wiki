@@ -1,17 +1,17 @@
 # Refactor Report: build/buildScores.mjs
 
-- **Generated:** 2026-05-18 09:28 UTC
-- **Updated:** 2026-05-23 22:52 UTC
-- **Commit:** 12bc5b3
+- **Generated:** 2026-05-24 11:26 UTC
+- **Updated:** 2026-05-24 11:26 UTC
+- **Commit:** 564708e
 - **Scope:** build/buildScores.mjs
-- **Target file hash:** 860673a2a30b67d2b6b076b58bc87c54f5e9e24e4166fdd24d24421254e3332a
+- **Target file hash:** 25cc87391a0d8a2ae7702f65c3417e348bfbc909a9f7a243cf5411153ca141a0
 
 ## Summary
 
-- Refactor items: 7
+- Refactor items: 8
 - Investigation items: 4
 - Bugs filed: 0
-- Audited: 2026-05-23
+- Audited: 2026-05-24
 
 ## 1. File-level summary
 
@@ -32,7 +32,7 @@ Consumption path:
 
 ## 2. Code character
 
-The script is procedural and concise (124 lines). It uses a hand-rolled argument parser rather than a library like `minimist` or `commander`. The style is imperative: parse args, construct paths, loop, shell out. No async/await; synchronous `execSync` calls block the event loop for each file.
+The script is procedural and concise (154 lines). It uses a hand-rolled argument parser rather than a library like `minimist` or `commander`. The style is imperative: parse args, construct paths, loop, shell out. No async/await; synchronous `execSync` calls block the event loop for each file.
 
 Emotional indicators: none. The code is straightforward but contains several fragility points around shell command construction, cross-platform assumptions, and argument parsing edge cases.
 
@@ -42,9 +42,9 @@ No TODO / FIXME / HACK / BUG / ARGH markers found in this file.
 
 Attack vectors identified from static analysis:
 
-- Unescaped shell metacharacters in `execSync` strings (lines 78, 90).
-- ~~Hardcoded executable name `python3` (line 90) — not available on all Windows installations.~~ Tracked by #302.
-- Unvalidated user input (`version`, `notation`, `choir`) passed into path construction (lines 64, 107-110).
+- Unescaped shell metacharacters in `execSync` strings (lines 107, 120).
+- ~~Hardcoded executable name `python3` (line 11) — not available on all Windows installations.~~ Tracked by #302.
+- Unvalidated user input (`version`, `notation`, `choir`) passed into path construction (lines 93-94, 136-139).
 - Boolean flag values (`--notation`, `--version`, `--choir` with no value) treated as valid strings.
 
 Probe confirmation (2026-05-23):
@@ -52,6 +52,14 @@ Probe confirmation (2026-05-23):
 - `--notation` with no value produces `lyDir = src/lilypond/Hugh Keyte/true` and fails with "No LilyPond files found matching: ...".
 - `--version` with no value produces `lyDir = src/lilypond/true/early` and fails similarly.
 - `--choir` with no value produces pattern `Choir true.ly` and fails similarly.
+
+Probe confirmation (2026-05-24):
+
+- `--choir` with no value still sets `options.choir` to boolean `true` (probe-parseargs-choir-boolean.cjs).
+- `--notation=` (empty string) silently falls back to default notations `["early", "modern"]` (probe-parseargs-empty-equals.cjs).
+- `--skip-if-missing=false` sets `options["skip-if-missing"]` to truthy string `"false"`, so the flag cannot be explicitly disabled (probe-parseargs-boolean-false.cjs).
+- `needsRebuild` returns `false` for an SVG that is newer than its `.ly` but un-post-processed, causing the script to skip it forever (probe-needsrebuild-unpostprocessed.cjs).
+- `buildScore` still calls `process.exit(1)` on failure, aborting the entire multi-choir build (probe-exit-on-single-failure.cjs).
 
 ## 4. Test coverage
 
@@ -86,38 +94,41 @@ No syntax errors. File encoding is ASCII with CRLF line terminators. ESLint igno
 
 ## 7. Refactor items
 
-1. **Shell command injection risk in `execSync` calls (lines 78, 90).**
+1. **Shell command injection risk in `execSync` calls (lines 107, 120).**
    The `ly` and `svg` paths are interpolated directly into shell command strings without escaping. A file path containing double quotes, backticks, or dollar signs would break or subvert the shell command. Replace string interpolation with `execSync` array form or use `child_process.spawn` with argument arrays.
 
 2. **No input validation for `version`, `notation`, or `choir`.**
    Values from `process.argv` are passed into `lyDir` and `pattern` without sanitisation. Path traversal (`--version=../../`) or invalid characters could produce unexpected behaviour.
 
 3. **No graceful error handling for `execSync` failures.**
-   If `lilypond` or `postprocessSvg.py` exits non-zero on the Nth file, the script throws an unhandled exception. Files 1..N-1 have been generated but not post-processed, leaving `src/scores/` in an inconsistent state.
+   If `lilypond` or `postprocessSvg.py` exits non-zero on the Nth file, the script throws an unhandled exception. Files 1..N-1 have been generated but not post-processed, leaving `src/scores/` in an inconsistent state. Additionally, `stdio: "inherit"` on the `lilypond` call (line 107) means the actual error output goes to the terminal but is not captured in the `Error` object, making programmatic error reporting cryptic.
 
 4. **`parseArgs` does not normalise flag keys.**
    `parseArgs` stores keys exactly as given. The documented flag is `--skip-if-missing` (kebab-case), which works correctly. If a user passes `--skipIfMissing` (camelCase), it is stored as `skipIfMissing` but `checkLilypond` reads `options["skip-if-missing"]`, so the camelCase variant is silently ignored. Consider normalising keys to kebab-case or rejecting unknown flags.
 
-5. **No timeout on `execSync` calls (lines 41, 78, 90).**
+5. **No timeout on `execSync` calls (lines 61, 107, 120).**
    Could hang indefinitely if LilyPond or Python gets stuck.
 
-6. **`process.exit(1)` on first failure aborts entire batch (lines 85, 93, 116).**
+6. **`process.exit(1)` on first failure aborts entire batch (lines 115, 123, 146).**
    One failed choir aborts the entire build. No `--continue` option to build remaining scores.
 
 7. **CRLF line endings.**
    The file uses CRLF line terminators. Should be LF for consistency with other source files.
 
+8. **`parseArgs` cannot disable boolean flags via `=false`.**
+   Passing `--skip-if-missing=false` sets `options["skip-if-missing"]` to the string `"false"`, which is truthy. The script then behaves as if `--skip-if-missing` was passed without a value. There is no mechanism to explicitly set a boolean flag to false.
+
 ## 8. Investigation items
 
 1. **Does lilypond auto-create the output directory?**
-   Line 78 passes `-o "src/scores/${version}/${notation}/"` without first ensuring the directory exists. If lilypond does not auto-create directories on all platforms/versions, the script will fail. Verify and, if needed, add `fs.mkdirSync(..., { recursive: true })`.
+   Line 107 passes `-o "src/scores/${version}/${notation}/"` without first ensuring the directory exists. If lilypond does not auto-create directories on all platforms/versions, the script will fail. Verify and, if needed, add `fs.mkdirSync(..., { recursive: true })`.
    Tracked as Item [#112](https://github.com/wainwright1000/spem-tools/issues/112).
 
-2. **`needsRebuild` ignores postprocessSvg.py changes (lines 53-60).**
+2. **`needsRebuild` ignores postprocessSvg.py changes (lines 83-90).**
    If `postprocessSvg.py` is modified but `.ly` files are unchanged, SVGs will not be rebuilt because only `.ly` mtime is checked. Could lead to stale output.
    Tracked as Item [#136](https://github.com/wainwright1000/spem-tools/issues/136).
 
-3. **`needsRebuild` uses old SVG if previous LilyPond run failed (lines 53-60).**
+3. **`needsRebuild` uses old SVG if previous LilyPond run failed (lines 83-90).**
    If LilyPond fails to generate an SVG but an old one exists, the next run will skip rebuilding if the `.ly` mtime is not newer than the old SVG. Could hide persistent build failures.
    Tracked as Item [#137](https://github.com/wainwright1000/spem-tools/issues/137).
 
@@ -130,7 +141,7 @@ No syntax errors. File encoding is ASCII with CRLF line terminators. ESLint igno
 - [#261](https://github.com/wainwmr/spem-player/issues/261): Add Vitest tests for buildScores.mjs argument parsing (Todo, specified)
 - [#302](https://github.com/wainwmr/spem-player/issues/302): build: buildScores.mjs uses hardcoded python3, breaking on Windows (In Progress)
 - [#303](https://github.com/wainwmr/spem-player/issues/303): build: add prerequisite checks for Python and LilyPond to buildScores.mjs (Todo)
-- [#306](https://github.com/wainwmr/spem-player/issues/306): buildScores.mjs cryptic failure when --notation, --version, or --choir lack values (Todo)
+- [#306](https://github.com/wainwmr/spem-player/issues/306): buildScores.mjs cryptic failure when `--notation`, `--version`, or `--choir` lack values (Todo)
 - Item [#112](https://github.com/wainwright1000/spem-tools/issues/112) — (Todo) Does lilypond auto-create output directories or does buildScores.mjs need to ensure they exist?
 - Item [#136](https://github.com/wainwright1000/spem-tools/issues/136) — (Todo) needsRebuild ignores postprocessSvg.py changes — may produce stale SVG output
 - Item [#137](https://github.com/wainwright1000/spem-tools/issues/137) — (Todo) needsRebuild may reuse stale SVG if a previous LilyPond run failed silently
