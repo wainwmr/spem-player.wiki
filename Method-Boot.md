@@ -49,6 +49,15 @@ This method handles the bootstrap process.
      setting is found, report it. If none, skip silently. File updates
      live when the user toggles the UI, so a fresh read each boot
      reflects current state.
+   - **Surface current conversation context usage** if a readout is
+     discoverable. The agent runs in a finite token window and has no
+     intrinsic introspection of where it is in that window. Probe by
+     capability: invoke `python scripts/context.py` (Claude-supported
+     today; new agents added later are picked up by extending the
+     script, with no caller change). If it prints a line, surface it.
+     If it prints nothing (no discoverable session log), skip silently.
+     Useful at boot to know how much room is left before handover or
+     compaction.
 
 7. Read your own handover file. Read another agent's only for a deliberate
    handoff or recovery, never as your own state. Your files:

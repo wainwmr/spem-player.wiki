@@ -38,8 +38,16 @@ unchanged.
 - `git branch --show-current` is the feature branch for `NNN`.
 - `git status --short` is clean.
 - Expected git state: on the feature branch, clean, not behind `origin/main`.
-  On any mismatch, report what was expected against what was found, and ask
-  the user. Do not proceed on a guess.
+- `git fetch origin` first, then check `git rev-list --count HEAD..origin/main`:
+  - **Zero** — branch is current; proceed.
+  - **Non-zero, clean rebase available** (test with `git rebase origin/main`,
+    no conflicts) — re-rebase silently before proceeding. This is the common
+    case when `origin/main` moved during `redo-pr` step 6 or while waiting
+    for a Vera gate. No user prompt needed.
+  - **Non-zero, rebase conflicts** — abort the rebase, report which files
+    conflicted, and ask the user. Manual resolution required.
+- Other mismatches (wrong branch, dirty tree, branch not for ticket `NNN`):
+  report and ask the user. Do not proceed on a guess.
 - A ticket exists for the change. The branch name `andrew/NNN-...` requires a
   ticket number; if none exists, run `ticket` first.
 
@@ -121,31 +129,46 @@ candidate's own branch.
    python scripts/lock.py claim <AGENT> <branch> --method publish --step "7 Conflict gate"
    ```
 
-3. **Snapshot candidate.** Record `candidate_head=$(git rev-parse HEAD)`.
+3. **Clean up any leftover trial branches** from a prior failed run.
+   All trial branches use the `andrew/trial-<NNN>` (or other-owner) form
+   so they sort with the owner's normal work in branch listings, but the
+   `trial-` segment marks them as transient:
 
-4. **For each Review PR** (call it PR_R, head SHA `R_head`):
+   ```bash
+   git branch | grep -E '/trial-' | xargs -r git branch -D
+   ```
 
-   - Fetch the PR head: `git fetch origin pull/<R_num>/head:trial-R`.
+4. **Snapshot candidate.** Record `candidate_head=$(git rev-parse HEAD)`.
+
+5. **For each Review PR** (call it PR_R, head SHA `R_head`):
+
+   - Fetch the PR head: `git fetch origin pull/<R_num>/head:andrew/trial-fetch-<R_num>`.
    - Create a trial branch from `origin/main`:
-     `git checkout -b trial-publish-<R_num> origin/main`.
+     `git checkout -b andrew/trial-publish-<R_num> origin/main`.
    - Merge PR_R into trial (no commit, no fast-forward):
-     `git merge --no-commit --no-ff trial-R`. If this conflicts, abort the
-     merge (`git merge --abort`) and skip this PR — PR_R itself is stale
-     against `origin/main`, not our problem.
+     `git merge --no-commit --no-ff andrew/trial-fetch-<R_num>`. If this
+     conflicts, abort the merge (`git merge --abort`) and skip this PR —
+     PR_R itself is stale against `origin/main`, not our problem.
    - Merge candidate into trial:
      `git merge --no-commit --no-ff <candidate_head>`. If this conflicts,
      **the candidate is parked** — see step 7b.
    - Abort the merge and discard the trial branch:
-     `git merge --abort; git checkout main; git branch -D trial-publish-<R_num>`.
-   - Delete the fetched ref: `git branch -D trial-R`.
+     `git merge --abort; git checkout main; git branch -D andrew/trial-publish-<R_num>`.
+   - Delete the fetched ref: `git branch -D andrew/trial-fetch-<R_num>`.
 
-5. **No conflicts after all Review PRs are checked.** Release the lock,
+6. **No conflicts after all Review PRs are checked.** Release the lock,
    return to the candidate branch (`git checkout <branch>`), and proceed
    to step 8.
 
+Branch naming rationale: owner prefix (`andrew/`) keeps these visible in
+`branch_tidy` under the owner's set rather than "Skipped (not owner)";
+the `trial-` middle segment makes them obviously transient and
+distinguishable from real ticket branches like `andrew/NNN-...`. Never
+push a trial branch to origin — they are local-only by design.
+
 #### 7b. Park on conflict
 
-If step 4 found a conflict with PR_R:
+If step 5 found a conflict with PR_R:
 
 - Abort and clean up the trial branch as above.
 - `git push fork <branch>` (still under the lock).

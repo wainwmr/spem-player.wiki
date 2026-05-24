@@ -109,6 +109,7 @@ If the rebase exits non-zero:
 - Run `git rebase --abort` to restore the branch to its pre-rebase state.
 - Skip the squash step and proceed to step 3e. Do not leave the repo
   in a mid-rebase state.
+- The branch will be revisited in step 5 (walkthrough resolution).
 
 #### 3c. Squash (if approved in Step 2)
 
@@ -164,31 +165,53 @@ Verify you are on `main` (`git branch --show-current`). Step 3e returns to
 `main` after each branch, so this should always be true. If not, run
 `git checkout main`.
 
-### Step 5: Report
+### Step 5: Conflict-resolution walkthrough (only if step 3 saw conflicts)
+
+For each branch that aborted with conflicts during step 3, in order:
+
+1. Reclaim the lock:
+   `python scripts/lock.py update <AGENT> --step "5 Resolve <branch>"`.
+2. Restart the rebase:
+   `git checkout <branch>; git rebase origin/main`.
+3. Read both sides of each conflicting hunk — what the parked branch
+   intended (commit + diff) versus what `origin/main` now has.
+4. **If a sensible resolution is obvious — including semantic ones —
+   apply it and report**: show both sides and the edit you made so the
+   user can spot-check. The user prefers a recommendation already
+   applied to a puzzle to solve. Bias toward action.
+5. **Only if the conflict is genuinely ambiguous** (semantic
+   incompatibility, two equally plausible readings), surface it
+   briefly and wait for direction.
+6. Finish: `git diff --check`, `git rebase --continue` per hunk, then
+   `git push --force-with-lease origin <branch>`. Return to main and
+   yield as in step 3e.
+
+A branch left unresolved stays on its old base; note it in the step 6
+report.
+
+### Step 6: Report
 
 Summarise in the handover document:
 
 ```markdown
 ## rebase-parked — YYYY-MM-DD HH:MM
 
-| Branch | Squashed | Rebased | Conflicts |
-|--------|----------|---------|-----------|
-| andrew/297-help-icon | yes | yes | none |
-| andrew/298-centre-playhead | no | yes | none |
+| Branch | Squashed | Rebased | Conflicts | Resolved |
+|--------|----------|---------|-----------|----------|
+| andrew/297-help-icon | yes | yes | none | — |
+| andrew/298-centre-playhead | no | yes | none | — |
 ```
 
 Report to the user:
 
 - Which branches were rebased cleanly.
 - Which were squashed before rebasing.
-- Which had conflicts and were skipped (with a note on what conflicted).
-- Whether any branch was already up-to-date (no commits behind `origin/main`
-  after rebase — rare but possible if the branch was rebased recently).
-
-If any branch was skipped due to conflict, suggest next steps: "
-`andrew/293-remove-agents-md` has a conflict in `CONTRIBUTING.md`. Checkout
-the branch and resolve it manually, then `git push --force-with-lease
-origin andrew/293-remove-agents-md`."
+- Which had conflicts and how each was handled (resolved in step 5
+  with a one-line summary of the edit, or left for later with the
+  conflicting file noted).
+- Whether any branch was already up-to-date (no commits behind
+  `origin/main` after rebase — rare but possible if the branch was
+  rebased recently).
 
 Release the workspace:
 

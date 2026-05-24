@@ -47,7 +47,7 @@ Startup is the user's first interaction with the project in a session. It ensure
 
 Context compaction is the primary failure mode for long sessions. A compacted
 agent has lost continuity; a fresh-booted agent never had it. The tooling has
-four defences, and one governing principle.
+five defences, and one governing principle.
 
 **Decisions made cold are worse.** An agent reasoning without the relevant
 context produces shallower, more error-prone work. The defences below exist to
@@ -102,6 +102,20 @@ mismatch the agent reports it and asks the user rather than guessing.
 Boot step 7 reads the agent's own handover file if it exists. If the previous
 session ended cleanly, the handover is already there and resumption is
 immediate.
+
+### 5. Context-usage introspection
+
+`scripts/context.py` reads the running agent's session log directly and
+reports current token usage as both an absolute count and a percentage of the
+assumed auto-compact window. Wired into `method-boot.md` (surfaced on every
+boot) and `~/.local/bin/method-handover.md` (captured in the session-end
+state). Capability-probed — fails silently for agents whose session log is
+not discoverable.
+
+The point is to give the agent an answer to "how much room do I have
+before compaction?" that does not depend on the user looking at the UI
+widget and pasting a percentage. The other defences exist to restore or
+preserve context; this defence lets the agent decide *when* to invoke them.
 
 ---
 

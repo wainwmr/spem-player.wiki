@@ -134,6 +134,7 @@ When executing commands via the Shell tool, choose the highest-ranked approach t
 - Passing free text via inline `--body`, `--message`, `--description` to any CLI tool
 - `findstr` on JSON or UTF-8 files
 - Comma-separated `--json` fields for `gh pr list` — use space-separated, double-quoted fields
+- `echo $?` (or `$LASTEXITCODE`) after a pipe — `$?` is the *rightmost* command's exit code, not the original command's. `cmd | tail; echo $?` shows `tail`'s status (usually 0), masking a non-zero exit from `cmd`. Run `cmd` standalone and check its status, or use `${PIPESTATUS[0]}` in bash / `set -o pipefail`
 
 #### Safe patterns
 

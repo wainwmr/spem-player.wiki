@@ -125,7 +125,7 @@ Run `method-ensure-board-fields.md` for the ticket. If Type, Area, or Difficulty
 
 ### Step 7: Consult Bob
 
-The agent plays both roles.
+The agent plays both roles. Bob's assessment is internal: the agent evaluates the ticket against Bob's criteria, records the resulting concrete actions in the handover, and presents them to the user as a decision. No user input is sought at this step.
 
 Bob gives recommendations on:
 

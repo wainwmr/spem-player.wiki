@@ -85,6 +85,22 @@ Local helper scripts live in two places, depending on scope:
 
 ### Scripts in `scripts/`
 
+### `scripts/context.py`
+
+Report the running agent's current conversation context usage in tokens and
+as a percentage of an assumed auto-compact window (default 1,000,000). Reads
+the agent's session log directly — currently supports Claude Code; new agents
+are added by extending the probe list in the script.
+
+- **When to run**: Boot (already wired into `method-boot.md` step 6),
+  handover (already wired into `~/.local/bin/method-handover.md`), and any
+  time context usage comes up in conversation.
+- **Capability-probed**: prints nothing and exits zero when no discoverable
+  session log exists for the running agent. Cross-agent methods can call it
+  unconditionally.
+- **Flags**: `--window N` override the assumed window;  `--json` for
+  machine-readable output.
+
 ### `scripts/board_maintenance.py`
 
 Detects changes in the GitHub Project board schema (fields, options,
@@ -380,30 +396,6 @@ After a fresh clone, run `npm run build:ohm` before `npm test` or `npm run dev`.
 This generates `src/ohmjs/ly-grammar.ohm-bundle.{js,d.ts}` from the Ohm grammar
 source.
 
-### Skip-Worktree Files
-
-The generated Ohm bundle files are tracked in git (Mark's preference) but have
-`--skip-worktree` set locally so local changes do not pollute `git status`:
-
-- `src/ohmjs/ly-grammar.ohm-bundle.js`
-- `src/ohmjs/ly-grammar.ohm-bundle.d.ts`
-
-Do not commit local versions. If a rebase conflict touches these files, accept
-the upstream version and re-run `npm run build:ohm` if needed.
-
-To check the skip-worktree status:
-
-```console
-git ls-files -v src/ohmjs/ | grep "^S"
-```
-
-To re-apply skip-worktree (for example, after cloning on a new machine):
-
-```console
-git update-index --skip-worktree src/ohmjs/ly-grammar.ohm-bundle.js
-git update-index --skip-worktree src/ohmjs/ly-grammar.ohm-bundle.d.ts
-```
-
 ### Sync Strategy
 
 `main` is rebased onto `origin/main`, not merged. This keeps history linear
@@ -462,6 +454,41 @@ source code.
 If a finding does not meet this definition, it is not a bug. Classify it as
 tooling bug, refactor, investigation, or false positive instead. See
 `wiki/Bug-Hunt-Outcomes.md` for the full 5-outcome guide.
+
+### Filing items vs reporting in chat
+
+When you discover a problem that extends beyond the current task — a
+platform-specific bug, a tooling gap, a method shortcoming, a flaky
+behaviour, a stale doc, an open research question — **file it**, do not
+just describe it to the user in chat. Chat is not persistent storage;
+the user should not have to remember problems across sessions, and the
+agent should not assume "telling the user" is the same as "tracking the
+problem".
+
+Default destinations, in order of preference:
+
+1. **Spem app or upstream methodology** (user-facing in the app, build,
+   tests, or doc/) → ticket via `tests-local/method-ticket.md`.
+2. **Local tooling, process, research question, embedded reminder** →
+   Workbench Meta item via `python scripts/workbench.py add ... --type Meta`.
+3. **Cross-cutting agent behaviour** (something every agent should know
+   in future, or a personal reflex to correct) → memory entry
+   (per-agent) and/or AGENTS-LOCAL edit.
+
+Inform the user of the filing — one short line referencing the item is
+enough ("Filed Workbench #224 for the knip-on-Windows divergence; one
+line of `knip.json` is the immediate fix, tracked separately as
+ticket #338"). Do **not** paste the whole problem description into
+chat: the description lives in the item.
+
+A second pattern: when a follow-up depends on the current item (a
+"deeper investigation" or a "fix later" thread), default to **filing
+both, and cross-referencing** rather than burying the second concern in
+the first item's body or in chat. Cross-reference is cheap, an
+unfilable concern is not.
+
+If in doubt: file it. A redundant item is cheap; a forgotten problem
+is not.
 
 ## Process
 

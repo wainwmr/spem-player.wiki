@@ -26,14 +26,17 @@ Note your working directory before starting the steps. If it contains `spem`
 If a compaction event is extremely imminent there are modifications to this
 method which you should apply (see below).
 
-You cannot currently read your context usage directly, so rely on the user for
-that information.
+Context usage is discoverable per capability. Try `python scripts/context.py`
+first; if it prints a line, use that figure. If it prints nothing (no
+discoverable session log for the running agent), fall back to asking the
+user. Record whichever you obtained in the handover file's session-end state
+so the next session has it.
 
 The user will let you know if this is an emergency handover, but if in doubt,
 ask them.
 
 Assume normal mode unless the user says otherwise (e.g. "compact now!"), or
-they report context usage of 98% or higher.
+the context usage reading is 98% or higher.
 
 ## Agent handover files
 
