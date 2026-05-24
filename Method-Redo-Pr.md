@@ -78,8 +78,13 @@ python scripts/lock.py update <AGENT> --step "6 Implement changes"
 Make the minimal changes the valid feedback requires. Test-first: a new test
 Mark wants is written failing first; a test he wants rewritten is changed to
 fail against current code first; a code change without test changes still
-gets a test that would have caught the issue. Run the full Vitest suite, `npm
-run lint`, and `npx tsc --noEmit`. Run e2e tests if Playwright tests changed.
+gets a test that would have caught the issue.
+
+Run `npm run ci` — the full local pipeline (knip, format:check, lint,
+build:ohm, tsc, build, depcruise, vitest). This mirrors the GitHub Actions
+CI workflow. Do not substitute `npm run test` or a hand-picked subset; the
+gaps are exactly where PRs fail CI. Run e2e tests separately if Playwright
+tests changed.
 
 Commit — new commits on top, do not amend pushed commits; one commit per
 coherent thought; a `fix:` or `refactor:` prefix, imperative mood. After the

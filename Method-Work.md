@@ -112,12 +112,17 @@ Write the minimal code to make the failing tests pass.
 python scripts/lock.py update <AGENT> --step "10 Rerun tests"
 ```
 
-Run the full Vitest suite to catch regressions. Run `npm run lint` and `npx
-tsc --noEmit`. Run e2e tests if Playwright tests were added (`npm run build`
-first; browser binaries installed). If `npm run build` fails on pre-existing
-formatting in unrelated files, verify the production build with `npx vite
-build`; do not reformat unrelated files. If `origin/main` has moved since
-step 6, rebase onto it now and rerun the full suite.
+Run `npm run ci` — the full local pipeline (knip, format:check, lint,
+build:ohm, tsc, build, depcruise, vitest). This mirrors the GitHub Actions
+CI workflow and is the canonical pre-publish gate. Do not substitute
+`npm run test` or hand-picked subsets; the gaps are exactly where PRs
+fail CI. Run e2e tests separately if Playwright tests were added (browser
+binaries must be installed).
+
+If `npm run ci` fails on pre-existing formatting in unrelated files (rare),
+verify the production build with `npx vite build`; do not reformat unrelated
+files. If `origin/main` has moved since step 6, rebase onto it now and rerun
+`npm run ci`.
 
 ### 11. Commit
 
