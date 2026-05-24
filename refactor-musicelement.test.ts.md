@@ -125,5 +125,5 @@ The test name describes logging that does not exist in the source. Either the lo
 
 ## Already tracked
 
-- [#115](https://github.com/wainwmr/spem-player/issues/115) — (In Progress) Extract duplicated waitForEvent test helper to `src/test/helpers.ts`.
+- [#115](https://github.com/wainwmr/spem-player/issues/115) — (closed — completed) Extract duplicated waitForEvent test helper to `src/test/helpers.ts`.
 - Item [#134](https://github.com/wainwright1000/spem-tools/issues/134) — (closed — completed) Is 'bad attribute logs warning' test documenting intended or actual behaviour?

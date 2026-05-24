@@ -90,8 +90,8 @@ However, all user-facing entry points clamp before reaching the component: `inde
 
 ## Already tracked
 
-- [#176](https://github.com/wainwmr/spem-player/issues/176) — getBarFromTime and getTimeFromBar return 0 at final boundary, breaking audio sync at end of piece (Todo)
-- [#298](https://github.com/wainwmr/spem-player/issues/298) — Centre playhead on current note (In Progress)
+- [#176](https://github.com/wainwmr/spem-player/issues/176) — (Review) getBarFromTime and getTimeFromBar return 0 at final boundary, breaking audio sync at end of piece (Todo)
+- [#298](https://github.com/wainwmr/spem-player/issues/298) — (closed — completed) Centre playhead on current note (In Progress)
 - Item [#60](https://github.com/wainwright1000/spem-tools/issues/60) — (Todo) Audio load failure handling (Spem, Todo)
 - Item [#121](https://github.com/wainwright1000/spem-tools/issues/121) — (closed — completed) Bar input clamps to 137 but bar 139 is valid (closed — superseded by [#315](https://github.com/wainwmr/spem-player/issues/315))
 - Item [#138](https://github.com/wainwright1000/spem-tools/issues/138) — (Todo) barCount uses Math.floor(barCount) - 1 in processLilypond — the -1 subtraction is undocumented

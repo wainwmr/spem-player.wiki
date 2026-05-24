@@ -135,7 +135,7 @@ CotE has only 4 tempo entries (`[0, 1, 138, 139]`) versus ALC's 14. `getBarFromT
 
 ## Already tracked
 
-- [#104](https://github.com/wainwmr/spem-player/issues/104) — (Todo) `getBarFromTime` / `getTimeFromBar` tempo calculation may fail at boundaries if `bartime`/`barno` arrays are out of sync.
-- [#176](https://github.com/wainwmr/spem-player/issues/176) — (Todo) `getBarFromTime` and `getTimeFromBar` return 0 at final boundary, breaking audio sync at end of piece.
+- [#104](https://github.com/wainwmr/spem-player/issues/104) — (In Progress) `getBarFromTime` / `getTimeFromBar` tempo calculation may fail at boundaries if `bartime`/`barno` arrays are out of sync.
+- [#176](https://github.com/wainwmr/spem-player/issues/176) — (Review) `getBarFromTime` and `getTimeFromBar` return 0 at final boundary, breaking audio sync at end of piece.
 - Item [#130](https://github.com/wainwright1000/spem-tools/issues/130) — (Todo) HDSQTIME hardcodes ALC tempo calculation for all recordings
 - Item [#119](https://github.com/wainwright1000/spem-tools/issues/119) — (Todo) CotE sparse tempo mapping may reduce interpolation precision

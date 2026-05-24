@@ -152,10 +152,10 @@ New tests added 2026-05-22 (PR #107):
 
 - [#105](https://github.com/wainwmr/spem-player/issues/105) - `dict` global in `lily.ts` has vague name and opaque nested-array type (Todo)
 - [#106](https://github.com/wainwmr/spem-player/issues/106) - `ranges` triple-nested array in `lily.ts` lacks semantic type (Todo)
-- [#107](https://github.com/wainwmr/spem-player/issues/107) - (In Progress) `processLilypond()` mutates global variables instead of returning parsed data — **fixed in PR for this commit**
+- [#107](https://github.com/wainwmr/spem-player/issues/107) - (closed — completed) `processLilypond()` mutates global variables instead of returning parsed data — **fixed in PR for this commit**
 - [#170](https://github.com/wainwmr/spem-player/issues/170) - Protect against grammar/switch divergence in Duration parsing (Todo)
-- [#176](https://github.com/wainwmr/spem-player/issues/176) - `getBarFromTime` and `getTimeFromBar` return 0 at final boundary, breaking audio sync at end of piece (Todo)
-- [#178](https://github.com/wainwmr/spem-player/issues/178) - (Todo) `processLilypond()` accumulates duplicate entries in `dict` on repeated calls — **resolved as side-effect of #107 fix**
+- [#176](https://github.com/wainwmr/spem-player/issues/176) - (Review) `getBarFromTime` and `getTimeFromBar` return 0 at final boundary, breaking audio sync at end of piece (Todo)
+- [#178](https://github.com/wainwmr/spem-player/issues/178) - (closed — completed) `processLilypond()` accumulates duplicate entries in `dict` on repeated calls — **resolved as side-effect of #107 fix**
 - [#217](https://github.com/wainwmr/spem-player/issues/217) - Split out Lilypond into separate repo (Todo)
 - [#315](https://github.com/wainwmr/spem-player/issues/315) - (closed — completed) bar input clamps to 137 but valid maximum is 139 (In Progress) - fix in `lily.ts:340` and `MusicControls.ts:163`
 - Item [#55](https://github.com/wainwright1000/spem-tools/issues/55) - (Todo) `lastNote` and `lastDuration` closure state (Spem, Todo)

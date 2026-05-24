@@ -66,7 +66,7 @@ None identified beyond the items listed in Refactor and Investigation.
 
 ## Already tracked
 
-- [#107](https://github.com/wainwmr/spem-player/issues/107) — (In Progress) `processLilypond()` mutates global variables instead of returning parsed data.
-- [#178](https://github.com/wainwmr/spem-player/issues/178) — (Todo) `processLilypond()` accumulates duplicate entries in `dict` on repeated calls.
+- [#107](https://github.com/wainwmr/spem-player/issues/107) — (closed — completed) `processLilypond()` mutates global variables instead of returning parsed data.
+- [#178](https://github.com/wainwmr/spem-player/issues/178) — (closed — completed) `processLilypond()` accumulates duplicate entries in `dict` on repeated calls.
 - [#105](https://github.com/wainwmr/spem-player/issues/105) — (Todo) `dict` global in `lily.ts` has vague name and opaque nested-array type.
 - [#106](https://github.com/wainwmr/spem-player/issues/106) — (Todo) `ranges` triple-nested array in `lily.ts` lacks semantic type.

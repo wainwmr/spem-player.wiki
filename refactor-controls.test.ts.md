@@ -149,5 +149,5 @@ The bar input `max` is set to `String(barCount)`. If `barCount` is 138 (as `lily
 
 ## Already tracked
 
-- [#115](https://github.com/wainwmr/spem-player/issues/115) — (In Progress) fixed in e660300. Extract duplicated waitForEvent test helper to `src/test/helpers.ts`.
+- [#115](https://github.com/wainwmr/spem-player/issues/115) — (closed — completed) fixed in e660300. Extract duplicated waitForEvent test helper to `src/test/helpers.ts`.
 - Item [#121](https://github.com/wainwright1000/spem-tools/issues/121) — (closed — completed) Bar input clamps to 137 but bar 139 is valid (Workbench).
