@@ -1,15 +1,15 @@
 - **Generated:** 2026-05-23 23:07 UTC
-- **Updated:** 2026-05-23 23:07 UTC
-- **Commit:** 3c78980
+- **Updated:** 2026-05-24 22:15 UTC
+- **Commit:** 9bf58ea
 - **Scope:** src/ts/MusicCanvas.ts
-- **Target file hash:** a0d13b54e3cc03f83ecf34d5e4fad689fae043a7664380481e28ad888f131366
+- **Target file hash:** c870c67a07cb09a359c1bdbe87f1c66f54e35924ce13bb7ddac8ab1efae7c815
 
 ## Summary
 
 - Refactor items: 10
 - Investigation items: 6
-- Bugs filed: 2
-- Audited: 2026-05-23
+- Bugs filed: 0
+- Audited: 2026-05-24
 
 ## File-level summary
 
@@ -54,8 +54,8 @@ Attack vectors:
 
 When run in isolation:
 
-- `MusicCanvas.ts`: 92.37% statements, 73.91% branch, 82.92% funcs, 94.4% lines
-- Uncovered lines: 136, 141, 246-255
+- `MusicCanvas.ts`: 91.86% statements, 75.53% branch, 80.48% funcs, 93.54% lines
+- Uncovered lines: 130, 135, 242-251
 
 Must test:
 
