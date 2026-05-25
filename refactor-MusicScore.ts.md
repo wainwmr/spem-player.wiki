@@ -1,15 +1,15 @@
 - **Generated:** 2026-05-19 19:36 UTC
-- **Updated:** 2026-05-21 18:58 UTC
-- **Commit:** c0b846e
+- **Updated:** 2026-05-25 15:15 UTC
+- **Commit:** 3007812
 - **Scope:** src/ts/MusicScore.ts
-- **Target file hash:** b281439a877acc42ea0c410dc1eaaecab7bf9285f818dbcb764c3a5522e26b7b
+- **Target file hash:** af8dd7a703fd23c8460457071de38a6a2876eec9e2aae24286ca361c3c10c59a
 
 ## Summary
 
-- Refactor items: 8
+- Refactor items: 9
 - Investigation items: 4
 - Bugs filed: 1
-- Audited: 2026-05-21
+- Audited: 2026-05-25
 
 ## File-level summary
 
@@ -201,7 +201,7 @@ out by the `bar > 6` guard).
 **Recommended fix:** use a regular expression:
 `/translate\s*\(\s*([\d.]+)/`.
 
-### 4. `getBars()` treats empty tspans as valid bar numbers
+### 4. `getBars()` treats empty and whitespace-only tspans as valid bar numbers
 
 **Location:** Line 403.
 
@@ -209,10 +209,11 @@ out by the `bar > 6` guard).
 .filter((tspan) => !isNaN(Number(tspan.innerHTML)))
 ```
 
-`Number("")` evaluates to `0`, which passes the filter. Empty `<tspan>` elements
-inside transformed groups produce false bar boundaries at x=0, which are then
+`Number("")` evaluates to `0`, and `Number("  ")` also evaluates to `0`, both
+of which pass the filter. Empty or whitespace-only `<tspan>` elements inside
+transformed groups produce false bar boundaries at x=0, which are then
 suppressed by the `bar > 6` filter. The fix is defensive, not a current
-failure.
+failure. Reconfirmed by probe during 2026-05-25 bug hunt.
 
 **Recommended fix:** add a length check:
 `!isNaN(Number(tspan.innerHTML)) && tspan.innerHTML.trim().length > 0`.
@@ -263,6 +264,28 @@ compiler will insert the `super()` call automatically.
 
 **Recommended fix:** remove both `strokeWidth` assignments.
 
+### 9. `setScoreType()` silently falls back to default on invalid input
+
+**Location:** Lines 410--416.
+
+```typescript
+async setScoreType(s: string) {
+  this.scoreType = s;
+  if (config.scores.indexOf(s) < 0) {
+    this.scoreType = config.scores[0];
+  }
+  await this.#loadScore();
+}
+```
+
+Invalid score types (e.g., via direct attribute manipulation or malformed URLs)
+are silently corrected to the default. No error is logged, no event is fired,
+and the caller has no signal that the requested type was rejected.
+
+**Recommended fix:** log a `console.warn` when falling back, or reject the
+invalid value without reloading. Consider firing an event so `index.ts` can
+surface the error to the user.
+
 ## Investigation items
 
 ### A. Rapid choir-switching race condition
@@ -288,6 +311,10 @@ zero duplicates were found. The only duplicate bar number is bar 8 appearing
 three times (once at the real position, twice at x~1.48 from tenor clef
 artifacts), which is correctly filtered out by the `x > 6` guard.
 
+Reconfirmed during 2026-05-25 bug hunt: `bars.length` test expects 139, which
+matches the 137 detected bar numbers plus the two boundary values (0 and
+svgWidth). No duplicate positions are produced by current SVGs.
+
 ### C. Malformed or missing viewBox handling
 
 **Status:** resolved. Tracked as Item [#64](https://github.com/wainwright1000/spem-tools/issues/64).
@@ -297,7 +324,8 @@ artifacts), which is correctly filtered out by the `x > 6` guard.
 cause `svgWidth` and `svgHeight` to be parsed as `0` instead of the correct
 values. Missing or malformed viewBox produces NaN, which propagates to
 `getBars()`, `scrollSmooth()`, and `#createClefOverlay()`. LilyPond emits valid
-viewBox strings, so this is a defensive gap.
+viewBox strings, so this is a defensive gap. Reconfirmed by probe during
+2026-05-25 bug hunt (`probe-viewbox-parse.cjs`).
 
 **Recommended fix:** Extract viewBox parsing into `parseViewBox()` helper.
 Validate: attribute exists, 4 parts, all numeric, positive dimensions. Return
@@ -317,7 +345,8 @@ returns `bars[1]` (the first bar with x > cursorpt.x), which sets bar = 1.
 Bar 0 (the intro bar) is unreachable via click.
 
 Probe `probe-introbar-click.ts` confirmed: clicks at 0 < x < bars[1] map to
-bar 1, not bar 0.
+bar 1, not bar 0. Reconfirmed by probe during 2026-05-25 bug hunt
+(`probe-intro-bar-click.cjs`).
 
 ## Already tracked
 
