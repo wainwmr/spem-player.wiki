@@ -848,6 +848,39 @@ wait.** Specifically:
 This is the single most-violated rule in inter-agent coordination.
 The wait IS the work — and once it returns, finish the step list.
 
+#### Shell timeout must exceed lock timeout
+
+Every agent runs `lock.py` from a shell tool that has its own
+process-kill timeout. **That shell timeout MUST exceed `lock.py`'s
+`--timeout`** (default 300s), otherwise the shell kills the Python
+process before its own timeout fires and the result is unpredictable:
+the claim may have been granted just before the kill (output lost,
+agent thinks claim failed), or the agent may be left as a stale queue
+entry that blocks subsequent peers.
+
+Per-agent shell-timeout setting for `lock.py` calls:
+
+- Default `lock.py --timeout` is 300s.
+- Shell timeout for any `lock.py claim` call: **at least 310s**.
+- If an agent's harness defaults to a shorter shell timeout (Kimi's
+  default is ~60s as of 2026-05-25), the agent MUST pass an explicit
+  `timeout_seconds` of 310 or higher when invoking `lock.py claim`.
+
+#### After `err=True` on a claim, ALWAYS run `lock.py status` before proceeding
+
+If a `lock.py claim` call returns a non-zero exit code with little or
+no output, you cannot tell from the call alone whether:
+
+- The claim was actually granted but the success message was lost to a
+  shell kill (you DO hold the lock), or
+- The claim never ran far enough to grant (you DO NOT hold the lock,
+  and may have a stale queue entry).
+
+Always disambiguate by running `python scripts/lock.py status` next.
+If the holder is yourself, you have the lock — proceed and release as
+normal. If the holder is someone else (or nothing), you do NOT have
+the lock — do NOT mutate the workspace; re-claim cleanly first.
+
 ```text
 update lock --step "<n Title>" [--method <m>]
 ```
