@@ -848,23 +848,21 @@ wait.** Specifically:
 This is the single most-violated rule in inter-agent coordination.
 The wait IS the work — and once it returns, finish the step list.
 
-#### Shell timeout must exceed lock timeout
+#### Setting shell timeouts for `lock.py claim` calls
 
-Every agent runs `lock.py` from a shell tool that has its own
-process-kill timeout. **That shell timeout MUST exceed `lock.py`'s
-`--timeout`** (default 300s), otherwise the shell kills the Python
-process before its own timeout fires and the result is unpredictable:
-the claim may have been granted just before the kill (output lost,
-agent thinks claim failed), or the agent may be left as a stale queue
-entry that blocks subsequent peers.
+- When you spawn a shell to run `python scripts/lock.py claim`, set
+  the shell's timeout to **600s or more**.
+- `lock.py` has its own internal timeout of 590s (default). The 10s
+  gap lets `lock.py` print its clean timeout message and narration
+  before the shell kills the process.
+- Do not rely on your harness's default. Each agent controls its
+  shell TTL per call; harness defaults are typically too short
+  (60s–300s).
 
-Per-agent shell-timeout setting for `lock.py` calls:
-
-- Default `lock.py --timeout` is 300s.
-- Shell timeout for any `lock.py claim` call: **at least 310s**.
-- If an agent's harness defaults to a shorter shell timeout (Kimi's
-  default is ~60s as of 2026-05-25), the agent MUST pass an explicit
-  `timeout_seconds` of 310 or higher when invoking `lock.py claim`.
+These are fallbacks for the rare case the lock is held for nearly
+10 minutes. In normal operation, queue handovers last only seconds —
+the workflow is designed around frequent short handovers, and the
+user is monitoring.
 
 #### After `err=True` on a claim, ALWAYS run `lock.py status` before proceeding
 
