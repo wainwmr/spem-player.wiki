@@ -467,9 +467,11 @@ Systematic, repeatable logic-error hunts across the Spem Player codebase. Every
 source file (or homogeneous file group) is periodically deep-scanned for bugs,
 tooling breakages, refactoring opportunities, and suspicious patterns requiring
 investigation. Findings are classified into five buckets per
-`wiki/Bug-Hunt-Outcomes.md`; tickets are created for real bugs, and
-Workbench items (type=Spem) are created for investigations. Everything is
-recorded in per-file refactor reports.
+`wiki/Bug-Hunt-Outcomes.md` (Bug, Tooling Bug, Refactor, Investigation,
+False Positive). Tickets are created for bugs and tooling bugs; Workbench
+items (type=Spem) are created for investigations and later resolved via
+`method-investigate.md`. Refactor items and false positives are recorded in
+per-file refactor reports only.
 
 Refactor reports describe reality (what the code does, what is wrong with it).
 Architecture pages describe intent (how the system should work). Both are
@@ -535,8 +537,10 @@ The bug hunt method has seven submethods which run sequentially:
   Bug, Tooling Bug, Refactor, Investigation, False Positive. Bob consulted on
   borderline cases.
 
-- **Ticket** — creates GitHub issues for confirmed bugs; creates Workbench items
-  (type=Spem) for investigations.
+- **Ticket** — creates GitHub issues for confirmed bugs and tooling bugs;
+  creates Workbench items (type=Spem) for investigations. These Workbench items
+  are later resolved via `method-investigate.md` using the same 5-bucket
+  taxonomy.
 
 - **Report** — writes or updates the per-file refactor report in `wiki/`.
 - **Tidy** — updates `bughunt-queue.json` (`last_run`, clears `status`, pushes

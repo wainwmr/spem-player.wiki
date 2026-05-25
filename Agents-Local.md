@@ -963,9 +963,12 @@ unsure whether a finding is architecture-worthy, update the page.
 investigate [<item-number>]
 ```
 
-Run a single Workbench investigation: pick a question-form Spem item (or the
-one given), gather read-only evidence, write a conclusion, and record the
-outcome. See `tests-local/method-investigate.md`.
+Resolve a Workbench Spem item that was created during bug-hunt classify
+(Investigation bucket). Gather read-only evidence, classify the outcome using
+the same 5-bucket taxonomy as `wiki/Bug-Hunt-Outcomes.md` (Bug, Tooling bug,
+Refactor, False positive, or Inconclusive), and record the result in the
+refactor report and the closed Workbench item. See
+`tests-local/method-investigate.md`.
 
 ```text
 audit-refactor-reports

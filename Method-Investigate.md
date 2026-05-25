@@ -4,10 +4,13 @@ Run a single investigation from the Workbench and record the outcome.
 
 ## When to Use
 
-Pick up a Workbench Spem item whose source is `bug hunt: <filename>` (or similar)
-and whose title is phrased as a question or uncertainty. These items have an
-**Evidence needed** prompt in the report's investigation section that tells you
-what to check.
+This method is part of the bug-hunt ecosystem. It resolves Workbench Spem items
+that were created during bug-hunt **Classify** when a finding was too
+suspicious to discard but not confirmed enough to ticket. The item's `Source`
+field gives the originating file (for example, `bug hunt: MusicScore.ts`).
+
+These items have an **Evidence needed** prompt in the refactor report's
+"Investigation items" section that tells you exactly what to check.
 
 Good times to run an investigation:
 
@@ -49,14 +52,38 @@ fix normally.
    If the evidence requires a temporary instrumented file, write it to
    `probes/` (excluded from git). Delete it when done.
 
-5. **Write a conclusion.** One of:
-   - `Confirmed bug: <one-line description of what goes wrong and when.>`
-   - `Not a bug: <one-line explanation of why the concern is unfounded.>`
+5. **Write a conclusion.**
+
+   Use the same 5-bucket taxonomy as `wiki/Bug-Hunt-Outcomes.md`. The
+   investigation resolves a Workbench item that bug hunt classified as
+   **Investigation**; the conclusion maps it to its true category.
+
+   Follow the decision guide from `wiki/Bug-Hunt-Outcomes.md`:
+
+   ```text
+   Is it currently breaking something the user can observe?
+     Yes → Bug
+   Is it currently breaking the build, tests, or CI?
+     Yes → Tooling bug
+   Is it wrong but works for now, and you are confident?
+     Yes → Refactor
+   Is it a linter or formatter complaint, or actually fine on reflection?
+     Yes → False positive
+   None of the above and evidence is still insufficient?
+     → Inconclusive
+   ```
+
+   Conclusion formats:
+
+   - `Bug: <one-line description of the user-visible failure and when it occurs.>`
+   - `Tooling bug: <one-line description of the build, test, or CI breakage.>`
+   - `Refactor: <one-line description of the structural improvement.>`
+   - `False positive: <one-line explanation of why the concern is unfounded.>`
    - `Inconclusive: <what additional evidence is needed and why it is hard to obtain.>`
 
-   Before writing `Confirmed bug`, verify the finding meets the definition of
-   `bug` in `AGENTS-LOCAL.md`. If it does not, use `Not a bug` or `Inconclusive`
-   instead.
+   Before writing `Bug`, re-read the definition in `AGENTS-LOCAL.md`
+   (Issues, Tickets, and Items > Bug definition). If the finding does not meet
+   it, downgrade to `Tooling bug`, `Refactor`, or `False positive`.
 
 6. **Record the outcome.**
 
@@ -69,24 +96,37 @@ fix normally.
       Then add the conclusion via the GitHub issue API or by editing the
       issue body manually at `https://github.com/wainwright1000/spem-tools/issues/<N>`.
 
-   b. Update the refactor report's investigation item in-place:
+   b. Update the refactor report in-place:
 
-      - Append a **Resolution** line directly under the item:
-        `**Resolved YYYY-MM-DD:** <conclusion>.`
+      - Under the matching **Investigation item**, append a **Resolution**
+        line: `**Resolved YYYY-MM-DD:** <conclusion>.`
+
+      - If the conclusion is `Refactor`, add the item to the
+        **Refactor items** section. Keep the same concise style as existing
+        items (imperative sentence, reference the location if non-obvious).
 
       - The Workbench back-link in "Already tracked" stays as-is. If for any
         reason it is in plain-text form (`Workbench #NNN`), convert it to the
         linked format: `Item [#NNN](https://github.com/wainwright1000/spem-tools/issues/NNN)`.
+        If the back-link is missing entirely, add it to "Already tracked" in
+        linked form.
 
-   c. If the conclusion is `Confirmed bug`, re-verify against the definition in
-      `AGENTS-LOCAL.md` one final time, then file a board ticket:
+   c. If the conclusion is `Bug` or `Tooling bug`, file a board ticket:
 
       ```console
       python scripts/ticket.py "<title>" --type bug --body "<body>"
       ```
 
+      For `Tooling bug`, set `Area=Tooling`.
+
       Link the ticket number in the resolution line:
-      `**Resolved YYYY-MM-DD:** Confirmed bug — filed as board ticket #NNN.`
+      `**Resolved YYYY-MM-DD:** Bug — filed as board ticket #NNN.`
+      or
+      `**Resolved YYYY-MM-DD:** Tooling bug — filed as board ticket #NNN.`
+
+   d. If the conclusion is `Refactor` or `False positive`, no board ticket is
+      filed. The outcome is recorded in the refactor report and the closed
+      Workbench item only.
 
 7. **Commit the report update.**
 
@@ -115,14 +155,17 @@ fix normally.
    python scripts/lock.py release
    ```
 
-8. **Update HANDOVER.** Note the investigation item number, the conclusion,
-   and whether a board ticket was filed.
+8. **Update HANDOVER.** Note the investigation item number, the conclusion
+   (Bug / Tooling bug / Refactor / False positive / Inconclusive), and whether
+   a board ticket or refactor report update was produced.
 
 ## Output Format
 
 When reporting completion, say:
 
 ```text
-Investigation <N> resolved: <Confirmed bug | Not a bug | Inconclusive>
+Investigation <N> resolved: <Bug | Tooling bug | Refactor | False positive | Inconclusive>
 <One sentence summary.>
-<If confirmed: Board ticket #NNN filed.>
+<If bug or tooling bug: Board ticket #NNN filed.>
+<If refactor: Added to refactor-<filename>.md.>
+```

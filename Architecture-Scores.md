@@ -88,11 +88,16 @@ The grammar is defined in `src/ohmjs/ly-grammar.ohm`. `npm run build:ohm` compil
 
 ### Data structures
 
-`processLilypond()` produces three global mutable data structures:
+`processLilypond()` returns a `LilypondData` struct containing the parsed
+output of a run, and populates the module-level `scores` map. The
+returned struct contains:
 
-- **`scores`** — a dictionary mapping `"notes" + choirName + partName` keys to arrays of `Component` objects (`Note`, `Rest`, `BarLine`). This is the raw AST per choir/part.
 - **`dict`** — a sparse array indexed by musical position in hemidemisemiquavers (1/64th notes, or `sfths`). `dict[pos]` contains all notes that start at that position, across all choirs and parts. Used by the canvas for false-relation detection.
 - **`ranges`** — a triple-nested array: `ranges[choir][part]` yields an array of `{ from, to }` objects describing contiguous singing sections. Used by the canvas to draw coloured rectangles.
+- **`barCount`** — the total bar count derived from the parsed music. Also assigned to the module-level `barCount` export for `MusicControls.ts` backward compatibility (HACK).
+- **`frLocations`** — the false-relation locations identified by `detectFalseRelations()`.
+
+`scores` remains a module-level export — a dictionary mapping `"notes" + choirName + partName` keys to arrays of `Component` objects (`Note`, `Rest`, `BarLine`). This is the raw AST per choir/part.
 
 ### Position units
 
@@ -100,18 +105,21 @@ The parser measures time in `sfths` (semi-quaver fractions, or 1/64th notes). A 
 
 ### processLilypond() pipeline
 
-1. Match the entire `spem.ly` source against the Ohm grammar.
-2. Run the semantics `parse()` operation to populate `scores`.
-3. For each choir and part, iterate through the `Component` array:
+1. Match the entire `spem.ly` source against the Ohm grammar. Throws on failure.
+2. Run the semantics `parse()` operation to populate the module-level `scores` map.
+3. For each choir and part, iterate through the `Component` array, building up local `dict` and `ranges` for this call:
    - On `Note`: record start position in `dict`, advance position by note duration, track active notes for false-relation detection.
    - On `Rest`: if currently inside a singing section, close the range and push it to `ranges`.
 4. After all choirs/parts, run `detectFalseRelations()` on the active-notes map.
+5. Return `{ dict, ranges, barCount, frLocations }` as `LilypondData`.
 
-### Global mutation issues
+### Remaining global state
 
-`processLilypond()` mutates the global `dict`, `ranges`, and `scores` variables. It does not return parsed data. Calling it multiple times appends duplicate entries to `dict`. See [#178](https://github.com/wainwmr/spem-player/issues/178).
+`scores` and `barCount` remain module-level. `barCount` is also part of the returned `LilypondData`; the module-level export is retained for `MusicControls.ts` backward compatibility (HACK).
 
-`dict` and `ranges` are typed as nested arrays without semantic names. See [#105](https://github.com/wainwmr/spem-player/issues/105) and [#106](https://github.com/wainwmr/spem-player/issues/106).
+`dict` and `ranges` named aliases for the nested arrays remain deferred pending [#105](https://github.com/wainwmr/spem-player/issues/105) and [#106](https://github.com/wainwmr/spem-player/issues/106).
+
+[#178](https://github.com/wainwmr/spem-player/issues/178) (repeated `processLilypond()` calls appended duplicate entries to `dict`) was resolved as a side effect of [#107](https://github.com/wainwmr/spem-player/issues/107) — each call now builds `dict` and `ranges` from fresh local variables.
 
 ### Testing
 
