@@ -8,73 +8,192 @@ numbered checklist of findings. The gate iterates until every critical and
 important finding is resolved or explicitly deferred.
 
 The gate claims the workspace lock only around its commits and releases it
-between them; running the toolkit and evaluating findings need no lock. Every
-claim records the method (`vera-gate`) and step.
+between them; running the toolkit, posting comments, and evaluating findings
+need no lock. Every claim records the method (`vera-gate`) and step.
 
-## VERA-NNN.md — the checklist file
+## Two files, two comments per cycle
 
-The checklist lives at the root of the feature branch. Its presence signals
-the gate is in progress; its absence signals Vera is satisfied (or was never
-invoked).
+A Vera **cycle** is one invocation of the gate — once during initial work
+(`Mode: work`), and once more per PR rework (`Mode: redo-pr`). Each cycle
+produces two files on the branch and two comments on the ticket/PR:
+
+- **`VERA-NNN-ORIGINAL.md`** — verbatim raw output from the first pass of
+  agents. Created once per cycle, immediately after pass 1 completes. Posted
+  to the ticket as a comment titled `VERA-NNN Original Report (cycle K)`.
+
+- **`VERA-NNN.md`** — the running synthesis. Grows through the cycle as
+  Bob triages findings, the agent addresses or defers, and re-runs of the
+  toolkit add new findings inline. Posted at close-out as
+  `VERA-NNN Final Synthesis (cycle K)`.
+
+Both files live at the branch root and are deleted at close-out (the
+comments are the durable record). Their presence signals the gate is in
+progress; their absence signals Vera is satisfied (or was never invoked).
+
+## Cycle counter
+
+`K` is determined at the start of the gate by counting prior
+`VERA-NNN Original Report` comments on the ticket:
+
+```console
+K=$(gh issue view <NNN> --repo wainwmr/spem-player --json comments \
+    --jq '[.comments[] | select(.body | test("^# VERA-<NNN> Original Report"))] | length')
+K=$((K + 1))
+```
+
+First gate invocation: `K=1`. After a redo-pr rework that re-runs the gate:
+`K=2`. And so on.
+
+## File formats
+
+### `VERA-NNN-ORIGINAL.md`
 
 ```markdown
-# VERA-NNN Review Checklist
-Mode: work | redo-pr
-PR: #NNN          (redo-pr only; omit for work)
+# VERA-NNN Original Report (cycle K)
+
+Mode: work (Vera ran during initial development, before PR open)
+Cycle: K
+Generated: YYYY-MM-DD HH:MM
+
+See also: [Final Synthesis (cycle K)](LINK_TO_BE_ADDED_AT_CLOSE_OUT)
+(Earlier cycles: [Synthesis (cycle K-1)](...), ...)
+
+## Raw agent reports (pass 1)
+
+### code-reviewer
+
+> [verbatim agent prose, block-quoted in full]
+
+### pr-test-analyzer
+
+> [verbatim agent prose]
+
+### silent-failure-hunter
+
+> [verbatim agent prose]
+
+### type-design-analyzer
+
+> [verbatim agent prose]
+
+### comment-analyzer
+
+> [verbatim agent prose]
+```
+
+`Mode:` parenthetical wording:
+
+- `work (Vera ran during initial development, before PR open)`
+- `redo-pr (Vera re-ran after PR rework, before re-publish)`
+
+If `K > 1`, list cross-links to all earlier cycles' Final Syntheses in the
+"Earlier cycles" line. The Final Synthesis link is left as
+`LINK_TO_BE_ADDED_AT_CLOSE_OUT` until step 7 fills it in.
+
+### `VERA-NNN.md`
+
+```markdown
+# VERA-NNN Final Synthesis (cycle K)
+
+Mode: work (Vera ran during initial development, before PR open)
+Cycle: K
 Generated: YYYY-MM-DD HH:MM
 Last run:  YYYY-MM-DD HH:MM
+
+See also: [Original Report (cycle K)](LINK_TO_BE_FILLED_AFTER_ORIGINAL_POSTED)
+(Earlier cycles: [Synthesis (cycle K-1)](...), ...)
+
+## Summary
+
+[One short paragraph — at most a few sentences. Be candid about what you
+didn't expect, or what you otherwise find noteworthy. Mention how many
+passes the cycle took, and whether a final re-run was skipped (and why).]
 
 ## Findings
 
 ### NNN-01 — [severity] Short title
-Agent: [agent name]
-File: [file:line if applicable]
-Status: open | addressed | deferred
-Notes: [fix applied, or reason for deferral]
+
+> **agent-name, file:line:**
+> [Vera's finding, verbatim or close-paraphrased, quoted]
+
+**Bob's triage:** [verdict in one sentence — real defect / defensive nit /
+pre-existing / not applicable, plus address now / defer (destination) /
+reject (one-line defence)]
+
+**Resolution:** [final state — addressed (commit hash) / deferred to Item
+#NNN / rejected (reason)]
 ```
 
-Severity values: critical, important, suggestion. Only critical and important
-findings require resolution or deferral; suggestions are noted but do not
-block the gate.
+Severity values: critical, important, suggestion. Only critical and
+important findings require resolution or deferral; suggestions are noted
+but do not block the gate.
+
+Cross-link discipline:
+
+- The "Earlier cycles" line lists Synthesis comments from cycles 1..K-1
+  (none on the first cycle).
+- The Original Report's "See also: Final Synthesis" link is filled in at
+  close-out by editing the comment (`gh issue edit`).
 
 ## Steps
 
 ### 1. Detect session state
 
 ```console
-git ls-files VERA-NNN.md
+git ls-files VERA-NNN.md VERA-NNN-ORIGINAL.md
 ```
 
-- File present: a prior session ran the toolkit and left unresolved findings.
-  Load it and skip to step 4.
-- File absent: this is the first run. Proceed to step 2.
+- Either file present: a prior session ran the toolkit. Load both, count
+  passes completed, and skip to step 4 (evaluation) or step 6 (re-run)
+  depending on how many findings remain open.
+- Both absent: this is the first run of the cycle. Determine cycle counter
+  `K` (see "Cycle counter" above) and proceed to step 2.
 
-### 2. Run the toolkit
+### 2. Run the toolkit (pass 1)
 
 Launch all five agents in parallel against the branch diff. Pass the branch
-name and repo so each can fetch the diff via `gh pr diff` (if a PR exists) or
-`git diff origin/main...HEAD` (pre-PR). Wait for all five to complete.
+name and repo so each can fetch the diff via `gh pr diff` (if a PR exists)
+or `git diff origin/main...HEAD` (pre-PR). Wait for all five to complete.
 
-### 3. Generate VERA-NNN.md
+### 2a. Post the Original Report
 
-Collect every critical and important finding from all five agents. Number them
-NNN-01, NNN-02, and so on (NNN is the ticket number). Record suggestions too,
-marked as such. Write `VERA-NNN.md` to the branch root and commit it:
+Compile the five agents' verbatim prose into `VERA-NNN-ORIGINAL.md` using
+the format above. Post it as a ticket comment, then commit the file:
+
+```console
+python "$USERPROFILE/.local/bin/gh_safe_post.py" issue-comment \
+    --repo wainwmr/spem-player <NNN> VERA-NNN-ORIGINAL.md
+python scripts/lock.py claim <AGENT> <branch> --method vera-gate --step "2a Original Report"
+git checkout <branch>
+git add VERA-NNN-ORIGINAL.md
+git commit -m "chore: add Vera original report for #NNN (cycle K)"
+git checkout main
+python scripts/lock.py release
+```
+
+Note the comment URL — the synthesis will link back to it at close-out.
+
+### 3. Generate VERA-NNN.md synthesis stub
+
+Collect every critical and important finding from all five agents into the
+synthesis format above. Number them NNN-01, NNN-02, and so on. Record
+suggestions too, marked as such. Leave the Summary paragraph as a
+placeholder; it is finalised at close-out when you know how the cycle
+actually went.
 
 ```console
 python scripts/lock.py claim <AGENT> <branch> --method vera-gate --step "3 Generate VERA-NNN.md"
 git checkout <branch>
 git add VERA-NNN.md
-git commit -m "chore: add Vera checklist for #NNN"
+git commit -m "chore: add Vera synthesis stub for #NNN (cycle K)"
 git checkout main
 python scripts/lock.py release
 ```
 
-The `git checkout <branch>` at the start re-enters the feature branch
-(the calling agent left the workspace on `main` per the lock-FREE
-invariant), and the `git checkout main` at the end returns to it before
-the release. The same pattern is used on every subsequent claim within
-this method.
+The `git checkout <branch>` at the start re-enters the feature branch (the
+calling agent left the workspace on `main` per the lock-FREE invariant),
+and the `git checkout main` at the end returns to it before the release.
+The same pattern is used on every subsequent claim within this method.
 
 Report a summary to the user: total findings by severity.
 
@@ -82,8 +201,8 @@ Report a summary to the user: total findings by severity.
 
 For each finding with status `open`, one at a time, labelled NNN-NN:
 
-1. Present the finding to the user verbatim (title, severity, file,
-   notes, fix candidates) so the user sees what Vera actually said.
+1. Present the finding to the user verbatim (title, severity, file, the
+   quoted agent text) so the user sees what Vera actually said.
 
 2. Consult Bob to evaluate the finding. Bob plays a sceptic, not a
    rubber-stamp. He does not accept Vera's classification at face value.
@@ -91,47 +210,37 @@ For each finding with status `open`, one at a time, labelled NNN-NN:
 
    - **Real defect, or defensive nit?** A real defect is a bug per the
      project's definition: an observable failure during normal use. A
-     defensive nit is a class-of-bug worry with no current
-     manifestation. File defensive nits as a Workbench item or refactor
-     report entry; do not fix them here.
+     defensive nit is a class-of-bug worry with no current manifestation.
+     File defensive nits as a Workbench item or refactor report entry;
+     do not fix them here.
    - **Caused by this diff, or merely exposed by it?** If the finding
      describes a pre-existing failure mode this diff did not introduce,
      it is out of scope for this PR. It belongs in the refactor report
      for the affected file and, if actionable, a separate ticket.
-   - **Proportionate fix?** Vera sometimes proposes refactors larger
-     than the defect warrants. Bob considers the minimal change that
-     makes the finding go away without expanding scope.
+   - **Proportionate fix?** Vera sometimes proposes refactors larger than
+     the defect warrants. Bob considers the minimal change that makes the
+     finding go away without expanding scope.
    - **Reversal under pressure?** If the user pushes back on Bob's
      evaluation, Bob restates the criteria he is applying and surfaces
-     any new information from the user. He does NOT flip his position
-     on the next turn with a bare "on reflection..." That pattern is a
-     known agent failure mode; name it explicitly when it would
-     otherwise happen.
+     any new information from the user. He does NOT flip his position on
+     the next turn with a bare "on reflection..." That pattern is a known
+     agent failure mode; name it explicitly when it would otherwise
+     happen.
 
-   Bob's verdict per finding: real defect | defensive nit | pre-existing
-   | not applicable. Plus: address now | defer (with destination — a
-   Workbench item or a refactor report) | reject (with one-line
-   defence).
+   Bob's verdict per finding: real defect | defensive nit | pre-existing |
+   not applicable. Plus: address now | defer (with destination — a
+   Workbench item or a refactor report) | reject (with one-line defence).
 
 3. Decide based on Bob's verdict. If the user disagrees, Bob's defence
-   must be substantive, not capitulation. Address now (step 5); defer
-   to the destination Bob named (`workbench.py add "..." --type Spem`,
-   recording the item number in Notes; or an entry in the refactor
-   report for the affected file); or reject, recording Bob's defence in
-   Notes.
+   must be substantive, not capitulation. Address now (step 5); defer to
+   the destination Bob named (`workbench.py add "..." --type Spem`,
+   recording the item number in the Resolution; or an entry in the
+   refactor report for the affected file); or reject, recording Bob's
+   defence in the Resolution.
 
-4. Update the finding's status and notes in `VERA-NNN.md`, and commit the
-   update so the state survives compaction. Use the same pattern as every
-   other claim in this method:
-
-   ```console
-   python scripts/lock.py claim <AGENT> <branch> --method vera-gate --step "4 Update VERA-NNN"
-   git checkout <branch>
-   git add VERA-NNN.md
-   git commit -m "chore: update Vera-NNN checklist statuses"
-   git checkout main
-   python scripts/lock.py release
-   ```
+4. Update the finding's **Bob's triage** and **Resolution** lines in
+   `VERA-NNN.md`, and commit the update so the state survives compaction.
+   Use the same claim pattern as every other commit in this method.
 
 ### 5. Address the finding (RGR)
 
@@ -157,46 +266,73 @@ python scripts/lock.py update <AGENT> --step "5c Commit fix"
 Commit, one commit per finding, message `fix: <short description> (Vera NNN-NN)`.
 
 ```console
-python scripts/lock.py update <AGENT> --step "5d Update checklist"
+python scripts/lock.py update <AGENT> --step "5d Update synthesis"
 ```
 
-Set the finding's status to `addressed` in `VERA-NNN.md` and commit that.
-Then return to `main` and release the lock:
+Set the finding's Resolution to `addressed (commit <hash>)` in
+`VERA-NNN.md` and commit that. Then return to `main` and release the lock:
 
 ```console
 git checkout main
 python scripts/lock.py release
 ```
 
-If a finding needs a non-trivial refactor or reveals scope beyond the ticket,
-create a Workbench item and defer rather than expanding scope here.
+If a finding needs a non-trivial refactor or reveals scope beyond the
+ticket, create a Workbench item and defer rather than expanding scope
+here.
 
-### 6. Re-run the toolkit
+### 6. Re-run the toolkit (pass 2, 3, ...)
 
-Once every open finding is addressed or deferred, re-run all five agents.
+Once every open finding is addressed or deferred, re-run all five agents
+on the current branch tip.
 
 - Clean (no new critical or important findings): proceed to step 7.
-- New findings: add them to `VERA-NNN.md` (numbered on from the last), commit,
-  and loop back to step 4. A finding that reappears unchanged after a fix
-  attempt is a sign the fix was insufficient — treat it as still open.
+- New findings: add them to `VERA-NNN.md` (numbered on from the last),
+  using the same format. **Do NOT modify `VERA-NNN-ORIGINAL.md`** — that
+  file is locked to pass 1's raw output. Commit the synthesis update
+  and loop back to step 4.
+
+If you decide to **skip a final re-run** (e.g. the changes since the last
+clean pass are documentation-only), record that decision in the synthesis
+Summary at close-out so the absence of a final pass is on the record.
+
+A finding that reappears unchanged after a fix attempt is a sign the fix
+was insufficient — treat it as still open.
 
 ### 7. Close out
 
-Post the full contents of `VERA-NNN.md` as a GitHub comment before deleting it
-— this is the durable record `method-publish.md` step 12 reads for its
-calibration. Post a PR comment if an open PR exists for the branch, otherwise
-a ticket comment. Append a blank line and `- <Agent>`, then post via
-`gh_safe_post.py`.
+1. **Finalise the synthesis Summary.** One short paragraph in
+   `VERA-NNN.md`. Be candid about what you didn't expect, or what you
+   otherwise find noteworthy. Mention how many passes the cycle took,
+   and whether a final re-run was skipped (and why).
 
-Then delete the checklist:
+2. **Post the Final Synthesis comment.** Append a blank line and
+   `- Claude` (or whichever agent), then post:
 
-```console
-python scripts/lock.py claim <AGENT> <branch> --method vera-gate --step "7 Close out"
-git checkout <branch>
-git rm VERA-NNN.md
-git commit -m "chore: Vera gate passed for #NNN"
-git checkout main
-python scripts/lock.py release
-```
+   ```console
+   python "$USERPROFILE/.local/bin/gh_safe_post.py" issue-comment \
+       --repo wainwmr/spem-player <NNN> VERA-NNN.md
+   ```
 
-Do not remove the `Vera` label; it is permanent. Return to `method-publish.md`.
+   Note the comment URL.
+
+3. **Edit the Original Report comment** to fill in the forward link to
+   the just-posted Final Synthesis. Fetch the Original Report's body,
+   replace `LINK_TO_BE_ADDED_AT_CLOSE_OUT` with the Synthesis URL, and
+   write it back via `gh issue edit ... --body-file`. (Use the original
+   report's comment URL from step 2a.)
+
+4. **Delete both files and commit.** This is the only "Vera gate passed"
+   commit:
+
+   ```console
+   python scripts/lock.py claim <AGENT> <branch> --method vera-gate --step "7 Close out"
+   git checkout <branch>
+   git rm VERA-NNN.md VERA-NNN-ORIGINAL.md
+   git commit -m "chore: Vera gate passed for #NNN (cycle K)"
+   git checkout main
+   python scripts/lock.py release
+   ```
+
+Do not remove the `Vera` label; it is permanent. Return to
+`method-publish.md`.
