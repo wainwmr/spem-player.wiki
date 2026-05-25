@@ -298,6 +298,6 @@ Three method-file changes followed:
 - `method-sub-vera-gate.md` step 4: Bob now plays an explicit sceptic with a four-axis triage (real defect / defensive nit / pre-existing / not applicable), and the "reversal under pressure" failure mode is named.
 - `dev-coach` skill: a new "Reversal under pressure" section telling Bob not to capitulate without new information.
 
-Calibration record appended to Workbench [#195](https://github.com/wainwright1000/spem-tools/issues/195) for the future bespoke-toolkit work.
+Calibration record appended to Item [#195](https://github.com/wainwright1000/spem-tools/issues/195) for the future bespoke-toolkit work.
 
 The lesson, stated plainly: small refactors are exactly the kind of change where Vera is most likely to surprise you. The cost of running her is five minutes; the cost of not running her is, occasionally, a latent bug that ships.
