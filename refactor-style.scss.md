@@ -84,4 +84,4 @@ Import path: `index.ts` imports `./src/scss/style.scss`, which triggers Vite's S
 - [#90](https://github.com/wainwmr/spem-player/issues/90) — (closed — completed) "Better font/graphic for Spem Player title".
 - [#155](https://github.com/wainwmr/spem-player/issues/155) — (closed — completed) "Add Prettier for automatic code formatting".
 - [#316](https://github.com/wainwmr/spem-player/issues/316) — (closed — completed) "Unquoted font name Helvetica neue prevents correct font matching".
-- [#334](https://github.com/wainwmr/spem-player/issues/334) — (Todo) "Tooltip in header is not centered under its icon".
+- [#334](https://github.com/wainwmr/spem-player/issues/334) — (Review) "Tooltip in header is not centered under its icon".
