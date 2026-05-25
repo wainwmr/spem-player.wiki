@@ -126,6 +126,7 @@ Every file in the repository belongs to a group with a canonical refactor report
 - [apply_board_status.py](refactor-apply_board_status.py)
 - [buildScores.mjs](refactor-buildScores.mjs)
 - [ly-grammar.ohm](refactor-ly-grammar.ohm)
+- [postprocessSvg.mjs](refactor-postprocessSvg.mjs)
 - [postprocessSvg.py](refactor-postprocessSvg.py)
 - [Ohm grammar](refactor-ohm)
 - [ly-grammar.ohm-bundle.d.ts](refactor-ly-grammar.ohm-bundle.d.ts)
