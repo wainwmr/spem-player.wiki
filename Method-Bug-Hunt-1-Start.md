@@ -67,7 +67,24 @@ require no dev tools.
    and cross-cutting implications. If the sub-page is a stub, fall back to the
    Architecture.md table row notes and flag the gap to the user.
 
-7. Write HANDOVER to your agent's handover file (`temp/HANDOVER-CLAUDE.md`,
+7. Read the existing refactor report (if one exists).
+
+   Check `wiki/refactor-<target>.md` (per-file) or `wiki/refactor-<group>.md`
+   (group). If the report exists, read it in full before proceeding.
+
+   Use the report to scope the analyse step:
+
+   - Do not write probes for findings that are already confirmed and classified.
+   - Carry forward any items marked "unprocessed" or "investigation" as active
+     attack vectors.
+   - Focus new analysis on gaps: code paths added since the last audit, findings
+     marked as resolved that may have regressed, or areas where the previous
+     report noted thin coverage.
+
+   Record in HANDOVER whether a prior report was found and whether it altered
+   the scope of this hunt.
+
+8. Write HANDOVER to your agent's handover file (`temp/HANDOVER-CLAUDE.md`,
    `temp/HANDOVER-KIMI.md`, or `temp/HANDOVER-COPILOT.md`). No target suffix.
 
    Use the template below. Fill in all fields in the Target block. Leave
