@@ -149,5 +149,5 @@ However, all user-facing entry points clamp before reaching `setBar()`: `index.t
 ## Already tracked
 
 - [#104](https://github.com/wainwmr/spem-player/issues/104) — (In Progress) `getBarFromTime` and `getTimeFromBar` return 0 at boundary values.
-- [#176](https://github.com/wainwmr/spem-player/issues/176) — (Review) `getBarFromTime` and `getTimeFromBar` return 0 at final boundary, breaking audio sync at end of piece.
+- [#176](https://github.com/wainwmr/spem-player/issues/176) — (closed — completed) `getBarFromTime` and `getTimeFromBar` return 0 at final boundary, breaking audio sync at end of piece.
 - Item [#125](https://github.com/wainwright1000/spem-tools/issues/125) — (closed — completed) toNum() without max allows negative bar values to propagate before clamping

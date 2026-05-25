@@ -171,4 +171,4 @@ Item #52.
 ## Already tracked
 
 - [#238](https://github.com/wainwmr/spem-player/issues/238) — (closed — completed) Closed in this refactor round. `outputDir` now set to `./playwright-output`.
-- [#239](https://github.com/wainwmr/spem-player/issues/239) — (Review) `reuseExistingServer` causes e2e tests to pass against stale build when preview server is already running.
+- [#239](https://github.com/wainwmr/spem-player/issues/239) — (closed — completed) `reuseExistingServer` causes e2e tests to pass against stale build when preview server is already running.

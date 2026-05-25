@@ -155,7 +155,7 @@ New tests added 2026-05-22 (PR #107):
 - [#106](https://github.com/wainwmr/spem-player/issues/106) - `ranges` triple-nested array in `lily.ts` lacks semantic type (Todo)
 - [#107](https://github.com/wainwmr/spem-player/issues/107) - (closed — completed) `processLilypond()` mutates global variables instead of returning parsed data — **fixed in PR for this commit**
 - [#170](https://github.com/wainwmr/spem-player/issues/170) - Protect against grammar/switch divergence in Duration parsing (Todo)
-- [#176](https://github.com/wainwmr/spem-player/issues/176) - (Review) `getBarFromTime` and `getTimeFromBar` return 0 at final boundary, breaking audio sync at end of piece (Todo)
+- [#176](https://github.com/wainwmr/spem-player/issues/176) - (closed — completed) `getBarFromTime` and `getTimeFromBar` return 0 at final boundary, breaking audio sync at end of piece (Todo)
 - [#178](https://github.com/wainwmr/spem-player/issues/178) - (closed — completed) `processLilypond()` accumulates duplicate entries in `dict` on repeated calls — **resolved as side-effect of #107 fix**
 - [#217](https://github.com/wainwmr/spem-player/issues/217) - Split out Lilypond into separate repo (Todo)
 - [#315](https://github.com/wainwmr/spem-player/issues/315) - (closed — completed) bar input clamps to 137 but valid maximum is 139 (In Progress) - fix in `lily.ts:340` and `MusicControls.ts:163`
