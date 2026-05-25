@@ -47,7 +47,7 @@ and architecture update check.
       **Naming collision guard:** `<filename>` is the bare filename, not the full
       path. If two files in different directories share the same name, use a
       path-stem form instead: `<dir>-<filename>` (e.g.
-      `refactor-build-postprocessSvg.py.md`). The `Scope:` field in the header
+      `refactor-build-postprocessSvg.mjs.md`). The `Scope:` field in the header
       always records the full path regardless.
 
    2. Header block (required fields):

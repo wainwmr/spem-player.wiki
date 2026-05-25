@@ -14,7 +14,7 @@ For state management, event flow, keyboard input, and URL parameter handling, se
 
 The scores start as LilyPond source files in `src/lilypond/Hugh Keyte/` (active) and `src/lilypond/OUP/` (present but unused by the UI). The active build script is:
 
-- `build/buildScores.mjs` — invoked via `npm run build:scores`; loops over all `.ly` files matching the selected notation, runs `lilypond --svg`, then post-processes each SVG with `build/postprocessSvg.py`.
+- `build/buildScores.mjs` — invoked via `npm run build:scores`; loops over all `.ly` files matching the selected notation, runs `lilypond --svg`, then post-processes each SVG with `build/postprocessSvg.mjs`.
 
 SVGs are written to `src/scores/Hugh Keyte/{early,modern}/`.
 
@@ -27,7 +27,7 @@ npm run build:scores -- --notation early
 
 Omitting either run leaves the other notation variant stale. A single `--choir` flag can target one choir if needed.
 
-**Post-processing pipeline** (`build/postprocessSvg.py`):
+**Post-processing pipeline** (`build/postprocessSvg.mjs`):
 
 1. Parse point-and-click anchor `href`s to determine voice part; add `data-part="N"` to child elements.
 2. Unwrap anchors (move children to parent, remove `<a>` element).
