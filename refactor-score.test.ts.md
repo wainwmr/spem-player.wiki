@@ -1,8 +1,8 @@
 # Refactor Report: score.test.ts
 
 - **Generated:** 2026-05-18 02:50 UTC
-- **Updated:** 2026-05-19 23:15 UTC
-- **Commit:** e660300
+- **Updated:** 2026-05-25
+- **Commit:** 2bfcfdf
 - **Scope:** src/test/score.test.ts
 - **Target file hash:** cbcbced88b9e47a76b18982f4eab004fd1d9b25c
 
@@ -25,7 +25,7 @@ Emotional indicators: none.
 
 Mapped markers:
 
-- `HACK` (line 21): duplicated `waitForEvent` helper — fixed in e660300
+- `HACK` (line 21): duplicated `waitForEvent` helper — fixed in PR [#343](https://github.com/wainwmr/spem-player/pull/343); the helper now lives in `src/test/helpers.ts`
 
 Unmapped markers: none.
 
@@ -92,6 +92,7 @@ Logic error in `handleScoreLoaded` (line 75): `expect(d.position.choir).toBe(exp
 
 ## 9. Already tracked
 
-- #115: Extract duplicated waitForEvent test helper to src/test/helpers.ts (Todo, specified)
-- #307: score.test.ts all-bars test times out under full Vitest suite load (Todo)
+- [#115](https://github.com/wainwmr/spem-player/issues/115) — (closed — completed) Extract duplicated `waitForEvent` test helper to `src/test/helpers.ts`. Fixed in PR [#343](https://github.com/wainwmr/spem-player/pull/343).
+- [#307](https://github.com/wainwmr/spem-player/issues/307) — (closed — completed) score.test.ts all-bars test times out under full Vitest suite load. Root cause (`maxWorkers`/`testTimeout` revert) addressed by PR [#345](https://github.com/wainwmr/spem-player/pull/345); revisit to confirm closability.
+- [#298](https://github.com/wainwmr/spem-player/issues/298) — (closed — completed) Centre playhead on current note. Fixed in PR [#342](https://github.com/wainwmr/spem-player/pull/342). Two new tests added: `clef overlay does not contain highlight elements` extended to assert `#hPosMask` is absent; `mask rect width matches highlightPosition width` asserts the cut-out tracks the indicator width across all loaded scores.
 - Item [#90](https://github.com/wainwright1000/spem-tools/issues/90) — (closed — completed) Investigate score.test.ts timeout under full Vitest suite load

@@ -1,5 +1,5 @@
 - **Generated:** 2026-05-24 13:50 UTC
-- **Updated:** 2026-05-24 13:50 UTC
+- **Updated:** 2026-05-25
 - **Commit:** 451ee0e
 - **Target file hash:** 266e831e2c180ec4ac85650fb87c71ebefabf6e28538ba64f1042590aa727ddb
 - **Scope:** vite.config.ts
@@ -147,6 +147,8 @@ branch = execSync("git branch --show-current", {
 **Location:** Lines 27-41 (test config block).
 
 Commit `5789502` added `maxWorkers: 4` and `testTimeout: 10000` to fix DOM-heavy test timeouts under parallel load ([#215](https://github.com/wainwmr/spem-player/issues/215)). Commit `451ee0e` (PR #175) accidentally removed both lines. With 8 logical cores and no cap, Vitest spawns 8 fork workers; `score.test.ts` and `setbar.test.ts` now time out non-deterministically under full-suite load. Restore the two settings.
+
+**Fixed 2026-05-25 in [#345](https://github.com/wainwmr/spem-player/pull/345):** both lines restored. Ticket [#322](https://github.com/wainwmr/spem-player/issues/322) tracked the regression. Cross-reference: [#307](https://github.com/wainwmr/spem-player/issues/307) (score.test.ts all-bars test timeout) was a symptom of the same revert and may now be closable — re-test before deciding.
 
 ## Investigation items
 

@@ -28,6 +28,16 @@ playback, and click-to-seek.
 - Maintains three highlight rectangles: `highlightBar` (full bar width),
   `highlightPosition` (thin position indicator during playback), and
   `highlightPart` (full-height tint for the selected part's staff row).
+- Since PR [#342](https://github.com/wainwmr/spem-player/pull/342) (#298),
+  `highlightPosition` references an `<svg:mask>` (`#hPosMask`) constructed
+  in `connectedCallback`. The mask contains a white `<rect>` cut-out
+  (matching `indicatorWidth = svgWidth / 600`) and a black dashed centre
+  line. Effect: the playhead now contains a dashed centre line through it
+  so the underlying note remains visible. The clef overlay clone strips
+  `#hPosMask` to avoid duplicate ids in the DOM. The previous hardcoded
+  `"7"` width was replaced; `indicatorWidth` now drives both the
+  highlight rectangle and the mask cut-out, resolving ticket
+  [#112](https://github.com/wainwmr/spem-player/issues/112).
 - Clusters `<line>` elements by parent-transform Y to identify the 5 staff rows,
   used by `#updatePartHighlight()`.
 - Creates a `score-clef-overlay` div containing a cloned SVG (highlights
@@ -311,8 +321,10 @@ bar 1, not bar 0.
 
 ## Already tracked
 
+- **[#298](https://github.com/wainwmr/spem-player/issues/298)** — Centre
+  playhead on current note. Fixed in PR [#342](https://github.com/wainwmr/spem-player/pull/342); introduced `highlightMask` with dashed cut-out.
 - **[#112](https://github.com/wainwmr/spem-player/issues/112)** — Highlight
-  indicator width is hard-coded to 7px in `MusicScore.ts`. *(Todo, specified)*
+  indicator width is hard-coded to 7px in `MusicScore.ts`. Fixed in PR [#335](https://github.com/wainwmr/spem-player/pull/335); the width is now `indicatorWidth = svgWidth / 600`, kept in lock-step with the mask cut-out by PR [#342](https://github.com/wainwmr/spem-player/pull/342).
 - **[#307](https://github.com/wainwmr/spem-player/issues/307)** —
   `score.test.ts` all-bars test times out under full Vitest suite load. *(Todo,
   specified)*

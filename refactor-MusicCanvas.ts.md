@@ -1,6 +1,6 @@
 - **Generated:** 2026-05-23 23:07 UTC
-- **Updated:** 2026-05-24 22:15 UTC
-- **Commit:** 9bf58ea
+- **Updated:** 2026-05-25
+- **Commit:** 2bfcfdf
 - **Scope:** src/ts/MusicCanvas.ts
 - **Target file hash:** c870c67a07cb09a359c1bdbe87f1c66f54e35924ce13bb7ddac8ab1efae7c815
 
@@ -217,6 +217,8 @@ Import sites:
 
 ## Already tracked
 
+- **[#298](https://github.com/wainwmr/spem-player/issues/298)** — Centre
+  playhead on current note. Fixed in PR [#342](https://github.com/wainwmr/spem-player/pull/342); `#drawBarHighlight` now draws the vertical playhead at `(bar + 0.5) * barWidth` rather than the leading edge.
 - **[#203](https://github.com/wainwmr/spem-player/issues/203)** —
   disconnectedCallback leaves canvas listeners and breaks reconnect *(Todo)*
 - **[#204](https://github.com/wainwmr/spem-player/issues/204)** — Canvas click
