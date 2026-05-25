@@ -45,7 +45,7 @@ The old `buildScore.sh` script (deleted in #96) used:
 sed -i '' -E '1,1s/ height="[0-9.]+[a-zA-Z]*"//g; 1,1s/ width="[0-9.]+[a-zA-Z]*"//g' "$svg"
 ```
 
-The replacement `build/postprocessSvg.py` performs the same transformation.
+The replacement `build/postprocessSvg.mjs` performs the same transformation.
 
 Samples inspected from both HK early and HK modern do not contain `height` or `width` attributes on the root `<svg>` element:
 
@@ -90,7 +90,7 @@ Probe run 2026-05-24: all 16 Hugh Keyte SVGs passed structural checks (valid roo
    OUP SVGs are present in git but never consumed by the application. They are not built by default and have not been regenerated since 2026-04-29, leaving them without `data-part` attributes and without path deduplication. Either remove them from git tracking or document that they are legacy artefacts. Tracked by [#193](https://github.com/wainwmr/spem-player/issues/193) and [#318](https://github.com/wainwmr/spem-player/issues/318).
 
 2. **Verify post-processing on all files.**
-   `build/buildScores.mjs` invokes `build/postprocessSvg.py` on every generated file, but only for the edition being built. OUP SVGs in git may not reflect current post-processing rules. Tracked by [#300](https://github.com/wainwmr/spem-player/issues/300).
+   `build/buildScores.mjs` invokes `build/postprocessSvg.mjs` on every generated file, but only for the edition being built. OUP SVGs in git may not reflect current post-processing rules. Tracked by [#300](https://github.com/wainwmr/spem-player/issues/300).
 
 3. **Add SVG generation timestamp.**
    The `needsRebuild()` function in `build/buildScores.mjs` uses `.ly` vs `.svg` mtime comparison to determine freshness, making manual timestamp inspection unnecessary. However, this only works for files that are actually rebuilt; stale OUP SVGs in git have no automatic freshness check.
@@ -98,7 +98,7 @@ Probe run 2026-05-24: all 16 Hugh Keyte SVGs passed structural checks (valid roo
 ## Investigation items
 
 1. **OUP SVG provenance.**
-   OUP SVGs in git were last regenerated on 2026-04-29 and lack `data-part` attributes and path deduplication. They can be regenerated on demand with `node build/buildScores.mjs --version OUP`, but `postprocessSvg.py` may be hardcoded for Hugh Keyte. Tracked by [#300](https://github.com/wainwmr/spem-player/issues/300).
+   OUP SVGs in git were last regenerated on 2026-04-29 and lack `data-part` attributes and path deduplication. They can be regenerated on demand with `node build/buildScores.mjs --version OUP`, but `postprocessSvg.mjs` defaults to Hugh Keyte paths. Tracked by [#300](https://github.com/wainwmr/spem-player/issues/300).
 
 2. **Batch timestamp origin.**
    All 32 SVGs originally shared the same mtime (2026-04-29), suggesting a single batch operation. Freshness for Hugh Keyte is now determined at build time by `needsRebuild()`, but OUP SVGs in git have no automatic freshness check.

@@ -1,3 +1,5 @@
+> **Deprecation note:** This report covers the Python version of the script, which was ported to JavaScript in PR #336. See [refactor-postprocessSvg.mjs](refactor-postprocessSvg.mjs) for the current version.
+
 # Refactor Report: build/postprocessSvg.py
 
 - **Generated:** 2026-05-23 19:52 UTC

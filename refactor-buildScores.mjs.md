@@ -23,7 +23,7 @@ The script:
 2. Checks for LilyPond installation.
 3. Discovers matching `.ly` files under `src/lilypond/<version>/<notation>/` using `globSync`.
 4. Builds each score with `lilypond --svg` if the SVG is missing or stale.
-5. Post-processes each SVG with `build/postprocessSvg.py`.
+5. Post-processes each SVG with `build/postprocessSvg.mjs`.
 
 Consumption path:
 

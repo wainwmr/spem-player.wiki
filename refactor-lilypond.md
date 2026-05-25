@@ -58,7 +58,7 @@ Hugh Keyte modern uses `treble_8` for both tenor and baritone parts. OUP modern 
 
 ### `pointAndClickOn` vs `pointAndClickOff`
 
-Hugh Keyte layout files (both early and modern) use `\pointAndClickOn`, which embeds clickable anchor elements in the generated SVG. OUP layout files (both early and modern) use `\pointAndClickOff`, which suppresses these anchors. The `build/postprocessSvg.py` script relies on point-and-click anchors to determine voice part boundaries and inject `data-part` attributes. If OUP SVGs were ever post-processed, part annotation would fail silently because no anchors exist to parse.
+Hugh Keyte layout files (both early and modern) use `\pointAndClickOn`, which embeds clickable anchor elements in the generated SVG. OUP layout files (both early and modern) use `\pointAndClickOff`, which suppresses these anchors. The `build/postprocessSvg.mjs` script relies on point-and-click anchors to determine voice part boundaries and inject `data-part` attributes. If OUP SVGs were ever post-processed, part annotation would fail silently because no anchors exist to parse.
 
 ### `shiftFirstNote` usage divergence
 
@@ -150,7 +150,7 @@ No missing files were detected in any variant. A full bar-by-bar count was not p
 
 5. **Add `shiftFirstNote` to OUP layout files or remove from HK.** The `shiftFirstNote` macro is defined and used in Hugh Keyte but absent from OUP. Either add it to OUP for parity, or document why OUP does not need it.
 
-6. **Document `pointAndClickOn` / `pointAndClickOff` rationale.** Hugh Keyte enables point-and-click anchors (needed by postprocessSvg.py); OUP disables them. Document this dependency so that future editors understand that enabling OUP in the UI requires either switching OUP to `pointAndClickOn` or rewriting the post-processor.
+6. **Document `pointAndClickOn` / `pointAndClickOff` rationale.** Hugh Keyte enables point-and-click anchors (needed by postprocessSvg.mjs); OUP disables them. Document this dependency so that future editors understand that enabling OUP in the UI requires either switching OUP to `pointAndClickOn` or rewriting the post-processor.
 
 7. **Decide on `Ambitus_engraver`.** OUP modern includes it; Hugh Keyte does not. If ambitus indicators are desirable, add them to Hugh Keyte. If not, remove them from OUP to reduce SVG complexity.
 
@@ -175,7 +175,7 @@ No missing files were detected in any variant. A full bar-by-bar count was not p
 **Tracked:** Item [#58](https://github.com/wainwright1000/spem-tools/issues/58)
 
 3. **OUP SVG post-processing viability.**
-If OUP were ever enabled in the UI, its SVGs would need post-processing for part annotation. However, OUP disables `pointAndClickOn`, so `postprocessSvg.py` would fail to identify part boundaries. Investigation needed: can the post-processor be adapted to work without point-and-click anchors (e.g., by Y-coordinate clustering), or must OUP switch to `pointAndClickOn`?
+If OUP were ever enabled in the UI, its SVGs would need post-processing for part annotation. However, OUP disables `pointAndClickOn`, so `postprocessSvg.mjs` would fail to identify part boundaries. Investigation needed: can the post-processor be adapted to work without point-and-click anchors (e.g., by Y-coordinate clustering), or must OUP switch to `pointAndClickOn`?
 **Tracked:** Item [#173](https://github.com/wainwright1000/spem-tools/issues/173)
 **Resolved 2026-05-21:** Not a bug — OUP is not consumed by the application, so the lack of point-and-click anchors causes no observable defect. If OUP is ever enabled, switching to `\pointAndClickOn` is the minimal fix; Y-coordinate clustering is feasible but unnecessary.
 **Related:** Ticket [#300](https://github.com/wainwmr/spem-player/issues/300)
@@ -185,7 +185,7 @@ OUP modern uses `bass` clef for baritone where Hugh Keyte uses `treble_8`. Is th
 **Tracked:** Item [#235](https://github.com/wainwright1000/spem-tools/issues/235)
 
 5. **OUP point-and-click anchor compatibility.**
-OUP layout files use `\pointAndClickOff`, which suppresses the anchor elements that `postprocessSvg.py` relies on for voice-part annotation. If OUP is ever activated in the UI, enabling `\pointAndClickOn` is the minimal fix. Is there any reason OUP should remain off?
+OUP layout files use `\pointAndClickOff`, which suppresses the anchor elements that `postprocessSvg.mjs` relies on for voice-part annotation. If OUP is ever activated in the UI, enabling `\pointAndClickOn` is the minimal fix. Is there any reason OUP should remain off?
 **Tracked:** Item [#236](https://github.com/wainwright1000/spem-tools/issues/236)
 
 ## Already tracked

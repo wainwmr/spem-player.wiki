@@ -4,13 +4,15 @@
 - **Scope:** src/test/postprocessSvg.test.ts
 - **Target file hash:** 43ac6faeb467ed6bfbb3e565c74e864511cf3b9401d06164c819eda6a47a5c67
 
+> **Note:** The test originally invoked `build/postprocessSvg.py` via `execSync`. The script was ported to JavaScript in PR #336 and is now imported as `build/postprocessSvg.mjs`. This report retains historical findings about the Python version where relevant.
+
 ## File-level summary
 
-`src/test/postprocessSvg.test.ts` (50 lines) tests `build/postprocessSvg.py`, a Python script that post-processes LilyPond-generated SVGs. It verifies that anchor tags are removed, `data-part` attributes are added, and `height`/`width` are stripped from the root SVG element. The test invokes the script via `execSync` with a temporary copy of a Hugh Keyte score.
+`src/test/postprocessSvg.test.ts` (50 lines) tests `build/postprocessSvg.mjs`, a Node.js module that post-processes LilyPond-generated SVGs. It verifies that anchor tags are removed, `data-part` attributes are added, and `height`/`width` are stripped from the root SVG element. The test imports the module directly and calls `postprocessSvg()` with a temporary copy of a Hugh Keyte score.
 
 ## Code character
 
-Minimal integration test. One test, one happy path. The script runs as an external Python process, so coverage tools do not instrument it. Dominant risks: hardcoded paths, single test case, and a known SyntaxWarning in the Python source.
+Minimal integration test. One test, one happy path. The module is imported directly, so coverage tools instrument it. Dominant risks: hardcoded paths and single test case.
 
 No markers, no console output, no commented-out code.
 
@@ -50,9 +52,9 @@ No markers, no console output, no commented-out code.
 ## Call frequency
 
 - Test file executed once per `npm run test` or `npm run coverage` invocation.
-- `postprocessSvg.py` is invoked by `buildScores.mjs` after LilyPond generates each SVG.
+- `postprocessSvg.mjs` is imported and called by `buildScores.mjs` after LilyPond generates each SVG.
 - Called once per SVG file: 8 choirs × 5 parts × 2 notations (modern/early) × 2 editions (Hugh Keyte/OUP) = up to 160 invocations per full build.
-- The script is also callable manually via `python build/postprocessSvg.py <svg-path> --spem <path> --words <path>`.
+- The script is also callable manually via `node build/postprocessSvg.mjs <svg-file> [--spem <path>] [--words <path>]`.
 
 ## Static analysis findings
 
