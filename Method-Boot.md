@@ -39,26 +39,41 @@ This method handles the bootstrap process.
 
    - Summarise findings in one or two sentences per check.
    - Expand only if something requires attention.
-   - **Surface the agent's reasoning/effort setting prominently** if a
-     readout is discoverable. The UI indicator is often hidden behind a
-     flap and easy to leave in an unintended state, so showing it on
-     every boot is valuable. Probe by capability, not by agent name:
-     check the candidate config locations the running agent knows about
-     (e.g. `~/.claude/settings.json` with field `effortLevel` and/or
-     `fastMode`, or any equivalent the agent is aware of). If a readable
-     setting is found, report it. If none, skip silently. File updates
-     live when the user toggles the UI, so a fresh read each boot
-     reflects current state.
+   - **Surface the agent's reasoning/effort setting prominently** if
+     this agent can read its own effort setting. Gate the probe via
+     the capability matrix (the JSON file in the project's
+     `tests-local/agent-capabilities.json`, accessed through
+     `scripts/capability.py`):
 
-   - **Surface current conversation context usage** if a readout is
-     discoverable. The agent runs in a finite token window and has no
-     intrinsic introspection of where it is in that window. Probe by
-     capability: invoke `python ~/.local/bin/context.py` (Claude-supported
-     today; new agents added later are picked up by extending the
-     script, with no caller change). If it prints a line, surface it.
-     If it prints nothing (no discoverable session log), skip silently.
-     Useful at boot to know how much room is left before handover or
+     ```console
+     python scripts/capability.py <AGENT> can-see-effort-level
+     ```
+
+     Exit 0: probe the candidate config locations the running agent
+     knows about (e.g. `~/.claude/settings.json` with field
+     `effortLevel` and/or `fastMode`, or any equivalent the agent is
+     aware of). Report what you find. The UI indicator is often hidden
+     behind a flap and easy to leave in an unintended state, so
+     showing it on every boot is valuable.
+
+     Exit non-zero: skip silently. (Also skip silently if
+     `scripts/capability.py` does not exist — the boot method runs
+     across projects, and the matrix is currently Spem-specific.)
+
+   - **Surface current conversation context usage** if this agent can
+     read its own context usage. Gate the probe the same way:
+
+     ```console
+     python scripts/capability.py <AGENT> can-see-context-usage
+     ```
+
+     Exit 0: invoke `python ~/.local/bin/context.py` and surface its
+     output. The agent runs in a finite token window and has no
+     intrinsic introspection of where it is in that window, so this is
+     useful at boot to know how much room is left before handover or
      compaction.
+
+     Exit non-zero (or no matrix): skip silently.
 
 7. Read your own handover file. Read another agent's only for a deliberate
    handoff or recovery, never as your own state. Your files:
