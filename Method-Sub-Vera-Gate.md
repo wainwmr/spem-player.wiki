@@ -11,6 +11,25 @@ The gate claims the workspace lock only around its commits and releases it
 between them; running the toolkit, posting comments, and evaluating findings
 need no lock. Every claim records the method (`vera-gate`) and step.
 
+## Commit guard (run before every commit in this method)
+
+Before every `git commit` in this method, run:
+
+```console
+git diff --cached --name-only
+```
+
+If the staged set contains anything beyond the file(s) you just
+`git add`'d, **abort the commit**. Run `git status --short`,
+investigate the unexpected modification, and restore the intended
+state before retrying.
+
+This guards against any silent workspace modification — another
+process, an IDE re-save of a stale buffer, a sub-agent's stray Edit,
+or a pre-commit hook (`lint-staged`) re-staging files it auto-formatted
+— becoming part of a Vera commit. A bad commit here cascades: a
+follow-up reset destroys downstream work, and the gate has to restart.
+
 ## Two files, two comments per cycle
 
 A Vera **cycle** is one invocation of the gate — once during initial work

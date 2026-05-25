@@ -94,7 +94,8 @@ This method handles the bootstrap process.
 
    Print a grouped summary of all prompts and assistant replies across
    Kimi, Claude, and Copilot, from 05:00 of the previous day to now,
-   filtered to the current project.
+   filtered to the current project. The summary should be no more than
+   100 lines.
 
    ```console
    python ~/.local/bin/session_summary.py
