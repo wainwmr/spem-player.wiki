@@ -68,6 +68,23 @@ discrepancy to the user.
 
 **Open PR overlap check:** list your open PRs (`gh pr list --repo wainwmr/spem-player --state open --author '@me' --json number,title`) and check whether any touch the same files as this ticket. If overlap exists, flag it to Bob in Step 7.
 
+**Same-ticket PR check:** look for an open PR specifically against the
+ticket being specified — a branch named `<owner>/<NNN>-*` or a PR body
+that contains `Fixes #<NNN>`, `Closes #<NNN>`, or `Resolves #<NNN>`. Use:
+
+```console
+gh pr list --repo wainwmr/spem-player --state open \
+  --json number,title,headRefName,body \
+  --jq '.[] | select(.headRefName | test("^[^/]+/<NNN>-")) // select(.body | test("(?i)(fixes|closes|resolves) #<NNN>\\b"))'
+```
+
+If a same-ticket PR is found, **stop and report** to the user before
+proceeding. A same-ticket PR is a stronger "stop the line" signal than
+file overlap, because re-specifying mid-PR can invalidate the PR's
+premise. The user confirms whether the re-spec is intended (typically:
+responding to Mark's feedback, or revising scope after discovery) before
+the agent continues to Step 2.
+
 ### Step 2: Determine spec vs re-spec
 
 **Warning:** A specification can live in the issue body, not just in comments or labels. Do not assume a ticket lacks a specification just because the `specified` label is absent. Read the body. If it contains Description, Recommended fix, Test plan, or Notes sections with technical detail, it is already specified.
@@ -210,7 +227,11 @@ repost unchanged sections.
 
 Run `gh issue edit <number> --add-label specified`.
 
-Do **not** change the board status. The item remains in **Todo**.
+Do **not** change the board status. The ticket stays in whatever status
+it was in — Todo, In Progress, or Review — because `specify` can be
+invoked on a ticket whose work has already begun (e.g. a ticket that was
+worked without a spec, or a spec being revised mid-PR after Mark's
+feedback).
 
 ### Step 10: Architecture knowledge capture
 

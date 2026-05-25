@@ -266,14 +266,10 @@ let overlayWidth = headerWidthSvg * scale; // headerWidthSvg = 8
 
 Two SVG `<rect>` elements are created in `connectedCallback()`:
 
-- `#hPos` (`highlightPosition`): a thin vertical line showing the current playback position within a bar. Width is `indicatorWidth = svgWidth / 600` (was hardcoded `7` before PR [#335](https://github.com/wainwmr/spem-player/pull/335)). Colour: `colors().scoreHighlight`.
+- `#hPos` (`highlightPosition`): a thin vertical line (width=7) showing the current playback position within a bar. Colour: `colors().scoreHighlight`.
 - `#hBar` (`highlightBar`): a wider rectangle showing the current bar. Colour: `colors().scoreHighlight`.
 
-Since PR [#342](https://github.com/wainwmr/spem-player/pull/342) (ticket [#298](https://github.com/wainwmr/spem-player/issues/298)), `highlightPosition` references an SVG `<mask>` `#hPosMask` constructed in `connectedCallback`. The mask is a white `<rect>` cut-out matching `indicatorWidth` with a black dashed `<line>` running down its centre. Effect: the playhead has a dashed centre line cut through it so the underlying note stays visible. Why: prior implementation hid the note under the playhead during playback.
-
-The mask rect width is kept in lock-step with `highlightPosition.width` — both driven by `indicatorWidth`. The clef overlay clone (used during horizontal scroll) strips `#hPosMask` to avoid duplicate ids in the DOM.
-
-Both highlight rectangles are prepended to the SVG in `#loadScore()`:
+Both are prepended to the SVG in `#loadScore()`:
 
 ```typescript
 this.svg.prepend(this.highlightPosition);
