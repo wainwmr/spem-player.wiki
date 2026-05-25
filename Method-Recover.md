@@ -67,14 +67,12 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
 
    **Exception — reading agent thinking.** `recover_extract.py` and
    `session_parse.py` do NOT surface `ContentPart` entries of `type:
-   think`. To inspect another agent's reasoning (the thinking bubbles
-   they emit between tool calls), parse `wire.jsonl` directly in Python.
-   For Kimi the field is `payload.think`, NOT `payload.text` —
-   `payload.text` is reserved for `type: text` content parts (what Kimi
-   says out loud). A grep for `payload.text` on think entries yields
-   empty strings; this is a known field-name pitfall. See
-   `reference-kimi-wire-monitoring.md` for the canonical pattern and a
-   diagnostic snippet.
+   think`. To inspect another agent's reasoning, parse `wire.jsonl`
+   directly. The field is `payload.think`, NOT `payload.text` —
+   reading `payload.text` on think entries returns empty strings, the
+   known field-name pitfall. See `AGENTS-LOCAL.md` § "Reading another
+   agent's thinking from wire.jsonl" for the canonical Python snippet
+   and a diagnostic for the "I see no thinking" case.
 
 2. Detect the context-loss event.
 

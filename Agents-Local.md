@@ -1184,11 +1184,51 @@ Scripts in `~/.local/bin/` are shared across projects.
 `recover_extract.py` and `session_parse.py` cover spoken output and tool
 calls but do NOT surface `ContentPart` entries of type `think` — the
 private reasoning bubbles. To inspect those, parse `wire.jsonl` directly
-in Python: the field is `payload.think`, NOT `payload.text`
-(`payload.text` is for `type: text` parts, i.e. what the agent says out
-loud). A grep for `payload.text` on think entries returns empty
-strings — this is a known pitfall. See the
-`reference-kimi-wire-monitoring.md` memory for the canonical pattern.
+in Python.
+
+**Field-name pitfall.** A `ContentPart` with `payload.type == 'think'`
+stores its text in `payload.think`, NOT `payload.text`. (`payload.text`
+is for `type: text` content parts — what the agent says out loud.) A
+grep for `payload.text` on think entries returns empty strings and
+yields the false conclusion "this agent runs silent". They don't —
+you're reading the wrong field.
+
+Canonical pattern (Kimi's wire.jsonl, recent thinking):
+
+```python
+import json, re
+SESS = 'C:/Users/Andrew/.kimi/sessions/<hash>/<uuid>/wire.jsonl'
+with open(SESS, encoding='utf-8') as f:
+    lines = f.readlines()
+for i, line in enumerate(lines[-200:], start=len(lines)-199):
+    msg = json.loads(line).get('message', {})
+    if msg.get('type') == 'ContentPart' and msg.get('payload', {}).get('type') == 'think':
+        txt = msg['payload'].get('think', '').strip()
+        if txt:
+            clean = re.sub(r'\x1b\[[0-9;]*m', '', txt)
+            print(f'--- L{i} ---')
+            print(clean[:1500])
+            print()
+```
+
+Diagnostic when an agent thinks "I see no thinking":
+
+```python
+from collections import Counter
+ptypes = Counter()
+for line in open(SESS, encoding='utf-8'):
+    p = json.loads(line).get('message', {}).get('payload', {})
+    if p.get('type') == 'think':
+        ptypes['think_with_field' if p.get('think') else 'think_empty'] += 1
+print(ptypes)
+# Healthy session: lots of think_with_field; few/no think_empty
+```
+
+Each `think` entry contains the **full accumulated text** to that point
+(cumulative, not a delta). One `think` event maps to one visual bubble
+between tool calls. Payload types in `wire.jsonl`: `think`, `function`,
+`text`, `task.completed`, `task.failed`. The Claude `.jsonl` schema
+differs — see `recover_extract.py` for parser specifics.
 
 ### JSON Schema Notes
 
