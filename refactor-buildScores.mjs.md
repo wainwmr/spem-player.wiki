@@ -1,7 +1,7 @@
 # Refactor Report: build/buildScores.mjs
 
 - **Generated:** 2026-05-24 11:26 UTC
-- **Updated:** 2026-05-24 11:26 UTC
+- **Updated:** 2026-05-25
 - **Commit:** 564708e
 - **Scope:** build/buildScores.mjs
 - **Target file hash:** 25cc87391a0d8a2ae7702f65c3417e348bfbc909a9f7a243cf5411153ca141a0
@@ -138,6 +138,7 @@ No syntax errors. File encoding is ASCII with CRLF line terminators. ESLint igno
 
 ## 9. Already tracked
 
+- [#361](https://github.com/wainwmr/spem-player/issues/361) — (closed — completed) Stale SVG skipped after post-processing failure. Fixed in PR [#362](https://github.com/wainwmr/spem-player/pull/362); `postprocessSvg` failure now deletes the unprocessed SVG before re-throwing, so the next build retries it. New test "deletes SVG on post-processing failure" added.
 - [#261](https://github.com/wainwmr/spem-player/issues/261): Add Vitest tests for buildScores.mjs argument parsing (Todo, specified)
 - [#302](https://github.com/wainwmr/spem-player/issues/302): build: buildScores.mjs uses hardcoded python3, breaking on Windows (In Progress)
 - [#303](https://github.com/wainwmr/spem-player/issues/303): build: add prerequisite checks for Python and LilyPond to buildScores.mjs (Todo)

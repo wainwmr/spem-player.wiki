@@ -1,7 +1,7 @@
 # refactor-lily.test.ts.md
 
 - **Generated:** 2026-05-18 16:07 UTC
-- **Updated:** 2026-05-21 18:50 UTC
+- **Updated:** 2026-05-25
 - **Commit:** 451ee0e
 - **Scope:** src/test/lily.test.ts
 - **Target file hash:** 3ded01878fea32f9c5a47ee8221059b67821ad0f84431b2a3fe83cce4b3d933d
@@ -75,6 +75,7 @@ Untested branches (categorized):
 
 ## Already tracked
 
+- [#321](https://github.com/wainwmr/spem-player/issues/321) — (closed — completed) Restore fraction denominator parsing. Fixed in PR [#346](https://github.com/wainwmr/spem-player/pull/346); two new tests added: `fraction multiplier parses with denominator (#321)` (the bug case, `a4*3/4 → 0.75`) and `fraction multiplier parses without denominator (#321 regression)` (regression guard for the integer path).
 - [#178](https://github.com/wainwmr/spem-player/issues/178) — (closed — completed) `processLilypond()` accumulates duplicate entries in `dict` on repeated calls.
 - [#170](https://github.com/wainwmr/spem-player/issues/170) — (Todo) Protect against grammar/switch divergence in Duration parsing.
 - [#105](https://github.com/wainwmr/spem-player/issues/105) — (Todo) `dict` global in `lily.ts` has vague name and opaque nested-array type.

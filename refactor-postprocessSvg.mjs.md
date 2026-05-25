@@ -1,5 +1,5 @@
 - **Generated:** 2026-05-25 08:30 local time
-- **Updated:** 2026-05-25 08:30 local time
+- **Updated:** 2026-05-25
 - **Commit:** `2bfcfdf`
 - **Scope:** `build/postprocessSvg.mjs`
 - **Target file hash:** N/A (file is a build script, not tracked source)
@@ -140,8 +140,8 @@ New issues introduced or retained in the JS port:
 
 - [#300](https://github.com/wainwmr/spem-player/issues/300): build: postprocessSvg hard-coded to Hugh Keyte, silently fails for OUP scores (Todo)
 - [#301](https://github.com/wainwmr/spem-player/issues/301): build: invalid escape sequence in postprocessSvg.py docstring triggers SyntaxWarning (In Progress — fixed in JS port)
-- [#349](https://github.com/wainwmr/spem-player/issues/349): Restore deduplicate_paths test coverage missed by #336 build-to-JS port (Todo — blocked by #355)
-- [#355](https://github.com/wainwmr/spem-player/issues/355): postprocessSvg.mjs shebang breaks Vitest import and blocks tests (Todo)
+- [#349](https://github.com/wainwmr/spem-player/issues/349) — (closed — completed) Restore deduplicate_paths test coverage missed by #336 build-to-JS port. Fixed in PR [#360](https://github.com/wainwmr/spem-player/pull/360); `deduplicatePaths` exported and 8 Vitest cases added in `src/test/postprocessSvgDedup.test.ts` mirroring the original Python tests.
+- [#355](https://github.com/wainwmr/spem-player/issues/355) — (closed — completed) postprocessSvg.mjs shebang breaks Vitest import. Fixed in PR [#360](https://github.com/wainwmr/spem-player/pull/360); shebang removed (file is only imported, never executed standalone).
 - [#356](https://github.com/wainwmr/spem-player/issues/356): postprocessSvg.mjs crashes on malformed anchor href via unprotected decodeURIComponent (Todo)
 - Item [#135](https://github.com/wainwright1000/spem-tools/issues/135): Default words path in postprocessSvg.py contains a space — may break on some platforms (Todo)
 - Item [#136](https://github.com/wainwright1000/spem-tools/issues/136): needsRebuild ignores postprocessSvg.py changes — may produce stale SVG output (Todo)

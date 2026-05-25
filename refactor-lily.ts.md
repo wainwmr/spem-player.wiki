@@ -12,7 +12,7 @@
 </div>
 
 - **Generated:** 2026-05-19 20:42 UTC
-- **Updated:** 2026-05-22 01:14 UTC
+- **Updated:** 2026-05-25
 - **Commit:** b60a7eb
 - **Scope:** src/ts/lily.ts
 - **Target file hash:** 2678af3c1e082be25c692d2a292ef88d8f18e3ec0587be034126d444a96b430a
@@ -141,15 +141,16 @@ New tests added 2026-05-22 (PR #107):
    Tracked as Item [#208](https://github.com/wainwright1000/spem-tools/issues/208).
 
 2. **Are there fraction denominators in the LilyPond source being silently ignored?**
-   The `fraction` semantic action ignores the denominator: `return parseInt(a.sourceString)`. Check `spem.ly` and included files for any duration patterns with non-1 denominators. (Search result: none found in current source, but the fix from `05e3d0b` was reverted in `451ee0e` — re-apply or document.)
+   The `fraction` semantic action ignored the denominator (`return parseInt(a.sourceString)`). Fixed in PR [#346](https://github.com/wainwmr/spem-player/pull/346) for ticket [#321](https://github.com/wainwmr/spem-player/issues/321): the action now correctly handles fractional multipliers (parses `a4*3/4` as 0.75). No fractions with denominators were found in the current LilyPond source, so the latent bug was pre-emptive.
    Tracked as [#321](https://github.com/wainwmr/spem-player/issues/321) and Item [#209](https://github.com/wainwright1000/spem-tools/issues/209).
 
 3. **Fraction fix regression: commit `05e3d0b` was reverted in `451ee0e`**
-   The fix for fraction denominator parsing (commit `05e3d0b`) was accidentally reverted when PR #175 was merged. The current `main` branch has the old broken `fraction()` code. No fractions with denominators exist in the current LilyPond source, so this is latent. Re-apply the fix or add a guard/test to prevent future regression.
+   The fix for fraction denominator parsing (commit `05e3d0b`) was accidentally reverted when PR #175 was merged. Re-applied in PR [#346](https://github.com/wainwmr/spem-player/pull/346); regression guard added to `refactor-lily.test.ts.md`.
    - Item [#185](https://github.com/wainwright1000/spem-tools/issues/185) - (closed — completed) Fraction denominator fix (05e3d0b) was reverted in PR #175 (Spem, Todo)
 
 ## 9. Already tracked
 
+- [#321](https://github.com/wainwmr/spem-player/issues/321) — (closed — completed) Restore fraction denominator parsing. Fixed in PR [#346](https://github.com/wainwmr/spem-player/pull/346); two regression tests added.
 - [#105](https://github.com/wainwmr/spem-player/issues/105) - `dict` global in `lily.ts` has vague name and opaque nested-array type (Todo)
 - [#106](https://github.com/wainwmr/spem-player/issues/106) - `ranges` triple-nested array in `lily.ts` lacks semantic type (Todo)
 - [#107](https://github.com/wainwmr/spem-player/issues/107) - (closed — completed) `processLilypond()` mutates global variables instead of returning parsed data — **fixed in PR for this commit**

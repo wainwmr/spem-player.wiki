@@ -1,12 +1,12 @@
 - **Generated:** 2026-05-18 20:23 UTC
-- **Updated:** 2026-05-18 20:23 UTC
-- **Commit:** 85a5ea3
+- **Updated:** 2026-05-25
+- **Commit:** 3007812
 - **Scope:** src/ts/config.ts
-- **Target file hash:** 8e0b9787a109d58d956b1633b3507bd44caaffa3f5273ec94aba3adc240ff4a3
+- **Target file hash:** (regenerate after merge)
 
 ## File-level summary
 
-`src/ts/config.ts` (28 lines) is a static configuration module exporting a single default object. It defines parts, score types, audio/SVG prefixes, recording metadata, choir display names, intro bar beat counts, and bar-to-time mapping arrays for both recordings (ALC and CotE).
+`src/ts/config.ts` is a static configuration module exporting a single default object. It defines parts, score types, audio/SVG prefixes, recording metadata, choir display names, intro bar beat counts, bar-to-time mapping arrays for both recordings (ALC and CotE), and (since PR [#357](https://github.com/wainwmr/spem-player/pull/357)) the canonical `choirHues: number[]` array — 8 HSL hue values (0–360) for the choir colour system, previously duplicated in `common.ts`'s `defaultColors.choir` and in the `--color-c1`...`--color-c8` SCSS custom properties.
 
 **Architecture:**
 
@@ -135,6 +135,7 @@ CotE has only 4 tempo entries (`[0, 1, 138, 139]`) versus ALC's 14. `getBarFromT
 
 ## Already tracked
 
+- [#101](https://github.com/wainwmr/spem-player/issues/101) — (closed — completed) Centralise choir hues in config.ts. Fixed in PR [#357](https://github.com/wainwmr/spem-player/pull/357); introduced `choirHues: number[]` as the single source of truth. Vera gate ran and surfaced a shared-reference aliasing bug that was also fixed in the same PR (Vera 101-01, 101-14).
 - [#104](https://github.com/wainwmr/spem-player/issues/104) — (In Progress) `getBarFromTime` / `getTimeFromBar` tempo calculation may fail at boundaries if `bartime`/`barno` arrays are out of sync.
 - [#176](https://github.com/wainwmr/spem-player/issues/176) — (Review) `getBarFromTime` and `getTimeFromBar` return 0 at final boundary, breaking audio sync at end of piece.
 - Item [#130](https://github.com/wainwright1000/spem-tools/issues/130) — (Todo) HDSQTIME hardcodes ALC tempo calculation for all recordings

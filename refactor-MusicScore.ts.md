@@ -1,5 +1,5 @@
 - **Generated:** 2026-05-19 19:36 UTC
-- **Updated:** 2026-05-25 15:15 UTC
+- **Updated:** 2026-05-25
 - **Commit:** 3007812
 - **Scope:** src/ts/MusicScore.ts
 - **Target file hash:** af8dd7a703fd23c8460457071de38a6a2876eec9e2aae24286ca361c3c10c59a
@@ -350,6 +350,8 @@ bar 1, not bar 0. Reconfirmed by probe during 2026-05-25 bug hunt
 
 ## Already tracked
 
+- **[#92](https://github.com/wainwmr/spem-player/issues/92)** — Forced
+  reflow on initial load. Fixed in PR [#354](https://github.com/wainwmr/spem-player/pull/354); `#loadScore()` now defers `scrollSmooth()` via `requestAnimationFrame` so layout reads (`offsetWidth`, `getBoundingClientRect`) happen against clean post-paint layout rather than forcing a synchronous reflow on the freshly inserted SVG. The deferred call still runs on every score load; regression guarded by an `e2e/smoke.spec.ts` scroll-on-?bar test.
 - **[#298](https://github.com/wainwmr/spem-player/issues/298)** — Centre
   playhead on current note. Fixed in PR [#342](https://github.com/wainwmr/spem-player/pull/342); introduced `highlightMask` with dashed cut-out.
 - **[#112](https://github.com/wainwmr/spem-player/issues/112)** — Highlight
