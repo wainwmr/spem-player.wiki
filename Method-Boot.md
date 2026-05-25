@@ -75,6 +75,12 @@ This method handles the bootstrap process.
 
      Exit non-zero (or no matrix): skip silently.
 
+   - **Self-check before handing back:** the boot report has two
+     required sections, this environment summary AND the session-history
+     block produced by step 8. If you have presented one without the
+     other, the report is incomplete. Run step 8 before declaring boot
+     done.
+
 7. Read your own handover file. Read another agent's only for a deliberate
    handoff or recovery, never as your own state. Your files:
 
@@ -86,47 +92,38 @@ This method handles the bootstrap process.
 
 8. Session history recovery.
 
-   Timerange: ending now, starting either two compaction events prior to now,
-   or at 05:00 of the previous day, whichever is later. Two compaction events
-   with no intervening prompt count as one.
+   Print a grouped summary of all prompts and assistant replies across
+   Kimi, Claude, and Copilot, from 05:00 of the previous day to now,
+   filtered to the current project.
 
-   1. List recent sessions:
+   ```console
+   python ~/.local/bin/session_summary.py
+   ```
 
-      ```console
-      python ~/.local/bin/recover_extract.py --list-sessions --agent kimi --lookback 48
-      ```
+   **Pass the output through to the user verbatim** as part of the boot
+   report. Do not paraphrase or condense further. The step is complete
+   only when the user has seen the trailing line
+   `N grouped lines, down from M raw lines.`
 
-   2. Identify sessions that fall within the timerange. Categorise each by
-      project: read the first few prompts and shell commands in the wire.jsonl
-      to determine which project it belongs to. Only include sessions for the
-      current project in the output.
+   Format produced by the script:
 
-   3. Extract all prompts and responses from the included sessions. Parse the
-      wire.jsonl directly:
+   - `MM-DD HH:MM <A> --> <prompt>` — a standalone user prompt.
+   - `MM-DD HH:MM <A> <-- <reply>` — a standalone agent response.
+   - `MM-DD HH:MM <A> <-> N lines: <topic>` — a run of replies between
+     prompts (collapsed).
 
-      - `message.type == "TurnBegin"` → prompt
-      - `message.type == "ContentPart"` with `payload.type == "text"` → response
+   `<A>` is `K` (Kimi), `C` (Claude), or `P` (Copilot).
 
-   4. Present as a grouped summary using these conventions:
-      - Prefix each line with a rough time (no date, no precision), taken from
-        the session start or the first event in the group.
+   Flags: `--hours N` to override the timerange, `--no-project-filter`
+   to include other projects, `--project DIR` to override the working
+   directory used for project detection.
 
-      - `-->` marks a single user prompt that stands alone.
-      - `<--` marks a single agent response that stands alone.
-      - `<->` collapses a sequence of related exchanges into one summary line.
-        Include a line count and a brief topic summary.
-
-      - Keep each line to roughly 80 characters.
-      - Example:
-
-        ```text
-        11:14 --> boot and project startup
-        11:15 <-> 10 lines: load skills, bug hunt MusicCanvas.ts, investigate #51
-        11:20 --> work 317
-        11:22 <-> 6 lines: publish #317, fix review queue miscount, patch method
-        ```
-
-   5. Report the total: "N grouped lines, down from M raw lines."
+   If the script is missing, fall back to per-agent manual parsing: list
+   sessions with `recover_extract.py --list-sessions --agent
+   <kimi|claude|copilot> --lookback 48`, then read each `wire.jsonl` /
+   `.jsonl` for `TurnBegin` (prompt) and `ContentPart` with
+   `payload.type == "text"` (reply). Present in the same `<-> / --> /
+   <--` format above.
 
 9. If a handover was found: reconcile it against the session log.
    Run `recover_extract.py` in default compaction audit mode to find the
