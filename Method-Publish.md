@@ -140,9 +140,8 @@ python scripts/lock.py release
 
 The branch must carry every commit, including any Vera-gate fixes, before the
 PR is opened or updated. After the push, return the workspace to `main` so
-the lock-FREE invariant holds: any agent that claims while we are between
-sub-steps arrives on a clean main. Step 7 will re-claim and stay on main
-throughout the conflict gate (trial merges run on throwaway branches).
+the lock-FREE invariant holds. Step 7 (conflict gate) is read-only and does
+not need the lock; the workspace stays on `main` throughout.
 
 ### 7. Conflict gate
 
@@ -150,91 +149,94 @@ Mark's constraint is merge difficulty, not queue depth. Park only when the
 candidate would conflict with an open PR already in Review; otherwise
 proceed regardless of queue length.
 
-The gate is a real trial merge, not a heuristic. Trial merges run on a
-throwaway branch under the workspace lock; nothing touches `main` or the
-candidate's own branch.
+The gate uses `git merge-tree --write-tree`, a true three-way merge
+performed in memory. No working-tree mutation, no trial branches, no
+lock claim needed.
 
 #### Procedure
 
 1. **List open Review PRs.** Get board items with status Review
-   (`python scripts/board_check.py`), then for each ticket number find the
-   matching open PR. Skip items with no associated open PR.
+   (`python scripts/board_check.py`), then for each ticket number find
+   the matching open PR. Skip items with no associated open PR.
 
-2. **Claim the lock** for the trial work:
+2. **Snapshot the candidate.** `candidate_head=$(git rev-parse <branch>)`.
 
-   ```console
-   python scripts/lock.py claim <AGENT> <branch> --method publish --step "7 Conflict gate"
-   ```
+3. **For each Review PR** (call it PR_R, ticket `R_num`):
 
-3. **Clean up any leftover trial branches** from a prior failed run.
-   All trial branches use the `andrew/trial-<NNN>` (or other-owner) form
-   so they sort with the owner's normal work in branch listings, but the
-   `trial-` segment marks them as transient:
+   a. Fetch the PR head into a temp ref:
 
-   ```bash
-   git branch | grep -E '/trial-' | xargs -r git branch -D
-   ```
+      ```bash
+      git fetch origin "pull/<R_num>/head:refs/tmp/r-<R_num>"
+      ```
 
-4. **Snapshot candidate.** Record `candidate_head=$(git rev-parse HEAD)`.
+   b. **File-overlap early exit.** If candidate and PR_R touch disjoint
+      file sets, a textual conflict is impossible — skip this PR.
 
-5. **For each Review PR** (call it PR_R, head SHA `R_head`):
+      ```bash
+      candidate_files=$(git diff --name-only origin/main "$candidate_head")
+      review_files=$(git diff --name-only origin/main "refs/tmp/r-<R_num>")
+      ```
 
-   - Fetch the PR head: `git fetch origin pull/<R_num>/head:andrew/trial-fetch-<R_num>`.
-   - **File overlap check (early exit).** Compare the candidate's files against
-     the Review PR's files:
+      Semantic conflicts (e.g. one branch changes an interface, another
+      changes the only caller) are out of scope.
 
-     ```bash
-     candidate_files=$(git diff --name-only origin/main...HEAD)
-     review_files=$(git diff --name-only origin/main...andrew/trial-fetch-<R_num>)
-     ```
+   c. **PR_R freshness check.** If PR_R does not merge cleanly into
+      `origin/main`, PR_R itself is stale — skip this iteration.
 
-     If the two sets share no files, skip the trial merge for this PR and
-     proceed to the next. A textual git conflict is impossible when the file
-     sets are disjoint. This does not catch semantic conflicts (e.g., one
-     branch changes an interface, another changes the only caller); those are
-     out of scope for this gate.
-   - Create a trial branch from `origin/main`:
-     `git checkout -b andrew/trial-publish-<R_num> origin/main`.
-   - Merge PR_R into trial (no commit, no fast-forward):
-     `git merge --no-commit --no-ff andrew/trial-fetch-<R_num>`. If this
-     conflicts, abort the merge (`git merge --abort`) and skip this PR —
-     PR_R itself is stale against `origin/main`, not our problem.
-   - Merge candidate into trial:
-     `git merge --no-commit --no-ff <candidate_head>`. If this conflicts,
-     **the candidate is parked** — see step 7b.
-   - Abort the merge and discard the trial branch:
-     `git merge --abort; git checkout main; git branch -D andrew/trial-publish-<R_num>`.
-   - Delete the fetched ref: `git branch -D andrew/trial-fetch-<R_num>`.
+      ```bash
+      git merge-tree --write-tree origin/main "refs/tmp/r-<R_num>" >/dev/null
+      ```
 
-6. **No conflicts after all Review PRs are checked.** The trial cleanup
-   above already left the workspace on `main`. Release the lock from `main`
-   so the lock-FREE invariant holds, then proceed to step 8. Steps 8-10
-   do not require the feature branch to be checked out (`gh pr create
-   --head <branch>`, `gh pr view`, `gh project item-edit` all take the
-   branch by name).
+      Exit non-zero: stale; skip.
 
-Branch naming rationale: owner prefix (`andrew/`) keeps these visible in
-`branch_tidy` under the owner's set rather than "Skipped (not owner)";
-the `trial-` middle segment makes them obviously transient and
-distinguishable from real ticket branches like `andrew/NNN-...`. Never
-push a trial branch to origin — they are local-only by design.
+   d. **Conflict check.** Three-way merge with `origin/main` as base,
+      candidate and PR_R as sides:
+
+      ```bash
+      git merge-tree --write-tree origin/main \
+          "$candidate_head" "refs/tmp/r-<R_num>" >/dev/null
+      ```
+
+      Exit 0: no conflict; continue to the next Review PR.
+      Exit non-zero: **the candidate is parked** — see step 7b.
+
+   e. Clean up the temp ref: `git update-ref -d "refs/tmp/r-<R_num>"`.
+
+4. **No conflicts after all Review PRs are checked.** The workspace is
+   still on `main` from step 6 (no checkout in this step); proceed to
+   step 8. Steps 8-10 do not require the feature branch to be checked
+   out (`gh pr create --head <branch>`, `gh pr view`, `gh project
+   item-edit` all take the branch by name).
+
+Why `refs/tmp/r-<R_num>` instead of a feature-style branch?
+`merge-tree` needs only a commit-ish, and refs under `refs/tmp/` do not
+appear in `git branch` output or in `branch_tidy`'s view, so they cannot
+collide with real work or leave debris. `git update-ref -d` removes the
+ref unconditionally.
 
 #### 7b. Park on conflict
 
-If step 5 found a conflict with PR_R:
+If step 3d found a conflict with PR_R:
 
-- Abort and clean up the trial branch as above (this leaves the workspace
-  on `main`).
-- Push the candidate branch to fork:
+- Clean up the temp ref(s) created during this run:
 
-  ```console
-  git push fork <branch>
+  ```bash
+  git for-each-ref --format='%(refname)' 'refs/tmp/r-*' \
+    | xargs -r -I {} git update-ref -d {}
   ```
 
-  `git push` does not require the candidate to be checked out — the branch
-  is named explicitly. Stay on `main`.
+- Push the candidate branch to fork (claim the lock around the push,
+  since it writes a remote ref):
 
-- Release the lock from `main` so the lock-FREE invariant holds.
+  ```console
+  python scripts/lock.py claim <AGENT> <branch> --method publish --step "7b Park"
+  git push fork <branch>
+  python scripts/lock.py release
+  ```
+
+  `git push` names the branch explicitly; no checkout needed. The
+  workspace stays on `main`.
+
 - Add the `pr park` label to the candidate's ticket:
   `gh issue edit <NNN> --add-label "pr park" --repo wainwmr/spem-player`.
 - Create a Workbench item: `PR ready: <branch> (#NNN) — conflict with PR #<R_num>`.
