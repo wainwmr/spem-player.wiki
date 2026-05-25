@@ -1179,6 +1179,17 @@ Scripts in `~/.local/bin/` are shared across projects.
   structure while skipping fenced code blocks. Use to verify document structure
   before editing.
 
+#### Reading another agent's thinking from wire.jsonl
+
+`recover_extract.py` and `session_parse.py` cover spoken output and tool
+calls but do NOT surface `ContentPart` entries of type `think` — the
+private reasoning bubbles. To inspect those, parse `wire.jsonl` directly
+in Python: the field is `payload.think`, NOT `payload.text`
+(`payload.text` is for `type: text` parts, i.e. what the agent says out
+loud). A grep for `payload.text` on think entries returns empty
+strings — this is a known pitfall. See the
+`reference-kimi-wire-monitoring.md` memory for the canonical pattern.
+
 ### JSON Schema Notes
 
 When parsing `gh project item-list --format json` output, the `assignees` field
