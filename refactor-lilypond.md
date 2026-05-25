@@ -1,20 +1,20 @@
 - **Generated:** 2026-05-20 10:50 local time
-- **Updated:** 2026-05-20 10:50 local time
-- **Commit:** `c0b846e`
+- **Updated:** 2026-05-25 08:15 local time
+- **Commit:** `2bfcfdf`
 - **Scope:** All `.ly` files in `src/lilypond/` (Hugh Keyte and OUP editions)
 
 ## Summary
 
-- Refactor items: 9
-- Investigation items: 3
-- Bugs filed: 0
-- Audited: 2026-05-20
+- Refactor items: 12
+- Investigation items: 5
+- Bugs filed: 2
+- Audited: 2026-05-25
 
 ## Group-level summary
 
 The Spem Player repository contains 41 LilyPond source files organised into two independent editions (Hugh Keyte and OUP), each with two notation variants (early and modern). Only the Hugh Keyte edition is consumed by the application. The OUP edition is present in full — source files, generated SVG scores, and lyrics — but is never built by default, never parsed by the Ohm grammar, and never loaded by the UI.
 
-The Hugh Keyte edition is actively maintained (last modified September 2025) and drives both the audio-sync canvas (`music-canvas` via `lily.ts`) and the rendered scores (`music-score` via generated SVGs). The OUP edition was last modified April 2024 and has drifted from Hugh Keyte in several layout and notational choices.
+The Hugh Keyte edition is actively maintained (last modified May 2026) and drives both the audio-sync canvas (`music-canvas` via `lily.ts`) and the rendered scores (`music-score` via generated SVGs). The OUP edition was last modified April 2024 and has drifted from Hugh Keyte in several layout and notational choices.
 
 ## File inventory
 
@@ -62,7 +62,19 @@ Hugh Keyte layout files (both early and modern) use `\pointAndClickOn`, which em
 
 ### `shiftFirstNote` usage divergence
 
-Hugh Keyte defines `shiftFirstNote` in both early and modern layout files and uses it in all 40 voice parts across both notations. OUP does not define `shiftFirstNote` and never uses it. This means the first note in each OUP voice is positioned at the default X-offset, while Hugh Keyte shifts it by 2 units. The visual difference is small but consistent across all OUP parts.
+Hugh Keyte defines `shiftFirstNote` in both early and modern layout files. It is used consistently in all 8 early choir files (5 occurrences per file, one per voice part). However, in the modern notation files, only `Choir I A.ly` contains `\shiftFirstNote` (5 occurrences); the other 7 modern choir files (`Choir I B.ly` through `Choir IV B.ly`) omit it entirely. This means the first note in each voice part collides with the clef symbol in 7 of 8 modern scores.
+
+Additionally, `Hugh Keyte/early/Choir II B.ly` contains 6 `shiftFirstNote` occurrences instead of 5, suggesting a copy-paste error.
+
+OUP does not define `shiftFirstNote` and never uses it.
+
+### `Completion_heads_engraver` duplication in modern files
+
+In Hugh Keyte modern, `\remove Note_heads_engraver` and `\consists Completion_heads_engraver` appear in both `modern/layout.ly` and every modern choir file's `\score` block. In early files, these overrides appear only in `layout.ly`. This duplication violates the single-source principle and creates a maintenance hazard if the two sources diverge.
+
+### `time 4/2` duplication in modern files
+
+Similarly, `\time 4/2` appears in both `modern/layout.ly` (inside the `\Score` context) and in each modern choir file's `\score` block. Early files set `\time 4/2` only in `layout.ly`.
 
 ### `Ambitus_engraver` only in OUP modern
 
@@ -70,7 +82,7 @@ OUP modern layout includes `\consists Ambitus_engraver`, which adds a pitch-rang
 
 ### `leadMark` only in Hugh Keyte
 
-Hugh Keyte `spem.ly` includes `basic.ly`, which defines `\leadMark` — a visual marker for lead entries. It appears 89 times in the Hugh Keyte score. OUP does not define or use `leadMark`. The visual distinction between lead and non-lead entries is therefore present only in Hugh Keyte scores.
+Hugh Keyte `spem.ly` includes `basic.ly`, which defines `\leadMark` — a visual marker for lead entries. It appears 88 times in the Hugh Keyte score. OUP does not define or use `leadMark`. The visual distinction between lead and non-lead entries is therefore present only in Hugh Keyte scores.
 
 ### Modern layout identity (previous finding, still current)
 
@@ -146,6 +158,12 @@ No missing files were detected in any variant. A full bar-by-bar count was not p
 
 9. **Standardise `basic.ly` usage.** Hugh Keyte includes `basic.ly`; OUP is self-contained. If both editions are retained, consider whether OUP should also include a shared macro file for consistency, or whether HK should inline its macros.
 
+10. **Remove `Completion_heads_engraver` duplication from modern choir files.** The override is already present in `modern/layout.ly`; it should not also appear in each `Choir *.ly` file. Remove the duplicated `\remove Note_heads_engraver` / `\consists Completion_heads_engraver` blocks from the 8 modern choir files.
+
+11. **Remove `\time 4/2` duplication from modern choir files.** The time signature is already set in `modern/layout.ly`; it should not also appear in each `Choir *.ly` file's `\score` block. Remove the duplicated `\time 4/2` from the 8 modern choir files.
+
+12. **Fix `shiftFirstNote` count in `early/Choir II B.ly`.** This file contains 6 `\shiftFirstNote` occurrences instead of 5. Remove the extra occurrence to match all other early files.
+
 ## Investigation items
 
 1. **OUP edition purpose.**
@@ -162,6 +180,14 @@ If OUP were ever enabled in the UI, its SVGs would need post-processing for part
 **Resolved 2026-05-21:** Not a bug — OUP is not consumed by the application, so the lack of point-and-click anchors causes no observable defect. If OUP is ever enabled, switching to `\pointAndClickOn` is the minimal fix; Y-coordinate clustering is feasible but unnecessary.
 **Related:** Ticket [#300](https://github.com/wainwmr/spem-player/issues/300)
 
+4. **OUP modern baritone clef.**
+OUP modern uses `bass` clef for baritone where Hugh Keyte uses `treble_8`. Is this an intentional notational choice for the OUP edition, or should it be aligned with Hugh Keyte for singer consistency?
+**Tracked:** Item [#235](https://github.com/wainwright1000/spem-tools/issues/235)
+
+5. **OUP point-and-click anchor compatibility.**
+OUP layout files use `\pointAndClickOff`, which suppresses the anchor elements that `postprocessSvg.py` relies on for voice-part annotation. If OUP is ever activated in the UI, enabling `\pointAndClickOn` is the minimal fix. Is there any reason OUP should remain off?
+**Tracked:** Item [#236](https://github.com/wainwright1000/spem-tools/issues/236)
+
 ## Already tracked
 
 - [#89](https://github.com/wainwmr/spem-player/issues/89) — (closed — completed) "Visual effect for false relations" (In Progress). This touches on the `\ficta` markup and musica ficta accidentals, which are present in both editions.
@@ -169,4 +195,6 @@ If OUP were ever enabled in the UI, its SVGs would need post-processing for part
 - **[#193](https://github.com/wainwmr/spem-player/issues/193) — "OUP edition is present but never consumed by application" (Todo).** Tracks the question of what to do with the orphaned OUP edition.
 - **[#300](https://github.com/wainwmr/spem-player/issues/300) — "build: postprocessSvg.py hard-coded to Hugh Keyte, silently fails for OUP scores" (Todo).** The post-processor defaults to Hugh Keyte's `spem.ly` path and would not correctly handle OUP SVGs even if they were generated.
 - **[#302](https://github.com/wainwmr/spem-player/issues/302) — "build: buildScores.mjs uses hardcoded python3, breaking on Windows" (In Progress).**
+- **[#352](https://github.com/wainwmr/spem-player/issues/352) — "First note collides with clef in 7 of 8 modern scores" (Todo).** `shiftFirstNote` is missing from 7 of 8 Hugh Keyte modern choir files, causing the first note of each part to collide with the clef.
+- **[#353](https://github.com/wainwmr/spem-player/issues/353) — "buildScores.mjs ignores include file changes when deciding to rebuild SVGs" (Todo).** `needsRebuild()` only checks the individual `.ly` file's mtime, ignoring changes to shared includes (`layout.ly`, `spem.ly`, etc.).
 - Item [#56](https://github.com/wainwright1000/spem-tools/issues/56) — (Todo) OUP edition purpose.
