@@ -63,10 +63,18 @@ marked as such. Write `VERA-NNN.md` to the branch root and commit it:
 
 ```console
 python scripts/lock.py claim <AGENT> <branch> --method vera-gate --step "3 Generate VERA-NNN.md"
+git checkout <branch>
 git add VERA-NNN.md
 git commit -m "chore: add Vera checklist for #NNN"
+git checkout main
 python scripts/lock.py release
 ```
+
+The `git checkout <branch>` at the start re-enters the feature branch
+(the calling agent left the workspace on `main` per the lock-FREE
+invariant), and the `git checkout main` at the end returns to it before
+the release. The same pattern is used on every subsequent claim within
+this method.
 
 Report a summary to the user: total findings by severity.
 
@@ -84,7 +92,17 @@ For each finding with status `open`, one at a time, labelled NNN-NN:
    (`workbench.py add "..." --type Spem`, recording the item number in Notes);
    or reject, recording the reasoning and being ready to defend it.
 5. Update the finding's status and notes in `VERA-NNN.md`, and commit the
-   update (claim, commit, release) so the state survives compaction.
+   update so the state survives compaction. Use the same pattern as every
+   other claim in this method:
+
+   ```console
+   python scripts/lock.py claim <AGENT> <branch> --method vera-gate --step "4 Update VERA-NNN"
+   git checkout <branch>
+   git add VERA-NNN.md
+   git commit -m "chore: update Vera-NNN checklist statuses"
+   git checkout main
+   python scripts/lock.py release
+   ```
 
 ### 5. Address the finding (RGR)
 
@@ -92,6 +110,7 @@ For each finding being addressed:
 
 ```console
 python scripts/lock.py claim <AGENT> <branch> --method vera-gate --step "5a Red"
+git checkout <branch>
 ```
 
 Write a failing test that catches the defect.
@@ -112,7 +131,13 @@ Commit, one commit per finding, message `fix: <short description> (Vera NNN-NN)`
 python scripts/lock.py update <AGENT> --step "5d Update checklist"
 ```
 
-Set the finding's status to `addressed` in `VERA-NNN.md`, commit that, then release the lock.
+Set the finding's status to `addressed` in `VERA-NNN.md` and commit that.
+Then return to `main` and release the lock:
+
+```console
+git checkout main
+python scripts/lock.py release
+```
 
 If a finding needs a non-trivial refactor or reveals scope beyond the ticket,
 create a Workbench item and defer rather than expanding scope here.
@@ -138,8 +163,10 @@ Then delete the checklist:
 
 ```console
 python scripts/lock.py claim <AGENT> <branch> --method vera-gate --step "7 Close out"
+git checkout <branch>
 git rm VERA-NNN.md
 git commit -m "chore: Vera gate passed for #NNN"
+git checkout main
 python scripts/lock.py release
 ```
 

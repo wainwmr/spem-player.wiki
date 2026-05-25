@@ -88,11 +88,17 @@ tests changed.
 
 Commit — new commits on top, do not amend pushed commits; one commit per
 coherent thought; a `fix:` or `refactor:` prefix, imperative mood. After the
-final commit, release the lock:
+final commit, return the workspace to `main` and release the lock:
 
 ```console
+git checkout main
 python scripts/lock.py release
 ```
+
+The checkout-main step preserves the invariant that the workspace is on
+`main` whenever the lock is FREE, so the next agent's claim — whether
+this agent's own `publish` step or an unrelated peer — arrives on a
+clean main. `publish` step 2 will check the feature branch back out.
 
 ### 7. Call publish
 

@@ -134,11 +134,20 @@ One commit per coherent thought — the fix, the tests, a trivial refactor.
 Clear message: a `fix:` / `feat:` / `docs:` / `refactor:` prefix, imperative
 mood, no trailing period. Do not amend commits that have already been pushed.
 If bundling, loop steps 8 to 11 for each bundled ticket. After the final
-commit, release the lock:
+commit, return the workspace to `main` and release the lock:
 
 ```console
+git checkout main
 python scripts/lock.py release
 ```
+
+The checkout-main step exists so that the workspace state seen by the next
+agent — whether the next claim is this agent's own `publish` step or a
+different agent picking up unrelated work — is always a clean `main`. The
+feature branch still exists locally with the commit on it; `publish` step 2
+checks it out. This mirrors the yield protocol's behaviour during
+`update --step` and keeps "lock free implies workspace on main" as an
+invariant.
 
 ### 12. Bug-hunt opportunity
 

@@ -49,6 +49,7 @@ This method handles the bootstrap process.
      setting is found, report it. If none, skip silently. File updates
      live when the user toggles the UI, so a fresh read each boot
      reflects current state.
+
    - **Surface current conversation context usage** if a readout is
      discoverable. The agent runs in a finite token window and has no
      intrinsic introspection of where it is in that window. Probe by
@@ -87,16 +88,19 @@ This method handles the bootstrap process.
 
    3. Extract all prompts and responses from the included sessions. Parse the
       wire.jsonl directly:
+
       - `message.type == "TurnBegin"` → prompt
       - `message.type == "ContentPart"` with `payload.type == "text"` → response
 
    4. Present as a grouped summary using these conventions:
       - Prefix each line with a rough time (no date, no precision), taken from
         the session start or the first event in the group.
+
       - `-->` marks a single user prompt that stands alone.
       - `<--` marks a single agent response that stands alone.
       - `<->` collapses a sequence of related exchanges into one summary line.
         Include a line count and a brief topic summary.
+
       - Keep each line to roughly 80 characters.
       - Example:
 
@@ -144,7 +148,17 @@ This method handles the bootstrap process.
     ```
 
     - If `FREE`: no action needed.
-    - If `HELD`: report who holds it, on which branch, and since when. Do **not**
-      auto-release. Tell the user: "Workspace held by `<AGENT>` (`<op>` on
-      `<branch>`) since `<timestamp>`. If no agent is actively working, run
-      `release workspace` to clear it."
+    - If `HELD`: attempt to claim the lock immediately:
+
+      ```console
+      python scripts/lock.py claim <AGENT> <branch> --method <m> --step "<n Title>" --interval 1 --timeout 300
+      ```
+
+      The script will poll every second and report the holder's current method
+      and step. If the holder is making progress (step advancing), note this
+      and continue waiting. Do not hand back to the user during the wait.
+      Only return to the user if:
+
+      - The lock is granted (proceed with boot), or
+      - The 5-minute timeout expires (report: "Lock still held by `<AGENT>`
+        after 5 minutes. Run `release workspace` to clear it.").

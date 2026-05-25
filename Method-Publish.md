@@ -35,10 +35,23 @@ unchanged.
 
 ### 2. Verify entry state
 
-- `git branch --show-current` is the feature branch for `NNN`.
 - `git status --short` is clean.
-- Expected git state: on the feature branch, clean, not behind `origin/main`.
-- `git fetch origin` first, then check `git rev-list --count HEAD..origin/main`:
+- `git fetch origin` first.
+- Switch to the feature branch if not already on it:
+
+  ```console
+  git checkout <branch>
+  ```
+
+  Accept either main or the feature branch as the entry state. `work` and
+  `redo-pr` both end on main with the feature branch retained locally
+  (preserving the "lock FREE implies workspace on main" invariant);
+  publish brings the feature branch back into the working tree here. A
+  direct user invocation of `publish` from main is also valid. Any
+  other branch on entry is a user mistake — report and ask.
+
+- Verify the feature branch is current with `origin/main`. Check
+  `git rev-list --count HEAD..origin/main`:
   - **Zero** — branch is current; proceed.
   - **Non-zero, clean rebase available** (test with `git rebase origin/main`,
     no conflicts) — re-rebase silently before proceeding. This is the common
@@ -46,8 +59,8 @@ unchanged.
     for a Vera gate. No user prompt needed.
   - **Non-zero, rebase conflicts** — abort the rebase, report which files
     conflicted, and ask the user. Manual resolution required.
-- Other mismatches (wrong branch, dirty tree, branch not for ticket `NNN`):
-  report and ask the user. Do not proceed on a guess.
+- Other mismatches (dirty tree, branch not for ticket `NNN`): report and
+  ask the user. Do not proceed on a guess.
 - A ticket exists for the change. The branch name `andrew/NNN-...` requires a
   ticket number; if none exists, run `ticket` first.
 
@@ -101,11 +114,15 @@ Workbench review.
 ```console
 python scripts/lock.py claim <AGENT> <branch> --method publish --step "6 Push"
 git push --force-with-lease origin <branch>
+git checkout main
 python scripts/lock.py release
 ```
 
 The branch must carry every commit, including any Vera-gate fixes, before the
-PR is opened or updated.
+PR is opened or updated. After the push, return the workspace to `main` so
+the lock-FREE invariant holds: any agent that claims while we are between
+sub-steps arrives on a clean main. Step 7 will re-claim and stay on main
+throughout the conflict gate (trial merges run on throwaway branches).
 
 ### 7. Conflict gate
 
@@ -169,9 +186,12 @@ candidate's own branch.
      `git merge --abort; git checkout main; git branch -D andrew/trial-publish-<R_num>`.
    - Delete the fetched ref: `git branch -D andrew/trial-fetch-<R_num>`.
 
-6. **No conflicts after all Review PRs are checked.** Release the lock,
-   return to the candidate branch (`git checkout <branch>`), and proceed
-   to step 8.
+6. **No conflicts after all Review PRs are checked.** The trial cleanup
+   above already left the workspace on `main`. Release the lock from `main`
+   so the lock-FREE invariant holds, then proceed to step 8. Steps 8-10
+   do not require the feature branch to be checked out (`gh pr create
+   --head <branch>`, `gh pr view`, `gh project item-edit` all take the
+   branch by name).
 
 Branch naming rationale: owner prefix (`andrew/`) keeps these visible in
 `branch_tidy` under the owner's set rather than "Skipped (not owner)";
@@ -183,9 +203,18 @@ push a trial branch to origin — they are local-only by design.
 
 If step 5 found a conflict with PR_R:
 
-- Abort and clean up the trial branch as above.
-- `git push fork <branch>` (still under the lock).
-- Release the lock.
+- Abort and clean up the trial branch as above (this leaves the workspace
+  on `main`).
+- Push the candidate branch to fork:
+
+  ```console
+  git push fork <branch>
+  ```
+
+  `git push` does not require the candidate to be checked out — the branch
+  is named explicitly. Stay on `main`.
+
+- Release the lock from `main` so the lock-FREE invariant holds.
 - Add the `pr park` label to the candidate's ticket:
   `gh issue edit <NNN> --add-label "pr park" --repo wainwmr/spem-player`.
 - Create a Workbench item: `PR ready: <branch> (#NNN) — conflict with PR #<R_num>`.
