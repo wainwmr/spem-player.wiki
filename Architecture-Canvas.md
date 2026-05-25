@@ -64,7 +64,7 @@ Selected part highlighting: the currently selected choir/part combination is dra
 
 ### Pulse animation
 
-During playback, a vertical line advances across the canvas at the current bar position. The pulse fades using `requestAnimationFrame` and an ease-out cubic function.
+During playback, a vertical line advances across the canvas at the current bar position. Since PR [#342](https://github.com/wainwmr/spem-player/pull/342) (ticket [#298](https://github.com/wainwmr/spem-player/issues/298)), the line sits at the centre of the bar (`(bar + 0.5) * barWidth`) rather than the leading edge, matching the new score-side playhead behaviour. The pulse fades using `requestAnimationFrame` and an ease-out cubic function.
 
 ## Input Handling
 
