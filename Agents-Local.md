@@ -68,6 +68,10 @@ recovered from the backup.
   (`wainwright1000/spem-player.wiki`). This is a separate git repo, not a
   subdirectory of the main project. Method files (`tests-local/method-*.md` and
   `~/.local/bin/method-*.md`) are synced to it via `scripts/update_wiki.py`.
+  Most wiki pages have sources in `tests-local/` (or `~/.local/bin/`) and are
+  overwritten on the next sync — edit the source, not `wiki/`. Exceptions
+  (refactor reports, `Home.md`, `_Sidebar.md`, `_Footer.md`) are wiki-native
+  and edited directly.
 
 - `~/spem-tools/` — Private backup repository for local tooling, configuration,
   and scripts that live outside the Spem repo. See the **spem-tools** section
