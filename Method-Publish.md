@@ -97,9 +97,34 @@ If the assessment says invoke:
 gh issue edit <NNN> --add-label "Vera" --repo wainwmr/spem-player
 ```
 
-If the `Vera` label is set — now, or from a prior cycle — run the Vera gate
-(`method-sub-vera-gate.md`). The gate runs the toolkit, works through the
-findings, commits fixes to the branch, and manages its own lock claims.
+If the `Vera` label is set — now, or from a prior cycle — check whether this
+agent has the Vera capability:
+
+```console
+python scripts/capability.py <AGENT> has-vera
+```
+
+Exit 0 (capable): run the Vera gate (`method-sub-vera-gate.md`). The gate
+runs the toolkit, works through the findings, commits fixes to the branch,
+and manages its own lock claims.
+
+Exit 1 (not capable): the gate cannot run on this agent. Perform a tidy
+bail so a capable agent can pick up later:
+
+1. Commit any pending workspace changes on the feature branch.
+2. `python scripts/lock.py update <AGENT> --step "3 Vera deferred"`
+3. `git push --force-with-lease origin <branch>` — push so the capable
+   agent can fetch.
+4. `git checkout main` — preserve the lock-FREE-on-main invariant.
+5. `python scripts/lock.py release`
+6. Report: "Vera invoke for #<NNN>; not Vera-capable on `<AGENT>`. Ticket
+   stays In Progress with the Vera label set. Resume with `publish <NNN>`
+   on a Vera-capable agent."
+
+Exit publish — do not proceed to steps 4-12. When a capable agent later
+runs `publish <NNN>`, step 1 will detect the existing PR (redo-pr mode) or
+the In Progress ticket (work mode), step 3 will see the `Vera` label, the
+capability check will pass, and the gate will run.
 
 If the gate ran, run the bug-hunt-opportunity assessment while the gate's code
 work is still warm: an honest context-temperature read, and up to three
