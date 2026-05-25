@@ -143,6 +143,19 @@ candidate's own branch.
 5. **For each Review PR** (call it PR_R, head SHA `R_head`):
 
    - Fetch the PR head: `git fetch origin pull/<R_num>/head:andrew/trial-fetch-<R_num>`.
+   - **File overlap check (early exit).** Compare the candidate's files against
+     the Review PR's files:
+
+     ```bash
+     candidate_files=$(git diff --name-only origin/main...HEAD)
+     review_files=$(git diff --name-only origin/main...andrew/trial-fetch-<R_num>)
+     ```
+
+     If the two sets share no files, skip the trial merge for this PR and
+     proceed to the next. A textual git conflict is impossible when the file
+     sets are disjoint. This does not catch semantic conflicts (e.g., one
+     branch changes an interface, another changes the only caller); those are
+     out of scope for this gate.
    - Create a trial branch from `origin/main`:
      `git checkout -b andrew/trial-publish-<R_num> origin/main`.
    - Merge PR_R into trial (no commit, no fast-forward):

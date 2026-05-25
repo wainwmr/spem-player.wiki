@@ -163,17 +163,17 @@ Return to `main`:
 git checkout main
 ```
 
-If more PRs remain, yield the workspace so other agents can claim it
-between iterations:
+If more PRs remain, mark the boundary so the lock's auto-yield fires
+if a peer is queued:
 
 ```console
-python scripts/lock.py release
-sleep 2
-python scripts/lock.py claim <AGENT> main --method rebase-pr --step "3g Yield"
+python scripts/lock.py update <AGENT> --step "3g Next PR"
 ```
 
-If the re-claim blocks (another agent grabbed the lock), wait — it retries
-until the lock is free or the timeout is reached. Then continue to the next PR.
+`update --step` auto-yields if a peer is queued (releasing the lock,
+letting the peer take it, then reclaiming under the same method). If
+no peer is queued this is a no-op and the loop continues immediately.
+Then proceed to the next PR.
 
 ### Step 4: Confirm on main
 

@@ -52,7 +52,7 @@ This method handles the bootstrap process.
    - **Surface current conversation context usage** if a readout is
      discoverable. The agent runs in a finite token window and has no
      intrinsic introspection of where it is in that window. Probe by
-     capability: invoke `python scripts/context.py` (Claude-supported
+     capability: invoke `python ~/.local/bin/context.py` (Claude-supported
      today; new agents added later are picked up by extending the
      script, with no caller change). If it prints a line, surface it.
      If it prints nothing (no discoverable session log), skip silently.

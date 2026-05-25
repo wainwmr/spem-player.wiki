@@ -85,22 +85,6 @@ Local helper scripts live in two places, depending on scope:
 
 ### Scripts in `scripts/`
 
-### `scripts/context.py`
-
-Report the running agent's current conversation context usage in tokens and
-as a percentage of an assumed auto-compact window (default 1,000,000). Reads
-the agent's session log directly — currently supports Claude Code; new agents
-are added by extending the probe list in the script.
-
-- **When to run**: Boot (already wired into `method-boot.md` step 6),
-  handover (already wired into `~/.local/bin/method-handover.md`), and any
-  time context usage comes up in conversation.
-- **Capability-probed**: prints nothing and exits zero when no discoverable
-  session log exists for the running agent. Cross-agent methods can call it
-  unconditionally.
-- **Flags**: `--window N` override the assumed window;  `--json` for
-  machine-readable output.
-
 ### `scripts/board_maintenance.py`
 
 Detects changes in the GitHub Project board schema (fields, options,
@@ -264,6 +248,25 @@ separately; see `tests-local/plan-spem-tools-sync.md`. Key scripts include
 `gh_project_helper.py`, `fix_markdown.py`, `session_audit.py`,
 and `analyse_headings.py`. See Tooling and CLI Reference and relevant method files for
 usage.
+
+#### `~/.local/bin/context.py`
+
+Report the running agent's current conversation context usage in tokens and
+as a percentage of an assumed auto-compact window (default 1,000,000). Reads
+the agent's session log directly — currently supports Claude Code; new agents
+are added by extending the probe list in the script. Lives in `~/.local/bin/`
+because it reads cross-project state (`~/.claude/projects/...`), not anything
+in this repo.
+
+- **When to run**: Boot (already wired into `method-boot.md` step 6),
+  handover (already wired into `~/.local/bin/method-handover.md`), and any
+  time context usage comes up in conversation.
+- **Capability-probed**: prints nothing and exits zero when no discoverable
+  session log exists for the running agent. Cross-agent methods can call it
+  unconditionally.
+- **Flags**: `--window N` override the assumed window;  `--json` for
+  machine-readable output.
+- **Tests**: `~/.local/bin/test_context.py` (15 pytest cases).
 
 ## Local Testing
 
@@ -455,6 +458,25 @@ If a finding does not meet this definition, it is not a bug. Classify it as
 tooling bug, refactor, investigation, or false positive instead. See
 `wiki/Bug-Hunt-Outcomes.md` for the full 5-outcome guide.
 
+### Fix small things now rather than filing them
+
+When you discover a small, self-contained problem during another task —
+a stale test, a typo, an out-of-date comment, a one-line tooling fix,
+a broken link, an obvious lint violation — **fix it in the moment**
+rather than filing a Workbench item for "later". The backlog is not a
+parking lot for things you could have done in two minutes.
+
+Apply when all of these hold:
+
+- The fix is small (single file, a few lines, no design call).
+- You understand the root cause well enough to be confident.
+- It does not derail the current task or branch scope.
+- The user has not asked you to stay focused on something specific.
+
+If any condition fails, file it. The point is not to drain energy from
+the task at hand; it is to avoid using the Workbench as a substitute
+for the keyboard.
+
 ### Filing items vs reporting in chat
 
 When you discover a problem that extends beyond the current task — a
@@ -576,6 +598,85 @@ violate it.
    publish. The label is never cleared — only `VERA-NNN.md` (the session
    checklist) is deleted when the gate passes.
 
+### Yield-safe working practices
+
+The lock's auto-yield (`lock.py update --step ...` with peers queued) stashes
+the holder's uncommitted *tracked* changes and restores them on reclaim, so
+ordinary TDD work survives a peer's turn transparently. What it cannot
+preserve is everything outside the tracked source tree. Follow these
+practices so a yield does not surprise you or the peer.
+
+**Why this matters:** `git stash -u` includes modified-tracked files and
+untracked-but-not-ignored files. It skips ignored paths and cannot stash
+running processes or build artifacts. The discipline below keeps your
+work in the stashable set and out of the agent's shared blind spots.
+
+#### Scratch files: use `temp/<AGENT>/`, not `temp/`
+
+Spem excludes `temp/`, `scripts/`, `tests-local/`, `probes/`, `wiki/`, and a
+few others via `.git/info/exclude`. Anything in those paths is *ignored* by
+git and therefore not stashed during a yield — the next agent sees it.
+
+The locations, ranked by what to put where:
+
+- **Tracked source directories** (`src/`, `e2e/`, `build/`, `doc/`,
+  `public/`) — real TDD work and feature edits. Stashed and restored on
+  yield. Use these on a feature branch.
+- **`temp/<AGENT>/` — your own subdir** (`temp/CLAUDE/`, `temp/KIMI/`,
+  `temp/COPILOT/`) — scratch scripts, repros, draft bodies, debug data.
+  Not stashed, but no other agent looks inside your subdir, so there is
+  no collision. Use these freely.
+- **Top-level `temp/`, `scripts/`, `tests-local/`, `probes/`** — not
+  stashed and visible to every agent. Do not use for scratch; the next
+  agent will see it and may be confused. Only put a file here if it
+  genuinely belongs (a real tool in `scripts/`, a method file in
+  `tests-local/`, a method's working data in `probes/`).
+
+Rule of thumb: **scratch goes in `temp/<AGENT>/`**, real work goes in
+tracked directories on a feature branch.
+
+#### Processes: only one-shot commands inside `work` and `redo-pr`
+
+Long-running processes are invisible to the lock. They keep running across a
+yield, on agent1's old state, while agent2 takes over. The realistic
+offenders:
+
+- `npm run dev` (Vite dev server, port 5173)
+- `npm run preview` (production preview, port 4173)
+- `npm run test:watch` or any `--watch` flag
+- `npx playwright test --ui`
+- Background Python scripts, debug servers, port-binding tools
+
+Inside `work` and `redo-pr`, **only use one-shot commands**: `npm run test`,
+`npm run ci`, `npm run build`, `npm run e2e`. They block, complete, return.
+The yield then sees a quiet workspace.
+
+If a UI ticket genuinely needs `npm run dev` for visual sanity-checking,
+stop it (`Ctrl+C`) **before** the next `update --step`. Do not assume the
+yield will tidy up after you — it cannot.
+
+#### State the yield does not save: rebuild, do not trust
+
+Each item below is unchanged across a yield (the yield never touches it).
+For each, the reclaiming agent needs to know what to do.
+
+- **`node_modules/`** — whatever agent1 had. If `package-lock.json` changed
+  during the yield, run `npm install` to resync; otherwise leave it.
+- **`dist/`** — the last build, possibly agent1's. Rebuild before using;
+  do not trust e2e or preview against it.
+- **`coverage/`, `.vitest-cache/`** — ignore; tooling regenerates on next
+  run.
+- **`src/ohmjs/ly-grammar.ohm-bundle.{js,d.ts}`** — tracked with
+  `--skip-worktree`. Leave alone — deterministic from the `.ohm` source.
+- **Running processes** — survive the yield on their old state. Do not
+  assume they belong to you; check (`netstat -ano | findstr :5173` for
+  Vite, etc.) before starting your own.
+- **Terminal env vars, cwd, VS Code editor state** — per-terminal, not
+  shared across agents anyway.
+
+The principle for agent2 on reclaim: **`git status` is authoritative for
+source state; everything else, rebuild it if you need it.**
+
 ## State Mutation Rules
 
 The following actions require explicit user confirmation before proceeding:
@@ -584,7 +685,7 @@ The following actions require explicit user confirmation before proceeding:
   action — specification requires explicit instruction.
 
 - Do not move board items between statuses without explicit instruction.
-- Do not publish PRs or run `sync` (rebase, force-push) without explicit instruction.
+- Do not run `sync` (rebase, force-push) without explicit instruction.
 - Do not delete or hide board items without explicit instruction.
 
 Source-code changes are made only on a feature branch claimed for `work` or
@@ -659,11 +760,14 @@ claim workspace [--method <m>] [--step <s>]
 ```
 
 Claim the workspace lock under this agent's name (CLAUDE, KIMI, or COPILOT —
-whichever window you are working in). Blocks until the lock is free (default
-`--timeout` 5 minutes; extend it when waiting on another agent's method). Use
-`--method` and `--step` to label what holds the lock (default method:
-`manual`). Run synchronously — `claim` blocks by design and background
-execution risks leaving the lock orphaned on timeout. Implemented by
+whichever window you are working in). On contention the claim **enrols in
+the FIFO queue** and polls every `--interval` (default 1s) until both the
+lock is free and this agent is at the head of the queue. Default
+`--timeout` is 5 minutes; extend it when waiting on another agent's
+method. A timed-out claim removes its own queue entry. Same-agent
+re-claim while already queued is idempotent. Use `--method` and `--step`
+to label what holds the lock (default method: `manual`). Run synchronously
+— `claim` blocks by design. Implemented by
 `python scripts/lock.py claim <AGENT> <branch> --method <method> --step
 <step>`.
 
@@ -674,12 +778,16 @@ update lock --step "<n Title>" [--method <m>]
 ```
 
 Update the held lock's `step` (and optionally `method`) so the displayed
-state reflects the holder's live progress. Only the lock-holder may update.
-Call this at the start of each step in long methods (`work`, `redo-pr`,
-`publish`); peers waiting on the lock can then read `step` to judge how
-long the wait is likely to be. Implemented by `python scripts/lock.py
-update <AGENT> --step "<n Title>"`; exits 1 if the lock is not held by
-this agent.
+state reflects the holder's live progress. Only the lock-holder may
+update. **Auto-yields to queued peers**: when the queue is non-empty,
+`update` releases the lock and re-claims under the same agent and step
+(behind any existing waiters in the queue), so the next peer gets a
+turn. With an empty queue this is an in-place rewrite — no observable
+yield. Call this at the start of each step in long methods (`work`,
+`redo-pr`, `publish`); the live-step display drives both observability
+and the auto-yield. Implemented by `python scripts/lock.py update
+<AGENT> --step "<n Title>"`; exits 1 if the lock is not held by this
+agent.
 
 ```text
 release workspace

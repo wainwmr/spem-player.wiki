@@ -26,7 +26,7 @@ Note your working directory before starting the steps. If it contains `spem`
 If a compaction event is extremely imminent there are modifications to this
 method which you should apply (see below).
 
-Context usage is discoverable per capability. Try `python scripts/context.py`
+Context usage is discoverable per capability. Try `python ~/.local/bin/context.py`
 first; if it prints a line, use that figure. If it prints nothing (no
 discoverable session log for the running agent), fall back to asking the
 user. Record whichever you obtained in the handover file's session-end state

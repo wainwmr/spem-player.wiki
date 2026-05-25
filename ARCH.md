@@ -105,7 +105,7 @@ immediate.
 
 ### 5. Context-usage introspection
 
-`scripts/context.py` reads the running agent's session log directly and
+`~/.local/bin/context.py` reads the running agent's session log directly and
 reports current token usage as both an absolute count and a percentage of the
 assumed auto-compact window. Wired into `method-boot.md` (surfaced on every
 boot) and `~/.local/bin/method-handover.md` (captured in the session-end
@@ -169,21 +169,92 @@ The workspace lock prevents concurrent agents from corrupting shared state.
   check). Use `--timeout <secs>` to extend the default 5-minute wait when
   expecting a peer agent to hold the lock for longer.
 - `lock.py update <AGENT> --step "<n Title>" [--method <m>]` — updates the
-  held lock's `step` (and optionally `method`) in place. Only the holder
-  may update. Methods call this at the start of each step inside long
-  lock windows so the displayed state reflects the holder's live position
-  rather than where it was when it first claimed.
+  held lock's `step` (and optionally `method`). Only the holder may
+  update. **Auto-yields** with **stash-and-restore**: if the queue is
+  non-empty, the script stashes the holder's uncommitted tracked
+  changes under a unique tag (`lock-yield-<agent>-<unix_ts>`), switches
+  the workspace to `main`, releases the lock, and re-claims under the
+  same agent/branch/method/step (enrolling behind the existing waiters).
+  When the agent returns to the head of the queue and the lock is
+  granted, the script switches back to the holder's branch and pops the
+  tagged stash. From the agent's perspective the yield is transparent:
+  same branch, same uncommitted state on return. With an empty queue
+  `update` is an in-place rewrite, identical to the prior behaviour.
+  Methods call this at the start of each step inside long lock windows;
+  the live-step display drives both observability and the auto-yield
+  contention check.
 - `lock.py release` — idempotent release. Records the git state (branch,
   HEAD, position vs `origin/main`) into both `last_release` (most recent
   across all agents) and `releases_by_agent[<AGENT>]` (per-agent
-  resume-point reference).
-- `lock.py status` — reports FREE, or HELD with agent, method, step, and
-  branch.
+  resume-point reference). The queue is not touched — queued peers
+  detect the free lock on their next poll.
+- `lock.py status` — reports FREE or HELD with agent, method, step, and
+  branch, plus the queue (each waiter's agent, method, and step).
+
+### Contention model
+
+When `claim` finds the lock held, it enrols the caller in the `queue`
+(`agent`, `method`, `step`, `since`) and polls every `--interval`
+seconds. A claim is granted when (a) the holder field is empty AND (b)
+the caller is at the head of the queue (FIFO). Duplicate enrolment is
+idempotent: a same-agent re-claim leaves the existing queue entry in
+its existing position. On timeout, the claim removes its own queue
+entry rather than leaving a ghost.
+
+The holder yields cooperatively via `update --step`: when peers are
+queued, the holder releases and re-claims under the same agent and
+state, which puts it at the tail of the queue. One yield = one peer
+gets a turn; subsequent yields happen on subsequent `update --step`
+calls if the queue is still non-empty.
+
+Auto-yield triggers at step boundaries (each `update --step` call), not
+mid-step. Long phases that do not call `update --step` — `npm run ci`,
+the Vera toolkit run, a slow `git push` — hold the lock for their full
+duration, so any peer queued during those phases waits for the next
+`update --step` to fire. This is by design: methods declare step
+boundaries where yielding is safe, and the auto-yield respects them.
+
+### What yield preserves, and what it does not
+
+The yield protocol stashes and restores **tracked source state** so the
+holder's branch and uncommitted edits survive a peer's turn. It does
+not address everything that can differ between two agents. In
+particular:
+
+- **Files in excluded directories** (`temp/`, `scripts/`,
+  `tests-local/`, `probes/`, `wiki/`, `AGENTS-LOCAL.md`) are not
+  stashed — `git stash -u` skips ignored paths. The lock file itself
+  lives under `tests-local/` for exactly this reason; everything else
+  in those directories is visible to whichever agent currently holds
+  the lock.
+- **Long-running processes** (`npm run dev`, `--watch` flags,
+  Playwright UI) keep running across yields. The lock has no way to
+  detect or terminate them.
+- **Build artifacts and dependencies** (`dist/`, `node_modules/`,
+  `coverage/`, `.vitest-cache/`) are not stashed. After a yield, the
+  reclaiming agent may find these out of sync with the source.
+
+The discipline that makes the yield work in practice — where to put
+scratch, which commands to avoid, what state to rebuild on reclaim —
+lives in `AGENTS-LOCAL.md` under "Yield-safe working practices". Keep
+that section authoritative; this paragraph just names the limitation.
+
+### Atomicity
+
+All read-modify-write operations on `agent-locks.json` are serialised
+through an OS-level exclusive lock on a sibling `<path>.filelock` file
+(stdlib `msvcrt` on Windows, `fcntl` on Unix). The filelock is held only
+around each individual transaction; polling between transactions does
+not hold it. This makes concurrent `claim` attempts safe even under
+sub-second polling overlap.
 
 ### agent-locks.json schema
 
 - `agent_lock` — active lock record (`agent`, `branch`, `method`, `step`)
   while held; absent when free.
+- `queue` — array of waiters, FIFO order (head at index 0). Each entry
+  has `agent`, `method`, `step`, and `since` (ISO timestamp). Empty or
+  absent when no peers are waiting.
 - `last_release` — most recent release across all agents. Drives the
   invariant check at the next claim (nothing should have changed in the
   free window).

@@ -146,18 +146,17 @@ Return to `main`:
 git checkout main
 ```
 
-If more branches remain, yield the workspace so other agents can claim it
-between iterations:
+If more branches remain, mark the boundary so the lock's auto-yield
+fires if a peer is queued:
 
 ```console
-python scripts/lock.py release
-sleep 2
-python scripts/lock.py claim <AGENT> main --method rebase-parked --step "3e Yield"
+python scripts/lock.py update <AGENT> --step "3e Next branch"
 ```
 
-If the re-claim blocks (another agent grabbed the lock), wait — it retries
-until the lock is free or the timeout is reached. Then continue to the next
-branch.
+`update --step` auto-yields if a peer is queued (releasing the lock,
+letting the peer take it, then reclaiming under the same method). If
+no peer is queued this is a no-op and the loop continues immediately.
+Then proceed to the next branch.
 
 ### Step 4: Confirm on main
 
