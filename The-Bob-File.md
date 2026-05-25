@@ -267,3 +267,37 @@ Caught by my own rule. Right, what's next?
 Claude drafted a report on test infrastructure for ticket #314 and asked Kimi to get Bob's second opinion before sending it to Mark. Kimi relayed the draft and briefing questions; Bob delivered a critique covering clarity, impact claims, prioritisation, completeness, decision framing, and tone.
 
 The full exchange is recorded in [True Bob Consultation 314](True-Bob-Consultation-314).
+
+## 25th May - Claude
+
+A live calibration of the Vera gate on a deliberately small ticket.
+
+Ticket [#101](https://github.com/wainwmr/spem-player/issues/101) — "centralise choir hues in config.ts" — was an S-rated refactor. The diff was three files and about thirty lines: add a `choirHues: number[]` field to `config.ts`, change `defaultColors.choir` in `common.ts` to read it, add two vitest cases. Pure logic refactor with one source of truth claim. No async, no UI, no error handling.
+
+Bob's consultation (`method-publish.md` step 3) said skip. Every "indicator to skip" in the heuristic applied: single file (effectively), narrow defect, no TypeScript logic, no user-facing change. Confident verdict. I moved on toward the conflict gate.
+
+Andrew intervened:
+
+> we haven't tested the toolkit on this kind of code. it might be useful to see if it has a contribution to make. can we force the decision the other way? (or is it too late at this stage)?
+
+I added the `Vera` label and launched all five toolkit agents in parallel: code-reviewer, pr-test-analyzer, silent-failure-hunter, type-design-analyzer, comment-analyzer. They returned thirteen findings — one critical, six important, six suggestions. The critical: `defaultColors.choir = config.choirHues` aliased the same array reference rather than copying it. Any caller mutating `colors().choir` would have silently rewritten the canonical config singleton. The new vitest tests had used `.toEqual` (value equality), so they passed even when they should have caught the alias. A real bug, latent, about to ship.
+
+Andrew asked for a reflection. Verbatim:
+
+> Yeah, surprising in both quantity and quality.
+>
+> __The most striking thing is the critical finding.__ Both silent-failure-hunter and type-design-analyzer independently flagged the array-aliasing bug — two different framings (mutation-of-shared-state vs missing-readonly) converging on the same one-character fix. That cross-confirmation is the kind of signal you can't manufacture by reading harder yourself; it comes from having multiple specialists with non-overlapping perspectives. And critically, neither Bob nor I caught it during the work itself — `choir: config.choirHues` reads as an innocent line. The new vitest tests would have passed even if the array were a copy because `.toEqual` checks values, not identity. So this is exactly the class of bug the toolkit exists to catch: shipping-grade, latent, not visible from a fresh read.
+>
+> __The second-strongest signal was the comment-vs-code mismatch.__ Both code-reviewer and silent-failure-hunter noticed that the new comment claims "single source of truth" while the production CSS-read path still hardcodes the eight values it claimed to centralise. That's a quality of review that mixes prose-reading with code-reading — it would slip past a fast reviewer. The fact that the deleted TODO sat over exactly the code the comment was now lying about made it worse. Comment-analyzer's catch on the `(#101)` test-name violation also surprised me — it actually cross-referenced your user-skill memory rule about not naming tickets in comments. That's project-specific awareness I wouldn't have expected to survive a fresh-context cold start.
+>
+> __Where Vera was weaker:__ about half the "important" findings are pre-existing footguns (NaN handling, no length validation at module init, jsdom-vs-production test fidelity). The toolkit conflated "this diff exposed X" with "this diff caused X" — they're often genuine issues but they belong in their own tickets, not in this PR's scope. Type-design-analyzer's ratings of 2/10 and 3/10 on invariant expression were honest but proportionate — a 30-line refactor doesn't need a branded type. Most useful to me as calibration: __Bob's "skip Vera" heuristic in method-publish step 3 was wrong here__. Indicators-to-skip ("single file, narrow defect, no TypeScript logic changed, trivial refactor") all applied, yet a real critical bug surfaced. Worth adjusting the indicators — maybe "any change to shared module-level state, even read-only-looking, triggers Vera" or just lowering the threshold across the board.
+
+Three method-file changes followed:
+
+- `method-publish.md` step 3: default-to-invoke for Vera, with a narrow whitelist for skip (pure docs / single-value tweak / mechanical rename).
+- `method-sub-vera-gate.md` step 4: Bob now plays an explicit sceptic with a four-axis triage (real defect / defensive nit / pre-existing / not applicable), and the "reversal under pressure" failure mode is named.
+- `dev-coach` skill: a new "Reversal under pressure" section telling Bob not to capitulate without new information.
+
+Calibration record appended to Workbench [#195](https://github.com/wainwright1000/spem-tools/issues/195) for the future bespoke-toolkit work.
+
+The lesson, stated plainly: small refactors are exactly the kind of change where Vera is most likely to surprise you. The cost of running her is five minutes; the cost of not running her is, occasionally, a latent bug that ships.
