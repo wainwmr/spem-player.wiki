@@ -248,6 +248,39 @@ type itself does not communicate them.
 `// HSL hue (0-360) per choir; index matches choirs[*].`. Surfaced by Vera
 101-13.
 
+### 15. Empty `bartime[v]` / `barno[v]` arrays propagate `undefined`
+
+The module-load length-check (added in #104) only verifies that the two
+arrays have equal length. Equal lengths of zero pass. `getBarFromTime`
+and `getTimeFromBar` then read `bartime[v][0]` and `bartime[v][lastIdx]`
+unconditionally, both yielding `undefined`, and the post-#104 trailing
+`throw` fires on what looks like a valid call. The fix is to strengthen
+the module-load guard to require length `>= 2` (the tempo formula needs
+at least two anchor points). Surfaced by Vera 104-08.
+
+### 16. Invalid `v` parameter throws opaque `TypeError` far from caller
+
+`config.bartime[v]` returns `undefined` for any `v` outside `0..1`; the
+subsequent `.length` read throws `TypeError: Cannot read properties of
+undefined` inside the `requestAnimationFrame` loop in
+`MusicControls.ts:253` with no error id, no `logError`, no user message.
+The right fix is to narrow `v: number` to `v: 0 | 1` (tracked as Vera
+104-10 and board ticket [#369](https://github.com/wainwmr/spem-player/issues/369)),
+which makes the failure mode unrepresentable. Surfaced by Vera 104-09;
+duplicates 104-10 at the type-system level.
+
+### 17. Missing `TempoMap` pair type
+
+`config.bartime[v]` and `config.barno[v]` always travel together, have a
+same-length invariant enforced at module load, and are indexed in
+lockstep on every line of `getBarFromTime` and `getTimeFromBar`. A
+`TempoMap = { bars: readonly number[]; times: readonly number[] }` (or
+a fixed-length tuple) would make the invariant unrepresentable to
+violate and let the two functions take a `TempoMap` rather than reach
+into `config` by index. The module-load `throw` is a runtime patch over
+a structural weakness. Surfaced by Vera 104-11; pairs with 104-10 if
+done as a single typing pass.
+
 ## Investigation items
 
 ### A. Does `HDSQTIME` correctly handle all rounding scenarios?
