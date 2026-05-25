@@ -791,8 +791,9 @@ Claim the workspace lock under this agent's name (CLAUDE, KIMI, or COPILOT —
 whichever window you are working in). On contention the claim **enrols in
 the FIFO queue** and polls every `--interval` (default 1s) until both the
 lock is free and this agent is at the head of the queue. Default
-`--timeout` is 5 minutes; extend it when waiting on another agent's
-method. A timed-out claim removes its own queue entry. Same-agent
+`--timeout` is 590s (just under 10 minutes; the shell wrapping the call
+should be set to at least 600s). A timed-out claim removes its own
+queue entry. Same-agent
 re-claim while already queued is idempotent. Use `--method` and `--step`
 to label what holds the lock (default method: `manual`). Run synchronously
 — `claim` blocks by design. Implemented by
@@ -827,11 +828,11 @@ Useful update shapes:
 **Don't — replan, switch tasks, or skip the work to avoid the
 wait.** Specifically:
 
-1. **Run the synchronous claim** with the default `--timeout` (5
-   minutes). The design assumption is that every method yields to
-   queued peers between steps via `update --step`, so no individual
-   step should approach 5 minutes. If the claim times out, the
-   holder is stalled or a step is overlong — investigate, do not
+1. **Run the synchronous claim** with the default `--timeout` (590s,
+   just under 10 minutes). The design assumption is that every method
+   yields to queued peers between steps via `update --step`, so no
+   individual step should approach 10 minutes. If the claim times out,
+   the holder is stalled or a step is overlong — investigate, do not
    reflexively extend the timeout.
 2. **Do not switch tasks** to "make use of the time". No different
    branch of work, no pre-fetching context for hypotheticals.

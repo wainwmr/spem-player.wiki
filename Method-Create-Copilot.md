@@ -38,8 +38,8 @@ Then claim the agent lock:
 python scripts/lock.py claim <AGENT> main --method create-copilot --step "1 Guard"
 ```
 
-This blocks until the lock is free (5-minute timeout). If it times out, stop and
-tell the user. If it succeeds, proceed.
+This blocks until the lock is free (~10-minute timeout, default 590s).
+If it times out, stop and tell the user. If it succeeds, proceed.
 
 After writing `~/.github/copilot-instructions.md` (step 6 of the interactive protocol):
 

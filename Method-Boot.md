@@ -164,7 +164,7 @@ This method handles the bootstrap process.
     - If `HELD`: attempt to claim the lock immediately:
 
       ```console
-      python scripts/lock.py claim <AGENT> <branch> --method <m> --step "<n Title>" --interval 1 --timeout 300
+      python scripts/lock.py claim <AGENT> <branch> --method <m> --step "<n Title>" --interval 1 --timeout 590
       ```
 
       The script will poll every second and report the holder's current method
@@ -173,5 +173,5 @@ This method handles the bootstrap process.
       Only return to the user if:
 
       - The lock is granted (proceed with boot), or
-      - The 5-minute timeout expires (report: "Lock still held by `<AGENT>`
-        after 5 minutes. Run `release workspace` to clear it.").
+      - The ~10-minute timeout expires (report: "Lock still held by `<AGENT>`
+        after 10 minutes. Run `release workspace` to clear it.").
