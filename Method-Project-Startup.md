@@ -31,9 +31,9 @@ Run project-specific startup checks for the Spem Player project.
 
 3. Branch tidy.
 
-   - Run `python scripts/branch_tidy.py` (dry run). This step is mandatory; do not skip it.
+   - Run `python scripts/branch_tidy.py --dry-run`. This step is mandatory; do not skip it.
    - Report any safe-to-delete branches and anomalies.
-   - If the user wants to delete the deletion candidates, run `python scripts/branch_tidy.py --confirm --include-origin`.
+   - If the user wants to delete the deletion candidates, run `python scripts/branch_tidy.py --include-origin --include-fork` (without `--dry-run`).
 
 4. Run `ticket-status`.
 

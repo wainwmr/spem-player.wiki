@@ -48,8 +48,9 @@ list.
    - `VAGUE INVESTIGATION` — an investigation item has no concrete question or
      evidence ("may be an issue" without a specific test or observation).
 
-   - `NO WORKBENCH REF` — an investigation item exists but no `Workbench #N` link
-     appears anywhere in the report.
+   - `NO ITEM REF` — an investigation item exists but no `Item #N` link
+     (linked or plain-text, including legacy `Workbench #N` from
+     pre-2026-05 reports) appears anywhere in the report.
 
    - `STALE STATUS` — a ticket in "Already tracked" is listed as Todo or In
      Progress but the board shows it Done or closed. Spot-check a sample; do not

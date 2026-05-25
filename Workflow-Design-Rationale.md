@@ -35,7 +35,7 @@ that drove the rewrite.
   capability note and no `if not Claude` check. An agent that cannot host the
   toolkit fails naturally at the toolkit launch; operational discipline is the
   guard. When another agent gains the toolkit, no method changes. Tracked:
-  Workbench #88.
+  Item [#88](https://github.com/wainwright1000/spem-tools/issues/88).
 - **D5. `work` needs no state file.** Its progress is re-derivable from git
   (branch exists, commits present, tests green) plus the ticket spec.
   "Stateless work" means no state file at all, not a new one.
@@ -100,7 +100,7 @@ that drove the rewrite.
   applies the item body to the wiki and closes the item; if not, it leaves the
   item. Backstop: the next bug hunt on the target (D14). Project startup
   itself is a separate accreted mess and needs replanning, tracked as
-  Workbench #194.
+  Item [#194](https://github.com/wainwright1000/spem-tools/issues/194).
 - **D17. Workspace-lock ownership and duration.**
   - Stateless ownership: a method claims the lock immediately before mutating
     the workspace and releases it immediately after. No method stops, pauses,
@@ -303,7 +303,7 @@ Scripts: no script in `scripts/` mutates the Spem workspace git state.
 `sync_tools.py` mutates spem-tools and does the same. Both are out of scope
 for the workspace lock proper.
 
-The post-redesign lock-call-site sweep (Workbench #196, closed) migrated all
+The post-redesign lock-call-site sweep (Item [#196](https://github.com/wainwright1000/spem-tools/issues/196), closed) migrated all
 remaining methods to the `--method/--step` claim form and confirmed lens-1
 coverage across the bug-hunt chain, project-startup, recover, sync, and the
 rebase methods.

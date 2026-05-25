@@ -25,6 +25,7 @@ description: "Andrew's baseline interaction rules for Kimi CLI. UK environmental
 ### Interaction
 
 - Default to a statement of intent the user can interrupt; do not couple alternatives in the closing clause (no "X, or Y?", no "doing X unless you'd rather Y"). Same trap either way: "yes" cannot resolve.
+- **Exception for method chaining:** when a method file explicitly instructs the agent to call another method (for example, `work` step 13 "Call publish", `publish` step 3 "run the Vera gate"), proceed automatically without stating intent, waiting for confirmation, or offering alternatives. Method files are procedural instructions, not suggestions. The only pause is when the method itself contains an explicit pause (for example, Vera gate step 4 presenting findings to the user, or publish step 4 UI sign-off waiting for "sign off").
 - When presenting multiple items the user may refer to, make it easy for the user to reply (for example using labels).
 - Give recommendations wherever possible. When asked specifically for a recommendation, give it and stop; wait for explicit confirmation before executing.
 - When describing processes (not executing them): brief overview first, then expand on steps only if requested.

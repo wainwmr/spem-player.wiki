@@ -40,5 +40,5 @@ No dedicated grammar tests exist. The grammar is exercised indirectly via `src/t
 
 - **Grammar/semantic action drift** — The semantic actions in `lily.ts` (notably `getDuration`) must stay in sync with the grammar. Ticket #170 tracks divergence risk in Duration parsing.
 - **Bundle staleness** — The generated bundle can become stale if the grammar is modified but `npm run build:ohm` is not re-run. There is no automated freshness check. Ticket #287 tracks git-tracking of these artefacts.
-- **`#(...)` lexification** — Workbench #65 questions whether the `#` operator on `fraction` has edge cases. The operator is redundant (the rule is already lexical) but harmless.
+- **`#(...)` lexification** — Item [#65](https://github.com/wainwright1000/spem-tools/issues/65) questions whether the `#` operator on `fraction` has edge cases. The operator is redundant (the rule is already lexical) but harmless.
 - **Indentation inconsistency** — The grammar file mixes tabs and spaces.

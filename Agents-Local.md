@@ -525,6 +525,16 @@ The agent performs status transitions at the following points:
 - Publishing a PR moves an item from In Progress to Review.
 - Mark's merge of the PR to `main` moves an item to Done.
 
+### Method chaining
+
+When a method explicitly instructs the agent to call another method, the agent proceeds automatically without stating intent, waiting for confirmation, or offering alternatives. Method files are procedural instructions, not suggestions. Examples:
+
+- `work` step 13 "Call publish" means: run `publish` immediately after the final commit, do not stop and ask.
+- `publish` step 3 Vera assessment means: if Vera is invoked, run the Vera gate immediately, do not stop and ask.
+- `sync` step 1 "Run report" means: if `sync` is called, `report` runs automatically as its first sub-step.
+
+The only pauses are those built into the methods themselves (for example, publish step 4 UI sign-off waiting for the user to reply "sign off").
+
 ### Evaluating Mark's Feedback
 
 Mark's review comments and `CHANGES_REQUESTED` decisions are hypotheses to
@@ -772,6 +782,53 @@ to label what holds the lock (default method: `manual`). Run synchronously
 <step>`.
 
 If the lock is held by another agent, wait — do not work around it. While waiting, note the holder's `method` and `step` fields to gauge the likely wait. If the timeout expires, ask the user.
+
+### Lock-waiting protocol (read this every time)
+
+When `lock.py claim` blocks, **claim and wait**. The methods are
+designed to yield (waiter queue, auto-yield on `update --step`,
+lock-FREE-on-main, stash-yield). The peer will release. Two failure
+modes pull in opposite directions; the protocol below threads them.
+
+**Do — narrate the wait.** The user is at the terminal and wants to
+see what is happening. `lock.py claim` prints periodic status
+automatically (step change, queue position change, no-change stall
+warning, timeout countdown). Surface those lines to the user; do not
+suppress them. If you are reasoning about whether the holder is
+stuck, say so out loud — that is exactly the narration the user
+wants.
+
+Useful update shapes:
+
+- `Waiting for lock — held by KIMI on work/step 10 Rerun tests.`
+- `KIMI advanced to step 11 Open PR.`
+- `KIMI still on step 10 (90s, no change).`
+- `KIMI no step change in 4 min — may have crashed. 1 min to timeout.`
+- `Lock claimed.`
+
+**Don't — replan, switch tasks, or skip the work to avoid the
+wait.** Specifically:
+
+1. **Run the synchronous claim** with the default `--timeout` (5
+   minutes). The design assumption is that every method yields to
+   queued peers between steps via `update --step`, so no individual
+   step should approach 5 minutes. If the claim times out, the
+   holder is stalled or a step is overlong — investigate, do not
+   reflexively extend the timeout.
+2. **Do not switch tasks** to "make use of the time". No different
+   branch of work, no pre-fetching context for hypotheticals.
+3. **Do not propose Plan B.** No "alternatively…", no "in the
+   meantime…", no second-guessing whether the holder will succeed.
+4. **Do not re-plan when the claim returns.** Resume the original
+   task at the next step.
+5. **Do not skip work to avoid the wait.** The bigger error is
+   leaving an important step undone because the lock was held. The
+   wait will clear; missing work may not be noticed for sessions.
+   If you have a task that needs the lock, run the claim, wait,
+   then do it.
+
+This is the single most-violated rule in inter-agent coordination.
+The wait IS the work — and once it returns, finish the step list.
 
 ```text
 update lock --step "<n Title>" [--method <m>]
