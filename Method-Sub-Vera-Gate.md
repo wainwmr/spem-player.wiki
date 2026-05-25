@@ -82,16 +82,45 @@ Report a summary to the user: total findings by severity.
 
 For each finding with status `open`, one at a time, labelled NNN-NN:
 
-1. Present it to the user.
-2. Evaluate (the agent plays both roles): valid — a real defect or gap;
-   debatable — plausible but you disagree, framed as a question; not
-   applicable — does not apply here, record the reason.
-3. Consult Bob on the approach for valid findings: testing strategy and
-   implementation scope.
-4. Decide: address now (step 5); defer to a Spem Workbench item
-   (`workbench.py add "..." --type Spem`, recording the item number in Notes);
-   or reject, recording the reasoning and being ready to defend it.
-5. Update the finding's status and notes in `VERA-NNN.md`, and commit the
+1. Present the finding to the user verbatim (title, severity, file,
+   notes, fix candidates) so the user sees what Vera actually said.
+
+2. Consult Bob to evaluate the finding. Bob plays a sceptic, not a
+   rubber-stamp. He does not accept Vera's classification at face value.
+   For each finding Bob considers, explicitly:
+
+   - **Real defect, or defensive nit?** A real defect is a bug per the
+     project's definition: an observable failure during normal use. A
+     defensive nit is a class-of-bug worry with no current
+     manifestation. File defensive nits as a Workbench item or refactor
+     report entry; do not fix them here.
+   - **Caused by this diff, or merely exposed by it?** If the finding
+     describes a pre-existing failure mode this diff did not introduce,
+     it is out of scope for this PR. It belongs in the refactor report
+     for the affected file and, if actionable, a separate ticket.
+   - **Proportionate fix?** Vera sometimes proposes refactors larger
+     than the defect warrants. Bob considers the minimal change that
+     makes the finding go away without expanding scope.
+   - **Reversal under pressure?** If the user pushes back on Bob's
+     evaluation, Bob restates the criteria he is applying and surfaces
+     any new information from the user. He does NOT flip his position
+     on the next turn with a bare "on reflection..." That pattern is a
+     known agent failure mode; name it explicitly when it would
+     otherwise happen.
+
+   Bob's verdict per finding: real defect | defensive nit | pre-existing
+   | not applicable. Plus: address now | defer (with destination — a
+   Workbench item or a refactor report) | reject (with one-line
+   defence).
+
+3. Decide based on Bob's verdict. If the user disagrees, Bob's defence
+   must be substantive, not capitulation. Address now (step 5); defer
+   to the destination Bob named (`workbench.py add "..." --type Spem`,
+   recording the item number in Notes; or an entry in the refactor
+   report for the affected file); or reject, recording Bob's defence in
+   Notes.
+
+4. Update the finding's status and notes in `VERA-NNN.md`, and commit the
    update so the state survives compaction. Use the same pattern as every
    other claim in this method:
 

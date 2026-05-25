@@ -66,12 +66,32 @@ unchanged.
 
 ### 3. Vera
 
-If the `Vera` label is not set on the ticket, assess whether to invoke Vera.
-Indicators to invoke: a large change (many lines or files); the Area is UI,
-Canvas, Controls, or Audio; new user-facing behaviour; async or error-handling
-code; the change crosses component or module boundaries; it felt difficult.
-Indicators to skip: a single file, a narrow defect fix, no TypeScript logic
-changed, a trivial rename. If in doubt, invoke. If the assessment says invoke:
+If the `Vera` label is not set on the ticket, assess whether to invoke
+Vera. **Default: invoke.** Vera has caught critical defects (shared-state
+aliasing, comment-to-code drift) on small refactors that every previous
+heuristic said to skip. The cost of running Vera on a small change is
+roughly five minutes; the cost of shipping a latent defect from a small
+change is unbounded.
+
+Skip Vera only when:
+
+- The change is a pure docs / comment / formatting edit (no
+  executable code touched).
+- The change is a single-line value tweak — e.g. a config constant or
+  CSS variable — with no logic change, no new dependency, no new
+  exported surface.
+- The change is a mechanical rename refactor handled by the IDE or
+  `git mv`, with no semantic edits.
+
+In every other case, invoke. The previous heuristic ("narrow defect
+fix, no TypeScript logic changed") proved too permissive: small
+refactors that look benign can introduce shared-reference aliasing,
+silently invalidate assumptions held elsewhere, or commit
+comment-to-code drift. If you are tempted to skip on the grounds that
+"it's a one-line change", that is the case Vera is most likely to
+surprise you on.
+
+If the assessment says invoke:
 
 ```console
 gh issue edit <NNN> --add-label "Vera" --repo wainwmr/spem-player

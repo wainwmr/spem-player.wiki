@@ -497,10 +497,10 @@ Default destinations, in order of preference:
    in future, or a personal reflex to correct) → memory entry
    (per-agent) and/or AGENTS-LOCAL edit.
 
-Inform the user of the filing — one short line referencing the item is
-enough ("Filed Workbench #224 for the knip-on-Windows divergence; one
+Inform the user of the filing — one short line referencing the item
+is enough ("Filed Item #224 for the knip-on-Windows divergence; one
 line of `knip.json` is the immediate fix, tracked separately as
-ticket #338"). Do **not** paste the whole problem description into
+Ticket #338"). Do **not** paste the whole problem description into
 chat: the description lives in the item.
 
 A second pattern: when a follow-up depends on the current item (a
