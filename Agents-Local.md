@@ -628,16 +628,14 @@ violate it.
 
 ### Yield-safe working practices
 
-The lock's auto-yield (`lock.py update --step ...` with peers queued) stashes
-the holder's uncommitted *tracked* changes and restores them on reclaim, so
-ordinary TDD work survives a peer's turn transparently. What it cannot
-preserve is everything outside the tracked source tree. Follow these
-practices so a yield does not surprise you or the peer.
-
-**Why this matters:** `git stash -u` includes modified-tracked files and
-untracked-but-not-ignored files. It skips ignored paths and cannot stash
-running processes or build artifacts. The discipline below keeps your
-work in the stashable set and out of the agent's shared blind spots.
+The lock's auto-yield (`lock.py update --step ...` with peers queued)
+stashes the holder's uncommitted tracked changes and restores them on
+reclaim, so ordinary TDD work survives a peer's turn transparently. The
+practices below keep the rest of your work — scratch files, running
+processes, build artifacts — in the right places so a yield does not
+surprise you or the peer. For the mechanics of what `git stash -u`
+does and does not preserve, see
+`tests-local/ARCH.md` § Locking Mechanism § What yield preserves.
 
 #### Scratch files: use `temp/<AGENT>/`, not `temp/`
 
@@ -864,6 +862,23 @@ These are fallbacks for the rare case the lock is held for nearly
 10 minutes. In normal operation, queue handovers last only seconds —
 the workflow is designed around frequent short handovers, and the
 user is monitoring.
+
+#### Queue pressure: what to do when you see it
+
+`lock.py status` and `lock.py update` print a `Queue pressure: <tier>` line
+when peers are queued behind the current holder. Treat it as a nudge,
+not a force:
+
+- `low` (peer queued under 2 min) — yield at the next opportunity.
+- `medium` (2–5 min) — yield at the next opportunity.
+- `high` (5–10 min) — yield at the next opportunity.
+- `critical` (over 10 min) — run `pause-work` and let the peer finish.
+
+Productivity is maximised by interleaving; most peer turns are seconds
+to a few minutes — much less than a typical work session. The auto-yield
+at `update --step` handles step boundaries automatically; the pressure
+line is the nudge for when you're inside a long step and should look
+for an early seam.
 
 #### After `err=True` on a claim, ALWAYS run `lock.py status` before proceeding
 

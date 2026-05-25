@@ -71,24 +71,51 @@ run `git diff --check` to catch leftover conflict markers. `git status
 
 ### 6. Implement changes
 
+Four sub-steps with `update --step` between them, so the auto-yield can
+fire at each natural seam.
+
+#### 6a. Implement (test-first)
+
 ```console
-python scripts/lock.py update <AGENT> --step "6 Implement changes"
+python scripts/lock.py update <AGENT> --step "6a Implement"
 ```
 
-Make the minimal changes the valid feedback requires. Test-first: a new test
-Mark wants is written failing first; a test he wants rewritten is changed to
-fail against current code first; a code change without test changes still
-gets a test that would have caught the issue.
+Make the minimal changes the valid feedback requires. Test-first: a new
+test Mark wants is written failing first; a test he wants rewritten is
+changed to fail against current code first; a code change without test
+changes still gets a test that would have caught the issue.
 
-Run `npm run ci` — the full local pipeline (knip, format:check, lint,
-build:ohm, tsc, build, depcruise, vitest). This mirrors the GitHub Actions
-CI workflow. Do not substitute `npm run test` or a hand-picked subset; the
-gaps are exactly where PRs fail CI. Run e2e tests separately if Playwright
-tests changed.
+#### 6b. Tight-loop test
 
-Commit — new commits on top, do not amend pushed commits; one commit per
-coherent thought; a `fix:` or `refactor:` prefix, imperative mood. After the
-final commit, return the workspace to `main` and release the lock:
+```console
+python scripts/lock.py update <AGENT> --step "6b Tight test"
+npx vitest run <changed-file>
+```
+
+Iterate on the affected test file(s) until green.
+
+#### 6c. Full CI gate
+
+```console
+python scripts/lock.py update <AGENT> --step "6c Full CI"
+npm run ci
+```
+
+The full local pipeline (knip, format:check, lint, build:ohm, tsc,
+build, depcruise, vitest). Mirrors GitHub Actions CI. Do not skip in
+favour of 6b alone; the gaps are exactly where PRs fail CI. Run e2e
+tests separately if Playwright tests changed.
+
+#### 6d. Commit + return to main
+
+```console
+python scripts/lock.py update <AGENT> --step "6d Commit"
+```
+
+New commits on top — do not amend pushed commits. One commit per
+coherent thought; a `fix:` or `refactor:` prefix, imperative mood.
+After the final commit, return the workspace to `main` and release the
+lock:
 
 ```console
 git checkout main

@@ -234,10 +234,21 @@ particular:
   `coverage/`, `.vitest-cache/`) are not stashed. After a yield, the
   reclaiming agent may find these out of sync with the source.
 
+**What `git stash -u` does and does not stash.** The auto-yield calls
+`git stash -u --include-untracked` before releasing the lock. That
+includes modified-tracked files and untracked-but-not-ignored files.
+It skips ignored paths (e.g. `temp/`, `scripts/`, `tests-local/`,
+`probes/`, `wiki/`, `AGENTS-LOCAL.md`, `dist/`, `node_modules/`,
+`coverage/`) and cannot stash running processes or build artifacts.
+Everything outside the stashable set is the agent's shared blind spot,
+which is why the operational practices in `AGENTS-LOCAL.md` work as
+they do.
+
 The discipline that makes the yield work in practice — where to put
 scratch, which commands to avoid, what state to rebuild on reclaim —
 lives in `AGENTS-LOCAL.md` under "Yield-safe working practices". Keep
-that section authoritative; this paragraph just names the limitation.
+that section authoritative; the paragraphs above name the mechanics
+the rules depend on.
 
 ### Atomicity
 

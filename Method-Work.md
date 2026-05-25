@@ -108,21 +108,51 @@ Write the minimal code to make the failing tests pass.
 
 ### 10. Rerun tests (green)
 
+Three sub-steps with `update --step` between them. The inner loop iterates
+on 10a until the affected tests pass; 10b and 10c run once each before
+commit. Each sub-step is a yield point.
+
+#### 10a. Tight-loop test
+
 ```console
-python scripts/lock.py update <AGENT> --step "10 Rerun tests"
+python scripts/lock.py update <AGENT> --step "10a Tight test"
+npx vitest run <changed-file>
 ```
 
-Run `npm run ci` — the full local pipeline (knip, format:check, lint,
-build:ohm, tsc, build, depcruise, vitest). This mirrors the GitHub Actions
-CI workflow and is the canonical pre-publish gate. Do not substitute
-`npm run test` or hand-picked subsets; the gaps are exactly where PRs
-fail CI. Run e2e tests separately if Playwright tests were added (browser
-binaries must be installed).
+Run only the test file(s) that exercise the change. Iterate (edit, rerun)
+until green. This is where most cycles happen; the fast feedback loop
+is the point. Call `update --step` again when re-entering this sub-step
+if the iteration took a non-trivial pause, so the auto-yield can fire.
 
-If `npm run ci` fails on pre-existing formatting in unrelated files (rare),
-verify the production build with `npx vite build`; do not reformat unrelated
-files. If `origin/main` has moved since step 6, rebase onto it now and rerun
-`npm run ci`.
+#### 10b. Full vitest
+
+```console
+python scripts/lock.py update <AGENT> --step "10b Full vitest"
+npm test
+```
+
+Catches regressions outside the affected file. If this fails, treat the
+failure as a new TDD cycle (back to step 9 with the regression test as
+the new red).
+
+#### 10c. Full CI gate
+
+```console
+python scripts/lock.py update <AGENT> --step "10c Full CI"
+npm run ci
+```
+
+The canonical pre-commit gate — knip, format:check, lint, build:ohm, tsc,
+build, depcruise, vitest. This mirrors the GitHub Actions CI workflow.
+Do not skip this step in favour of 10a/10b alone; the gaps between them
+and the full pipeline are exactly where PRs fail CI. Run e2e tests
+separately if Playwright tests were added (browser binaries must be
+installed).
+
+If `npm run ci` fails on pre-existing formatting in unrelated files
+(rare), verify the production build with `npx vite build`; do not
+reformat unrelated files. If `origin/main` has moved since step 6,
+rebase onto it now and rerun `npm run ci`.
 
 ### 11. Commit
 
