@@ -1,15 +1,15 @@
 - **Generated:** 2026-05-23 23:22 UTC
-- **Updated:** 2026-05-23 23:22 UTC
-- **Commit:** 3c78980
+- **Updated:** 2026-05-25 15:38 UTC
+- **Commit:** 3007812
 - **Scope:** index.ts
-- **Target file hash:** a078d1eac144707277e7185e3b55781ea7f760770c364ea6df7bea41e5c5f482
+- **Target file hash:** 74e92d9b8fbd28fd99c51f554b8b9ce6cb9bd32328a45704de23e4d57440d715
 
 ## Summary
 
-- Refactor items: 5
+- Refactor items: 6
 - Investigation items: 3
 - Bugs filed: 1
-- Audited: 2026-05-23
+- Audited: 2026-05-25
 
 ## 1. File-level summary
 
@@ -89,6 +89,26 @@ Coverage run on `main.test.ts` reports 0% for `index.ts` (the file is not instru
 
 5. Replace `parm[i].split("=")` with a split that limits to 2 parts
    (`parm[i].split(/=(.*)/)`) to preserve values containing `"="`
+
+6. `helpIcon` lacks null guard
+
+   **Location:** Lines 45, 53, 61.
+
+   `feedbackIcon` is guarded with `if (feedbackIcon)` before setting `innerHTML`,
+   but `helpIcon` is unguarded:
+
+   ```typescript
+   const helpIcon = document.getElementById("help-icon") as HTMLElement;
+   helpIcon.innerHTML = helpSvg;
+   helpIcon.setAttribute("tabindex", "-1");
+   ```
+
+   If the `#help-icon` element is removed from `index.html` or renamed, the
+   application crashes on load with "Cannot set properties of null". This is
+   inconsistent with the defensive pattern used for `feedbackIcon`.
+
+   **Recommended fix:** guard `helpIcon` the same way as `feedbackIcon`:
+   `if (helpIcon) { helpIcon.innerHTML = helpSvg; helpIcon.setAttribute("tabindex", "-1"); }`
 
 ## 8. Investigation items
 
