@@ -190,6 +190,64 @@ not match the actual runtime config shape (which includes `recording`,
 **Recommended fix:** remove the unused type, or update it to match the actual
 `config.ts` export shape.
 
+### 11. `colors()` silently produces `NaN` for missing CSS hue properties
+
+**Location:** Lines 64-77 (the live CSS-present branch).
+
+`Number(getPropertyValue("--color-cN"))` returns `NaN` when the property is
+absent or non-numeric. `NaN` flows into `hsla(NaN, 80%, 55%, 1)` at
+`MusicCanvas.ts:435,473,513` and `MusicScore.ts:229`, which browsers render
+as transparent with no console error. The CSS-present gate only checks
+`--color-background`; a partial-load state can pass that gate while leaving
+`--color-c5` empty.
+
+**Recommended fix:** validate each hue with `Number.isFinite` and either
+substitute the matching `config.choirHues[i]` value, or `logError` and return
+`defaultColors` for the whole call. Surfaced by Vera 101-03 during the #101
+gate; the runtime hazard is pre-existing.
+
+### 12. `defaultColors` fallback path tested in jsdom may not match the production fallback
+
+**Location:** Lines 50-55, exercised by the fallback test at
+`src/test/common.test.ts:137-148`.
+
+The test simulates the fallback by calling `removeProperty` on
+`document.body.style`. Under jsdom this makes `getComputedStyle(...)
+.getPropertyValue("--color-background")` return `""` and the fallback branch
+runs. In a real browser before stylesheet load, `getComputedStyle` may still
+inherit values from `<html>` or a partially-loaded sheet, so the production
+"stylesheet not yet present" condition may not always reach the same
+`length == 0` gate.
+
+**Recommended fix:** add a Playwright pre-stylesheet test, OR (cheaper) test
+the realistic partial-load case (`--color-background` present but `--color-cN`
+missing) so at least the partial-CSS path is covered. Surfaced by Vera 101-05.
+
+### 13. `Colors.choir` should be `readonly number[]` (or a fixed-length tuple)
+
+**Location:** Line 32.
+
+`choir: number[]` is mutable; nothing in the codebase mutates it, but the
+type lets a caller do so. Tightening to `readonly number[]` documents intent
+and prevents downstream mutation bugs. A length-8 tuple (`readonly [number,
+number, number, number, number, number, number, number]`) would additionally
+let TypeScript check the 8-element literal in the CSS-present branch
+(lines 68-77). Surfaced by Vera 101-08.
+
+### 14. `Colors.choir` field comment under-specifies the contract
+
+**Location:** Line 32.
+
+The pre-existing inline comment `// Choir color hues` does not record the
+range (HSL degrees, 0-360) or the positional ordering convention (index
+matches choir number, length must equal `choirs[0].length`). The new vitest
+in `common.test.ts` asserts these invariants but the comment on the
+type itself does not communicate them.
+
+**Recommended fix:** one-line tweak to
+`// HSL hue (0-360) per choir; index matches choirs[*].`. Surfaced by Vera
+101-13.
+
 ## Investigation items
 
 ### A. Does `HDSQTIME` correctly handle all rounding scenarios?

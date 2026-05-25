@@ -102,6 +102,32 @@ The test `expect(toNum(-1, true)).toBe(-1)` documents that negative values pass 
 
 **Recommended fix:** if negative bars are not intended, add a `min` parameter to `toNum()` or clamp in `setBar()`. If they are intended, document the rationale in a comment.
 
+### 6. `colors()` tests share the `loadedColors` module cache across runs
+
+**Location:** the two `colors()` tests (CSS-present, CSS-absent fallback).
+
+`loadedColors` is module-scoped in `common.ts` and persists across the
+file's vitest cases. The CSS-present test warms the cache; the
+fallback test relies on `reload=true` to re-enter the branch. The
+arrangement works today but is order-fragile — if Vitest's
+`sequence.shuffle` is ever enabled, or a new `colors()` test runs
+between them, the cache may carry stale state that hides a regression.
+
+**Recommended fix:** add a `beforeEach` that clears the relevant
+`document.body.style` properties and forces a `colors(true)` reset,
+so any `colors()` test is independent of test order. Surfaced by
+Vera 101-09.
+
+### 7. Length assertion on `config.choirHues` uses literal `8` rather than `config.choirs[0].length`
+
+**Location:** New "config.choirHues defines 8 hue values" test.
+
+The test pins length to the literal `8`. The real domain invariant is
+"one hue per choir" — i.e. `config.choirHues.length ===
+config.choirs[0].length`. Replacing the literal with the derived
+length keeps the assertion connected to the rule it expresses.
+Surfaced by Vera 101-10.
+
 ## Investigation items
 
 ### I1. `toNum()` without `max` allows negative values to propagate
