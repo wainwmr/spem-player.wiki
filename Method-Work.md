@@ -154,6 +154,11 @@ If `npm run ci` fails on pre-existing formatting in unrelated files
 reformat unrelated files. If `origin/main` has moved since step 6,
 rebase onto it now and rerun `npm run ci`.
 
+The first `npm run ci` after a batch edit of LilyPond sources can take
+10+ minutes as SVGs regenerate. This is a one-off; subsequent runs are
+~4–5 minutes. See `doc/BUILD.md` § Timing for the mechanism and the
+note about non-byte-identical rebuilds.
+
 ### 11. Commit
 
 ```console

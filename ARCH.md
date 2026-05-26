@@ -12,6 +12,40 @@ This document is the canonical reference for how the local tooling around the Sp
 
 ---
 
+## Design Principles
+
+### When something goes wrong: fix the system first
+
+When something fails, breaks, or surprises an agent during work, the
+priority order is:
+
+1. Fix the system — stop the failure from recurring. Cause first,
+   symptom second.
+2. Restore content — repair the data loss or bad state that the
+   failure produced.
+3. Resume workflow — pick up the original task.
+
+This is the same thinking as the explicit "stop the line" invocation,
+applied as a default rather than only when the user halts work. The
+command-phrase is reserved for the moments when an agent has
+misunderstood; the priority order operates the same way during routine
+work.
+
+Filing a Workbench item is a fallback, not a default. The goal is
+zero open items. File an item only when context is tight, the fix
+needs to be more general than the immediate symptom suggests, or the
+decision requires more consideration than the moment allows. Once the
+system is fixed, address the postponed items before opening new ones.
+
+Consequences:
+
+- Stopping a failure from recurring takes precedence over patching the
+  data loss it caused. Do both, but the order matters — the patch is
+  local, the prevention is durable.
+- When something is suspicious or unexplained, work it out until it
+  resolves into (a) completed fixes, (b) board tickets, or
+  (c) Workbench items. Don't leave unknowns floating.
+
 ## Startup
 
 The startup sequence has two layers: **boot** (cross-project) and **project startup** (Spem-specific).
