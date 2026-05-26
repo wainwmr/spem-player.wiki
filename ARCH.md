@@ -70,11 +70,21 @@ genuine skips.
 
 ### Locks: claim late, release early, hold briefly
 
-Claim the workspace lock immediately before mutating and release it
-immediately after. No method stops, pauses, or hands off while holding the
-lock. Keep every hold short; in a loop, release each iteration. The single
-user is the real guard against contention — build no lock machinery beyond
-this.
+Claim the workspace lock immediately before mutating; release immediately
+after. No method holds the lock across a stop, a yield, a handoff, or a
+user-input wait. **Between methods the lock is free and the workspace is
+on `main`** — every method ends in that state and every method claims
+fresh. The queue, auto-yield, stash-yield, and `claim_or_reuse` make this
+discipline cheap and recoverable; they do not replace it.
+
+### Wording changes to agent-instruction files require Clive
+
+Before proposing a wording change to a method file, `AGENTS-LOCAL.md`,
+`AGENTS.md`, a skill file, or `copilot-instructions.md`, consult Clive.
+Surface Clive's read alongside the proposal; do not show a draft that
+has not been through Clive. Exempt: typo fixes, lint repairs, link
+fixes, pure renumbering. When in doubt, consult — the consultation is
+cheap.
 
 ### One step, one topic
 
@@ -284,8 +294,10 @@ The workspace lock prevents concurrent agents from corrupting shared state.
   until the lock is free; on success reports two deltas: the global delta
   since the last release across all agents (the D19 invariant check), and
   the personal delta since this agent's own last release (resume-point
-  check). Use `--timeout <secs>` to extend the default 5-minute wait when
-  expecting a peer agent to hold the lock for longer.
+  check). The default `--timeout` is 590s (~10 minutes — just under the
+  600s shell timeout agents should configure). Use `--timeout <secs>` to
+  shorten it for tests or extend further if a peer is expected to hold
+  the lock unusually long.
 - `lock.py update <AGENT> --step "<n Title>" [--method <m>]` — updates the
   held lock's `step` (and optionally `method`). Only the holder may
   update. **Auto-yields** with **stash-and-restore**: if the queue is
@@ -403,8 +415,8 @@ Control).
 - **Run claims as background tasks** in interactive sessions. A
   foreground claim blocks the agent for the full wait (up to the
   timeout). Background claims let the agent stay reachable; the harness
-  notifies on completion. Extend `--timeout` past the 5-minute default
-  when waiting on another agent's long-running method.
+  notifies on completion. Extend `--timeout` past the 590s default when
+  waiting on another agent's long-running method.
 - **Update the step as you progress.** Inside a long lock window, call
   `lock.py update` at the start of each step so the lock's `step` field
   reflects the live position. Peer agents can read it and judge wait

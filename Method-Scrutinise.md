@@ -98,11 +98,40 @@ For each member, look for (for example, not exhaustive):
   never load-bearing state", "State lives in the world".
 - Parallel-but-divergent patterns across cluster members (one method does
   X, another does X' for no recorded reason).
+- Testing adequacy: is the test suite proportional to the risk and surface
+  area of the code? Flag both **underspecification** (untested branches,
+  missing edge cases, no negative tests) and **overkill** (tests that
+  duplicate each other, mock so heavily they assert nothing, or specify
+  internals so tightly that any refactor breaks them). Flag **long tests**
+  — a test that needs more than a screen to read is usually doing too
+  much and should be split.
+- Lock discipline (for methods or scripts that hold the workspace lock):
+  - Reference `method-sub-coordination.md` for canonical syntax rather
+    than duplicating claim-and-release explanations inline.
+  - Pair every claim with a matching release.
+  - **Release before any user-input wait** and reclaim before the next
+    write. Holding across an idle user-wait blocks peers on idle time.
+  - Call `lock.py update <AGENT> --step "<n Title>"` at the start of
+    each step inside long lock windows. The live `step` field is what
+    peers read to gauge the wait and what the auto-yield uses to find
+    a safe seam.
+  - Structure work as **MUOWs** (Meaningful Units of Work) between
+    claim/release pairs, not one long unbreakable hold. A claim that
+    spans more than a handful of small writes is a candidate for
+    splitting.
+  - Surface queue pressure (the `pressure_line` output from
+    `lock.py status` / `update`) so the user can see when to yield.
+  - Use `claim_or_reuse` (rather than `claim`) when the target script
+    might be invoked under a caller-held lock — for helpers consumed
+    by other methods.
 
-Try `comment-analyzer` (from `pr-review-toolkit`) experimentally on each
-member. Method files are prose-with-pseudo-code, so the "does the prose
-match what would actually be done" question applies. Keep using it across
-runs only if it produces signal.
+Run `comment-analyzer` (from `pr-review-toolkit`) on every code member of
+the cluster as a default step. Brief it for scrutinise rather than PR
+review: full file content, look for comments that contradict code,
+docstrings that overstate or misrepresent behaviour, stale references,
+and markers older than the surrounding code's last change. Skip style
+nits. The first scrutinise trial (lock.py, 2026-05-26) confirmed it
+surfaces real findings that manual reading misses.
 
 ### 5. Audit documentation
 
@@ -131,9 +160,11 @@ fixes.
 Surface both consultations explicitly to the user — topics, options,
 recommendation, handback. Do not collapse them to inline conclusions.
 
-### 7. Classify findings
+### 7. Present and classify findings
 
-Three buckets:
+Only three buckets. Do not import other taxonomies (in particular,
+bug-hunt's "Refactor" / "Investigation" / "False positive" do not apply
+here). Force every finding into one of:
 
 - **Fix-now** — small, safe, self-contained. Single-file edit, obvious
   correctness, no design call required.
@@ -142,6 +173,29 @@ Three buckets:
   the application.
 - **Defer-with-note** — judgment call where the user should weigh in.
   Surface in chat; do not silently drop.
+
+Present in two passes.
+
+**Pass A — the labelled list.** Surface every finding in one batch. Each
+entry: a short title, file:line reference, proposed classification, and a
+one-line rationale. End Pass A with one prompt: "Accept all, or name the
+ones you want to look at first." Naming a finding is not a rejection — it
+just opens Pass B for that one item, where the user can decide after
+seeing context.
+
+**Pass B — context iteration.** For each finding the user selected, walk
+through:
+
+1. **Context.** Quote the relevant code, docstring, or paragraph.
+2. **Finding.** State what is wrong or suspicious.
+3. **Recommendation.** Propose a specific action and classification.
+4. **Wait** for user acceptance, modification, or rejection.
+5. **Move on** to the next picked finding.
+
+Findings the user did not select keep their proposed classification and
+proceed to step 8 (Apply) unchanged. The two-pass shape trades a small
+amount of duplication for the user's ability to skim the full list before
+spending attention on specific items.
 
 ### 8. Apply
 
@@ -156,6 +210,14 @@ Edit, commit, release. For changes to excluded paths (`tests-local/`,
 `scripts/`, `AGENTS-LOCAL.md`, `~/.kimi/skills/`), no source-tree commit
 is needed, but still claim the lock if `update_wiki.py` or `sync_tools.py`
 will pick the change up.
+
+**Lock-hold discipline.** Claim immediately before the first write; release
+immediately after the last write of the batch. If a user-input wait is
+expected mid-batch (questions, classification debates, context-iteration
+pauses), **release the lock first and reclaim before the next write**.
+Holding the lock across a user-wait blocks peer agents on what is
+effectively idle time and violates "claim late, release early, hold
+briefly".
 
 For File items:
 

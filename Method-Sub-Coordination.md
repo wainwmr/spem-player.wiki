@@ -93,24 +93,35 @@ not mutate the workspace; re-claim cleanly first.
 ## Update step inside long lock windows
 
 Inside long lock windows (work, redo-pr, publish, sync, sub-vera-gate,
-rebase-parked, rebase-pr, create-copilot, revise-user-skill) call:
+rebase-parked, rebase-pr, create-copilot, revise-user-skill), the
+**first action of every numbered step** is:
 
 ```console
 python scripts/lock.py update <AGENT> --step "<n Title>"
 ```
 
-At the start of each step. This:
+Skipping this on a step that runs a long test or build (for example, a
+3-minute `npm run ci`) stalls any queued peer for the entire build,
+because the auto-yield only fires inside `update --step`. The peer
+feels your skip as a multi-minute wait.
 
-- Updates the lock's `step` field so peer agents can read the live
+The call does three things at once:
+
+- Updates the lock's `step` field so peer agents can read your live
   position.
 - Triggers the auto-yield to queued peers when the queue is non-empty:
   stash-and-restore of tracked changes, release, re-claim under the same
-  agent at the tail of the queue. From the holder's perspective the yield
-  is transparent.
-- With an empty queue this is an in-place rewrite — no observable yield.
+  agent at the tail of the queue. From the holder's perspective the
+  yield is transparent.
+- Provides an audit-trail entry pairing the step label to the work that
+  follows it.
 
-Only the lock-holder may call `update`; the script exits 1 if the lock is
-not held by this agent.
+With an empty queue this is an in-place rewrite — no observable yield,
+but the step label still updates and the audit trail still gains an
+entry, so the call is never wasted.
+
+Only the lock-holder may call `update`; the script exits 1 if the lock
+is not held by this agent.
 
 ## Release on exit
 
@@ -124,6 +135,52 @@ agents) and `releases_by_agent[<AGENT>]` (per-agent resume reference).
 
 The queue is not touched on release; queued peers detect the free lock on
 their next poll.
+
+## Lock-FREE-on-main between methods
+
+At the end of each method: release the lock, checkout `main`. The next
+method claims fresh. Two rules follow:
+
+- **Release before chaining.** Skipping deadlocks the next method's
+  claim — same agent on both sides, the new claim queues behind the
+  holder, the holder waits forever for the new claim.
+- **Claim before mutating.** Do not inherit the previous method's lock.
+  Auto-yield covers step boundaries; methods handoff via release-then-claim.
+
+`method-work.md` step 12 is the canonical example. The invariant is
+convention-enforced; no script gates each write.
+
+## Helper for scripts called under a caller-held lock
+
+Scripts that may run either standalone or while their invoking agent
+already holds the workspace lock (for example `scripts/update_wiki.py`,
+`~/spem-tools/sync_tools.py`) should not call `claim` unconditionally —
+that path deadlocks when the caller and the script are the same agent.
+Use `lock.claim_or_reuse` from inside Python:
+
+```python
+from lock import claim_or_reuse
+
+ok, should_release = claim_or_reuse(
+    agent="CLAUDE", branch="main",
+    path=Path("tests-local/agent-locks.json"),
+    method="update_wiki.py", step="run",
+)
+if not ok:
+    sys.exit(1)
+try:
+    do_work()
+finally:
+    if should_release:
+        release(path)
+```
+
+If the caller is already the holder, `claim_or_reuse` returns
+`(True, False)` immediately and the script must NOT release (the outer
+holder owns the release). If the lock was free or held by a different
+agent, the helper blocks via `claim` as normal and returns
+`(True, True)` on success — the script is then responsible for the
+release.
 
 ## Conventions methods are expected to follow
 

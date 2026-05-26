@@ -608,6 +608,12 @@ and can be run manually when needed.
 
 ## Agent Coordination Rules
 
+Canonical reference for the lock-claim mechanics and conventions:
+[`tests-local/method-sub-coordination.md`](tests-local/method-sub-coordination.md).
+The sections below cover the higher-level *rules* (what not to do
+concurrently, how to behave while waiting, what state survives a yield);
+they assume the mechanics are understood.
+
 Three agents work in this repository: **Claude Code** (often shortened to
 Claude), **Kimi Code CLI** (often shortened to Kimi), and **GitHub Copilot**
 (often shortened to Copilot). Assume you are not alone; coordinate via the
@@ -721,6 +727,18 @@ For each, the reclaiming agent needs to know what to do.
 The principle for agent2 on reclaim: **`git status` is authoritative for
 source state; everything else, rebuild it if you need it.**
 
+## Wording changes to agent-instruction files require Clive
+
+Before proposing a wording change to a method file
+(`tests-local/method-*.md`, `~/.local/bin/method-*.md`),
+`AGENTS-LOCAL.md`, `AGENTS.md`, a skill file
+(`~/.kimi/skills/*/SKILL.md`), or `~/.github/copilot-instructions.md`,
+consult Clive. Surface Clive's read alongside the proposal; do not show
+a draft that has not been through Clive.
+
+Exempt: typo fixes, lint repairs, link fixes, pure renumbering. When in
+doubt, consult — the consultation is cheap.
+
 ## State Mutation Rules
 
 The following actions require explicit user confirmation before proceeding:
@@ -816,9 +834,14 @@ to label what holds the lock (default method: `manual`). Run synchronously
 `python scripts/lock.py claim <AGENT> <branch> --method <method> --step
 <step>`.
 
-If the lock is held by another agent, wait — do not work around it. While waiting, note the holder's `method` and `step` fields to gauge the likely wait. If the timeout expires, ask the user.
+If the lock is held by another agent, just wait — no parallel work. Note the holder's `method` and `step` to gauge how long. If the timeout expires, ask the user.
 
 ### Lock-waiting protocol (read this every time)
+
+This section is behavioural ("what to do while waiting"). For the
+syntax of `claim`, `update --step`, `release`, and the `claim_or_reuse`
+helper, see
+[`tests-local/method-sub-coordination.md`](tests-local/method-sub-coordination.md).
 
 When `lock.py claim` blocks, **claim and wait**. The methods are
 designed to yield (waiter queue, auto-yield on `update --step`,
@@ -850,8 +873,10 @@ wait.** Specifically:
    individual step should approach 10 minutes. If the claim times out,
    the holder is stalled or a step is overlong — investigate, do not
    reflexively extend the timeout.
-2. **Do not switch tasks** to "make use of the time". No different
-   branch of work, no pre-fetching context for hypotheticals.
+2. **Do not switch tasks during the wait.** Anything other than waiting
+   is a task switch — no different branch, no different ticket, no
+   "safe" read-only work on the same one, no preparation for the next
+   step, no parallel computation regardless of mode. Just wait.
 3. **Do not propose Plan B.** No "alternatively…", no "in the
    meantime…", no second-guessing whether the holder will succeed.
 4. **Do not re-plan when the claim returns.** Resume the original

@@ -16,9 +16,15 @@ deviation on the ticket.
 post-compaction session can resume. The handover is memory, not a gate — do
 not block on it.
 
-`work` holds the workspace lock from step 6 (branch creation) until the final
-commit in step 11, then releases it. It is the long-running task; if another
+`work` holds the workspace lock from step 6 (branch creation) until step 12
+(return to main and release). It is the long-running task; if another
 agent needs the workspace, the user pauses `work` and resumes it later.
+
+**Every numbered step below opens with `lock.py update --step "<n
+Title>"`. The update is the auto-yield checkpoint. Skipping it on a
+step that runs a long build or test stalls any queued peer for the
+duration of your build — they wait for the auto-yield that never
+fires.**
 
 ## Steps
 
@@ -168,23 +174,25 @@ python scripts/lock.py update <AGENT> --step "11 Commit"
 One commit per coherent thought — the fix, the tests, a trivial refactor.
 Clear message: a `fix:` / `feat:` / `docs:` / `refactor:` prefix, imperative
 mood, no trailing period. Do not amend commits that have already been pushed.
-If bundling, loop steps 8 to 11 for each bundled ticket. After the final
-commit, return the workspace to `main` and release the lock:
+If bundling, loop steps 8 to 11 for each bundled ticket.
+
+### 12. Return to main and release the lock
 
 ```console
+python scripts/lock.py update <AGENT> --step "12 Release"
 git checkout main
 python scripts/lock.py release
 ```
 
-The checkout-main step exists so that the workspace state seen by the next
-agent — whether the next claim is this agent's own `publish` step or a
-different agent picking up unrelated work — is always a clean `main`. The
-feature branch still exists locally with the commit on it; `publish` step 2
-checks it out. This mirrors the yield protocol's behaviour during
-`update --step` and keeps "lock free implies workspace on main" as an
-invariant.
+This step is load-bearing. It maintains the **Lock-FREE-on-main between
+methods** invariant: when this method ends, the workspace is on `main` and
+the lock is free. Skipping it deadlocks the next method (typically
+`publish`) which claims the lock fresh.
 
-### 12. Bug-hunt opportunity
+The feature branch still exists locally with the commit on it; `publish`
+step 2 checks it out.
+
+### 13. Bug-hunt opportunity
 
 Assess honestly whether this session leaves context worth exploiting before it
 is lost. Lead with the context temperature: a narrow mechanical fix taught you
@@ -193,7 +201,7 @@ targets (valid files or groups per `wiki/Architecture.md`), each with one
 sentence on why now beats later. If the context is not warm, say so plainly;
 do not manufacture suggestions.
 
-### 13. Call publish
+### 14. Call publish
 
 Hand to `method-publish.md`. Publish opens the PR, runs the Vera gate if
 warranted, prepares the documentation updates, moves the board item to Review,

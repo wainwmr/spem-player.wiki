@@ -93,14 +93,19 @@ end, the file is left in place for the next session to read and delete at boot.
    - The starting branch, if the user was mid-work or mid-rework
    - Any process or skill changes made during the session
    - Active plans and their status
+   - **The current TodoWrite list, preserved verbatim — every item with its
+     status (`pending` / `in_progress` / `completed`) and its `activeForm`
+     string. This is what the next session recreates via TodoWrite before
+     doing anything else.**
 
    Be thorough. Do not hurry or rush this step. There is no safety to be
    gained by doing it quickly.
 
-4. Always include this standard item at the end of the handover file:
+4. Always include these standard items at the end of the handover file:
 
    - **Spem project:** `> At next session start: read AGENTS.md and AGENTS-LOCAL.md.`
    - **Generic project:** `> At next session start: read AGENTS.md.`
+   - **All projects:** `> Carry forward the TodoWrite list recorded in this handover. At session start, recreate it via the TodoWrite tool before doing anything else, preserving every item's status and activeForm.`
 
 5. Report to the user that the handover file has been updated and summarise
    what was added.

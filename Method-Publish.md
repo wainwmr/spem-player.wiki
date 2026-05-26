@@ -109,17 +109,29 @@ runs the toolkit, works through the findings, commits fixes to the branch,
 and manages its own lock claims.
 
 Exit 1 (not capable): the gate cannot run on this agent. Perform a tidy
-bail so a capable agent can pick up later:
+bail so a capable agent can pick up later.
 
-1. Commit any pending workspace changes on the feature branch.
-2. `python scripts/lock.py update <AGENT> --step "3 Vera deferred"`
-3. `git push --force-with-lease origin <branch>` — push so the capable
+The bail mutates the workspace (commit, push, checkout) and the board
+(label). All of those require the lock. The `work` method releases its
+lock at step 12 before chaining here, so claim fresh:
+
+1. `python scripts/lock.py claim <AGENT> <branch> --method publish --step "3 Vera deferred"`
+2. Commit any pending workspace changes on the feature branch.
+3. Set the `Vera` label if not already on the ticket:
+   `gh issue edit <NNN> --repo wainwmr/spem-player --add-label "Vera"`
+4. `git push --force-with-lease origin <branch>` — push so the capable
    agent can fetch.
-4. `git checkout main` — preserve the lock-FREE-on-main invariant.
-5. `python scripts/lock.py release`
-6. Report: "Vera invoke for #<NNN>; not Vera-capable on `<AGENT>`. Ticket
+5. `git checkout main` — preserve the lock-FREE-on-main invariant.
+6. `python scripts/lock.py release`
+7. Report: "Vera invoke for #<NNN>; not Vera-capable on `<AGENT>`. Ticket
    stays In Progress with the Vera label set. Resume with `publish <NNN>`
    on a Vera-capable agent."
+
+Known limit: if `publish` is ever called under a caller-held lock (for
+example, from a future `publish-queue` chain that keeps the lock through
+the loop), the plain `claim` in step 1 would deadlock against the
+caller's own lock. The CLI would need `claim_or_reuse` exposed as a
+subcommand to handle that cleanly. Tracked as Workbench Item #253.
 
 Exit publish — do not proceed to steps 4-12. When a capable agent later
 runs `publish <NNN>`, step 1 will detect the existing PR (redo-pr mode) or
