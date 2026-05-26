@@ -286,6 +286,24 @@ in this repo.
   machine-readable output.
 - **Tests**: `~/.local/bin/test_context.py` (15 pytest cases).
 
+#### `~/.local/bin/compaction_check.py`
+
+Compaction detection helper for Copilot sessions. Stores a session secret and
+turn counter in `<cwd>/temp/compaction-state.json` (state lives per-project;
+invoke from a project root). The agent remembers the secret in working memory
+and passes it to `--check` at the start of each turn. A mismatch means
+context compaction occurred. Boot's step 7 calls `--init` for Copilot only;
+Kimi and Claude skip.
+
+- **Usage**:
+  - `python ~/.local/bin/compaction_check.py --init` — generate secret and reset counter
+  - `python ~/.local/bin/compaction_check.py --check <secret>` — verify and increment
+- **When to use**: If you want to detect whether Copilot has compacted context
+  mid-session. The agent must be instructed to call `--check` at the start of
+  every turn and report the output before doing anything else; the per-turn
+  protocol lives in `~/.github/copilot-instructions.md`.
+- **Tests**: `~/.local/bin/test_compaction_check.py` (12 pytest cases).
+
 ## Local Testing
 
 ### Probe templates

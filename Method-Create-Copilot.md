@@ -131,6 +131,14 @@ Include or exclude the Bob/Clive consultation protocol depending on whether Copi
 **Source:** `user/SKILL.md`
 **Heuristic:** Copy verbatim. Despite being Kimi-specific, these files are readable by Copilot and useful for recovery.
 
+After the verbatim Session Recovery content, append the following Copilot-specific compaction-detection block verbatim. The block lives only in `copilot-instructions.md` (not in any source skill or AGENTS-LOCAL.md), and must be re-added on every regeneration:
+
+```markdown
+### Copilot-Specific Compaction Detection Protocol
+
+At the start of every user turn, before using any other tool, run python ~/.local/bin/compaction_check.py --check <SESSION_SECRET>
+```
+
 ### Command Selection
 
 **Source:** `user/SKILL.md`

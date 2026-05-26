@@ -77,11 +77,20 @@ This method handles the bootstrap process.
 
    - **Self-check before handing back:** the boot report has two
      required sections, this environment summary AND the session-history
-     block produced by step 8. If you have presented one without the
-     other, the report is incomplete. Run step 8 before declaring boot
+     block produced by step 9. If you have presented one without the
+     other, the report is incomplete. Run step 9 before declaring boot
      done.
 
-7. Read your own handover file. Read another agent's only for a deliberate
+7. Copilot compaction-tracking initialisation.
+
+   If you are COPILOT, run `python ~/.local/bin/compaction_check.py --init`
+   and remember the 16-character secret it prints in working memory. Pass it
+   to `--check` at the start of every subsequent turn — the per-turn
+   protocol is in `~/.github/copilot-instructions.md`.
+
+   If you are KIMI or CLAUDE, skip this step.
+
+8. Read your own handover file. Read another agent's only for a deliberate
    handoff or recovery, never as your own state. Your files:
 
    - CLAUDE   → `temp/HANDOVER-CLAUDE.md`
@@ -90,7 +99,7 @@ This method handles the bootstrap process.
 
    - Note whether the file exists. Do not skip subsequent steps.
 
-8. Session history recovery.
+9. Session history recovery.
 
    Print a grouped summary of all prompts and assistant replies across
    Kimi, Claude, and Copilot, from 05:00 of the previous day to now,
@@ -126,33 +135,33 @@ This method handles the bootstrap process.
    `payload.type == "text"` (reply). Present in the same `<-> / --> /
    <--` format above.
 
-9. If a handover was found: reconcile it against the session log.
-   Run `recover_extract.py` in default compaction audit mode to find the
-   last compaction boundary, go back a few prompts until you get a clear
-   idea of what was going on and the goals at the time.
-   Verify what was actually in progress,
-   and get a better idea of the what needs to happen next.
+10. If a handover was found: reconcile it against the session log.
+    Run `recover_extract.py` in default compaction audit mode to find the
+    last compaction boundary, go back a few prompts until you get a clear
+    idea of what was going on and the goals at the time.
+    Verify what was actually in progress,
+    and get a better idea of the what needs to happen next.
 
-   ```console
-   python ~/.local/bin/recover_extract.py
-   python ~/.local/bin/recover_extract.py --responses 5
-   ```
+    ```console
+    python ~/.local/bin/recover_extract.py
+    python ~/.local/bin/recover_extract.py --responses 5
+    ```
 
-   Compare the reported user prompts, mutating tool calls, and agent
-   responses against the handover document.
+    Compare the reported user prompts, mutating tool calls, and agent
+    responses against the handover document.
 
-   - **No discrepancy:** note this briefly in the boot report.
-   - **Discrepancy found:** flag it explicitly to the user. Do not accept
-     claims in the handover that the session log contradicts.
+    - **No discrepancy:** note this briefly in the boot report.
+    - **Discrepancy found:** flag it explicitly to the user. Do not accept
+      claims in the handover that the session log contradicts.
 
-   Delete the handover file from `temp/` now. The new session will create
-   a fresh one.
+    Delete the handover file from `temp/` now. The new session will create
+    a fresh one.
 
-   Summarise the handover to the user: what was in progress, the proposed
-   next action, and any flags. Do not begin execution of any of the tasks
-   mentioned until the user has given explicit instruction to proceed.
+    Summarise the handover to the user: what was in progress, the proposed
+    next action, and any flags. Do not begin execution of any of the tasks
+    mentioned until the user has given explicit instruction to proceed.
 
-10. Check for a stale workspace lock.
+11. Check for a stale workspace lock.
 
     If `scripts/lock.py` does not exist, skip. Otherwise:
 

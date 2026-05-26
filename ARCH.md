@@ -46,6 +46,77 @@ Consequences:
   resolves into (a) completed fixes, (b) board tickets, or
   (c) Workbench items. Don't leave unknowns floating.
 
+### State lives in the world, not in agent memory
+
+Agents re-derive their position from durable facts — git, the ticket, the PR,
+the lock file — rather than trusting remembered state across compaction. The
+lock claim doubles as the git-state checkpoint, and the prior state it
+compares against is recorded in the lock file, not in any agent's memory.
+
+### Handover is never load-bearing state
+
+The handover file is compaction memory — a jotting pad. No method may gate its
+progress on the handover's contents. A method that needs its position
+re-derives it from git, the ticket, and the PR, not from a remembered step
+log.
+
+### Verify reality, not paperwork
+
+A check that confirms a previous step wrote a summary verifies paperwork and
+is worthless — the summary can be written without the work, or the reverse.
+Verify reality instead: the branch exists, the tests are green, the working
+tree is clean, the label is set. Reality checks are stateless and catch
+genuine skips.
+
+### Locks: claim late, release early, hold briefly
+
+Claim the workspace lock immediately before mutating and release it
+immediately after. No method stops, pauses, or hands off while holding the
+lock. Keep every hold short; in a loop, release each iteration. The single
+user is the real guard against contention — build no lock machinery beyond
+this.
+
+### One step, one topic
+
+Every step of a method covers a single topic and carries a short title. The
+title is the test: a step that resists one is doing too much and should be
+split. The lock's `step` field quotes the title.
+
+### Reports and architecture docs describe `main`
+
+Refactor reports and architecture pages describe the merged state of the code.
+They are updated to reflect a change only after it merges. The update is
+prepared while the implementing context is warm and applied post-merge, so it
+is neither premature nor lost.
+
+### Fields over visible signatures
+
+Where possible, use metadata fields rather than visible signatures to distinguish between agents. When a process systematically produces output (bug hunt reports, ticket creation, automated comments), record the agent in a structured field — for example a GitHub project field, a JSON property in a data file, or a handover block — rather than appending a human-visible `- Kimi` / `- Claude` signature to the content.
+
+Visible signatures are appropriate only when no field mechanism exists and authorship would otherwise be ambiguous to a human reader.
+
+### Git commit timestamps are not stable
+
+Rebasing rewrites commit timestamps, so no logic may key on them. To decide
+whether maintainer feedback has been addressed, compare GitHub timeline order
+— the maintainer's latest review or comment against the agent's latest reply —
+not commit dates.
+
+## Ecosystems
+
+The local tooling has two organising axes. **Functional groups** (vertical) follow the stages of work: Session, Ticket Workflow, Inspection, Tooling. **Ecosystems** (horizontal) are cross-cutting concerns that several methods and scripts consume. The functional groups appear as sections below (Startup, Workflow Methods, Bug Hunt System). The horizontal ecosystems are listed here and detailed in the sections that follow. A piece of code is typically interested in one vertical group and one or more horizontal ecosystems; the mapping is thematic, not strict.
+
+- **Locking** — `lock.py`, `agent-locks.json`, `agent-locks.json.filelock`. Lock-discipline rules surface in nearly every mutating method. See § Locking Mechanism.
+- **GitHub CLI** — `_gh_runner.py`, `gh_project_helper.py`, `gh_safe_post.py`, `workbench_cache.py`, `gh_queue.py`. Consumed by ticket, specify, work, publish, redo-pr, item, mark, ticket-status, branch-tidy, board_stats. See § GitHub CLI Subsystem.
+- **Session continuity** — handover, bye, recover, recover-search; `recover_extract.py`, `session_parse.py`, `session_summary.py`, `context.py`, `compaction_check.py`; `HANDOVER-<AGENT>.md`; lock-claim-as-checkpoint. See § Compaction Control and § Reading Session Logs.
+- **Wiki sync** — `wiki/` repo, `update_wiki.py`, `apply_board_status.py`; source-vs-mirror rules; wiki-native pages (Home, Sidebar, Footer, refactor-*). See § Wiki.
+- **Spem-tools backup** — `~/spem-tools` repo, `sync_tools.py`, `.git/info/exclude` as effective manifest, `agent_lock` guarding concurrent sync. See § Spem-tools Repository.
+- **Local Python testing** — `scripts/test/`, `~/.local/bin/` test files, `conftest.py`, `test-new-script.md` checklist, `check_encoding.py`. See § Local Python Testing.
+- **Architecture documentation** — `tests-local/ARCH.md`, `tests-local/architecture-*.md`, `wiki/Architecture-*.md`, `sub-update-architecture` and `restructure-architecture` methods. The "ARCH is in the dialogue, not above it" stance governs all updates. No standalone section yet; candidate for promotion.
+- **Capability probing** — `tests-local/agent-capabilities.json`, `scripts/capability.py`, the capability-gated probe pattern in boot, handover, publish, and scrutinise. Small but distinct; survives renames and new agents. No standalone section yet; candidate for promotion once a third or fourth capability lands.
+
+Use cases — work a ticket, recover after compaction, file and triage a finding, scrutinise an ecosystem, etc. — cut across both axes. The next iteration of this document maps use cases to the union of vertical and horizontal sections they touch.
+
 ## Startup
 
 The startup sequence has two layers: **boot** (cross-project) and **project startup** (Spem-specific).
@@ -912,63 +983,3 @@ session file can produce tens of KB of output per query. The subagent wrapper
 in `method-recover-search.md` isolates this cost: the subagent runs
 `recover_extract.py --search` iteratively, reasons about keyword selection, and
 returns only a structured summary. The main window sees no intermediate output.
-
----
-
-## Design Principles
-
-### Fields over visible signatures
-
-Where possible, use metadata fields rather than visible signatures to distinguish between agents. When a process systematically produces output (bug hunt reports, ticket creation, automated comments), record the agent in a structured field — for example a GitHub project field, a JSON property in a data file, or a handover block — rather than appending a human-visible `- Kimi` / `- Claude` signature to the content.
-
-Visible signatures are appropriate only when no field mechanism exists and authorship would otherwise be ambiguous to a human reader.
-
-### Handover is never load-bearing state
-
-The handover file is compaction memory — a jotting pad. No method may gate its
-progress on the handover's contents. A method that needs its position
-re-derives it from git, the ticket, and the PR, not from a remembered step
-log.
-
-### Verify reality, not paperwork
-
-A check that confirms a previous step wrote a summary verifies paperwork and
-is worthless — the summary can be written without the work, or the reverse.
-Verify reality instead: the branch exists, the tests are green, the working
-tree is clean, the label is set. Reality checks are stateless and catch
-genuine skips.
-
-### Reports and architecture docs describe `main`
-
-Refactor reports and architecture pages describe the merged state of the code.
-They are updated to reflect a change only after it merges. The update is
-prepared while the implementing context is warm and applied post-merge, so it
-is neither premature nor lost.
-
-### Locks: claim late, release early, hold briefly
-
-Claim the workspace lock immediately before mutating and release it
-immediately after. No method stops, pauses, or hands off while holding the
-lock. Keep every hold short; in a loop, release each iteration. The single
-user is the real guard against contention — build no lock machinery beyond
-this.
-
-### State lives in the world, not in agent memory
-
-Agents re-derive their position from durable facts — git, the ticket, the PR,
-the lock file — rather than trusting remembered state across compaction. The
-lock claim doubles as the git-state checkpoint, and the prior state it
-compares against is recorded in the lock file, not in any agent's memory.
-
-### One step, one topic
-
-Every step of a method covers a single topic and carries a short title. The
-title is the test: a step that resists one is doing too much and should be
-split. The lock's `step` field quotes the title.
-
-### Git commit timestamps are not stable
-
-Rebasing rewrites commit timestamps, so no logic may key on them. To decide
-whether maintainer feedback has been addressed, compare GitHub timeline order
-— the maintainer's latest review or comment against the agent's latest reply —
-not commit dates.
