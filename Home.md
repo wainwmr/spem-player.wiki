@@ -68,6 +68,8 @@ Scripts that support the workflow live in `scripts/` and `~/.local/bin/`.
 - [Revise User Skill](Method-Revise-User-Skill)
 - [Review Session Errors](Method-Review-Session-Errors) — harvest tooling bugs and process gaps before session end
 - [Test New Script](Method-Test-New-Script)
+- [Scrutinise](Method-Scrutinise) — ad-hoc targeted review of a file or directory
+- [Consequences](Method-Consequences) — review commits on origin/main since last check for side effects
 
 ## Coaching Skills
 

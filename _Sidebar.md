@@ -58,4 +58,6 @@
 - [Branch Tidy](Method-Branch-Tidy)
 - [Delint](Method-Delint)
 - [Handover](Method-Handover)
+- [Scrutinise](Method-Scrutinise)
+- [Consequences](Method-Consequences)
 - [Bye](Method-Bye)
