@@ -88,6 +88,8 @@ Categorisation:
 
 This script is invoked manually by developers when LilyPond sources change, and automatically via `prebuild` during `npm run build`. Call frequency is low — typically only when editing `src/lilypond/**/*.ly` or adding a new edition/notation variant.
 
+A cold rebuild of all 16 Hugh Keyte SVGs (8 early + 8 modern) takes 10+ minutes — roughly 60 seconds per choir for LilyPond plus post-processing. This dominates `npm run ci` after a batch `.ly` edit; the resulting modified-SVG noise in `git status` is expected and can be discarded (`git restore src/scores/`) since rebuilds are functionally equivalent but not byte-identical to the committed versions (LilyPond reorders path definitions and the postprocessor varies staff-line dedup depending on input timing).
+
 ## 6. Static analysis findings
 
 No syntax errors. File encoding is ASCII with CRLF line terminators. ESLint ignores this file (build directory is in eslint ignore patterns).
