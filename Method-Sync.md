@@ -152,6 +152,15 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
 
     - Report whether changes were detected and committed.
 
+11. Call `consequences`.
+
+    Per `tests-local/method-consequences.md`. Walks what the rebase pulled
+    in, surfaces actions / suggested actions / Mark activity, runs any
+    auto-actions (currently `npm install` on package-lock change), and
+    leaves `seen` advanced at the agent's judgement.
+
+    Method chaining: proceed automatically. Do not ask for confirmation.
+
 ## Error handling
 
 - **Rebase conflict:** Stop. Leave the auto-stash in place. User resolves manually.

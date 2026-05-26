@@ -104,7 +104,7 @@ This method handles the bootstrap process.
    **Pass the output through to the user verbatim** as part of the boot
    report. Do not paraphrase or condense further. The step is complete
    only when the user has seen the trailing line
-   `N grouped lines, down from M raw lines.`
+   `N lines (raw R → dedupe D → compress C).`
 
    Format produced by the script:
 

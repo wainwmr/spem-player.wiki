@@ -987,6 +987,15 @@ refactor report and the closed Workbench item. See
 `tests-local/method-investigate.md`.
 
 ```text
+scrutinise <target>
+```
+
+Audit a method file or helper script (and its ecosystem) for bugs,
+inconsistencies, gaps, tone drift, and stale documentation. Fix immediate
+issues; file the rest. The target is a steer, not a scope limit; cluster
+discovery expands it. See `tests-local/method-scrutinise.md`.
+
+```text
 audit-refactor-reports
 ```
 

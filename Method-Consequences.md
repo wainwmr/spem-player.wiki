@@ -1,0 +1,349 @@
+```text
+consequences [--since YYYY-MM-DD]
+```
+
+Walk new commits on `origin/main` since the last `seen` tag, classify each by
+importance, surface anything we need to act on or sit up about, and advance
+`seen`. Read-mostly; claims the workspace lock only around mutating actions
+(currently: `npm install`). Designed to run at the end of `sync` and as a
+standalone command.
+
+The `seen` tag is a local-only git tag pointing at the commit of
+`origin/main` up to which we have reviewed consequences. It is not pushed
+to either remote; each clone tracks its own review point.
+
+## Output shape
+
+Lead with one or two **narrative** sentences — what happened in human terms,
+not a count of structural categories. Examples:
+
+- "Dependabot bumped 4 packages — `npm install` needed. Mark merged 14
+  of our PRs with terse approvals plus one direct gitignore tweak. No
+  new features."
+- "Quiet day: 2 doc fixes merged. Nothing notable; nothing needs running."
+
+Then the body, in order:
+
+1. **Actions taken** — what the agent has already done or is doing right
+   now (e.g. "npm install running in background"). Includes labels so the
+   user can reference them later.
+2. **Suggested actions** — things worth doing that need user confirmation
+   or attention. Each gets a label and a one-or-two-sentence reason.
+3. **Other notable** — items the agent has noted but does not recommend
+   action on. Brief. With labels in case the user wants to look closer.
+4. **Mark activity** — leads with **when Mark was last on the system**
+   (e.g. "last seen 14 min ago — reviewing PR #370"). Then any non-routine
+   comments. "All good" approvals filtered.
+5. **Routine** — fix/refactor/chore PRs and clean dependabot bumps. One
+   line, grouped.
+6. **Closing question** — "Which of the suggested actions to do now,
+   and which to file as items?"
+
+No section labels visible in the printed report; the ordering does the
+talking. Routine runs stay short and skimmable; the eye is drawn to
+suggested actions when they appear.
+
+**Critical:** investigate before recommending. If a notable change might
+have implications, the agent should look at the diff and either (a)
+elevate it to a suggested action with a concrete recommendation, or (b)
+demote it to "other notable" with a one-line reason it does not need
+action. Listing five notable items and then recommending "ignore four"
+is backwards — do the investigation first.
+
+## Steps
+
+### 1. Pre-flight
+
+```console
+git fetch origin
+git tag -l seen
+```
+
+Expected state: clean working tree on `main`. If `seen` is absent, go to
+step 1a. Otherwise check the range is non-empty:
+
+```console
+git log --oneline seen..origin/main
+```
+
+If empty, report "no new commits since `seen` (at `<sha>`)" and exit.
+
+### 1a. Bootstrap (only when `seen` is absent)
+
+Ask the user for an initial baseline. Suggest the commit of `origin/main`
+as of 14 days ago by default:
+
+```console
+git log -1 --format='%h %ai %s' --before='14.days' origin/main
+```
+
+Tag the chosen commit:
+
+```console
+git tag seen <commit>
+```
+
+The tag is local-only; no push.
+
+### 2. Walk the range
+
+Two passes are needed for complete coverage.
+
+#### 2a. PR merges (all PRs that landed)
+
+```console
+git log --merges --format='%h%x09%s' seen..origin/main
+```
+
+For each merge:
+
+- Subject `Merge pull request #N from ...` → PR merge. Extract PR number;
+  fetch title, author, files-changed.
+
+- Subject `Merge branch 'main' into ...` → rebase noise (a PR pulled main
+  into its feature branch before merging). Skip silently.
+
+- Subject `Merge branch 'main' of github.com...` → Mark's local-to-remote
+  integration merge. Skip the merge itself, but note that any PRs landed
+  via GitHub auto-merge (typically Dependabot) come in here — they will
+  be captured by the `--merges` walk above.
+
+- Anything else multi-parent → unusual merge. Surface as notable; do not
+  classify automatically.
+
+To get the file list for a PR merge:
+
+```console
+git diff --name-only <merge>^1 <merge>
+```
+
+`git show --name-only` returns the **combined diff** for merge commits,
+which is empty for clean merges — do not use it here.
+
+#### 2b. Direct commits on the main line
+
+```console
+git log --first-parent --no-merges --format='%h%x09%an%x09%s' seen..origin/main
+```
+
+These are commits Mark (or anyone with write access to `origin`) pushed
+directly to `main`, bypassing the PR workflow. Each one gets its own item
+in the report; they always warrant attention because they did not go
+through review.
+
+To get the file list:
+
+```console
+git show --name-only --format= <sha>
+```
+
+### 3. Classify each item
+
+Two signal sources combine to assign a class.
+
+**Title or subject prefix** (conventional commits):
+
+- `feat:` → notable (new user-facing feature)
+- `[deps]` or `Bump` → action (deps changed; analyse with step 3a below)
+- `docs:` → notable (read the change)
+- `build:`, `ci:` → notable (infra changed)
+- `fix:`, `refactor:`, `chore:`, `test:` → routine
+- No prefix → fall back to file rules alone
+
+**Files changed** (auto-flag rules):
+
+- `package.json` or `package-lock.json` → action: `npm install`
+- `doc/BUILD.md`, `doc/TESTING.md`, `doc/CONTRIBUTING.md`, `doc/CI.md` →
+  notable
+
+- `.gitignore`, `.gitattributes` → notable
+- `.github/workflows/*.yml` → notable
+- New top-level directory → notable
+
+Final class is the strongest signal triggered: any **action** wins; else any
+**notable** wins; else **routine**. AGENTS.md is local-only and never
+appears in the Spem repo, so it is not a rule.
+
+Direct commits (from step 2b) are always treated as notable at minimum,
+regardless of file changes — they bypassed our PR review.
+
+#### 3a. Dependency-bump depth and level
+
+For each `[deps]` / `Bump` PR, look at WHAT bumped and HOW:
+
+1. **Depth**: is the bumped package a direct dep of our `package.json`
+   (Spem) or `spem-tools/package.json`? Or is it transitive (only in
+   `package-lock.json`)? Parse `package.json` once per run and check.
+2. **Level**: parse the title (e.g. `Bump knip from 6.14.1 to 6.14.2`)
+   for `from X.Y.Z to A.B.C`. Compare semver fields.
+
+Treatment:
+
+- **Transitive (any level)** OR **direct patch** (Z change only) →
+  list the package name only, no version numbers. Boring.
+- **Direct minor or major** (Y or X change) → investigate:
+  a) find the package documentation,
+  b) read the release notes for the range bumped,
+  c) make a brief judgement about whether anything in those notes
+     pertains to us and is useful,
+  d) report only if it does. Otherwise list the package name like
+     a routine patch.
+
+A user signal `--no-deps-investigate` skips step (a)–(d) on long runs
+when the user just wants the routine pass.
+
+### 4. Run actions
+
+Currently one auto-action: `npm install`.
+
+#### 4.0 Pre-flight: detect orphan processes
+
+On Windows, `npm install` fails with `EBUSY` when another process holds
+files inside `node_modules/` open. The usual culprits are stuck
+`dart.exe` (from sass-embedded), `esbuild`, or background `vite`/`node`
+processes from previous sessions that never cleaned up.
+
+Before claiming the lock, scan for processes whose path points into
+`node_modules`:
+
+```powershell
+Get-Process | Where-Object { $_.Path -like "*node_modules*" } |
+  Select-Object Name, Id, StartTime, Path
+```
+
+If any are found, surface the list and **ask the user before killing
+them** — they could belong to a colleague-agent's running build or an
+intentional dev server. The user feedback memory
+`feedback-mutating-ops-need-lock` and the system instruction about
+killing processes both apply.
+
+Once cleared (or if none found):
+
+#### 4.1 Run npm install
+
+```console
+python scripts/lock.py claim <AGENT> main --method consequences --step "4 npm install"
+npm install   # run in background with timeout 600s; monitor stdout
+python scripts/lock.py release    # when npm install completes
+```
+
+Claim the lock so a parallel agent's work is not disturbed by mid-build
+dependency churn. Kick `npm install` off as a backgrounded task and
+**state in the report that it is running now in background** — the
+user must not be left wondering. When the harness notifies on
+completion, surface the outcome (success, warnings, failures);
+release the lock; on failure, surface the error including the failing
+file path (often diagnostic) and pause for the user.
+
+Other notable items are surfaced in the report but not auto-actioned.
+
+### 5. Mark activity scan
+
+Lead with **when Mark was last active and what he was doing.** Get the
+most recent `updatedAt` across PRs/issues he has touched, and the title
+of that PR/issue. Frame as "last seen N min/hours/days ago — <activity>".
+
+Then find non-self comments on tickets and PRs since the previous `seen`
+(date from `git log -1 --format=%aI seen`, overridable with
+`--since YYYY-MM-DD`).
+
+```console
+gh pr list --repo wainwmr/spem-player --state all --search "updated:>YYYY-MM-DD" --json number,title,updatedAt,author,url
+gh issue list --repo wainwmr/spem-player --search "updated:>YYYY-MM-DD" --json number,title,updatedAt,url
+```
+
+Then `gh pr view <n> --comments` and `gh issue view <n> --comments` for
+each surfaced item. Filter out:
+
+- Agent users: `CLAUDE`, `KIMI`, `COPILOT` — that's us.
+- User `wainwright1000` — Andrew's fork author (us).
+- Bot accounts: `netlify`, `app/dependabot`, `github-actions`.
+- Reviews from Mark (`wainwmr`) whose body matches exactly `All good` or
+  `all good` — Mark's routine no-changes approval. He writes carefully
+  (uses Bob) and never typos; exact-match is safe.
+
+What survives the filter goes into the **Mark activity** section of the
+report.
+
+### 6. Report
+
+Lead with the narrative summary (per Output shape). Then the body in
+this order. **Label items the user might reply about** (`[A]`, `[B]`,
+`[C]`, …) — terse references beat retyping.
+
+```text
+Dependabot bumped 4 packages — npm install running in background.
+Mark merged 14 of our PRs with terse approvals plus one direct
+gitignore tweak. No new features.
+
+Actions taken:
+  [A] npm install — running now in background (3 patch/transitive
+      bumps: dependency-cruiser, knip, vitest; sass-embedded
+      1.99→1.100 (direct, minor — investigating release notes)).
+
+Suggested actions:
+  [B] fe74ca9 [direct, Mark] Gitignore stuff in /scripts — Mark
+      added scripts/ to shared .gitignore. Our local exclude entry
+      is now redundant. Recommend: remove the duplicate from
+      .git/info/exclude.
+
+Other notable:
+  [C] #372 [us] docs: BUILD.md Timing section — we wrote it; landed
+      as-is.
+  [D] #374 [us] build: .gitattributes LF for husky/pre-commit — we
+      wrote it; landed as-is.
+  [E] #350 [us] docs: CONTRIBUTING.md skip-worktree removed — we
+      wrote it; landed as-is.
+  [F] #359 [us] docs: BUILD.md + TESTING.md accuracy — we wrote
+      it; landed as-is.
+
+Mark activity:
+  Last seen 14 min ago — approved PR #370. 3 "All good" approvals
+  filtered.
+
+Routine:
+  14 of our fix/refactor PRs landed: #346, #347, #348, #351, …
+
+Which of [B] to do now, and which to file as items?
+```
+
+Notes on building the report:
+
+- The narrative summary is the headline. Synthesise it from the data:
+  who merged what (us, Mark, Dependabot), whether there are any new
+  features, what needs action.
+- **Investigate before recommending**: for each candidate-notable
+  item, look at the diff and decide whether it implies an action.
+  If yes → Suggested actions, with a concrete recommendation.
+  If no → Other notable, with a one-line reason.
+- Routine: dependabot bumps not in Suggested follow step 3a's
+  name-only compression; our PRs group by number.
+- The closing question is only printed if there are entries in
+  Suggested actions.
+
+- Mark's direct commits always get their own line with file count and
+  what to check.
+
+### 7. Advance `seen`
+
+Use judgement on the cadence:
+
+- All routine, no flags, no Mark surprises → advance straight to
+  `origin/main`:
+
+  ```console
+  git tag -f seen origin/main
+  ```
+
+- All flagged actions completed cleanly → advance.
+- Some commits need user input → advance up to the last cleanly-handled
+  commit; report the rest as open.
+
+- Genuinely unsure → ask the user before advancing.
+
+### 8. Integration
+
+`sync` calls `consequences` as its final step, after the rebase and fork
+push complete. The standalone `consequences` command is available for
+ad-hoc runs (for example, after Mark has been active but no local sync
+was needed).
