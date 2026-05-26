@@ -148,10 +148,10 @@ silently for agents whose session log is not discoverable.
 
 **Probe paths:**
 
-* Claude Code: `~/.claude/projects/<project-slug>/<session-uuid>.jsonl` with
+- Claude Code: `~/.claude/projects/<project-slug>/<session-uuid>.jsonl` with
   per-turn `message.usage.{input_tokens, output_tokens, cache_read_input_tokens,
   cache_creation_input_tokens}`. Default window: 920,000 tokens.
-* Kimi Code CLI: `~/.kimi/sessions/<hash>/<uuid>/context.jsonl` with
+- Kimi Code CLI: `~/.kimi/sessions/<hash>/<uuid>/context.jsonl` with
   per-turn `{"role": "_usage", "token_count": N}`. Default window:
   262,144 tokens (matching the UI "Context Window Usage" percentage).
 
