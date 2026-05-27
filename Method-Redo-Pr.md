@@ -115,6 +115,11 @@ touches build-related paths, also run `npm run test:integration` — see
 
 Run e2e tests separately if Playwright tests changed.
 
+(Note: redo-pr has no separate "Full unit" sub-step between 6b and 6c
+— unlike `work`'s 10b. The narrower scope of a rework makes that
+intermediate fast-feedback step less valuable, and `npm run ci` runs
+`test:unit` anyway so unit coverage isn't skipped.)
+
 #### 6d. Commit + return to main
 
 ```console
