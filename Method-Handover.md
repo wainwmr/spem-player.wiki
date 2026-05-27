@@ -154,23 +154,27 @@ end, the file is left in place for the next session to read and delete at boot.
    Substitute your agent name: `CLAUDE`, `KIMI`, or `COPILOT`. If git reports
    nothing to commit, skip.
 
-8. If you are Claude Code, also update persistent memory:
+8. **Persistent memory update.** Applies when `<AGENT>` has user-memories.
 
-   1. Review the session for any project state changes that should survive
-      beyond this conversation (decisions made, plans written, tasks completed).
-      Update or create the relevant memory file(s) in the project memory
-      directory.
+   ```console
+   python scripts/capability.py <AGENT> has-user-memories
+   ```
 
-      To find the memory directory: take your working directory path, lowercase
-      the drive letter, drop the colon, replace all backslashes and underscores
-      with hyphens. Prepend `C:\Users\Andrew\.claude\projects\` and append
-      `\memory\`.
+   Exit 0: continue with the sub-steps below.
 
-      Example: `C:\Users\Andrew\Overleaf\mstp`
-      → `C:\Users\Andrew\.claude\projects\c--Users-Andrew-Overleaf-mstp\memory\`
+   Exit non-zero, or `scripts/capability.py` unavailable: skip step 8
+   silently. (The handover method runs across projects; the capability
+   matrix is currently Spem-specific.)
 
-   2. If a plan was written or significantly revised this session, update the
-      project memory file that tracks it.
+   Capable agents already know their own memory directory and write
+   conventions; the method file does not specify either.
+
+   1. Review the session for any project state changes that should
+      survive beyond this conversation (decisions made, plans written,
+      tasks completed). Update or create the relevant memory file(s).
+
+   2. If a plan was written or significantly revised this session,
+      update the memory file that tracks it.
 
    3. Confirm to the user: "Memory updated: `<filename>` — `<one line>`."
 
