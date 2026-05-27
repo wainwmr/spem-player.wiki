@@ -265,8 +265,12 @@ Both methods are built on two shared scripts:
     user prompts and mutating tool calls in the surrounding window, detects
     handover writes.
 
-  - `--search KEYWORD`: finds all prompts and tool calls containing a keyword
-    with surrounding context.
+  - `--search KEYWORD`: finds matches across prompts, tool-call detail
+    (path / command), tool-call content bodies (Write/Edit text,
+    TodoWrite items — Phase 1), and tool_result output bodies (Bash
+    stdout, Read results, etc. — Phase 2). Each match surfaced with a
+    surrounding-context snippet. Match types are labelled in the
+    report: `PROMPT`, `TOOL`, `TOOL-CONTENT`, `TOOL-RESULT`.
 
   - `--tail N`: shows the last N prompts and mutating tool calls regardless of
     compaction — useful for "what is X doing right now?" queries.
