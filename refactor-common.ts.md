@@ -361,6 +361,12 @@ matching lengths. The current configuration satisfies this, but there is no
 runtime guard. If the config drifts, one array will be traversed past the
 other's bounds.
 
+**Resolved 2026-05-27:** False positive. PR [#370](https://github.com/wainwmr/spem-player/pull/370)
+(ticket [#104](https://github.com/wainwmr/spem-player/issues/104)) added a module-load length
+check at `common.ts:110` that throws if `bartime[v].length !== config.barno[v].length`.
+The app fails fast at import time on mismatched arrays. The related zero-length
+edge case is tracked as Refactor item 15 above.
+
 ### D. `toNum()` without max allows negative bar values to propagate
 
 **Workbench item:** [#125](https://github.com/wainwright1000/spem-tools/issues/125)
