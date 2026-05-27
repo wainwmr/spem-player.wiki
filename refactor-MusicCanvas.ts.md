@@ -192,12 +192,43 @@ Import sites:
 10. `#shouldDraw()` should use `requestAnimationFrame` delta timing instead of
     `Date.now()` wall-clock throttle
 
+11. **Make disconnect/reconnect symmetric.** Surfaced by investigation of Item
+    [#128](https://github.com/wainwright1000/spem-tools/issues/128). On
+    reconnect, `disconnectedCallback` has removed the `wheel` listener and
+    cancelled the shimmer loop, but `#init()`'s early return at line 134
+    (`if (this.canvas != null) return;`) prevents either from being restored.
+    Result: a reconnected element silently loses wheel-scroll prevention and
+    the shimmer animation while keeping click/mousemove/touch intact.
+    Currently latent — nothing in the app reparents `<music-canvas>` — but
+    the asymmetry is structural. Fix: split `#init()` into two phases.
+    `#initData()` (run once: create canvas, call `processLilypond`, allocate
+    pulses, frLocations, shimmerPhases) gated by `this.canvas != null`;
+    `#attachListeners()` (run every `connectedCallback`: attach wheel +
+    touch + click + mousemove + start shimmer loop) gated by a separate
+    `this.#listenersAttached` flag, with `disconnectedCallback` tearing them
+    all down symmetrically. Pairs naturally with Refactor item 2 (bound
+    listener references) — both have to be solved together to make
+    disconnect actually clean.
+
 ## Investigation items
 
 1. Is the `#init()` early return (`if (this.canvas != null) return;`) the root
    cause of Item #128 async reconnect race? If the element is reconnected
    after disconnection, the old canvas and stale listeners may still be
    present.
+
+   **Resolved 2026-05-27:** Refactor. Yes — the early return is the
+   mechanism. On reconnect (`disconnectedCallback` then `connectedCallback`
+   in sequence) the wheel listener has been removed and the shimmer loop
+   cancelled, but `#init()` short-circuits at line 134 before restoring
+   either. Result: a reconnected element silently loses wheel-scroll
+   prevention and the shimmer animation. Click/mousemove/touch survive
+   because their listeners remain on the (still DOM-attached) canvas
+   child, which moves with the parent. The title's "detached canvas"
+   wording is misleading — the canvas is not detached, the state is
+   asymmetric. Currently latent because nothing in the app reparents
+   `<music-canvas>`. Fix captured as Refactor item 11. Tracked as Item
+   [#128](https://github.com/wainwright1000/spem-tools/issues/128).
 
 2. Why does `MusicControls.ts` have `#isLooping` guard but `MusicCanvas.ts`
    `play()` does not? Is this an oversight or intentional?

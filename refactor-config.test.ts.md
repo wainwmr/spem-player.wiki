@@ -30,7 +30,7 @@ No markers, no console output, no commented-out code.
 
 - **File:** `src/test/config.test.ts`
 - **Status:** 2 tests pass.
-- **Coverage of config.ts:** 0% (statements, branches, functions, lines). This is a v8 instrumentation artefact: the module contains only a static object literal, which the coverage tool does not instrument as executable code.
+- **Coverage of config.ts:** `100% (0/0)` under Vitest 4 + `@vitest/coverage-v8 ^4.1.7` — the module contains no countable executable statements (only a static object literal), so the tool reports 100% of zero. Earlier versions displayed `0%`, which has been fixed by the vitest-group dependency upgrade.
 
 **Must test:**
 
@@ -107,6 +107,17 @@ The test does not verify that `barno[i][0]` is 0, `bartime[i][0]` is 0, or that 
 Vitest with v8 coverage reports 0% for `config.ts` even though `config.test.ts` imports and reads from it. This is because the module contains only a static object literal, which the v8 instrumentation engine does not count as executable statements.
 
 **Evidence needed:** determine whether this is expected v8 behaviour or a configuration issue (for example, `coverage.include` or `coverage.extension` settings). If expected, document it so developers do not mistake the 0% for missing test coverage.
+
+**Resolved 2026-05-27:** False positive. The `0%` symptom no longer
+reproduces — empirically verified by running `npx vitest run
+src/test/config.test.ts --coverage --coverage.include='src/ts/config.ts'`
+under Vitest 4 + `@vitest/coverage-v8 ^4.1.7`. The tool now reports
+`100% (0/0)` (all four metrics), which is the correct answer for a file
+with no countable executable code. The previous misleading "0%" display
+was a Vitest 3 / earlier coverage-v8 quirk, silently fixed by the
+vitest-group dependency bump (commit `681c5b9`). No documentation needed
+because the `100% (0/0)` display is self-explanatory. Tracked as Item
+[#123](https://github.com/wainwright1000/spem-tools/issues/123).
 
 ## Already tracked
 

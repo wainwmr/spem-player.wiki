@@ -97,6 +97,21 @@ Replace `'latest'` with `'2022'` or `'2023'` to make lint behaviour predictable 
 
 `ignores` at line 45-54 includes `build/`, excluding `buildScores.mjs` from all lint coverage. This was added intentionally in commit 4c507ee ("fix: Add build/ to eslint ignores, clean up buildScores.mjs"). Given recent build-script tickets (#300-#303), the rationale may be stale. Re-evaluate whether `buildScores.mjs` should be linted after those tickets resolve.
 
+**Resolved 2026-05-27:** Refactor. Rationale is stale. Tickets #301, #302,
+#303 have all closed; PR #336 rewrote the Python build scripts as
+JavaScript; `buildScores.mjs` and `postprocessSvg.mjs` have both gone
+through Vera gates. Force-linting confirms:
+
+```console
+$ npx eslint --no-warn-ignored build/buildScores.mjs build/postprocessSvg.mjs
+(exit 0; 0 errors, 0 warnings)
+```
+
+Both files are lint-clean. The exclusion is functionally unnecessary.
+Fix: remove `'build/'` from the `ignores` array at line 50 of
+`eslint.config.js`. One-line change with no collateral cleanup. Tracked as
+Item [#131](https://github.com/wainwright1000/spem-tools/issues/131).
+
 ## Already tracked
 
 None.

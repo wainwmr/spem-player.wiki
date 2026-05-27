@@ -154,6 +154,19 @@ Google Fonts are loaded via `@import` inside a `<style>` tag. This blocks render
 
 Measure first paint timing before and after the change to quantify the impact.
 
+**Resolved 2026-05-27:** Refactor. The `font-display` half of the original
+concern is already handled — every `family=` directive in the Google Fonts
+URL has `&display=swap`, so fonts use fallbacks during load and swap in
+when ready. The render-blocking half remains: `@import` inside `<style>`
+blocks first paint on a cold cache by ~100-200ms (one extra round-trip
+for the font CSS). The FOUC-prevention `.viewportDiv { visibility: hidden; }`
+block at lines 14-17 absorbs part of that latency because the viewport
+intentionally waits for external CSS anyway. The recommended fix above
+remains the right approach — `<link rel="stylesheet">` parallelises with
+other resources and `preconnect` warms the DNS+TLS to `fonts.googleapis.com`
+and `fonts.gstatic.com`. Tracked as Item
+[#132](https://github.com/wainwright1000/spem-tools/issues/132).
+
 ## Already tracked
 
 - [#292](https://github.com/wainwmr/spem-player/issues/292) — (closed — completed) Fix help panel copyright showing single year instead of range — help panel content

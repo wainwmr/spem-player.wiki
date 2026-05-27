@@ -120,11 +120,26 @@ No syntax errors. File encoding is ASCII with CRLF line terminators. ESLint igno
 8. **`parseArgs` cannot disable boolean flags via `=false`.**
    Passing `--skip-if-missing=false` sets `options["skip-if-missing"]` to the string `"false"`, which is truthy. The script then behaves as if `--skip-if-missing` was passed without a value. There is no mechanism to explicitly set a boolean flag to false.
 
+9. **Ensure the score output directory exists before invoking LilyPond.**
+   The `execSync("lilypond --svg -o \"src/scores/${version}/${notation}/\" ...")` call at line 142 will fail with `fatal error: unable to change directory` if the target directory does not exist — LilyPond does not auto-create it (probed with LilyPond 2.26 on Windows, see `probes/lilypond-mkdir.cjs`). Currently latent because the four target dirs all contain committed SVGs. Fix: `fs.mkdirSync(\`src/scores/${version}/${notation}\`, { recursive: true })` immediately before the `execSync`. Surfaced by investigation of Item [#112](https://github.com/wainwright1000/spem-tools/issues/112).
+
 ## 8. Investigation items
 
 1. **Does lilypond auto-create the output directory?**
    Line 107 passes `-o "src/scores/${version}/${notation}/"` without first ensuring the directory exists. If lilypond does not auto-create directories on all platforms/versions, the script will fail. Verify and, if needed, add `fs.mkdirSync(..., { recursive: true })`.
    Tracked as Item [#112](https://github.com/wainwright1000/spem-tools/issues/112).
+
+   **Resolved 2026-05-27:** Refactor. Probed with the project's required
+   LilyPond 2.26 on Windows (`probes/lilypond-mkdir.cjs`): LilyPond does
+   **not** auto-create the output directory; it exits with
+   `fatal error: unable to change directory to: ...` and status 1. In
+   current practice the four target directories
+   (`src/scores/Hugh Keyte/{early,modern}/`, `src/scores/OUP/{early,modern}/`)
+   exist on every checkout because each contains committed SVGs, so
+   `build:scores` works. Latent risk: any new `(version, notation)` pair, or
+   a clean rebuild after removing the scores directory, would fail with an
+   opaque error. The recommended fix has been promoted to Refactor item 9
+   in this report. No board ticket filed (Refactor disposition).
 
 2. **`needsRebuild` ignores postprocessSvg.py changes (lines 83-90).**
    If `postprocessSvg.py` is modified but `.ly` files are unchanged, SVGs will not be rebuilt because only `.ly` mtime is checked. Could lead to stale output.

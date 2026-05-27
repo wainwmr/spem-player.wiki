@@ -71,10 +71,14 @@ Import path: `index.ts` imports `./src/scss/style.scss`, which triggers Vite's S
 ## Investigation items
 
 1. **CSS provenance.**
-   Previously committed `style.css` contained `@media (prefers-color-scheme: dark)` and inverted theme defaults not present in the SCSS. Was it generated from an older commit or hand-edited? Investigation document: `scripts/investigations/scss-css-provenance.md` (status: unprocessed).
+   Previously committed `style.css` contained `@media (prefers-color-scheme: dark)` and inverted theme defaults not present in the SCSS. Was it generated from an older commit or hand-edited? Investigation document: `scripts/investigations/scss-css-provenance.md` (status: resolved).
+
+   **Resolved 2026-05-27:** False positive. The deleted `style.css` (removed in commit `9d4fc12`, "cleanup: remove dead assets and stale generated files (#194)") was never loaded at runtime — the only index.html reference was an invalid `<style src="src/scss/style.scss"></style>` tag (`<style>` does not accept `src`), removed in the same commit. The real CSS comes from Vite compiling `style.scss`. The provenance question is moot because the deleted file's contents had no runtime effect. Tracked as Item [#67](https://github.com/wainwright1000/spem-tools/issues/67).
 
 2. **Autoprefixer configuration.**
-   The deleted `style.css` contained vendor prefixes. Are these produced by a PostCSS/autoprefixer step in Vite, or were they added manually? Investigation document: `scripts/investigations/scss-autoprefixer-configuration.md` (status: unprocessed).
+   The deleted `style.css` contained vendor prefixes. Are these produced by a PostCSS/autoprefixer step in Vite, or were they added manually? Investigation document: `scripts/investigations/scss-autoprefixer-configuration.md` (status: resolved).
+
+   **Resolved 2026-05-27:** False positive. Autoprefixer is configured and active: `.postcssrc.json` at repo root declares `{"plugins": {"autoprefixer": {}}}` (Vite reads PostCSS config automatically), and `autoprefixer ^10.4.21` is a `package.json` dependency. Commit history (`8d2b1d6` → `99516b1` → `a624e38`) shows the wiring was migrated from Live SASS compiler to Vite. Vendor prefixes in the runtime CSS are autoprefixer-generated. Tracked as Item [#69](https://github.com/wainwright1000/spem-tools/issues/69).
 
 3. **Issue #99 closure.**
    [#99](https://github.com/wainwmr/spem-player/issues/99) was closed as "Can't reproduce" but `.footer` still has `flex-wrap: wrap` and the bug comment remains. Was the reproduction viewport wide enough to avoid wrapping?

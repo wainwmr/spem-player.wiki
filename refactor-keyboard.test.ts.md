@@ -124,6 +124,24 @@ E2E tests cover Space, Enter, ArrowRight, and digit choir selection. The remaini
 
 **Evidence needed:** review which shortcuts are user-facing enough to warrant e2e coverage versus which can be tested with mocked dependencies.
 
+**Resolved 2026-05-27:** False positive. The unit tests are not redundant
+with e2e — they cover a different class of scenarios. Of the 8 unit
+tests, only 1 overlaps with e2e (Space toggles play/pause, happy path).
+The other 7 are input-focus suppression tests — explicit regression
+guards for tickets [#175](https://github.com/wainwmr/spem-player/issues/175)
+and [#182](https://github.com/wainwmr/spem-player/issues/182) (shortcuts
+firing while users typed into form fields). Asserting focus-aware
+suppression in e2e would be markedly more expensive (boot browser, focus
+input, type, press shortcut, assert no effect) than the existing jsdom
+approach, and provides little additional confidence.
+
+The two layers cover different concerns: e2e validates the happy-path
+key→action wiring under real browser event flow; unit tests validate the
+focus-blur predicate that gates shortcut dispatch. Both belong. The
+"split into pure unit tests that mock dependencies" recommendation in
+Refactor item 4 of this report is a separate concern (about test speed,
+not test layer choice). Tracked as Item [#133](https://github.com/wainwright1000/spem-tools/issues/133).
+
 ## Already tracked
 
 - [#10](https://github.com/wainwmr/spem-player/issues/10) — (In Progress) Hitting space or arrows on iPad wiggles the page.

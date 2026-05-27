@@ -124,10 +124,23 @@ explicit check and throwing a `RangeError` for non-numeric input.
 
 Adding `HDSQTIME` (approximately 0.0575) before `Math.floor` is an unusual
 rounding mechanism. It is calculated from ALC tempo (`config.bartime[0]` and
-`config.barno[0]`) regardless of which recording is active. Document why this is
-needed (musical timing rounding for 64th-note precision) or replace with standard
-`Math.round()` if equivalent. If the epsilon must be recording-specific, derive
-it from the active recording's tempo.
+`config.barno[0]`) regardless of which recording is active.
+
+The actual semantics: `Math.floor(x + HDSQTIME)` returns `N` for
+`x ∈ [N - HDSQTIME, N + 1 - HDSQTIME)`, i.e. it snaps UP to the next integer
+only when within ~0.058 below it, and floors otherwise. This is **not**
+equivalent to `Math.round()` (which flips at 0.5); a substitution would change
+behaviour for any input with fractional component in `[0.058, 0.5)`. Confirmed
+real-world effect: arrow-key stepping after alt-arrow fine-step
+(`index.ts:320,327`) takes `floor(current.bar) + 1`; substitution with
+`Math.round` would skip a bar at `current.bar = N + 0.5`. The current
+behaviour is intentional.
+
+Recommended: document the snap semantics in a comment above `HDSQTIME` and
+`toNum`. If the epsilon must vary with recording, derive it from the active
+recording's tempo (see also Item [#130](https://github.com/wainwright1000/spem-tools/issues/130)
+on the ALC-hardcoding angle). The "replace with Math.round" option is closed
+by the investigation of Item [#47](https://github.com/wainwright1000/spem-tools/issues/47).
 
 ### 5. `colors()` default colours contain trailing semicolons
 
@@ -281,18 +294,48 @@ into `config` by index. The module-load `throw` is a runtime patch over
 a structural weakness. Surfaced by Vera 104-11; pairs with 104-10 if
 done as a single typing pass.
 
+### 18. `toNum` rounding-semantic regression test missing
+
+Surfaced by investigation of Item [#47](https://github.com/wainwright1000/spem-tools/issues/47).
+The test suite (`src/test/common.test.ts`) covers integer inputs and the
+upper-boundary snap-up edge (`toNum("10.999999958333332", true) === 11`) but
+does not exercise the divergence range where `Math.floor(x + HDSQTIME)` differs
+from `Math.round(x)` (fractional component in `[0.058, 0.5)`). A future
+maintainer who substitutes `Math.round()` would not see a test failure, even
+though arrow-key stepping after alt-arrow fine-step (`index.ts:320,327`) would
+break at `current.bar = N + 0.5`.
+
+**Recommended fix:** add assertions to lock in the floor-not-round semantics,
+e.g.
+
+```ts
+expect(toNum(5.5, true)).toBe(5);
+expect(toNum(3.4, true)).toBe(3);
+expect(toNum(0.5, true)).toBe(0);
+expect(toNum(0.057, true)).toBe(0);
+expect(toNum(0.943, true)).toBe(1);
+```
+
 ## Investigation items
 
 ### A. Does `HDSQTIME` correctly handle all rounding scenarios?
 
 **Investigation document:**
 `scripts/investigations/common.ts-does-hdsqtime-correctly-handle-all-rounding-scenarios.md`
-(status: unprocessed)
+(status: resolved)
 
 `HDSQTIME` (approximately 0.0575) is added before flooring. Test `toNum` with
 fractional inputs across the range `[-0.1, 0.1]` to verify the rounding
 behaviour matches the intended musical semantics. If `Math.round(nums)` produces
 the same results, the hack can be removed.
+
+**Resolved 2026-05-27:** Refactor. `Math.floor(x + HDSQTIME)` and `Math.round(x)`
+are not equivalent; they diverge for fractional inputs in `[N + 0.058, N + 0.5)`
+(probe at `probes/hdsqtime-rounding.cjs`). The current behaviour is intentional —
+arrow-key stepping after alt-arrow fine-step (`index.ts:320,327`) relies on
+`floor(current.bar) + 1`; substitution with `Math.round` would skip a bar at
+`current.bar = N + 0.5`. The hack cannot be removed. Refactor item 4 updated;
+regression test gap captured as Refactor item 18. No board ticket filed.
 
 ### B. What happens when `config.choirs` changes?
 

@@ -36,7 +36,7 @@ No markers, no console output, no commented-out code, no dead code.
 
 - **File:** `src/test/config.test.ts`
 - **Status:** 2 tests pass.
-- **Coverage:** 0% reported because the module contains no executable statements (only a static object literal).
+- **Coverage:** `100% (0/0)` under Vitest 4 + `@vitest/coverage-v8 ^4.1.7` — the module contains no countable executable statements (only a static `export default { ... }` object literal), so the tool correctly reports 100% of zero. Earlier Vitest / coverage-v8 versions displayed `0%` instead; the upgrade made the display self-explanatory.
 
 **Must test:**
 
@@ -125,6 +125,19 @@ The export is an anonymous object. TypeScript infers the type, which means renam
 
 **Related Workbench item:** #47 (Does `HDSQTIME` correctly handle all rounding scenarios?).
 
+**Resolved 2026-05-27:** Refactor. The values are different (ALC: 0.0576;
+CotE hypothetical: 0.0607, ~5% apart) but the user-observable behaviour
+is identical given the coarseness of fractional bar inputs. HDSQTIME is
+only used inside `toNum()`'s snap-up edge (per the #47 investigation);
+the snap-up band differs between the two epsilons by `[0.9393, 0.9424)`,
+a 0.003-wide window. Alt-arrow fine-step granularity is 0.0625, so the
+user cannot produce a fractional value that lands inside that 0.003
+window. For floating-point safety (e.g. `getBarFromTime` returning
+`4.99999996`), both epsilons are large enough. The fix
+(recording-specific epsilon) is already captured in
+`wiki/refactor-common.ts.md` Refactor item 4. Tracked as Item
+[#130](https://github.com/wainwright1000/spem-tools/issues/130).
+
 ### I2. CotE sparse tempo mapping may reduce interpolation precision
 
 **Location:** `src/ts/config.ts`, lines 19–20 and 26–27.
@@ -132,6 +145,19 @@ The export is an anonymous object. TypeScript infers the type, which means renam
 CotE has only 4 tempo entries (`[0, 1, 138, 139]`) versus ALC's 14. `getBarFromTime()` and `getTimeFromBar()` do linear interpolation between consecutive points. With fewer points, interpolation intervals are larger, which may reduce precision for seeking to intermediate bars.
 
 **Evidence needed:** compare `getTimeFromBar(65, 0)` (ALC, exact match at 234.3s) with `getTimeFromBar(65, 1)` (CotE, interpolated between 3.9s and 534.2s). The test expects 251.631s for CotE bar 65. Verify whether this level of precision is acceptable for user-visible audio sync.
+
+**Resolved 2026-05-27:** False positive. CotE's 4 anchor points are a
+deliberate model of a constant-tempo recording — the inline comment on both
+`barno[1]` and `bartime[1]` in `config.ts` (lines 26/33) explicitly asserts
+"CotE has regular tempo throughout". Under that assumption, linear
+interpolation between bar 1 and bar 138 is **exact**; adding more anchor
+points would not change any result. ALC's 14 anchor points reflect real
+rubato in that performance (tempo changes at bars 65, 75, 78, 86, 94, 107,
+120, 121, 122, 137); CotE has no such changes by design. No CotE
+audio-sync drift bug has been filed. The test expectation `251.631s` for
+`getTimeFromBar(65, 1)` is mathematically what constant-tempo interpolation
+between `(1, 3.9)` and `(138, 534.2)` yields at bar 65. Tracked as Item
+[#119](https://github.com/wainwright1000/spem-tools/issues/119).
 
 ## Already tracked
 

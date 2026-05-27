@@ -81,8 +81,12 @@ for theme adaptability.
   `#feedback-trigger svg path { stroke: var(--color-title); }`).
 
 - `pause.svg` and `play.svg` set `stroke="#000000"`. `loading.svg` sets
-  `stroke="red"` and `fill="white"`. These are overridden by CSS in normal
-  operation, but the fallback values are inconsistent with the theme system.
+  `stroke="red"` and `fill="white"`. Only `loading.svg`'s `stroke="red"` is
+  overridden in normal operation (by the `@keyframes colors` animation on
+  `.path`). The `stroke="#000000"` on `pause.svg`/`play.svg` and `fill="white"`
+  on `loading.svg` are not overridden; they render as written. The
+  black-on-white play/pause appearance is consistent across themes because
+  `#playpausebutton` keeps `background: white` in both light and dark modes.
 
 ### XML declaration inconsistency
 
@@ -122,6 +126,12 @@ for theme adaptability.
    (like `recordingswitch.svg`) or switch to `currentColor` so icons inherit the
    text colour automatically. Verify each icon renders correctly in both dark and
    light modes after the change.
+
+   Note: play/pause currently rely on `#playpausebutton`'s fixed white background.
+   Stripping the hardcoded stroke without also setting `stroke` in
+   `#playpausebutton svg` (or rethinking the white background) would inherit
+   `color` from the parent text rule and break the icon in dark mode. The
+   refactor is design-level, not a pure markup tidy.
 
 2. **Normalize XML declarations.** Either add `<?xml ...?>` to all icons or remove
    it from all. Since these are inlined as strings via `?raw`, the declaration is

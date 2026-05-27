@@ -13,13 +13,13 @@
 
 The application uses an Ohm.js grammar to parse a subset of LilyPond syntax from `Hugh Keyte/spem.ly`. The grammar source (`ly-grammar.ohm`) is compiled into a JavaScript bundle (`ly-grammar.ohm-bundle.js`) with accompanying TypeScript declarations (`ly-grammar.ohm-bundle.d.ts`). All three files are tightly coupled: the bundle is generated from the grammar, and the declarations describe the bundle's semantic action interface.
 
-The bundle and declarations were regenerated on 2026-05-02, after the last grammar edit on 2026-04-29, so they are fresh. Both generated files have `--skip-worktree` set locally, preventing accidental commits of local rebuilds.
+The bundle and declarations are untracked generated artefacts (since PR #313, commit `e0f0835`). They are listed in `.gitignore` (`src/ohmjs/ly-grammar.ohm-bundle.*`) and regenerated from `ly-grammar.ohm` by `npm run build:ohm`. The `prebuild` and `check` package.json scripts both invoke `build:ohm`, so CI and local builds always see a freshly regenerated bundle.
 
 ## File inventory
 
 - `src/ohmjs/ly-grammar.ohm` (1 475 bytes, UTF-8, last modified 2026-04-29 16:59) — Grammar source. Defines a subset of LilyPond syntax: versions, includes, relative clauses, notes, rests, barlines, bar checks, commands, comments, durations, accidentals, octaves, and slurs.
-- `src/ohmjs/ly-grammar.ohm-bundle.js` (11 939 bytes, UTF-8, last modified 2026-05-02 11:21) — Generated JavaScript bundle. Produced by `ohm generateBundles` or `npm run build:ohm`. Has `--skip-worktree` set.
-- `src/ohmjs/ly-grammar.ohm-bundle.d.ts` (4 042 bytes, UTF-8, last modified 2026-05-02 11:21) — Generated TypeScript declarations. Has `--skip-worktree` set.
+- `src/ohmjs/ly-grammar.ohm-bundle.js` — Generated JavaScript bundle. Produced by `npm run build:ohm` (wraps `npx ohm generateBundles --withTypes src/ohmjs/ly-grammar.ohm`). Untracked; ignored via `.gitignore`.
+- `src/ohmjs/ly-grammar.ohm-bundle.d.ts` — Generated TypeScript declarations. Untracked; ignored via `.gitignore`.
 
 ## Grammar syntax and validity
 
@@ -35,9 +35,9 @@ The grammar uses the `#(...)` lexification operator in `fraction = #(digit+ ("/"
 
 ## Bundle integrity
 
-**Freshness:** The bundle and `.d.ts` files (2026-05-02) are newer than the grammar source (2026-04-29), confirming they were regenerated after the last grammar change.
+**Freshness:** Guaranteed by the `prebuild` and `check` scripts, both of which run `npm run build:ohm` before any consumer (build, tsc, knip, tests). A stale bundle cannot reach CI.
 
-**Skip-worktree:** Both generated files have the `S` flag in `git ls-files -v`, meaning local modifications are ignored by git. This is the intended configuration documented in `AGENTS-LOCAL.md`.
+**Tracking:** The bundle and `.d.ts` are not tracked by git (since PR [#313](https://github.com/wainwmr/spem-player/pull/313)). They are listed in `.gitignore` and regenerated from `ly-grammar.ohm`. No `--skip-worktree` flag is involved.
 
 **Parseability:** The bundle is imported and used successfully by `src/ts/lily.ts` in production. No runtime parse errors have been reported for the current `spem.ly` content.
 
@@ -97,7 +97,9 @@ No orphaned semantic actions were found. All actions correspond to existing gram
 **Investigation document:** `scripts/investigations/ohm-lexification-edge-cases.md` (status: unprocessed) The `#(digit+ ("/" digit+)?)` rule in `fraction` uses Ohm's lexification operator. While it works for the current `spem.ly`, it is a less common Ohm feature. If the grammar is ever extended, contributors may not understand why `#` is needed. A comment in the `.ohm` file would help.
 
 2. **Bundle generation reproducibility.**
-**Investigation document:** `scripts/investigations/ohm-bundle-generation-reproducibility.md` (status: unprocessed) The bundle was generated on 2026-05-02, but the exact command (`npm run build:ohm` vs manual `ohm generateBundles`) is not recorded. If Mark updates the grammar upstream and the bundle format changes, rebasing may conflict. The `--skip-worktree` configuration handles working-tree changes, but it does not prevent merge conflicts in the bundle files themselves.
+**Investigation document:** `scripts/investigations/ohm-bundle-generation-reproducibility.md` (status: resolved) The bundle was generated on 2026-05-02, but the exact command (`npm run build:ohm` vs manual `ohm generateBundles`) is not recorded. If Mark updates the grammar upstream and the bundle format changes, rebasing may conflict. The `--skip-worktree` configuration handles working-tree changes, but it does not prevent merge conflicts in the bundle files themselves.
+
+**Resolved 2026-05-27:** False positive. PR [#313](https://github.com/wainwmr/spem-player/pull/313) untracked the ohm bundles entirely; they are now `.gitignore`d and regenerated from source by `npm run build:ohm` (recorded in `package.json` as the canonical command, and chained into both `prebuild` and `check` so CI always regenerates). No merge conflicts possible because the files are not in git. Tracked as Item [#66](https://github.com/wainwright1000/spem-tools/issues/66).
 
 ## Already tracked
 
