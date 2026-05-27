@@ -233,6 +233,11 @@ The TypeScript source and `index.html` contain no references to `spem.json`. How
 
 If no reference exists in the built output, `spem.json` is confirmed dead and can be deleted safely.
 
+**Resolved 2026-05-27:** Refactor. No source file, built bundle, service worker,
+CI step, or Netlify function references `spem.json`. There is no service worker
+or PWA configuration in `vite.config.ts`. The file is dead data served into the
+void. Refactor item 5 (delete or repurpose) is confirmed.
+
 ## Already tracked
 
 No board tickets for JSON files, encoding, or configuration drift.
