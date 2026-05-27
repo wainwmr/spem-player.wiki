@@ -484,6 +484,14 @@ GitHub does not allow deletion of issues or tickets. A gap in issue numbers
 means the missing number was a PR or an item not on the board. Do not assume
 a ticket went missing.
 
+### Board ticket fields
+
+The **Difficulty** field on board tickets records the ticket's size,
+with values `XS`, `S`, `M`, or `L`. When the user talks about a
+ticket's "size", they mean this field. Look up the Difficulty when
+asked about a ticket's size, and update it when the user gives a new
+size assessment.
+
 ### Bug definition
 
 A **bug** is a **defect**: a reproducible failure that a user can encounter
@@ -606,90 +614,279 @@ All agents follow `~/.local/bin/method-boot.md`. The project startup method
 (`tests-local/method-project-startup.md`) covers project-specific checks
 and can be run manually when needed.
 
-## Agent Coordination Rules
+## Workspace coordination
 
-Canonical reference for the lock-claim mechanics and conventions:
-[`tests-local/method-sub-coordination.md`](tests-local/method-sub-coordination.md).
-The sections below cover the higher-level *rules* (what not to do
-concurrently, how to behave while waiting, what state survives a yield);
-they assume the mechanics are understood.
+The workspace lock prevents concurrent agents from corrupting shared
+state. This section is the canonical reference for the conventions,
+mechanics, and behavioural rules every method follows. Method files
+delegate here rather than restating the mechanics inline.
 
 Three agents work in this repository: **Claude Code** (often shortened to
 Claude), **Kimi Code CLI** (often shortened to Kimi), and **GitHub Copilot**
 (often shortened to Copilot). Assume you are not alone; coordinate via the
 workspace lock and the method files.
 
-Rules to prevent concurrent agents from corrupting shared state. Any agent
-that reads these should surface the relevant rule if the user is about to
-violate it.
+For the system-level mechanism design (lock file schema, atomicity,
+queue contention model), see [`tests-local/ARCH.md`](tests-local/ARCH.md)
+§ Locking Mechanism.
 
-1. **Before filing a ticket or Workbench item for a specific file:** check
-   `tests-local/bughunt-queue.json`. If that target has a non-empty `status`
-   field, wait for the hunt to finish first. A ticket filed during an active
-   hunt may duplicate one the hunting agent is about to create.
+### Conventions
 
-2. **Do not run `sync` on two agents simultaneously.** Concurrent rebases and
-   force-pushes to `fork` will conflict. Technical guard: `sync_tools.py` claims
-   the `agent_lock` in `tests-local/agent-locks.json` via `lock.py` before running
-   and releases it on exit. If another agent holds the lock, `sync_tools.py` blocks.
+- **Claim late, release early, hold briefly.** Claim immediately before
+  a workspace mutation; release immediately after. No method holds the
+  lock across a stop, a yield, a handoff, or a user-input wait.
+- **Lock-FREE-on-main between methods.** Every method ends with the
+  lock released and the workspace on `main`. The next method claims
+  fresh. Skipping the release deadlocks the next claim (same agent on
+  both sides queues against itself).
+- **One step, one topic.** Every step has a short title quoted in the
+  lock's `step` field. A step that resists a one-line title is doing
+  too much and should be split.
+- **State lives in the world.** Methods re-derive position from git,
+  the ticket, the PR, the lock file. Do not trust remembered state
+  across compaction.
+- **Capability over identity.** Prefer capability probes
+  (`scripts/capability.py`) to agent-name branching wherever the
+  behaviour depends on what the agent can do, not who it is.
 
-3. **Do not run `create-copilot` on two agents simultaneously.** Last write
-   wins silently on `~/.github/copilot-instructions.md`. Method-level guard:
-   `method-create-copilot.md` claims the `agent_lock` via `lock.py` before
-   proceeding and releases it after.
+### Agent placeholder
 
-4. **Do not run `revise-user-skill` on two agents simultaneously.** Last
-   write wins silently on `~/.kimi/skills/user/SKILL.md`. Method-level
-   guard: `method-revise-user-skill.md` claims the `agent_lock` for the
-   walkthrough and write, with the same yield-between-rounds pattern as
-   create-copilot.
+`<AGENT>` is a literal placeholder throughout method files and command
+lines. Replace it with the running agent's name: `CLAUDE`, `KIMI`, or
+`COPILOT`. An agent that does not know its own name must stop and ask
+before proceeding.
 
-5. **Do not remove the `Vera` label from a ticket.** It is permanent. It is
-   set once during `work` (via `method-sub-vera-guidelines.md`) and signals
-   that every future rework cycle on this ticket requires Vera sign-off before
-   publish. The label is never cleared — only `VERA-NNN.md` (the session
-   checklist) is deleted when the gate passes.
+### Claim a lock
+
+```console
+python scripts/lock.py claim <AGENT> <branch> --method <method-name> --step "<n Title>" --interval 1 --timeout 590
+```
+
+Arguments:
+
+- `<branch>` — the branch the lock is tied to. `main` for methods that
+  operate on main (sync, branch-tidy, rebase-parked). Feature branch
+  for ticket work.
+- `--method` — identifies the holding method when peers check status.
+- `--step` — short titled step label, prefixed with the step number,
+  quoted. Drives the live-step display and the auto-yield logic.
+- `--interval 1` — poll every 1s when contended.
+- `--timeout 590` — wait up to 590s. The shell wrapping this call must
+  set its own timeout to **at least 600s** (see Shell timeout below).
+
+On success the claim reports two deltas: the global delta since the
+last release across all agents (the workspace-FREE-on-main invariant
+check), and the agent's personal delta since its own last release
+(resume-point check).
+
+On timeout the claim removes its own queue entry. Report to the user
+and ask before retrying.
+
+### After an `err=True` on claim
+
+If `lock.py claim` returns non-zero with little or no output, you
+cannot tell whether the claim was granted (and the success message
+was lost to a shell kill) or never granted. Always disambiguate by
+running:
+
+```console
+python scripts/lock.py status
+```
+
+If the holder is yourself, you have the lock; proceed and release
+normally. If the holder is anyone else (or nothing), you do NOT have
+the lock; do not mutate the workspace; re-claim cleanly first.
+
+### Update step inside long lock windows
+
+Inside long lock windows (`work`, `redo-pr`, `publish`, `sync`,
+`sub-vera-gate`, `rebase-parked`, `rebase-pr`, `create-copilot`,
+`revise-user-skill`), the **first action of every numbered step** is:
+
+```console
+python scripts/lock.py update <AGENT> --step "<n Title>"
+```
+
+The call does three things at once:
+
+- Updates the lock's `step` field so peers see your live position.
+- Triggers the auto-yield to queued peers when the queue is non-empty:
+  stash-and-restore of tracked changes, release, re-claim under the
+  same agent at the tail of the queue, restore stash. From the
+  holder's perspective the yield is transparent.
+- Records an audit-trail entry pairing the step label to the work that
+  follows it.
+
+With an empty queue this is an in-place rewrite — no observable yield,
+but the step label still updates and the audit trail still gains an
+entry, so the call is never wasted.
+
+Only the lock-holder may call `update`; the script exits 1 otherwise.
+
+Skipping `update --step` on a step that runs a long test or build (for
+example, a 3-minute `npm run ci`) stalls any queued peer for the
+duration, because the auto-yield only fires inside `update --step`.
+The peer feels your skip as a multi-minute wait.
+
+### Release on exit
+
+```console
+python scripts/lock.py release
+```
+
+Idempotent. Safe to call even if this agent does not currently hold
+the lock. Records git state into `last_release` (most recent across
+all agents) and `releases_by_agent[<AGENT>]` (per-agent resume
+reference). The queue is not touched; queued peers detect the free
+lock on their next poll.
+
+### Two claim entry points: claim vs claim_or_reuse
+
+There are two ways into the lock, for two different contexts.
+
+- **`claim`** (CLI and Python) is the top-level entry point. A method
+  starting fresh calls this. It enforces the
+  Lock-FREE-on-main-between-methods invariant: same-agent-different-method
+  is refused (exit 2), because that pattern signals the previous method
+  missed its release.
+- **`claim_or_reuse`** (Python today, CLI subcommand planned) is the
+  nested-helper entry point. A script called from inside a method that
+  legitimately holds the lock — for example `update_wiki.py` invoked
+  from `method-publish.md` step 5, or `sync_tools.py` invoked from
+  `method-bye.md` — calls this. It reuses same-agent regardless of
+  method/step; the caller has opted in to the nested-helper contract
+  by choosing this function.
+
+**The choice rule:** use plain `claim` at the top of every method.
+Use `claim_or_reuse` only inside helpers explicitly designed to run
+under a caller's lock.
+
+**Do not bypass the refuse case.** If plain `claim` exits with the
+same-agent-different-method refusal, the previous method missed its
+release. Find and fix the missed release; do not work around with
+`claim_or_reuse`.
+
+For the Python helper API and the planned context-manager wrapper
+`lock.held()`, see the helper docstrings in `scripts/lock.py`.
+
+### Lock-waiting protocol
+
+When `lock.py claim` blocks, **claim and wait**. The methods are
+designed to yield (waiter queue, auto-yield on `update --step`,
+lock-FREE-on-main-between-methods, stash-yield). The peer will release.
+
+**Do — narrate the wait.** `lock.py claim` prints periodic status
+automatically (step change, queue position change, no-change stall
+warning, timeout countdown). Surface those lines to the user; do not
+suppress them. If you are reasoning about whether the holder is
+stuck, say so out loud.
+
+Useful update shapes:
+
+- `Waiting for lock — held by KIMI on work/step 10 Rerun tests.`
+- `KIMI advanced to step 11 Open PR.`
+- `KIMI still on step 10 (90s, no change).`
+- `KIMI no step change in 4 min — may have crashed. 1 min to timeout.`
+- `Lock claimed.`
+
+**Don't — replan, switch tasks, or skip the work to avoid the wait.**
+
+1. Run the synchronous claim with the default `--timeout 590`. The
+   design assumption is that every method yields to queued peers
+   between steps via `update --step`, so no individual step should
+   approach 10 minutes. If the claim times out, the holder is stalled
+   or a step is overlong; investigate, do not reflexively extend.
+2. Do not switch tasks during the wait. Anything other than waiting is
+   a task switch — no different branch, no different ticket, no
+   "safe" read-only work on the same one, no preparation for the next
+   step, no parallel computation. **Same-ticket, same-branch,
+   read-only work counts** (the structural pull that nearly bit
+   during scrutinise on 2026-05-26).
+3. Do not propose Plan B. No "alternatively…", no "in the meantime…",
+   no second-guessing whether the holder will succeed.
+4. Do not re-plan when the claim returns. Resume the original task at
+   the next step.
+5. Do not skip work to avoid the wait. The bigger error is leaving an
+   important step undone because the lock was held. The wait will
+   clear; missing work may not be noticed for sessions.
+
+This is the single most-violated rule in inter-agent coordination.
+The wait IS the work — and once it returns, finish the step list.
+
+### Shell timeout for claim calls
+
+When you spawn a shell to run `python scripts/lock.py claim`, set the
+shell's timeout to **600s or more**. `lock.py` has its own internal
+timeout of 590s. The 10s gap lets `lock.py` print its clean timeout
+message and narration before the shell kills the process.
+
+Do not rely on your harness's default. Each agent controls its shell
+TTL per call; harness defaults are typically too short (60s–300s).
+
+These are fallbacks for the rare case the lock is held for nearly 10
+minutes. In normal operation, queue handovers last only seconds — the
+workflow is designed around frequent short handovers, and the user is
+monitoring.
+
+### Queue pressure tiers
+
+`lock.py status` and `lock.py update` print a `Queue pressure: <tier>`
+line when peers are queued behind the current holder. Treat as a
+nudge, not a force:
+
+- `low` (peer queued under 2 min) — yield at the next opportunity.
+- `medium` (2–5 min) — yield at the next opportunity.
+- `high` (5–10 min) — yield at the next opportunity.
+- `critical` (over 10 min) — run `pause-work` and let the peer finish.
+
+Productivity is maximised by interleaving. Most peer turns are seconds
+to a few minutes — much less than a typical work session. The
+auto-yield at `update --step` handles step boundaries automatically;
+the pressure line is the nudge for when you're inside a long step and
+should look for an early seam.
 
 ### Yield-safe working practices
 
-The lock's auto-yield (`lock.py update --step ...` with peers queued)
-stashes the holder's uncommitted tracked changes and restores them on
-reclaim, so ordinary TDD work survives a peer's turn transparently. The
-practices below keep the rest of your work — scratch files, running
-processes, build artifacts — in the right places so a yield does not
-surprise you or the peer. For the mechanics of what `git stash -u`
-does and does not preserve, see
-`tests-local/ARCH.md` § Locking Mechanism § What yield preserves.
+The lock's auto-yield stashes the holder's uncommitted tracked changes
+and restores them on reclaim, so ordinary TDD work survives a peer's
+turn transparently. The practices below keep the rest of your work —
+scratch files, running processes, build artifacts — in the right
+places so a yield does not surprise you or the peer.
 
-#### Scratch files: use `temp/<AGENT>/`, not `temp/`
+For the mechanics of what `git stash -u` does and does not preserve,
+see [`tests-local/ARCH.md`](tests-local/ARCH.md) § Locking Mechanism §
+What yield preserves.
 
-Spem excludes `temp/`, `scripts/`, `tests-local/`, `probes/`, `wiki/`, and a
-few others via `.git/info/exclude`. Anything in those paths is *ignored* by
-git and therefore not stashed during a yield — the next agent sees it.
+#### Scratch goes in `temp/<AGENT>/`
 
-The locations, ranked by what to put where:
+Spem excludes `temp/`, `scripts/`, `tests-local/`, `probes/`, `wiki/`,
+and `AGENTS-LOCAL.md` via `.git/info/exclude`. Files in those paths
+are *ignored* by git and therefore not stashed during a yield — the
+next agent sees them.
+
+Locations, ranked:
 
 - **Tracked source directories** (`src/`, `e2e/`, `build/`, `doc/`,
-  `public/`) — real TDD work and feature edits. Stashed and restored on
-  yield. Use these on a feature branch.
+  `public/`) — real TDD work and feature edits. Stashed and restored
+  on yield. Use these on a feature branch.
 - **`temp/<AGENT>/` — your own subdir** (`temp/CLAUDE/`, `temp/KIMI/`,
-  `temp/COPILOT/`) — scratch scripts, repros, draft bodies, debug data.
-  Not stashed, but no other agent looks inside your subdir, so there is
-  no collision. Use these freely.
+  `temp/COPILOT/`) — scratch scripts, repros, draft bodies, debug
+  data. Not stashed, but no other agent looks inside your subdir, so
+  there is no collision. Use these freely.
 - **Top-level `temp/`, `scripts/`, `tests-local/`, `probes/`** — not
-  stashed and visible to every agent. Do not use for scratch; the next
-  agent will see it and may be confused. Only put a file here if it
-  genuinely belongs (a real tool in `scripts/`, a method file in
+  stashed and visible to every agent. Do not use for scratch; the
+  next agent will see it and may be confused. Only put a file here if
+  it genuinely belongs (a real tool in `scripts/`, a method file in
   `tests-local/`, a method's working data in `probes/`).
 
 Rule of thumb: **scratch goes in `temp/<AGENT>/`**, real work goes in
 tracked directories on a feature branch.
 
-#### Processes: only one-shot commands inside `work` and `redo-pr`
+#### Only one-shot commands inside `work` and `redo-pr`
 
-Long-running processes are invisible to the lock. They keep running across a
-yield, on agent1's old state, while agent2 takes over. The realistic
-offenders:
+Long-running processes are invisible to the lock. They keep running
+across a yield, on agent1's old state, while agent2 takes over. The
+realistic offenders:
 
 - `npm run dev` (Vite dev server, port 5173)
 - `npm run preview` (production preview, port 4173)
@@ -697,35 +894,69 @@ offenders:
 - `npx playwright test --ui`
 - Background Python scripts, debug servers, port-binding tools
 
-Inside `work` and `redo-pr`, **only use one-shot commands**: `npm run test`,
-`npm run ci`, `npm run build`, `npm run e2e`. They block, complete, return.
-The yield then sees a quiet workspace.
+Inside `work` and `redo-pr`, **only use one-shot commands**:
+`npm run test`, `npm run ci`, `npm run build`, `npm run e2e`. They
+block, complete, return. The yield then sees a quiet workspace.
 
-If a UI ticket genuinely needs `npm run dev` for visual sanity-checking,
-stop it (`Ctrl+C`) **before** the next `update --step`. Do not assume the
-yield will tidy up after you — it cannot.
+If a UI ticket genuinely needs `npm run dev` for visual sanity-
+checking, stop it (Ctrl+C) **before** the next `update --step`. Do
+not assume the yield will tidy up after you; it cannot.
 
 #### State the yield does not save: rebuild, do not trust
 
-Each item below is unchanged across a yield (the yield never touches it).
-For each, the reclaiming agent needs to know what to do.
+Each item below is unchanged across a yield. For each, the reclaiming
+agent needs to know what to do:
 
-- **`node_modules/`** — whatever agent1 had. If `package-lock.json` changed
-  during the yield, run `npm install` to resync; otherwise leave it.
-- **`dist/`** — the last build, possibly agent1's. Rebuild before using;
-  do not trust e2e or preview against it.
-- **`coverage/`, `.vitest-cache/`** — ignore; tooling regenerates on next
-  run.
-- **`src/ohmjs/ly-grammar.ohm-bundle.{js,d.ts}`** — tracked with
-  `--skip-worktree`. Leave alone — deterministic from the `.ohm` source.
-- **Running processes** — survive the yield on their old state. Do not
-  assume they belong to you; check (`netstat -ano | findstr :5173` for
-  Vite, etc.) before starting your own.
-- **Terminal env vars, cwd, VS Code editor state** — per-terminal, not
-  shared across agents anyway.
+- **`node_modules/`** — whatever agent1 had. If `package-lock.json`
+  changed during the yield, run `npm install`; otherwise leave it.
+- **`dist/`** — the last build, possibly agent1's. Rebuild before
+  using; do not trust e2e or preview against it.
+- **`coverage/`, `.vitest-cache/`** — ignore; tooling regenerates on
+  next run.
+- **`src/ohmjs/ly-grammar.ohm-bundle.{js,d.ts}`** — untracked
+  (`.gitignore`d), regenerated from `ly-grammar.ohm` by
+  `npm run build:ohm`. Both `prebuild` and `check` invoke it, so CI
+  sees a fresh bundle.
+- **Running processes** — survive the yield on their old state. Do
+  not assume they belong to you; check (`netstat -ano | findstr
+  :5173` for Vite, etc.) before starting your own.
+- **Terminal env vars, cwd, VS Code editor state** — per-terminal,
+  not shared across agents anyway.
 
-The principle for agent2 on reclaim: **`git status` is authoritative for
-source state; everything else, rebuild it if you need it.**
+Principle for the reclaiming agent: **`git status` is authoritative
+for source state; everything else, rebuild it if you need it.**
+
+### Concurrent-action rules
+
+Rules enforced by convention, not code. Any agent reading these
+should surface the relevant rule if the user is about to violate it.
+
+1. **Before filing a ticket or Workbench item for a specific file:**
+   check `tests-local/bughunt-queue.json`. If that target has a
+   non-empty `status` field, wait for the hunt to finish first. A
+   ticket filed during an active hunt may duplicate one the hunting
+   agent is about to create.
+2. **Do not run `sync` on two agents simultaneously.** Concurrent
+   rebases and force-pushes to `fork` will conflict. Technical guard:
+   `sync_tools.py` claims the `agent_lock` in
+   `tests-local/agent-locks.json` via `lock.py` before running and
+   releases it on exit. If another agent holds the lock,
+   `sync_tools.py` blocks.
+3. **Do not run `create-copilot` on two agents simultaneously.** Last
+   write wins silently on `~/.github/copilot-instructions.md`.
+   Method-level guard: `method-create-copilot.md` claims the
+   `agent_lock` via `lock.py` before proceeding and releases it after.
+4. **Do not run `revise-user-skill` on two agents simultaneously.**
+   Last write wins silently on `~/.kimi/skills/user/SKILL.md`.
+   Method-level guard: `method-revise-user-skill.md` claims the
+   `agent_lock` for the walkthrough and write, with the same
+   yield-between-rounds pattern as create-copilot.
+5. **Do not remove the `Vera` label from a ticket.** It is permanent.
+   It is set once during `work` (via `method-sub-vera-guidelines.md`)
+   and signals that every future rework cycle on this ticket requires
+   Vera sign-off before publish. The label is never cleared — only
+   `VERA-NNN.md` (the session checklist) is deleted when the gate
+   passes.
 
 ## Wording changes to agent-instruction files require Clive
 
@@ -821,146 +1052,29 @@ and since when. Exits 0 if free, 1 if held.
 claim workspace [--method <m>] [--step <s>]
 ```
 
-Claim the workspace lock under this agent's name (CLAUDE, KIMI, or COPILOT —
-whichever window you are working in). On contention the claim **enrols in
-the FIFO queue** and polls every `--interval` (default 1s) until both the
-lock is free and this agent is at the head of the queue. Default
-`--timeout` is 590s (just under 10 minutes; the shell wrapping the call
-should be set to at least 600s). A timed-out claim removes its own
-queue entry. Same-agent
-re-claim while already queued is idempotent. Use `--method` and `--step`
-to label what holds the lock (default method: `manual`). Run synchronously
-— `claim` blocks by design. Implemented by
-`python scripts/lock.py claim <AGENT> <branch> --method <method> --step
-<step>`.
-
-If the lock is held by another agent, just wait — no parallel work. Note the holder's `method` and `step` to gauge how long. If the timeout expires, ask the user.
-
-### Lock-waiting protocol (read this every time)
-
-This section is behavioural ("what to do while waiting"). For the
-syntax of `claim`, `update --step`, `release`, and the `claim_or_reuse`
-helper, see
-[`tests-local/method-sub-coordination.md`](tests-local/method-sub-coordination.md).
-
-When `lock.py claim` blocks, **claim and wait**. The methods are
-designed to yield (waiter queue, auto-yield on `update --step`,
-lock-FREE-on-main, stash-yield). The peer will release. Two failure
-modes pull in opposite directions; the protocol below threads them.
-
-**Do — narrate the wait.** The user is at the terminal and wants to
-see what is happening. `lock.py claim` prints periodic status
-automatically (step change, queue position change, no-change stall
-warning, timeout countdown). Surface those lines to the user; do not
-suppress them. If you are reasoning about whether the holder is
-stuck, say so out loud — that is exactly the narration the user
-wants.
-
-Useful update shapes:
-
-- `Waiting for lock — held by KIMI on work/step 10 Rerun tests.`
-- `KIMI advanced to step 11 Open PR.`
-- `KIMI still on step 10 (90s, no change).`
-- `KIMI no step change in 4 min — may have crashed. 1 min to timeout.`
-- `Lock claimed.`
-
-**Don't — replan, switch tasks, or skip the work to avoid the
-wait.** Specifically:
-
-1. **Run the synchronous claim** with the default `--timeout` (590s,
-   just under 10 minutes). The design assumption is that every method
-   yields to queued peers between steps via `update --step`, so no
-   individual step should approach 10 minutes. If the claim times out,
-   the holder is stalled or a step is overlong — investigate, do not
-   reflexively extend the timeout.
-2. **Do not switch tasks during the wait.** Anything other than waiting
-   is a task switch — no different branch, no different ticket, no
-   "safe" read-only work on the same one, no preparation for the next
-   step, no parallel computation regardless of mode. Just wait.
-3. **Do not propose Plan B.** No "alternatively…", no "in the
-   meantime…", no second-guessing whether the holder will succeed.
-4. **Do not re-plan when the claim returns.** Resume the original
-   task at the next step.
-5. **Do not skip work to avoid the wait.** The bigger error is
-   leaving an important step undone because the lock was held. The
-   wait will clear; missing work may not be noticed for sessions.
-   If you have a task that needs the lock, run the claim, wait,
-   then do it.
-
-This is the single most-violated rule in inter-agent coordination.
-The wait IS the work — and once it returns, finish the step list.
-
-#### Setting shell timeouts for `lock.py claim` calls
-
-- When you spawn a shell to run `python scripts/lock.py claim`, set
-  the shell's timeout to **600s or more**.
-- `lock.py` has its own internal timeout of 590s (default). The 10s
-  gap lets `lock.py` print its clean timeout message and narration
-  before the shell kills the process.
-- Do not rely on your harness's default. Each agent controls its
-  shell TTL per call; harness defaults are typically too short
-  (60s–300s).
-
-These are fallbacks for the rare case the lock is held for nearly
-10 minutes. In normal operation, queue handovers last only seconds —
-the workflow is designed around frequent short handovers, and the
-user is monitoring.
-
-#### Queue pressure: what to do when you see it
-
-`lock.py status` and `lock.py update` print a `Queue pressure: <tier>` line
-when peers are queued behind the current holder. Treat it as a nudge,
-not a force:
-
-- `low` (peer queued under 2 min) — yield at the next opportunity.
-- `medium` (2–5 min) — yield at the next opportunity.
-- `high` (5–10 min) — yield at the next opportunity.
-- `critical` (over 10 min) — run `pause-work` and let the peer finish.
-
-Productivity is maximised by interleaving; most peer turns are seconds
-to a few minutes — much less than a typical work session. The auto-yield
-at `update --step` handles step boundaries automatically; the pressure
-line is the nudge for when you're inside a long step and should look
-for an early seam.
-
-#### After `err=True` on a claim, ALWAYS run `lock.py status` before proceeding
-
-If a `lock.py claim` call returns a non-zero exit code with little or
-no output, you cannot tell from the call alone whether:
-
-- The claim was actually granted but the success message was lost to a
-  shell kill (you DO hold the lock), or
-- The claim never ran far enough to grant (you DO NOT hold the lock,
-  and may have a stale queue entry).
-
-Always disambiguate by running `python scripts/lock.py status` next.
-If the holder is yourself, you have the lock — proceed and release as
-normal. If the holder is someone else (or nothing), you do NOT have
-the lock — do NOT mutate the workspace; re-claim cleanly first.
+Claim the workspace lock under this agent's name. Synchronous; blocks
+until the lock is free and this agent is at the head of the FIFO
+queue. For the full command syntax, the choice rule between `claim`
+and `claim_or_reuse`, the wait protocol, and the recovery rule after
+`err=True`, see [§ Workspace coordination](#workspace-coordination).
 
 ```text
 update lock --step "<n Title>" [--method <m>]
 ```
 
-Update the held lock's `step` (and optionally `method`) so the displayed
-state reflects the holder's live progress. Only the lock-holder may
-update. **Auto-yields to queued peers**: when the queue is non-empty,
-`update` releases the lock and re-claims under the same agent and step
-(behind any existing waiters in the queue), so the next peer gets a
-turn. With an empty queue this is an in-place rewrite — no observable
-yield. Call this at the start of each step in long methods (`work`,
-`redo-pr`, `publish`); the live-step display drives both observability
-and the auto-yield. Implemented by `python scripts/lock.py update
-<AGENT> --step "<n Title>"`; exits 1 if the lock is not held by this
-agent.
+Update the held lock's `step` field. **Auto-yields to queued peers**
+when the queue is non-empty. Call this at the start of each numbered
+step in long methods. See
+[§ Workspace coordination](#workspace-coordination) for the auto-yield
+mechanism and the per-method requirements.
 
 ```text
 release workspace
 ```
 
-Release the workspace lock unconditionally. Safe to call even if this agent does
-not currently hold it (idempotent). Implemented by
-`python scripts/lock.py release`.
+Release the workspace lock. Idempotent — safe to call when not the
+holder. See [§ Workspace coordination](#workspace-coordination) for
+the records written on release.
 
 ```text
 publish <branch-name>

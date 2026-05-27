@@ -83,10 +83,10 @@ This method handles the bootstrap process.
 
 7. Copilot compaction-tracking initialisation.
 
-   If you are COPILOT, run `python ~/.local/bin/compaction_check.py --init`
-   and remember the 16-character secret it prints in working memory. Pass it
-   to `--check` at the start of every subsequent turn — the per-turn
-   protocol is in `~/.github/copilot-instructions.md`.
+   If you are COPILOT, run `python ~/.local/bin/compaction_check.py --init`.
+   The first line of output is the 16-character secret; remember it in
+   working memory. Pass it to `--check` at the start of every subsequent
+   turn — the per-turn protocol is in `~/.github/copilot-instructions.md`.
 
    If you are KIMI or CLAUDE, skip this step.
 

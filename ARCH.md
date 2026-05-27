@@ -1,16 +1,6 @@
 # Spem Local Tooling Architecture
 
-This document is the canonical reference for how the local tooling around the Spem Player project is organised. It captures cross-cutting system descriptions — the kind of information you would otherwise have to reverse-engineer by reading a dozen method files and guessing at the intent.
-
-**What belongs here:** system-level descriptions of local tools, workflows, data formats, and coordination mechanisms. If a concept spans multiple method files or scripts, it gets a section here.
-
-**What does not belong here:** per-file specifics (those live in refactor reports), ticket-level details (board or Workbench), or transient session notes (handover files).
-
-**Benefits:** agents can read one section instead of hunting across method files; design intent is explicit rather than implicit; gaps and inconsistencies become visible.
-
-**Guidance for agents updating this doc:** keep sections concise and summary-level. Link to canonical method files rather than duplicating their steps. Update a section when you change the underlying mechanism it describes.
-
----
+This document is the canonical reference for how the local tooling around the Spem Player project is organised. It captures cross-cutting system descriptions — the kind of information you would otherwise have to reverse-engineer by reading a dozen method files and guessing at the intent. The design principles below frame everything that follows.
 
 ## Design Principles
 
@@ -118,7 +108,7 @@ The local tooling has two organising axes. **Functional groups** (vertical) foll
 
 - **Locking** — `lock.py`, `agent-locks.json`, `agent-locks.json.filelock`. Lock-discipline rules surface in nearly every mutating method. See § Locking Mechanism.
 - **GitHub CLI** — `_gh_runner.py`, `gh_project_helper.py`, `gh_safe_post.py`, `workbench_cache.py`, `gh_queue.py`. Consumed by ticket, specify, work, publish, redo-pr, item, mark, ticket-status, branch-tidy, board_stats. See § GitHub CLI Subsystem.
-- **Session continuity** — handover, bye, recover, recover-search; `recover_extract.py`, `session_parse.py`, `session_summary.py`, `context.py`, `compaction_check.py`; `HANDOVER-<AGENT>.md`; lock-claim-as-checkpoint. See § Compaction Control and § Reading Session Logs.
+- **Session continuity** — handover, bye, recover, recover-search; `recover_extract.py`, `session_parse.py`, `session_summary.py`, `context.py`, `compaction_check.py`; `HANDOVER-<AGENT>.md`; lock-claim-as-checkpoint. See § Session continuity.
 - **Wiki sync** — `wiki/` repo, `update_wiki.py`, `apply_board_status.py`; source-vs-mirror rules; wiki-native pages (Home, Sidebar, Footer, refactor-*). See § Wiki.
 - **Spem-tools backup** — `~/spem-tools` repo, `sync_tools.py`, `.git/info/exclude` as effective manifest, `agent_lock` guarding concurrent sync. See § Spem-tools Repository.
 - **Local Python testing** — `scripts/test/`, `~/.local/bin/` test files, `conftest.py`, `test-new-script.md` checklist, `check_encoding.py`. See § Local Python Testing.
@@ -158,18 +148,19 @@ Startup is the user's first interaction with the project in a session. It ensure
 
 ---
 
-## Compaction Control
+## Session continuity
 
 Context compaction is the primary failure mode for long sessions. A compacted
 agent has lost continuity; a fresh-booted agent never had it. The tooling has
-five defences, and one governing principle.
+five defences against compaction loss and a shared set of session-log reading
+tools, all governed by one principle.
 
 **Decisions made cold are worse.** An agent reasoning without the relevant
 context produces shallower, more error-prone work. The defences below exist to
 restore context, not to excuse working without it — prefer preserving context
 (smaller sessions, subagents for fan-out work) over recovering it.
 
-### 1. Handover files
+### Handover files
 
 Each agent writes to `temp/HANDOVER-<AGENT>.md` (one file per agent). The
 handover is **compaction memory, not load-bearing state** — a free-form
@@ -181,7 +172,7 @@ The `method-handover.md` routine commits the handover to `~/spem-tools`, which
 is why handover files can conflict during `sync_tools.py` — the local copy and
 the spem-tools copy have both been modified.
 
-### 2. Re-deriving git state — the lock claim as checkpoint
+### Re-deriving git state — the lock claim as checkpoint
 
 An agent can lose continuity without realising it: it yields the workspace,
 another agent acts, and it resumes against a changed tree. The workspace can
@@ -199,7 +190,7 @@ the prior state.
 Every method states the git state it expects at its entry points; on a
 mismatch the agent reports it and asks the user rather than guessing.
 
-### 3. Recover method
+### Recover method
 
 `tests-local/method-recover.md` is the post-compaction audit procedure:
 
@@ -212,13 +203,13 @@ mismatch the agent reports it and asks the user rather than guessing.
 7. Report completion.
 8. Offer retry or back-out for abandoned tasks.
 
-### 4. Boot handover check
+### Boot handover check
 
 Boot step 7 reads the agent's own handover file if it exists. If the previous
 session ended cleanly, the handover is already there and resumption is
 immediate.
 
-### 5. Context-usage introspection
+### Context-usage introspection
 
 `~/.local/bin/context.py` reads the running agent's session log directly and
 reports current token usage as both an absolute count and a percentage of the
@@ -244,6 +235,113 @@ The point is to give the agent an answer to "how much room do I have
 before compaction?" that does not depend on the user looking at the UI
 widget and pasting a percentage. The other defences exist to restore or
 preserve context; this defence lets the agent decide *when* to invoke them.
+
+### Reading session logs
+
+Two use cases require reading agent session files: **session log search** (finding
+past decisions, agreements, or events) and **compaction audit** (checking for
+mistakes made in the turn immediately after a context compaction).
+
+Method files handle both:
+
+- **Session log search** — `tests-local/method-recover-search.md`. Spawns an
+  Explore subagent to run keyword searches inside its own context window. The
+  parent receives only a compact structured summary (~10 lines). Iteration cost
+  stays out of the main window.
+
+- **Compaction audit** — `tests-local/method-recover.md`. Full post-compaction
+  check: locate the session file, detect the compaction marker, reconstruct
+  the interrupted operation, audit post-compaction tool calls for errors, fix
+  or capture findings.
+
+### Session log tooling
+
+Both methods are built on two shared scripts:
+
+- `~/.local/bin/recover_extract.py` — single-pass streaming extractor. Never
+  loads the full session file into context. Modes:
+
+  - Default (compaction audit): finds the last compaction boundary, reports
+    user prompts and mutating tool calls in the surrounding window, detects
+    handover writes.
+
+  - `--search KEYWORD`: finds all prompts and tool calls containing a keyword
+    with surrounding context.
+
+  - `--tail N`: shows the last N prompts and mutating tool calls regardless of
+    compaction — useful for "what is X doing right now?" queries.
+
+  - `--responses N`: shows the last N agent text responses (conclusions,
+    findings, decisions) — the missing half of `--tail`, which shows tool
+    calls but not what the agent actually said.
+
+  - `--list-sessions`: enumerates recent session files with full paths,
+    start/end times, and durations.
+
+  - `--current-session`: prints only the full path of the most recent session
+    and exits — useful for passing directly to `--session` without fishing
+    through the list output.
+
+  - `--agent kimi|claude|copilot` selects the session format (default: `claude`).
+  - Report headers show the full session path (not just the filename) so the
+    path can be copied directly for follow-up commands.
+
+- `~/.local/bin/session_parse.py` — lower-level library used by
+  `recover_extract.py` and directly by method files when fine-grained access
+  is needed. Handles format detection, compaction marker extraction, prompt
+  extraction, and tool call pairing for Claude Code, Kimi, and Copilot.
+
+### Session file locations
+
+- Claude Code: `~/.claude/projects/<slug>/<uuid>.jsonl`. The slug is the
+  working directory path with non-alphanumeric characters replaced by dashes
+  (e.g. `C:\Users\Andrew\Spem` → `C--Users-Andrew-Spem`).
+
+- Kimi: `~/.kimi/sessions/<hash>/<uuid>/wire.jsonl`.
+- Copilot: `%APPDATA%\Code\User\workspaceStorage\<workspace-hash>\GitHub.copilot-chat\transcripts\<uuid>.jsonl`.
+  For the Spem workspace the hash is `df4023500fa3f75a28701365415513ec`.
+  Compaction does not create a new file — the same `.jsonl` continues after
+  the compaction pause. Old sessions accessed via VS Code history are
+  read-only; the history feature is display-only, not a new session.
+
+### Mutating tool sets
+
+`recover_extract.py` tracks only tools that mutate state:
+
+- Claude: `Bash`, `Edit`, `Write`, `Agent`
+- Kimi: `Shell`, `WriteFile`, `StrReplaceFile`, `Agent`
+- Copilot: `run_in_terminal`, `replace_string_in_file`, `create_file`, `insert_edit_into_file`
+
+Handover write detection is restricted to file-write tools with `HANDOVER` in
+the path, to avoid false positives from shell commands that reference handover
+files. The full set: `Edit`, `Write`, `WriteFile`, `StrReplaceFile`,
+`replace_string_in_file`, `create_file`, `insert_edit_into_file`.
+
+### Copilot session format
+
+Copilot transcripts use a flat event stream — every line is `{type, data, id, parentId, timestamp}`.
+Seven event types: `session.start`, `user.message`, `assistant.turn_start`,
+`assistant.turn_end`, `assistant.message`, `tool.execution_start`,
+`tool.execution_complete`.
+
+**Compaction detection:** Copilot has no dedicated compaction event type.
+Instead, compaction is detectable via a `turnId` reset: `assistant.turn_start`
+events have a `turnId` that increments (1, 2, 3…). After compaction a new
+`assistant.turn_start` appears with `turnId: 0`, with no intervening
+`turn_end` for the previous turn. This is deterministic. The transcript file
+freezes during compaction (no events written) and resumes in the same file.
+
+`tool.execution_start.data` carries `{toolCallId, toolName, arguments}` where
+`arguments` is already a parsed JSON object (not a string). `tool.execution_complete.data`
+carries only `{toolCallId, success}` — no result body.
+
+### Why a subagent for search
+
+A naive keyword search loads raw JSONL into the main context window. A 55 MB
+session file can produce tens of KB of output per query. The subagent wrapper
+in `method-recover-search.md` isolates this cost: the subagent runs
+`recover_extract.py --search` iteratively, reasons about keyword selection, and
+returns only a structured summary. The main window sees no intermediate output.
 
 ---
 
@@ -889,109 +987,12 @@ or before publishing a PR that modifies scripts. Exit code 1 if any are found.
 
 ---
 
-## Reading Session Logs
+## Maintaining this document
 
-Two use cases require reading agent session files: **session log search** (finding
-past decisions, agreements, or events) and **compaction audit** (checking for
-mistakes made in the turn immediately after a context compaction).
+**What belongs here:** system-level descriptions of local tools, workflows, data formats, and coordination mechanisms. If a concept spans multiple method files or scripts, it gets a section here.
 
-Method files handle both:
+**What does not belong here:** per-file specifics (those live in refactor reports), ticket-level details (board or Workbench), or transient session notes (handover files).
 
-- **Session log search** — `tests-local/method-recover-search.md`. Spawns an
-  Explore subagent to run keyword searches inside its own context window. The
-  parent receives only a compact structured summary (~10 lines). Iteration cost
-  stays out of the main window.
+**Benefits:** agents can read one section instead of hunting across method files; design intent is explicit rather than implicit; gaps and inconsistencies become visible.
 
-- **Compaction audit** — `tests-local/method-recover.md`. Full post-compaction
-  check: locate the session file, detect the compaction marker, reconstruct
-  the interrupted operation, audit post-compaction tool calls for errors, fix
-  or capture findings.
-
-### Tooling
-
-Both methods are built on two shared scripts:
-
-- `~/.local/bin/recover_extract.py` — single-pass streaming extractor. Never
-  loads the full session file into context. Modes:
-
-  - Default (compaction audit): finds the last compaction boundary, reports
-    user prompts and mutating tool calls in the surrounding window, detects
-    handover writes.
-
-  - `--search KEYWORD`: finds all prompts and tool calls containing a keyword
-    with surrounding context.
-
-  - `--tail N`: shows the last N prompts and mutating tool calls regardless of
-    compaction — useful for "what is X doing right now?" queries.
-
-  - `--responses N`: shows the last N agent text responses (conclusions,
-    findings, decisions) — the missing half of `--tail`, which shows tool
-    calls but not what the agent actually said.
-
-  - `--list-sessions`: enumerates recent session files with full paths,
-    start/end times, and durations.
-
-  - `--current-session`: prints only the full path of the most recent session
-    and exits — useful for passing directly to `--session` without fishing
-    through the list output.
-
-  - `--agent kimi|claude|copilot` selects the session format (default: `claude`).
-  - Report headers show the full session path (not just the filename) so the
-    path can be copied directly for follow-up commands.
-
-- `~/.local/bin/session_parse.py` — lower-level library used by
-  `recover_extract.py` and directly by method files when fine-grained access
-  is needed. Handles format detection, compaction marker extraction, prompt
-  extraction, and tool call pairing for Claude Code, Kimi, and Copilot.
-
-### Session file locations
-
-- Claude Code: `~/.claude/projects/<slug>/<uuid>.jsonl`. The slug is the
-  working directory path with non-alphanumeric characters replaced by dashes
-  (e.g. `C:\Users\Andrew\Spem` → `C--Users-Andrew-Spem`).
-
-- Kimi: `~/.kimi/sessions/<hash>/<uuid>/wire.jsonl`.
-- Copilot: `%APPDATA%\Code\User\workspaceStorage\<workspace-hash>\GitHub.copilot-chat\transcripts\<uuid>.jsonl`.
-  For the Spem workspace the hash is `df4023500fa3f75a28701365415513ec`.
-  Compaction does not create a new file — the same `.jsonl` continues after
-  the compaction pause. Old sessions accessed via VS Code history are
-  read-only; the history feature is display-only, not a new session.
-
-### Mutating tool sets
-
-`recover_extract.py` tracks only tools that mutate state:
-
-- Claude: `Bash`, `Edit`, `Write`, `Agent`
-- Kimi: `Shell`, `WriteFile`, `StrReplaceFile`, `Agent`
-- Copilot: `run_in_terminal`, `replace_string_in_file`, `create_file`, `insert_edit_into_file`
-
-Handover write detection is restricted to file-write tools with `HANDOVER` in
-the path, to avoid false positives from shell commands that reference handover
-files. The full set: `Edit`, `Write`, `WriteFile`, `StrReplaceFile`,
-`replace_string_in_file`, `create_file`, `insert_edit_into_file`.
-
-### Copilot session format
-
-Copilot transcripts use a flat event stream — every line is `{type, data, id, parentId, timestamp}`.
-Seven event types: `session.start`, `user.message`, `assistant.turn_start`,
-`assistant.turn_end`, `assistant.message`, `tool.execution_start`,
-`tool.execution_complete`.
-
-**Compaction detection:** Copilot has no dedicated compaction event type.
-Instead, compaction is detectable via a `turnId` reset: `assistant.turn_start`
-events have a `turnId` that increments (1, 2, 3…). After compaction a new
-`assistant.turn_start` appears with `turnId: 0`, with no intervening
-`turn_end` for the previous turn. This is deterministic. The transcript file
-freezes during compaction (no events written) and resumes in the same file.
-
-`tool.execution_start.data` carries `{toolCallId, toolName, arguments}` where
-`arguments` is already a parsed JSON object (not a string). `tool.execution_complete.data`
-carries only `{toolCallId, success}` — no result body.
-
-### Why a subagent for search
-
-A naive keyword search loads raw JSONL into the main context window. A 55 MB
-session file can produce tens of KB of output per query. The subagent wrapper
-in `method-recover-search.md` isolates this cost: the subagent runs
-`recover_extract.py --search` iteratively, reasons about keyword selection, and
-returns only a structured summary. The main window sees no intermediate output.
+**Guidance for agents updating this doc:** keep sections concise and summary-level. Link to canonical method files rather than duplicating their steps. Update a section when you change the underlying mechanism it describes.

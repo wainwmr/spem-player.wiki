@@ -106,8 +106,9 @@ For each member, look for (for example, not exhaustive):
   — a test that needs more than a screen to read is usually doing too
   much and should be split.
 - Lock discipline (for methods or scripts that hold the workspace lock):
-  - Reference `method-sub-coordination.md` for canonical syntax rather
-    than duplicating claim-and-release explanations inline.
+  - Reference `AGENTS-LOCAL.md` § Workspace coordination for canonical
+    syntax rather than duplicating claim-and-release explanations
+    inline.
   - Pair every claim with a matching release.
   - **Release before any user-input wait** and reclaim before the next
     write. Holding across an idle user-wait blocks peers on idle time.
