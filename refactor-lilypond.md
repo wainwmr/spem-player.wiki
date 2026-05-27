@@ -171,8 +171,7 @@ No missing files were detected in any variant. A full bar-by-bar count was not p
 **Tracked:** Item [#56](https://github.com/wainwright1000/spem-tools/issues/56)
 
 2. **Bar check count gap.**
-**Investigation document:** `scripts/investigations/lilypond-bar-check-count-gap.md` (status: unprocessed) HK has 366 `\barNumberCheck` markers; OUP has 329. A 37-marker difference is large. Investigation needed: does OUP skip bar checks in some sections, or does HK add redundant checks? A programmatic count of actual barlines (`|` and `\bar`) in both files would clarify.
-**Tracked:** Item [#58](https://github.com/wainwright1000/spem-tools/issues/58)
+**Resolved 2026-05-27:** False positive. The 37-marker difference is editorial annotation density, not structural divergence. When mapped correctly (HK IA→OUP I, IB→II, etc.), OUP has fewer `\barNumberCheck` verification markers but identical note durations and bar structure. The parser ignores `\barNumberCheck` entirely (`BarCheck` semantic action is empty). Item [#58](https://github.com/wainwright1000/spem-tools/issues/58).
 
 3. **OUP SVG post-processing viability.**
 If OUP were ever enabled in the UI, its SVGs would need post-processing for part annotation. However, OUP disables `pointAndClickOn`, so `postprocessSvg.mjs` would fail to identify part boundaries. Investigation needed: can the post-processor be adapted to work without point-and-click anchors (e.g., by Y-coordinate clustering), or must OUP switch to `pointAndClickOn`?
