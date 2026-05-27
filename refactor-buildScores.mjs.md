@@ -25,6 +25,8 @@ The script:
 4. Builds each score with `lilypond --svg` if the SVG is missing or stale.
 5. Post-processes each SVG with `build/postprocessSvg.mjs`.
 
+Following PR [#367](https://github.com/wainwmr/spem-player/pull/367) (ticket [#353](https://github.com/wainwmr/spem-player/issues/353)), `needsRebuild` accepts a precomputed `maxLyMtime` argument from `maxLyMtimeFor(lyDir, versionDir)` rather than re-statting only the per-score `.ly` file. Rebuild detection over-approximates by globbing notation siblings + edition-root includes, so a change to any shared LilyPond include forces a rebuild of all scores that could transitively depend on it. The over-approximation deliberately avoids parsing `\include` directives — simpler, with the trade-off that some rebuilds are wider than strictly necessary.
+
 Consumption path:
 
 - `npm run build:scores` → `node build/buildScores.mjs`
@@ -156,6 +158,7 @@ No syntax errors. File encoding is ASCII with CRLF line terminators. ESLint igno
 ## 9. Already tracked
 
 - [#361](https://github.com/wainwmr/spem-player/issues/361) — (closed — completed) Stale SVG skipped after post-processing failure. Fixed in PR [#362](https://github.com/wainwmr/spem-player/pull/362); `postprocessSvg` failure now deletes the unprocessed SVG before re-throwing, so the next build retries it. New test "deletes SVG on post-processing failure" added.
+- [#353](https://github.com/wainwmr/spem-player/issues/353) — (closed — completed) Rebuild SVGs when shared LilyPond include files change. Fixed in PR [#367](https://github.com/wainwmr/spem-player/pull/367); `needsRebuild` now takes a precomputed `maxLyMtime` covering notation siblings + edition-root includes. Items [#136](https://github.com/wainwright1000/spem-tools/issues/136) and [#137](https://github.com/wainwright1000/spem-tools/issues/137) both touch `needsRebuild` but remain open — they cover different failure modes (postprocessSvg.py mtime tracking, silent LilyPond failure reuse) not addressed by #353.
 - [#261](https://github.com/wainwmr/spem-player/issues/261): Add Vitest tests for buildScores.mjs argument parsing (Todo, specified)
 - [#302](https://github.com/wainwmr/spem-player/issues/302): build: buildScores.mjs uses hardcoded python3, breaking on Windows (In Progress)
 - [#303](https://github.com/wainwmr/spem-player/issues/303): build: add prerequisite checks for Python and LilyPond to buildScores.mjs (Todo)

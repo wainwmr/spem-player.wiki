@@ -168,16 +168,13 @@ The function manually reads 8 CSS custom properties (`--color-c1` through
 `--color-c8`). This is brittle if the number of choirs changes. Use a loop based
 on `config.choirs`.
 
-### 8. `getBarFromTime` / `getTimeFromBar` access out-of-bounds array index
+### 8. `getBarFromTime` / `getTimeFromBar` access out-of-bounds array index — RESOLVED
 
 **Location:** Lines 96 and 111.
 
-Both functions loop `index < config.bartime[v].length` and access
-`config.bartime[v][index + 1]` and `config.barno[v][index + 1]`. At the final
-index this reads `undefined`. The comparison with `undefined` happens to be safe
-in JavaScript (`t < undefined` is `false`), but relying on this is brittle. Add
-an explicit bounds check or loop to `length - 2`. Already tracked as
-[#176](https://github.com/wainwmr/spem-player/issues/176).
+**Resolved by PR [#370](https://github.com/wainwmr/spem-player/pull/370)** (ticket [#104](https://github.com/wainwmr/spem-player/issues/104)). Both functions now clamp boundary values, use half-open intervals to avoid the `index + 1` overrun, add a non-finite guard, and check input length at module load. Eight new tests pin the boundary behaviour. The throw-on-impossible-input invariant is now part of the contract — see the JSDoc on each function.
+
+Cross-references: ticket [#368](https://github.com/wainwmr/spem-player/issues/368) (NaN semantics follow-up) and [#369](https://github.com/wainwmr/spem-player/issues/369) (type narrowing follow-up) carry the remaining design questions surfaced during the Vera gate on #104. Items 15–17 below are the deferred follow-ups from the same Vera cycle.
 
 ### 9. `colors()` uses `var` instead of `let`
 
@@ -384,9 +381,9 @@ symptom is the same wrap-around. Fix belongs in #61 or by adding a default
 - **[#176](https://github.com/wainwmr/spem-player/issues/176)** — `getBarFromTime`
 and `getTimeFromBar` return `0` at final boundary, breaking audio sync at end of
 piece.
-- **[#104](https://github.com/wainwmr/spem-player/issues/104)** — `getBarFromTime`
-/ `getTimeFromBar` tempo calculation may fail at boundaries if `bartime`/`barno`
-arrays are out of sync.
+- **[#104](https://github.com/wainwmr/spem-player/issues/104)** — (closed — completed) `getBarFromTime` / `getTimeFromBar` tempo calculation at boundaries. Fixed in PR [#370](https://github.com/wainwmr/spem-player/pull/370) — boundary clamping, half-open intervals, non-finite guard, JSDoc, module-load length check, 8 new tests. See item 8 above for details.
+- **[#368](https://github.com/wainwmr/spem-player/issues/368)** — NaN-semantics follow-up surfaced during the #104 Vera gate.
+- **[#369](https://github.com/wainwmr/spem-player/issues/369)** — Type-narrowing follow-up surfaced during the #104 Vera gate.
 - **[#101](https://github.com/wainwmr/spem-player/issues/101)** — TODO: use config
 to load choir hues dynamically.
 - **[#102](https://github.com/wainwmr/spem-player/issues/102)** — HACK: `HDSQTIME`

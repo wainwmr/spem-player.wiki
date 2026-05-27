@@ -82,7 +82,7 @@ Skip:
 `connectedCallback()` triggers `#init()` once per element attachment. `draw()`
 is called on every attribute change (choir, part, bar) and during playback
 animation. `seek()` is called on keyboard navigation (ArrowLeft/ArrowRight with
-Ctrl/Cmd). `processLilypond()` is called inside `#init()`.
+Ctrl/Cmd). `processLilypond()` is called inside `#init()`; following PR [#376](https://github.com/wainwmr/spem-player/issues/376) the cost is paid only on the first call across the session — subsequent `connectedCallback` triggers (e.g. element re-attachment, or other test files importing `processLilypond`) return the cached `LilypondData` reference.
 
 Import sites:
 

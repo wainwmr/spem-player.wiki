@@ -43,6 +43,8 @@ Attack vectors identified:
 
 ## Test coverage
 
+The file now runs in ~1.5s rather than ~7s following PR #375 (ticket [#375](https://github.com/wainwmr/spem-player/issues/375)), which removed an unnecessary `MusicCanvas.define()` call. Test files dispatching synthetic `CustomEvent`s do not need the canvas custom element upgraded — the test names existed for the listeners to bind to and the synthetic dispatch never reaches a rendered canvas.
+
 Coverage not instrumented for this file in isolation. From static analysis:
 
 - `connectedCallback` span creation: tested.

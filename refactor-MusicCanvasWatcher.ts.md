@@ -44,7 +44,7 @@ No markers, no console output, no commented-out code, no dead code beyond the un
 ## Test coverage
 
 - **File:** `src/test/canvaswatcher.test.ts`
-- **Status:** 7 tests pass.
+- **Status:** 7 tests pass; ~1.5s runtime (was ~7s before PR [#375](https://github.com/wainwmr/spem-player/issues/375), which removed an unnecessary `MusicCanvas.define()` call from the test setup).
 - **Coverage:** Statements 96.66%, Branches 88.88%, Functions 100%, Lines 100%.
 - **Uncovered lines:** 39 (null guard).
 

@@ -83,9 +83,11 @@ New tests added 2026-05-22 (PR #107):
 
 ## 5. Call frequency
 
-`processLilypond()` runs once per `MusicCanvas` instance during `#init()` (called from `connectedCallback()`). In tests it runs during `beforeAll` or `beforeEach` in `lily.test.ts`, `canvas.test.ts`, `controls.test.ts`, and `spem.test.ts`. The function takes ~0.7s in isolation, ~2.3s under full suite load (Item [#139](https://github.com/wainwright1000/spem-tools/issues/139)).
+`processLilypond()` is called from `MusicCanvas` `#init()` (in turn from `connectedCallback()`) and from `beforeAll`/`beforeEach` in `lily.test.ts`, `canvas.test.ts`, `controls.test.ts`, and `spem.test.ts`.
 
-`setupLilypondParser()` runs once at module load (line 37) and potentially again if `semantics` is falsy (line 265, uncovered).
+**Module-level caching (PR [#376](https://github.com/wainwmr/spem-player/issues/376)).** Only the first call performs the full Ohm parse (~500–700ms isolated, longer under suite load). Subsequent calls return the cached `LilypondData` reference directly; `barCount` is re-synced from the cached value on every call. The `LilypondData` fields are `readonly` to flag the cache contract — consumers must not mutate. Tests that need a fresh parse call `exportedForTesting.resetLilypondCache()`.
+
+`setupLilypondParser()` runs once at module load (eager init, line 37). The previous `if (!semantics)` fallback inside `processLilypond` was unreachable given eager init and has been removed.
 
 **Import sites:**
 

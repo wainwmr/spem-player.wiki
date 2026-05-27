@@ -47,7 +47,9 @@ Untested branches (categorized):
 
 ## Call frequency
 
-`processLilypond` is called once per test run (per test file that imports it). Under full Vitest suite load it takes ~2.3s vs ~0.7s in isolation, a ~3x slowdown from CPU contention.
+`processLilypond` is called once per test run (per test file that imports it). The first call in a session performs the full Ohm parse (~500–700ms isolated, longer under suite load); subsequent calls return the cached `LilypondData` reference. Tests force a re-parse via `exportedForTesting.resetLilypondCache()`.
+
+**Test suite changes from PR [#376](https://github.com/wainwmr/spem-player/issues/376):** test count moved from 15 to 16. The idempotency test was rewritten to exercise parse determinism via `resetLilypondCache()`. A new "cache identity" test pins that `processLilypond()` returns the same object reference on repeated calls. The throws-on-parse-failure test additionally asserts the cache is not poisoned by a thrown call.
 
 ## Static analysis findings
 

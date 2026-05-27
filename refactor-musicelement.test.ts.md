@@ -10,7 +10,7 @@
 
 ## Code character
 
-Minimal and shallow. Four tests, zero assertions. Every test calls code but never verifies the outcome. The file reads like a smoke test suite that confirms methods are callable without throwing.
+Minimal and shallow. Four tests, zero assertions originally. Every test called code but never verified the outcome — the file read like a smoke test suite that confirmed methods were callable without throwing. **Resolved by PR [#378](https://github.com/wainwmr/spem-player/issues/378):** all four tests now have meaningful assertions (no-throw boundary, observable-state absence-of-mutation, `fireEvent` no-dispatch, first-class-wins for the duplicate-define case).
 
 No markers, no console output, no commented-out code.
 
@@ -62,18 +62,14 @@ None. No lint errors, no TypeScript errors.
 
 ## Refactor items
 
-### 1. All four tests lack assertions
+### 1. All four tests lack assertions — RESOLVED
 
-**Location:** Lines 11–38.
+**Resolved by PR [#378](https://github.com/wainwmr/spem-player/issues/378).** All four tests now carry meaningful assertions:
 
-Every test calls code but contains no `expect()` calls. The tests pass as long as no exception is thrown, giving false confidence that the code works correctly.
-
-**Recommended fix:** add assertions to every test:
-
-- Verify `adoptedCallback` does not throw (already implicit, but add an explicit `expect(true).toBe(true)` or spy on `console.log` if logging is the intended behaviour).
-- Verify `attributeChangedCallback` with "badattr" does not invoke any setter.
-- Verify `attributeChangedCallback` short-circuits by spying on the setter and confirming it is not called twice.
-- Verify `define()` catch block is hit by checking that a second call does not throw.
+- `adoptedCallback` — no-throw boundary assertion.
+- `attributeChangedCallback` "bad attribute" — observable-state absence-of-mutation (no setter invoked).
+- `attributeChangedCallback` short-circuit — `fireEvent` no-dispatch on duplicate value.
+- `define()` duplicate — first-class-wins (the original constructor remains registered).
 
 ### 2. Misnamed test: "bad attribute logs warning"
 
