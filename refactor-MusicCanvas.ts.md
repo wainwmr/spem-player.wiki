@@ -246,6 +246,9 @@ Import sites:
    If a touch is cancelled or interrupted, this throws a TypeError.
    Confirmed by probe `probe-musiccanvas-empty-touches.cjs`.
 
+   **Resolved 2026-05-27:** Bug — filed as board ticket
+   [#388](https://github.com/wainwmr/spem-player/issues/388).
+
 ## Already tracked
 
 - **[#298](https://github.com/wainwmr/spem-player/issues/298)** — Centre
@@ -278,5 +281,6 @@ Import sites:
   held keys
 - Item [#193](https://github.com/wainwright1000/spem-tools/issues/193) — (Todo)
   getTouchPos returns part: all while getMousePos returns numeric part
-- Item [#212](https://github.com/wainwright1000/spem-tools/issues/212) — (Todo)
-  MusicCanvas.ts: getTouchPos crashes when targetTouches is empty
+- Item [#212](https://github.com/wainwright1000/spem-tools/issues/212) — (closed)
+  MusicCanvas.ts: getTouchPos crashes when targetTouches is empty — filed as
+  board ticket [#388](https://github.com/wainwmr/spem-player/issues/388)
