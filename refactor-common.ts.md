@@ -345,6 +345,11 @@ ever changes (e.g. a different edition of the piece), the function will silently
 miss hues or read non-existent properties. Confirm whether `config.choirs` is
 ever expected to vary.
 
+**Resolved 2026-05-27:** False positive. Tallis's *Spem in alium* is a fixed
+40-part motet (8 choirs × 5 parts). The configuration has always had 8 choirs;
+`config.choirs` is not expected to vary. The hardcoding in `colors()` matches
+the fixed reality.
+
 ### C. Are `bartime` and `barno` arrays guaranteed to be the same length?
 
 **Investigation document:**
