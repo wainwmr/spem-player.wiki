@@ -1144,9 +1144,11 @@ the records written on release.
 publish <branch-name>
 ```
 
-Open a PR for a branch already pushed to origin: run the conflict gate
-(trial merge against each open Review PR), then open the PR or park the
-branch. See `tests-local/method-publish.md`.
+Open a PR for a branch already pushed to origin: run the Vera
+decision and gate when warranted (the `Vera` label, once set, makes
+the gate mandatory on every future cycle), run the conflict gate
+(trial merge against each open Review PR), then open the PR or park
+the branch. See `tests-local/method-publish.md`.
 
 ```text
 publish-queue [--dry-run]
