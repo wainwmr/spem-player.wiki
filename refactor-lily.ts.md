@@ -150,6 +150,10 @@ New tests added 2026-05-22 (PR #107):
    The fix for fraction denominator parsing (commit `05e3d0b`) was accidentally reverted when PR #175 was merged. Re-applied in PR [#346](https://github.com/wainwmr/spem-player/pull/346); regression guard added to `refactor-lily.test.ts.md`.
    - Item [#185](https://github.com/wainwright1000/spem-tools/issues/185) - (closed — completed) Fraction denominator fix (05e3d0b) was reverted in PR #175 (Spem, Todo)
 
+4. **`lastNote` and `lastDuration` closure state leaks across parses on the reused semantics object.**
+   Probe confirmed: parsing `c1 d2` then `e` on the same semantics object causes the second note to inherit duration `2`. The actual `spem.ly` source does not trigger this because every `RelativeClause` block starts with an explicit duration, but the parser has hidden mutable state that could silently mis-parse if the source is edited or if custom snippets are used in tests.
+   **Resolved 2026-05-27:** Refactor. Reset `lastNote` and `lastDuration` to `undefined` at the top of each `RelativeClause` semantic action. Item [#55](https://github.com/wainwright1000/spem-tools/issues/55).
+
 ## 9. Already tracked
 
 - [#321](https://github.com/wainwmr/spem-player/issues/321) — (closed — completed) Restore fraction denominator parsing. Fixed in PR [#346](https://github.com/wainwmr/spem-player/pull/346); two regression tests added.
