@@ -117,9 +117,13 @@ Write the minimal code to make the failing tests pass.
 
 ### 10. Rerun tests (green)
 
-Three sub-steps with `update --step` between them. The inner loop iterates
-on 10a until the affected tests pass; 10b and 10c run once each before
-commit. Each sub-step is a yield point.
+Four sub-steps with `update --step` between them. The inner loop iterates
+on 10a until the affected tests pass; 10b–10d run once each before
+commit. 10d is conditional on the change touching build-related paths.
+Each sub-step is a yield point.
+
+If any sub-step's tests fail, treat the failure as a new TDD cycle (back
+to step 9 with the regression test as the new red).
 
 #### 10a. Tight-loop test
 
@@ -137,30 +141,30 @@ until green. This is where most cycles happen; the fast feedback loop
 is the point. Call `update --step` again when re-entering this sub-step
 if the iteration took a non-trivial pause, so the auto-yield can fire.
 
-#### 10b. Full vitest
+#### 10b. Full unit tests
 
 ```console
-python scripts/lock.py update <AGENT> --step "10b Full vitest" --from-step "10a Tight test"
-npm test
+python scripts/lock.py update <AGENT> --step "10b Full unit" --from-step "10a Tight test"
+npm run test:unit
 ```
 
-Catches regressions outside the affected file. If this fails, treat the
-failure as a new TDD cycle (back to step 9 with the regression test as
-the new red).
+Catches unit-test regressions outside the affected file. Fast (~10–30s).
 
 #### 10c. Full CI gate
 
 ```console
-python scripts/lock.py update <AGENT> --step "10c Full CI" --from-step "10b Full vitest"
+python scripts/lock.py update <AGENT> --step "10c Full CI" --from-step "10b Full unit"
 npm run ci
 ```
 
-The canonical pre-commit gate — knip, format:check, lint, build:ohm, tsc,
-build, depcruise, vitest. This mirrors the GitHub Actions CI workflow.
-Do not skip this step in favour of 10a/10b alone; the gaps between them
-and the full pipeline are exactly where PRs fail CI. Run e2e tests
-separately if Playwright tests were added (browser binaries must be
-installed).
+The canonical pre-commit gate — `npm run check` (knip, format:check,
+lint, build:ohm, tsc, depcruise) + `npm run build` + `npm run test:unit`.
+Mirrors the GitHub Actions `test` job, the PR-required check. Do not
+skip this step in favour of 10a/10b alone; the gaps between them and
+the full pipeline are exactly where PRs fail CI.
+
+`npm run ci` does NOT include integration tests; 10d covers those when
+relevant.
 
 If `npm run ci` fails on pre-existing formatting in unrelated files
 (rare), verify the production build with `npx vite build`; do not
@@ -168,15 +172,38 @@ reformat unrelated files. If `origin/main` has moved since step 6,
 rebase onto it now and rerun `npm run ci`.
 
 The first `npm run ci` after a batch edit of LilyPond sources can take
-10+ minutes as SVGs regenerate. This is a one-off; subsequent runs are
-~4–5 minutes. See `doc/BUILD.md` § Timing for the mechanism and the
-note about non-byte-identical rebuilds.
+10+ minutes as SVGs regenerate during the build step. This is a
+one-off; subsequent runs are ~4–5 minutes. See `doc/BUILD.md` § Timing
+for the mechanism and the note about non-byte-identical rebuilds.
+
+#### 10d. Integration tests (conditional)
+
+```console
+python scripts/lock.py update <AGENT> --step "10d Integration" --from-step "10c Full CI"
+npm run test:integration
+```
+
+**Run only if the change touches build-related paths** — the same paths
+that gate the GitHub Actions `integration` job. See `doc/CI.md`
+§ integration job for the canonical list (do not duplicate it here).
+
+If the change does not touch those paths, **skip 10d entirely** and
+proceed to step 11 directly; step 11's `update --step` then uses
+`--from-step "10c Full CI"`. Do not call `update --step "10d
+Integration"` and then skip the work — the step must actually run to be
+recorded.
+
+Run e2e tests separately if Playwright tests were added (browser
+binaries must be installed).
 
 ### 11. Commit
 
 ```console
-python scripts/lock.py update <AGENT> --step "11 Commit" --from-step "10c Full CI"
+python scripts/lock.py update <AGENT> --step "11 Commit" --from-step "<10c Full CI or 10d Integration>"
 ```
+
+Use `10c Full CI` if 10d was skipped (change did not touch build paths);
+use `10d Integration` if 10d ran.
 
 One commit per coherent thought — the fix, the tests, a trivial refactor.
 Clear message: a `fix:` / `feat:` / `docs:` / `refactor:` prefix, imperative
