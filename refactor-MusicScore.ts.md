@@ -315,6 +315,11 @@ Reconfirmed during 2026-05-25 bug hunt: `bars.length` test expects 139, which
 matches the 137 detected bar numbers plus the two boundary values (0 and
 svgWidth). No duplicate positions are produced by current SVGs.
 
+**Resolved 2026-05-27:** False positive. Probe `probe-duplicate-bars.cjs`
+scanned all 8 SVGs; zero consecutive duplicate bar positions after the `x > 6`
+filter. Item [#63](https://github.com/wainwright1000/spem-tools/issues/63)
+closed.
+
 ### C. Malformed or missing viewBox handling
 
 **Status:** resolved. Tracked as Item [#64](https://github.com/wainwright1000/spem-tools/issues/64).
