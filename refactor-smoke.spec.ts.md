@@ -114,6 +114,8 @@ The smoke test asserts that bar input clamps to 137, and `bar-navigation.spec.ts
 
 **Evidence needed:** determine whether the piece should have 140 bars (0–139) or 138 bars (0–137). If 140, `barCount` is undercounting by 1 or 2. Compare `barCount` against `config.barno[0][config.barno[0].length - 1]` and the LilyPond source to verify the true bar count.
 
+**Resolved 2026-05-27:** False positive. `processLilypond()` only parses the Hugh Keyte edition; OUP files are never loaded. The `intro_beats` array is audio timing (`barno`/`bartime`), not score parsing. The actual off-by-one (`Math.floor(barCount) - 1`) was fixed in board ticket [#315](https://github.com/wainwmr/spem-player/issues/315). Item [#54](https://github.com/wainwright1000/spem-tools/issues/54).
+
 **Related:** Item #54 (barCount off-by-one for different intro bar lengths).
 
 ## Already tracked
