@@ -268,7 +268,7 @@ attached to a canvas that is no longer in the DOM.
 
 ### D. fireEvent rapid firing under rapid attribute changes
 
-**Status:** unprocessed
+**Status:** resolved
 
 Every setter calls `fireEvent("music-controls-changed")`. Rapid consecutive
 attribute changes (e.g., keyboard-held arrow keys, rapid choir switching) fire
@@ -277,6 +277,15 @@ other components on every frame.
 
 **What would confirm this:** instrument `fireEvent()` with a counter during a
 stress test and measure events per second.
+
+**Resolved 2026-05-27:** Refactor — a single ArrowDown press triggers 3
+`music-controls-changed` events (controls, score, canvas). At keyboard repeat
+rate (~30 Hz) this produces ~90 events/second. `handleControlChange` in
+`index.ts` is invoked for each event, and `MusicScore.setChoir()` calls
+`await #loadScore()` without cancellation. The overlapping async calls can
+interleave and corrupt the score DOM state. Debouncing keyboard events in
+`index.ts` or adding cancellation to `MusicScore.#loadScore()` would prevent
+the storm. The race condition symptom is tracked by Workbench item #62.
 
 ## Already tracked
 
@@ -292,4 +301,4 @@ stress test and measure events per second.
   detached canvas
 - Item [#156](https://github.com/wainwright1000/spem-tools/issues/156) — (Todo) config.choirs[0] hardcoding — latent divergence risk if recording choir counts differ
 - Item [#157](https://github.com/wainwright1000/spem-tools/issues/157) — (closed — completed) toNum() treats max===0 as no-max — latent clamping bug
-- Item [#158](https://github.com/wainwright1000/spem-tools/issues/158) — (Todo) fireEvent() called on every attribute change — rapid-fire event storm under held keys
+- Item [#158](https://github.com/wainwright1000/spem-tools/issues/158) — (closed) fireEvent() called on every attribute change — rapid-fire event storm under held keys
