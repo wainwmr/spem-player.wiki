@@ -301,6 +301,12 @@ overwrite `innerHTML` before the first load finishes its `getBars()` and
 delayed SVG imports and inspect `this.svg.isConnected` and `this.bars.length`
 after all promises settle.
 
+**Resolved 2026-05-27:** Bug — filed as board ticket
+[#391](https://github.com/wainwmr/spem-player/issues/391). Probe
+`probe-race-condition.test.ts` confirmed `this.svg.isConnected === false` and
+`this.svg !== document.querySelector("svg")` after rapid `setChoir()` calls.
+Item [#62](https://github.com/wainwright1000/spem-tools/issues/62) closed.
+
 ### B. Duplicate bar positions from multi-staff SVG
 
 **Status:** resolved (false positive)
