@@ -41,12 +41,11 @@ This method handles the bootstrap process.
    - Expand only if something requires attention.
    - **Surface the agent's reasoning/effort setting prominently** if
      this agent can read its own effort setting. Gate the probe via
-     the capability matrix (the JSON file in the project's
-     `tests-local/agent-capabilities.json`, accessed through
-     `scripts/capability.py`):
+     the capability matrix (`~/.local/share/agents/capabilities.json`,
+     accessed through `~/.local/bin/capability.py`):
 
      ```console
-     python scripts/capability.py <AGENT> can-see-effort-level
+     python ~/.local/bin/capability.py <AGENT> can-see-effort-level
      ```
 
      Exit 0: probe the candidate config locations the running agent
@@ -56,15 +55,15 @@ This method handles the bootstrap process.
      behind a flap and easy to leave in an unintended state, so
      showing it on every boot is valuable.
 
-     Exit non-zero: skip silently. (Also skip silently if
-     `scripts/capability.py` does not exist — the boot method runs
-     across projects, and the matrix is currently Spem-specific.)
+     Exit non-zero: skip silently. Exit 2 indicates the matrix file
+     is missing — also skip silently in that case (bootstrap path on
+     a fresh setup that has not yet populated the matrix).
 
    - **Surface current conversation context usage** if this agent can
      read its own context usage. Gate the probe the same way:
 
      ```console
-     python scripts/capability.py <AGENT> can-see-context-usage
+     python ~/.local/bin/capability.py <AGENT> can-see-context-usage
      ```
 
      Exit 0: invoke `python ~/.local/bin/context.py` and surface its

@@ -36,7 +36,7 @@ Between findings the lock is free.
 Probe context-usage capability and surface the figure if available:
 
 ```console
-python scripts/capability.py <AGENT> can-see-context-usage
+python ~/.local/bin/capability.py <AGENT> can-see-context-usage
 ```
 
 Exit 0: run `python ~/.local/bin/context.py` and report the figure. Exit

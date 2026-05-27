@@ -157,14 +157,14 @@ end, the file is left in place for the next session to read and delete at boot.
 8. **Persistent memory update.** Applies when `<AGENT>` has user-memories.
 
    ```console
-   python scripts/capability.py <AGENT> has-user-memories
+   python ~/.local/bin/capability.py <AGENT> has-user-memories
    ```
 
    Exit 0: continue with the sub-steps below.
 
-   Exit non-zero, or `scripts/capability.py` unavailable: skip step 8
-   silently. (The handover method runs across projects; the capability
-   matrix is currently Spem-specific.)
+   Exit non-zero: skip step 8 silently. Exit 2 means the matrix file
+   is missing — also skip silently in that case (bootstrap path on a
+   fresh setup that has not yet populated the matrix).
 
    Capable agents already know their own memory directory and write
    conventions; the method file does not specify either.

@@ -241,20 +241,6 @@ calls missing an explicit `encoding=` parameter.
 
 - **Exit codes**: `0` — all calls specify encoding; `1` — missing encoding found.
 
-### `scripts/capability.py`
-
-Look up an agent capability from `tests-local/agent-capabilities.json`.
-Used by method files to branch on capability rather than agent identity —
-for example, `method-publish.md` step 3 checks `has-vera` before running
-the Vera gate. The matrix lists each agent and the features it currently
-supports; flip a value when a new capability becomes available.
-
-- **Usage**: `python scripts/capability.py <AGENT> <key> [--quiet]`.
-- **Exit codes**: `0` capability is true; `1` false (unknown agents and
-  unknown keys also exit 1 — the matrix fails closed); `2` matrix file
-  missing or unparseable.
-- **Tests**: `scripts/test/test_capability.py`.
-
 ### Testing scripts
 
 Every Python script that mutates state, performs I/O, or is non-trivial must have pytest coverage, regardless of whether it lives in `scripts/`, `build/`, or `temp/`. `temp/` is not an exemption from testing; it is a staging area for scripts that may be promoted. Before writing the first test for any new script, consult `tests-local/method-test-new-script.md`. It contains a checklist of 7 recurring pytest patterns that have caused false test failures in this codebase.
@@ -303,6 +289,23 @@ Kimi and Claude skip.
   every turn and report the output before doing anything else; the per-turn
   protocol lives in `~/.github/copilot-instructions.md`.
 - **Tests**: `~/.local/bin/test_compaction_check.py` (12 pytest cases).
+
+#### `~/.local/bin/capability.py`
+
+Look up an agent capability from `~/.local/share/agents/capabilities.json`
+(honours `$XDG_DATA_HOME` if set). Used by method files to branch on
+capability rather than agent identity — for example, `method-publish.md`
+step 3 checks `has-vera` before running the Vera gate. The matrix lists
+each agent and the features it currently supports; flip a value when a
+new capability becomes available. Lives in `~/.local/bin/` because both
+the script and matrix are cross-project (agent capabilities are agent-
+level, not per-repo).
+
+- **Usage**: `python ~/.local/bin/capability.py <AGENT> <key> [--quiet]`.
+- **Exit codes**: `0` capability is true; `1` false (unknown agents and
+  unknown keys also exit 1 — the matrix fails closed); `2` matrix file
+  missing or unparseable.
+- **Tests**: `~/.local/bin/test_capability.py` (11 pytest cases).
 
 ## Local Testing
 
@@ -646,7 +649,7 @@ queue contention model), see [`tests-local/ARCH.md`](tests-local/ARCH.md)
   the ticket, the PR, the lock file. Do not trust remembered state
   across compaction.
 - **Capability over identity.** Prefer capability probes
-  (`scripts/capability.py`) to agent-name branching wherever the
+  (`~/.local/bin/capability.py`) to agent-name branching wherever the
   behaviour depends on what the agent can do, not who it is.
 
 ### Agent placeholder

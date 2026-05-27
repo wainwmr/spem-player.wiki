@@ -113,7 +113,7 @@ The local tooling has two organising axes. **Functional groups** (vertical) foll
 - **Spem-tools backup** — `~/spem-tools` repo, `sync_tools.py`, `.git/info/exclude` as effective manifest, `agent_lock` guarding concurrent sync. See § Spem-tools Repository.
 - **Local Python testing** — `scripts/test/`, `~/.local/bin/` test files, `conftest.py`, `test-new-script.md` checklist, `check_encoding.py`. See § Local Python Testing.
 - **Architecture documentation** — `tests-local/ARCH.md`, `tests-local/architecture-*.md`, `wiki/Architecture-*.md`, `sub-update-architecture` and `restructure-architecture` methods. The "ARCH is in the dialogue, not above it" stance governs all updates. No standalone section yet; candidate for promotion.
-- **Capability probing** — `tests-local/agent-capabilities.json`, `scripts/capability.py`, the capability-gated probe pattern in boot, handover, publish, and scrutinise. Small but distinct; survives renames and new agents. No standalone section yet; candidate for promotion once a third or fourth capability lands.
+- **Capability probing** — `~/.local/share/agents/capabilities.json`, `~/.local/bin/capability.py`, the capability-gated probe pattern in boot, handover, publish, and scrutinise. Small but distinct; survives renames and new agents. Both script and matrix moved out of Spem-local locations into `~/.local/` (2026-05-27) because capabilities are agent-level, not per-repo. No standalone section yet; candidate for promotion once a third or fourth capability lands.
 
 Use cases — work a ticket, recover after compaction, file and triage a finding, scrutinise an ecosystem, etc. — cut across both axes. The next iteration of this document maps use cases to the union of vertical and horizontal sections they touch.
 
@@ -215,7 +215,7 @@ immediate.
 reports current token usage as both an absolute count and a percentage of the
 assumed auto-compact window. Wired into `method-boot.md` (surfaced on every
 boot) and `~/.local/bin/method-handover.md` (captured in the session-end
-state). Capability-probed via `tests-local/agent-capabilities.json` — fails
+state). Capability-probed via `~/.local/share/agents/capabilities.json` — fails
 silently for agents whose session log is not discoverable.
 
 **Probe paths:**

@@ -101,7 +101,7 @@ If the `Vera` label is set — now, or from a prior cycle — check whether this
 agent has the Vera capability:
 
 ```console
-python scripts/capability.py <AGENT> has-vera
+python ~/.local/bin/capability.py <AGENT> has-vera
 ```
 
 Exit 0 (capable): run the Vera gate (`method-sub-vera-gate.md`). The gate
