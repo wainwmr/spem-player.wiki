@@ -164,18 +164,26 @@ _(stub — populated by bug-hunt sessions; expected topics: single-file structur
 
 ## Test Configuration
 
-### Unit tests
+### Unit and integration tests
 
 ```console
-npm test          # watch mode
-npm run coverage  # single run with coverage
-npm run test:ui   # Vitest UI
+npm test                    # all tests, single run
+npm run test:unit           # unit tests only (fast; what CI's required job runs)
+npm run test:integration    # integration tests only (subprocess-heavy, slower)
+npm run test:watch          # watch mode
+npm run test:coverage       # single run with coverage
 ```
+
+Unit tests live anywhere under `src/test/` except `src/test/integration/`.
+Integration tests live in `src/test/integration/` and typically spawn
+subprocesses (LilyPond, the build pipeline). See `doc/TESTING.md` for
+the canonical layout and `doc/CI.md` for the path-filter that gates
+the integration job on PRs.
 
 ### End-to-end tests
 
 ```console
-npm run test:e2e
+npm run e2e
 ```
 
 Playwright runs against Chromium, Firefox, and WebKit. Browser binaries are installed at `C:\Users\Andrew\AppData\Local\ms-playwright\`.

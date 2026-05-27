@@ -104,10 +104,16 @@ python scripts/lock.py update <AGENT> --step "6c Full CI" --from-step "6b Tight 
 npm run ci
 ```
 
-The full local pipeline (knip, format:check, lint, build:ohm, tsc,
-build, depcruise, vitest). Mirrors GitHub Actions CI. Do not skip in
-favour of 6b alone; the gaps are exactly where PRs fail CI. Run e2e
-tests separately if Playwright tests changed.
+The full local pipeline — `npm run check` (knip, format:check, lint,
+build:ohm, tsc, depcruise) + `npm run build` + `npm run test:unit`.
+Mirrors the GitHub Actions `test` job, the PR-required check. Do not
+skip in favour of 6b alone; the gaps are exactly where PRs fail CI.
+
+`npm run ci` does NOT include integration tests. If your rework
+touches build-related paths, also run `npm run test:integration` — see
+`doc/CI.md` § integration job for the canonical path list.
+
+Run e2e tests separately if Playwright tests changed.
 
 #### 6d. Commit + return to main
 
