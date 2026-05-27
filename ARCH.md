@@ -395,22 +395,37 @@ The workspace lock prevents concurrent agents from corrupting shared state.
   check). The default `--timeout` is 590s (~10 minutes — just under the
   600s shell timeout agents should configure). Use `--timeout <secs>` to
   shorten it for tests or extend further if a peer is expected to hold
-  the lock unusually long.
-- `lock.py update <AGENT> --step "<n Title>" [--method <m>]` — updates the
-  held lock's `step` (and optionally `method`). Only the holder may
-  update. **Auto-yields** with **stash-and-restore**: if the queue is
-  non-empty, the script stashes the holder's uncommitted tracked
-  changes under a unique tag (`lock-yield-<agent>-<unix_ts>`), switches
-  the workspace to `main`, releases the lock, and re-claims under the
-  same agent/branch/method/step (enrolling behind the existing waiters).
-  When the agent returns to the head of the queue and the lock is
-  granted, the script switches back to the holder's branch and pops the
-  tagged stash. From the agent's perspective the yield is transparent:
-  same branch, same uncommitted state on return. With an empty queue
-  `update` is an in-place rewrite, identical to the prior behaviour.
-  Methods call this at the start of each step inside long lock windows;
-  the live-step display drives both observability and the auto-yield
-  contention check.
+  the lock unusually long. Refuses with exit 2 if the same agent already
+  holds the lock under a different method/step (a missed-release signal;
+  see § Step-transition assertions below for the analogous step-level
+  guard).
+- `lock.py claim_or_reuse <AGENT> <branch> --method <m> --step "<n Title>"`
+  — nested-helper entry point for shell scripts called from inside a
+  method that already holds the lock. Reuses the caller's same-agent
+  lock without refusing or rewriting it; claims fresh otherwise. Prints
+  the literal token `claimed` or `reused` on the last stdout line so
+  the shell caller can decide whether it owns the release. Exit 0 on
+  either outcome, exit 1 on timeout. Companion to the Python helpers
+  below; semantics must stay aligned across the three.
+- `lock.py update <AGENT> --step "<n Title>" [--method <m>] [--from-step "<n-1 Title>"]`
+  — updates the held lock's `step` (and optionally `method`). Only the
+  holder may update. With `--from-step`, also asserts that the lock's
+  current step equals the supplied string before transitioning;
+  mismatch is fatal (see § Step-transition assertions below). The
+  argument is optional for backwards compatibility; methods adopt the
+  gate one at a time. **Auto-yields** with **stash-and-restore**: if
+  the queue is non-empty, the script stashes the holder's uncommitted
+  tracked changes under a unique tag (`lock-yield-<agent>-<unix_ts>`),
+  switches the workspace to `main`, releases the lock, and re-claims
+  under the same agent/branch/method/step (enrolling behind the
+  existing waiters). When the agent returns to the head of the queue
+  and the lock is granted, the script switches back to the holder's
+  branch and pops the tagged stash. From the agent's perspective the
+  yield is transparent: same branch, same uncommitted state on return.
+  With an empty queue `update` is an in-place rewrite, identical to
+  the prior behaviour. Methods call this at the start of each step
+  inside long lock windows; the live-step display drives both
+  observability and the auto-yield contention check.
 - `lock.py release` — idempotent release. Records the git state (branch,
   HEAD, position vs `origin/main`) into both `last_release` (most recent
   across all agents) and `releases_by_agent[<AGENT>]` (per-agent
@@ -418,6 +433,101 @@ The workspace lock prevents concurrent agents from corrupting shared state.
   detect the free lock on their next poll.
 - `lock.py status` — reports FREE or HELD with agent, method, step, and
   branch, plus the queue (each waiter's agent, method, and step).
+
+### Python helper APIs
+
+For Python scripts (`update_wiki.py`, `sync_tools.py`, future siblings)
+that may be invoked from inside a method already holding the workspace
+lock, the naive pattern — always call `claim`, always release on
+exit — deadlocks when caller and script are the same agent. Three
+APIs cover the nested-helper contract; pick the shape that fits.
+
+- `lock.claim_or_reuse(agent, branch, path, ...)` — returns
+  `(ok, should_release)`. `should_release` is True only when the call
+  itself claimed; the caller MUST NOT release a borrowed lock.
+- `lock.held(agent, branch, path, ...)` — context-manager wrapper
+  around `claim_or_reuse`. Acquires on entry, releases on exit only
+  if it claimed. Raises `LockClaimTimeout` if a fresh claim times out.
+  Removes the `try/finally + should_release` boilerplate from the
+  caller.
+- `lock.LockClaimTimeout` — exception class raised by `held` on
+  timeout. Caller catches and handles (typically: print, return 1).
+
+All three reuse the caller's lock without rewriting its method/step
+fields when the same agent already holds. The CLI `claim_or_reuse`
+subcommand (listed above) is the shell-side equivalent. Together they
+form three sibling APIs over one primitive — when one changes (the
+contract, the argument names, the defaults), check the others; the
+docstrings cross-reference each other for this reason.
+
+**Choice rule** (per AGENTS-LOCAL § Workspace coordination): use plain
+`claim` at the top of every method (it enforces the
+Lock-FREE-on-main-between-methods invariant by refusing
+same-agent-different-method). Use `claim_or_reuse` / `held` / CLI
+`claim_or_reuse` only inside helpers explicitly designed to run under
+a caller's lock. The two entry points have different semantics on
+purpose — do not route around the plain-claim refusal by switching to
+`claim_or_reuse`; investigate and fix the missed release.
+
+### Queue-pressure surfacing
+
+`scripts/queue_check.py` is a small companion module agent-facing
+helpers call at startup. It reads the lock state and queue, and prints
+a one-line stderr nudge when a peer is queued behind the current
+holder. Silent otherwise. Informational only — never blocks, never
+refuses. Retrofit points:
+
+- `scripts/update_wiki.py` and `~/spem-tools/sync_tools.py` — both
+  take `--agent`, so the nudge uses "you are on step '<X>'" framing.
+- `scripts/workbench.py` and `~/.local/bin/gh_project_helper.py` —
+  neither takes `--agent`, so the nudge names the lock holder
+  explicitly instead.
+
+The pattern is deterministic by design: agents do not have to
+remember to check queue pressure; the helpers they already use for
+common operations check on their behalf. Adding `queue_check.warn()`
+at the top of a new helper is the right reflex.
+
+### Step-transition assertions
+
+`update --step "<n>" --from-step "<n-1>"` asserts that the lock's
+currently-recorded step equals `<n-1>` before transitioning. The check
+is the step-level analogue of plain `claim`'s same-agent-different-method
+refusal: both catch a missed entry point in the workflow at the
+earliest moment, both refuse the operation cleanly, both name the
+expected and actual state in the error.
+
+The mismatch behaviour:
+
+- Exit code 3 (distinct from 0 success, 1 not-holder/no-lock, 2 plain
+  `claim`'s self-deadlock refuse).
+- FATAL message to stderr with expected previous step, actual current
+  step, and two recovery options (complete the missed step then retry,
+  or reconcile via `lock.py status`).
+- Lock state unchanged; queued peers continue to wait (correct: the
+  holder has not legitimately advanced).
+- Python callers: `update()` raises `StepTransitionRefused`; the CLI
+  catches it.
+
+**Trust model.** The check verifies the *lock state*, not the *work*.
+An agent who recorded step n-1 (via a prior `update --step`) and then
+calls `update --step "n+1" --from-step "n"` without having done step
+n's work still passes the check. Trade-off accepted: agents do not
+currently fake the bell — the friction of the assertion is enough to
+interrupt the autopilot pattern that produces missed steps. If
+artifact-level verification ever becomes necessary, an opt-in
+`--verify <artifact>` extension on `update` is the next iteration.
+
+**Backwards compatibility.** Omitting `--from-step` keeps the
+pre-existing `update` behaviour with no transition check, so methods
+adopt the gate one at a time. On the first update after `claim`,
+`--from-step` matches the step label `claim` recorded (so the gate
+is active from the first transition onwards).
+
+The holder check fires first: a non-holder call returns False (exit 1
+from the CLI) without ever reaching the from-step check, so an agent
+calling `update` on a lock they do not hold gets the existing "not the
+holder" error rather than a misleading transition-refused message.
 
 ### Contention model
 

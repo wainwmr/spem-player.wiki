@@ -84,9 +84,11 @@ Repeat this step for each confirmed PR. Record the outcome as you go.
 #### 3a. Inspect commits
 
 ```console
-python scripts/lock.py update <AGENT> --step "3a Inspect <branch>"
+python scripts/lock.py update <AGENT> --step "3a Inspect <branch>" --from-step "0 Pre-flight"
 git log origin/main..<branch> --oneline
 ```
+
+(First PR: `--from-step "0 Pre-flight"`. Subsequent PRs: `--from-step "3g Next PR"`.)
 
 Categorise:
 
@@ -101,7 +103,7 @@ Categorise:
 #### 3b. Checkout
 
 ```console
-python scripts/lock.py update <AGENT> --step "3b Checkout <branch>"
+python scripts/lock.py update <AGENT> --step "3b Checkout <branch>" --from-step "3a Inspect <branch>"
 git checkout <branch>
 ```
 
@@ -110,7 +112,7 @@ git checkout <branch>
 Rebase first, then squash from the rebased position:
 
 ```console
-python scripts/lock.py update <AGENT> --step "3c Squash <branch>"
+python scripts/lock.py update <AGENT> --step "3c Squash <branch>" --from-step "3b Checkout <branch>"
 git rebase origin/main
 git reset --soft HEAD~<n>
 git commit -m "<agreed commit message>"
@@ -123,7 +125,7 @@ an unexpectedly large staged change.
 #### 3d. Drop a shared commit (if identified in Step 3a)
 
 ```console
-python scripts/lock.py update <AGENT> --step "3d Drop commit <branch>"
+python scripts/lock.py update <AGENT> --step "3d Drop commit <branch>" --from-step "3b Checkout <branch>"
 git rebase --onto origin/main <commit-to-drop> <branch>
 ```
 
@@ -134,7 +136,7 @@ Step 3e.
 #### 3e. Rebase (if no squash or drop)
 
 ```console
-python scripts/lock.py update <AGENT> --step "3e Rebase <branch>"
+python scripts/lock.py update <AGENT> --step "3e Rebase <branch>" --from-step "3b Checkout <branch>"
 git rebase origin/main
 ```
 
@@ -147,9 +149,11 @@ If the rebase exits non-zero:
 #### 3f. Push
 
 ```console
-python scripts/lock.py update <AGENT> --step "3f Push <branch>"
+python scripts/lock.py update <AGENT> --step "3f Push <branch>" --from-step "3e Rebase <branch>"
 git push --force-with-lease origin <branch>
 ```
+
+(`--from-step` is whichever of 3c/3d/3e ran. If squash, `--from-step "3c Squash <branch>"`; if drop, `--from-step "3d Drop commit <branch>"`.)
 
 `--force-with-lease` refuses if the remote branch has been updated since
 your last fetch. If it fails, run `git fetch origin` and inspect what changed
@@ -167,7 +171,7 @@ If more PRs remain, mark the boundary so the lock's auto-yield fires
 if a peer is queued:
 
 ```console
-python scripts/lock.py update <AGENT> --step "3g Next PR"
+python scripts/lock.py update <AGENT> --step "3g Next PR" --from-step "3f Push <branch>"
 ```
 
 `update --step` auto-yields if a peer is queued (releasing the lock,

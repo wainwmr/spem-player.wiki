@@ -54,7 +54,7 @@ If `scripts/lock.py` does not exist, skip this guard entirely.
 If `scripts/lock.py` exists:
 
 ```console
-python scripts/lock.py update <AGENT> --step "2 Read sources"
+python scripts/lock.py update <AGENT> --step "2 Read sources" --from-step "1 Guard"
 ```
 
 If `AGENTS.md` does not exist, bail — this method cannot run without it.
@@ -73,7 +73,7 @@ Read all of these before proceeding:
 If `scripts/lock.py` exists:
 
 ```console
-python scripts/lock.py update <AGENT> --step "3 Map sections"
+python scripts/lock.py update <AGENT> --step "3 Map sections" --from-step "2 Read sources"
 ```
 
 1. List the current h2 and h3 sections in each source file.
@@ -166,7 +166,7 @@ All `python scripts/lock.py` calls in this section are conditional on
 proceed.
 
 ```console
-python scripts/lock.py update <AGENT> --step "4 Walk through sections"
+python scripts/lock.py update <AGENT> --step "4 Walk through sections" --from-step "3 Map sections"
 ```
 
 ### Yield while waiting for user input
@@ -201,8 +201,12 @@ Skip the yield only if the session is observably the only agent active
 5. After all sections are confirmed, update the lock and assemble the file:
 
    ```console
-   python scripts/lock.py update <AGENT> --step "5 Write file"
+   python scripts/lock.py update <AGENT> --step "5 Write file" --from-step "4 Walk through sections"
    ```
+
+   (If you yielded between sections via per-section reclaims,
+   `--from-step` is `"4 Walk: <last-section-name>"` instead — whichever
+   step label the lock currently holds.)
 
    Write `~/.github/copilot-instructions.md` in the order defined by the handlers.
 6. Report: "`copilot-instructions.md` written. [N] sections unchanged, [M] sections adapted, [P] sections added."

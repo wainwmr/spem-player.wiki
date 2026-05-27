@@ -71,13 +71,16 @@ run `git diff --check` to catch leftover conflict markers. `git status
 
 ### 6. Implement changes
 
-Four sub-steps with `update --step` between them, so the auto-yield can
-fire at each natural seam.
+Four sub-steps with `update --step` between them. Each call carries
+`--from-step` declaring the step you just finished — the script refuses
+the transition if the lock is not on that step, catching missed
+sub-steps before you can step on a peer's work. See AGENTS-LOCAL §
+Workspace coordination for the full contract.
 
 #### 6a. Implement (test-first)
 
 ```console
-python scripts/lock.py update <AGENT> --step "6a Implement"
+python scripts/lock.py update <AGENT> --step "6a Implement" --from-step "5 Prepare branch"
 ```
 
 Make the minimal changes the valid feedback requires. Test-first: a new
@@ -88,7 +91,7 @@ changes still gets a test that would have caught the issue.
 #### 6b. Tight-loop test
 
 ```console
-python scripts/lock.py update <AGENT> --step "6b Tight test"
+python scripts/lock.py update <AGENT> --step "6b Tight test" --from-step "6a Implement"
 npx vitest run <changed-file>
 ```
 
@@ -97,7 +100,7 @@ Iterate on the affected test file(s) until green.
 #### 6c. Full CI gate
 
 ```console
-python scripts/lock.py update <AGENT> --step "6c Full CI"
+python scripts/lock.py update <AGENT> --step "6c Full CI" --from-step "6b Tight test"
 npm run ci
 ```
 
@@ -109,7 +112,7 @@ tests separately if Playwright tests changed.
 #### 6d. Commit + return to main
 
 ```console
-python scripts/lock.py update <AGENT> --step "6d Commit"
+python scripts/lock.py update <AGENT> --step "6d Commit" --from-step "6c Full CI"
 ```
 
 New commits on top — do not amend pushed commits. One commit per

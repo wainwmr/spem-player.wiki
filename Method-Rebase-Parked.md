@@ -85,14 +85,18 @@ document as you go.
 #### 3a. Checkout
 
 ```console
-python scripts/lock.py update <AGENT> --step "3a Checkout <branch>"
+python scripts/lock.py update <AGENT> --step "3a Checkout <branch>" --from-step "0 Pre-flight"
 git checkout <branch>
 ```
+
+(On the first branch, `--from-step` is `"0 Pre-flight"`. On
+subsequent branches, the prior loop iteration ended with step 3e, so
+`--from-step` is `"3e Next branch"`.)
 
 #### 3b. Rebase
 
 ```console
-python scripts/lock.py update <AGENT> --step "3b Rebase <branch>"
+python scripts/lock.py update <AGENT> --step "3b Rebase <branch>" --from-step "3a Checkout <branch>"
 git rebase origin/main
 ```
 
@@ -114,7 +118,7 @@ If the rebase exits non-zero:
 #### 3c. Squash (if approved in Step 2)
 
 ```console
-python scripts/lock.py update <AGENT> --step "3c Squash <branch>"
+python scripts/lock.py update <AGENT> --step "3c Squash <branch>" --from-step "3b Rebase <branch>"
 git reset --soft origin/main
 git commit -m "<agreed commit message>"
 ```
@@ -130,9 +134,12 @@ conventional commit format used by the project (`feat:`, `fix:`,
 #### 3d. Push
 
 ```console
-python scripts/lock.py update <AGENT> --step "3d Push <branch>"
+python scripts/lock.py update <AGENT> --step "3d Push <branch>" --from-step "3c Squash <branch>"
 git push --force-with-lease origin <branch>
 ```
+
+(If squash was skipped in 3c, use `--from-step "3b Rebase <branch>"`
+instead.)
 
 `--force-with-lease` refuses if the remote branch has been updated since
 your last fetch, preventing silent overwrites. If it fails, investigate
@@ -150,7 +157,7 @@ If more branches remain, mark the boundary so the lock's auto-yield
 fires if a peer is queued:
 
 ```console
-python scripts/lock.py update <AGENT> --step "3e Next branch"
+python scripts/lock.py update <AGENT> --step "3e Next branch" --from-step "3d Push <branch>"
 ```
 
 `update --step` auto-yields if a peer is queued (releasing the lock,
@@ -168,8 +175,11 @@ Verify you are on `main` (`git branch --show-current`). Step 3e returns to
 
 For each branch that aborted with conflicts during step 3, in order:
 
-1. Reclaim the lock:
-   `python scripts/lock.py update <AGENT> --step "5 Resolve <branch>"`.
+1. Reclaim the lock (the prior step depends on whether the loop in
+   step 3 ran to completion; pass `--from-step "3e Next branch"` if
+   step 3 produced conflicts mid-loop, otherwise the prior step is
+   whichever ran last):
+   `python scripts/lock.py update <AGENT> --step "5 Resolve <branch>" --from-step "3e Next branch"`.
 2. Restart the rebase:
    `git checkout <branch>; git rebase origin/main`.
 3. Read both sides of each conflicting hunk — what the parked branch

@@ -21,10 +21,13 @@ not block on it.
 agent needs the workspace, the user pauses `work` and resumes it later.
 
 **Every numbered step below opens with `lock.py update --step "<n
-Title>"`. The update is the auto-yield checkpoint. Skipping it on a
-step that runs a long build or test stalls any queued peer for the
-duration of your build — they wait for the auto-yield that never
-fires.**
+Title>" --from-step "<n-1 Title>"`. This call confirms you have
+completed step n-1 (script refuses with FATAL if the lock is not
+on that step) and yields to any queued peers before step n's work
+begins. Together: it stops peer agents from stepping into a
+half-finished window, and stops you from unknowingly skipping a
+step. See AGENTS-LOCAL § Workspace coordination for the full
+contract.**
 
 ## Steps
 
@@ -85,7 +88,7 @@ is created and held for the rest of the implementation.
 ### 7. Prepare board
 
 ```console
-python scripts/lock.py update <AGENT> --step "7 Prepare board"
+python scripts/lock.py update <AGENT> --step "7 Prepare board" --from-step "6 Create branch"
 ```
 
 Run `ensure-fields` (`method-ensure-board-fields.md`) for the ticket; infer
@@ -95,7 +98,7 @@ Progress. If bundling, move the bundled tickets too.
 ### 8. Write tests (red)
 
 ```console
-python scripts/lock.py update <AGENT> --step "8 Write tests"
+python scripts/lock.py update <AGENT> --step "8 Write tests" --from-step "7 Prepare board"
 ```
 
 Write the tests per Bob's guidance. Run them and confirm they fail. For UI,
@@ -107,7 +110,7 @@ the Ohm grammar bundle.
 ### 9. Write the fix
 
 ```console
-python scripts/lock.py update <AGENT> --step "9 Write fix"
+python scripts/lock.py update <AGENT> --step "9 Write fix" --from-step "8 Write tests"
 ```
 
 Write the minimal code to make the failing tests pass.
@@ -121,9 +124,13 @@ commit. Each sub-step is a yield point.
 #### 10a. Tight-loop test
 
 ```console
-python scripts/lock.py update <AGENT> --step "10a Tight test"
+python scripts/lock.py update <AGENT> --step "10a Tight test" --from-step "9 Write fix"
 npx vitest run <changed-file>
 ```
+
+(Re-entering 10a iteratively: the `--from-step` value remains "9 Write fix"
+on the very first entry, then becomes "10a Tight test" on subsequent
+re-entries within the same iteration loop.)
 
 Run only the test file(s) that exercise the change. Iterate (edit, rerun)
 until green. This is where most cycles happen; the fast feedback loop
@@ -133,7 +140,7 @@ if the iteration took a non-trivial pause, so the auto-yield can fire.
 #### 10b. Full vitest
 
 ```console
-python scripts/lock.py update <AGENT> --step "10b Full vitest"
+python scripts/lock.py update <AGENT> --step "10b Full vitest" --from-step "10a Tight test"
 npm test
 ```
 
@@ -144,7 +151,7 @@ the new red).
 #### 10c. Full CI gate
 
 ```console
-python scripts/lock.py update <AGENT> --step "10c Full CI"
+python scripts/lock.py update <AGENT> --step "10c Full CI" --from-step "10b Full vitest"
 npm run ci
 ```
 
@@ -168,7 +175,7 @@ note about non-byte-identical rebuilds.
 ### 11. Commit
 
 ```console
-python scripts/lock.py update <AGENT> --step "11 Commit"
+python scripts/lock.py update <AGENT> --step "11 Commit" --from-step "10c Full CI"
 ```
 
 One commit per coherent thought — the fix, the tests, a trivial refactor.
@@ -179,7 +186,7 @@ If bundling, loop steps 8 to 11 for each bundled ticket.
 ### 12. Return to main and release the lock
 
 ```console
-python scripts/lock.py update <AGENT> --step "12 Release"
+python scripts/lock.py update <AGENT> --step "12 Release" --from-step "11 Commit"
 git checkout main
 python scripts/lock.py release
 ```

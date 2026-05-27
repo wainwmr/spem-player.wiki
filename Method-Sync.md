@@ -68,7 +68,7 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
 3. Stash uncommitted changes if present.
 
    ```console
-   python scripts/lock.py update <AGENT> --step "3 Stash"
+   python scripts/lock.py update <AGENT> --step "3 Stash" --from-step "2 Claim"
    ```
 
    - Record the hash of the current top stash (if any):
@@ -82,7 +82,7 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
 4. Rebase current branch onto `origin/main`.
 
    ```console
-   python scripts/lock.py update <AGENT> --step "4 Rebase"
+   python scripts/lock.py update <AGENT> --step "4 Rebase" --from-step "3 Stash"
    git rebase origin/main
    ```
 
@@ -95,7 +95,7 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
 6. Push to fork.
 
    ```console
-   python scripts/lock.py update <AGENT> --step "6 Push to fork"
+   python scripts/lock.py update <AGENT> --step "6 Push to fork" --from-step "4 Rebase"
    git push --force-with-lease fork <branch>
    ```
 
@@ -106,7 +106,7 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
 7. Restore stashed changes only if we created one in step 3.
 
    ```console
-   python scripts/lock.py update <AGENT> --step "7 Restore stash"
+   python scripts/lock.py update <AGENT> --step "7 Restore stash" --from-step "6 Push to fork"
    ```
 
    - Query `git stash list` and verify `stash@{0}` has the message `sync auto-stash`.
@@ -122,7 +122,7 @@ Fetch upstream, report state, and mutate: stash, rebase, push, restore.
 8. Check `package-lock.json`.
 
    ```console
-   python scripts/lock.py update <AGENT> --step "8 Check package-lock"
+   python scripts/lock.py update <AGENT> --step "8 Check package-lock" --from-step "7 Restore stash"
    ```
 
    - After the rebase (step 4) and stash restore (step 7), check whether `package-lock.json` changed:

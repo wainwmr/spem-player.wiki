@@ -704,11 +704,19 @@ Inside long lock windows (`work`, `redo-pr`, `publish`, `sync`,
 `revise-user-skill`), the **first action of every numbered step** is:
 
 ```console
-python scripts/lock.py update <AGENT> --step "<n Title>"
+python scripts/lock.py update <AGENT> --step "<n Title>" --from-step "<n-1 Title>"
 ```
 
-The call does three things at once:
+`--from-step` is the step-transition assertion (see below). Always
+pass the previous step's title: on the first `update` after a `claim`,
+that is the step label `claim` recorded. On subsequent updates, it
+is the previous update's step label.
 
+The call does four things at once:
+
+- Verifies the lock's current step equals `--from-step` (when given).
+  If not, the script refuses with a FATAL message and exits 3 — see
+  "Step-transition assertions" below.
 - Updates the lock's `step` field so peers see your live position.
 - Triggers the auto-yield to queued peers when the queue is non-empty:
   stash-and-restore of tracked changes, release, re-claim under the
@@ -727,6 +735,46 @@ Skipping `update --step` on a step that runs a long test or build (for
 example, a 3-minute `npm run ci`) stalls any queued peer for the
 duration, because the auto-yield only fires inside `update --step`.
 The peer feels your skip as a multi-minute wait.
+
+### Step-transition assertions
+
+When you pass `--from-step "<n-1 Title>"` on an `update` call, the
+script checks that the lock's currently-recorded step equals
+`<n-1 Title>` before transitioning. The check refuses an advance from
+step n-1 to step n+1 when step n was never recorded — an indicator
+that you skipped step n (or its recording).
+
+Frame the call this way: **before doing this step's work, call
+`update` declaring which step you just finished. The check protects
+your work from peer agents who would otherwise step in during a
+half-finished window.** It is a gate, not a punishment; the message
+on refusal tells you exactly what to do.
+
+On mismatch:
+
+- Exit code 3 (distinct from 0 success, 1 not-holder, 2 self-deadlock
+  refuse on claim).
+- FATAL message to stderr naming both the expected previous step and
+  the actual current step.
+- Two recovery options spelled out: complete the missed step then
+  retry, or run `lock.py status` to reconcile if the re-entry was
+  inadvertent.
+- Lock state untouched. Queued peers continue to wait (correctly: the
+  holder has not legitimately advanced).
+
+**Trust model.** The check reads the lock state, not the work
+itself. An agent who calls `update --from-step "<n>"` without having
+done step n's work — but having recorded it via a prior `update --step
+"<n>"` — passes the check. This is a deliberate trade-off: agents do
+not currently fake the bell, and the friction of the gate is enough
+to interrupt the autopilot pattern that produces missed steps. If
+artifact-level verification ever becomes necessary, an opt-in
+`--verify <artifact>` extension is the next step.
+
+**Backwards compatibility.** Omitting `--from-step` keeps the
+pre-existing `update` behaviour with no transition check, so methods
+adopt the gate one at a time. New method files added going forward
+should pass `--from-step` on every update.
 
 ### Release on exit
 
@@ -845,6 +893,23 @@ auto-yield at `update --step` handles step boundaries automatically;
 the pressure line is the nudge for when you're inside a long step and
 should look for an early seam.
 
+**Automatic surfacing in helper scripts.** Agent-facing helper scripts
+(`gh_project_helper.py`, `workbench.py`, `sync_tools.py`,
+`update_wiki.py`) call `queue_check.warn()` at startup. If a peer is
+queued, they print a one-line stderr nudge naming the waiter and the
+current holder's step. The check is informational only — no blocking,
+no refusal — so the script's normal output is unchanged. The point is
+deterministic surfacing: agents do not need to remember to call
+`lock.py status`; the helpers they already use for common operations
+check on their behalf. The format:
+
+```text
+KIMI queued, waiting 3m12s; you are on step '<your step>'.
+```
+
+(or, for helpers that don't take `--agent` and so can't say "you",
+`lock held by <holder> on step '<step>'`).
+
 ### Yield-safe working practices
 
 The lock's auto-yield stashes the holder's uncommitted tracked changes
@@ -952,8 +1017,8 @@ should surface the relevant rule if the user is about to violate it.
    `agent_lock` for the walkthrough and write, with the same
    yield-between-rounds pattern as create-copilot.
 5. **Do not remove the `Vera` label from a ticket.** It is permanent.
-   It is set once during `work` (via `method-sub-vera-guidelines.md`)
-   and signals that every future rework cycle on this ticket requires
+   It is set once during `publish` (in the Vera decision) and signals
+   that every future rework cycle on this ticket requires
    Vera sign-off before publish. The label is never cleared — only
    `VERA-NNN.md` (the session checklist) is deleted when the gate
    passes.
@@ -1020,9 +1085,8 @@ Report Mark's recent activity in detail. See `tests-local/method-mark.md`.
 work <issue-number>
 ```
 
-Start work on a ticket. See `tests-local/method-work.md`. After committing
-(step 9), calls `method-sub-vera-guidelines.md` to decide whether to invoke
-Vera before publish.
+Start work on a ticket. See `tests-local/method-work.md`. After committing,
+hands to `publish`.
 
 ```text
 pause work
