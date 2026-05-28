@@ -96,6 +96,7 @@ Handler: none.
 
 2. **`#(...)` lexification edge cases.**
    Item [#65](https://github.com/wainwright1000/spem-tools/issues/65) questions whether the `#` operator on `fraction` has edge cases. While the operator is redundant in this context, verify that removing it does not change parse behavior for any valid input.
+   **Resolved 2026-05-28:** Refactor — `#` is redundant. Probe tests confirmed no parse behavior change across all valid inputs. Removed in branch `andrew/65-ohm-fraction-lexification`.
 
 ## 9. Already tracked
 
