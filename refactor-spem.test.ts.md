@@ -63,6 +63,7 @@ None identified beyond the items listed in Refactor and Investigation.
 ## Investigation items
 
 1. Does the `x.from = 122` mutation on line 27 persist and affect subsequent tests or other test files that import `ranges` from `lily.ts`? Within this file, the mutation happens during the third test; tests 4–6 do not read `.from` directly, but they use `find()` with `x.from <= N` comparisons, so the mutated value (122) participates in those checks. — Item #144.
+   **Resolved 2026-05-28:** False positive — the mutation persists within the file's module instance but does not affect subsequent tests (tests 4-6 search with thresholds 74.5, 108.5, 121.75, all < 122). Other test files are isolated by Vitest's per-file module isolation. The underlying assignment bug is real (Refactor item 1) but causes no cross-test pollution.
 
 ## Already tracked
 
