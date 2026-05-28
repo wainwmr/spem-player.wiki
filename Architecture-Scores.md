@@ -230,7 +230,7 @@ This maps to the Y-coordinate clusters: Soprano is highest (smallest y), Bass is
 
 **Key observation:** The entire SVG is replaced on every choir change. Any DOM modifications (e.g., injected IDs, applied styles) are lost after `setChoir()`.
 
-**Race condition:** `setChoir()` and `setScoreType()` are `async` but the browser does not await `attributeChangedCallback`. Rapid `setAttribute("choir", ...)` calls enqueue multiple concurrent `setChoir()` invocations. Each awaits `import()` independently. Without cancellation, a stale load may overwrite the DOM or fire `music-score-loaded` after a newer load has already completed. Ticket [#391](https://github.com/wainwmr/spem-player/issues/391) tracks the fix: a generation counter in `#loadScore()` that skips DOM manipulation if a newer load has started.
+**Race condition:** `setChoir()` and `setScoreType()` are `async` but the browser does not await `attributeChangedCallback`. Rapid `setAttribute("choir", ...)` calls enqueue multiple concurrent `setChoir()` invocations. Each awaits `import()` independently. Without cancellation, a stale load may overwrite the DOM or fire `music-score-loaded` after a newer load has already completed. See ticket [#391](https://github.com/wainwmr/spem-player/issues/391).
 
 ### Bar detection (getBars)
 

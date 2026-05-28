@@ -702,9 +702,10 @@ the lock; do not mutate the workspace; re-claim cleanly first.
 
 ### Update step inside long lock windows
 
-Inside long lock windows (`work`, `redo-pr`, `publish`, `sync`,
-`sub-vera-gate`, `rebase-parked`, `rebase-pr`, `create-copilot`,
-`revise-user-skill`), the **first action of every numbered step** is:
+Inside long lock windows (`work`, `redo-pr`, `publish`, `publish-merge`,
+`publish-park`, `sync`, `sub-vera-gate`, `rebase-parked`, `rebase-pr`,
+`create-copilot`, `revise-user-skill`), the **first action of every
+numbered step** is:
 
 ```console
 python scripts/lock.py update <AGENT> --step "<n Title>" --from-step "<n-1 Title>" --to-step "<n Title>"
@@ -721,9 +722,10 @@ claim time from the method's `## Steps` section and refuses transitions
 that skip a step. Fails open silently when the step labels are absent
 from the parsed list (method file missing, or labels live in prose
 rather than headings). Opt-in: methods adopt `--to-step` as their step
-labels become reliably parseable. Methods with branching flows
-(`publish` step 7 → 7b vs 8) currently omit `--to-step` until the
-sequence model handles branching.
+labels become reliably parseable. Methods with branching flows split
+into linear child methods (e.g. `publish` step 7 routes to
+`publish-merge` or `publish-park`) so each path is a single linear
+sequence T18 can validate.
 
 The call does four things at once:
 
@@ -1159,9 +1161,12 @@ publish <branch-name>
 
 Open a PR for a branch already pushed to origin: run the Vera
 decision and gate when warranted (the `Vera` label, once set, makes
-the gate mandatory on every future cycle), run the conflict gate
-(trial merge against each open Review PR), then open the PR or park
-the branch. See `tests-local/method-publish.md`.
+the gate mandatory on every future cycle), then run the conflict gate
+(trial merge against each open Review PR). The conflict gate's
+outcome routes to either `publish-merge` (no conflict — open the PR)
+or `publish-park` (conflict — push to fork, park the branch). See
+`tests-local/method-publish.md`, `tests-local/method-publish-merge.md`,
+and `tests-local/method-publish-park.md`.
 
 ```text
 publish-queue [--dry-run]

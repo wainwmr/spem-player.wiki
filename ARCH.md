@@ -89,6 +89,12 @@ They are updated to reflect a change only after it merges. The update is
 prepared while the implementing context is warm and applied post-merge, so it
 is neither premature nor lost.
 
+**Mechanism:** `publish` step 5 writes the intended update into a Workbench
+`Meta/doc` item (`Post-merge: update docs for #NNN`). `method-sub-update-architecture.md`
+is for current-system updates discovered during specification or bug-hunt; it
+does not handle post-merge updates. The project-startup Workbench review applies
+the item to the wiki once the ticket closes.
+
 ### Fields over visible signatures
 
 Where possible, use metadata fields rather than visible signatures to distinguish between agents. When a process systematically produces output (bug hunt reports, ticket creation, automated comments), record the agent in a structured field — for example a GitHub project field, a JSON property in a data file, or a handover block — rather than appending a human-visible `- Kimi` / `- Claude` signature to the content.
@@ -807,7 +813,8 @@ its own commits.
 
 - `method-sub-vera-gate.md` — Vera gate loop (called from publish step 3)
 - `method-sub-update-architecture.md` — architecture-doc capture (called from
-  specify and from the post-merge documentation update)
+  specify and bug-hunt report). Post-merge updates are handled by `publish`
+  step 5 via Workbench items.
 - `method-ensure-board-fields.md` — verify Type/Area/Difficulty on a ticket
 
 ---

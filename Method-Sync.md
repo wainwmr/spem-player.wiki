@@ -1,165 +1,138 @@
 ```text
-report
 sync [--push]
 ```
 
-Synchronise with Mark's repository.
+Synchronise with Mark's repository: fetch upstream, report state, then
+mutate (stash, rebase, push to fork, restore stash, check
+package-lock.json). The read-only first half lives in
+`method-report.md`; sync invokes those steps before claiming the lock.
 
-## report
+## Steps
 
-Fetch upstream and report repository state. No mutation.
+### 1. Run report
 
-### Report steps
+Run `method-report.md` steps 1 through 3 (pre-flight, fetch, intelligence
+report). Step 4 of report is "Stop, do not mutate" — that stop is
+structurally a no-op when invoked from here; sync continues to step 2
+below regardless.
 
-1. Pre-flight.
+### 2. Claim the workspace
 
-   - Verify `origin` and `fork` remotes exist.
-   - Verify `gh` CLI is authenticated for github.com.
-   - Verify current branch is not detached HEAD.
-   - Report uncommitted changes if present.
+First, check and report current state:
 
-2. Fetch.
+```console
+python scripts/lock.py status
+```
 
-   - `git fetch origin`
-   - `git fetch fork`
+Then claim:
 
-3. Repository intelligence report.
+```console
+python scripts/lock.py claim <AGENT> <branch> --method sync --step "2 Claim"
+```
 
-   - Mark's commits on `origin/main` not yet in your branch:
-     `git log --oneline HEAD..origin/main`
+Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT) and
+`<branch>` with the current branch (`git branch --show-current`).
+If the claim fails (exit 1): run `workspace status`, report who holds it,
+and do not proceed.
 
-   - Your open PRs to Mark's repo with review status:
-     `gh pr list --repo wainwmr/spem-player --state open --author @me --json number,title,updatedAt,reviewDecision`
-     Flag any with `CHANGES_REQUESTED`.
+### 3. Stash uncommitted changes if present
 
-   - Branch divergence against your fork:
-     `git rev-list --left-right fork/main...main`
-     Report commits ahead and behind.
+```console
+python scripts/lock.py update <AGENT> --step "3 Stash" --from-step "2 Claim" --to-step "3 Stash"
+```
 
-4. Stop. Do not rebase, stash, or push.
+- Record the hash of the current top stash (if any):
+  `git rev-parse stash@{0} 2>$null` (PowerShell) or `git rev-parse stash@{0} 2>/dev/null` (Bash).
 
-## sync
+- If uncommitted changes exist, push a uniquely identified stash:
+  `git stash push -m "sync auto-stash"`.
 
-Fetch upstream, report state, and mutate: stash, rebase, push, restore.
+- Record the new top stash hash after pushing.
 
-### Sync steps
+### 4. Rebase current branch onto origin/main
 
-1. Run `report` (steps 1-3 above).
+```console
+python scripts/lock.py update <AGENT> --step "4 Rebase" --from-step "3 Stash" --to-step "4 Rebase"
+git rebase origin/main
+```
 
-2. Claim the workspace.
+### 5. Handle rebase failure
 
-   First, check and report current state:
+If rebase exits non-zero, print "Rebase failed. Conflicts detected." and
+the instructions `git rebase --continue` then restore the stash manually.
+**Stop immediately.** Do not push. Do not restore stash automatically.
+Exit with error.
 
-   ```console
-   python scripts/lock.py status
-   ```
+### 6. Push to fork
 
-   Then claim:
+```console
+python scripts/lock.py update <AGENT> --step "6 Push to fork" --from-step "4 Rebase" --to-step "6 Push to fork"
+git push --force-with-lease fork <branch>
+```
 
-   ```console
-   python scripts/lock.py claim <AGENT> <branch> --method sync --step "2 Claim"
-   ```
+- This keeps your fork in sync. Skip this step if you no longer use the fork.
+- If the push fails, stop. Do not restore the stash until the push is resolved.
+  Release the workspace manually once the issue is resolved.
 
-   Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT) and
-   `<branch>` with the current branch (`git branch --show-current`).
-   If the claim fails (exit 1): run `workspace status`, report who holds it,
-   and do not proceed.
+### 7. Restore stashed changes
 
-3. Stash uncommitted changes if present.
+Only if we created one in step 3.
 
-   ```console
-   python scripts/lock.py update <AGENT> --step "3 Stash" --from-step "2 Claim"
-   ```
+```console
+python scripts/lock.py update <AGENT> --step "7 Restore stash" --from-step "6 Push to fork" --to-step "7 Restore stash"
+```
 
-   - Record the hash of the current top stash (if any):
-     `git rev-parse stash@{0} 2>$null` (PowerShell) or `git rev-parse stash@{0} 2>/dev/null` (Bash).
+- Query `git stash list` and verify `stash@{0}` has the message `sync auto-stash`.
+- If it matches, pop it: `git stash pop stash@{0}`.
+- If it does not match (e.g. a pre-existing stash is now at `stash@{0}`), do not pop.
+  Report: "Stash not restored: top of stash list does not match the auto-stash created in step 3."
 
-   - If uncommitted changes exist, push a uniquely identified stash:
-     `git stash push -m "sync auto-stash"`.
+- If `git stash list` is empty, do nothing.
 
-   - Record the new top stash hash after pushing.
+After the stash restore completes (or if no stash was created), continue
+to step 8 before releasing the workspace.
 
-4. Rebase current branch onto `origin/main`.
+### 8. Check package-lock.json
 
-   ```console
-   python scripts/lock.py update <AGENT> --step "4 Rebase" --from-step "3 Stash"
-   git rebase origin/main
-   ```
+```console
+python scripts/lock.py update <AGENT> --step "8 Check package-lock" --from-step "7 Restore stash" --to-step "8 Check package-lock"
+```
 
-5. Handle rebase failure. If rebase exits non-zero, print
-   "Rebase failed. Conflicts detected." and the instructions
-   `git rebase --continue` then restore the stash manually.
-   **Stop immediately.** Do not push. Do not restore stash automatically.
-   Exit with error.
+- After the rebase (step 4) and stash restore (step 7), check whether `package-lock.json` changed:
+  `git diff --name-only HEAD@{1} HEAD | Select-String package-lock.json`
 
-6. Push to fork.
+- If it changed, run `npm install` to sync `node_modules` with the updated lockfile.
+- Report whether `npm install` was run.
 
-   ```console
-   python scripts/lock.py update <AGENT> --step "6 Push to fork" --from-step "4 Rebase"
-   git push --force-with-lease fork <branch>
-   ```
+Then release the workspace:
 
-   - This keeps your fork in sync. Skip this step if you no longer use the fork.
-   - If the push fails, stop. Do not restore the stash until the push is resolved.
-     Release the workspace manually once the issue is resolved.
+```console
+python scripts/lock.py release
+```
 
-7. Restore stashed changes only if we created one in step 3.
+### 9. Report final branch position
 
-   ```console
-   python scripts/lock.py update <AGENT> --step "7 Restore stash" --from-step "6 Push to fork"
-   ```
+### 10. Back up local tooling
 
-   - Query `git stash list` and verify `stash@{0}` has the message `sync auto-stash`.
-   - If it matches, pop it: `git stash pop stash@{0}`.
-   - If it does not match (e.g. a pre-existing stash is now at `stash@{0}`), do not pop.
-     Report: "Stash not restored: top of stash list does not match the auto-stash created in step 3."
+- Run `python C:/Users/Andrew/spem-tools/sync_tools.py --auto-commit --agent <AGENT_NAME> --called-from sync`
+  where `<AGENT_NAME>` is CLAUDE, KIMI, or COPILOT depending on which agent you are.
 
-   - If `git stash list` is empty, do nothing.
+- If the command exits non-zero with a "Warning: 'sync_tools' is already claimed" message,
+  another agent is running concurrently. Report this to the user and skip this step.
 
-   After the stash restore completes (or if no stash was created), continue
-   to step 8 before releasing the workspace.
+- This is a safety net against laptop failure. It is idempotent; if `bye` already ran it,
+  this step completes instantly.
 
-8. Check `package-lock.json`.
+- Report whether changes were detected and committed.
 
-   ```console
-   python scripts/lock.py update <AGENT> --step "8 Check package-lock" --from-step "7 Restore stash"
-   ```
+### 11. Call consequences
 
-   - After the rebase (step 4) and stash restore (step 7), check whether `package-lock.json` changed:
-     `git diff --name-only HEAD@{1} HEAD | Select-String package-lock.json`
+Per `tests-local/method-consequences.md`. Walks what the rebase pulled
+in, surfaces actions / suggested actions / Mark activity, runs any
+auto-actions (currently `npm install` on package-lock change), and
+leaves `seen` advanced at the agent's judgement.
 
-   - If it changed, run `npm install` to sync `node_modules` with the updated lockfile.
-   - Report whether `npm install` was run.
-
-   Then release the workspace:
-
-   ```console
-   python scripts/lock.py release
-   ```
-
-9. Report final branch position.
-
-10. Back up local tooling.
-
-    - Run `python C:/Users/Andrew/spem-tools/sync_tools.py --auto-commit --agent <AGENT_NAME> --called-from sync`
-      where `<AGENT_NAME>` is CLAUDE, KIMI, or COPILOT depending on which agent you are.
-
-    - If the command exits non-zero with a "Warning: 'sync_tools' is already claimed" message,
-      another agent is running concurrently. Report this to the user and skip this step.
-
-    - This is a safety net against laptop failure. It is idempotent; if `bye` already ran it,
-      this step completes instantly.
-
-    - Report whether changes were detected and committed.
-
-11. Call `consequences`.
-
-    Per `tests-local/method-consequences.md`. Walks what the rebase pulled
-    in, surfaces actions / suggested actions / Mark activity, runs any
-    auto-actions (currently `npm install` on package-lock change), and
-    leaves `seen` advanced at the agent's judgement.
-
-    Method chaining: proceed automatically. Do not ask for confirmation.
+Method chaining: proceed automatically. Do not ask for confirmation.
 
 ## Error handling
 

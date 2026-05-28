@@ -103,8 +103,8 @@ Record in the handover document whether the restructure review was triggered and
 This method is referenced from:
 
 - `method-specify.md` — after specification is written.
-- `method-work.md` — step 11 defers to method-publish.md step 0d; not called directly from work.
-- `method-publish.md` — step 0d, arch docs committed after Vera is satisfied and changes are final.
 - `method-bug-hunt-6-report.md` — after the refactor report is written (step 5 architecture update check).
+
+`method-publish.md` step 5 handles post-merge architecture updates via Workbench items rather than calling this sub-method.
 
 In each case, the calling method decides whether cross-cutting knowledge was discovered. This method handles the capture and documentation.

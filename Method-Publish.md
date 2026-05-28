@@ -3,16 +3,23 @@ publish <branch-name>
 ```
 
 Open or update the pull request for a feature branch, and carry it through the
-Vera gate, the documentation prep, the Review queue gate, and the board move.
-Run from the feature branch.
+Vera gate, the documentation prep, and the Review queue gate. Run from the
+feature branch.
 
 `publish` may be called from `method-work.md` or `method-redo-pr.md`, or
 directly by the user. It owns both the Vera decision and the Vera gate.
 
 `publish` claims the workspace lock only around its own mutations — the push
-in step 6, the park backup in step 7, the checkout in step 11. The Vera gate
-manages its own claims. Every claim records the method and step, so the lock
-file shows what is in progress.
+in step 6 and the trial-merge cleanup ahead of step 7. The Vera gate manages
+its own claims. Every claim records the method and step, so the lock file
+shows what is in progress.
+
+At step 7 the method splits in two. The conflict gate's outcome routes to
+either `method-publish-merge.md` (no conflict, open the PR) or
+`method-publish-park.md` (conflict, push to fork and park). Both child
+methods end with `Return to main` and `Retrospective`; the duplication
+is shallow (each tail is a single short step pointing at canonical
+patterns).
 
 ## Steps
 
@@ -133,7 +140,7 @@ the loop), the plain `claim` in step 1 would deadlock against the
 caller's own lock. The CLI would need `claim_or_reuse` exposed as a
 subcommand to handle that cleanly. Tracked as Workbench Item #253.
 
-Exit publish — do not proceed to steps 4-12. When a capable agent later
+Exit publish — do not proceed to steps 4-7. When a capable agent later
 runs `publish <NNN>`, step 1 will detect the existing PR (redo-pr mode) or
 the In Progress ticket (work mode), step 3 will see the `Vera` label, the
 capability check will pass, and the gate will run.
@@ -235,15 +242,15 @@ lock claim needed.
       ```
 
       Exit 0: no conflict; continue to the next Review PR.
-      Exit non-zero: **the candidate is parked** — see step 7b.
+      Exit non-zero: **a conflict has been found** — the merge path is
+      not available; record the conflicting PR number and proceed to
+      step 7's decision below.
 
    e. Clean up the temp ref: `git update-ref -d "refs/tmp/r-<R_num>"`.
 
 4. **No conflicts after all Review PRs are checked.** The workspace is
    still on `main` from step 6 (no checkout in this step); proceed to
-   step 8. Steps 8-10 do not require the feature branch to be checked
-   out (`gh pr create --head <branch>`, `gh pr view`, `gh project
-   item-edit` all take the branch by name).
+   the decision below.
 
 Why `refs/tmp/r-<R_num>` instead of a feature-style branch?
 `merge-tree` needs only a commit-ish, and refs under `refs/tmp/` do not
@@ -251,80 +258,20 @@ appear in `git branch` output or in `branch_tidy`'s view, so they cannot
 collide with real work or leave debris. `git update-ref -d` removes the
 ref unconditionally.
 
-#### 7b. Park on conflict
+#### Decision: route to merge or park
 
-If step 3d found a conflict with PR_R:
+After the procedure above completes (with or without a conflict found):
 
-- Clean up the temp ref(s) created during this run:
+- **No conflict found.** Continue with `method-publish-merge.md` — opens
+  or updates the PR, verifies it, moves the board item to Review, and
+  runs the closing steps (Return to main, Retrospective).
+- **Conflict found** with PR_R. Continue with `method-publish-park.md` —
+  pushes the candidate to fork, sets the `pr park` label, files a
+  Workbench item naming the conflict, and runs the closing steps.
 
-  ```bash
-  git for-each-ref --format='%(refname)' 'refs/tmp/r-*' \
-    | xargs -r -I {} git update-ref -d {}
-  ```
-
-- Push the candidate branch to fork (claim the lock around the push,
-  since it writes a remote ref):
-
-  ```console
-  python scripts/lock.py claim <AGENT> <branch> --method publish --step "7b Park"
-  git push fork <branch>
-  python scripts/lock.py release
-  ```
-
-  `git push` names the branch explicitly; no checkout needed. The
-  workspace stays on `main`.
-
-- Add the `pr park` label to the candidate's ticket:
-  `gh issue edit <NNN> --add-label "pr park" --repo wainwmr/spem-player`.
-- Create a Workbench item: `PR ready: <branch> (#NNN) — conflict with PR #<R_num>`.
-- Skip to step 11; do not open a PR.
-
-The parked branch will be rebased onto `origin/main` periodically by
-`rebase-parked`. Once Mark merges PR_R, the next `rebase-parked` will pull
-the conflicting change into `main`; the rebase will surface the conflict for
-local resolution. After resolution, rerun `publish` — the trial merge will
-then pass.
-
-### 8. Open or update the PR
-
-If the ticket carries a `pr park` label from an earlier deferral, remove it.
-
-Work mode: `gh pr create`, source `wainwmr/spem-player:<branch>`, target
-`main`. The body includes `Fixes #NNN`, so the PR links to the board item and
-closes the ticket on merge.
-
-Redo-pr mode: update the PR body if needed (`gh pr edit <num> --body-file`).
-Post a comment via `gh_safe_post.py` explaining which Vera findings were
-addressed or deferred, and responding to any contested feedback as questions;
-end it with a blank line and `- <Agent>`. Re-request Mark's review. There is
-no reopen; PRs are not closed.
-
-### 9. Verify the PR
-
-`gh pr view <num>` — confirm the PR is open and its description current.
-
-### 10. Move the board item
-
-Set the ticket's Status from In Progress to Review.
-
-### 11. Return to main
-
-```console
-python scripts/lock.py claim <AGENT> <branch> --method publish --step "11 Return to main"
-git checkout main
-python scripts/lock.py release
-```
-
-### 12. Retrospective
-
-Bob reviews the session for process gaps: was anything a one-off glitch or a
-repeatable gap; does any finding warrant retooling a script, method, or skill.
-Create a Meta Workbench item only if retooling is genuinely needed; the goal
-is zero open items.
-
-If the Vera gate ran, also calibrate: how many findings Vera produced, how
-many were genuine, whether any would have shipped undetected. Adjust the
-step 3 indicators if the evidence warrants. No change is a valid outcome.
+Method chaining: invoke the chosen child method immediately. Do not pause
+or ask. The lock is FREE and the workspace is on `main` at this boundary
+(per step 6's release).
 
 ## After Mark merges
 
