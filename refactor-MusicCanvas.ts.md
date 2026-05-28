@@ -233,6 +233,17 @@ Import sites:
 2. Why does `MusicControls.ts` have `#isLooping` guard but `MusicCanvas.ts`
    `play()` does not? Is this an oversight or intentional?
 
+   **Resolved 2026-05-28:** Refactor. Duplicate loops are possible when `play()`
+   is called while already playing (confirmed by probe: 4 iterations vs 2 for
+   single call). However, the only production caller is `setPlaying()`, which is
+   triggered by `attributeChangedCallback` when the `playing` attribute changes
+   to `"true"`. The attribute is set from `index.ts` `handleAudioPlaying()`,
+   which fires only when `MusicControls` dispatches `music-controls-playing` —
+   and `MusicControls.play()` has its own `#isLooping` guard that prevents
+   re-entry. So duplicate loops are not reachable through normal UI interaction.
+   A guard should still be added for defensive consistency. Tracked as board
+   ticket [#245](https://github.com/wainwmr/spem-player/issues/245).
+
 3. Does `#moveToPosition()` cause observable state desync? Direct assignment
    skips `toNum` clamping and event dispatch, but the values from
    `#getMousePos()` / `#getTouchPos()` are already clamped to the drawable
