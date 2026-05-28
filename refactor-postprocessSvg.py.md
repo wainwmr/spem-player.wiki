@@ -117,6 +117,7 @@ Python 3.12+ emits `SyntaxWarning: invalid escape sequence '\p'` on the docstrin
 4. **Heuristic href matching is fragile.**
    Lines 137-145 use substring checks (`"spem words.ly" in href`, `"spem.ly:" in href`) to determine which LilyPond file an anchor references. If file paths change or contain unexpected characters, matching could fail silently.
    Tracked as Item [#135](https://github.com/wainwright1000/spem-tools/issues/135).
+   **Resolved 2026-05-28:** False positive — the space concern was theoretical. The Python file was ported to JavaScript in PR #336; the JS version handles spaces correctly via Node.js path APIs and explicit URL-decode handling. No platform breakage observed.
 
 ## 9. Already tracked
 

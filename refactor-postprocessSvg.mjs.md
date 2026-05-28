@@ -143,7 +143,7 @@ New issues introduced or retained in the JS port:
 - [#349](https://github.com/wainwmr/spem-player/issues/349) — (closed — completed) Restore deduplicate_paths test coverage missed by #336 build-to-JS port. Fixed in PR [#360](https://github.com/wainwmr/spem-player/pull/360); `deduplicatePaths` exported and 8 Vitest cases added in `src/test/postprocessSvgDedup.test.ts` mirroring the original Python tests.
 - [#355](https://github.com/wainwmr/spem-player/issues/355) — (closed — completed) postprocessSvg.mjs shebang breaks Vitest import. Fixed in PR [#360](https://github.com/wainwmr/spem-player/pull/360); shebang removed (file is only imported, never executed standalone).
 - [#356](https://github.com/wainwmr/spem-player/issues/356): postprocessSvg.mjs crashes on malformed anchor href via unprotected decodeURIComponent (Todo)
-- Item [#135](https://github.com/wainwright1000/spem-tools/issues/135): Default words path in postprocessSvg.py contains a space — may break on some platforms (Todo)
+- Item [#135](https://github.com/wainwright1000/spem-tools/issues/135) — (closed — resolved) Default words path in postprocessSvg.py contains a space — may break on some platforms. False positive: Python file ported to JS in PR #336; Node.js handles spaces correctly on all platforms.
 - Item [#136](https://github.com/wainwright1000/spem-tools/issues/136): needsRebuild ignores postprocessSvg.py changes — may produce stale SVG output (Todo)
 - Item [#137](https://github.com/wainwright1000/spem-tools/issues/137): needsRebuild may reuse stale SVG if a previous LilyPond run failed silently (Todo)
 - Item [#205](https://github.com/wainwright1000/spem-tools/issues/205): postprocessSvg.py: writexml may drop XML declaration (Todo)
