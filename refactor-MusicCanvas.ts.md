@@ -249,6 +249,29 @@ Import sites:
    `#getMousePos()` / `#getTouchPos()` are already clamped to the drawable
    area.
 
+   **Resolved 2026-05-28:** False positive. `#moveToPosition()` sets
+   `this.choir`, `this.voicePart`, and `this.bar` directly, bypassing the
+   setters' `toNum()` clamping and `fireEvent()` dispatch. However:
+   - Under normal canvas dimensions, `#getMousePos()` and `#getTouchPos()`
+     return values within the valid ranges (choir 0-7, part 0-4 or `"all"`,
+     bar 0-139), so `toNum()` would produce identical results.
+   - The callers (`#canvasClicked()`, `#touchStarted()`, `#touchMoved()`)
+     immediately fire `music-canvas-click` / `music-canvas-touchstart` /
+     `music-canvas-touchmove`, which `index.ts` handles by calling
+     `setChoir()` / `setPart()` / `setBar()` on global state and updating
+     the canvas attributes. The canvas `attributeChangedCallback` then runs
+     the setters, re-syncing internal state with the same values.
+   - `music-controls-changed` (the event bypassed by `#moveToPosition()`) has
+     no subscribers on the canvas element; the only listener in `index.ts` is
+     attached to `controls`.
+   - For click, no `draw()` occurs between `#moveToPosition()` and the setter
+     re-sync. For touch, `draw()` is called after `#moveToPosition()` but
+     before the setter re-sync, yet the values are identical under normal
+     conditions, so the frame is correct.
+   - Out-of-range values are only possible under degenerate canvas dimensions
+     (<=10px tall or ~0px wide), which was investigated separately in
+   Item [#142](https://github.com/wainwright1000/spem-tools/issues/142).
+
 4. `seek()` uses `dict` (sparse, integer-bar only) instead of `ranges` for
    finding section boundaries. The `ranges` array is the correct data source
    for this operation, per Architecture-Canvas.
