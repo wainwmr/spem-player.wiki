@@ -8,7 +8,8 @@ out with Return-to-main and Retrospective.
 
 Called from `method-publish.md` step 7's decision when the conflict gate
 found no conflict with any open Review PR. The lock is FREE and the
-workspace is on `main` at entry (publish step 6 released after the push).
+workspace is on `main` at entry (publish steps 5-7 do not claim the
+lock; the origin push moves here, into step 8a).
 
 Step numbering continues from publish.md: this method's steps are 8-12,
 matching the original linear publish flow before the split for
@@ -16,7 +17,21 @@ T18-friendly branching.
 
 ## Steps
 
-### 8. Open or update the PR
+### 8. Push to origin and open the PR
+
+#### 8a. Push to origin
+
+```console
+python scripts/lock.py claim <AGENT> <branch> --method publish-merge --step "8a Push to origin"
+git push --force-with-lease origin <branch>
+python scripts/lock.py release
+```
+
+The branch is pushed to origin so `gh pr create` (8b) can reference it.
+No checkout needed; `git push origin <branch>` pushes from the local ref
+without disturbing the working tree, so the workspace stays on `main`.
+
+#### 8b. Open or update the PR
 
 If the ticket carries a `pr park` label from an earlier deferral, remove it.
 

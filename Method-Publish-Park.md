@@ -9,7 +9,8 @@ Retrospective.
 
 Called from `method-publish.md` step 7's decision when the conflict gate
 found a conflict with an open Review PR. The lock is FREE and the
-workspace is on `main` at entry (publish step 6 released after the push).
+workspace is on `main` at entry (publish steps 5-7 do not claim the
+lock; the only remote push for this path lives here, in step 7b).
 
 The parked branch will be rebased onto `origin/main` periodically by
 `rebase-parked`. Once Mark merges the conflicting PR, the next

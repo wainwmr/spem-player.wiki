@@ -173,19 +173,26 @@ Do not edit the wiki here. Refactor reports and architecture pages describe
 `main`; the update is applied after the PR merges, by the project-startup
 Workbench review.
 
-### 6. Push
+### 6. Hand off to the conflict gate
+
+The branch tip must carry every commit (including any Vera-gate fixes)
+before step 7. Confirm with:
 
 ```console
-python scripts/lock.py claim <AGENT> <branch> --method publish --step "6 Push"
-git push --force-with-lease origin <branch>
-git checkout main
-python scripts/lock.py release
+git log origin/main..<branch> --oneline
 ```
 
-The branch must carry every commit, including any Vera-gate fixes, before the
-PR is opened or updated. After the push, return the workspace to `main` so
-the lock-FREE invariant holds. Step 7 (conflict gate) is read-only and does
-not need the lock; the workspace stays on `main` throughout.
+Step 7's conflict gate is read-only and operates on the local branch
+tip. No push is needed at this point — the origin push (if step 7 routes
+to merge) lives in `method-publish-merge.md` step 8a; the fork push (if
+it routes to park) lives in `method-publish-park.md` step 7b. The
+workspace stays on `main` throughout step 7.
+
+This split exists because publish step 6 used to push to origin
+unconditionally. When the conflict gate then found a conflict and routed
+to park, the branch was left on both origin and fork — a loose end that
+neither child method owned. Moving the push into the children removes
+the dual-state.
 
 ### 7. Conflict gate
 
