@@ -163,6 +163,15 @@ Parameters are implicitly typed. Add explicit types: `constructor(duration: stri
 
 The dotted duration formula `this.sfths * (2 - 0.5 ** this.dotted.length)` was fixed for double-dot in [#229](https://github.com/wainwmr/spem-player/issues/229). Verify correctness for triple dots and beyond. Does the LilyPond source contain any triple-dotted notes?
 
+**Resolved 2026-05-28:** False positive. The formula is mathematically correct for all dot counts:
+- Single dot: `2 - 0.5^1 = 1.5` ✓
+- Double dot: `2 - 0.5^2 = 1.75` ✓
+- Triple dot: `2 - 0.5^3 = 1.875` ✓
+
+All results are exact in IEEE 754 binary floating point because `0.5^n` is always a power of 2, and base `sfths` values are powers of 2. For triple dot, `sfths * 1.875` = `sfths * 15/8`, which is exact for all base durations (1, 2, 4, 8, 16, 32, 64, 128, 256). Accumulation in `lily.ts` (`pos += sfths / 128`) is also exact because all terms are binary fractions with denominator at most 1024.
+
+Probe confirmed: no rounding error across any base duration or dot count, and accumulation across a full bar is exact. The LilyPond source (`spem.ly`) contains no triple-dotted notes — only single dots (`\breve.`).
+
 ### 2. Duration switch coverage
 
 The `Duration` switch covers `\longa`, `\breve`, `1`, `2`, `4`, `8`, `16`, `32`, `64`. Are there other duration values in the LilyPond source that are not handled? If so, they would silently produce `sfths = 0`.
