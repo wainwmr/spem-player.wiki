@@ -31,6 +31,8 @@ Scripts that support the workflow live in `scripts/` and `~/.local/bin/`.
 - [Pause Work](Method-Pause-Work) — suspend a work session with a WIP commit and release the workspace lock
 - [Resume Work](Method-Resume) — reclaim the workspace and return to a paused feature branch
 - [Publish](Method-Publish)
+- [Publish Merge](Method-Publish-Merge) — continue publish on the no-conflict path (PR open, board move, retro)
+- [Publish Park](Method-Publish-Park) — continue publish on the conflict path (push to fork, park)
 - [Publish Queue](Method-Publish-Queue) — plan a sweep of all parked branches; conflict-gate trial merge per PR; reorder Mark's Review column
 - [Bug Hunt (per file)](Method-Bug-Hunt-Per-File)
 - [Bug Hunt (group)](Method-Bug-Hunt-Group)
@@ -64,6 +66,7 @@ Scripts that support the workflow live in `scripts/` and `~/.local/bin/`.
 - [Update Architecture Doc](Method-Sub-Update-Architecture) — capture cross-cutting architectural knowledge
 - [Vera Gate](Method-Sub-Vera-Gate) — sub-method invoked by publish for Vera-labelled tickets
 - [Redo PR](Method-Redo-Pr) — reopen and rework a rejected PR
+- [Report](Method-Report) — read-only fetch and report half of the old sync method
 - [Create Copilot](Method-Create-Copilot)
 - [Revise User Skill](Method-Revise-User-Skill)
 - [Review Session Errors](Method-Review-Session-Errors) — harvest tooling bugs and process gaps before session end
