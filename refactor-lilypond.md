@@ -167,8 +167,7 @@ No missing files were detected in any variant. A full bar-by-bar count was not p
 ## Investigation items
 
 1. **OUP edition purpose.**
-**Investigation document:** `scripts/investigations/lilypond-oup-edition-purpose.md` (status: unprocessed) The OUP edition occupies 20 source files, 16 generated SVGs, and 1 lyric file (37 files total, ~220 KB), yet it is never built by default, never parsed, and never loaded. Was it intended as a future feature? Should it be deleted, or should the UI be extended to support edition switching? Investigation needed: check GitHub issues and project board for edition-switching tickets.
-**Tracked:** Item [#56](https://github.com/wainwright1000/spem-tools/issues/56)
+**Resolved 2026-05-27:** Refactor. The OUP edition is the original score set that existed before the Hugh Keyte edition was added. Commit `748704b` (2025-09-21) reorganised `src/lilypond/` by moving the existing flat files into `OUP/` and adding new `Hugh Keyte/` files. OUP is therefore dead code, not future work. Disposition (delete vs wire up) is tracked in board ticket [#193](https://github.com/wainwmr/spem-player/issues/193). No edition-switching UI tickets exist. Item [#56](https://github.com/wainwright1000/spem-tools/issues/56).
 
 2. **Bar check count gap.**
 **Resolved 2026-05-27:** False positive. The 37-marker difference is editorial annotation density, not structural divergence. When mapped correctly (HK IA→OUP I, IB→II, etc.), OUP has fewer `\barNumberCheck` verification markers but identical note durations and bar structure. The parser ignores `\barNumberCheck` entirely (`BarCheck` semantic action is empty). Item [#58](https://github.com/wainwright1000/spem-tools/issues/58).
