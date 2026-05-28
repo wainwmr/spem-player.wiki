@@ -88,6 +88,7 @@ None identified beyond the items listed in Refactor and Investigation.
 ## Investigation items
 
 1. Does `MusicCanvas.ts` ever fire `music-canvas-hover` with out-of-bounds `pos.part` or negative `pos.bar`? If so, `MusicCanvasWatcher.ts` displays `"Bar NaN"` or `"undefined"`. — Item #142.
+   **Resolved 2026-05-28:** Refactor — `#getMousePos` lacks clamps on `part` and `bar`. `part` can become `NaN` (division by zero) or negative (negative denominator); `bar` can exceed 139 or become `Infinity`/`NaN` if `rect.width` approaches zero. Normal canvas dimensions prevent these values. Add defensive clamping to match the existing `choir` guard.
 
 2. Why do fake-timer tests (`adds hide class after timeout expires`, `does not repeatedly hide after timeout fires once`) still take 1-2 s despite `vi.useFakeTimers()`? Expected near-instant execution. — Item #143.
 
