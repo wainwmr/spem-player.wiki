@@ -151,6 +151,7 @@ No syntax errors. File encoding is ASCII with CRLF line terminators. ESLint igno
 3. **`needsRebuild` uses old SVG if previous LilyPond run failed (lines 83-90).**
    If LilyPond fails to generate an SVG but an old one exists, the next run will skip rebuilding if the `.ly` mtime is not newer than the old SVG. Could hide persistent build failures.
    Tracked as Item [#137](https://github.com/wainwright1000/spem-tools/issues/137).
+   **Resolved 2026-05-28:** Tooling bug — filed as board ticket [#394](https://github.com/wainwmr/spem-player/issues/394). Fix: delete SVG on Lilypond failure before exiting, matching the postprocessor failure pattern (PR #362).
 
 4. **`needsRebuild` skips un-post-processed SVG after postprocessSvg.py failure.**
    If LilyPond succeeds but `postprocessSvg.py` fails, the SVG exists with a recent mtime. On the next run, `needsRebuild` returns `false` because the `.ly` mtime is not newer than the SVG. The un-post-processed SVG is then skipped forever (until the `.ly` file changes). Verify whether un-post-processed SVGs cause user-visible rendering issues.
