@@ -176,6 +176,11 @@ Probe confirmed: no rounding error across any base duration or dot count, and ac
 
 The `Duration` switch covers `\longa`, `\breve`, `1`, `2`, `4`, `8`, `16`, `32`, `64`. Are there other duration values in the LilyPond source that are not handled? If so, they would silently produce `sfths = 0`.
 
+**Resolved 2026-05-28:** Refactor. No valid duration values fall through the switch.
+- The Ohm grammar (`ly-grammar.ohm` line 51) restricts `duration` to exactly the 9 values handled by the switch: `("\\longa" | "\\breve" | "64" | "32" | "16" | "8" | "4" | "2" | "1") "."*`.
+- The LilyPond source (`spem.ly` and included files) was searched for `\maxima`, `128`, and other potential duration values. No unhandled durations were found.
+- The default case (`sfths = 0`) is unreachable through normal parsing but is not safe: a note with `sfths = 0` would not advance the bar position in `lily.ts`, silently corrupting timing for all subsequent notes in the bar. The default case should throw an error instead of silently defaulting to zero.
+
 ## 9. Already tracked
 
 - [#229](https://github.com/wainwmr/spem-player/issues/229) — (closed — completed) fixed double-dot duration formula.
