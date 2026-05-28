@@ -39,7 +39,7 @@ Part "all" loads a pre-mixed default track (`default.mp3`). Individual parts loa
 3. Call `await this.audio.play()`.
 4. Start a `requestAnimationFrame` loop that polls `audio.currentTime` and updates the global bar position via `getBarFromTime()`.
 
-**Error handling gap:** `await this.audio.play()` can throw if autoplay is blocked or the network fails. There is no `try/catch`, so the loading spinner stays visible indefinitely. See [#180](https://github.com/wainwmr/spem-player/issues/180).
+**Error handling:** `await this.audio.play()` can throw if autoplay is blocked or the network fails. A `try/catch` block resets the loading spinner and shows the play icon when `play()` rejects. Fixed in [#180](https://github.com/wainwmr/spem-player/issues/180).
 
 ### Playback loop
 
@@ -211,7 +211,7 @@ All five custom elements extend `MusicElement` (`src/ts/MusicElement.ts`), which
 
 ### Autoplay blocking (#180)
 
-Browsers block autoplay until the user has interacted with the page. The current code does not handle `audio.play()` rejection, leaving the UI in a loading state. A fix must catch the rejection and reset the UI.
+Browsers block autoplay until the user has interacted with the page. The code handles `audio.play()` rejection with a `try/catch` block that resets the loading spinner and shows the play icon. Fixed in [#180](https://github.com/wainwmr/spem-player/issues/180).
 
 ### Bar input NaN handling (#184)
 

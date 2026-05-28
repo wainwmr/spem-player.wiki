@@ -92,7 +92,7 @@ However, all user-facing entry points clamp before reaching the component: `inde
 
 - [#176](https://github.com/wainwmr/spem-player/issues/176) — (closed — completed) getBarFromTime and getTimeFromBar return 0 at final boundary, breaking audio sync at end of piece (Todo)
 - [#298](https://github.com/wainwmr/spem-player/issues/298) — (closed — completed) Centre playhead on current note (In Progress)
-- Item [#60](https://github.com/wainwright1000/spem-tools/issues/60) — (Todo) Audio load failure handling (Spem, Todo)
+- Item [#60](https://github.com/wainwright1000/spem-tools/issues/60) — (closed — completed) Audio load failure handling — **False positive.** Fixed in ticket [#180](https://github.com/wainwmr/spem-player/issues/180) (commit `e348d81`). `try/catch` around `audio.play()` resets the spinner on rejection.
 - Item [#121](https://github.com/wainwright1000/spem-tools/issues/121) — (closed — completed) Bar input clamps to 137 but bar 139 is valid (closed — superseded by [#315](https://github.com/wainwmr/spem-player/issues/315))
 - Item [#138](https://github.com/wainwright1000/spem-tools/issues/138) — (Todo) barCount uses Math.floor(barCount) - 1 in processLilypond — the -1 subtraction is undocumented
 - [#315](https://github.com/wainwmr/spem-player/issues/315) — (closed — completed) bar input clamps to 137 but valid maximum is 139 (Todo)
