@@ -42,7 +42,16 @@ fix normally.
    (`wiki/refactor-<filename>.md`) and find the matching investigation item.
    Read the **Location** and **Observation** fields.
 
-4. **Gather evidence.** Run the trace the prompt asks for:
+4. **Read the architecture page.** Look up the source file in
+   `wiki/Architecture.md` (Related files column). Read the matching
+   architecture sub-page if one exists. Note known bugs, fragility notes,
+   DOM lifecycle constraints, and cross-cutting implications that may affect
+   how you design the probe or interpret the evidence.
+
+   If the source is a build script (`build/*`) or test file (`src/test/*`)
+   and no architecture page is listed, skip this step.
+
+5. **Gather evidence.** Run the trace the prompt asks for:
    - Grep or read the source file at the stated location.
    - Run existing tests if they exercise the relevant path
      (`npx vitest run src/test/<file>` — no workspace lock needed).
@@ -52,7 +61,7 @@ fix normally.
    If the evidence requires a temporary instrumented file, write it to
    `probes/` (excluded from git). Delete it when done.
 
-5. **Write a conclusion.**
+6. **Write a conclusion.**
 
    Use the same 5-bucket taxonomy as `wiki/Bug-Hunt-Outcomes.md`. The
    investigation resolves a Workbench item that bug hunt classified as
@@ -85,7 +94,7 @@ fix normally.
    (Issues, Tickets, and Items > Bug definition). If the finding does not meet
    it, downgrade to `Tooling bug`, `Refactor`, or `False positive`.
 
-6. **Record the outcome.**
+7. **Record the outcome.**
 
    a. Close the Workbench item with the conclusion in the body:
 
@@ -128,7 +137,7 @@ fix normally.
       filed. The outcome is recorded in the refactor report and the closed
       Workbench item only.
 
-7. **Commit the report update.**
+8. **Commit the report update.**
 
    Claim the workspace lock to prevent conflict with a concurrent `update_wiki.py` run.
 
@@ -155,7 +164,7 @@ fix normally.
    python scripts/lock.py release
    ```
 
-8. **Update HANDOVER.** Note the investigation item number, the conclusion
+9. **Update HANDOVER.** Note the investigation item number, the conclusion
    (Bug / Tooling bug / Refactor / False positive / Inconclusive), and whether
    a board ticket or refactor report update was produced.
 
