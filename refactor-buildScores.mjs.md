@@ -146,6 +146,7 @@ No syntax errors. File encoding is ASCII with CRLF line terminators. ESLint igno
 2. **`needsRebuild` ignores postprocessSvg.py changes (lines 83-90).**
    If `postprocessSvg.py` is modified but `.ly` files are unchanged, SVGs will not be rebuilt because only `.ly` mtime is checked. Could lead to stale output.
    Tracked as Item [#136](https://github.com/wainwright1000/spem-tools/issues/136).
+   **Resolved 2026-05-28:** Tooling bug — filed as board ticket [#393](https://github.com/wainwmr/spem-player/issues/393). Fix: include `build/postprocessSvg.mjs` mtime in `needsRebuild` check.
 
 3. **`needsRebuild` uses old SVG if previous LilyPond run failed (lines 83-90).**
    If LilyPond fails to generate an SVG but an old one exists, the next run will skip rebuilding if the `.ly` mtime is not newer than the old SVG. Could hide persistent build failures.
