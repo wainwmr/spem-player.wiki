@@ -197,6 +197,11 @@ not match the actual runtime config shape (which includes `recording`,
 `recording_label`, `intro_beats`, `bartime`, `barno`, and `choirs` as a
 `string[][]`). The type is not imported by any module.
 
+**Resolved 2026-05-28:** Confirmed — no source file imports or uses the `Config`
+type. It should be removed. Related: `public/spem.json` is also dead data (see
+Item [#161](https://github.com/wainwright1000/spem-tools/issues/161) and
+refactor-json.md item B).
+
 **Recommended fix:** remove the unused type, or update it to match the actual
 `config.ts` export shape.
 
@@ -405,3 +410,4 @@ needs to be time of a 64th note.
 - Item [#125](https://github.com/wainwright1000/spem-tools/issues/125) — (closed — completed) toNum() without max allows negative bar values to propagate before clamping
 - Item [#157](https://github.com/wainwright1000/spem-tools/issues/157) — (closed — completed) toNum() treats max===0 as no-max — latent clamping bug
 - Item [#130](https://github.com/wainwright1000/spem-tools/issues/130) — (Todo) HDSQTIME hardcodes ALC tempo calculation for all recordings.
+- Item [#161](https://github.com/wainwright1000/spem-tools/issues/161) — (closed) `spem.json` and `Config` type appear unused. **Resolved 2026-05-28:** Refactor. `Config` type is exported but never imported; `spem.json` is dead data served into the void.
