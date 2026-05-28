@@ -116,7 +116,7 @@ Coverage run on `main.test.ts` reports 0% for `index.ts` (the file is not instru
 
    `setRecording()` updates `controls` but not `score` or `canvas`. This means toggling recording does not update score labels or canvas state. May be the root cause of [#237](https://github.com/wainwmr/spem-player/issues/237) (score displays ALC labels when CotE is selected). Verify whether `score.setAttribute("recording", ...)` and `canvas.setAttribute("recording", ...)` are missing or intentionally omitted.
 
-   Item [#182](https://github.com/wainwright1000/spem-tools/issues/182)
+   **Resolved 2026-05-28:** Bug. `setRecording()` omits `score.setAttribute("recording", ...)` and `canvas.setAttribute("recording", ...)`, inconsistent with `setChoir()`, `setPart()`, and `setBar()`. Additionally, `MusicScore.observedAttributes` does not include `"recording"`, so the score never reacts to recording changes even if propagated. This is the root cause of ticket [#237](https://github.com/wainwmr/spem-player/issues/237) (score displays ALC labels when CotE is selected after initial load). Item [#182](https://github.com/wainwright1000/spem-tools/issues/182).
 
 2. **loop() never finishes comment**
 
@@ -148,6 +148,6 @@ Board tickets:
 Workbench items:
 
 - Item [#156](https://github.com/wainwright1000/spem-tools/issues/156) — (Todo) config.choirs[0] hardcoding
-- Item [#182](https://github.com/wainwright1000/spem-tools/issues/182) — (Todo) setRecording does not propagate to score or canvas
+- Item [#182](https://github.com/wainwright1000/spem-tools/issues/182) — (closed 2026-05-28) setRecording does not propagate to score or canvas
 - Item [#183](https://github.com/wainwright1000/spem-tools/issues/183) — (Todo) loop() never finishes after playing to end
 - Item [#213](https://github.com/wainwright1000/spem-tools/issues/213) — (Todo) index.ts: URL parameter split on '=' truncates values containing '='
