@@ -707,13 +707,23 @@ Inside long lock windows (`work`, `redo-pr`, `publish`, `sync`,
 `revise-user-skill`), the **first action of every numbered step** is:
 
 ```console
-python scripts/lock.py update <AGENT> --step "<n Title>" --from-step "<n-1 Title>"
+python scripts/lock.py update <AGENT> --step "<n Title>" --from-step "<n-1 Title>" --to-step "<n Title>"
 ```
 
 `--from-step` is the step-transition assertion (see below). Always
 pass the previous step's title: on the first `update` after a `claim`,
 that is the step label `claim` recorded. On subsequent updates, it
 is the previous update's step label.
+
+`--to-step` is the sequence-aware assertion (T18). Pass the same value
+as `--step`. `lock.py` consults the ordered step list recorded at
+claim time from the method's `## Steps` section and refuses transitions
+that skip a step. Fails open silently when the step labels are absent
+from the parsed list (method file missing, or labels live in prose
+rather than headings). Opt-in: methods adopt `--to-step` as their step
+labels become reliably parseable. Methods with branching flows
+(`publish` step 7 → 7b vs 8) currently omit `--to-step` until the
+sequence model handles branching.
 
 The call does four things at once:
 

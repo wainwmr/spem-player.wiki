@@ -273,19 +273,19 @@ git checkout <branch>
 Write a failing test that catches the defect.
 
 ```console
-python scripts/lock.py update <AGENT> --step "5b Green" --from-step "5a Red"
+python scripts/lock.py update <AGENT> --step "5b Green" --from-step "5a Red" --to-step "5b Green"
 ```
 
 Write the minimal fix and run the full test suite for regressions.
 
 ```console
-python scripts/lock.py update <AGENT> --step "5c Commit fix" --from-step "5b Green"
+python scripts/lock.py update <AGENT> --step "5c Commit fix" --from-step "5b Green" --to-step "5c Commit fix"
 ```
 
 Commit, one commit per finding, message `fix: <short description> (Vera NNN-NN)`.
 
 ```console
-python scripts/lock.py update <AGENT> --step "5d Update synthesis" --from-step "5c Commit fix"
+python scripts/lock.py update <AGENT> --step "5d Update synthesis" --from-step "5c Commit fix" --to-step "5d Update synthesis"
 ```
 
 Set the finding's Resolution to `addressed (commit <hash>)` in
