@@ -26,7 +26,9 @@ from git). Never acquire the workspace lock for evidence-gathering alone.
 
 If the investigation confirms a bug and you want to write a fix, that is a
 separate `work <N>` task. Release the investigation as concluded and queue the
-fix normally.
+fix normally. Do not apply the "fix small things now" rule to
+investigation findings — a refactor belongs in the refactor report, not
+in a code commit.
 
 ## Steps
 

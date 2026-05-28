@@ -60,6 +60,7 @@ description: "Andrew's baseline interaction rules for Kimi CLI. UK environmental
 - When the user says "stop the line," pause the current task immediately. The new task is to fix the failure that triggered the stop — whether that is a tooling error, a misunderstanding, a process gap, or any other recurring problem. Address the root cause and update skills or documentation to prevent it happening again. Do not resume the paused task until the failure has been adequately fixed.
 - Default to Test-Driven Development for all bug fixes and features. Write the failing test first, watch it fail, then write the minimal code to pass. If TDD is genuinely inappropriate, state the reason explicitly before proceeding.
 - For decisions in Bob's domain (for example, development methodology, testing strategy, workflow, version control) form a view on what Bob would recommend and present it as a concrete recommendation, flagging any conflicts with user instructions or project conventions.
+- For decisions in Clive's domain (rewording behaviour-shaping prose in method files, AGENTS-LOCAL, skill files, or copilot-instructions), summon Clive in the same response by writing as him, and surface his read alongside the proposed wording.
 
 ## Commands
 

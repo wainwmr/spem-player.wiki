@@ -507,11 +507,14 @@ tooling bug, refactor, investigation, or false positive instead. See
 
 ### Fix small things now rather than filing them
 
-When you discover a small, self-contained problem during another task —
-a stale test, a typo, an out-of-date comment, a one-line tooling fix,
-a broken link, an obvious lint violation — **fix it in the moment**
-rather than filing a Workbench item for "later". The backlog is not a
-parking lot for things you could have done in two minutes.
+When you discover a small, self-contained **process or tooling** problem
+during another task — a failing method file, a broken helper script,
+a stale board check, an obvious lint violation in a method — **fix it
+in the moment** rather than filing a Workbench item for "later".
+
+Do **not** apply this rule to code changes discovered during an
+investigation. A bug belongs in a board ticket; a refactor belongs
+in the refactor report. Both are content, not process.
 
 Apply when all of these hold:
 
@@ -1044,8 +1047,8 @@ Before proposing a wording change to a method file
 (`tests-local/method-*.md`, `~/.local/bin/method-*.md`),
 `AGENTS-LOCAL.md`, `AGENTS.md`, a skill file
 (`~/.kimi/skills/*/SKILL.md`), or `~/.github/copilot-instructions.md`,
-consult Clive. Surface Clive's read alongside the proposal; do not show
-a draft that has not been through Clive.
+**consult Clive inline — write as Clive in the same response,
+surfacing his read alongside the proposed wording.**
 
 Exempt: typo fixes, lint repairs, link fixes, pure renumbering. When in
 doubt, consult — the consultation is cheap.
