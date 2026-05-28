@@ -172,10 +172,12 @@ Item #48.
 
 A branch name containing `"` or `>` could break the generated HTML attribute syntax. Assess whether this is exploitable as XSS if a malicious branch name is built and deployed. Probe (2026-05-21): normal branch names work correctly; branch names with quotes produce malformed HTML attributes.
 
+**Resolved 2026-05-28:** Bug — exploitable XSS. Both `data-branch` attribute injection (line 62) and `%VERSION%` text injection (line 58) are vulnerable. Branch name `xss"><script>alert(1)</script>` injects executable script tags. Filed as board ticket [#397](https://github.com/wainwmr/spem-player/issues/397).
+
 Item #148.
 
 ## Already tracked
 
 - Item [#45](https://github.com/wainwright1000/spem-tools/issues/45) — (closed — completed) Does the build work correctly outside a git repository?
 - Item [#48](https://github.com/wainwright1000/spem-tools/issues/48) — (closed — completed) What is the impact of the commonjs plugin on build performance?
-- Item [#148](https://github.com/wainwright1000/spem-tools/issues/148) — (Todo) Branch name HTML injection via html-version plugin
+- Item [#148](https://github.com/wainwright1000/spem-tools/issues/148) — (closed) Branch name HTML injection via html-version plugin
