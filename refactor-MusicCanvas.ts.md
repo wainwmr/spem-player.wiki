@@ -307,9 +307,13 @@ Import sites:
   MusicCanvas.ts play() lacks isLooping guard — duplicate rAF loops possible
 - Item [#155](https://github.com/wainwright1000/spem-tools/issues/155) — (Todo)
   Does moveToPosition() in MusicCanvas.ts cause observable state desync?
-- Item [#156](https://github.com/wainwright1000/spem-tools/issues/156) — (Todo)
-  config.choirs[0] hardcoding — latent divergence risk if recording choir counts
-  differ
+- Item [#156](https://github.com/wainwright1000/spem-tools/issues/156) —
+  (closed) config.choirs[0] hardcoding — latent divergence risk if recording
+  choir counts differ. **Resolved 2026-05-28:** Refactor. Confirmed no caller
+  uses recording-specific counts; all hardcode `config.choirs[0].length`. A
+  guard is warranted for defensive consistency. Related user-visible symptom
+  (controls dropdown showing ALC names for CotE) filed as board ticket
+  [#398](https://github.com/wainwmr/spem-player/issues/398).
 - Item [#158](https://github.com/wainwright1000/spem-tools/issues/158) — (Todo)
   fireEvent() called on every attribute change — rapid-fire event storm under
   held keys

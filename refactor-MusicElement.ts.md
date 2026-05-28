@@ -235,7 +235,7 @@ var position: Position = pos ? pos : { ... };
 
 ### A. config.choirs[0] hardcoding — latent divergence risk
 
-**Status:** unprocessed
+**Status:** Resolved 2026-05-28 — Refactor.
 
 Both ALC and CotE currently define 8 choirs, so `config.choirs[0].length` and
 `config.choirs[1].length` are equal. If a future recording has a different
@@ -243,8 +243,14 @@ choir count, `setChoir()` and all code that iterates over
 `config.choirs[0].length` (including `MusicCanvas.ts` and `MusicControls.ts`)
 will behave incorrectly for that recording.
 
-**What would confirm this:** add a test config with unequal choir counts and
-run the full test suite.
+**Confirmed:** No caller uses recording-specific choir counts
+(`config.choirs[this.recording].length`); all callers hardcode
+`config.choirs[0].length`. A guard is warranted — callers should use
+`config.choirs[this.recording]` for defensive consistency. Spem in alium is
+structurally fixed at 8 choirs, so divergence is impossible for this piece;
+the hardcoding is latent, not a currently reachable bug. A related user-visible
+symptom (controls dropdown showing ALC names for CotE) was filed as board
+ticket [#398](https://github.com/wainwmr/spem-player/issues/398).
 
 ### B. Async reconnect race during #init()
 
