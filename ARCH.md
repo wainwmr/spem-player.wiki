@@ -141,14 +141,22 @@ The startup sequence has two layers: **boot** (cross-project) and **project star
 
 **Project startup** (`tests-local/method-project-startup.md`):
 
-1. Start pytest script tests in background.
-2. Run `sync` (fetch origin, rebase onto `origin/main`, push to fork).
-3. Run `branch_tidy.py` (dry run).
-4. Run `ticket-status`.
-5. Review Workbench items.
-6. Run `apply_board_status.py` to refresh wiki report annotations.
-7. Synthesise briefing for user (sync state, Mark activity, PR status, board state, branch tidy, Workbench, bug hunt queue).
-8. Wait for script test results and report.
+1. Gather: `python scripts/op.py boot-data` writes
+   `temp/<AGENT>/startup-data.json` with six read-only data sources
+   (lock_status, workbench, mark_activity, ticket_status,
+   branch_tidy, bug_hunt_next). Pre-flight: run `sync` first if main
+   is behind origin. Mutating gathers (sync itself, refactor-report
+   wiki commit) are intentionally separate methods, invoked when the
+   artifact indicates they are warranted.
+2. Read project documentation (`doc/CONTRIBUTING.md`, `doc/TESTING.md`,
+   `doc/BUILD.md`).
+3. Start pytest script tests in background (two suites).
+4. Workbench triage: do-and-close PR-subtype items; list fix-subtype
+   items oldest-first; triage unset-subtype items.
+5. Synthesise briefing for user (priority order: lock state →
+   actions required → upstream → PR status → tickets → branch tidy →
+   fix items → Mark activity → bug-hunt queue → unset items).
+6. Wait for script test results and report.
 
 Startup is the user's first interaction with the project in a session. It ensures the workspace is clean, the board is current, and the agent has full context before doing work.
 
@@ -1026,10 +1034,13 @@ The new step 3 structure:
 
 ### Project Startup Check
 
-`method-project-startup.md` Step 8:
+`method-project-startup.md` synthesis (step 5, sub-item 9):
 
-1. Run `scripts/rerank_bughunt.py`.
-2. Report the next three targets (lowest priority, empty status).
+1. The artifact's `bug_hunt_next` field already lists the top three
+   targets (read of `bughunt-queue.json`).
+2. Run `scripts/rerank_bughunt.py` manually if priorities look stale.
+   `rerank_bughunt.py` is mutating (rewrites priorities + reasons in
+   the queue file) so it does not run inside `boot-data`.
 
 The script rewrites all priorities and reasons from canonical sources every time it runs. There is no conditional skip — the cost of running the script is negligible compared to the context cost of reasoning about whether the queue is stale.
 

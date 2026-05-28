@@ -13,7 +13,10 @@ when context is tight or the user explicitly asks for the script.
 
 ## When to call
 
-- At project startup (step 8 of `method-project-startup.md`).
+- Manually after project-startup, if the `bug_hunt_next` field in the
+  boot-data artifact looks stale. (Project-startup itself reads the
+  current queue but does not re-rank — rerank is mutating, and the
+  read-only boot-data gather intentionally excludes it.)
 - After completing a bug hunt, if priorities look wrong.
 - After adding new targets.
 - Whenever the user runs `rerank queue`.

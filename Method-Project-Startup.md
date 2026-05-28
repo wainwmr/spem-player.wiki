@@ -1,85 +1,103 @@
 ```text
 project-startup
+```
 
-Run project-specific startup checks for the Spem Player project.
+Run project-specific startup checks for the Spem Player project. Two
+phases: a script does the brainless info-gather; the agent synthesises a
+briefing from the artifact.
 
 <!-- markdownlint-disable MD007 MD029 -->
 
 ## Steps
 
-0. Read project documentation.
+### 1. Gather
 
-   - `doc/CONTRIBUTING.md` — contribution guidelines, git strategy, PR conventions.
-   - `doc/TESTING.md` — test conventions, running the suite, local tooling tests.
-   - `doc/BUILD.md` — build instructions for scores and bundles.
+```console
+python scripts/op.py boot-data
+```
 
-1. Start Pytest script tests in background.
+Writes `temp/<AGENT>/startup-data.json` with six data sources:
+`lock_status`, `workbench`, `mark_activity`, `ticket_status`,
+`branch_tidy`, `bug_hunt_next`. Each source has `ok` and `error`
+fields; one failure does not abort the others. The gather runs read-only.
 
-   Launch two background tasks:
+**Pre-flight: if main is behind origin, run `sync` first.** `boot-data`
+is read-only so it works even on a stale main, but the artifact's
+`ticket_status` and `branch_tidy` are more useful against current
+state. Quick check: `git rev-list --count HEAD..origin/main`; if
+non-zero, run `sync` before boot-data.
 
-   - `cd scripts; python -m pytest -q` — covers `scripts/test/` (475 tests).
-   - `python -m pytest "C:/Users/Andrew/.local/bin/" -q` — covers cross-project
-     scripts in `~/.local/bin/` (e.g. `recover_extract.py`, `session_parse.py`).
+Mutating gathers (sync itself, refactor-report wiki commit via
+`apply_board_status.py`) are intentionally NOT in boot-data — they
+remain separate methods the agent invokes when the artifact indicates
+they are warranted.
 
-   Run each via `Shell` with `run_in_background=true`. Capture both task IDs.
-   Report: "Script tests running in background (2 suites)."
+### 2. Read project documentation
 
-2. Run `sync`.
+- `doc/CONTRIBUTING.md` — contribution guidelines, git strategy, PR
+  conventions.
+- `doc/TESTING.md` — test conventions, running the suite, local
+  tooling tests.
+- `doc/BUILD.md` — build instructions for scores and bundles.
 
-   - See `tests-local/method-sync.md`.
-   - Fetches origin, rebases onto `origin/main`, pushes to fork.
+### 3. Start pytest tasks in background
 
-3. Branch tidy.
+Launch two background tasks:
 
-   - Run `python scripts/branch_tidy.py --include-origin --include-fork`.
-     This step is mandatory; do not skip it. The script's default is
-     proper-mode (delete safe-to-delete branches on local, origin, and
-     fork). Pass `--dry-run` only if you specifically want a preview
-     instead of action.
-   - Report what was deleted, what remains as anomalies, and any errors.
+- `cd scripts; python -m pytest -q` — covers `scripts/test/`.
+- `python -m pytest "C:/Users/Andrew/.local/bin/" -q` — covers
+  cross-project scripts in `~/.local/bin/`.
 
-4. Run `ticket-status`.
+Run each via `Shell` with `run_in_background=true`. Capture both task
+IDs. Report: "Script tests running in background (2 suites)."
 
-   - See `tests-local/method-ticket-status.md`.
+### 4. Workbench triage
 
-5. Workbench item review.
+Read `workbench` from the artifact and act:
 
-   - Run `python scripts/workbench.py list`.
-   - Report one-line summaries of all recent open items (both Spem and Meta).
+- **`open_subtype_pr` items** — do-and-close. For each, examine what
+  the item asks for, attempt to action it (publish, resolve conflict,
+  close the related branch, etc.). Close the Workbench item when
+  resolved.
 
-6. Refresh refactor report status annotations.
+- **`open_subtype_fix` items** — list, sorted oldest-first. Aim for
+  zero open; the list is the visibility, the action is on this
+  session's capacity.
 
-   - Run `python scripts/apply_board_status.py`.
-   - If any reports were updated, commit the wiki:
-     `cd wiki && git add -A && git commit -m "chore: refresh board status annotations" && git push`.
-   - Report: "N reports updated." or "No changes."
+- **`unset_subtype` items** — triage each: read title/body, assign a
+  subtype (`fix`/`feat`/`check`/`doc`/`pr`).
 
-7. Synthesise what the user needs to know.
+Sub-step (a) is mandatory if any PR-subtype items exist; (b) and (c)
+are list-and-decide; the user may want to act in this session or
+defer.
 
-   - First, collect Mark's activity data following `tests-local/method-mark.md`. Do not produce interim output — hold the findings for the briefing below.
-   - Combine all findings (sync state, Mark activity, ticket status, branch tidy,
-     Workbench items) into a single briefing.
-   - Priority order:
-     0. Agent lock: run `python scripts/lock.py status`. If `HELD`, surface it:
-        "Lock held by <agent> (<operation> on <branch>) since <since>". This warns
-        the user that another agent currently holds the workspace lock.
-     1. Actions required (respond to PR feedback, avoid conflicting files).
-     2. New upstream work that affects your tickets.
-     3. PR status changes.
-     4. New or stale tickets assigned to you.
-     5. Branch tidy candidates (if any).
-     6. Workbench items the user chose to address.
-     7. When Mark was last seen and what he was doing (always include, even if quiet).
-     8. Bug hunt queue: run `method-bughunt-rerank.md`.
+### 5. Synthesise briefing
 
-        This handles reason hygiene, re-ranking if needed, and reporting the
-        next three bughunt targets. See that method for full detail.
-   - If nothing significant changed, say so in one sentence.
+Read the JSON artifact and produce an unscripted briefing for the
+user. **No template.** The agent's voice and judgment dominate.
 
-8. Wait for script test results.
+Use this priority order to surface what matters first:
 
-   - Use `TaskOutput` with each task ID from step 1.
-   - If still running, wait (block) until completion.
-   - Report pass/fail count for each suite. If any failed, quote the failing
-     test names and ask whether to investigate.
-   - If all passed, report: "All N script tests passed (M + K)."
+1. **Agent lock.** If `lock_status.free == false`, lead with it:
+   "Lock held by <agent> (<method> on <branch>) since <since>".
+2. **Actions required** from open PR-subtype items addressed in step 4.
+3. **New upstream work** affecting your tickets (extract from
+   `ticket_status`).
+4. **PR status changes** (from `ticket_status`).
+5. **New or stale assigned tickets** (from `ticket_status`).
+6. **Branch tidy candidates** (from `branch_tidy`).
+7. **Open fix-subtype items** (from step 4 listing).
+8. **Mark activity** (`mark_activity.last_seen_at` plus any
+   non-routine comments noted).
+9. **Bug-hunt queue top three** (from `bug_hunt_next`).
+10. **Unset-subtype items** (from step 4 triage).
+
+If nothing significant changed, say so in one sentence.
+
+### 6. Wait for pytest results
+
+- Use `TaskOutput` with each task ID from step 3.
+- If still running, wait (block) until completion.
+- Report pass/fail count for each suite. If any failed, quote the
+  failing test names and ask whether to investigate.
+- If all passed, report: "All N script tests passed (M + K)."

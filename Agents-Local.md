@@ -144,8 +144,10 @@ reports. Scans `wiki/refactor-*.md` for ticket links, queries the live board
 and GitHub issue state, and inserts status annotations (for example, `(Todo)`,
 `(Review)`, `closed — not_planned`).
 
-- **When to run**: Automatically as part of `project-startup` (step 6). Can
-  also be run manually after significant board status changes mid-session.
+- **When to run**: Manually when refactor reports need a refresh
+  (e.g. after a tranche of PRs has merged). Not run automatically by
+  `project-startup`'s read-only boot-data gather; the wiki commit is
+  a mutating step and lives outside the gather.
 
 - **Writes LF line endings.** On Windows, run after verifying `.gitattributes`
   normalisation to avoid CRLF drift.
