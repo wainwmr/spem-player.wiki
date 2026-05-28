@@ -122,7 +122,7 @@ Coverage run on `main.test.ts` reports 0% for `index.ts` (the file is not instru
 
    Line 79 comment: "BUG: loop() never finishes after playing to the end of spem". The loop is in `MusicControls.ts`, not `index.ts`. Verify whether the `#isLooping` guard or the rAF termination logic is at fault, and whether an existing ticket tracks this.
 
-   Item [#183](https://github.com/wainwright1000/spem-tools/issues/183)
+   **Resolved 2026-05-28:** Bug (regression). Commit `0ee9d82` originally fixed #98 by adding an `ended` event listener and rAF cancellation. PR #175 (commit `451ee0e`) accidentally removed all of these changes. On current `main`, neither `MusicControls.ts` nor `MusicCanvas.ts` has `ended` handling or rAF cancellation. Filed as board ticket [#402](https://github.com/wainwmr/spem-player/issues/402). Item [#183](https://github.com/wainwright1000/spem-tools/issues/183).
 
 3. **URL parameter split on "="**
 
@@ -144,10 +144,11 @@ Board tickets:
 - [#241](https://github.com/wainwmr/spem-player/issues/241) (Todo) — parseURL uses ALC intro beats for CotE
 - [#10](https://github.com/wainwmr/spem-player/issues/10) (Todo) — Space/arrows on iPad wiggle page
 - [#317](https://github.com/wainwmr/spem-player/issues/317) (In Progress) — Touch drag on canvas triggers rapid state updates — fixed in 799f9ed
+- [#402](https://github.com/wainwmr/spem-player/issues/402) (Todo) — Regression: audio ended fix from #98 accidentally reverted by PR #175
 
 Workbench items:
 
 - Item [#156](https://github.com/wainwright1000/spem-tools/issues/156) — (Todo) config.choirs[0] hardcoding
 - Item [#182](https://github.com/wainwright1000/spem-tools/issues/182) — (closed 2026-05-28) setRecording does not propagate to score or canvas
-- Item [#183](https://github.com/wainwright1000/spem-tools/issues/183) — (Todo) loop() never finishes after playing to end
+- Item [#183](https://github.com/wainwright1000/spem-tools/issues/183) — (closed 2026-05-28) loop() never finishes after playing to end
 - Item [#213](https://github.com/wainwright1000/spem-tools/issues/213) — (Todo) index.ts: URL parameter split on '=' truncates values containing '='
