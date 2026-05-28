@@ -83,7 +83,7 @@ None identified beyond the items listed in Refactor and Investigation.
 
 5. `canvaswatcher.test.ts` — missing tests for disconnect/reconnect listener accumulation and for multiple `music-canvas` elements.
 
-6. `canvaswatcher.test.ts` — three tests wait for real 1500 ms `setTimeout` because they do not call `vi.useFakeTimers()`. This makes the suite slow (13 s for 7 tests).
+6. ~~`canvaswatcher.test.ts` — three tests wait for real 1500 ms `setTimeout` because they do not call `vi.useFakeTimers()`. This makes the suite slow (13 s for 7 tests).~~ **Incorrect.** The two timeout tests have always used `vi.useFakeTimers()` correctly. The suite slowdown was caused by `MusicCanvas.define()` in `beforeAll`, not by real setTimeout waits.
 
 ## Investigation items
 
@@ -91,6 +91,7 @@ None identified beyond the items listed in Refactor and Investigation.
    **Resolved 2026-05-28:** Refactor — `#getMousePos` lacks clamps on `part` and `bar`. `part` can become `NaN` (division by zero) or negative (negative denominator); `bar` can exceed 139 or become `Infinity`/`NaN` if `rect.width` approaches zero. Normal canvas dimensions prevent these values. Add defensive clamping to match the existing `choir` guard.
 
 2. Why do fake-timer tests (`adds hide class after timeout expires`, `does not repeatedly hide after timeout fires once`) still take 1-2 s despite `vi.useFakeTimers()`? Expected near-instant execution. — Item #143.
+   **Resolved 2026-05-28:** False positive — the fake-timer tests have always executed near-instantly (~68-87ms at 64d514b, ~2-4ms today). The claim that tests waited for real 1500ms setTimeouts is factually incorrect. The ~7s suite slowdown was caused by `MusicCanvas.define()` in `beforeAll`, fixed in PR #375.
 
 ## Already tracked
 
