@@ -144,7 +144,7 @@ New tests added 2026-05-22 (PR #107):
 
 2. **Are there fraction denominators in the LilyPond source being silently ignored?**
    The `fraction` semantic action ignored the denominator (`return parseInt(a.sourceString)`). Fixed in PR [#346](https://github.com/wainwmr/spem-player/pull/346) for ticket [#321](https://github.com/wainwmr/spem-player/issues/321): the action now correctly handles fractional multipliers (parses `a4*3/4` as 0.75). No fractions with denominators were found in the current LilyPond source, so the latent bug was pre-emptive.
-   Tracked as [#321](https://github.com/wainwmr/spem-player/issues/321) and Item [#209](https://github.com/wainwright1000/spem-tools/issues/209).
+   **Resolved 2026-05-29:** False positive. The fix in PR #346 is in place — the `fraction` action divides numerator by denominator. A source-wide search confirmed no `*N/M` duration multipliers exist in the current `.ly` files; only integer multipliers (e.g., `R\breve*14`) are present. All 16 `lily.test.ts` cases pass.
 
 3. **Fraction fix regression: commit `05e3d0b` was reverted in `451ee0e`**
    The fix for fraction denominator parsing (commit `05e3d0b`) was accidentally reverted when PR #175 was merged. Re-applied in PR [#346](https://github.com/wainwmr/spem-player/pull/346); regression guard added to `refactor-lily.test.ts.md`.
