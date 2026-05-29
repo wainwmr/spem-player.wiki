@@ -92,7 +92,7 @@ Handler: none.
 
 1. **Does the grammar support all constructs in the OUP edition source?**
    The grammar was validated against Hugh Keyte `spem.ly` only. The OUP edition may contain different accidentals, articulations, or other constructs not covered by the current grammar.
-   Tracked as Item [#210](https://github.com/wainwright1000/spem-tools/issues/210).
+   **Resolved 2026-05-29:** False positive. A probe confirmed the OUP `spem.ly` fails to parse at line 4 (`ficta = { \once \set suggestAccidentals = ##t }`) because `=` and `##t` are not supported. However, the app only imports Hugh Keyte `spem.ly` (`src/ts/lily.ts:8`); the OUP edition is not consumed. The grammar is intentionally narrow and correctly scoped to its actual input.
 
 2. **`#(...)` lexification edge cases.**
    Item [#65](https://github.com/wainwright1000/spem-tools/issues/65) questions whether the `#` operator on `fraction` has edge cases. While the operator is redundant in this context, verify that removing it does not change parse behavior for any valid input.
