@@ -119,6 +119,9 @@ New issues introduced or retained in the JS port:
 6. **No parse error handling (line 187).**
    `DOMParser.parseFromString` returns a document even on parse failure, potentially containing a `<parsererror>` element. The code should verify that the root element is an `<svg>` before proceeding.
 
+8. **Use `localName` instead of `tagName` for SVG root check (line 237).**
+   `svgElem.tagName === "svg"` fails if the SVG element has a namespace prefix (e.g., `<svg:svg>`). `@xmldom/xmldom` returns `localName: "svg"` regardless of prefix, so `svgElem.localName === "svg"` is the correct namespace-resilient check.
+
 7. **Regex patterns assume single-line variable definitions (lines 177-180).**
    `notePattern` and `wordsPattern` anchor to `^` and require `\relative` / `\lyricmode` on the same line as `=`. If a `.ly` file splits the definition across lines (`notesIASoprano =\n  \relative c'' {`), the regex fails.
 
@@ -130,7 +133,7 @@ New issues introduced or retained in the JS port:
 
 2. **Namespace-prefixed SVG root element.**
    `svgElem.tagName === "svg"` (line 237) assumes no namespace prefix. If LilyPond ever emits `xmlns:svg` or similar, `tagName` would be `"svg:svg"` and dimensions would not be stripped.
-   **Tracked:** Item [#206](https://github.com/wainwright1000/spem-tools/issues/206)
+   **Resolved 2026-05-29:** Refactor. `@xmldom/xmldom` returns `localName: "svg"` regardless of prefix; switching to `localName === "svg"` would make the check namespace-resilient. No current LilyPond output uses prefixes.
 
 3. **`deduplicatePaths` creates duplicate `<defs>`.**
    If the input SVG already contains a `<defs>` element, the script inserts a second one. Verify whether LilyPond-generated SVGs ever contain `<defs>`; if so, consolidate rather than append.

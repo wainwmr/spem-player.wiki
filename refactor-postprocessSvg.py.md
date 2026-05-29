@@ -107,9 +107,11 @@ Python 3.12+ emits `SyntaxWarning: invalid escape sequence '\p'` on the docstrin
 
 1. **Does `writexml` preserve XML declaration?**
    `minidom.parse` consumes the `<?xml ...?>` declaration, and `documentElement.writexml` does not re-emit it. If downstream tools expect the declaration, this could cause issues.
+   **Resolved 2026-05-29:** False positive. The Python file was ported to JavaScript in PR #336; the JS implementation also omits the XML declaration when serialising `documentElement`. The app consumes SVGs via Vite `?raw` import injected into the DOM with `innerHTML`, where an XML declaration is irrelevant. No downstream tool has exhibited a problem.
 
 2. **Namespace-prefixed SVG root element.**
    `svg_elem.tagName == "svg"` (line 164) assumes no namespace prefix. If LilyPond ever emits `xmlns:svg` or similar, `tagName` would be `"svg:svg"` and dimensions would not be stripped.
+   **Resolved 2026-05-29:** Refactor. The Python file was ported to JavaScript in PR #336; the JS port retains the same `tagName` check at line 237. `@xmldom/xmldom` returns `localName: "svg"` regardless of prefix, so switching to `localName` would make the check namespace-resilient. No current LilyPond output uses prefixes, so this is a defensive improvement.
 
 3. **`deduplicate_paths` creates duplicate `<defs>`.**
    If the input SVG already contains a `<defs>` element, the script inserts a second one. Verify whether LilyPond-generated SVGs ever contain `<defs>`; if so, consolidate rather than append.
