@@ -115,6 +115,7 @@ Python 3.12+ emits `SyntaxWarning: invalid escape sequence '\p'` on the docstrin
 
 3. **`deduplicate_paths` creates duplicate `<defs>`.**
    If the input SVG already contains a `<defs>` element, the script inserts a second one. Verify whether LilyPond-generated SVGs ever contain `<defs>`; if so, consolidate rather than append.
+   **Resolved 2026-05-29:** False positive. Fresh LilyPond-generated SVGs (tested with `minimal.ly` and `Choir I A.ly`) contain no `<defs>` elements. Running the postprocessor twice on the same file also does not create duplicate `<defs>` because duplicate paths are replaced with `<use>` elements on the first pass, leaving nothing to deduplicate on the second.
 
 4. **Heuristic href matching is fragile.**
    Lines 137-145 use substring checks (`"spem words.ly" in href`, `"spem.ly:" in href`) to determine which LilyPond file an anchor references. If file paths change or contain unexpected characters, matching could fail silently.

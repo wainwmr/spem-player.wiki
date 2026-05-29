@@ -137,7 +137,7 @@ New issues introduced or retained in the JS port:
 
 3. **`deduplicatePaths` creates duplicate `<defs>`.**
    If the input SVG already contains a `<defs>` element, the script inserts a second one. Verify whether LilyPond-generated SVGs ever contain `<defs>`; if so, consolidate rather than append.
-   **Tracked:** Item [#207](https://github.com/wainwright1000/spem-tools/issues/207)
+   **Resolved 2026-05-29:** False positive. Fresh LilyPond-generated SVGs (tested with `minimal.ly` and `Choir I A.ly`) contain no `<defs>` elements. Running the postprocessor twice on the same file also does not create duplicate `<defs>` because duplicate paths are replaced with `<use>` elements on the first pass, leaving nothing to deduplicate on the second.
 
 ## Already tracked
 
