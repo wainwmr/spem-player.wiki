@@ -9,9 +9,9 @@
 ## Summary
 
 - Refactor items: 6
-- Investigation items: 1
+- Investigation items: 0
 - Bugs filed: 0
-- Audited: 2026-05-21
+- Audited: 2026-05-29
 
 ## File-level summary
 
@@ -71,7 +71,9 @@ None. File parses cleanly.
 
 ## Investigation items
 
-1. `getTouchPos` returns `part: "all"` while `getMousePos` returns numeric part. A singer selecting a specific part and then touching the canvas would have their selection reset to "all". This may be intentional (touch is coarser) or a bug. Tracked as Item [#193](https://github.com/wainwright1000/spem-tools/issues/193).
+1. `getTouchPos` returns `part: "all"` while `getMousePos` returns numeric part. A singer selecting a specific part and then touching the canvas would have their selection reset to "all". This may be intentional (touch is coarser) or a bug.
+
+   **Resolved 2026-05-29:** Bug — `#getTouchPos` hardcodes `part: "all"` preventing individual part selection on mobile. Already tracked as board ticket [#327](https://github.com/wainwmr/spem-player/issues/327); fix exists on branch `andrew/327-touch-part-selection`. Tracked as Item [#193](https://github.com/wainwright1000/spem-tools/issues/193).
 
 ## Already tracked
 
@@ -79,4 +81,4 @@ None. File parses cleanly.
 - [#204](https://github.com/wainwmr/spem-player/issues/204) — (Todo) Canvas click and touch return wrong bar on narrow viewports — missing narrow-viewport test.
 - [#245](https://github.com/wainwmr/spem-player/issues/245) — (Todo) Duplicate animation loops waste CPU and shimmer fails to restart on reconnect — missing `play()` and shimmer-restart tests.
 - Item [#51](https://github.com/wainwright1000/spem-tools/issues/51) — (closed — completed) touchmove bound to handleCanvasClick — rapid state updates during drag.
-- Item [#193](https://github.com/wainwright1000/spem-tools/issues/193) — (Todo) getTouchPos returns part: "all" while getMousePos returns numeric part — selection reset on touch.
+- Item [#193](https://github.com/wainwright1000/spem-tools/issues/193) — (closed) getTouchPos returns part: "all" while getMousePos returns numeric part — selection reset on touch.

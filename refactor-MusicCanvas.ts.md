@@ -7,9 +7,9 @@
 ## Summary
 
 - Refactor items: 10
-- Investigation items: 6
+- Investigation items: 5
 - Bugs filed: 0
-- Audited: 2026-05-24
+- Audited: 2026-05-29
 
 ## File-level summary
 
@@ -317,7 +317,7 @@ Import sites:
 - Item [#158](https://github.com/wainwright1000/spem-tools/issues/158) — (Todo)
   fireEvent() called on every attribute change — rapid-fire event storm under
   held keys
-- Item [#193](https://github.com/wainwright1000/spem-tools/issues/193) — (Todo)
+- Item [#193](https://github.com/wainwright1000/spem-tools/issues/193) — (closed)
   getTouchPos returns part: all while getMousePos returns numeric part
 - Item [#212](https://github.com/wainwright1000/spem-tools/issues/212) — (closed)
   MusicCanvas.ts: getTouchPos crashes when targetTouches is empty — filed as
