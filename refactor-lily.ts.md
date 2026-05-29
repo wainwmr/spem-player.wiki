@@ -140,7 +140,7 @@ New tests added 2026-05-22 (PR #107):
 
 1. **Does `semantics(result).parse()` on a failed Ohm.js match throw or produce garbage?**
    The code logs parse failure on line 271 but continues to call `semantics(result).parse()` on line 274. Ohm.js documentation says semantics require a successful match. Verify whether this throws an exception or produces undefined behavior.
-   Tracked as Item [#208](https://github.com/wainwright1000/spem-tools/issues/208).
+   **Resolved 2026-05-29:** False positive. The current code checks `result.failed()` and throws before reaching `semantics(result).parse()`. A probe confirmed that calling `semantics(match).parse()` on a failed Ohm.js match throws a `TypeError` ('cannot apply Semantics to [match failed]') rather than producing garbage. All call sites in the codebase are properly guarded.
 
 2. **Are there fraction denominators in the LilyPond source being silently ignored?**
    The `fraction` semantic action ignored the denominator (`return parseInt(a.sourceString)`). Fixed in PR [#346](https://github.com/wainwmr/spem-player/pull/346) for ticket [#321](https://github.com/wainwmr/spem-player/issues/321): the action now correctly handles fractional multipliers (parses `a4*3/4` as 0.75). No fractions with denominators were found in the current LilyPond source, so the latent bug was pre-emptive.
