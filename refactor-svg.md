@@ -8,9 +8,9 @@
 ## Summary
 
 - Refactor items: 6
-- Investigation items: 1
+- Investigation items: 0
 - Bugs filed: 0
-- Audited: 2026-05-22
+- Audited: 2026-05-29
 
 ## Group-level summary
 
@@ -156,10 +156,12 @@ for theme adaptability.
    visual position. Adding `aria-hidden="true"` prevents screen readers from
    announcing unlabeled graphics.
 
-7. **Verify SVG Repo license for `pause.svg` and `play.svg`.** The attribution
-   comment indicates these were sourced from SVG Repo. Confirm the licence allows
-   modification and redistribution in an MIT-licensed project. If not, replace
-   with original or suitably licenced alternatives.
+7. **Replace `pause.svg` and `play.svg` with original or clearly-licensed alternatives.**
+   Investigation confirmed the SVG Repo attribution comment does not trace to a
+   specific licence page. While SVG Repo's default terms are permissive, the
+   provenance is insufficient for an MIT-licensed project. Replace both icons
+   with original equivalents or assets from a source with an explicit public-domain
+   or MIT-compatible licence.
 
 8. **Delete unused SVGs.** `src/svg/bits.svg` and `src/svg/spem.svg` are dead data.
    `spem.svg` alone consumes 1.7 MB of repo space.
@@ -174,6 +176,9 @@ for theme adaptability.
    project's MIT licence. If the assets require attribution or have restrictions,
    the project documentation or source comments should be updated accordingly.
 
+   **Resolved 2026-05-29:** Refactor — replace both icons with original or
+   clearly-licensed alternatives. The SVG Repo comment does not identify the
+   original author or a specific licence page, so provenance cannot be verified.
    Tracked as Item [#186](https://github.com/wainwright1000/spem-tools/issues/186).
 
 ## Already tracked
@@ -184,4 +189,4 @@ for theme adaptability.
 - Item [#41](https://github.com/wainwright1000/spem-tools/issues/41) — (closed — completed) `spem.svg` purpose.
 - Item [#42](https://github.com/wainwright1000/spem-tools/issues/42) — (closed — completed) `bits.svg` purpose.
 - Item [#43](https://github.com/wainwright1000/spem-tools/issues/43) — (Todo) Icon colour hard-coding (confirmed by this audit).
-- Item [#186](https://github.com/wainwright1000/spem-tools/issues/186) — (Todo) SVG Repo licence provenance for pause.svg and play.svg.
+- Item [#186](https://github.com/wainwright1000/spem-tools/issues/186) — (closed) SVG Repo licence provenance for pause.svg and play.svg.
