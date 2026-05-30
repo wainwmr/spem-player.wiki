@@ -122,9 +122,12 @@ For each member, look for (for example, not exhaustive):
     splitting.
   - Surface queue pressure (the `pressure_line` output from
     `lock.py status` / `update`) so the user can see when to yield.
-  - Use `claim_or_reuse` (rather than `claim`) when the target script
-    might be invoked under a caller-held lock — for helpers consumed
-    by other methods.
+  - For helpers consumed by other methods that may already hold the
+    workspace lock, follow `update_wiki.py`'s pattern: call
+    `lock.auto_release_if_same_agent(agent, path, new_method=..., new_step=...)`
+    then `lock.claim(...)`. This matches the unified-claim semantics
+    the CLI exposes as exit 5 + caller retry; in-process callers do the
+    retry inline by calling `claim()` next.
 
 Run `comment-analyzer` (from `pr-review-toolkit`) on every code member of
 the cluster as a default step. Brief it for scrutinise rather than PR

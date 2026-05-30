@@ -13,24 +13,33 @@ briefing from the artifact.
 ### 1. Gather
 
 ```console
-python scripts/op.py boot-data
+python scripts/op.py boot-data [--sync] [--update-status] [--rerank] [--pytest]
 ```
 
 Writes `temp/<AGENT>/startup-data.json` with six data sources:
 `lock_status`, `workbench`, `mark_activity`, `ticket_status`,
 `branch_tidy`, `bug_hunt_next`. Each source has `ok` and `error`
-fields; one failure does not abort the others. The gather runs read-only.
+fields; one failure does not abort the others. The gather itself runs
+read-only.
 
-**Pre-flight: if main is behind origin, run `sync` first.** `boot-data`
-is read-only so it works even on a stale main, but the artifact's
-`ticket_status` and `branch_tidy` are more useful against current
-state. Quick check: `git rev-list --count HEAD..origin/main`; if
-non-zero, run `sync` before boot-data.
+Three optional mutating pre-steps run in order before the gather when
+their flag is set:
 
-Mutating gathers (sync itself, refactor-report wiki commit via
-`apply_board_status.py`) are intentionally NOT in boot-data — they
-remain separate methods the agent invokes when the artifact indicates
-they are warranted.
+- `--sync` runs a minimal sync (fetch + fast-forward of local main).
+  Use when `git rev-list --count HEAD..origin/main` is non-zero. For
+  complex cases (dirty tree, fork push, conflict, stash management)
+  run `method-sync.md` instead.
+- `--update-status` runs `apply_board_status.py` to refresh refactor
+  reports' "Already tracked" annotations.
+- `--rerank` runs `rerank_bughunt.py` to recalculate bug-hunt-queue
+  priorities.
+- `--pytest` runs both pytest suites (`scripts/test/` and
+  `~/.local/bin/`) synchronously after the gather and merges results
+  into the artifact's `pytest` key. Cross-agent: every agent uses the
+  same invocation. When used, steps 3 and 6 below are no-ops.
+
+Any mutating pre-step that fails aborts before the gather runs. If you
+omit the flags the gather is purely read-only, as before.
 
 ### 2. Read project documentation
 
@@ -42,7 +51,10 @@ they are warranted.
 
 ### 3. Start pytest tasks in background
 
-Launch two background tasks:
+**Skip this step if step 1 was invoked with `--pytest`** — the results
+are already in the artifact under the `pytest` key.
+
+Otherwise, launch two background tasks:
 
 - `cd scripts; python -m pytest -q` — covers `scripts/test/`.
 - `python -m pytest "C:/Users/Andrew/.local/bin/" -q` — covers
@@ -95,6 +107,12 @@ Use this priority order to surface what matters first:
 If nothing significant changed, say so in one sentence.
 
 ### 6. Wait for pytest results
+
+**Skip this step if step 1 was invoked with `--pytest`** — the
+artifact's `pytest` key already holds `{returncode, passed, failed,
+skipped, ...}` per suite. Surface the same summary directly.
+
+Otherwise (background tasks from step 3):
 
 - Use `TaskOutput` with each task ID from step 3.
 - If still running, wait (block) until completion.

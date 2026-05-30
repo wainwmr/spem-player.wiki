@@ -507,6 +507,31 @@ If a finding does not meet this definition, it is not a bug. Classify it as
 tooling bug, refactor, investigation, or false positive instead. See
 `tests-local/method-bug-hunt-4-classify.md` for the 5-bucket taxonomy.
 
+### Finding dispositions — five buckets, not "items"
+
+Findings from bug-hunt, vera-gate, work, and scrutinise are classified into
+the five buckets defined in `tests-local/method-bug-hunt-4-classify.md`: Bug,
+Tooling bug, Refactor, Investigation, False positive. The bucket determines
+disposition; the disposition determines where the record lives.
+
+Workbench Spem items exist for one specific purpose: **Investigations**
+(`--type Spem --subtype check`) — suspicious findings that need more
+evidence. They live in the rr's "Investigation items" section AND on
+Workbench, and are resolved by `method-investigate.md` (which gathers
+evidence and reclassifies into one of the other four buckets). A Workbench
+Spem item with subtype `fix` for a confirmed repository source-code finding
+is a classification mismatch: the finding is either a Refactor (rr-only) or
+a Bug (board ticket on `wainwmr/spem-player`). Filing it as a Spem fix
+creates a tracking placeholder that can never be actioned directly — the
+actual fix needs a board ticket.
+
+Repository code-quality findings with no current user-visible impact are
+Refactors; their canonical home is the refactor report's "Refactor items"
+section. Do not file a Workbench item for these.
+
+See `tests-local/spec-isitabug.md` for the in-line triage method that
+routes findings by classification.
+
 ### Fix small things now rather than filing them
 
 When you discover a small, self-contained **process or tooling** problem
@@ -656,6 +681,15 @@ queue contention model), see [`tests-local/ARCH.md`](tests-local/ARCH.md)
 - **Capability over identity.** Prefer capability probes
   (`~/.local/bin/capability.py`) to agent-name branching wherever the
   behaviour depends on what the agent can do, not who it is.
+- **API renames need a doc sweep.** Deleting or renaming a public name
+  in `lock.py` (or any other agent-facing helper) is not complete
+  until the old name has been grepped for across
+  `tests-local/method-*.md`, `~/.local/bin/method-*.md`,
+  `AGENTS-LOCAL.md`, `tests-local/ARCH.md`, and
+  `tests-local/*-spec.md`. Method files and specs that still
+  reference a deleted name read as broken instructions to the next
+  agent reading them cold. The convention is the sweep, not the test
+  suite.
 
 ### Agent placeholder
 
