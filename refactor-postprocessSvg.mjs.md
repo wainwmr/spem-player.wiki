@@ -128,6 +128,9 @@ New issues introduced or retained in the JS port:
 9. **Regex patterns assume single-line variable definitions (lines 177-180).**
    `notePattern` and `wordsPattern` anchor to `^` and require `\relative` / `\lyricmode` on the same line as `=`. If a `.ly` file splits the definition across lines (`notesIASoprano =\n  \relative c'' {`), the regex fails.
 
+10. **Split anchor loop into classification and unwrap passes (lines 191-242).**
+    The single loop conflates href decoding/part classification with anchor unwrapping. When `decodeURIComponent` throws, the code invents an in-band `href = null` sentinel so the unwrap still executes. Two passes (classify all anchors first, then decorate+unwrap) would eliminate the sentinel and make the failure path explicit via `partIndex = null`. Item [#283](https://github.com/wainwright1000/spem-tools/issues/283).
+
 ## Investigation items
 
 1. **Does `XMLSerializer` alter SVG formatting?**
@@ -155,3 +158,4 @@ New issues introduced or retained in the JS port:
 - Item [#205](https://github.com/wainwright1000/spem-tools/issues/205): postprocessSvg.py: writexml may drop XML declaration (Todo)
 - Item [#206](https://github.com/wainwright1000/spem-tools/issues/206): postprocessSvg.py: tagName check fails with namespace-prefixed SVG (Todo)
 - Item [#207](https://github.com/wainwright1000/spem-tools/issues/207): postprocessSvg.py: deduplicate_paths creates duplicate defs element (Todo)
+- Item [#283](https://github.com/wainwright1000/spem-tools/issues/283) — Refactor: split anchor loop into classification and unwrap passes
