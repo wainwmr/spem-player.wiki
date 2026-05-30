@@ -135,13 +135,12 @@ lock at step 12 before chaining here, so claim fresh:
    stays In Progress with the Vera label set. Resume with `publish <NNN>`
    on a Vera-capable agent."
 
-Known limit: if `publish` is ever called under a caller-held lock (for
-example, from a future `publish-queue` chain that keeps the lock through
-the loop), the plain `claim` calls in this file and its children (the
-Vera-deferred bail in step 3, the Vera gate, `publish-merge`,
-`publish-park`) would refuse with exit 2 (same-agent-different-method).
-The CLI needs `claim_or_reuse` exposed as a subcommand so the chained
-methods can reuse the caller's lock. Tracked as Workbench Item #253.
+Chained invocation under a caller-held lock (for example, a future
+`publish-queue` loop holding the lock across the queue) is handled by
+the unified claim: each `claim` in this file and its children
+auto-releases the caller's same-agent lock and proceeds under a fresh
+one (exit 5 + retry), and the caller reclaims afterward. See
+`AGENTS-LOCAL.md` § Workspace coordination.
 
 Exit publish — do not proceed to steps 4-7. When a capable agent later
 runs `publish <NNN>`, step 1 will detect the existing PR (redo-pr mode) or
