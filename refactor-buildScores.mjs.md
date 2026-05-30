@@ -177,4 +177,4 @@ From the Vera-261 cycle 1 gate (2026-05-28). All findings sit behind the now-exp
 - Item [#112](https://github.com/wainwright1000/spem-tools/issues/112) — (closed — completed) Does lilypond auto-create output directories or does buildScores.mjs need to ensure they exist?
 - Item [#136](https://github.com/wainwright1000/spem-tools/issues/136) — (closed — completed) needsRebuild ignores postprocessSvg.py changes — may produce stale SVG output
 - Item [#137](https://github.com/wainwright1000/spem-tools/issues/137) — (closed — completed) needsRebuild may reuse stale SVG if a previous LilyPond run failed silently
-- Item [#214](https://github.com/wainwright1000/spem-tools/issues/214) — (Todo) buildScores.mjs: needsRebuild skips un-post-processed SVG after postprocessSvg.py failure
+- Item [#214](https://github.com/wainwright1000/spem-tools/issues/214) — (closed — completed) buildScores.mjs: needsRebuild skips un-post-processed SVG after postprocessSvg.py failure

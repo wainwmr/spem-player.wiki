@@ -158,4 +158,4 @@ New issues introduced or retained in the JS port:
 - Item [#205](https://github.com/wainwright1000/spem-tools/issues/205): postprocessSvg.py: writexml may drop XML declaration (Todo)
 - Item [#206](https://github.com/wainwright1000/spem-tools/issues/206): postprocessSvg.py: tagName check fails with namespace-prefixed SVG (Todo)
 - Item [#207](https://github.com/wainwright1000/spem-tools/issues/207): postprocessSvg.py: deduplicate_paths creates duplicate defs element (Todo)
-- Item [#283](https://github.com/wainwright1000/spem-tools/issues/283) — Refactor: split anchor loop into classification and unwrap passes
+- Item [#283](https://github.com/wainwright1000/spem-tools/issues/283) — (closed — completed) Refactor: split anchor loop into classification and unwrap passes

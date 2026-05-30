@@ -56,4 +56,4 @@ None.
 ## Already tracked
 
 - [#115](https://github.com/wainwmr/spem-player/issues/115) — (closed — completed) fixed in PR [#343](https://github.com/wainwmr/spem-player/pull/343). Extract duplicated `waitForEvent` test helper to `src/test/helpers.ts`.
-- Item [#270](https://github.com/wainwright1000/spem-tools/issues/270) — (open (not on board)) related: the race highlighted above is the same issue.
+- Item [#270](https://github.com/wainwright1000/spem-tools/issues/270) — (closed — completed)) related: the race highlighted above is the same issue.
