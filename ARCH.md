@@ -64,8 +64,9 @@ Claim the workspace lock immediately before mutating; release immediately
 after. No method holds the lock across a stop, a yield, a handoff, or a
 user-input wait. **Between methods the lock is free and the workspace is
 on `main`** — every method ends in that state and every method claims
-fresh. The queue, auto-yield, stash-yield, and `claim_or_reuse` make this
-discipline cheap and recoverable; they do not replace it.
+fresh. The queue, auto-yield, stash-yield, and the unified-claim
+auto-release on same-agent re-claim make this discipline cheap and
+recoverable; they do not replace it.
 
 ### Wording changes to agent-instruction files require Clive
 
@@ -416,25 +417,17 @@ The workspace lock prevents concurrent agents from corrupting shared state.
 
 **Script:** `scripts/lock.py`
 
-- `lock.py claim <AGENT> <branch> --method <m> --step "<n Title>"` — blocks
-  until the lock is free; on success reports two deltas: the global delta
-  since the last release across all agents (the D19 invariant check), and
-  the personal delta since this agent's own last release (resume-point
-  check). The default `--timeout` is 590s (~10 minutes — just under the
-  600s shell timeout agents should configure). Use `--timeout <secs>` to
-  shorten it for tests or extend further if a peer is expected to hold
-  the lock unusually long. Refuses with exit 2 if the same agent already
-  holds the lock under a different method/step (a missed-release signal;
-  see § Step-transition assertions below for the analogous step-level
-  guard).
-- `lock.py claim_or_reuse <AGENT> <branch> --method <m> --step "<n Title>"`
-  — nested-helper entry point for shell scripts called from inside a
-  method that already holds the lock. Reuses the caller's same-agent
-  lock without refusing or rewriting it; claims fresh otherwise. Prints
-  the literal token `claimed` or `reused` on the last stdout line so
-  the shell caller can decide whether it owns the release. Exit 0 on
-  either outcome, exit 1 on timeout. Companion to the Python helpers
-  below; semantics must stay aligned across the three.
+- `lock.py claim <AGENT> <branch> --method <m> --step "<n Title>"` — unified
+  claim entry point. Three outcomes: lock free → claim, exit 0; held by
+  another agent → enrol in the queue and poll; held by the same agent
+  (any method/step) → emit a WARNING to stderr naming both prior and
+  proposed claim, release the prior, exit 5. The caller retries to
+  proceed (normal at a method-method boundary) or investigates if the
+  prior step is unexpected. On a successful claim, reports two deltas:
+  the global delta since the last release across all agents, and the
+  personal delta since this agent's own last release. The default
+  `--timeout` is 590s (~10 minutes — just under the 600s shell timeout
+  agents should configure).
 - `lock.py update <AGENT> --step "<n Title>" [--method <m>] [--from-step "<n-1 Title>"]`
   — updates the held lock's `step` (and optionally `method`). Only the
   holder may update. With `--from-step`, also asserts that the lock's
@@ -462,40 +455,38 @@ The workspace lock prevents concurrent agents from corrupting shared state.
 - `lock.py status` — reports FREE or HELD with agent, method, step, and
   branch, plus the queue (each waiter's agent, method, and step).
 
-### Python helper APIs
+### Python helper API
 
 For Python scripts (`update_wiki.py`, `sync_tools.py`, future siblings)
 that may be invoked from inside a method already holding the workspace
-lock, the naive pattern — always call `claim`, always release on
-exit — deadlocks when caller and script are the same agent. Three
-APIs cover the nested-helper contract; pick the shape that fits.
+lock, the unified-claim contract applies the same way it does for the
+CLI: the new claim auto-releases the caller's prior same-agent lock and
+proceeds under a fresh claim. The caller method must reclaim afterward
+if it needs the workspace again.
 
-- `lock.claim_or_reuse(agent, branch, path, ...)` — returns
-  `(ok, should_release)`. `should_release` is True only when the call
-  itself claimed; the caller MUST NOT release a borrowed lock.
-- `lock.held(agent, branch, path, ...)` — context-manager wrapper
-  around `claim_or_reuse`. Acquires on entry, releases on exit only
-  if it claimed. Raises `LockClaimTimeout` if a fresh claim times out.
-  Removes the `try/finally + should_release` boilerplate from the
-  caller.
-- `lock.LockClaimTimeout` — exception class raised by `held` on
-  timeout. Caller catches and handles (typically: print, return 1).
+- `lock.auto_release_if_same_agent(agent, path, new_method=None, new_step=None)`
+  — returns `True` if a same-agent prior claim was found and released
+  (the caller should then call `claim()` for the fresh claim); `False`
+  if no action was taken. Emits the WARNING to stderr in the release
+  case. Used by both the CLI `claim` handler and Python callers that
+  want a clean "auto-release then claim" pattern.
 
-All three reuse the caller's lock without rewriting its method/step
-fields when the same agent already holds. The CLI `claim_or_reuse`
-subcommand (listed above) is the shell-side equivalent. Together they
-form three sibling APIs over one primitive — when one changes (the
-contract, the argument names, the defaults), check the others; the
-docstrings cross-reference each other for this reason.
+The CLI behaviour and the Python behaviour are deliberately
+symmetric — there is one model, not two.
 
-**Choice rule** (per AGENTS-LOCAL § Workspace coordination): use plain
-`claim` at the top of every method (it enforces the
-Lock-FREE-on-main-between-methods invariant by refusing
-same-agent-different-method). Use `claim_or_reuse` / `held` / CLI
-`claim_or_reuse` only inside helpers explicitly designed to run under
-a caller's lock. The two entry points have different semantics on
-purpose — do not route around the plain-claim refusal by switching to
-`claim_or_reuse`; investigate and fix the missed release.
+### Exit codes
+
+`lock.py` distinguishes five outcomes via exit code:
+
+- **0** — claim succeeded (or queued-and-granted, or `update` succeeded).
+- **1** — not the holder, or timeout.
+- **3** — step assertion failed (`--from-step` mismatch or
+  `--to-step` sequence not adjacent).
+- **4** — step drift: a step token used with `--to-step` is not in the
+  method's `## Steps` list.
+- **5** — same-agent auto-release on `claim`: the prior lock has been
+  released; retry the claim to proceed (or investigate if the prior
+  state was unexpected).
 
 ### Queue-pressure surfacing
 
@@ -520,15 +511,17 @@ at the top of a new helper is the right reflex.
 
 `update --step "<n>" --from-step "<n-1>"` asserts that the lock's
 currently-recorded step equals `<n-1>` before transitioning. The check
-is the step-level analogue of plain `claim`'s same-agent-different-method
-refusal: both catch a missed entry point in the workflow at the
-earliest moment, both refuse the operation cleanly, both name the
-expected and actual state in the error.
+is the step-level analogue of `claim`'s same-agent auto-release: both
+catch a missed entry point in the workflow at the earliest moment;
+both name the expected and actual state in the error. `claim` recovers
+by releasing the prior and exiting 5 for the caller to retry; the
+step-transition check refuses without releasing because the holder
+has not legitimately advanced.
 
 The mismatch behaviour:
 
-- Exit code 3 (distinct from 0 success, 1 not-holder/no-lock, 2 plain
-  `claim`'s self-deadlock refuse).
+- Exit code 3 (distinct from 0 success, 1 not-holder/no-lock, 4 step
+  drift, 5 same-agent auto-release on claim).
 - FATAL message to stderr with expected previous step, actual current
   step, and two recovery options (complete the missed step then retry,
   or reconcile via `lock.py status`).
@@ -567,10 +560,12 @@ Python API. The most common trigger is a sub-method update (e.g. the
 Vera gate's `5a Red` / `5b Green` labels) issued while the lock is
 still recorded under the parent method's name. The fix is one of:
 pass `--method <sub-method-name>` on the same `update` call so
-`lock.py` re-parses the sub-method's step list; use `claim_or_reuse`
-under the sub-method's name (re-parses as a side effect); or fix the
-method file's `## Steps` headings if the token genuinely belongs to
-the current method but parsing missed it. The narrower fail-open
+`lock.py` re-parses the sub-method's step list; re-claim under the
+sub-method's name (the new `claim` will auto-release the current
+claim with a WARNING and exit 5 — retry to take the fresh claim, which
+re-parses as a side effect); or fix the method file's `## Steps`
+headings if the token genuinely belongs to the current method but
+parsing missed it. The narrower fail-open
 condition (only when `method_steps` is empty — genuine bootstrap or
 method file unavailable) is preserved as the no-protection-possible
 case.

@@ -13,15 +13,11 @@ The conflict gate inside `publish` is the real safety check. The
 planner's order is a starting suggestion; the agent may rearrange it.
 A re-park during the loop is a normal outcome, not a failure.
 
-> **⚠ Not currently runnable end-to-end.** This method chains two top-level
-> methods (`rebase-parked` in step 2 and `publish` in step 6) while holding the
-> workspace lock. Both child `claim` calls would refuse with exit 2
-> (same-agent-different-method against this method's own lock). Tracked as
-> Workbench [#253](https://github.com/wainwright1000/spem-tools/issues/253) —
-> pending either the `claim_or_reuse` CLI subcommand or a release-per-iteration
-> restructure of this method. The file is preserved as-is to document intent.
-> Do not invoke this method until #253 is resolved; run `publish <branch>` per
-> branch instead.
+When chained methods (`rebase-parked` in step 2, `publish` in step 6)
+attempt their own `claim`, the unified-claim auto-release fires: the
+parent's lock is released with a WARNING and exit 5; the child's
+retry then claims fresh and proceeds. The parent reclaims after the
+child returns. See ARCH § Locking Mechanism for the contract.
 
 ## When to call
 

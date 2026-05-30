@@ -772,8 +772,8 @@ on refusal tells you exactly what to do.
 
 On mismatch:
 
-- Exit code 3 (distinct from 0 success, 1 not-holder, 2 self-deadlock
-  refuse on claim).
+- Exit code 3 (distinct from 0 success, 1 not-holder, 4 step drift,
+  5 auto-release on same-agent claim).
 - FATAL message to stderr naming both the expected previous step and
   the actual current step.
 - Two recovery options spelled out: complete the missed step then
@@ -808,34 +808,33 @@ all agents) and `releases_by_agent[<AGENT>]` (per-agent resume
 reference). The queue is not touched; queued peers detect the free
 lock on their next poll.
 
-### Two claim entry points: claim vs claim_or_reuse
+### Unified claim: auto-release on same-agent re-claim
 
-There are two ways into the lock, for two different contexts.
+`lock.py claim` is the single entry point for all method-level claims.
+On call, three outcomes are possible:
 
-- **`claim`** (CLI and Python) is the top-level entry point. A method
-  starting fresh calls this. It enforces the
-  Lock-FREE-on-main-between-methods invariant: same-agent-different-method
-  is refused (exit 2), because that pattern signals the previous method
-  missed its release.
-- **`claim_or_reuse`** (Python today, CLI subcommand planned) is the
-  nested-helper entry point. A script called from inside a method that
-  legitimately holds the lock — for example `update_wiki.py` invoked
-  from `method-publish.md` step 5, or `sync_tools.py` invoked from
-  `method-bye.md` — calls this. It reuses same-agent regardless of
-  method/step; the caller has opted in to the nested-helper contract
-  by choosing this function.
+- **Lock free** → claim succeeds, exit 0.
+- **Held by another agent** → enrol in the queue and poll until granted.
+  Standard waiting behaviour.
+- **Held by the same agent** (any method/step) → emit a WARNING to
+  stderr naming both the prior and the proposed claim, release the prior
+  lock, exit 5. The caller decides whether to retry (normal at a
+  method-method boundary) or investigate (if the prior step is one they
+  believed completed).
 
-**The choice rule:** use plain `claim` at the top of every method.
-Use `claim_or_reuse` only inside helpers explicitly designed to run
-under a caller's lock.
+The retry rule: **if you see exit 5 with the same-agent WARNING,
+retry**. The lock has been released; your retry will either take the
+fresh claim, or queue behind any peer that slipped in during the
+release window. Either way the workflow continues. The diagnostic in
+the WARNING (prior method/step vs proposed method/step) is what the
+agent compares against expected state to spot a genuine bug.
 
-**Do not bypass the refuse case.** If plain `claim` exits with the
-same-agent-different-method refusal, the previous method missed its
-release. Find and fix the missed release; do not work around with
-`claim_or_reuse`.
-
-For the Python helper API and the planned context-manager wrapper
-`lock.held()`, see the helper docstrings in `scripts/lock.py`.
+For nested-helper scripts (`update_wiki.py`, `sync_tools.py`) the same
+contract applies: when invoked under a caller's same-agent lock, the
+helper's claim auto-releases the caller's lock and proceeds under a
+fresh claim. The caller must reclaim afterward if it needs the
+workspace again. This is the explicit-retry version of what used to
+be nested-helper "lock borrowing" — simpler model, no special API.
 
 ### Lock-waiting protocol
 
@@ -1138,9 +1137,10 @@ claim workspace [--method <m>] [--step <s>]
 
 Claim the workspace lock under this agent's name. Synchronous; blocks
 until the lock is free and this agent is at the head of the FIFO
-queue. For the full command syntax, the choice rule between `claim`
-and `claim_or_reuse`, the wait protocol, and the recovery rule after
-`err=True`, see [§ Workspace coordination](#workspace-coordination).
+queue. For the full command syntax, the unified-claim semantics
+(auto-release on same-agent re-claim, retry-on-exit-5), the wait
+protocol, and the recovery rule after `err=True`, see
+[§ Workspace coordination](#workspace-coordination).
 
 ```text
 update lock --step "<n Title>" [--method <m>]
