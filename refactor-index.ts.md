@@ -164,4 +164,4 @@ Workbench items:
 - Item [#156](https://github.com/wainwright1000/spem-tools/issues/156) — (closed — completed) config.choirs[0] hardcoding
 - Item [#182](https://github.com/wainwright1000/spem-tools/issues/182) — (closed — completed) setRecording does not propagate to score or canvas
 - Item [#183](https://github.com/wainwright1000/spem-tools/issues/183) — (closed — completed) loop() never finishes after playing to end
-- Item [#213](https://github.com/wainwright1000/spem-tools/issues/213) — (Todo) index.ts: URL parameter split on '=' truncates values containing '='
+- Item [#213](https://github.com/wainwright1000/spem-tools/issues/213) — (closed — completed) index.ts: URL parameter split on '=' truncates values containing '='. Fixed in `andrew/workbench-quick-wins`.
