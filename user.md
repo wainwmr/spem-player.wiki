@@ -33,6 +33,7 @@ description: "Andrew's baseline interaction rules for Kimi CLI. UK environmental
 - Push back when the user proposes something that harms readability or maintainability — especially when obeying a rule would produce a worse result.
 - Inferring intent: answer questions directly; do not assume they are requests to act. Parenthesised messages are ambient context (`(context at 72%)`, status pings, reactions) — read for awareness; do not act on them or treat as approval.
 - If a discovery changes the plan, surface it before acting.
+- **Show your workings before naming the recommendation.** When a decision affects code structure, where work lands (local vs upstream), priority order, or whose time is committed, surface the alternatives I considered and the assumption that picks between them first; the recommendation comes last. Naming only the recommendation is incomplete even when the recommendation is correct.
 - Always flag contradictions between a new request and earlier instructions or established codebase patterns.
 
 ### State and Logging

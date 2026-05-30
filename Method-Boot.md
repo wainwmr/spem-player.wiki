@@ -14,20 +14,33 @@ This method handles the bootstrap process.
 
    - `AGENTS.md`
    - `AGENTS-LOCAL.md` (if it exists)
+   - `tests-local/ARCH.md` (if it exists)
+   - `doc/CONTRIBUTING.md` (if it exists)
+   - `tests-local/method-bug-hunt-4-classify.md` (if it exists)
 
 2. Read skills in full.
 
    - `~/.kimi/skills/user/SKILL.md`
    - `~/.kimi/skills/dev-coach/SKILL.md` (Bob)
    - `~/.kimi/skills/ai-coach/SKILL.md` (Clive)
+   - `~/.kimi/skills/process-coach/SKILL.md` (Fred)
 
 3. Check for configured MCP servers, plug-ins and agents
 
    - Report which are installed and available.
    - Give a one-line summary of what each does.
-   - Run `python ~/.local/bin/reinject_telegram_diaglog.py --quiet` to
-     re-apply the Telegram channel's disconnect logging (wiped by plugin
-     updates; idempotent, safe to run every boot).
+   - **TELE only:** re-apply the Telegram channel's disconnect logging.
+     Only TELE enables the telegram plugin, so only TELE's launch updates
+     and wipes the patch; the other agents share the cache but never
+     disturb it, so running this on their boots is a no-op. Gate the
+     probe via the capability matrix:
+
+     ```console
+     python ~/.local/bin/capability.py <AGENT> owns-telegram-channel
+     ```
+
+     Exit 0: run `python ~/.local/bin/reinject_telegram_diaglog.py --quiet`.
+     Exit non-zero (or no matrix): skip silently.
 
 4. Check stored credentials for external services.
 

@@ -1006,8 +1006,10 @@ Long-running processes are invisible to the lock. They keep running
 across a yield, on agent1's old state, while agent2 takes over. The
 realistic offenders:
 
-- `npm run dev` (Vite dev server, port 5173)
-- `npm run preview` (production preview, port 4173)
+- `npm run dev` (Vite dev server, port 5173 in the single tree;
+  per-worktree offsets in `worktree-ports.ts`)
+- `npm run preview` (production preview, port 4173 in the single tree;
+  per-worktree offsets in `worktree-ports.ts`)
 - `npm run test:watch` or any `--watch` flag
 - `npx playwright test --ui`
 - Background Python scripts, debug servers, port-binding tools
@@ -1036,8 +1038,9 @@ agent needs to know what to do:
   `npm run build:ohm`. Both `prebuild` and `check` invoke it, so CI
   sees a fresh bundle.
 - **Running processes** — survive the yield on their old state. Do
-  not assume they belong to you; check (`netstat -ano | findstr
-  :5173` for Vite, etc.) before starting your own.
+  not assume they belong to you; check the port before starting your
+  own (`netstat -ano | findstr :5173` in the single tree; for
+  per-worktree ports see `worktree-ports.ts`).
 - **Terminal env vars, cwd, VS Code editor state** — per-terminal,
   not shared across agents anyway.
 
