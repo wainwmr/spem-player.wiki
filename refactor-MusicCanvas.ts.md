@@ -6,10 +6,10 @@
 
 ## Summary
 
-- Refactor items: 10
-- Investigation items: 5
+- Refactor items: 13
+- Investigation items: 7
 - Bugs filed: 2
-- Audited: 2026-05-29
+- Audited: 2026-05-30
 
 ## File-level summary
 
@@ -222,6 +222,14 @@ Import sites:
     `andrew/327-touch-part-selection`). Item
     [#295](https://github.com/wainwright1000/spem-tools/issues/295).
 
+13. Add boundary and padding tests for `#getTouchPos` in `canvas.test.ts`.
+    Upper-edge clamp (`clientY >= height`), top-padding region
+    (`clientY < canvasPadding`), and multi-touch (`changedTouches` with 2+
+    entries) are untested. The production math is correct (clamping ensures
+    valid outputs), but the gaps leave the invariants unguarded against
+    future refactors. Item
+    [#296](https://github.com/wainwright1000/spem-tools/issues/296).
+
 ## Investigation items
 
 1. Is the `#init()` early return (`if (this.canvas != null) return;`) the root
@@ -313,6 +321,22 @@ Import sites:
    - `preventDefault()` called before `#getTouchPos`, suppressing scroll even if the getter throws (Refactor).
    **Resolved 2026-05-30:** Mixed. Four Refactor items, one False positive, all with no current user-visible impact. Best addressed in a coordinated session touching MusicCanvas + MusicElement + index.ts together. Item [#290](https://github.com/wainwright1000/spem-tools/issues/290).
 
+7. Extend canvas touch coverage — boundary, padding, multi-touch (re #327).
+   Item [#296](https://github.com/wainwright1000/spem-tools/issues/296).
+
+   **Resolved 2026-05-30:** Refactor. Three test gaps are real:
+   - No test asserts `#getTouchPos` returns valid `part` and `choir` at the
+     bottom edge (`clientY >= rect.height`).
+   - No test asserts `#getTouchPos` returns `part === 0` when
+     `clientY < canvasPadding`.
+   - No test asserts behaviour with 2+ touches in `changedTouches`.
+   The production clamping math is correct; the gaps are defensive. The
+   fourth gap (empty `targetTouches`) is already covered on main by the
+   #388 test (lines 279-346 in `canvas.test.ts`). A separate concern:
+   the #327 branch (`andrew/327-touch-part-selection`) uses `targetTouches[0]`
+   and has not been rebased since #388/#406 merged; it must be rebased
+   before publish to preserve the `changedTouches[0]` fix.
+
 ## Already tracked
 
 - **[#298](https://github.com/wainwmr/spem-player/issues/298)** — Centre
@@ -359,3 +383,5 @@ Import sites:
   MusicCanvas.ts: getTouchPos crashes when targetTouches is empty — filed as
   board ticket [#388](https://github.com/wainwmr/spem-player/issues/388)
 - Item [#230](https://github.com/wainwright1000/spem-tools/issues/230) — (closed — completed) Post-#107: surface parse errors to user + complete barCount migration. Two findings investigated 2026-05-30. 107-03 reclassified from Bug to Refactor (parse failure not reachable in normal use). 107-05 reclassified from Bug to False Positive (race does not occur: processLilypond is synchronous and runs before MusicControls reads barCount). 107-04 retained as Refactor (barCount global mutation order).
+- Item [#296](https://github.com/wainwright1000/spem-tools/issues/296) — (closed — completed)
+  Extend canvas touch coverage — boundary, padding, multi-touch (re #327). Refactor: three test gaps are real (bottom edge, top padding, multi-touch). The empty-`targetTouches` gap is already covered on main by the #388 test. The #327 branch must be rebased before publish to preserve the `changedTouches[0]` fix.
