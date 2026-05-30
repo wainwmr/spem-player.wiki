@@ -146,9 +146,9 @@ For every cluster member, check it is correctly documented in:
 Documentation can itself be the bug. ARCH.md is in the dialogue, not above
 it. Updating `ARCH.md`, `AGENTS-LOCAL.md`, or `doc/` is a valid fix.
 
-### 6. Consult Bob and Clive
+### 6. Consult Bob, Clive, and Fred
 
-Bring both in early enough to shape the response, not just to rubber-stamp
+Bring all three in early enough to shape the response, not just to rubber-stamp
 fixes.
 
 - **Bob** on scope and methodology: are the Fix-now candidates correctly
@@ -157,8 +157,11 @@ fixes.
 - **Clive** on agent-followability: do the proposed wording changes
   improve clarity for the next agent who reads them? Any ambiguity
   introduced or unresolved?
+- **Fred** on closed-loop and recurrence: is any candidate a recurring class
+  rather than a one-off? Will anything being *filed* actually reach a tracked
+  action, or risk falling through? Is each fix verified before it is called done?
 
-Surface both consultations explicitly to the user — topics, options,
+Surface all three consultations explicitly to the user — topics, options,
 recommendation, handback. Do not collapse them to inline conclusions.
 
 ### 7. Present and classify findings

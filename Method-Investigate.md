@@ -139,7 +139,17 @@ in a code commit.
       filed. The outcome is recorded in the refactor report and the closed
       Workbench item only.
 
-8. **Commit the report update.**
+8. **Fred takes charge — recommendations.**
+
+   As Fred, review every finding from the investigation and present
+   recommendations. Each finding gets a forward move: a corrective action (plus
+   a preventive one where the cause is systemic), an item to file, an explicit
+   question for the user, or a reasoned decline. An investigation never closes
+   as a bare listing of problems. If the conclusion is `Inconclusive`, state
+   what evidence or decision would resolve it. Present to the user, take the
+   reversible actions, and act on confirmation for the rest.
+
+9. **Commit the report update.**
 
    Claim the workspace lock to prevent conflict with a concurrent `update_wiki.py` run.
 
@@ -152,7 +162,7 @@ in a code commit.
    Then claim:
 
    ```console
-   python scripts/lock.py claim <AGENT> wiki --method investigate --step "7 Commit report"
+   python scripts/lock.py claim <AGENT> wiki --method investigate --step "9 Commit report"
    ```
 
    Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT).
@@ -166,9 +176,9 @@ in a code commit.
    python scripts/lock.py release
    ```
 
-9. **Update HANDOVER.** Note the investigation item number, the conclusion
-   (Bug / Tooling bug / Refactor / False positive / Inconclusive), and whether
-   a board ticket or refactor report update was produced.
+10. **Update HANDOVER.** Note the investigation item number, the conclusion
+    (Bug / Tooling bug / Refactor / False positive / Inconclusive), and whether
+    a board ticket or refactor report update was produced.
 
 ## Output Format
 
@@ -179,4 +189,5 @@ Investigation <N> resolved: <Bug | Tooling bug | Refactor | False positive | Inc
 <One sentence summary.>
 <If bug or tooling bug: Board ticket #NNN filed.>
 <If refactor: Added to refactor-<filename>.md.>
+<Fred: N actions taken / M filed / K open questions.>
 ```

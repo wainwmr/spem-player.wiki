@@ -15,7 +15,7 @@ notifications.
 
 ## Steps
 
-### Step 0: Pre-flight
+### 0. Pre-flight
 
 - Check the working tree: `git status --short`. If dirty, stop and ask the
   user whether to stash, commit, or abort. Do not proceed with a dirty tree.
@@ -37,7 +37,7 @@ notifications.
 - Confirm you are on `main`: `git branch --show-current`.
 - Record the starting state in the handover document.
 
-### Step 1: Fetch and fast-forward main
+### 1. Fetch and fast-forward main
 
 ```console
 git fetch origin
@@ -55,7 +55,7 @@ Do not proceed to branch inspection until both commands are complete.
 All downstream `origin/main` and `main` comparisons depend on fresh
 state.
 
-### Step 2: Identify parked branches
+### 2. Identify parked branches
 
 Run `python scripts/branch_tidy.py` (dry run) and collect the branches listed
 under **Parked**. These are the candidates for this session.
@@ -77,7 +77,7 @@ Record the commit list in the handover document. Categorise each branch:
 Present the categorisation to the user and ask for approval before
 proceeding. Do not squash without explicit confirmation.
 
-### Step 3: For each parked branch (in order)
+### 3. For each parked branch (in order)
 
 Repeat this step for each branch. Record the outcome in the handover
 document as you go.
@@ -85,7 +85,7 @@ document as you go.
 #### 3a. Checkout
 
 ```console
-python scripts/lock.py update <AGENT> --step "3a Checkout <branch>" --from-step "0 Pre-flight"
+python scripts/lock.py update <AGENT> --step "3a Checkout <branch>" --from-step "0 Pre-flight" --to-step "3a Checkout <branch>"
 git checkout <branch>
 ```
 
@@ -96,7 +96,7 @@ subsequent branches, the prior loop iteration ended with step 3e, so
 #### 3b. Rebase
 
 ```console
-python scripts/lock.py update <AGENT> --step "3b Rebase <branch>" --from-step "3a Checkout <branch>"
+python scripts/lock.py update <AGENT> --step "3b Rebase <branch>" --from-step "3a Checkout <branch>" --to-step "3b Rebase <branch>"
 git rebase origin/main
 ```
 
@@ -118,7 +118,7 @@ If the rebase exits non-zero:
 #### 3c. Squash (if approved in Step 2)
 
 ```console
-python scripts/lock.py update <AGENT> --step "3c Squash <branch>" --from-step "3b Rebase <branch>"
+python scripts/lock.py update <AGENT> --step "3c Squash <branch>" --from-step "3b Rebase <branch>" --to-step "3c Squash <branch>"
 git reset --soft origin/main
 git commit -m "<agreed commit message>"
 ```
@@ -134,7 +134,7 @@ conventional commit format used by the project (`feat:`, `fix:`,
 #### 3d. Push
 
 ```console
-python scripts/lock.py update <AGENT> --step "3d Push <branch>" --from-step "3c Squash <branch>"
+python scripts/lock.py update <AGENT> --step "3d Push <branch>" --from-step "3c Squash <branch>" --to-step "3d Push <branch>"
 git push --force-with-lease origin <branch>
 ```
 
@@ -157,7 +157,7 @@ If more branches remain, mark the boundary so the lock's auto-yield
 fires if a peer is queued:
 
 ```console
-python scripts/lock.py update <AGENT> --step "3e Next branch" --from-step "3d Push <branch>"
+python scripts/lock.py update <AGENT> --step "3e Next branch" --from-step "3d Push <branch>" --to-step "3e Next branch"
 ```
 
 `update --step` auto-yields if a peer is queued (releasing the lock,
@@ -165,13 +165,13 @@ letting the peer take it, then reclaiming under the same method). If
 no peer is queued this is a no-op and the loop continues immediately.
 Then proceed to the next branch.
 
-### Step 4: Confirm on main
+### 4. Confirm on main
 
 Verify you are on `main` (`git branch --show-current`). Step 3e returns to
 `main` after each branch, so this should always be true. If not, run
 `git checkout main`.
 
-### Step 5: Conflict-resolution walkthrough (only if step 3 saw conflicts)
+### 5. Conflict-resolution walkthrough (only if step 3 saw conflicts)
 
 For each branch that aborted with conflicts during step 3, in order:
 
@@ -179,7 +179,7 @@ For each branch that aborted with conflicts during step 3, in order:
    step 3 ran to completion; pass `--from-step "3e Next branch"` if
    step 3 produced conflicts mid-loop, otherwise the prior step is
    whichever ran last):
-   `python scripts/lock.py update <AGENT> --step "5 Resolve <branch>" --from-step "3e Next branch"`.
+   `python scripts/lock.py update <AGENT> --step "5 Resolve <branch>" --from-step "3e Next branch" --to-step "5 Resolve <branch>"`.
 2. Restart the rebase:
    `git checkout <branch>; git rebase origin/main`.
 3. Read both sides of each conflicting hunk — what the parked branch
@@ -198,7 +198,7 @@ For each branch that aborted with conflicts during step 3, in order:
 A branch left unresolved stays on its old base; note it in the step 6
 report.
 
-### Step 6: Report
+### 6. Report
 
 Summarise in the handover document:
 

@@ -9,10 +9,11 @@ feature branch.
 `publish` may be called from `method-work.md` or `method-redo-pr.md`, or
 directly by the user. It owns both the Vera decision and the Vera gate.
 
-`publish` claims the workspace lock only around its own mutations — the push
-in step 6 and the trial-merge cleanup ahead of step 7. The Vera gate manages
-its own claims. Every claim records the method and step, so the lock file
-shows what is in progress.
+`publish` itself claims the workspace lock only at the Vera-deferred bail in
+step 3, around the commit / push / label / checkout sequence. The Vera gate
+(step 3, capable path) and the child methods (`publish-merge`, `publish-park`)
+manage their own claims. Every claim records the method and step, so the lock
+file shows what is in progress.
 
 At step 7 the method splits in two. The conflict gate's outcome routes to
 either `method-publish-merge.md` (no conflict, open the PR) or
@@ -136,9 +137,11 @@ lock at step 12 before chaining here, so claim fresh:
 
 Known limit: if `publish` is ever called under a caller-held lock (for
 example, from a future `publish-queue` chain that keeps the lock through
-the loop), the plain `claim` in step 1 would deadlock against the
-caller's own lock. The CLI would need `claim_or_reuse` exposed as a
-subcommand to handle that cleanly. Tracked as Workbench Item #253.
+the loop), the plain `claim` calls in this file and its children (the
+Vera-deferred bail in step 3, the Vera gate, `publish-merge`,
+`publish-park`) would refuse with exit 2 (same-agent-different-method).
+The CLI needs `claim_or_reuse` exposed as a subcommand so the chained
+methods can reuse the caller's lock. Tracked as Workbench Item #253.
 
 Exit publish — do not proceed to steps 4-7. When a capable agent later
 runs `publish <NNN>`, step 1 will detect the existing PR (redo-pr mode) or
@@ -244,9 +247,15 @@ lock claim needed.
       candidate and PR_R as sides:
 
       ```bash
-      git merge-tree --write-tree origin/main \
+      git merge-tree --write-tree --merge-base origin/main \
           "$candidate_head" "refs/tmp/r-<R_num>" >/dev/null
       ```
+
+      `--merge-base origin/main` is required: without it, `merge-tree`
+      auto-computes the base between the two side-commits and gives a
+      different, looser conflict reading. The old positional 3-arg form
+      (`origin/main "$candidate_head" "refs/tmp/r-<R_num>"`) is rejected
+      by recent git with exit 129.
 
       Exit 0: no conflict; continue to the next Review PR.
       Exit non-zero: **a conflict has been found** — the merge path is

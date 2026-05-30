@@ -269,7 +269,10 @@ report.
 
 Lead with the narrative summary (per Output shape). Then the body in
 this order. **Label items the user might reply about** (`[A]`, `[B]`,
-`[C]`, …) — terse references beat retyping.
+`[C]`, …) — terse references beat retyping. As Fred: anything under
+*Suggested actions* or *Other notable* that needs doing leaves this report with
+an action attached — taken, filed as an item, or posed as an explicit question.
+Nothing flagged closes as narration only.
 
 ```text
 Dependabot bumped 4 packages — npm install running in background.

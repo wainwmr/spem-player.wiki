@@ -25,6 +25,9 @@ This method handles the bootstrap process.
 
    - Report which are installed and available.
    - Give a one-line summary of what each does.
+   - Run `python ~/.local/bin/reinject_telegram_diaglog.py --quiet` to
+     re-apply the Telegram channel's disconnect logging (wiped by plugin
+     updates; idempotent, safe to run every boot).
 
 4. Check stored credentials for external services.
 

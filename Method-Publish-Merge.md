@@ -68,8 +68,13 @@ Restores the lock-FREE-on-main invariant before the retrospective.
 Bob reviews the session for process gaps: was anything a one-off glitch or a
 repeatable gap; does any finding warrant retooling a script, method, or skill.
 Create a Meta Workbench item only if retooling is genuinely needed; the goal
-is zero open items.
+is zero open items. Fred backstop: any gap Bob surfaces leaves this step either
+filed or explicitly declined with a reason — none left dangling.
 
 If the Vera gate ran, also calibrate: how many findings Vera produced, how
 many were genuine, whether any would have shipped undetected. Adjust the
 step 3 indicators if the evidence warrants. No change is a valid outcome.
+
+If this was a redo-pr (rework after rejection), also reflect as Fred: why was
+the PR rejected — a one-off or a recurring class? Does the class warrant a
+preventive change? Record the answer; file only if a change is warranted.

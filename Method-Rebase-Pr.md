@@ -14,7 +14,7 @@ notifications. When in doubt, leave it.
 
 ## Steps
 
-### Step 0: Pre-flight
+### 0. Pre-flight
 
 - Check the working tree: `git status --short`. If dirty, stop and ask the
   user whether to stash, commit, or abort. Do not proceed with a dirty tree.
@@ -35,7 +35,7 @@ notifications. When in doubt, leave it.
   and do not proceed.
 - Confirm you are on `main`: `git branch --show-current`.
 
-### Step 1: Fetch and fast-forward main
+### 1. Fetch and fast-forward main
 
 ```console
 git fetch origin
@@ -50,7 +50,7 @@ against accidentally merging local work on `main`.
 
 Do not proceed to branch inspection until both commands are complete.
 
-### Step 2: Identify target PR(s)
+### 2. Identify target PR(s)
 
 **If a PR number was given:** look up the branch name:
 
@@ -77,14 +77,14 @@ For each open PR, consider whether it is a candidate:
 Present the candidate list to the user for confirmation before proceeding.
 Do not rebase any PR without explicit user confirmation.
 
-### Step 3: For each target PR (in order)
+### 3. For each target PR (in order)
 
 Repeat this step for each confirmed PR. Record the outcome as you go.
 
 #### 3a. Inspect commits
 
 ```console
-python scripts/lock.py update <AGENT> --step "3a Inspect <branch>" --from-step "0 Pre-flight"
+python scripts/lock.py update <AGENT> --step "3a Inspect <branch>" --from-step "0 Pre-flight" --to-step "3a Inspect <branch>"
 git log origin/main..<branch> --oneline
 ```
 
@@ -103,7 +103,7 @@ Categorise:
 #### 3b. Checkout
 
 ```console
-python scripts/lock.py update <AGENT> --step "3b Checkout <branch>" --from-step "3a Inspect <branch>"
+python scripts/lock.py update <AGENT> --step "3b Checkout <branch>" --from-step "3a Inspect <branch>" --to-step "3b Checkout <branch>"
 git checkout <branch>
 ```
 
@@ -112,7 +112,7 @@ git checkout <branch>
 Rebase first, then squash from the rebased position:
 
 ```console
-python scripts/lock.py update <AGENT> --step "3c Squash <branch>" --from-step "3b Checkout <branch>"
+python scripts/lock.py update <AGENT> --step "3c Squash <branch>" --from-step "3b Checkout <branch>" --to-step "3c Squash <branch>"
 git rebase origin/main
 git reset --soft HEAD~<n>
 git commit -m "<agreed commit message>"
@@ -125,7 +125,7 @@ an unexpectedly large staged change.
 #### 3d. Drop a shared commit (if identified in Step 3a)
 
 ```console
-python scripts/lock.py update <AGENT> --step "3d Drop commit <branch>" --from-step "3b Checkout <branch>"
+python scripts/lock.py update <AGENT> --step "3d Drop commit <branch>" --from-step "3b Checkout <branch>" --to-step "3d Drop commit <branch>"
 git rebase --onto origin/main <commit-to-drop> <branch>
 ```
 
@@ -136,7 +136,7 @@ Step 3e.
 #### 3e. Rebase (if no squash or drop)
 
 ```console
-python scripts/lock.py update <AGENT> --step "3e Rebase <branch>" --from-step "3b Checkout <branch>"
+python scripts/lock.py update <AGENT> --step "3e Rebase <branch>" --from-step "3b Checkout <branch>" --to-step "3e Rebase <branch>"
 git rebase origin/main
 ```
 
@@ -149,7 +149,7 @@ If the rebase exits non-zero:
 #### 3f. Push
 
 ```console
-python scripts/lock.py update <AGENT> --step "3f Push <branch>" --from-step "3e Rebase <branch>"
+python scripts/lock.py update <AGENT> --step "3f Push <branch>" --from-step "3e Rebase <branch>" --to-step "3f Push <branch>"
 git push --force-with-lease origin <branch>
 ```
 
@@ -171,7 +171,7 @@ If more PRs remain, mark the boundary so the lock's auto-yield fires
 if a peer is queued:
 
 ```console
-python scripts/lock.py update <AGENT> --step "3g Next PR" --from-step "3f Push <branch>"
+python scripts/lock.py update <AGENT> --step "3g Next PR" --from-step "3f Push <branch>" --to-step "3g Next PR"
 ```
 
 `update --step` auto-yields if a peer is queued (releasing the lock,
@@ -179,13 +179,13 @@ letting the peer take it, then reclaiming under the same method). If
 no peer is queued this is a no-op and the loop continues immediately.
 Then proceed to the next PR.
 
-### Step 4: Confirm on main
+### 4. Confirm on main
 
 Verify you are on `main` (`git branch --show-current`). Step 3g returns to
 `main` after each PR, so this should always be true. If not, run
 `git checkout main`.
 
-### Step 5: Report
+### 5. Report
 
 Summarise outcomes:
 

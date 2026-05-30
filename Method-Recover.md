@@ -197,10 +197,11 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
    - **If the finding corrupted a repo file, produced a bad edit, or made an
      incorrect git mutation:** Revert or fix the mistake immediately.
 
-   Then consult Bob on whether the finding indicates a repeatable process gap
-   or a one-off glitch.
+   Then consult Fred on whether the finding indicates a repeatable process gap
+   or a one-off glitch (Bob defers to Fred on recurrence; bring Bob in when the
+   fix is an engineering or testing call).
 
-   Bob gives recommendations on:
+   Fred gives recommendations on:
 
    - Whether the error was caused by context loss (no item needed) or a
      process gap (item needed).

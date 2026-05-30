@@ -112,6 +112,7 @@ not commit dates.
 
 The local tooling has two organising axes. **Functional groups** (vertical) follow the stages of work: Session, Ticket Workflow, Inspection, Tooling. **Ecosystems** (horizontal) are cross-cutting concerns that several methods and scripts consume. The functional groups appear as sections below (Startup, Workflow Methods, Bug Hunt System). The horizontal ecosystems are listed here and detailed in the sections that follow. A piece of code is typically interested in one vertical group and one or more horizontal ecosystems; the mapping is thematic, not strict.
 
+- **Agents** — the roster of automated workers that operate this repo. Three are active on `main`: **CLAUDE**, **KIMI**, **COPILOT** (see `~/.local/share/agents/capabilities.json` for the per-agent capability matrix). All three share one working tree (`~/Spem`), serialised by the lock, and re-derive state from the world rather than memory. Two more are being brought up via the worktree restructure: **VERA** (a dedicated worktree for the pre-publish gate, today run in-process by the publishing agent) and **TELE** (a standalone Claude hosting the Telegram channel, run outside VS Code from the `~/Spem/spem-tele/` worktree). As of 2026-05-29 both have capability rows in the matrix, mirroring CLAUDE — all three Claude-family agents are `has-vera: true` and `can-see-context-usage: true`. TELE is already live handling the channel ahead of the full restructure (see `tests-local/plan-worktree-restructure.md` P8c). TELE carries one piece of agent-specific tooling, **blackout detection**: a `UserPromptSubmit` hook (`~/.local/bin/tele-track-last-seen.py`) records the latest inbound Telegram `ts` and wall-clock time to `~/.claude/channels/telegram/last_seen.json`, so on boot TELE can detect a sleep/wake gap (laptop lid shut) and warn that Telegram's 24h update queue may have flushed queued messages on reconnect. The boot read-back step is not yet wired (the hook writes state; nothing reads it on boot). The restructure plan also covers the per-agent auto-memory question that lands at cutover. Update this bullet and § Locking when that plan merges.
 - **Locking** — `lock.py`, `agent-locks.json`, `agent-locks.json.filelock`. Lock-discipline rules surface in nearly every mutating method. See § Locking Mechanism.
 - **GitHub CLI** — `_gh_runner.py`, `gh_project_helper.py`, `gh_safe_post.py`, `workbench_cache.py`, `gh_queue.py`. Consumed by ticket, specify, work, publish, redo-pr, item, mark, ticket-status, branch-tidy, board_stats. See § GitHub CLI Subsystem.
 - **Session continuity** — handover, bye, recover, recover-search; `recover_extract.py`, `session_parse.py`, `session_summary.py`, `context.py`, `compaction_check.py`; `HANDOVER-<AGENT>.md`; lock-claim-as-checkpoint. See § Session continuity.
@@ -546,6 +547,24 @@ The holder check fires first: a non-holder call returns False (exit 1
 from the CLI) without ever reaching the from-step check, so an agent
 calling `update` on a lock they do not hold gets the existing "not the
 holder" error rather than a misleading transition-refused message.
+
+**Step-drift refusal (T18 phase 2).** Once `--to-step` is on a call,
+`lock.py` also checks both number-tokens (the lock's current step and
+the proposed step) against `method_steps` — the ordered list parsed
+from the method file's `## Steps` section at claim time. If
+`method_steps` is populated and either token is absent from it, the
+update refuses with exit code 4 and raises `StepDriftRefused` in the
+Python API. The most common trigger is a sub-method update (e.g. the
+Vera gate's `5a Red` / `5b Green` labels) issued while the lock is
+still recorded under the parent method's name. The fix is one of:
+pass `--method <sub-method-name>` on the same `update` call so
+`lock.py` re-parses the sub-method's step list; use `claim_or_reuse`
+under the sub-method's name (re-parses as a side effect); or fix the
+method file's `## Steps` headings if the token genuinely belongs to
+the current method but parsing missed it. The narrower fail-open
+condition (only when `method_steps` is empty — genuine bootstrap or
+method file unavailable) is preserved as the no-protection-possible
+case.
 
 ### Contention model
 

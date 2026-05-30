@@ -13,6 +13,16 @@ The conflict gate inside `publish` is the real safety check. The
 planner's order is a starting suggestion; the agent may rearrange it.
 A re-park during the loop is a normal outcome, not a failure.
 
+> **⚠ Not currently runnable end-to-end.** This method chains two top-level
+> methods (`rebase-parked` in step 2 and `publish` in step 6) while holding the
+> workspace lock. Both child `claim` calls would refuse with exit 2
+> (same-agent-different-method against this method's own lock). Tracked as
+> Workbench [#253](https://github.com/wainwright1000/spem-tools/issues/253) —
+> pending either the `claim_or_reuse` CLI subcommand or a release-per-iteration
+> restructure of this method. The file is preserved as-is to document intent.
+> Do not invoke this method until #253 is resolved; run `publish <branch>` per
+> branch instead.
+
 ## When to call
 
 - After clearing a backlog of parked work, to push it through Review.
@@ -42,7 +52,7 @@ planner runs — otherwise the file-footprint diffs include reversals of
 upstream changes (`doc/CI.md`-style false overlaps).
 
 ```console
-python scripts/lock.py update <AGENT> --step "2 Rebase parked"
+python scripts/lock.py update <AGENT> --step "2 Rebase parked" --from-step "1 Pre-flight" --to-step "2 Rebase parked"
 ```
 
 Invoke `tests-local/method-rebase-parked.md` for all parked branches.
@@ -52,7 +62,7 @@ remaining behind-`origin/main` branches and will warn.
 ### 3. Plan
 
 ```console
-python scripts/lock.py update <AGENT> --step "3 Plan"
+python scripts/lock.py update <AGENT> --step "3 Plan" --from-step "2 Rebase parked" --to-step "3 Plan"
 python scripts/park_planner.py --human --json-out temp/publish-queue-$(date +%Y-%m-%d).json
 ```
 
@@ -74,7 +84,12 @@ the data using these factors at your discretion:
 - **Dependencies** (rare): if branch B logically builds on branch A, A first.
 
 Produce a final ordered list with one-line reasoning per branch.
-Present to the user.
+Present to the user. Then release the lock before the user-input pause
+in step 5 (no method holds the lock across an idle wait):
+
+```console
+python scripts/lock.py release
+```
 
 ### 5. Approval
 
@@ -84,11 +99,22 @@ update the list. Acceptable approval signals: "yes", "do it", "ok",
 
 ### 6. Publish loop
 
+Reclaim the lock for the loop boundary; each individual `publish`
+invocation manages its own claims internally (see the banner at the
+top of this file for the structural limit this currently runs into):
+
+```console
+python scripts/lock.py claim <AGENT> main --method publish-queue --step "6 Publish loop"
+```
+
 For each branch in the approved order:
 
 ```console
-python scripts/lock.py update <AGENT> --step "6 Publish <branch>"
+python scripts/lock.py update <AGENT> --step "6 Publish <branch>" --from-step "<prev>" --to-step "6 Publish <branch>"
 ```
+
+(On the first iteration `<prev>` is `"6 Publish loop"`. On subsequent
+iterations it is the previous iteration's step label.)
 
 Invoke `tests-local/method-publish.md` against the branch. Record the
 outcome:
@@ -105,9 +131,15 @@ After the loop completes, list the items that successfully reached
 Review and reorder Mark's board to match the recommended merge order.
 Top of column = first to merge.
 
-GitHub Projects v2 supports item position via GraphQL. For each
-ticket-PR pair that landed in Review, in reverse order (so the top
-item is set last), set its position:
+```console
+python scripts/lock.py update <AGENT> --step "7 Reorder Review" --from-step "<last publish iteration>" --to-step "7 Reorder Review"
+```
+
+GitHub Projects v2 supports item position via GraphQL. Iterate **in
+forward order** (top of column first), passing each item's predecessor
+as `afterPositionId`. The top item passes `afterPositionId: null`; each
+subsequent item passes the node ID of the item placed immediately
+above it.
 
 ```console
 gh api graphql -f query='
@@ -120,14 +152,15 @@ mutation($project: ID!, $item: ID!, $after: ID) {
 }' -F project=<PROJECT_NODE_ID> -F item=<ITEM_NODE_ID> -F after=<AFTER_NODE_ID>
 ```
 
-For the first item (top of column), pass `after` as null
-(`afterPositionId: null` puts it at the top).
-
 Use `python ~/.local/bin/gh_project_helper.py items` to look up node
 IDs. Project node ID for Mark's board: see
 `tests-local/ARCH.md § Moving board items via GraphQL`.
 
 ### 8. Per-branch Workbench updates
+
+```console
+python scripts/lock.py update <AGENT> --step "8 Workbench updates" --from-step "7 Reorder Review" --to-step "8 Workbench updates"
+```
 
 For each parked branch's existing "PR ready" Workbench item, append a
 short comment with the position and reasoning:
@@ -141,6 +174,10 @@ Close items whose PRs successfully opened (those tickets are now in
 Review; the Workbench item has done its job).
 
 ### 9. Report
+
+```console
+python scripts/lock.py update <AGENT> --step "9 Report" --from-step "8 Workbench updates" --to-step "9 Report"
+```
 
 Summarise to the user:
 

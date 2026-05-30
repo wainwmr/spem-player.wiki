@@ -81,7 +81,10 @@ For each category, count occurrences and note whether the error was agent-correc
 
 ### Step 4: Classify findings
 
-For each distinct error or pattern, classify it:
+Run this step as Fred — it is his lens. Every finding reaches a destination
+(item, handover note, or discarded with a stated reason), and the response is
+sized to the finding (Cynefin), not inflated. For each distinct error or
+pattern, classify it:
 
 - **Tooling bug.** A script, method, or tool is broken or misleading. Fixing it prevents recurrence. Examples: `session_audit.py` fails on JSON decode, `update_wiki.py` pushes CRLF, a method step references a deleted file.
 - **Process gap.** A method lacks a step, check, or verification gate. Examples: `method-recover.md` does not document wire.jsonl format, `method-work.md` has no mid-work rebase reminder.
