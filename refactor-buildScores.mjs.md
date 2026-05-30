@@ -164,6 +164,7 @@ From the Vera-261 cycle 1 gate (2026-05-28). All findings sit behind the now-exp
 4. **`needsRebuild` skips un-post-processed SVG after postprocessSvg.py failure.**
    If LilyPond succeeds but `postprocessSvg.py` fails, the SVG exists with a recent mtime. On the next run, `needsRebuild` returns `false` because the `.ly` mtime is not newer than the SVG. The un-post-processed SVG is then skipped forever (until the `.ly` file changes). Verify whether un-post-processed SVGs cause user-visible rendering issues.
    Tracked as Item [#214](https://github.com/wainwright1000/spem-tools/issues/214).
+   **Resolved 2026-05-30:** False positive. PR #362 already deletes the SVG on post-processing failure, preventing the stale-SVG scenario. An un-post-processed SVG would cause user-visible rendering issues (missing `data-part` breaks part-dimming, retained dimensions break responsive scaling, leftover anchors interfere with interaction), but the condition is unreachable under normal operation.
 
 ## 9. Already tracked
 
