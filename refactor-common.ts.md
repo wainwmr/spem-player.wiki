@@ -404,10 +404,10 @@ piece.
 to load choir hues dynamically.
 - **[#102](https://github.com/wainwmr/spem-player/issues/102)** — HACK: `HDSQTIME`
 needs to be time of a 64th note.
-- Item [#47](https://github.com/wainwright1000/spem-tools/issues/47) — (Todo) Does HDSQTIME correctly handle all rounding scenarios?
-- Item [#49](https://github.com/wainwright1000/spem-tools/issues/49) — (Todo) What happens when config.choirs changes?
-- Item [#50](https://github.com/wainwright1000/spem-tools/issues/50) — (Todo) Are bartime and barno arrays guaranteed to be the same length?
+- Item [#47](https://github.com/wainwright1000/spem-tools/issues/47) — (closed — completed) Does HDSQTIME correctly handle all rounding scenarios?
+- Item [#49](https://github.com/wainwright1000/spem-tools/issues/49) — (closed — completed) What happens when config.choirs changes?
+- Item [#50](https://github.com/wainwright1000/spem-tools/issues/50) — (closed — completed) Are bartime and barno arrays guaranteed to be the same length?
 - Item [#125](https://github.com/wainwright1000/spem-tools/issues/125) — (closed — completed) toNum() without max allows negative bar values to propagate before clamping
 - Item [#157](https://github.com/wainwright1000/spem-tools/issues/157) — (closed — completed) toNum() treats max===0 as no-max — latent clamping bug
-- Item [#130](https://github.com/wainwright1000/spem-tools/issues/130) — (Todo) HDSQTIME hardcodes ALC tempo calculation for all recordings.
-- Item [#161](https://github.com/wainwright1000/spem-tools/issues/161) — (closed) `spem.json` and `Config` type appear unused. **Resolved 2026-05-28:** Refactor. `Config` type is exported but never imported; `spem.json` is dead data served into the void.
+- Item [#130](https://github.com/wainwright1000/spem-tools/issues/130) — (closed — completed) HDSQTIME hardcodes ALC tempo calculation for all recordings.
+- Item [#161](https://github.com/wainwright1000/spem-tools/issues/161) — (closed — completed) `spem.json` and `Config` type appear unused. **Resolved 2026-05-28:** Refactor. `Config` type is exported but never imported; `spem.json` is dead data served into the void.

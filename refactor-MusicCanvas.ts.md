@@ -299,26 +299,26 @@ Import sites:
   mutates active position without click *(Todo)*
 - **[#327](https://github.com/wainwmr/spem-player/issues/327)** — Touch on canvas
   always selects entire choir instead of individual part *(Todo)*
-- Item [#128](https://github.com/wainwright1000/spem-tools/issues/128) — (Todo)
+- Item [#128](https://github.com/wainwright1000/spem-tools/issues/128) — (closed — completed)
   Async reconnect race during #init() may leave listeners on a detached canvas
-- Item [#142](https://github.com/wainwright1000/spem-tools/issues/142) — (Todo)
+- Item [#142](https://github.com/wainwright1000/spem-tools/issues/142) — (closed — completed)
   Does MusicCanvas.ts fire invalid position values in music-canvas-hover events?
-- Item [#154](https://github.com/wainwright1000/spem-tools/issues/154) — (Todo)
+- Item [#154](https://github.com/wainwright1000/spem-tools/issues/154) — (closed — completed)
   MusicCanvas.ts play() lacks isLooping guard — duplicate rAF loops possible
-- Item [#155](https://github.com/wainwright1000/spem-tools/issues/155) — (Todo)
+- Item [#155](https://github.com/wainwright1000/spem-tools/issues/155) — (closed — completed)
   Does moveToPosition() in MusicCanvas.ts cause observable state desync?
-- Item [#156](https://github.com/wainwright1000/spem-tools/issues/156) —
+- Item [#156](https://github.com/wainwright1000/spem-tools/issues/156) — (closed — completed)
   (closed) config.choirs[0] hardcoding — latent divergence risk if recording
   choir counts differ. **Resolved 2026-05-28:** Refactor. Confirmed no caller
   uses recording-specific counts; all hardcode `config.choirs[0].length`. A
   guard is warranted for defensive consistency. Related user-visible symptom
   (controls dropdown showing ALC names for CotE) filed as board ticket
   [#398](https://github.com/wainwmr/spem-player/issues/398).
-- Item [#158](https://github.com/wainwright1000/spem-tools/issues/158) — (Todo)
+- Item [#158](https://github.com/wainwright1000/spem-tools/issues/158) — (closed — completed)
   fireEvent() called on every attribute change — rapid-fire event storm under
   held keys
-- Item [#193](https://github.com/wainwright1000/spem-tools/issues/193) — (closed)
+- Item [#193](https://github.com/wainwright1000/spem-tools/issues/193) — (closed — completed)
   getTouchPos returns part: all while getMousePos returns numeric part
-- Item [#212](https://github.com/wainwright1000/spem-tools/issues/212) — (closed)
+- Item [#212](https://github.com/wainwright1000/spem-tools/issues/212) — (closed — completed)
   MusicCanvas.ts: getTouchPos crashes when targetTouches is empty — filed as
   board ticket [#388](https://github.com/wainwmr/spem-player/issues/388)

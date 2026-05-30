@@ -111,5 +111,5 @@ Probe run 2026-05-24: all 16 Hugh Keyte SVGs passed structural checks (valid roo
 - [#193](https://github.com/wainwmr/spem-player/issues/193) — OUP edition is present but never consumed by application (Todo)
 - [#268](https://github.com/wainwmr/spem-player/issues/268) — (closed — completed) "build: deduplicate SVG paths with `<defs>` and `<use>`" (Done — PR #284 merged 2026-05-16)
 - [#300](https://github.com/wainwmr/spem-player/issues/300) — build: postprocessSvg.py hard-coded to Hugh Keyte, silently fails for OUP scores (Todo)
-- [#318](https://github.com/wainwmr/spem-player/issues/318) — build: remove generated SVGs from git tracking (prerequisites first) (Todo)
+- [#318](https://github.com/wainwmr/spem-player/issues/318) — (Review) build: remove generated SVGs from git tracking (prerequisites first) (Todo)
 - Item [#40](https://github.com/wainwright1000/spem-tools/issues/40) — (closed — completed) File size consistency between editions

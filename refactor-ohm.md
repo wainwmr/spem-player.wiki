@@ -105,4 +105,4 @@ No orphaned semantic actions were found. All actions correspond to existing gram
 
 - [#89](https://github.com/wainwmr/spem-player/issues/89) — (closed — completed) "Visual effect for false relations" (In Progress). This uses `\ficta` markup, which the grammar parses correctly as a generic command.
 - Commit `b82f9a5` (2025-09-21) fixed parsing of `\ficta` and `\barcheck` — this was a prior grammar bug that has been resolved.
-- Item [#65](https://github.com/wainwright1000/spem-tools/issues/65) — (Todo) #(…) lexification edge cases.
+- Item [#65](https://github.com/wainwright1000/spem-tools/issues/65) — (closed — completed) #(…) lexification edge cases.

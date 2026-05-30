@@ -117,4 +117,4 @@ Item [#131](https://github.com/wainwright1000/spem-tools/issues/131).
 None.
 
 - Kimi
-- Item [#131](https://github.com/wainwright1000/spem-tools/issues/131) — (Todo) Build scripts in build/ are excluded from ESLint
+- Item [#131](https://github.com/wainwright1000/spem-tools/issues/131) — (closed — completed) Build scripts in build/ are excluded from ESLint

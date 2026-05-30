@@ -148,7 +148,7 @@ Board tickets:
 
 Workbench items:
 
-- Item [#156](https://github.com/wainwright1000/spem-tools/issues/156) — (Todo) config.choirs[0] hardcoding
-- Item [#182](https://github.com/wainwright1000/spem-tools/issues/182) — (closed 2026-05-28) setRecording does not propagate to score or canvas
-- Item [#183](https://github.com/wainwright1000/spem-tools/issues/183) — (closed 2026-05-28) loop() never finishes after playing to end
+- Item [#156](https://github.com/wainwright1000/spem-tools/issues/156) — (closed — completed) config.choirs[0] hardcoding
+- Item [#182](https://github.com/wainwright1000/spem-tools/issues/182) — (closed — completed) setRecording does not propagate to score or canvas
+- Item [#183](https://github.com/wainwright1000/spem-tools/issues/183) — (closed — completed) loop() never finishes after playing to end
 - Item [#213](https://github.com/wainwright1000/spem-tools/issues/213) — (Todo) index.ts: URL parameter split on '=' truncates values containing '='

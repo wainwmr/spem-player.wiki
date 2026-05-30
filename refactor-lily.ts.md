@@ -165,7 +165,7 @@ New tests added 2026-05-22 (PR #107):
 - [#178](https://github.com/wainwmr/spem-player/issues/178) - (closed — completed) `processLilypond()` accumulates duplicate entries in `dict` on repeated calls — **resolved as side-effect of #107 fix**
 - [#217](https://github.com/wainwmr/spem-player/issues/217) - Split out Lilypond into separate repo (Todo)
 - [#315](https://github.com/wainwmr/spem-player/issues/315) - (closed — completed) bar input clamps to 137 but valid maximum is 139 (In Progress) - fix in `lily.ts:340` and `MusicControls.ts:163`
-- Item [#55](https://github.com/wainwright1000/spem-tools/issues/55) - (Todo) `lastNote` and `lastDuration` closure state (Spem, Todo)
-- Item [#65](https://github.com/wainwright1000/spem-tools/issues/65) - (Todo) `#(...)` lexification edge cases (Spem, Todo)
+- Item [#55](https://github.com/wainwright1000/spem-tools/issues/55) - (closed — completed) `lastNote` and `lastDuration` closure state (Spem, Todo)
+- Item [#65](https://github.com/wainwright1000/spem-tools/issues/65) - (closed — completed) `#(...)` lexification edge cases (Spem, Todo)
 - Item [#138](https://github.com/wainwright1000/spem-tools/issues/138) - (closed — completed) `barCount` uses `Math.floor(barCount) - 1` in `processLilypond` — the `-1` subtraction was removed in board ticket [#315](https://github.com/wainwmr/spem-player/issues/315) (Spem, Todo)
-- Item [#139](https://github.com/wainwright1000/spem-tools/issues/139) - (Todo) `processLilypond` takes ~2.3s in full Vitest suite vs 0.7s isolated (Spem, Todo)
+- Item [#139](https://github.com/wainwright1000/spem-tools/issues/139) - (closed — completed) `processLilypond` takes ~2.3s in full Vitest suite vs 0.7s isolated (Spem, Todo)

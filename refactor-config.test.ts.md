@@ -123,4 +123,4 @@ because the `100% (0/0)` display is self-explanatory. Tracked as Item
 
 - [#104](https://github.com/wainwmr/spem-player/issues/104) — (closed — completed) `getBarFromTime` / `getTimeFromBar` tempo calculation may fail at boundaries if `bartime`/`barno` arrays are out of sync.
 - [#176](https://github.com/wainwmr/spem-player/issues/176) — (closed — completed) `getBarFromTime` and `getTimeFromBar` return 0 at final boundary, breaking audio sync at end of piece.
-- Item [#123](https://github.com/wainwright1000/spem-tools/issues/123) — (Todo) v8 coverage reports 0% on plain object literal exports
+- Item [#123](https://github.com/wainwright1000/spem-tools/issues/123) — (closed — completed) v8 coverage reports 0% on plain object literal exports

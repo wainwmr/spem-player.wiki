@@ -171,5 +171,5 @@ and `fonts.gstatic.com`. Tracked as Item
 
 - [#292](https://github.com/wainwmr/spem-player/issues/292) — (closed — completed) Fix help panel copyright showing single year instead of range — help panel content
 - [#297](https://github.com/wainwmr/spem-player/issues/297) — (closed — completed) Replace HELP text with ? icon — help button text
-- [#10](https://github.com/wainwmr/spem-player/issues/10) — (In Progress) Hitting space or arrows on iPad wiggles the page — viewport and scroll behaviour
-- Item [#132](https://github.com/wainwright1000/spem-tools/issues/132) — (Todo) Font loading is render-blocking — evaluate preload or font-display
+- [#10](https://github.com/wainwmr/spem-player/issues/10) — (closed — completed) Hitting space or arrows on iPad wiggles the page — viewport and scroll behaviour
+- Item [#132](https://github.com/wainwright1000/spem-tools/issues/132) — (closed — completed) Font loading is render-blocking — evaluate preload or font-display

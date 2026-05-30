@@ -102,4 +102,4 @@ Handler: none.
 
 - [#170](https://github.com/wainwmr/spem-player/issues/170) — Protect against grammar/switch divergence in Duration parsing (Todo)
 - [#287](https://github.com/wainwmr/spem-player/issues/287) — (closed — completed) tooling: tidy git-tracking of Ohm grammar build artifacts (Todo)
-- Item [#65](https://github.com/wainwright1000/spem-tools/issues/65) — (Todo) `#(...)` lexification edge cases (Spem, Todo)
+- Item [#65](https://github.com/wainwright1000/spem-tools/issues/65) — (closed — completed) `#(...)` lexification edge cases (Spem, Todo)

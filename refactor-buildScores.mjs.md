@@ -165,7 +165,7 @@ No syntax errors. File encoding is ASCII with CRLF line terminators. ESLint igno
 - [#302](https://github.com/wainwmr/spem-player/issues/302): build: buildScores.mjs uses hardcoded python3, breaking on Windows (In Progress)
 - [#303](https://github.com/wainwmr/spem-player/issues/303): build: add prerequisite checks for Python and LilyPond to buildScores.mjs (Todo)
 - [#306](https://github.com/wainwmr/spem-player/issues/306): buildScores.mjs cryptic failure when `--notation`, `--version`, or `--choir` lack values (Todo)
-- Item [#112](https://github.com/wainwright1000/spem-tools/issues/112) — (Todo) Does lilypond auto-create output directories or does buildScores.mjs need to ensure they exist?
-- Item [#136](https://github.com/wainwright1000/spem-tools/issues/136) — (Todo) needsRebuild ignores postprocessSvg.py changes — may produce stale SVG output
-- Item [#137](https://github.com/wainwright1000/spem-tools/issues/137) — (Todo) needsRebuild may reuse stale SVG if a previous LilyPond run failed silently
+- Item [#112](https://github.com/wainwright1000/spem-tools/issues/112) — (closed — completed) Does lilypond auto-create output directories or does buildScores.mjs need to ensure they exist?
+- Item [#136](https://github.com/wainwright1000/spem-tools/issues/136) — (closed — completed) needsRebuild ignores postprocessSvg.py changes — may produce stale SVG output
+- Item [#137](https://github.com/wainwright1000/spem-tools/issues/137) — (closed — completed) needsRebuild may reuse stale SVG if a previous LilyPond run failed silently
 - Item [#214](https://github.com/wainwright1000/spem-tools/issues/214) — (Todo) buildScores.mjs: needsRebuild skips un-post-processed SVG after postprocessSvg.py failure

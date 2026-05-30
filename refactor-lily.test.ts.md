@@ -83,6 +83,6 @@ Untested branches (categorized):
 - [#105](https://github.com/wainwmr/spem-player/issues/105) — (Todo) `dict` global in `lily.ts` has vague name and opaque nested-array type.
 - [#106](https://github.com/wainwmr/spem-player/issues/106) — (Todo) `ranges` triple-nested array in `lily.ts` lacks semantic type.
 - [#107](https://github.com/wainwmr/spem-player/issues/107) — (closed — completed) `processLilypond()` mutates global variables instead of returning parsed data.
-- Item [#139](https://github.com/wainwright1000/spem-tools/issues/139) — (closed) processLilypond takes ~2.3s in full Vitest suite vs 0.7s isolated — parallel CPU contention?
+- Item [#139](https://github.com/wainwright1000/spem-tools/issues/139) — (closed — completed) processLilypond takes ~2.3s in full Vitest suite vs 0.7s isolated — parallel CPU contention?
   **Resolved 2026-05-28:** False positive — CPU contention is real but is the expected trade-off of `maxWorkers: 4`. Full suite finishes in 27.5s (parallel) vs 54.2s (sequential). No fix needed.
-- Item [#138](https://github.com/wainwright1000/spem-tools/issues/138) — (Todo) barCount uses Math.floor(barCount) - 1 in processLilypond — the -1 subtraction is undocumented
+- Item [#138](https://github.com/wainwright1000/spem-tools/issues/138) — (closed — completed) barCount uses Math.floor(barCount) - 1 in processLilypond — the -1 subtraction is undocumented

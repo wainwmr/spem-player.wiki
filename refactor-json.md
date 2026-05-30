@@ -242,6 +242,6 @@ void. Refactor item 5 (delete or repurpose) is confirmed.
 
 No board tickets for JSON files, encoding, or configuration drift.
 
-- Item [#52](https://github.com/wainwright1000/spem-tools/issues/52) — (Todo) Why does tsc fail to resolve @playwright/test?
-- Item [#53](https://github.com/wainwright1000/spem-tools/issues/53) — (closed) Does any built bundle or service worker fetch spem.json? **Resolved 2026-05-27:** Refactor. No source file, built bundle, service worker, CI step, or Netlify function references `spem.json`.
-- Item [#161](https://github.com/wainwright1000/spem-tools/issues/161) — (closed) `spem.json` and `Config` type appear unused. **Resolved 2026-05-28:** Refactor. `spem.json` is dead data (confirmed by #53). `Config` type in `common.ts` is exported but never imported; it also does not match the actual `config.ts` shape. Both should be removed. See refactor-common.ts.md item 10 for the `Config` type finding.
+- Item [#52](https://github.com/wainwright1000/spem-tools/issues/52) — (closed — completed) Why does tsc fail to resolve @playwright/test?
+- Item [#53](https://github.com/wainwright1000/spem-tools/issues/53) — (closed — completed) Does any built bundle or service worker fetch spem.json? **Resolved 2026-05-27:** Refactor. No source file, built bundle, service worker, CI step, or Netlify function references `spem.json`.
+- Item [#161](https://github.com/wainwright1000/spem-tools/issues/161) — (closed — completed) `spem.json` and `Config` type appear unused. **Resolved 2026-05-28:** Refactor. `spem.json` is dead data (confirmed by #53). `Config` type in `common.ts` is exported but never imported; it also does not match the actual `config.ts` shape. Both should be removed. See refactor-common.ts.md item 10 for the `Config` type finding.

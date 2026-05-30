@@ -180,4 +180,4 @@ Item #148.
 
 - Item [#45](https://github.com/wainwright1000/spem-tools/issues/45) — (closed — completed) Does the build work correctly outside a git repository?
 - Item [#48](https://github.com/wainwright1000/spem-tools/issues/48) — (closed — completed) What is the impact of the commonjs plugin on build performance?
-- Item [#148](https://github.com/wainwright1000/spem-tools/issues/148) — (closed) Branch name HTML injection via html-version plugin
+- Item [#148](https://github.com/wainwright1000/spem-tools/issues/148) — (closed — completed) Branch name HTML injection via html-version plugin

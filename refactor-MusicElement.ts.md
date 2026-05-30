@@ -303,8 +303,8 @@ the storm. The race condition symptom is tracked by Workbench item #62.
 - **[#203](https://github.com/wainwmr/spem-player/issues/203)** —
   disconnectedCallback leaves canvas listeners and breaks reconnect.
 - Item [#61](https://github.com/wainwright1000/spem-tools/issues/61) — (closed — completed) setBar() accepts out-of-range bar values
-- Item [#128](https://github.com/wainwright1000/spem-tools/issues/128) — (Todo) Async reconnect race during #init() may leave listeners on a
+- Item [#128](https://github.com/wainwright1000/spem-tools/issues/128) — (closed — completed) Async reconnect race during #init() may leave listeners on a
   detached canvas
-- Item [#156](https://github.com/wainwright1000/spem-tools/issues/156) — (Todo) config.choirs[0] hardcoding — latent divergence risk if recording choir counts differ
+- Item [#156](https://github.com/wainwright1000/spem-tools/issues/156) — (closed — completed) config.choirs[0] hardcoding — latent divergence risk if recording choir counts differ
 - Item [#157](https://github.com/wainwright1000/spem-tools/issues/157) — (closed — completed) toNum() treats max===0 as no-max — latent clamping bug
-- Item [#158](https://github.com/wainwright1000/spem-tools/issues/158) — (closed) fireEvent() called on every attribute change — rapid-fire event storm under held keys
+- Item [#158](https://github.com/wainwright1000/spem-tools/issues/158) — (closed — completed) fireEvent() called on every attribute change — rapid-fire event storm under held keys

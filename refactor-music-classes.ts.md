@@ -185,5 +185,5 @@ The `Duration` switch covers `\longa`, `\breve`, `1`, `2`, `4`, `8`, `16`, `32`,
 
 - [#229](https://github.com/wainwmr/spem-player/issues/229) — (closed — completed) fixed double-dot duration formula.
 - [#105](https://github.com/wainwmr/spem-player/issues/105) — (Todo) `dict` global in `lily.ts` has vague name (related consumption path).
-- Item [#159](https://github.com/wainwright1000/spem-tools/issues/159) — (Todo) Triple-dot duration accuracy in music-classes.ts
-- Item [#160](https://github.com/wainwright1000/spem-tools/issues/160) — (Todo) Duration switch coverage gap in music-classes.ts
+- Item [#159](https://github.com/wainwright1000/spem-tools/issues/159) — (closed — completed) Triple-dot duration accuracy in music-classes.ts
+- Item [#160](https://github.com/wainwright1000/spem-tools/issues/160) — (closed — completed) Duration switch coverage gap in music-classes.ts

@@ -144,6 +144,6 @@ not test layer choice). Tracked as Item [#133](https://github.com/wainwright1000
 
 ## Already tracked
 
-- [#10](https://github.com/wainwmr/spem-player/issues/10) — (In Progress) Hitting space or arrows on iPad wiggles the page.
-- [#240](https://github.com/wainwmr/spem-player/issues/240) — (Todo) ArrowUp and ArrowDown scroll page while changing choir.
-- Item [#133](https://github.com/wainwright1000/spem-tools/issues/133) — (Todo) Does e2e keyboard coverage make unit-level keyboard tests redundant?
+- [#10](https://github.com/wainwmr/spem-player/issues/10) — (closed — completed) Hitting space or arrows on iPad wiggles the page.
+- [#240](https://github.com/wainwmr/spem-player/issues/240) — (closed — completed) ArrowUp and ArrowDown scroll page while changing choir.
+- Item [#133](https://github.com/wainwright1000/spem-tools/issues/133) — (closed — completed) Does e2e keyboard coverage make unit-level keyboard tests redundant?

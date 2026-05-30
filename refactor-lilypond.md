@@ -195,4 +195,4 @@ OUP layout files use `\pointAndClickOff`, which suppresses the anchor elements t
 - **[#302](https://github.com/wainwmr/spem-player/issues/302) — "build: buildScores.mjs uses hardcoded python3, breaking on Windows" (In Progress).**
 - **[#352](https://github.com/wainwmr/spem-player/issues/352) — "First note collides with clef in 7 of 8 modern scores" (In Progress).** `shiftFirstNote` is missing from 7 of 8 Hugh Keyte modern choir files, causing the first note of each part to collide with the clef. Fix implemented in PR #352. Item [#162](https://github.com/wainwright1000/spem-tools/issues/162).
 - **[#353](https://github.com/wainwmr/spem-player/issues/353) — "buildScores.mjs ignores include file changes when deciding to rebuild SVGs" (Todo).** `needsRebuild()` only checks the individual `.ly` file's mtime, ignoring changes to shared includes (`layout.ly`, `spem.ly`, etc.).
-- Item [#56](https://github.com/wainwright1000/spem-tools/issues/56) — (Todo) OUP edition purpose.
+- Item [#56](https://github.com/wainwright1000/spem-tools/issues/56) — (closed — completed) OUP edition purpose.

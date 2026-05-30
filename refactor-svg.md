@@ -188,5 +188,5 @@ for theme adaptability.
 - [#268](https://github.com/wainwmr/spem-player/issues/268) — (closed — completed) "build: deduplicate SVG paths with defs and use to reduce file size" (Review). This concerns score SVGs, not icon SVGs.
 - Item [#41](https://github.com/wainwright1000/spem-tools/issues/41) — (closed — completed) `spem.svg` purpose.
 - Item [#42](https://github.com/wainwright1000/spem-tools/issues/42) — (closed — completed) `bits.svg` purpose.
-- Item [#43](https://github.com/wainwright1000/spem-tools/issues/43) — (Todo) Icon colour hard-coding (confirmed by this audit).
-- Item [#186](https://github.com/wainwright1000/spem-tools/issues/186) — (closed) SVG Repo licence provenance for pause.svg and play.svg.
+- Item [#43](https://github.com/wainwright1000/spem-tools/issues/43) — (closed — completed) Icon colour hard-coding (confirmed by this audit).
+- Item [#186](https://github.com/wainwright1000/spem-tools/issues/186) — (closed — completed) SVG Repo licence provenance for pause.svg and play.svg.
