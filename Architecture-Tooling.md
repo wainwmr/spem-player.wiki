@@ -213,3 +213,11 @@ The build reads `process.env.BRANCH` before falling back to `git branch --show-c
 ### Grammar changes
 
 Modifying `src/ohmjs/ly-grammar.ohm` requires running `npm run build:ohm` before tests or deployment. The grammar is only a subset of LilyPond syntax; extending it may require careful testing against the `spem.ly` source structure.
+
+## Refactor items
+
+### 1. Add duration logging and budget to CI integration job
+
+**File:** `.github/workflows/ci.yml`
+
+The `test` job measures and reports duration for `check + build` and `unit tests` phases. The `integration` job runs `npm run test:integration` with no timing telemetry. Add `start=$(date +%s)` / `end=$(date +%s)` measurement around the integration test step, emit a `duration` output, and add a reporting step that compares against a soft budget (suggested: 900s). Tracked as Item [#285](https://github.com/wainwright1000/spem-tools/issues/285). ~~*(Fixed in `andrew/workbench-quick-wins`.)*~~

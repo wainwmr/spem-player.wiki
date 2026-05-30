@@ -211,6 +211,14 @@ If the file is genuinely unused, delete it to remove dead config. If there is a 
 
 Assign an Area value to the four items with empty strings. This is a board maintenance task, not a code change.
 
+### 7. Synchronise `package.json` `ci` script with GitHub Actions workflow steps
+
+**File:** `package.json`
+
+`package.json` defines `"ci": "npm run check && npm run build && npm run test:unit"`. The GitHub Actions workflow inlines the same pipeline as separate steps so it can measure per-phase duration. The two definitions must be kept in sync manually.
+
+Extract `ci:check-build` (`npm run check && npm run build`) and `ci:unit` (`npm run test:unit`) as separate npm scripts, then compose `"ci": "npm run ci:check-build && npm run ci:unit"`. The workflow can then call the individual scripts, removing the duplication. Tracked as Item [#286](https://github.com/wainwright1000/spem-tools/issues/286). ~~*(Fixed in `andrew/workbench-quick-wins`.)*~~
+
 ## Investigation items
 
 ### A. Why does tsc fail to resolve @playwright/test?

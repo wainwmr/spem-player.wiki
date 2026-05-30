@@ -107,22 +107,25 @@ New issues introduced or retained in the JS port:
 2. ~~**Protect `decodeURIComponent` (line 197).**
    Wrap in `try/catch` to prevent `URIError` from crashing the build on malformed anchor hrefs. Tracked as [#356](https://github.com/wainwmr/spem-player/issues/356).~~ *(Fixed in [#401](https://github.com/wainwmr/spem-player/pull/401); malformed-href regression test added in `src/test/postprocessSvg.test.ts`.)*
 
-3. **No input file validation.**
+3. **Malformed-href catch block has no observability (line 198).**
+   The `catch` block silently sets `href = null` without logging or counting. A build that encounters malformed hrefs completes with no developer breadcrumb. Add `console.warn` with the malformed href value so developers can diagnose upstream data issues. Tracked as Item [#282](https://github.com/wainwright1000/spem-tools/issues/282). ~~*(Fixed in `andrew/workbench-quick-wins`.)*~~
+
+4. **No input file validation.**
    The script calls `readFileSync` without checking that files exist. Missing files raise unhandled exceptions with unhelpful stack traces.
 
-4. **Linear search in `findPartIndex` (lines 64-71).**
+5. **Linear search in `findPartIndex` (lines 64-71).**
    Performs O(n) scan of `partMap` for every anchor tag. For scores with thousands of elements this is inefficient. Since `partMap` is sorted by start line, binary search would reduce to O(log n).
 
-5. **Hardcoded default path (line 19).**
+6. **Hardcoded default path (line 19).**
    `DEFAULT_SPEM_PATH = "src/lilypond/Hugh Keyte/spem.ly"` assumes the script is run from the repository root. If invoked from another directory, the default is wrong. Also, the regex patterns (`notePattern`, `wordsPattern`) only match Hugh Keyte variable naming (`notesIA...`, `wordsIA...`), so OUP editions are silently unsupported. Tracked as [#300](https://github.com/wainwmr/spem-player/issues/300).
 
-6. **No parse error handling (line 187).**
+7. **No parse error handling (line 187).**
    `DOMParser.parseFromString` returns a document even on parse failure, potentially containing a `<parsererror>` element. The code should verify that the root element is an `<svg>` before proceeding.
 
 8. **Use `localName` instead of `tagName` for SVG root check (line 237).**
    `svgElem.tagName === "svg"` fails if the SVG element has a namespace prefix (e.g., `<svg:svg>`). `@xmldom/xmldom` returns `localName: "svg"` regardless of prefix, so `svgElem.localName === "svg"` is the correct namespace-resilient check.
 
-7. **Regex patterns assume single-line variable definitions (lines 177-180).**
+9. **Regex patterns assume single-line variable definitions (lines 177-180).**
    `notePattern` and `wordsPattern` anchor to `^` and require `\relative` / `\lyricmode` on the same line as `=`. If a `.ly` file splits the definition across lines (`notesIASoprano =\n  \relative c'' {`), the regex fails.
 
 ## Investigation items
