@@ -8,7 +8,7 @@
 
 - Refactor items: 9
 - Investigation items: 4
-- Bugs filed: 1
+- Bugs filed: 2
 - Audited: 2026-05-25
 
 ## File-level summary
@@ -46,7 +46,11 @@ playback, and click-to-seek.
 **Key data structures:**
 
 - `bars: number[]` — x-coordinates of bar boundaries, including 0 at start and
-  `svgWidth` at end. Parsed from SVG at load time.
+  `svgWidth` at end. Parsed from SVG at load time. After
+  [#320](https://github.com/wainwmr/spem-player/issues/320), `bars[1]` is
+  load-bearing for click semantics in `scoreClicked` — clicks left of
+  `bars[1]` resolve to bar 0 (the intro region); see the JSDoc on the field
+  in `MusicScore.ts:18-23` for the invariant.
 - `svg: SVGGraphicsElement | null` — reference to the loaded SVG root.
 - `svgWidth`, `svgHeight` — extracted from SVG `viewBox` attribute.
 
@@ -287,6 +291,10 @@ invalid value without reloading. Consider firing an event so `index.ts` can
 surface the error to the user.
 
 ## Investigation items
+
+### Z. scoreClicked silent-failure surface + bars[] invariant hardening (deferred from Vera-320 cycle 1)
+
+10 deferred findings from the Vera gate on [#320](https://github.com/wainwmr/spem-player/issues/320) cover the broader weakness — `bars: number[]` underexpresses its invariants and `scoreClicked` has three silent-failure paths (CTM null, far-right click, negative-x click). Tracked as Workbench Item [#275](https://github.com/wainwright1000/spem-tools/issues/275); pairs with whoever next touches `MusicScore.ts`. The fix in [#320](https://github.com/wainwmr/spem-player/issues/320) added the comment anchors that future hardening will land on.
 
 ### A. Rapid choir-switching race condition
 

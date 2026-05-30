@@ -39,6 +39,8 @@ Attack vectors:
 
 This file is itself a test file. It exercises `MusicScore.ts` but does not achieve full coverage of that module.
 
+Added 2026-05-28: regression test for [#320](https://github.com/wainwmr/spem-player/issues/320) — `scoreClicked` routes the intro region (clicks left of `bars[1]`) to bar 0, and the boundary at `bars[1]` is pinned (4 click positions cover x=0, 50, 99 → bar 0; 100 → bar 2).
+
 Coverage gaps in the tests themselves:
 
 - The `expectedBar` parameter in `handleScoreLoaded` is broken (checks `position.choir` instead of `position.bar`) and never triggered because `0` is falsy.
