@@ -7,22 +7,9 @@ candidate branch to fork, sets the `pr park` label, files a Workbench
 item naming the blocking PR, then closes out with Return-to-main and
 Retrospective.
 
-Called from `method-publish.md` step 7's decision when the conflict gate
-found a conflict with an open Review PR. The lock is FREE and the
-workspace is on `main` at entry (publish steps 5-7 do not claim the
-lock; the only remote push for this path lives here, in step 7b).
-
-The parked branch will be rebased onto `origin/main` periodically by
-`rebase-parked`. Once Mark merges the conflicting PR, the next
-`rebase-parked` will pull the conflicting change into `main`; the rebase
-will surface the conflict for local resolution. After resolution, rerun
-`publish` — the trial merge will then pass.
-
-Step numbering continues from publish.md: this method's steps are 7b, 11,
-and 12. The 7b prefix preserves the historical label (the park action
-used to live inside publish.md step 7); the 11 and 12 numbers match the
-parallel `method-publish-merge.md` so the post-action retrospective is
-described once across both paths.
+Entry preconditions: lock FREE, workspace on `main` (per publish step 7's
+exit state). For the parking concept, evolution, and unparking lifecycle
+see ARCH.md § PR parking lifecycle.
 
 ## Steps
 

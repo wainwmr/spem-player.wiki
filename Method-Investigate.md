@@ -65,11 +65,11 @@ in a code commit.
 
 6. **Write a conclusion.**
 
-   Use the same 5-bucket taxonomy as `wiki/Bug-Hunt-Outcomes.md`. The
+   Use the same 5-bucket taxonomy as `method-bug-hunt-4-classify.md`. The
    investigation resolves a Workbench item that bug hunt classified as
    **Investigation**; the conclusion maps it to its true category.
 
-   Follow the decision guide from `wiki/Bug-Hunt-Outcomes.md`:
+   Decision guide:
 
    ```text
    Is it currently breaking something the user can observe?

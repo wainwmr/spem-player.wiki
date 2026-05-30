@@ -505,7 +505,7 @@ source code.
 
 If a finding does not meet this definition, it is not a bug. Classify it as
 tooling bug, refactor, investigation, or false positive instead. See
-`wiki/Bug-Hunt-Outcomes.md` for the full 5-outcome guide.
+`tests-local/method-bug-hunt-4-classify.md` for the 5-bucket taxonomy.
 
 ### Fix small things now rather than filing them
 
@@ -1227,9 +1227,9 @@ investigate [<item-number>]
 
 Resolve a Workbench Spem item that was created during bug-hunt classify
 (Investigation bucket). Gather read-only evidence, classify the outcome using
-the same 5-bucket taxonomy as `wiki/Bug-Hunt-Outcomes.md` (Bug, Tooling bug,
-Refactor, False positive, or Inconclusive), and record the result in the
-refactor report and the closed Workbench item. See
+the same 5-bucket taxonomy as `tests-local/method-bug-hunt-4-classify.md`
+(Bug, Tooling bug, Refactor, False positive, or Inconclusive), and record the
+result in the refactor report and the closed Workbench item. See
 `tests-local/method-investigate.md`.
 
 ```text

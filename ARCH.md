@@ -82,6 +82,16 @@ Every step of a method covers a single topic and carries a short title. The
 title is the test: a step that resists one is doing too much and should be
 split. The lock's `step` field quotes the title.
 
+### Method files describe procedure; architecture goes in ARCH
+
+A method file describes how to do the work, succinctly and DRY. Concepts,
+lifecycle, evolution, and rationale belong in ARCH.md, not in method intros.
+The test is: if a piece of content is needed by an agent running through
+the method, it goes in the method; otherwise it is documentation and lives
+elsewhere. A method intro is at most a one-line scope statement and any
+procedural preconditions. Longer intros are unsourced architecture that
+should be migrated.
+
 ### Reports and architecture docs describe `main`
 
 Refactor reports and architecture pages describe the merged state of the code.
@@ -372,7 +382,6 @@ The wiki is a separate git repository at `wiki/`, cloned from `wainwright1000/sp
 
 - `Architecture.md` and `Architecture-*.md` — cross-cutting architectural knowledge.
 - `refactor-*.md` — per-file or per-group refactor reports from bug hunts.
-- `Bug-Hunt-Outcomes.md` — canonical 5-bucket definitions.
 - Method files synced from `tests-local/` and `~/.local/bin/` via `scripts/update_wiki.py`.
 
 **Canonical sources:** `tests-local/architecture-*.md` files are canonical for architecture pages. `update_wiki.py` overwrites wiki copies from these sources. Edits made directly in `wiki/` are silently lost on the next sync.
@@ -836,6 +845,59 @@ commit status update to `VERA-NNN.md`. Re-run all five agents once all findings
 are resolved or deferred. Repeat until clean. The gate claims the lock around
 its own commits.
 
+### PR parking lifecycle
+
+Mark's review constraint is merge difficulty, not queue depth. Two PRs that
+textually conflict with each other waste his time; ten clean PRs he can clear
+in a single sitting. The PR parking lifecycle exists to keep work moving when
+the conflict gate detects a textual conflict, without surfacing it to Mark.
+
+#### Evolution
+
+The previous system used a numeric ceiling on the Review column (typically
+3-5, varied across iterations). Empirically the ceiling was a poor proxy for
+merge difficulty: two conflict-prone PRs could overwhelm Mark while five
+clean PRs he processed in one sitting. The current system replaced the
+ceiling with a per-candidate trial merge against each open Review PR — the
+result drives the routing decision directly.
+
+#### Routing mechanism
+
+`publish` step 7 runs `git merge-tree --write-tree --merge-base origin/main`
+between the candidate branch and each open Review PR. Two outcomes:
+
+- **No conflict.** `publish-merge` continues: push to origin, open or
+  update the PR, move the ticket to Review.
+- **Conflict.** `publish-park` continues: push to **fork only** (not
+  origin, so Mark never sees the branch), set the `pr park` label on the
+  ticket, file a Workbench item (subtype=pr, title
+  `PR ready: <branch> (#NNN) — conflict with PR #<R_num>`), leave the
+  ticket in In Progress.
+
+Three signals capture the parked state:
+
+- The `pr park` ticket label — board-visible.
+- The Workbench item — durable park record naming the blocking PR.
+- Fork-only branch — work preserved without exposing to Mark.
+
+#### Unparking trigger
+
+Parking is not on a timer. The unparking trigger is **Mark merging PRs in
+the Review queue**. Project-startup's `boot-data` gather reports new merges
+to main since the agent was last here; when the park is non-empty and the
+report shows recent merges, that is the cue to run `rebase-parked`.
+
+`rebase-parked` rebases each parked branch onto current `origin/main`. If
+the conflicting upstream PR has merged, the rebase pulls its changes into
+`main` and surfaces the conflict for local resolution. After resolution
+(or after a clean rebase when no conflict materialised), rerun `publish`
+on the branch — the trial merge now passes, and `publish-merge` carries
+the ticket from In Progress to Review.
+
+In current practice Mark processes most or all of the Review queue in a
+single sitting (because the parking mechanism keeps the queue clean), so
+a single `rebase-parked` invocation typically clears most of the park.
+
 ### Sub-methods
 
 - `method-sub-vera-gate.md` — Vera gate loop (called from publish step 3)
@@ -854,7 +916,7 @@ Systematic, repeatable logic-error hunts across the Spem Player codebase. Every
 source file (or homogeneous file group) is periodically deep-scanned for bugs,
 tooling breakages, refactoring opportunities, and suspicious patterns requiring
 investigation. Findings are classified into five buckets per
-`wiki/Bug-Hunt-Outcomes.md` (Bug, Tooling Bug, Refactor, Investigation,
+`method-bug-hunt-4-classify.md` (Bug, Tooling Bug, Refactor, Investigation,
 False Positive). Tickets are created for bugs and tooling bugs; Workbench
 items (type=Spem) are created for investigations and later resolved via
 `method-investigate.md`. Refactor items and false positives are recorded in
@@ -920,9 +982,9 @@ The bug hunt method has seven submethods which run sequentially:
   - Probe writing (per-file and risk = high): one `.cjs` probe per attack
     vector in `probes/`; forces extremes (null, empty, maximum, concurrent).
 
-- **Classify** — sorts findings into the five buckets (`wiki/Bug-Hunt-Outcomes.md`):
-  Bug, Tooling Bug, Refactor, Investigation, False Positive. Bob consulted on
-  borderline cases.
+- **Classify** — sorts findings into the five buckets (defined in
+  `method-bug-hunt-4-classify.md`): Bug, Tooling Bug, Refactor,
+  Investigation, False Positive. Bob consulted on borderline cases.
 
 - **Ticket** — creates GitHub issues for confirmed bugs and tooling bugs;
   creates Workbench items (type=Spem) for investigations. These Workbench items
@@ -973,11 +1035,6 @@ The new step 3 structure:
   - `group-*` — shallow analysis of a homogeneous file group: cross-file consistency checks, no coverage
 - Looked up in Step 1 (start) of the bug hunt method **only as a fallback**. The primary source for treatment is the `treatment` field on the queue entry itself.
 - Architecture sub-pages (e.g. `Architecture-Scores.md`) scope the analysis in Step 3 (analyse).
-
-#### `wiki/Bug-Hunt-Outcomes.md`
-
-- Canonical 5-bucket definitions (Bug, Tooling Bug, Refactor, Investigation, False Positive).
-- Referenced in Step 4 (classify). Bob consultation happens here.
 
 #### `tests-local/bughunt-queue.json`
 
