@@ -1,15 +1,15 @@
 - **Generated:** 2026-05-23 23:22 UTC
-- **Updated:** 2026-05-25 15:38 UTC
-- **Commit:** 3007812
+- **Updated:** 2026-05-30 18:35 UTC
+- **Commit:** b40682c
 - **Scope:** index.ts
-- **Target file hash:** 74e92d9b8fbd28fd99c51f554b8b9ce6cb9bd32328a45704de23e4d57440d715
+- **Target file hash:** 046379ae183be590cca0b0107d47ffa90d055fd17a5523675d6ca30acb0d2584
 
 ## Summary
 
 - Refactor items: 6
-- Investigation items: 3
-- Bugs filed: 1
-- Audited: 2026-05-25
+- Investigation items: 1
+- Bugs filed: 2
+- Audited: 2026-05-30
 
 ## 1. File-level summary
 
@@ -79,6 +79,8 @@ Coverage run on `main.test.ts` reports 0% for `index.ts` (the file is not instru
 - `handleControlChange` line 213-215: no validation of `pos.choir`, `pos.part`, `pos.bar` before calling setters
 - `setRecording` line 465-473: does not propagate recording change to `music-score` or `music-canvas`
 - `parseURL` line 180: `dark = true` ignores the parameter value entirely. Confirmed by probe `probe-index-dark-param.cjs`.
+- `REPEAT_EXEMPT_KEYS` (line 251) omits `ArrowUp`/`ArrowDown`, preventing choir cycling when held. Confirmed by probe `probe-index-keyboard-repeat.cjs`. Filed as [#417](https://github.com/wainwmr/spem-player/issues/417).
+- `isModifierSeek` (line 285-287) only checks `Cmd`/`Ctrl`, not `Alt`. The app handles `Alt+Arrow` (seek by hemidemisemiquaver, lines 371-380) but does not `preventDefault`, so browsers where `Alt+Arrow` has a default action may scroll or navigate. See Investigation item 4.
 
 ## 7. Refactor items
 
@@ -127,24 +129,21 @@ Deferred during the Vera gate on the keyboard event-swallowing narrowing. Pairs 
 
 1. **setRecording propagation gap**
 
-   `setRecording()` updates `controls` but not `score` or `canvas`. This means toggling recording does not update score labels or canvas state. May be the root cause of [#237](https://github.com/wainwmr/spem-player/issues/237) (score displays ALC labels when CotE is selected). Verify whether `score.setAttribute("recording", ...)` and `canvas.setAttribute("recording", ...)` are missing or intentionally omitted.
-
-   **Resolved 2026-05-28:** Bug. `setRecording()` omits `score.setAttribute("recording", ...)` and `canvas.setAttribute("recording", ...)`, inconsistent with `setChoir()`, `setPart()`, and `setBar()`. Additionally, `MusicScore.observedAttributes` does not include `"recording"`, so the score never reacts to recording changes even if propagated. This is the root cause of ticket [#237](https://github.com/wainwmr/spem-player/issues/237) (score displays ALC labels when CotE is selected after initial load). Item [#182](https://github.com/wainwright1000/spem-tools/issues/182).
+   **Resolved 2026-05-28:** Bug. Root cause of [#237](https://github.com/wainwmr/spem-player/issues/237). Item [#182](https://github.com/wainwright1000/spem-tools/issues/182) (closed — completed).
 
 2. **loop() never finishes comment**
 
-   Line 79 comment: "BUG: loop() never finishes after playing to the end of spem". The loop is in `MusicControls.ts`, not `index.ts`. Verify whether the `#isLooping` guard or the rAF termination logic is at fault, and whether an existing ticket tracks this.
-
-   **Resolved 2026-05-28:** Bug (regression). Commit `0ee9d82` originally fixed #98 by adding an `ended` event listener and rAF cancellation. PR #175 (commit `451ee0e`) accidentally removed all of these changes. On current `main`, neither `MusicControls.ts` nor `MusicCanvas.ts` has `ended` handling or rAF cancellation. Filed as board ticket [#402](https://github.com/wainwmr/spem-player/issues/402). Item [#183](https://github.com/wainwright1000/spem-tools/issues/183).
+   **Resolved 2026-05-28:** Bug (regression). Filed as board ticket [#402](https://github.com/wainwmr/spem-player/issues/402). Item [#183](https://github.com/wainwright1000/spem-tools/issues/183) (closed — completed).
 
 3. **URL parameter split on "="**
 
-   `parseURL` splits each parameter on `"="` without limiting the number of parts.
-   A value such as `?message=hello=world` is truncated to `"hello"`. This is an
-   edge case for manually constructed URLs. Evaluate whether `URLSearchParams`
-   should replace the hand-rolled parser.
+   **Resolved 2026-05-30:** Bug. Filed as board ticket [#410](https://github.com/wainwmr/spem-player/issues/410). Item [#213](https://github.com/wainwright1000/spem-tools/issues/213) (closed — completed).
 
-   Item [#213](https://github.com/wainwright1000/spem-tools/issues/213)
+4. **Alt+Arrow missing preventDefault**
+
+   The keyboard handler treats `Alt+ArrowLeft`/`ArrowRight` as a seek-by-hemidemisemiquaver gesture (lines 371-380) but the `preventDefault` logic only covers plain arrow keys and `Cmd`/`Ctrl+Arrow` (`isModifierSeek`). `Alt` is not checked, so browsers where `Alt+Arrow` has a default action may scroll or navigate while also seeking. Verify whether this causes user-visible page scroll or navigation in any supported browser.
+
+   Item [#310](https://github.com/wainwright1000/spem-tools/issues/310)
 
 ## 9. Already tracked
 
@@ -158,6 +157,7 @@ Board tickets:
 - [#10](https://github.com/wainwmr/spem-player/issues/10) (Todo) — Space/arrows on iPad wiggle page
 - [#317](https://github.com/wainwmr/spem-player/issues/317) (In Progress) — Touch drag on canvas triggers rapid state updates — fixed in 799f9ed
 - [#402](https://github.com/wainwmr/spem-player/issues/402) (Todo) — Regression: audio ended fix from #98 accidentally reverted by PR #175
+- [#417](https://github.com/wainwmr/spem-player/issues/417) (Todo) — Holding ArrowUp or ArrowDown only changes choir once
 
 Workbench items:
 
