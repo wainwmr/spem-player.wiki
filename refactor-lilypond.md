@@ -180,7 +180,7 @@ If OUP were ever enabled in the UI, its SVGs would need post-processing for part
 
 4. **OUP modern baritone clef.**
 OUP modern uses `bass` clef for baritone where Hugh Keyte uses `treble_8`. Is this an intentional notational choice for the OUP edition, or should it be aligned with Hugh Keyte for singer consistency?
-**Tracked:** Item [#235](https://github.com/wainwright1000/spem-tools/issues/235)
+**Resolved 2026-05-30:** False positive. The clef difference is an intentional editorial choice between two distinct editions. OUP (original Oxford edition) and Hugh Keyte make different notational choices; both are valid. OUP is dead code (not consumed by the UI, per ticket #193), so there is no user-visible impact. Item [#235](https://github.com/wainwright1000/spem-tools/issues/235).
 
 5. **OUP point-and-click anchor compatibility.**
 OUP layout files use `\pointAndClickOff`, which suppresses the anchor elements that `postprocessSvg.mjs` relies on for voice-part annotation. If OUP is ever activated in the UI, enabling `\pointAndClickOn` is the minimal fix. Is there any reason OUP should remain off?
