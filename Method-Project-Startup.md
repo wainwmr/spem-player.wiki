@@ -60,8 +60,14 @@ Otherwise, launch two background tasks:
 - `python -m pytest "C:/Users/Andrew/.local/bin/" -q` — covers
   cross-project scripts in `~/.local/bin/`.
 
-Run each via `Shell` with `run_in_background=true`. Capture both task
-IDs. Report: "Script tests running in background (2 suites)."
+Run each in the background via your harness's background-run mechanism
+(Claude `Bash run_in_background`, Kimi `Shell run_in_background`,
+Copilot `run_in_terminal isBackground`). Capture both task IDs.
+Report: "Script tests running in background (2 suites)."
+
+Prefer `--pytest` on step 1 where available: it runs both suites
+synchronously, is identical across agents, and makes this step and
+step 6 no-ops.
 
 ### 4. Workbench triage
 

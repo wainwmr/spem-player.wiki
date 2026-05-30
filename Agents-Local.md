@@ -98,6 +98,22 @@ descriptions). Compares against `scripts/board_baseline.json`.
 - **Exit codes**: `0` — no changes; `1` — changes detected; `2` — error.
 - **Flags**: `--update-baseline` to accept detected changes.
 
+### `scripts/op.py` and `scripts/boot_data.py`
+
+The project-startup gather. `op.py boot-data` is the entry point;
+`boot_data.py` implements the six read-only gather sources
+(`lock_status`, `workbench`, `mark_activity`, `ticket_status`,
+`branch_tidy`, `bug_hunt_next`) and writes
+`temp/<AGENT>/startup-data.json`.
+
+- **When to run**: project startup
+  (`tests-local/method-project-startup.md` step 1), or manually to
+  refresh the artifact.
+- **Flags**: `--sync`, `--update-status`, `--rerank` run mutating
+  pre-steps before the gather; `--pytest` runs both pytest suites and
+  merges results into the artifact. Default is read-only.
+- **Tests**: `scripts/test/test_op.py`, `scripts/test/test_boot_data.py`.
+
 ### Sync
 
 ```text

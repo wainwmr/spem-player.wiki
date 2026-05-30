@@ -156,10 +156,11 @@ The startup sequence has two layers: **boot** (cross-project) and **project star
 1. Gather: `python scripts/op.py boot-data` writes
    `temp/<AGENT>/startup-data.json` with six read-only data sources
    (lock_status, workbench, mark_activity, ticket_status,
-   branch_tidy, bug_hunt_next). Pre-flight: run `sync` first if main
-   is behind origin. Mutating gathers (sync itself, refactor-report
-   wiki commit) are intentionally separate methods, invoked when the
-   artifact indicates they are warranted.
+   branch_tidy, bug_hunt_next). The default gather is read-only;
+   opt-in flags run mutating pre-steps before it — `--sync`,
+   `--update-status` (apply_board_status), `--rerank` — and `--pytest`
+   runs both test suites and merges results into the artifact (steps 3
+   and 6 then become no-ops).
 2. Read project documentation (`doc/CONTRIBUTING.md`, `doc/TESTING.md`,
    `doc/BUILD.md`).
 3. Start pytest script tests in background (two suites).
@@ -925,7 +926,7 @@ required reading before specifying or working on a ticket in the relevant area.
 
 This is the canonical list of all targets, with priorities and tracking metadata. Its purpose is to ensure bug hunts are directed at the target most in need of attention.
 
-**Reranking is scripted.** `scripts/rerank_bughunt.py` computes a score per target and sorts. The script runs at project startup (step 8) and can be run manually any time. It completely rewrites all priority and reason fields every time it runs.
+**Reranking is scripted.** `scripts/rerank_bughunt.py` computes a score per target and sorts. The script runs at project startup via the `--rerank` flag on the boot-data gather (step 1), and can be run manually any time. It completely rewrites all priority and reason fields every time it runs.
 
 #### Scoring signals
 
@@ -1109,9 +1110,11 @@ The new step 3 structure:
 
 1. The artifact's `bug_hunt_next` field already lists the top three
    targets (read of `bughunt-queue.json`).
-2. Run `scripts/rerank_bughunt.py` manually if priorities look stale.
-   `rerank_bughunt.py` is mutating (rewrites priorities + reasons in
-   the queue file) so it does not run inside `boot-data`.
+2. Run `scripts/rerank_bughunt.py` if priorities look stale, or pass
+   `--rerank` to the boot-data gather. It is mutating (rewrites
+   priorities + reasons in the queue file), so it runs inside
+   `boot-data` only via that opt-in flag; the default gather stays
+   read-only.
 
 The script rewrites all priorities and reasons from canonical sources every time it runs. There is no conditional skip — the cost of running the script is negligible compared to the context cost of reasoning about whether the queue is stale.
 
@@ -1144,7 +1147,7 @@ Tests for scripts in `scripts/`, `build/`, and cross-project helpers imported
 from `~/.local/bin/`. The pytest config at `scripts/pytest.ini` points here.
 
 - Run from the `scripts/` directory: `cd scripts && python -m pytest`
-- Also launched at project startup (step 1) as a background task.
+- Also launched at project startup (step 3, or via the `--pytest` flag on step 1's gather) as a background task.
 - `scripts/test/conftest.py` adds `scripts/`, `~/.local/bin/`, `temp/`, and
   `build/` to `sys.path` so tests can import any of these without relative
   path gymnastics.
@@ -1161,7 +1164,7 @@ sit alongside the scripts they test (e.g. `test_recover_extract.py` next to
 directly via `sys.path.insert`.
 
 - Run with an explicit path: `python -m pytest "C:/Users/Andrew/.local/bin/test_<name>.py"`
-- Also launched at project startup (step 1) as a background task:
+- Also launched at project startup (step 3, or via the `--pytest` flag on step 1's gather) as a background task:
   `python -m pytest "C:/Users/Andrew/.local/bin/" -q`
 
 - No shared conftest; each file is self-contained.
