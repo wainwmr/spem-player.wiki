@@ -8,21 +8,23 @@ Use this template for tickets with Difficulty **XS** or **S**. These are small f
 
 2. **Description** — the problem or request. User-visible symptom in the first paragraph.
 
-3. **Current state** — exact file names, function names, and line numbers. What the code does now.
+3. **Reachability** — for Bug tickets only. State the exact user action that triggers the failure. Confirm this action is possible in the production configuration. For async, race, or DOM-lifecycle issues, trace the execution order and confirm the interleaving actually occurs. If the finding is not user-reachable, downgrade to Refactor and do not file a Bug ticket.
 
-4. **Root cause** — the underlying reason. If uncertain, say so and list hypotheses.
+4. **Current state** — exact file names, function names, and line numbers. What the code does now.
 
-5. **Scope** — what is in scope and what is explicitly deferred.
+5. **Root cause** — the underlying reason. If uncertain, say so and list hypotheses.
 
-6. **Recommended fix** — step by step, with file and function names. Include short code snippets where they clarify the change. A developer should be able to start implementing from this section alone.
+6. **Scope** — what is in scope and what is explicitly deferred.
 
-7. **Test plan** — specific test cases. Note which test files to extend or create.
+7. **Recommended fix** — step by step, with file and function names. Include short code snippets where they clarify the change. A developer should be able to start implementing from this section alone.
+
+8. **Test plan** — specific test cases. Note which test files to extend or create.
 
    **Browser verification (UI/Controls/Audio only):** If the ticket involves keyboard shortcuts, focus management, or playback state, describe how the behaviour will be verified in a real browser. jsdom cannot test browser chrome shortcuts, focus persistence during rAF loops, or cross-browser differences. A Playwright case is required for these.
 
-8. **Dependencies** — other tickets this blocks or is blocked by. Include "None" if there are none.
+9. **Dependencies** — other tickets this blocks or is blocked by. Include "None" if there are none.
 
-9. **Open questions** — anything that needs Mark's input before work can start. Include "None" if there are none.
+10. **Open questions** — anything that needs Mark's input before work can start. Include "None" if there are none.
 
 ## Omitted Sections
 

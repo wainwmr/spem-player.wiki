@@ -8,27 +8,29 @@ Use this template for tickets with Difficulty **M** or **L**. These are structur
 
 2. **Description** — what the problem is or what feature is requested. Include the user-visible symptom first, in the first paragraph.
 
-3. **Steps to Reproduce** — exact user actions in a numbered list, not test code or function calls. Include prerequisites. The final step must draw attention to the incorrect outcome.
+3. **Reachability** — for Bug tickets only. State the exact user action that triggers the failure. Confirm this action is possible in the production configuration. For async, race, or DOM-lifecycle issues, trace the execution order and confirm the interleaving actually occurs. If the finding is not user-reachable, downgrade to Refactor and do not file a Bug ticket.
 
-4. **Expected result** — what should happen from the user's perspective.
+4. **Steps to Reproduce** — exact user actions in a numbered list, not test code or function calls. Include prerequisites. The final step must draw attention to the incorrect outcome.
 
-5. **Actual result** — what actually happens from the user's perspective.
+5. **Expected result** — what should happen from the user's perspective.
 
-6. **Current state** — what the code or configuration does now. Include exact file names, function names, class names, and line numbers where relevant. For application areas, describe data structures and control flow. For Tooling or Test areas, describe the build pipeline, CI steps, and tool setup instead.
+6. **Actual result** — what actually happens from the user's perspective.
 
-7. **Root cause** — the underlying reason, not just the symptom. If the root cause is uncertain after reasonable investigation, say so and list the hypotheses.
+7. **Current state** — what the code or configuration does now. Include exact file names, function names, class names, and line numbers where relevant. For application areas, describe data structures and control flow. For Tooling or Test areas, describe the build pipeline, CI steps, and tool setup instead.
 
-8. **Scope** — what is in scope for this ticket and what is explicitly deferred to a follow-up. Be specific.
+8. **Root cause** — the underlying reason, not just the symptom. If the root cause is uncertain after reasonable investigation, say so and list the hypotheses.
 
-9. **Recommended fix** — step by step, with file names and function names. If there are multiple plausible approaches, present them with trade-offs. Include short code snippets (3 to 10 lines) where they clarify the change. Do not summarise away the detail; a developer should be able to start implementing from this section alone.
+9. **Scope** — what is in scope for this ticket and what is explicitly deferred to a follow-up. Be specific.
 
-10. **Test plan** — specific test cases, inputs, and expected outputs. Note which existing test files to extend or which new files to create. If manual visual testing is required, describe exactly what to look for.
+10. **Recommended fix** — step by step, with file names and function names. If there are multiple plausible approaches, present them with trade-offs. Include short code snippets (3 to 10 lines) where they clarify the change. Do not summarise away the detail; a developer should be able to start implementing from this section alone.
+
+11. **Test plan** — specific test cases, inputs, and expected outputs. Note which existing test files to extend or which new files to create. If manual visual testing is required, describe exactly what to look for.
 
     **Browser verification.** If the ticket involves keyboard shortcuts, focus management, or playback state, describe how the behaviour will be verified in a real browser. jsdom cannot test browser chrome shortcuts, focus persistence during rAF loops, or cross-browser differences. Include at least one Playwright test case for these. Keep unit tests as the primary fast-feedback layer.
 
-11. **Dependencies** — other tickets or refactorings this blocks or is blocked by. Include "None" if there are none.
+12. **Dependencies** — other tickets or refactorings this blocks or is blocked by. Include "None" if there are none.
 
-12. **Open questions** — anything that needs Mark's input before work can start. Include "None" if there are none.
+13. **Open questions** — anything that needs Mark's input before work can start. Include "None" if there are none.
 
 ## Preserving Investigation Detail
 
