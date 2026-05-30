@@ -77,6 +77,13 @@ None. File parses cleanly.
 
    **Resolved 2026-05-29:** Bug — `#getTouchPos` hardcodes `part: "all"` preventing individual part selection on mobile. Already tracked as board ticket [#327](https://github.com/wainwmr/spem-player/issues/327); fix exists on branch `andrew/327-touch-part-selection`. Tracked as Item [#193](https://github.com/wainwright1000/spem-tools/issues/193).
 
+2. **Cross-PR fixture coordination between #388, #400, #327.**
+   PR #388 changed `#getTouchPos` to read `changedTouches[0]`, but PR #400's tests and the #327 branch only set `targetTouches` in synthetic TouchEvent fixtures. After #388 merged, those tests would crash reading `changedTouches[0]` on an empty list.
+   **Resolved 2026-05-30:** False positive. The coordination was handled during merge:
+   - Commit `4410de1` on main added `changedTouches` fixtures to #400's tests before #400 merged.
+   - PR #388 merged with the `changedTouches[0]` production change.
+   - The #327 branch will naturally pick up the fixture pattern during rebase; missing fixtures will surface as test failures. No invisible defect lurks. Item [#289](https://github.com/wainwright1000/spem-tools/issues/289).
+
 ## Already tracked
 
 - [#203](https://github.com/wainwmr/spem-player/issues/203) — (Todo) `disconnectedCallback` leaves canvas listeners and breaks reconnect — missing test coverage.
@@ -84,3 +91,4 @@ None. File parses cleanly.
 - [#245](https://github.com/wainwmr/spem-player/issues/245) — (Todo) Duplicate animation loops waste CPU and shimmer fails to restart on reconnect — missing `play()` and shimmer-restart tests.
 - Item [#51](https://github.com/wainwright1000/spem-tools/issues/51) — (closed — completed) touchmove bound to handleCanvasClick — rapid state updates during drag.
 - Item [#193](https://github.com/wainwright1000/spem-tools/issues/193) — (closed — completed) getTouchPos returns part: "all" while getMousePos returns numeric part — selection reset on touch.
+- Item [#289](https://github.com/wainwright1000/spem-tools/issues/289) — (closed — completed) Cross-PR fixture coordination between #388, #400, #327 — resolved during #400 merge and #388 cycle 2
