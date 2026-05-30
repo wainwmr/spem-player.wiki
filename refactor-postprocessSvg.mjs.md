@@ -42,7 +42,7 @@ No TODO / FIXME / HACK / BUG / ARGH markers found in this file.
 Attack vectors identified from static analysis:
 
 - `#!/usr/bin/env node` shebang breaks Rolldown module bundling (line 1).
-- `decodeURIComponent(href)` is unprotected (line 197).
+- `decodeURIComponent(href)` is unprotected (line 197). *(Fixed in [#401](https://github.com/wainwmr/spem-player/pull/401).)*
 - Hardcoded relative path to `spem.ly` (line 19).
 - No validation that input SVG or `.ly` files exist before parsing.
 - `tagName === "svg"` may fail with namespace-prefixed SVG (line 237).
@@ -104,8 +104,8 @@ New issues introduced or retained in the JS port:
 1. **Remove shebang (line 1).**
    The `#!/usr/bin/env node` shebang causes Rolldown to fail when the file is imported as a module in tests. The file is always executed via `node` or imported as a module; the shebang serves no purpose. Tracked as [#355](https://github.com/wainwmr/spem-player/issues/355).
 
-2. **Protect `decodeURIComponent` (line 197).**
-   Wrap in `try/catch` to prevent `URIError` from crashing the build on malformed anchor hrefs. Tracked as [#356](https://github.com/wainwmr/spem-player/issues/356).
+2. ~~**Protect `decodeURIComponent` (line 197).**
+   Wrap in `try/catch` to prevent `URIError` from crashing the build on malformed anchor hrefs. Tracked as [#356](https://github.com/wainwmr/spem-player/issues/356).~~ *(Fixed in [#401](https://github.com/wainwmr/spem-player/pull/401); malformed-href regression test added in `src/test/postprocessSvg.test.ts`.)*
 
 3. **No input file validation.**
    The script calls `readFileSync` without checking that files exist. Missing files raise unhandled exceptions with unhelpful stack traces.

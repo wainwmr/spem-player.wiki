@@ -8,7 +8,7 @@
 
 ## File-level summary
 
-`src/test/postprocessSvg.test.ts` (50 lines) tests `build/postprocessSvg.mjs`, a Node.js module that post-processes LilyPond-generated SVGs. It verifies that anchor tags are removed, `data-part` attributes are added, and `height`/`width` are stripped from the root SVG element. The test imports the module directly and calls `postprocessSvg()` with a temporary copy of a Hugh Keyte score.
+`src/test/postprocessSvg.test.ts` (100 lines) tests `build/postprocessSvg.mjs`, a Node.js module that post-processes LilyPond-generated SVGs. It verifies that anchor tags are removed, `data-part` attributes are added, and `height`/`width` are stripped from the root SVG element. The test imports the module directly and calls `postprocessSvg()` with a temporary copy of a Hugh Keyte score.
 
 ## Code character
 
