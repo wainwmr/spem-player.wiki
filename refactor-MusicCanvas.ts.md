@@ -293,6 +293,16 @@ Import sites:
    2026-05-30): `changedTouches[0]` replaces `targetTouches[0]`, which the
    W3C spec guarantees is non-empty in a `touchend` handler.
 
+6. **Vera-deferred defensive hardening cluster (re #388).**
+   Six pre-existing concerns surfaced during the Vera gate on [#388](https://github.com/wainwmr/spem-player/issues/388):
+   - No global error handler in `index.ts` (Refactor).
+   - `fireEvent` swallows listener exceptions (Refactor).
+   - `changedTouches[0]` is safe (False positive — W3C guarantees non-empty for these events; #388 fixed the `targetTouches[0]` path).
+   - Division-by-zero in `#getMousePos`/`#getTouchPos` if canvas height collapses to `<= 2 * canvasPadding` (Refactor).
+   - No multi-touch policy statement in `#touchStarted` (Refactor).
+   - `preventDefault()` called before `#getTouchPos`, suppressing scroll even if the getter throws (Refactor).
+   **Resolved 2026-05-30:** Mixed. Four Refactor items, one False positive, all with no current user-visible impact. Best addressed in a coordinated session touching MusicCanvas + MusicElement + index.ts together. Item [#290](https://github.com/wainwright1000/spem-tools/issues/290).
+
 ## Already tracked
 
 - **[#298](https://github.com/wainwmr/spem-player/issues/298)** — Centre
@@ -313,6 +323,8 @@ Import sites:
   Async reconnect race during #init() may leave listeners on a detached canvas
 - Item [#142](https://github.com/wainwright1000/spem-tools/issues/142) — (closed — completed)
   Does MusicCanvas.ts fire invalid position values in music-canvas-hover events?
+- Item [#290](https://github.com/wainwright1000/spem-tools/issues/290) — (closed — completed)
+  Vera-deferred defensive hardening cluster (re #388): global error handler, fireEvent exceptions, division-by-zero, multi-touch policy, preventDefault pattern
 - Item [#154](https://github.com/wainwright1000/spem-tools/issues/154) — (closed — completed)
   MusicCanvas.ts play() lacks isLooping guard — duplicate rAF loops possible
 - Item [#155](https://github.com/wainwright1000/spem-tools/issues/155) — (closed — completed)
