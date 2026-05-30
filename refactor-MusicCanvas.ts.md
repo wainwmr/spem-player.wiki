@@ -212,6 +212,16 @@ Import sites:
     listener references) — both have to be solved together to make
     disconnect actually clean.
 
+12. **Introduce `DerivedPosition` type for `#getMousePos` and `#getTouchPos`.**
+    After #327 merges, both methods will return numeric `part` values (never `"all"`).
+    Their return type is currently the wide `Position` with `part: "all" | number`.
+    Introduce `DerivedPosition = Position & { part: number }` in `src/ts/common.ts`
+    and narrow both method return types. This makes "derived positions are never
+    'all'" a compile-time invariant. Blocked on board ticket
+    [#327](https://github.com/wainwmr/spem-player/issues/327) (parked branch
+    `andrew/327-touch-part-selection`). Item
+    [#295](https://github.com/wainwright1000/spem-tools/issues/295).
+
 ## Investigation items
 
 1. Is the `#init()` early return (`if (this.canvas != null) return;`) the root
@@ -325,6 +335,10 @@ Import sites:
   Does MusicCanvas.ts fire invalid position values in music-canvas-hover events?
 - Item [#290](https://github.com/wainwright1000/spem-tools/issues/290) — (closed — completed)
   Vera-deferred defensive hardening cluster (re #388): global error handler, fireEvent exceptions, division-by-zero, multi-touch policy, preventDefault pattern
+- Item [#294](https://github.com/wainwright1000/spem-tools/issues/294) — (closed — completed)
+  Coord-helper defensive hardening for `#getMousePos` / `#getTouchPos` (re #327) — redundant with #290. Division-by-zero is a Refactor (CSS `min-height: 150px` prevents it in production); `targetTouches[0]` dereference is already fixed by #388
+- Item [#295](https://github.com/wainwright1000/spem-tools/issues/295) — (closed — completed)
+  Introduce `DerivedPosition` type for canvas coord helpers (re #327) — Refactor, blocked on #327 merging first
 - Item [#154](https://github.com/wainwright1000/spem-tools/issues/154) — (closed — completed)
   MusicCanvas.ts play() lacks isLooping guard — duplicate rAF loops possible
 - Item [#155](https://github.com/wainwright1000/spem-tools/issues/155) — (closed — completed)
