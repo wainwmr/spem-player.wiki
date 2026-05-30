@@ -38,6 +38,8 @@ Attack vectors:
 
 ## Test coverage
 
+Added 2026-05-28: `touchstart commits position (#326)` (pins the inverse contract for [#326](https://github.com/wainwmr/spem-player/issues/326)) and renamed `touchmove does not commit position (#326)` (was `does not mutate canvas internal state`). Both tests use coord (1200, 300) with seed sentinel comments explaining why `voicePart="all"` is the load-bearing falsifier.
+
 Coverage from isolated run (`npx vitest run --coverage src/test/canvas.test.ts`):
 
 - `MusicCanvas.ts`: 92.37% statements, 73.91% branch, 82.92% functions, 94.4% lines.

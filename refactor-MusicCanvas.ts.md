@@ -8,7 +8,7 @@
 
 - Refactor items: 10
 - Investigation items: 5
-- Bugs filed: 0
+- Bugs filed: 2
 - Audited: 2026-05-29
 
 ## File-level summary
@@ -112,9 +112,11 @@ Import sites:
 4. `#moveToPosition()` (lines 582-586) assigns state directly (`this.choir =
    pos.choir`, etc.) instead of calling the typed setters. This bypasses
    validation (`toNum` clamping) and skips the `music-controls-changed` event
-   that setters fire. The canvas click and touch handlers call
+   that setters fire. The canvas click handler and `#touchStarted` call
    `#moveToPosition()` before firing their own events, creating a state-update
-   path that is inconsistent with keyboard and control-based updates.
+   path that is inconsistent with keyboard and control-based updates. (As of
+   [#326](https://github.com/wainwmr/spem-player/issues/326), `#touchMoved`
+   no longer goes via `#moveToPosition` — touchmove fires a redraw only.)
 
 5. `#getMousePos()` (lines 562-580) and `#getTouchPos()` (lines 598-619)
    hardcode `140` for bar count calculations instead of using the `barCount`
@@ -255,19 +257,24 @@ Import sites:
    - Under normal canvas dimensions, `#getMousePos()` and `#getTouchPos()`
      return values within the valid ranges (choir 0-7, part 0-4 or `"all"`,
      bar 0-139), so `toNum()` would produce identical results.
-   - The callers (`#canvasClicked()`, `#touchStarted()`, `#touchMoved()`)
-     immediately fire `music-canvas-click` / `music-canvas-touchstart` /
-     `music-canvas-touchmove`, which `index.ts` handles by calling
-     `setChoir()` / `setPart()` / `setBar()` on global state and updating
-     the canvas attributes. The canvas `attributeChangedCallback` then runs
-     the setters, re-syncing internal state with the same values.
+   - The callers (`#canvasClicked()`, `#touchStarted()`) immediately fire
+     `music-canvas-click` / `music-canvas-touchstart`, which `index.ts`
+     handles by calling `setChoir()` / `setPart()` / `setBar()` on global
+     state and updating the canvas attributes. The canvas
+     `attributeChangedCallback` then runs the setters, re-syncing internal
+     state with the same values. (As of
+     [#326](https://github.com/wainwmr/spem-player/issues/326),
+     `#touchMoved` no longer calls `#moveToPosition` — the reasoning in
+     this section applies to click and touchstart only.)
    - `music-controls-changed` (the event bypassed by `#moveToPosition()`) has
      no subscribers on the canvas element; the only listener in `index.ts` is
      attached to `controls`.
    - For click, no `draw()` occurs between `#moveToPosition()` and the setter
-     re-sync. For touch, `draw()` is called after `#moveToPosition()` but
-     before the setter re-sync, yet the values are identical under normal
-     conditions, so the frame is correct.
+     re-sync. For touchstart, `draw()` is called after `#moveToPosition()`
+     but before the setter re-sync, yet the values are identical under
+     normal conditions, so the frame is correct. (Touchmove no longer
+     fires `#moveToPosition` post-#326, so this caveat applies to
+     touchstart only.)
    - Out-of-range values are only possible under degenerate canvas dimensions
      (<=10px tall or ~0px wide), which was investigated separately in
    Item [#142](https://github.com/wainwright1000/spem-tools/issues/142).
