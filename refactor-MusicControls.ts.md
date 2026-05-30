@@ -74,6 +74,12 @@ Import sites:
 4. Replace `var` with `let` in `controls.test.ts`
 5. Fix no-op assertion at line 123 in `controls.test.ts`
 
+6. `connectedCallback` reads `barCount` global before `MusicCanvas` init completes
+
+**Location:** `connectedCallback()` line 110; `lily.ts` line 265.
+
+`barCount` is a module-level global initialised to `0`. It is only populated when `MusicCanvas.#init()` calls `processLilypond()`. Because the browser does not await async `connectedCallback`s, `MusicControls` can read `barCount === 0` before `MusicCanvas` finishes init, setting `barinput.max = "0"` permanently. The user cannot enter any bar > 0. **Resolved 2026-05-30:** Bug — filed as board ticket [#415](https://github.com/wainwmr/spem-player/issues/415).
+
 ## Investigation items
 
 1. ~~Bar input clamps to `barCount - 1` (line 163) but the valid bar range may include `barCount`. Is this the root cause of Item [#121](https://github.com/wainwright1000/spem-tools/issues/121)? `barCount` is derived from `processLilypond()` as `Math.floor(barCount) - 1` (Item [#138](https://github.com/wainwright1000/spem-tools/issues/138)), so the interaction between these two `-1` subtractions is unclear.~~ Resolved: both `-1` subtractions are confirmed bugs. `lily.ts` gives `barCount = 138` instead of 139; `MusicControls.ts` clamps to `barCount - 1 = 137`. Fix tracked in [#315](https://github.com/wainwmr/spem-player/issues/315).
@@ -99,3 +105,4 @@ However, all user-facing entry points clamp before reaching the component: `inde
 - Item [#132](https://github.com/wainwright1000/spem-tools/issues/132) — (closed — completed) Font loading is render-blocking (Spem, Todo)
 - [#203](https://github.com/wainwmr/spem-player/issues/203) — disconnectedCallback leaves canvas listeners and breaks reconnect (Todo) — same root cause in MusicCanvas.ts
 - [#245](https://github.com/wainwmr/spem-player/issues/245) — Duplicate animation loops waste CPU (Todo) — MusicControls.ts has #isLooping guard; MusicCanvas.ts does not
+- Item [#230](https://github.com/wainwright1000/spem-tools/issues/230) — (closed — completed) Post-#107: surface parse errors to user + complete barCount migration. Two findings filed as board tickets [#414](https://github.com/wainwmr/spem-player/issues/414) and [#415](https://github.com/wainwmr/spem-player/issues/415); one refactor item retained.

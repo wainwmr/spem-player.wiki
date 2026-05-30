@@ -131,10 +131,12 @@ New tests added 2026-05-22 (PR #107):
 10. ~~`console.error` on parse failure should be replaced with thrown error (line 271)~~ — fixed in PR #107
 11. Wrap `semantics(result).parse()` in a try-catch that re-throws with "Lilypond semantic parse failed" to distinguish semantic evaluation failure from grammar match failure (line 284)
 12. Introduce named aliases for `Dictionary[][]` and `Range[][][]` in `LilypondData` to express choir/part indexing semantics (blocked on #105 and #106)
-13. `MusicCanvas.connectedCallback()` does not catch the throw from `processLilypond()`; a parse failure produces an unhandled promise rejection and a frozen loading spinner with no user feedback. Needs a try-catch with a user-visible error state on the canvas.
+13. `MusicCanvas.connectedCallback()` does not catch the throw from `processLilypond()`; a parse failure produces an unhandled promise rejection and a frozen loading spinner with no user feedback. Needs a try-catch with a user-visible error state on the canvas. **Resolved 2026-05-30:** Bug — filed as board ticket [#414](https://github.com/wainwmr/spem-player/issues/414).
 14. `scores[key]` is not guarded before iteration in `processLilypond()` (line ~301); a missing voice key (e.g. from a variable name change in `spem.ly`) produces a context-free `TypeError` with no indication of which key was absent.
 15. `MusicCanvas` stores `dict`, `ranges`, `barCount`, and `frLocations` as four separate instance fields, but they are invariantly populated together from a single `processLilypond()` call. Collapsing them into a single `lilyData: LilypondData | null = null` field would make the uninitialised state explicit and prevent partial population.
 16. `draw() early returns` test in `canvas.test.ts` exercises the `!this.canvas` guard (element not in DOM) rather than the `ranges.length === 0` guard it names. The `ranges.length` guard is untested; fixing requires either DOM attachment with a drawing context or guard restructuring.
+
+17. `barCount` global is mutated before `detectFalseRelations` returns. At `lily.ts:384` the global `barCount` is written before `detectFalseRelations(activeNotes)` is called on line 385. If `detectFalseRelations` ever throws, the global reflects the current parse but `processLilypond()` will not return, leaving `MusicCanvas` instance fields stale while `MusicControls` (reading the global) sees the new value. Currently latent — `detectFalseRelations` does not throw today. Fix: move `barCount = localBarCount` to immediately before `return`.
 
 ## 8. Investigation items
 
@@ -169,3 +171,4 @@ New tests added 2026-05-22 (PR #107):
 - Item [#65](https://github.com/wainwright1000/spem-tools/issues/65) - (closed — completed) `#(...)` lexification edge cases (Spem, Todo)
 - Item [#138](https://github.com/wainwright1000/spem-tools/issues/138) - (closed — completed) `barCount` uses `Math.floor(barCount) - 1` in `processLilypond` — the `-1` subtraction was removed in board ticket [#315](https://github.com/wainwmr/spem-player/issues/315) (Spem, Todo)
 - Item [#139](https://github.com/wainwright1000/spem-tools/issues/139) - (closed — completed) `processLilypond` takes ~2.3s in full Vitest suite vs 0.7s isolated (Spem, Todo)
+- Item [#230](https://github.com/wainwright1000/spem-tools/issues/230) — (closed — completed) Post-#107: surface parse errors to user + complete barCount migration. Two findings filed as board tickets [#414](https://github.com/wainwmr/spem-player/issues/414) and [#415](https://github.com/wainwmr/spem-player/issues/415); one refactor item retained.
