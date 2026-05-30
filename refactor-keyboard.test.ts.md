@@ -39,6 +39,12 @@ held-Digit2 (no-choir-change), held-KeyD (no-dark-toggle). Direct
 regression coverage for the auto-repeat / key-repeat-storm classes the
 report previously flagged as untested.
 
+### Vera-deferred test-coverage suggestions (from [#10](https://github.com/wainwmr/spem-player/issues/10) cycle 2, PR [#395](https://github.com/wainwmr/spem-player/pull/395))
+
+- **10-29 (important)** — Tests assert `defaultPrevented` but never assert that the paired action *also* fired. A refactor that removed the inner Space/Arrow handlers but kept the `SCROLL_KEYS` swallow would silently break play/pause/seek while every test continued to pass. Pair each "`defaultPrevented`" assertion with a "side-effect occurred" assertion for the handled cases.
+- **10-30 (important)** — No coverage for Cmd+Space (Spotlight scenario must pass through and must not toggle play/pause) or for plain F (feedback modal must open) / Cmd+F negative (modal must stay closed).
+- **pr-test-analyzer S1–S6 (suggestion cluster)** — Dispatch-target consistency in negative tests; the `control`-class guard branch is unexercised; Escape-on-input untested; IME `keyCode === 229` branch untested; "handled key not in `SCROLL_KEYS`" (`KeyD`/`KeyM`/etc.) negative-table coverage; non-`Element` early-return paths.
+
 Because this is an integration test, coverage is spread thinly across many files:
 
 - `index.ts`: 39.68% statements, 24.3% branch

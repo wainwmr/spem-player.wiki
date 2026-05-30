@@ -110,6 +110,19 @@ Coverage run on `main.test.ts` reports 0% for `index.ts` (the file is not instru
    **Recommended fix:** guard `helpIcon` the same way as `feedbackIcon`:
    `if (helpIcon) { helpIcon.innerHTML = helpSvg; helpIcon.setAttribute("tabindex", "-1"); }`
 
+### Vera-deferred items (from [#10](https://github.com/wainwmr/spem-player/issues/10) cycles 1 + 2, PR [#395](https://github.com/wainwmr/spem-player/pull/395))
+
+Deferred during the Vera gate on the keyboard event-swallowing narrowing. Pairs with whoever next touches the keyboard handler in `index.ts`.
+
+- **10-05 (important)** — No `e.repeat` guard on Ctrl/Cmd+ArrowLeft/Right seek. Holding the arrow key fires rapid `controls.pause()` + `setBar(...)` calls at the OS repeat rate. May be intentional scrubbing behaviour; revisit.
+- **10-15 / 10-31 (suggestion)** — `SCROLL_KEYS` is typed as `Set<string>`; could be tightened with `ReadonlySet` + `as const` literal-union for a compile-time link to the switch labels. `isModifierSeek` triplicates the seek-key pair across three sites; a shared `SEEK_KEYS` constant would dedupe. Pairs with the deferred `HandledKeyCode` / `SeekKey` branded-type refactor (Workbench [#274](https://github.com/wainwright1000/spem-tools/issues/274)).
+- **10-16 (suggestion)** — Pre-existing dead branch `if (e === undefined || e.target === null)` at top of `keyboardTapped`. The parameter type rules out `undefined`; only the target null check is useful.
+- **10-18 (suggestion)** — Listener leak risk on test re-imports. `index.ts` adds the keydown listener at `load` but never removes; `vi.resetModules()` + re-import could stack duplicates.
+- **10-20 (important)** — Enter on focused interactive elements (`<button>`, `<a>`) triggers the global play/pause toggle as a side effect, because the `if (e.code == "Enter")` block in `keyboardTapped` runs before any button-specific guard. **Fix shape:** extend `isInputLike` to include `HTMLButtonElement` and `HTMLAnchorElement`, or gate the Enter block on `document.activeElement === document.body`. Pre-existing behaviour predating [#10](https://github.com/wainwmr/spem-player/issues/10) — the cycle-1 fix only stopped it being masked by `preventDefault`.
+- **10-24 (cycle 2)** — Squash commit message names PageUp/PageDown/Home/End but `SCROLL_KEYS` only contains Space + 4 arrows. Recorded durably in the synthesis comment on the ticket; no code change.
+- **10-28 (important, cycle 2)** — Non-`Element` `e.target` early return (`if (!(e.target instanceof Element)) return;`) runs before the new `preventDefault` block. If `e.target` is `document` (plausible in iOS Safari with focus on `<body>`), the handler returns before swallowing the scroll key. Pre-existing on `main`; not introduced by this diff. If field repros surface, file a ticket.
+- **10-32 (suggestion, cycle 2)** — "Cmd+Arrow jump-word" wording in both `keyboard.test.ts:206-208` (post-fix) and `index.ts:271-275` is inaccurate for body-focus: on `<body>`, Cmd+Arrow maps to history Back/Forward in macOS Safari/Chrome, not jump-word (jump-word is text-field only). Two-line fix when next touching these comments.
+
 ## 8. Investigation items
 
 1. **setRecording propagation gap**
