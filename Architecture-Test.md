@@ -34,6 +34,18 @@ E2E tests cover:
 
 jsdom limitations matter for custom-element tests. `music-canvas` requires the `canvas` package. `music-score` requires SVG parsing and `getBoundingClientRect` mocking.
 
+### Layer decision criteria
+
+`doc/TESTING.md` is the canonical reference for choosing which layer a new test belongs in. Summary: unit (Vitest + jsdom) for pure functions and custom-element lifecycle that jsdom can simulate; integration (Vitest, no jsdom) for subprocess-heavy or file-system-touching flows (e.g. `buildScores`); E2E (Playwright) for full-browser behaviour jsdom cannot fake (audio, real layout, multi-page navigation). If a unit test needs to mock more of the DOM than the assertion is actually verifying, promote it.
+
+### Probes excluded from eslint
+
+`probes/` holds transient bug-hunt scripts (`.cjs`) and is excluded from `eslint . --max-warnings 0` via `eslint.config.js`. Probes are intentionally short-lived and should not block CI on style issues.
+
+### CI duration budget
+
+`.github/workflows/ci.yml` logs per-phase duration in a step-summary block ("## CI duration (measured phases)") and emits `::warning::` annotations when individual phases exceed soft budgets (the integration job's 120s/360s tiers from PR [#403](https://github.com/wainwmr/spem-player/pull/403), ticket [#379](https://github.com/wainwmr/spem-player/issues/379)). The warnings are advisory — they do not fail the build — but rising durations should be investigated before they become a sustained regression.
+
 ## Shared test helpers
 
 `src/test/helpers.ts` is the canonical home for shared Vitest infrastructure. Introduced by PR [#343](https://github.com/wainwmr/spem-player/pull/343) (ticket [#115](https://github.com/wainwmr/spem-player/issues/115)) to consolidate two duplicated copies that previously lived in `controls.test.ts` and `score.test.ts`. Exports:
