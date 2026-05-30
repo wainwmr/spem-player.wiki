@@ -65,11 +65,9 @@ Probe confirmation (2026-05-24):
 
 ## 4. Test coverage
 
-No test file exists for this script. Ticket #261 tracks adding Vitest tests for argument parsing.
+Added 2026-05-28 ([#261](https://github.com/wainwmr/spem-player/issues/261), PR [#396](https://github.com/wainwmr/spem-player/pull/396)): `src/test/buildScores.test.ts` provides Vitest unit tests for `parseArgs` and `buildPattern`. `buildScores.mjs` was refactored to export these helpers (added an `isMain` guard + `main()` wrapper) and a hand-written `.d.mts` ambient types file. Vera cycle 1 deferred a cluster of parser-hardening findings (unknown-flag tolerance, missing-value detection, empty-string acceptance, repeated-flag last-wins, `.d.mts` typing) to Workbench Item [#270](https://github.com/wainwright1000/spem-tools/issues/270).
 
-Coverage: 0% (no tests).
-
-Untested branches:
+Untested branches (pre-#261; some now covered, others still gaps tracked under [#270](https://github.com/wainwright1000/spem-tools/issues/270)):
 
 - `--key=value` vs `--key value` vs `--flag` argument forms.
 - Empty string values for `version` or `notation`.
@@ -124,6 +122,16 @@ No syntax errors. File encoding is ASCII with CRLF line terminators. ESLint igno
 
 9. **Ensure the score output directory exists before invoking LilyPond.**
    The `execSync("lilypond --svg -o \"src/scores/${version}/${notation}/\" ...")` call at line 142 will fail with `fatal error: unable to change directory` if the target directory does not exist — LilyPond does not auto-create it (probed with LilyPond 2.26 on Windows, see `probes/lilypond-mkdir.cjs`). Currently latent because the four target dirs all contain committed SVGs. Fix: `fs.mkdirSync(\`src/scores/${version}/${notation}\`, { recursive: true })` immediately before the `execSync`. Surfaced by investigation of Item [#112](https://github.com/wainwright1000/spem-tools/issues/112).
+
+### Vera-deferred parser-hardening cluster (tracked as Workbench [#270](https://github.com/wainwright1000/spem-tools/issues/270))
+
+From the Vera-261 cycle 1 gate (2026-05-28). All findings sit behind the now-exported `parseArgs` and `buildPattern` helpers; the deferred cluster captures what the new tests do not yet pin.
+
+- **261-08** Unknown flags silently accepted; no allowlist.
+- **261-09** Missing-value detection — `parseArgs(["--choir", "--version", "OUP"])` silently yields `{choir: true, version: "OUP"}`.
+- **261-10** Empty string values silently accepted.
+- **261-11** Repeated-flag last-wins is unpinned.
+- **261-12** `.d.mts` types `choir` as `string`, hiding the `boolean` case that the runtime accepts.
 
 ## 8. Investigation items
 
