@@ -784,8 +784,9 @@ sequence T18 can validate.
 
 The call does four things at once:
 
-- Verifies the lock's current step equals `--from-step` (when given).
-  If not, the script refuses with a FATAL message and exits 3 — see
+- Verifies the lock's current step shares the step-number-token of
+  `--from-step` (when given): the number, not the full label. If not,
+  the script refuses with a FATAL message and exits 3 — see
   "Step-transition assertions" below.
 - Updates the lock's `step` field so peers see your live position.
 - Triggers the auto-yield to queued peers when the queue is non-empty:
@@ -809,10 +810,14 @@ The peer feels your skip as a multi-minute wait.
 ### Step-transition assertions
 
 When you pass `--from-step "<n-1 Title>"` on an `update` call, the
-script checks that the lock's currently-recorded step equals
-`<n-1 Title>` before transitioning. The check refuses an advance from
+script checks that the lock's currently-recorded step shares the
+step-number-token of `<n-1 Title>` (the leading `<n-1>`, not the full
+label) before transitioning. The check refuses an advance from
 step n-1 to step n+1 when step n was never recorded — an indicator
-that you skipped step n (or its recording).
+that you skipped step n (or its recording). Comparing the number, not
+the label, lets a step pulse mid-step detail (such as a filename) into
+its recorded label without the next step's gate refusing on the
+changed text.
 
 Frame the call this way: **before doing this step's work, call
 `update` declaring which step you just finished. The check protects

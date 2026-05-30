@@ -119,6 +119,39 @@ whether maintainer feedback has been addressed, compare GitHub timeline order
 — the maintainer's latest review or comment against the agent's latest reply —
 not commit dates.
 
+### Context is the scarce resource
+
+An agent full of *relevant* context is at its most capable; an agent near its
+context *ceiling* is at its least useful. Every scheduling choice optimises that
+balance: maximise relevant context, stay clear of the ceiling. Context, not
+time, is the binding constraint, and the principles below follow from it.
+
+### Warm up before context-heavy work
+
+A tricky, context-heavy task begun cold produces shallow, error-prone output.
+Prime the context first with a small related action (an investigation, a
+scrutinise, reading the plan, filing the ticket), then do the hard part.
+
+### Choose the next task by fit, not rank
+
+On finishing a task, the best next item is rarely the top of the list. It is the
+one near the top that also matches the now-warm context and can complete within
+the remaining budget. Selection is priority times context-relevance times
+budget-fit, not priority alone.
+
+### Urgency is a property of context, not the clock
+
+The genuinely urgent work is what only the current agent can do well, because the
+context that makes it doable dies at the next compaction. The response is to
+externalise it now (spec it), converting perishable, agent-bound work into
+fungible work any agent can run; what cannot be fully specced must be done this
+session. This is the corollary of "state lives in the world": what is in the
+world is fungible, what lives only in one agent's context is perishable.
+
+(These four are the generalisable half of the todo/handover redesign; the
+todo-specific machinery — the shortlist, dashboard, and work-stack artifacts —
+lives in `tests-local/plan-todo-handover-redesign.md`, not here.)
+
 ## Ecosystems
 
 The local tooling has two organising axes. **Functional groups** (vertical) follow the stages of work: Session, Ticket Workflow, Inspection, Tooling. **Ecosystems** (horizontal) are cross-cutting concerns that several methods and scripts consume. The functional groups appear as sections below (Startup, Workflow Methods, Bug Hunt System). The horizontal ecosystems are listed here and detailed in the sections that follow. A piece of code is typically interested in one vertical group and one or more horizontal ecosystems; the mapping is thematic, not strict.
@@ -432,8 +465,9 @@ The workspace lock prevents concurrent agents from corrupting shared state.
 - `lock.py update <AGENT> --step "<n Title>" [--method <m>] [--from-step "<n-1 Title>"]`
   — updates the held lock's `step` (and optionally `method`). Only the
   holder may update. With `--from-step`, also asserts that the lock's
-  current step equals the supplied string before transitioning;
-  mismatch is fatal (see § Step-transition assertions below). The
+  current step has the same step-number-token (the leading `<n>`) as the
+  supplied string before transitioning; mismatch is fatal (see
+  § Step-transition assertions below). The
   argument is optional for backwards compatibility; methods adopt the
   gate one at a time. **Auto-yields** with **stash-and-restore**: if
   the queue is non-empty, the script stashes the holder's uncommitted
@@ -511,7 +545,10 @@ at the top of a new helper is the right reflex.
 ### Step-transition assertions
 
 `update --step "<n>" --from-step "<n-1>"` asserts that the lock's
-currently-recorded step equals `<n-1>` before transitioning. The check
+currently-recorded step shares the step-number-token of `<n-1>` before
+transitioning (the number, not the label: a step may pulse mid-step
+detail such as a filename into its label without breaking the next
+step's gate). The check
 is the step-level analogue of `claim`'s same-agent auto-release: both
 catch a missed entry point in the workflow at the earliest moment;
 both name the expected and actual state in the error. `claim` recovers

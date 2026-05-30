@@ -29,6 +29,15 @@ half-finished window, and stops you from unknowingly skipping a
 step. See AGENTS-LOCAL § Workspace coordination for the full
 contract.**
 
+**Pulsing within a multi-file step.** When one step writes or edits
+several files (steps 8 and 9), call `lock.py update <AGENT> --step "<n>
+<Title> <filename>"` after each file (basename only, no path). This is a
+label refresh, not a transition, so pass neither `--from-step` nor
+`--to-step`. The step number stays `<n>`, so the next step's opener
+(`--from-step "<n> <Title>"`) still matches; `lock.py` compares the
+number-token, not the label. Each pulse is an extra yield seam for
+queued peers and shows them which file is in hand.
+
 ## Steps
 
 ### 1. Pre-flight
@@ -107,6 +116,10 @@ browser with Playwright (Chromium, Firefox, WebKit) — interaction, playback
 state, keyboard shortcuts. Run `npm run build:ohm` first if the tests import
 the Ohm grammar bundle.
 
+After each test file you write, pulse the lock label (see "Pulsing within
+a multi-file step" in the intro): `python scripts/lock.py update <AGENT>
+--step "8 Write tests <filename>"`.
+
 ### 9. Write the fix
 
 ```console
@@ -114,6 +127,9 @@ python scripts/lock.py update <AGENT> --step "9 Write fix" --from-step "8 Write 
 ```
 
 Write the minimal code to make the failing tests pass.
+
+After each file you edit, pulse the lock label (see the intro):
+`python scripts/lock.py update <AGENT> --step "9 Write fix <filename>"`.
 
 ### 10. Rerun tests (green)
 
