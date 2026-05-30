@@ -184,7 +184,7 @@ OUP modern uses `bass` clef for baritone where Hugh Keyte uses `treble_8`. Is th
 
 5. **OUP point-and-click anchor compatibility.**
 OUP layout files use `\pointAndClickOff`, which suppresses the anchor elements that `postprocessSvg.mjs` relies on for voice-part annotation. If OUP is ever activated in the UI, enabling `\pointAndClickOn` is the minimal fix. Is there any reason OUP should remain off?
-**Tracked:** Item [#236](https://github.com/wainwright1000/spem-tools/issues/236)
+**Resolved 2026-05-30:** False positive. There is no compelling reason to keep `\pointAndClickOff`, but OUP is dead code (not consumed by the UI, per ticket #193), so the setting causes no observable defect. If OUP is ever wired up, switching to `\pointAndClickOn` would be part of the activation work (already noted in ticket #300). Item [#236](https://github.com/wainwright1000/spem-tools/issues/236).
 
 ## Already tracked
 
