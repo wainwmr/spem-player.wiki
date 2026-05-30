@@ -78,7 +78,7 @@ Import sites:
 
 **Location:** `connectedCallback()` line 110; `lily.ts` line 265.
 
-`barCount` is a module-level global initialised to `0`. It is only populated when `MusicCanvas.#init()` calls `processLilypond()`. Because the browser does not await async `connectedCallback`s, `MusicControls` can read `barCount === 0` before `MusicCanvas` finishes init, setting `barinput.max = "0"` permanently. The user cannot enter any bar > 0. **Resolved 2026-05-30:** Bug — filed as board ticket [#415](https://github.com/wainwmr/spem-player/issues/415).
+`barCount` is a module-level global initialised to `0`. It is only populated when `MusicCanvas.#init()` calls `processLilypond()`. **Resolved 2026-05-30:** False Positive. The race does not occur in practice: `MusicCanvas.#init()` is `async` but contains no internal `await`, so `processLilypond()` (which sets `barCount`) runs synchronously before `music-canvas.connectedCallback()` yields. The browser upgrades `music-canvas` before `music-controls` in document order, so `barCount` is populated before `MusicControls.connectedCallback()` reads it. The global coupling is a structural smell, but not a current defect.
 
 ## Investigation items
 

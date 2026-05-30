@@ -332,4 +332,4 @@ Import sites:
 - Item [#212](https://github.com/wainwright1000/spem-tools/issues/212) — (closed — completed)
   MusicCanvas.ts: getTouchPos crashes when targetTouches is empty — filed as
   board ticket [#388](https://github.com/wainwmr/spem-player/issues/388)
-- Item [#230](https://github.com/wainwright1000/spem-tools/issues/230) — (closed — completed) Post-#107: surface parse errors to user + complete barCount migration. Two findings filed as board tickets [#414](https://github.com/wainwmr/spem-player/issues/414) (parse error leaves frozen Loading...) and [#415](https://github.com/wainwmr/spem-player/issues/415) (barCount race with MusicControls).
+- Item [#230](https://github.com/wainwright1000/spem-tools/issues/230) — (closed — completed) Post-#107: surface parse errors to user + complete barCount migration. Two findings investigated 2026-05-30. 107-03 reclassified from Bug to Refactor (parse failure not reachable in normal use). 107-05 reclassified from Bug to False Positive (race does not occur: processLilypond is synchronous and runs before MusicControls reads barCount). 107-04 retained as Refactor (barCount global mutation order).
