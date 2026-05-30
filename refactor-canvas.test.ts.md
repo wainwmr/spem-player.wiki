@@ -15,7 +15,7 @@
 
 ## File-level summary
 
-`src/test/canvas.test.ts` contains Vitest unit tests for `src/ts/MusicCanvas.ts`, the Canvas 2D overview custom element. It tests DOM lifecycle, `draw()` rendering, playback state, `seek()` navigation, mouse/touch event handling, and false-relation shimmer initialisation. The test file is 455 lines with 19 tests. Consumed via `npm test`, `npm run coverage`, and CI.
+`src/test/canvas.test.ts` contains Vitest unit tests for `src/ts/MusicCanvas.ts`, the Canvas 2D overview custom element. It tests DOM lifecycle, `draw()` rendering, playback state, `seek()` navigation, mouse/touch event handling, and false-relation shimmer initialisation. The test file is 669 lines with 24 tests. Consumed via `npm test`, `npm run coverage`, and CI.
 
 ## Code character
 

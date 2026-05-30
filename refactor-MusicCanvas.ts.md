@@ -48,7 +48,7 @@ Attack vectors:
 - Hover mutates state via `moveToPosition()` on every mousemove
 - Touch and mouse use inconsistent bar formulas
 - `getTouchPos` hardcodes `part: "all"` preventing individual part selection on mobile
-- `getTouchPos` accesses `targetTouches[0]` without length check
+- `getTouchPos` accesses `targetTouches[0]` without length check (Fixed in [#406](https://github.com/wainwmr/spem-player/pull/406): `changedTouches[0]`, non-empty per W3C)
 
 ## Test coverage
 
@@ -287,8 +287,11 @@ Import sites:
    If a touch is cancelled or interrupted, this throws a TypeError.
    Confirmed by probe `probe-musiccanvas-empty-touches.cjs`.
 
-   **Resolved 2026-05-27:** Bug — filed as board ticket
-   [#388](https://github.com/wainwmr/spem-player/issues/388).
+   **Resolved 2026-05-27:** Bug, filed as board ticket
+   [#388](https://github.com/wainwmr/spem-player/issues/388). **Fixed in PR
+   [#406](https://github.com/wainwmr/spem-player/pull/406)** (merged
+   2026-05-30): `changedTouches[0]` replaces `targetTouches[0]`, which the
+   W3C spec guarantees is non-empty in a `touchend` handler.
 
 ## Already tracked
 
