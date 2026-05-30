@@ -72,7 +72,7 @@ Coverage run on `main.test.ts` reports 0% for `index.ts` (the file is not instru
 
 ## 6. Static analysis findings
 
-- `keyboardTapped` line 224: `return keyboardTapped;` should be `return;` (returns function reference instead of void). Confirmed by code read; no probe needed.
+- ~~`keyboardTapped` line 224: `return keyboardTapped;` should be `return;` (returns function reference instead of void). Confirmed by code read; no probe needed.~~ *(Fixed in [#404](https://github.com/wainwmr/spem-player/pull/404).)*
 - `parseURL` line 166: uses local `recording` (default 0) instead of parsed `r` for intro beats. Confirmed by probe `probe-index-parseurl.cjs`.
 - `parseURL` lines 174, 179: `Number(parm[1])` produces NaN for non-numeric input without validation
 - `parseURL` line 171: `parm[i].split("=")` truncates values containing embedded `"="`
@@ -83,7 +83,7 @@ Coverage run on `main.test.ts` reports 0% for `index.ts` (the file is not instru
 ## 7. Refactor items
 
 1. Replace `var` with `let`/`const` in `parseURL` and `current` declaration
-2. Fix `keyboardTapped` return statement (line 224: `return keyboardTapped` → `return`)
+2. ~~Fix `keyboardTapped` return statement (line 224: `return keyboardTapped` → `return`)~~ *(Fixed in [#404](https://github.com/wainwmr/spem-player/pull/404). Auto-repeat suppression also added: new `REPEAT_EXEMPT_KEYS` Set sits alongside `SCROLL_KEYS` and uses the same default-deny + named-Set pattern; any future `HandledKeyCode` / `SeekKey` branded-type refactor — tracked as Workbench [#274](https://github.com/wainwright1000/spem-tools/issues/274) — will need to fold in one extra Set.)*
 3. Add input validation to `handleControlChange` (guard against NaN and out-of-range values)
 4. Expand `exportedForTesting` to include `setChoir`, `setPart`, `setBar`, `parseURL`, `keyboardTapped` for unit testing
 

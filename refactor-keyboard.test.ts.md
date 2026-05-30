@@ -28,6 +28,17 @@ No markers, no console output, no commented-out code.
 - **Status:** 8 tests pass.
 - **Execution time:** ~20 seconds (heavy integration setup).
 
+Added 2026-05-28 (PR [#404](https://github.com/wainwmr/spem-player/pull/404),
+ticket [#240](https://github.com/wainwmr/spem-player/issues/240)): new
+`Auto-repeat (held-key) handling` describe block — 8 tests (5 in the initial
+commit, 3 in the Vera cycle 1 fix commit), ~150 lines. Pins held-Space /
+held-Enter (no-toggle), held-ArrowDown (no-choir-change),
+held-ArrowLeft/Right (bar-seek allowed), held-Ctrl+ArrowRight (bar-seek
+allowed, structural-ordering invariant for the modifier interaction),
+held-Digit2 (no-choir-change), held-KeyD (no-dark-toggle). Direct
+regression coverage for the auto-repeat / key-repeat-storm classes the
+report previously flagged as untested.
+
 Because this is an integration test, coverage is spread thinly across many files:
 
 - `index.ts`: 39.68% statements, 24.3% branch
