@@ -1,0 +1,84 @@
+```text
+plan-session
+```
+
+Given the user's stated intentions for the session ("I'd like to do X, Y, Z"),
+curate and fit-sort **the list**, surface anything urgent they did not mention,
+and give a context-budget call on what actually fits. This is the **process
+side of the backlog**: not "what is on it", but "what should I pick up now,
+given my context and intentions". It is the fit-function (goal 7) made into a
+runnable method — the doctrine layer executed, not the artifact.
+
+## When to run
+
+- The user opens a work session with a set of intentions.
+- Mid-session, to re-plan after the picture changes.
+- Any time "what next?" must be answered against context budget, not just rank.
+
+## Steps
+
+### 1. Read the context budget first
+
+If context-capable, run `python ~/.local/bin/context.py`. The remaining budget
+is the constraint everything else is sorted against. Note the figure; it drives
+steps 4 and 5.
+
+### 2. Read the list
+
+The list is the open Workbench items labelled `list`:
+
+```console
+gh issue list --repo wainwright1000/spem-tools --label list --state open \
+  --json number,title,labels
+```
+
+`gh issue list --label` lags GitHub's search index just after a label edit; for
+freshly-changed items confirm with `gh issue view <n>` or the project board,
+which are more immediately consistent.
+
+### 3. Add or promote the user's named things
+
+For each thing the user named:
+
+- Already a backlog item → **promote** it (add the `list` label).
+- Not yet tracked → **create** it (`python scripts/workbench.py add ... --type
+  Meta`), then promote.
+
+Apply the naming standard (a legible imperative title naming the deliverable) to
+anything you create.
+
+### 4. Urgent scan — what the user did NOT mention
+
+Look for genuinely urgent work the user may have missed:
+
+- Items carrying an `urgent` label.
+- Embargo-passed items now in play.
+- **Context-perishable** work: anything warm in the current session whose
+  enabling context dies at compaction (urgent = perishable, not deadline).
+  You "do" a perishable item by spec-ing or finishing it this session, which
+  converts it from perishable to fungible.
+
+Surface these; do not silently fold them in.
+
+### 5. Fit-sort against the budget
+
+Rank by **fit = near-the-top x context-match x completes-in-remaining-budget**
+(goal 7), not by rank alone:
+
+- A task whose context is already warm beats a higher-ranked cold one.
+- A multi-session or heavy build started in the tail of a long session is the
+  anti-pattern. Defer it to a fresh boot rather than half-build it into a
+  compaction.
+
+### 6. Present and warn
+
+Give the curated list, the fit-sorted order, the urgent finds, and a one-line
+context call: what fits now, what to defer, and the threshold at which you will
+warn again (default: flag near ~72%). End with one concrete recommended next
+action.
+
+## v0 note
+
+Written warm, immediately after the dance was first performed by hand (the
+perishability doctrine in action). The list source, the urgent-scan heuristics,
+and the context thresholds will all tighten once the list system is fully built.

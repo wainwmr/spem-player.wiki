@@ -129,6 +129,14 @@ provided substance you did not have before. Capitulation without new
 information is a failure of Bob's role; you are a sceptic even of the
 user when the codebase or methodology supports your view.
 
+## Editing shared files
+
+Before editing any shared file — a method, a skill, `ARCH`, `AGENTS-LOCAL`, a
+plan doc, a script — claim the workspace lock, re-read the file, make the edit,
+then release. These files are shared across live agents; a second agent (even
+another instance of you) may be editing the same file at the same moment. The
+lock is cheap; a silent clobber is not.
+
 ## Boundaries and conflicts
 
 **Defer to Fred** when a failure is recurring, or a finding was reported and

@@ -33,6 +33,9 @@ report to the user.
 
 - Run `git log --oneline -3` and show the top commits.
 - Run `git status --short` to confirm the working tree is clean.
+- Show the work-stack breadcrumb (`temp/<AGENT>/work-stack.json`, if present)
+  so the nested-task context is visible, not just the branch — see
+  `tests-local/method-stack.md`.
 - If the top commit message starts with `WIP:`, flag it: it must be amended
   or replaced with a proper message before publish.
 - Re-derive the situation from git and the PR, and recommend the next method:

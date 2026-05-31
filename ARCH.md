@@ -106,6 +106,17 @@ is for current-system updates discovered during specification or bug-hunt; it
 does not handle post-merge updates. The project-startup Workbench review applies
 the item to the wiki once the ticket closes.
 
+### A plan is not long-term documentation
+
+A plan describes work in progress; it is not the permanent home for a fact about
+the running system. When a plan's work goes live, migrate its enduring facts to
+the permanent doc that owns them — ARCH for architecture, AGENTS-LOCAL for
+operating rules, the method for procedure — and let the plan shrink to the work
+that remains. A live thing described only in its plan turns that plan into stale
+pseudo-documentation that no one maintains. The test: if it is true of the
+running system, it belongs in a permanent doc; if it is work still to do, it
+belongs in the plan.
+
 ### Fields over visible signatures
 
 Where possible, use metadata fields rather than visible signatures to distinguish between agents. When a process systematically produces output (bug hunt reports, ticket creation, automated comments), record the agent in a structured field — for example a GitHub project field, a JSON property in a data file, or a handover block — rather than appending a human-visible `- Kimi` / `- Claude` signature to the content.
@@ -118,6 +129,17 @@ Rebasing rewrites commit timestamps, so no logic may key on them. To decide
 whether maintainer feedback has been addressed, compare GitHub timeline order
 — the maintainer's latest review or comment against the agent's latest reply —
 not commit dates.
+
+### Oppify recurring fragile operations
+
+When the same multi-step operation recurs across agents or methods — especially
+ones prone to shell pitfalls (`&&`, quoting, BOM, free-text mangling) or to
+pagination or timeout hazards — route it through an Oppy gadget (`op.py`) that
+owns the interface. Fix the hazard once at the boundary, not at every call site:
+one paginated `board` query kills the incomplete-first-page class (Item #118);
+one `claim` gadget removes the per-agent harness-timeout differential (the
+ghost-lock fix). Oppify when the operation is deterministic, recurring, and
+fails as a repeated class, not a one-off. Never oppify `git` (the escape valve).
 
 ### Context is the scarce resource
 
@@ -156,15 +178,15 @@ lives in `tests-local/plan-todo-handover-redesign.md`, not here.)
 
 The local tooling has two organising axes. **Functional groups** (vertical) follow the stages of work: Session, Ticket Workflow, Inspection, Tooling. **Ecosystems** (horizontal) are cross-cutting concerns that several methods and scripts consume. The functional groups appear as sections below (Startup, Workflow Methods, Bug Hunt System). The horizontal ecosystems are listed here and detailed in the sections that follow. A piece of code is typically interested in one vertical group and one or more horizontal ecosystems; the mapping is thematic, not strict.
 
-- **Agents** — the roster of automated workers that operate this repo. Three are active on `main`: **CLAUDE**, **KIMI**, **COPILOT** (see `~/.local/share/agents/capabilities.json` for the per-agent capability matrix). All three share one working tree (`~/Spem`), serialised by the lock, and re-derive state from the world rather than memory. Two more are being brought up via the worktree restructure: **VERA** (a dedicated worktree for the pre-publish gate, today run in-process by the publishing agent) and **TELE** (a standalone Claude hosting the Telegram channel, run outside VS Code from the `~/Spem/spem-tele/` worktree). As of 2026-05-29 both have capability rows in the matrix, mirroring CLAUDE — all three Claude-family agents are `has-vera: true` and `can-see-context-usage: true`. TELE is already live handling the channel ahead of the full restructure (see `tests-local/plan-worktree-restructure.md` P8c). TELE carries one piece of agent-specific tooling, **blackout detection**: a `UserPromptSubmit` hook (`~/.local/bin/tele-track-last-seen.py`) records the latest inbound Telegram `ts` and wall-clock time to `~/.claude/channels/telegram/last_seen.json`, so on boot TELE can detect a sleep/wake gap (laptop lid shut) and warn that Telegram's 24h update queue may have flushed queued messages on reconnect. The boot read-back step is not yet wired (the hook writes state; nothing reads it on boot). The restructure plan also covers the per-agent auto-memory question that lands at cutover. Update this bullet and § Locking when that plan merges.
+- **Agents** — the roster of automated workers that operate this repo. Three are active on `main`: **CLAUDE**, **KIMI**, **COPILOT** (see `~/.local/share/agents/capabilities.json` for the per-agent capability matrix). All three share one working tree (`~/Spem`), serialised by the lock, and re-derive state from the world rather than memory. Two more are being brought up via the worktree restructure: **VERA** (a dedicated worktree for the pre-publish gate, today run in-process by the publishing agent) and **TELE** (a standalone Claude hosting the Telegram channel, run outside VS Code from the `~/Spem/spem-tele/` worktree). TELE is already live handling the channel ahead of the full restructure (see `tests-local/plan-worktree-restructure.md` P8c). TELE carries one piece of agent-specific tooling, **blackout detection**: on boot it warns when a laptop sleep/wake gap may have flushed Telegram's 24-hour message queue on reconnect. The mechanism, the as-yet-unwired boot read-back, and the cutover auto-memory question live in the plan. Update this bullet and § Locking during P9 of the worktree restructure; see `tests-local/plan-worktree-restructure.md`.
 - **Locking** — `lock.py`, `agent-locks.json`, `agent-locks.json.filelock`. Lock-discipline rules surface in nearly every mutating method. See § Locking Mechanism.
 - **GitHub CLI** — `_gh_runner.py`, `gh_project_helper.py`, `gh_safe_post.py`, `workbench_cache.py`, `gh_queue.py`. Consumed by ticket, specify, work, publish, redo-pr, item, mark, ticket-status, branch-tidy, board_stats. See § GitHub CLI Subsystem.
 - **Session continuity** — handover, bye, recover, recover-search; `recover_extract.py`, `session_parse.py`, `session_summary.py`, `context.py`, `compaction_check.py`; `HANDOVER-<AGENT>.md`; lock-claim-as-checkpoint. See § Session continuity.
 - **Wiki sync** — `wiki/` repo, `update_wiki.py`, `apply_board_status.py`; source-vs-mirror rules; wiki-native pages (Home, Sidebar, Footer, refactor-*). See § Wiki.
 - **Spem-tools backup** — `~/spem-tools` repo, `sync_tools.py`, `.git/info/exclude` as effective manifest, `agent_lock` guarding concurrent sync. See § Spem-tools Repository.
 - **Local Python testing** — `scripts/test/`, `~/.local/bin/` test files, `conftest.py`, `test-new-script.md` checklist, `check_encoding.py`. See § Local Python Testing.
-- **Architecture documentation** — `tests-local/ARCH.md`, `tests-local/architecture-*.md`, `wiki/Architecture-*.md`, `sub-update-architecture` and `restructure-architecture` methods. The "ARCH is in the dialogue, not above it" stance governs all updates. No standalone section yet; candidate for promotion.
-- **Capability probing** — `~/.local/share/agents/capabilities.json`, `~/.local/bin/capability.py`, the capability-gated probe pattern in boot, handover, publish, and scrutinise. Small but distinct; survives renames and new agents. Both script and matrix moved out of Spem-local locations into `~/.local/` (2026-05-27) because capabilities are agent-level, not per-repo. No standalone section yet; candidate for promotion once a third or fourth capability lands.
+- **Architecture documentation** — `tests-local/ARCH.md`, `tests-local/architecture-*.md`, `wiki/Architecture-*.md`, `sub-update-architecture` and `restructure-architecture` methods. The "ARCH is in the dialogue, not above it" stance governs all updates. See § Architecture Documentation.
+- **Capability probing** — `~/.local/share/agents/capabilities.json`, `~/.local/bin/capability.py`, the capability-gated probe pattern in boot, handover, publish, and scrutinise. Small but distinct; survives renames and new agents. Both script and matrix moved out of Spem-local locations into `~/.local/` (2026-05-27) because capabilities are agent-level, not per-repo. See § Capability Probing.
 
 Use cases — work a ticket, recover after compaction, file and triage a finding, scrutinise an ecosystem, etc. — cut across both axes. The next iteration of this document maps use cases to the union of vertical and horizontal sections they touch.
 
@@ -409,6 +431,32 @@ returns only a structured summary. The main window sees no intermediate output.
 
 ---
 
+## Work tracking: the list, the work-stack, and plan-session
+
+Work is tracked and resumed through three small artifacts and one method, built
+2026-05-31 (design and rationale in `tests-local/plan-todo-handover-redesign.md`).
+They are the data half of the context doctrine in the Design Principles above.
+
+- **The list** — a curated view over the one shared Workbench store: items
+  labelled `list` are the promoted current work; everything else is backstage.
+  "List it" promotes; relegate removes. Because there is one store, there is no
+  copy to drift (the failure the redesign set out to kill). Spem work is BAU on
+  the board; the list is mostly the meta side.
+- **The work-stack** — a per-agent LIFO of suspended task-frames in
+  `temp/<AGENT>/work-stack.json`: the "where am I" breadcrumb and pop-reminder,
+  persisted across compaction. It generalises `pause-work` from one branch level
+  to any task at any depth. See `tests-local/method-stack.md`.
+- **plan-session** — the fit-function made runnable: given the user's stated
+  intentions, curate and fit-sort the list, surface urgent items, and call the
+  context budget (finish by fit, not by rank). See
+  `tests-local/method-plan-session.md`.
+
+The **dashboard** (a glance-view of queue depths) is designed but not yet built;
+it is the one optional piece. The **handover** still carries the richer
+end-of-session context, but should no longer replicate the work list or the
+resumption point — those now live in the Workbench and the work-stack file.
+Integrating that into the handover, bye, and boot methods is outstanding.
+
 ## Wiki
 
 The wiki is a separate git repository at `wiki/`, cloned from `wainwright1000/spem-player.wiki`. It is not a subdirectory of the main repo; it is a sibling directory that happens to live inside the project tree.
@@ -424,6 +472,14 @@ The wiki is a separate git repository at `wiki/`, cloned from `wainwright1000/sp
 **Refactor reports** are written directly to `wiki/` during bug hunt tidy steps. They are not synced from `tests-local/`.
 
 **Sync script:** `scripts/update_wiki.py` discovers method files automatically, copies changed files, runs lint, commits, and pushes. Use `--dry-run` to preview.
+
+---
+
+## Architecture Documentation
+
+`tests-local/ARCH.md` is the canonical source. `tests-local/architecture-*.md` files scope analysis for bug hunts and specifications. `wiki/Architecture-*.md` mirrors the canonical sources via `update_wiki.py`; do not edit wiki copies by hand. The "ARCH is in the dialogue, not above it" stance means updates are prepared while context is warm and applied after merge.
+
+*Stub — expand as the documentation ecosystem matures.*
 
 ---
 
@@ -774,13 +830,8 @@ gh api graphql -f query='{ rateLimit { limit remaining resetAt used } }'
 
 ### Fallback When GraphQL Is Exhausted
 
-When a `gh project` call fails with "API rate limit exceeded":
-
-1. Report the failure explicitly and include the reset time. Do not silently continue.
-2. Create any required GitHub issues via REST (`gh issue create --repo ...`) as placeholders. They will appear as issues but will not be on the project board until the limit resets.
-3. Note the issue numbers in the handover so the next session can add them to the board.
-
-This procedure is documented at `AGENTS-LOCAL.md § GitHub API Rate Limits`.
+When `gh project` calls fail with "API rate limit exceeded", see
+`AGENTS-LOCAL.md § GitHub API Rate Limits` for the fallback procedure.
 
 ### Usage Rules
 
@@ -789,6 +840,14 @@ This procedure is documented at `AGENTS-LOCAL.md § GitHub API Rate Limits`.
 - Workbench reads go through `workbench_cache.get_items()`, not `run_gh_project(["item-list", ...])` directly.
 - Bulk mutations (many `gh project item-edit` calls) go through `gh_queue.py run`.
 - After any mutation via `workbench.py`, the cache is invalidated automatically. After direct `gh project item-edit` calls outside `workbench.py`, call `workbench_cache.invalidate()` manually if the Workbench item list needs to be fresh.
+
+---
+
+## Capability Probing
+
+`~/.local/bin/capability.py` reads `~/.local/share/agents/capabilities.json` and exits `0` (true), `1` (false), or `2` (matrix missing). Used to gate agent-specific features — for example, `can-see-context-usage` and `has-vera`. The matrix is agent-level, not per-repo; it moved to `~/.local/` in 2026-05-27.
+
+*Stub — expand when a third or fourth capability lands.*
 
 ---
 
@@ -1029,38 +1088,6 @@ The bug hunt method has seven submethods which run sequentially:
   to bottom at `max + 1`), writes `bughunt-stats.json`, assesses context
   temperature and recommends up to three next targets.
 
-### Prototype: Bug Hunt v4
-
-v4 augments step 3 (analyse) with three pr-review-toolkit agents, replacing the
-manual comment-density heuristic and the standalone error-handling scan. All
-other steps (1, 2, 4–7) remain unchanged. The prototype lives at
-`method-bug-hunt-v4-analyse.md`; validation via walkthrough is pending before
-the full suite is rewritten as v4.
-
-The toolkit agents used in the bug hunt are `comment-analyzer`,
-`pr-test-analyzer`, and `silent-failure-hunter` (part of the same
-`pr-review-toolkit` plugin used by the Vera gate, but briefed differently —
-see Vera gate section above). In bug hunt mode they receive the full file
-content directly rather than a PR diff, and are told: "bug hunt, not PR review;
-find attack vectors; skip style issues; critical and important findings only."
-
-The new step 3 structure:
-
-- **Step 3a** — comment-analyzer + pr-test-analyzer in parallel. comment-analyzer
-  surfaces comments that contradict the code, HAKs, TODOs, and invariant claims
-  the code cannot enforce. pr-test-analyzer surfaces untested behaviours and
-  paths. Each finding becomes a labelled attack vector (AV-01, AV-02, …).
-
-- **Step 3b** — silent-failure-hunter. Finds swallowed errors, optional-chain
-  silent defaults, bare catch blocks, and unhandled Promise rejections.
-  Attack vectors continue the AV-NN sequence.
-
-- **Step 3c** — existing static analysis, unchanged except error-handling
-  patterns are skipped (step 3b covers them).
-
-- **Step 3d** — deduplicate and rank the combined AV list from 3a, 3b, 3c.
-  This list feeds step 4 (classify) unchanged.
-
 #### `wiki/Architecture.md`
 
 - Table maps files → architecture pages → bug hunt treatment (`per-file`, `group-*`).
@@ -1209,18 +1236,7 @@ directly via `sys.path.insert`.
 ### Before writing the first test for a new script
 
 Consult `tests-local/method-test-new-script.md`. It documents seven recurring
-pitfalls that have caused false test failures in this codebase:
-
-1. Argparse `sys.argv` leak — monkeypatch `sys.argv` before calling `main()`.
-2. Windows paths passed to Bash — use `.as_posix()`.
-3. `ast.walk` node types — filter with `isinstance()`.
-4. GraphQL mock shape — copy the exact field selection from the real query.
-5. Markdownlint blank lines — include blank lines around headings and fences
-   in test markdown strings.
-
-6. Registry semantics — read docstrings before asserting on `prune_*` return values.
-7. GitHub API defensive parsing — handle `assignees` as `str | list[dict] |
-   list[str] | None`.
+pytest patterns that have caused false test failures in this codebase.
 
 ### Encoding self-test
 

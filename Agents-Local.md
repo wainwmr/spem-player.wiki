@@ -1112,6 +1112,13 @@ surfacing his read alongside the proposed wording.**
 Exempt: typo fixes, lint repairs, link fixes, pure renumbering. When in
 doubt, consult — the consultation is cheap.
 
+**For `tests-local/ARCH.md` and `AGENTS-LOCAL.md` specifically:** consult the
+document's steward first — **Archie** for ARCH, **Aggie** for AGENTS-LOCAL. The
+steward owns whether the change belongs, is consistent and current, and brings
+Clive in on followability (the B2b chain). The steward fronts; Clive is not
+bypassed, he is consulted by the steward on the wording. The other
+agent-instruction files keep the direct-to-Clive rule above.
+
 ## State Mutation Rules
 
 The following actions require explicit user confirmation before proceeding:
@@ -1320,6 +1327,37 @@ walkthrough <method-name> [args...]
 Run a named method step by step, pausing after each step for observation and learning. Arguments are forwarded to the inner method. See `~/.local/bin/method-walkthrough.md`.
 
 ```text
+repodocs
+```
+
+Read or re-read the repository's core instruction documents in full (the
+personas, `AGENTS-LOCAL`, `ARCH`, `CONTRIBUTING`, and the bug-definition file).
+A context refresh after compaction or drift; distinct from the universal
+`boot`. See `tests-local/method-repodocs.md`.
+
+```text
+plan-session
+```
+
+Given the user's stated intentions for the session, curate and fit-sort **the
+list**, surface urgent items they did not mention, and give a context-budget
+call on what fits. The process side of the backlog (the fit-function, goal 7).
+See `tests-local/method-plan-session.md`.
+
+```text
+stack
+stack push "<label>" [--ref X]
+stack pop
+stack show
+```
+
+The per-agent **work-stack**: the "where am I" breadcrumb and pop-reminder,
+persisted across compaction. `push` suspends the current task for a nested one;
+`pop` resumes the parent (and prompts the popped task's disposition); `show`
+prints the breadcrumb. Maintained as `temp/<AGENT>/work-stack.json` by
+convention (no script). See `tests-local/method-stack.md`.
+
+```text
 recover
 ```
 
@@ -1396,6 +1434,13 @@ revise-user-skill
 Slim down `~/.kimi/skills/user/SKILL.md` section by section with Bob and Clive,
 cutting bloat while preserving critical value. See
 `~/.local/bin/method-revise-user-skill.md`.
+
+```text
+test-new-script
+```
+
+Consult before writing the first pytest for any new script. See
+`tests-local/method-test-new-script.md`.
 
 ## Markdown Linting
 

@@ -49,6 +49,12 @@ omit the flags the gather is purely read-only, as before.
   tooling tests.
 - `doc/BUILD.md` — build instructions for scores and bundles.
 
+Document stewards (project-specific personas; `boot` loads the cross-project
+coaches, these two steward this repo's docs):
+
+- `~/.kimi/skills/arch-coach/SKILL.md` — Archie, steward of `tests-local/ARCH.md`.
+- `~/.kimi/skills/agents-coach/SKILL.md` — Aggie, steward of `AGENTS-LOCAL.md`.
+
 ### 3. Start pytest tasks in background
 
 **Skip this step if step 1 was invoked with `--pytest`** — the results

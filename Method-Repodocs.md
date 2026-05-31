@@ -1,0 +1,47 @@
+```text
+repodocs
+```
+
+Read (or re-read) the repository's core instruction documents **in full**. A
+context refresh: run it after compaction, after a long detour, when an agent
+has drifted from the conventions, or any time you want the full picture
+reloaded.
+
+This is a project-specific method (it reads Spem docs), distinct from the
+universal `boot`. It gathers no state and runs no scripts; it only reads.
+
+## Steps
+
+### 1. Read each document in full
+
+Read every file below to its **last line**. Several exceed a single read
+window: page through to the end, **do not stop at a truncation**.
+`AGENTS-LOCAL.md` in particular runs to roughly 1,650 lines and has been read
+only partially before, which is the failure this method exists to prevent.
+
+Cross-project personas and preferences:
+
+- `~/.kimi/skills/user/SKILL.md` — Andrew's preferences and working practices.
+- `~/.kimi/skills/dev-coach/SKILL.md` — Bob (development methodology).
+- `~/.kimi/skills/ai-coach/SKILL.md` — Clive (interaction and tooling).
+- `~/.kimi/skills/process-coach/SKILL.md` — Fred (process integrity).
+
+Document stewards:
+
+- `~/.kimi/skills/arch-coach/SKILL.md` — Archie (steward of `ARCH.md`).
+- `~/.kimi/skills/agents-coach/SKILL.md` — Aggie (steward of `AGENTS-LOCAL.md`).
+
+Repository documents:
+
+- `AGENTS-LOCAL.md` — local agent instructions. **Read in full** (~1,650
+  lines); this is the one most often read only partially.
+- `tests-local/ARCH.md` — local tooling architecture.
+- `doc/CONTRIBUTING.md` — board workflow, ticket lifecycle, PR process.
+- `tests-local/method-bug-hunt-4-classify.md` — the bug definition and the
+  five-bucket finding taxonomy.
+
+### 2. Confirm
+
+Report one line naming which documents were read, and flag any that were
+missing or that you could only read partially — so the gap is visible, not
+silent.
