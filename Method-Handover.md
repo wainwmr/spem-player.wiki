@@ -170,6 +170,7 @@ end, the file is left in place for the next session to read and delete at boot.
 
    ```console
    python ~/.local/bin/capability.py <AGENT> has-user-memories
+   ```
 
    Exit 0: continue with the sub-steps below.
 
