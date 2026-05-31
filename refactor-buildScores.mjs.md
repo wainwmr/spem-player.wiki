@@ -1,14 +1,14 @@
 # Refactor Report: build/buildScores.mjs
 
 - **Generated:** 2026-05-24 11:26 UTC
-- **Updated:** 2026-05-25
+- **Updated:** 2026-05-31
 - **Commit:** 564708e
 - **Scope:** build/buildScores.mjs
 - **Target file hash:** 25cc87391a0d8a2ae7702f65c3417e348bfbc909a9f7a243cf5411153ca141a0
 
 ## Summary
 
-- Refactor items: 8
+- Refactor items: 9
 - Investigation items: 4
 - Bugs filed: 0
 - Audited: 2026-05-24
@@ -122,6 +122,9 @@ No syntax errors. File encoding is ASCII with CRLF line terminators. ESLint igno
 
 9. **Ensure the score output directory exists before invoking LilyPond.**
    The `execSync("lilypond --svg -o \"src/scores/${version}/${notation}/\" ...")` call at line 142 will fail with `fatal error: unable to change directory` if the target directory does not exist — LilyPond does not auto-create it (probed with LilyPond 2.26 on Windows, see `probes/lilypond-mkdir.cjs`). Currently latent because the four target dirs all contain committed SVGs. Fix: `fs.mkdirSync(\`src/scores/${version}/${notation}\`, { recursive: true })` immediately before the `execSync`. Surfaced by investigation of Item [#112](https://github.com/wainwright1000/spem-tools/issues/112).
+
+10. **Centralise `LILYPOND_VERSION` across build workflows.**
+    The version is hard-coded as `lilypond-2.26.0` in the PATH exports of `.github/workflows/ci.yml`, `.github/workflows/netlify-preview.yml`, and `netlify.toml`, while the authoritative pin is `LILYPOND_VERSION` in `build/install-lilypond.sh`. A bump that updates the script but misses a workflow's hard-coded path points PATH at a nonexistent dir on the cache-miss path. Give the version a single source so a bump cannot drift.
 
 ### Vera-deferred parser-hardening cluster (tracked as Workbench [#270](https://github.com/wainwright1000/spem-tools/issues/270))
 
