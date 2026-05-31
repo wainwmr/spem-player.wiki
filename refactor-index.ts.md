@@ -141,9 +141,7 @@ Deferred during the Vera gate on the keyboard event-swallowing narrowing. Pairs 
 
 4. **Alt+Arrow missing preventDefault**
 
-   The keyboard handler treats `Alt+ArrowLeft`/`ArrowRight` as a seek-by-hemidemisemiquaver gesture (lines 371-380) but the `preventDefault` logic only covers plain arrow keys and `Cmd`/`Ctrl+Arrow` (`isModifierSeek`). `Alt` is not checked, so browsers where `Alt+Arrow` has a default action may scroll or navigate while also seeking. Verify whether this causes user-visible page scroll or navigation in any supported browser.
-
-   Item [#310](https://github.com/wainwright1000/spem-tools/issues/310)
+   **Resolved 2026-05-30:** Bug. On Windows browsers (Chrome, Edge, Firefox), `Alt+Left` triggers Back navigation and `Alt+Right` triggers Forward. The app's `Alt+Arrow` handler (1/64th note seek, lines 371-380) does not call `preventDefault`, so the browser navigates away while the app seeks. Filed as board ticket [#420](https://github.com/wainwmr/spem-player/issues/420).
 
 ## 9. Already tracked
 
