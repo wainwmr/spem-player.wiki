@@ -341,6 +341,7 @@ Import sites:
 
 - **[#298](https://github.com/wainwmr/spem-player/issues/298)** — Centre
   playhead on current note. Fixed in PR [#342](https://github.com/wainwmr/spem-player/pull/342); `#drawBarHighlight` now draws the vertical playhead at `(bar + 0.5) * barWidth` rather than the leading edge.
+- **[#419](https://github.com/wainwmr/spem-player/issues/419)** — MusicCanvas playhead during intro bar: hide to match score or keep visible? *(Todo, question label, assigned to Mark for perceptual decision)*. Split from #413 / PR #416 (Vera-413 finding #298-04).
 - **[#203](https://github.com/wainwmr/spem-player/issues/203)** —
   disconnectedCallback leaves canvas listeners and breaks reconnect *(Todo)*
 - **[#204](https://github.com/wainwmr/spem-player/issues/204)** — Canvas click
