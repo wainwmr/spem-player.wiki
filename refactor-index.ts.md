@@ -75,7 +75,7 @@ Coverage run on `main.test.ts` reports 0% for `index.ts` (the file is not instru
 - ~~`keyboardTapped` line 224: `return keyboardTapped;` should be `return;` (returns function reference instead of void). Confirmed by code read; no probe needed.~~ *(Fixed in [#404](https://github.com/wainwmr/spem-player/pull/404).)*
 - `parseURL` line 166: uses local `recording` (default 0) instead of parsed `r` for intro beats. Confirmed by probe `probe-index-parseurl.cjs`.
 - `parseURL` lines 174, 179: `Number(parm[1])` produces NaN for non-numeric input without validation
-- `parseURL` line 171: `parm[i].split("=")` truncates values containing embedded `"="`
+- ~~`parseURL` line 171: `parm[i].split("=")` truncates values containing embedded `"="`~~ *(Fixed in [#412](https://github.com/wainwmr/spem-player/pull/412); query parsing extracted to `src/ts/url.ts` as `parseURLSearch`, splitting on `indexOf("=")`.)*
 - `handleControlChange` line 213-215: no validation of `pos.choir`, `pos.part`, `pos.bar` before calling setters
 - `setRecording` line 465-473: does not propagate recording change to `music-score` or `music-canvas`
 - `parseURL` line 180: `dark = true` ignores the parameter value entirely. Confirmed by probe `probe-index-dark-param.cjs`.

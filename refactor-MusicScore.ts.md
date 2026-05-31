@@ -37,7 +37,11 @@ playback, and click-to-seek.
   `#hPosMask` to avoid duplicate ids in the DOM. The previous hardcoded
   `"7"` width was replaced; `indicatorWidth` now drives both the
   highlight rectangle and the mask cut-out, resolving ticket
-  [#112](https://github.com/wainwmr/spem-player/issues/112).
+  [#112](https://github.com/wainwmr/spem-player/issues/112). The mask's `<rect>`
+  cut-out and dashed-line children are now accessed via typed `maskRect` /
+  `maskLine` (definite-assignment) fields rather than positional
+  `children[0]`/`[1]`, since PR
+  [#416](https://github.com/wainwmr/spem-player/pull/416) (from #298 findings).
 - Clusters `<line>` elements by parent-transform Y to identify the 5 staff rows,
   used by `#updatePartHighlight()`.
 - Creates a `score-clef-overlay` div containing a cloned SVG (highlights
