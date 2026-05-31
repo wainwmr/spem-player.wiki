@@ -26,11 +26,11 @@ Note your working directory before starting the steps. If it contains `spem`
 If a compaction event is extremely imminent there are modifications to this
 method which you should apply (see below).
 
-Context usage is discoverable per capability. Try `python ~/.local/bin/context.py`
-first; if it prints a line, use that figure. If it prints nothing (no
-discoverable session log for the running agent), fall back to asking the
-user. Record whichever you obtained in the handover file's session-end state
-so the next session has it.
+Context usage is discoverable per capability. Try
+`python ~/.local/bin/context.py --agent <AGENT>` first; if it prints a line,
+use that figure. If it prints nothing (no discoverable session log for the
+running agent), fall back to asking the user. Record whichever you obtained
+in the handover file's session-end state so the next session has it.
 
 The user will let you know if this is an emergency handover, but if in doubt,
 ask them.
@@ -79,24 +79,35 @@ end, the file is left in place for the next session to read and delete at boot.
 
    - What we are currently doing (the active task)
    - What we were doing before that, particularly if those tasks were not fully
-     completed (there is often a hierarchical stack of tasks leading to
-     subtasks, etc., which can result in tasks not being completed)
+     completed. *Spem:* the **work-stack** (`temp/<AGENT>/work-stack.json`) holds
+     this LIFO chain — confirm it is current rather than re-describing it at
+     length; add prose only for nuance the frames cannot carry. *Generic:*
+     describe the task stack in prose here.
+
    - What the next steps are
    - Which files (methods, scripts, documentation, etc.) have to be loaded
      into memory for the current task to be completed post-compaction at as
      high a level of quality as possible
+
    - Any changes agreed or in progress but not yet saved, committed, or applied
      (these will be actioned in step 6)
+
    - Open questions, blockers, or decisions pending
    - Any files currently being edited or created
    - Any git state that matters (uncommitted changes, active branches, open PRs)
    - The starting branch, if the user was mid-work or mid-rework
    - Any process or skill changes made during the session
    - Active plans and their status
-   - **The current TodoWrite list, preserved verbatim — every item with its
-     status (`pending` / `in_progress` / `completed`) and its `activeForm`
-     string. This is what the next session recreates via TodoWrite before
-     doing anything else.**
+   - **The current TodoWrite list.**
+     - *Generic project:* preserve it verbatim — every item with its status
+       (`pending` / `in_progress` / `completed`) and its `activeForm` string —
+       for the next session to recreate via TodoWrite before anything else.
+
+     - *Spem project:* do **not** replicate it. The list lives on the Workbench
+       (`list`-labelled items) and the resumption breadcrumb in
+       `temp/<AGENT>/work-stack.json`; boot reads both. Just ensure the
+       work-stack file is current and note any list curation (promotions,
+       relegations, `bl:` blocks) you have not yet applied on the Workbench.
 
    Be thorough. Do not hurry or rush this step. There is no safety to be
    gained by doing it quickly.
@@ -105,7 +116,8 @@ end, the file is left in place for the next session to read and delete at boot.
 
    - **Spem project:** `> At next session start: read AGENTS.md and AGENTS-LOCAL.md.`
    - **Generic project:** `> At next session start: read AGENTS.md.`
-   - **All projects:** `> Carry forward the TodoWrite list recorded in this handover. At session start, recreate it via the TodoWrite tool before doing anything else, preserving every item's status and activeForm.`
+   - **Spem project:** `> At session start the list lives on the Workbench (list-labelled items) and the resumption breadcrumb is in the work-stack file; boot reads both. Do not recreate a verbatim TodoWrite list from this handover.`
+   - **Generic project:** `> Carry forward the TodoWrite list recorded in this handover. At session start, recreate it via the TodoWrite tool before doing anything else, preserving every item's status and activeForm.`
 
 5. Report to the user that the handover file has been updated and summarise
    what was added.
@@ -158,7 +170,6 @@ end, the file is left in place for the next session to read and delete at boot.
 
    ```console
    python ~/.local/bin/capability.py <AGENT> has-user-memories
-   ```
 
    Exit 0: continue with the sub-steps below.
 

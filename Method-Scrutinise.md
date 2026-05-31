@@ -42,7 +42,7 @@ python ~/.local/bin/capability.py <AGENT> can-see-context-usage
 Exit 0: run `python ~/.local/bin/context.py` and report the figure. Exit
 non-zero: skip silently.
 
-Note the git state (branch, dirty or clean). Do not block on a dirty tree.
+Note the git state (branch, dirty or clean). Do not wait on a dirty tree.
 The lock-claim in step 8 will detect unexpected state if a Fix-now needs it.
 
 ### 2. Cluster discovery

@@ -307,11 +307,12 @@ silently for agents whose session log is not discoverable.
   cache_creation_input_tokens}`. Default window: 920,000 tokens.
 - Kimi Code CLI: `~/.kimi/sessions/<hash>/<uuid>/context.jsonl` with
   per-turn `{"role": "_usage", "token_count": N}`. Default window:
-  262,144 tokens (matching the UI "Context Window Usage" percentage).
+  `max_context_size - reserved_context_size` read from `~/.kimi/config.toml`
+  (falls back to 262,144 if config is missing).
 
-The script collects results from all probes and returns the most-recently
-modified session, so it works correctly when multiple agents have active
-sessions.
+The script collects results from all probes and by default returns the
+most-recently modified session. When multiple agents have active sessions,
+always pass `--agent <name>` to avoid cross-agent mtime aliasing.
 
 The point is to give the agent an answer to "how much room do I have
 before compaction?" that does not depend on the user looking at the UI

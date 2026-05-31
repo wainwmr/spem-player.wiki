@@ -14,7 +14,7 @@ deviation on the ticket.
 
 `work` is a long method. Jot progress to your handover file as you go, so a
 post-compaction session can resume. The handover is memory, not a gate — do
-not block on it.
+not wait on it.
 
 `work` holds the workspace lock from step 6 (branch creation) until step 12
 (return to main and release). It is the long-running task; if another

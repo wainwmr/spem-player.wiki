@@ -77,6 +77,9 @@ context call: what fits now, what to defer, and the threshold at which you will
 warn again (default: flag near ~72%). End with one concrete recommended next
 action.
 
+Render **the list itself via `TodoWrite`** — the VS Code-native list (one clean
+line per item, per the naming standard), not markdown bullets with emphasis.
+
 ## v0 note
 
 Written warm, immediately after the dance was first performed by hand (the

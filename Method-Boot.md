@@ -82,9 +82,9 @@ This method handles the bootstrap process.
      python ~/.local/bin/capability.py <AGENT> can-see-context-usage
      ```
 
-     Exit 0: invoke `python ~/.local/bin/context.py` and surface its
-     output. The agent runs in a finite token window and has no
-     intrinsic introspection of where it is in that window, so this is
+     Exit 0: invoke `python ~/.local/bin/context.py --agent <AGENT>` and
+     surface its output. The agent runs in a finite token window and has
+     no intrinsic introspection of where it is in that window, so this is
      useful at boot to know how much room is left before handover or
      compaction.
 
@@ -113,6 +113,10 @@ This method handles the bootstrap process.
    - COPILOT  → `temp/HANDOVER-COPILOT.md`
 
    - Note whether the file exists. Do not skip subsequent steps.
+   - Also read your work-stack breadcrumb if it exists
+     (`temp/<AGENT>/work-stack.json`) and print it ("you were N deep: …") as the
+     pop-reminder. Read-if-exists: a no-op where there is no work-stack. See
+     `tests-local/method-stack.md`.
 
 9. Session history recovery.
 

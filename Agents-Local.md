@@ -274,8 +274,9 @@ usage.
 #### `~/.local/bin/context.py`
 
 Report the running agent's current conversation context usage in tokens and
-as a percentage of an assumed auto-compact window (default 1,000,000). Reads
-the agent's session log directly — currently supports Claude Code; new agents
+as a percentage of the assumed auto-compact window (agent-specific: 920,000
+for Claude, dynamic from `~/.kimi/config.toml` for Kimi). Reads the agent's
+session log directly — supports Claude Code and Kimi Code CLI; new agents
 are added by extending the probe list in the script. Lives in `~/.local/bin/`
 because it reads cross-project state (`~/.claude/projects/...`), not anything
 in this repo.
@@ -286,9 +287,10 @@ in this repo.
 - **Capability-probed**: prints nothing and exits zero when no discoverable
   session log exists for the running agent. Cross-agent methods can call it
   unconditionally.
-- **Flags**: `--window N` override the assumed window;  `--json` for
-  machine-readable output.
-- **Tests**: `~/.local/bin/test_context.py` (15 pytest cases).
+- **Flags**: `--window N` override the assumed window; `--json` for
+  machine-readable output; `--agent {auto,claude,kimi}` to prefer a specific
+  agent's session (default `auto` picks the most-recently modified session).
+- **Tests**: `~/.local/bin/test_context.py` (20 pytest cases).
 
 #### `~/.local/bin/compaction_check.py`
 
@@ -1200,9 +1202,8 @@ and since when. Exits 0 if free, 1 if held.
 claim workspace [--method <m>] [--step <s>]
 ```
 
-Claim the workspace lock under this agent's name. Synchronous; blocks
-until the lock is free and this agent is at the head of the FIFO
-queue. For the full command syntax, the unified-claim semantics
+Queue for the workspace lock. Synchronous; returns when the lock is
+free and this agent is at the head of the FIFO queue. For the full command syntax, the unified-claim semantics
 (auto-release on same-agent re-claim, retry-on-exit-5), the wait
 protocol, and the recovery rule after `err=True`, see
 [§ Workspace coordination](#workspace-coordination).

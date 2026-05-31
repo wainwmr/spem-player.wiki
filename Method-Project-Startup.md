@@ -127,7 +127,7 @@ skipped, ...}` per suite. Surface the same summary directly.
 Otherwise (background tasks from step 3):
 
 - Use `TaskOutput` with each task ID from step 3.
-- If still running, wait (block) until completion.
+- If still running, wait until completion.
 - Report pass/fail count for each suite. If any failed, quote the
   failing test names and ask whether to investigate.
 - If all passed, report: "All N script tests passed (M + K)."

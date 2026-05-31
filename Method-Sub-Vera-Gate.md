@@ -145,7 +145,7 @@ reject (one-line defence)]
 
 Severity values: critical, important, suggestion. Only critical and
 important findings require resolution or deferral; suggestions are noted
-but do not block the gate.
+but do not delay the gate.
 
 Cross-link discipline:
 
@@ -170,9 +170,14 @@ git ls-files VERA-NNN.md VERA-NNN-ORIGINAL.md
 
 ### 2. Run the toolkit (pass 1)
 
-Launch all five agents in parallel against the branch diff. Pass the branch
-name and repo so each can fetch the diff via `gh pr diff` (if a PR exists)
-or `git diff origin/main...HEAD` (pre-PR). Wait for all five to complete.
+Launch all five agents in parallel against the branch diff. The gate reviews the
+**local branch tip** — the code about to be published — so each reviewer reads it
+via a **ref-based local diff**: `git diff origin/main...<branch>` and
+`git show <branch>:<file>`. **Do not use `gh pr diff`**: in redo-pr mode the fixes
+are not pushed until publish-merge (after the gate), so `gh pr diff` reflects the
+stale PR head and the gate would review the wrong code. The ref-based form is
+correct whether the workspace is on `main` or the branch. Wait for all five to
+complete.
 
 ### 2a. Post the Original Report
 

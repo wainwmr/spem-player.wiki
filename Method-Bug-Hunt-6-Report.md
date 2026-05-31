@@ -195,7 +195,7 @@ and architecture update check.
    ```
 
    Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT).
-   If the lock is held by another agent, wait — do not work around it. Run `claim workspace` synchronously to block until it is free (default timeout ~10 minutes, 590s). Before waiting, note the holder's `method` and `step` fields to gauge the likely wait. If the timeout expires, ask the user.
+   If the lock is held by another agent, wait — do not work around it. Run `claim workspace` synchronously and wait until it is free (default timeout ~10 minutes, 590s). Before waiting, note the holder's `method` and `step` fields to gauge the likely wait. If the timeout expires, ask the user.
 
    ```console
    cd wiki && git add -A && git commit -m "bug-hunt: update refactor-<name>.md" && git push

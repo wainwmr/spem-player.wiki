@@ -40,7 +40,7 @@ Get the current date from the system: `[System.DateTime]::Now.ToString("yyyy-MM-
 ### Step 0: Pre-flight
 
 - Verify `gh` CLI is authenticated for `github.com`.
-- Verify the working tree is clean (`git status --short`). If dirty, note it in the handover document but do not block.
+- Verify the working tree is clean (`git status --short`). If dirty, note it in the handover document but do not wait on it.
 - Record the current branch in the handover document under `## Starting Branch`.
 
 ### Step 1: Gather context
