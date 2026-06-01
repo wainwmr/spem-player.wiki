@@ -78,6 +78,7 @@ Scripts that support the workflow live in `scripts/` and `~/.local/bin/`.
 
 - [dev-coach — Bob](dev-coach) — software development methodology
 - [ai-coach — Clive](ai-coach) — AI tooling and human-agent interaction
+- [process-coach — Fred](process-coach) — process integrity and improvement
 
 ## File Mappings and Refactor Reports
 
