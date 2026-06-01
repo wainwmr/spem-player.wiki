@@ -76,8 +76,10 @@ Scripts that support the workflow live in `scripts/` and `~/.local/bin/`.
 
 ## Coaching Skills
 
-- [dev-coach — Bob](dev-coach) — software development methodology
+- [agents-coach — Aggie](agents-coach) — AGENTS-LOCAL document stewardship
 - [ai-coach — Clive](ai-coach) — AI tooling and human-agent interaction
+- [arch-coach — Archie](arch-coach) — ARCH.md document stewardship
+- [dev-coach — Bob](dev-coach) — software development methodology
 - [process-coach — Fred](process-coach) — process integrity and improvement
 
 ## File Mappings and Refactor Reports
