@@ -103,7 +103,7 @@ This method handles the bootstrap process.
    working memory. Pass it to `--check` at the start of every subsequent
    turn — the per-turn protocol is in `~/.github/copilot-instructions.md`.
 
-   If you are KIMI or CLAUDE, skip this step.
+   If you are not COPILOT, skip this step.
 
 8. Read your own handover file. Read another agent's only for a deliberate
    handoff or recovery, never as your own state. Your files:
@@ -111,6 +111,8 @@ This method handles the bootstrap process.
    - CLAUDE   → `temp/HANDOVER-CLAUDE.md`
    - KIMI     → `temp/HANDOVER-KIMI.md`
    - COPILOT  → `temp/HANDOVER-COPILOT.md`
+   - VERA     → `temp/HANDOVER-VERA.md`
+   - TELE     → `temp/HANDOVER-TELE.md`
 
    - Note whether the file exists. Do not skip subsequent steps.
    - Also read your work-stack breadcrumb if it exists
@@ -118,41 +120,24 @@ This method handles the bootstrap process.
      pop-reminder. Read-if-exists: a no-op where there is no work-stack. See
      `tests-local/method-stack.md`.
 
-9. Session history recovery.
+9. Session history awareness.
 
-   Print a grouped summary of all prompts and assistant replies across
-   Kimi, Claude, and Copilot, from 05:00 of the previous day to now,
-   filtered to the current project. The summary should be no more than
-   100 lines.
+   Orient yourself on what has happened across the agents working in this
+   project since yesterday. Read the prompts and responses (not thinking,
+   not tool calls) from Claude, Kimi, and Copilot for the window from
+   05:00 the previous day to now, filtered to the current project.
+   `session_summary.py` performs exactly that read:
 
    ```console
    python ~/.local/bin/session_summary.py
    ```
 
-   **Pass the output through to the user verbatim** as part of the boot
-   report. Do not paraphrase or condense further. The step is complete
-   only when the user has seen the trailing line
-   `N lines (raw R → dedupe D → compress C).`
+   Read its output to orient yourself; do not reproduce it in your reply.
+   Then say, in a sentence or so, what happened in that period. What is
+   worth mentioning, and how you put it, is your call.
 
-   Format produced by the script:
-
-   - `MM-DD HH:MM <A> --> <prompt>` — a standalone user prompt.
-   - `MM-DD HH:MM <A> <-- <reply>` — a standalone agent response.
-   - `MM-DD HH:MM <A> <-> N lines: <topic>` — a run of replies between
-     prompts (collapsed).
-
-   `<A>` is `K` (Kimi), `C` (Claude), or `P` (Copilot).
-
-   Flags: `--hours N` to override the timerange, `--no-project-filter`
-   to include other projects, `--project DIR` to override the working
-   directory used for project detection.
-
-   If the script is missing, fall back to per-agent manual parsing: list
-   sessions with `recover_extract.py --list-sessions --agent
-   <kimi|claude|copilot> --lookback 48`, then read each `wire.jsonl` /
-   `.jsonl` for `TurnBegin` (prompt) and `ContentPart` with
-   `payload.type == "text"` (reply). Present in the same `<-> / --> /
-   <--` format above.
+   (Vera and Tele run from sibling worktrees `session_summary.py` does not
+   yet read; extending it to cover them is tracked separately.)
 
 10. If a handover was found: reconcile it against the session log.
     Run `recover_extract.py` in default compaction audit mode to find the
