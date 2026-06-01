@@ -64,9 +64,9 @@ Claim the workspace lock immediately before mutating; release immediately
 after. No method holds the lock across a stop, a yield, a handoff, or a
 user-input wait. **Between methods the lock is free and the workspace is
 on `main`** — every method ends in that state and every method claims
-fresh. The queue, auto-yield, stash-yield, and the unified-claim
-auto-release on same-agent re-claim make this discipline cheap and
-recoverable; they do not replace it.
+fresh. The queue, `pause-work`, lock-FREE-on-main-between-methods, and
+the unified-claim auto-release on same-agent re-claim make this
+discipline cheap and recoverable; they do not replace it.
 
 ### Meaningful Units of Work (MUOWs)
 
@@ -76,17 +76,18 @@ run, between commits. Arbitrary time intervals are not MUOW boundaries, and nor
 is the middle of a unit (halfway through writing a file).
 
 The consequence is structural, not behavioural: **split a long method step so
-that each step is roughly one MUOW.** An agent holding the lock then calls
-`update --step` at each step boundary as routine, and the auto-yield lands on a
-safe seam by construction — the holder never has to judge mid-step whether now
-is a good moment to yield. `method-rebase-pr` (granular steps 3a–3g) is the
-model; `method-work`'s 10a/10b/10c split is the same move.
+that each step is roughly one MUOW.** An agent holding the lock calls
+`update --step` at each step boundary as routine, so peers see fine-grained
+progress and any interruption (a `pause-work` handover, or a compaction) lands
+on a safe seam by construction: the holder is between commits or test runs,
+never mid-file. `method-rebase-pr` (granular steps 3a–3g) is the model;
+`method-work`'s 10a/10b/10c split is the same move.
 
-Followability test: a workflow-only agent never needs the term — it runs the
-well-split steps and the yield happens for free. MUOW is a concept for whoever
-*authors* methods, which is why it lives here and not in `AGENTS-LOCAL.md`; the
-operational pressure-response an agent reads at runtime is in `AGENTS-LOCAL.md`
-§ Queue pressure tiers.
+Followability test: a workflow-only agent never needs the term; it runs the
+well-split steps and resumes cleanly if interrupted. MUOW is a concept for
+whoever *authors* methods, which is why it lives here and not in
+`AGENTS-LOCAL.md`; the operational pressure-response an agent reads at runtime
+is in `AGENTS-LOCAL.md` § Queue pressure tiers.
 
 ### Wording changes to agent-instruction files require Clive
 
@@ -224,7 +225,6 @@ The startup sequence has two layers: **boot** (cross-project) and **project star
 6. Report findings.
 7. Read own handover file (`temp/HANDOVER-<AGENT>.md`); another agent's only for a deliberate handoff or recovery, never as your own state. Summarise and wait for user instruction before acting.
 8. Reconcile against session log using `recover_extract.py`. Flag discrepancies between the handover and the session log.
-9. Check workspace lock (`python scripts/lock.py status`).
 
 **Project startup** (`tests-local/method-project-startup.md`):
 
@@ -555,8 +555,8 @@ The workspace lock prevents concurrent agents from corrupting shared state.
   prior step is unexpected. On a successful claim, reports two deltas:
   the global delta since the last release across all agents, and the
   personal delta since this agent's own last release. The default
-  `--timeout` is 590s (~10 minutes — just under the 600s shell timeout
-  agents should configure).
+  `--timeout` is 290s, which stays under Kimi's 300s foreground-shell
+  cap (the tightest agent shell limit).
 - `lock.py update <AGENT> --step "<n Title>" [--method <m>] [--from-step "<n-1 Title>"]`
   — updates the held lock's `step` (and optionally `method`). Only the
   holder may update. With `--from-step`, also asserts that the lock's
@@ -564,19 +564,14 @@ The workspace lock prevents concurrent agents from corrupting shared state.
   supplied string before transitioning; mismatch is fatal (see
   § Step-transition assertions below). The
   argument is optional for backwards compatibility; methods adopt the
-  gate one at a time. **Auto-yields** with **stash-and-restore**: if
-  the queue is non-empty, the script stashes the holder's uncommitted
-  tracked changes under a unique tag (`lock-yield-<agent>-<unix_ts>`),
-  switches the workspace to `main`, releases the lock, and re-claims
-  under the same agent/branch/method/step (enrolling behind the
-  existing waiters). When the agent returns to the head of the queue
-  and the lock is granted, the script switches back to the holder's
-  branch and pops the tagged stash. From the agent's perspective the
-  yield is transparent: same branch, same uncommitted state on return.
-  With an empty queue `update` is an in-place rewrite, identical to
-  the prior behaviour. Methods call this at the start of each step
-  inside long lock windows; the live-step display drives both
-  observability and the auto-yield contention check.
+  gate one at a time. The update is always an **in-place rewrite** of
+  the step/method fields; it does **not** yield. A queued peer waits for
+  the holder's natural release, not for an `update --step`. Methods call
+  this at the start of each step inside long lock windows so the
+  live-step display reflects the holder's position and the step gate
+  records the transition. To hand the workspace over mid-method the
+  holder runs `pause-work` (commit work-in-progress, return to `main`,
+  release), which is the explicit, safe yield.
 - `lock.py release` — idempotent release. Records the git state (branch,
   HEAD, position vs `origin/main`) into both `last_release` (most recent
   across all agents) and `releases_by_agent[<AGENT>]` (per-agent
@@ -713,54 +708,45 @@ idempotent: a same-agent re-claim leaves the existing queue entry in
 its existing position. On timeout, the claim removes its own queue
 entry rather than leaving a ghost.
 
-The holder yields cooperatively via `update --step`: when peers are
-queued, the holder releases and re-claims under the same agent and
-state, which puts it at the tail of the queue. One yield = one peer
-gets a turn; subsequent yields happen on subsequent `update --step`
-calls if the queue is still non-empty.
+The holder does not yield to queued peers mid-method; `update --step`
+is an in-place label update, not a handover. A queued peer waits for the
+holder's natural release (between methods the lock is always free, and
+holds are short). To hand over before a method ends, the holder runs
+`pause-work` (commit WIP, return to `main`, release); the peer at the
+head of the queue then claims on its next poll. Long phases (`npm run
+ci`, the Vera toolkit run, a slow `git push`) therefore hold the lock
+for their full duration, which is why holds are kept short and the
+timeout sits at 290s.
 
-Auto-yield triggers at step boundaries (each `update --step` call), not
-mid-step. Long phases that do not call `update --step` — `npm run ci`,
-the Vera toolkit run, a slow `git push` — hold the lock for their full
-duration, so any peer queued during those phases waits for the next
-`update --step` to fire. This is by design: methods declare step
-boundaries where yielding is safe, and the auto-yield respects them.
+### What a handover preserves, and what it does not
 
-### What yield preserves, and what it does not
-
-The yield protocol stashes and restores **tracked source state** so the
-holder's branch and uncommitted edits survive a peer's turn. It does
-not address everything that can differ between two agents. In
-particular:
+There is no auto-yield. A mid-method handover is `pause-work`, which
+**commits** the holder's tracked work to its feature branch before
+returning to `main` and releasing, so tracked source survives as a
+commit, not a stash. Several things still differ between two agents on
+the shared tree, and a handover does not reconcile them:
 
 - **Files in excluded directories** (`temp/`, `scripts/`,
-  `tests-local/`, `probes/`, `wiki/`, `AGENTS-LOCAL.md`) are not
-  stashed — `git stash -u` skips ignored paths. The lock file itself
-  lives under `tests-local/` for exactly this reason; everything else
-  in those directories is visible to whichever agent currently holds
-  the lock.
+  `tests-local/`, `probes/`, `wiki/`, `AGENTS-LOCAL.md`) are not part of
+  any feature branch — `git` ignores them. The lock file itself lives
+  under `tests-local/` for exactly this reason; everything else in those
+  directories is visible to whichever agent currently holds the lock.
 - **Long-running processes** (`npm run dev`, `--watch` flags,
-  Playwright UI) keep running across yields. The lock has no way to
+  Playwright UI) keep running across a handover. The lock has no way to
   detect or terminate them.
 - **Build artifacts and dependencies** (`dist/`, `node_modules/`,
-  `coverage/`, `.vitest-cache/`) are not stashed. After a yield, the
-  reclaiming agent may find these out of sync with the source.
+  `coverage/`, `.vitest-cache/`) are not committed. After a handover the
+  agent taking over may find these out of sync with the source.
 
-**What `git stash -u` does and does not stash.** The auto-yield calls
-`git stash -u --include-untracked` before releasing the lock. That
-includes modified-tracked files and untracked-but-not-ignored files.
-It skips ignored paths (e.g. `temp/`, `scripts/`, `tests-local/`,
-`probes/`, `wiki/`, `AGENTS-LOCAL.md`, `dist/`, `node_modules/`,
-`coverage/`) and cannot stash running processes or build artifacts.
-Everything outside the stashable set is the agent's shared blind spot,
-which is why the operational practices in `AGENTS-LOCAL.md` work as
-they do.
+Everything outside a feature-branch commit is the agent's shared blind
+spot, which is why the operational practices in `AGENTS-LOCAL.md` work
+as they do.
 
-The discipline that makes the yield work in practice — where to put
-scratch, which commands to avoid, what state to rebuild on reclaim —
+The discipline that makes a handover safe in practice (where to put
+scratch, which commands to avoid, what state to rebuild on takeover)
 lives in `AGENTS-LOCAL.md` under "Yield-safe working practices". Keep
-that section authoritative; the paragraphs above name the mechanics
-the rules depend on.
+that section authoritative; the paragraphs above name the mechanics the
+rules depend on.
 
 ### Atomicity
 
@@ -794,11 +780,14 @@ Control).
   immediately before a workspace mutation and releases immediately after.
   No method holds the lock across a yield, a user-input wait, or a
   handoff to another method.
-- **Run claims as background tasks** in interactive sessions. A
-  foreground claim blocks the agent for the full wait (up to the
-  timeout). Background claims let the agent stay reachable; the harness
-  notifies on completion. Extend `--timeout` past the 590s default when
-  waiting on another agent's long-running method.
+- **Run claims in the foreground.** The blocking wait *is* the lock's
+  safety: a background claim returns immediately, so the agent can march
+  on without actually holding the lock (onto `main`, or a peer's branch).
+  A foreground claim holds the agent until the lock is genuinely granted.
+  Keep `--timeout` at the 290s default; it is uniform across agents (the
+  tightest shell, Kimi's, caps at 300s, and 290 resolves cleanly under
+  it). A claim that would need longer is a signal to investigate, not to
+  widen the window.
 - **Update the step as you progress.** Inside a long lock window, call
   `lock.py update` at the start of each step so the lock's `step` field
   reflects the live position. Peer agents can read it and judge wait

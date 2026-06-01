@@ -114,8 +114,8 @@ For each member, look for (for example, not exhaustive):
     write. Holding across an idle user-wait blocks peers on idle time.
   - Call `lock.py update <AGENT> --step "<n Title>"` at the start of
     each step inside long lock windows. The live `step` field is what
-    peers read to gauge the wait and what the auto-yield uses to find
-    a safe seam.
+    peers read to gauge the wait; it does not yield (peers wait for your
+    release, or you `pause-work` to hand over).
   - Structure work as **MUOWs** (Meaningful Units of Work — defined in
     `ARCH.md` § Design Principles) between claim/release pairs, not one
     long unbreakable hold. A claim that spans more than a handful of

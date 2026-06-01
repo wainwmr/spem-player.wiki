@@ -164,27 +164,3 @@ This method handles the bootstrap process.
     Summarise the handover to the user: what was in progress, the proposed
     next action, and any flags. Do not begin execution of any of the tasks
     mentioned until the user has given explicit instruction to proceed.
-
-11. Check for a stale workspace lock.
-
-    If `scripts/lock.py` does not exist, skip. Otherwise:
-
-    ```console
-    python scripts/lock.py status
-    ```
-
-    - If `FREE`: no action needed.
-    - If `HELD`: attempt to claim the lock immediately:
-
-      ```console
-      python scripts/lock.py claim <AGENT> <branch> --method <m> --step "<n Title>" --interval 1 --timeout 590
-      ```
-
-      The script will poll every second and report the holder's current method
-      and step. If the holder is making progress (step advancing), note this
-      and continue waiting. Do not hand back to the user during the wait.
-      Only return to the user if:
-
-      - The lock is granted (proceed with boot), or
-      - The ~10-minute timeout expires (report: "Lock still held by `<AGENT>`
-        after 10 minutes. Run `release workspace` to clear it.").

@@ -726,7 +726,7 @@ before proceeding.
 ### Claim a lock
 
 ```console
-python scripts/lock.py claim <AGENT> <branch> --method <method-name> --step "<n Title>" --interval 1 --timeout 590
+python scripts/lock.py claim <AGENT> <branch> --method <method-name> --step "<n Title>" --interval 1 --timeout 290
 ```
 
 Arguments:
@@ -736,10 +736,10 @@ Arguments:
   for ticket work.
 - `--method` — identifies the holding method when peers check status.
 - `--step` — short titled step label, prefixed with the step number,
-  quoted. Drives the live-step display and the auto-yield logic.
+  quoted. Drives the live-step display.
 - `--interval 1` — poll every 1s when contended.
-- `--timeout 590` — wait up to 590s. The shell wrapping this call must
-  set its own timeout to **at least 600s** (see Shell timeout below).
+- `--timeout 290` — wait up to 290s. The shell wrapping this call must
+  set its own timeout to **at least 300s** (see Shell timeout below).
 
 On success the claim reports two deltas: the global delta since the
 last release across all agents (the workspace-FREE-on-main invariant
@@ -791,30 +791,29 @@ into linear child methods (e.g. `publish` step 7 routes to
 `publish-merge` or `publish-park`) so each path is a single linear
 sequence T18 can validate.
 
-The call does four things at once:
+The call does three things at once:
 
 - Verifies the lock's current step shares the step-number-token of
   `--from-step` (when given): the number, not the full label. If not,
   the script refuses with a FATAL message and exits 3 — see
   "Step-transition assertions" below.
 - Updates the lock's `step` field so peers see your live position.
-- Triggers the auto-yield to queued peers when the queue is non-empty:
-  stash-and-restore of tracked changes, release, re-claim under the
-  same agent at the tail of the queue, restore stash. From the
-  holder's perspective the yield is transparent.
 - Records an audit-trail entry pairing the step label to the work that
   follows it.
 
-With an empty queue this is an in-place rewrite — no observable yield,
-but the step label still updates and the audit trail still gains an
-entry, so the call is never wasted.
+The update is always an in-place rewrite of the step label; it does
+**not** hand the lock over. A queued peer waits for your natural
+release, not for an `update --step`. To yield the workspace mid-method,
+run `pause-work` (commit WIP, return to `main`, release) — the explicit,
+safe handover.
 
 Only the lock-holder may call `update`; the script exits 1 otherwise.
 
-Skipping `update --step` on a step that runs a long test or build (for
-example, a 3-minute `npm run ci`) stalls any queued peer for the
-duration, because the auto-yield only fires inside `update --step`.
-The peer feels your skip as a multi-minute wait.
+Skipping `update --step` no longer stalls a peer (there is no auto-yield
+to miss), but it still costs: peers see a stale step label instead of
+your live position, and the next step's `--from-step` gate breaks
+because the intermediate step was never recorded. Call it at the start
+of each step regardless.
 
 ### Step-transition assertions
 
@@ -903,8 +902,8 @@ be nested-helper "lock borrowing" — simpler model, no special API.
 ### Lock-waiting protocol
 
 When `lock.py claim` blocks, **claim and wait**. The methods are
-designed to yield (waiter queue, auto-yield on `update --step`,
-lock-FREE-on-main-between-methods, stash-yield). The peer will release.
+designed to yield (waiter queue, lock-FREE-on-main-between-methods,
+`pause-work`). The peer will release.
 
 **Do — narrate the wait.** `lock.py claim` prints periodic status
 automatically (step change, queue position change, no-change stall
@@ -922,11 +921,12 @@ Useful update shapes:
 
 **Don't — replan, switch tasks, or skip the work to avoid the wait.**
 
-1. Run the synchronous claim with the default `--timeout 590`. The
-   design assumption is that every method yields to queued peers
-   between steps via `update --step`, so no individual step should
-   approach 10 minutes. If the claim times out, the holder is stalled
-   or a step is overlong; investigate, do not reflexively extend.
+1. Run the synchronous claim with the default `--timeout 290`. The
+   design assumption is that holds are short (a meaningful unit of work
+   between claim and release, with the SVG cache keeping CI fast), so no
+   hold should approach the timeout. If the claim times out, the holder
+   is stalled or a hold is overlong; investigate, do not reflexively
+   extend.
 2. Do not switch tasks during the wait. Anything other than waiting is
    a task switch — no different branch, no different ticket, no
    "safe" read-only work on the same one, no preparation for the next
@@ -947,17 +947,17 @@ The wait IS the work — and once it returns, finish the step list.
 ### Shell timeout for claim calls
 
 When you spawn a shell to run `python scripts/lock.py claim`, set the
-shell's timeout to **600s or more**. `lock.py` has its own internal
-timeout of 590s. The 10s gap lets `lock.py` print its clean timeout
-message and narration before the shell kills the process.
+shell's timeout to **300s** (the maximum a Kimi foreground shell
+allows). `lock.py`'s own internal timeout is 290s, and the ~10s gap
+lets `lock.py` print its clean timeout message and narration before the
+shell kills the process.
 
 Do not rely on your harness's default. Each agent controls its shell
 TTL per call; harness defaults are typically too short (60s–300s).
 
-These are fallbacks for the rare case the lock is held for nearly 10
-minutes. In normal operation, queue handovers last only seconds — the
-workflow is designed around frequent short handovers, and the user is
-monitoring.
+These are fallbacks for the rare case the lock is held for nearly the
+full 290s. In normal operation, holds last seconds to a few minutes;
+the workflow is designed around short holds, and the user is monitoring.
 
 ### Queue pressure tiers
 
@@ -970,11 +970,10 @@ nudge, not a force:
 - `high` (5–10 min) — yield at the next opportunity.
 - `critical` (over 10 min) — run `pause-work` and let the peer finish.
 
-Productivity is maximised by interleaving. Most peer turns are seconds
-to a few minutes — much less than a typical work session. The
-auto-yield at `update --step` handles step boundaries automatically;
-the pressure line is the nudge for when you're inside a long step and
-should look for an early seam.
+Productivity is maximised by short holds. Most holds are seconds to a
+few minutes, much less than a typical work session. There is no
+auto-yield: the pressure line is the nudge to wrap up the current hold
+and release, or to run `pause-work` if the hold will run long.
 
 **Automatic surfacing in helper scripts.** Agent-facing helper scripts
 (`gh_project_helper.py`, `workbench.py`, `sync_tools.py`,
@@ -995,34 +994,32 @@ KIMI queued, waiting 3m12s; you are on step '<your step>'.
 
 ### Yield-safe working practices
 
-The lock's auto-yield stashes the holder's uncommitted tracked changes
-and restores them on reclaim, so ordinary TDD work survives a peer's
-turn transparently. The practices below keep the rest of your work —
-scratch files, running processes, build artifacts — in the right
-places so a yield does not surprise you or the peer.
-
-For the mechanics of what `git stash -u` does and does not preserve,
-see [`tests-local/ARCH.md`](tests-local/ARCH.md) § Locking Mechanism §
-What yield preserves.
+There is no auto-yield: to hand the workspace to a peer mid-method you
+run `pause-work`, which commits your work-in-progress before returning
+to `main` and releasing. The practices below keep the rest of your work
+(scratch files, running processes, build artifacts) in the right places
+so a `pause-work`, or a plain release between methods, does not surprise
+you or the peer.
 
 #### Scratch goes in `temp/<AGENT>/`
 
 Spem excludes `temp/`, `scripts/`, `tests-local/`, `probes/`, `wiki/`,
 and `AGENTS-LOCAL.md` via `.git/info/exclude`. Files in those paths
-are *ignored* by git and therefore not stashed during a yield — the
-next agent sees them.
+are *ignored* by git, so they are not carried with a feature branch,
+and the next agent on the shared tree sees them as-is.
 
 Locations, ranked:
 
 - **Tracked source directories** (`src/`, `e2e/`, `build/`, `doc/`,
-  `public/`) — real TDD work and feature edits. Stashed and restored
-  on yield. Use these on a feature branch.
+  `public/`) — real TDD work and feature edits. Live on your feature
+  branch; `pause-work` commits them before any handover. Use these on a
+  feature branch.
 - **`temp/<AGENT>/` — your own subdir** (`temp/CLAUDE/`, `temp/KIMI/`,
   `temp/COPILOT/`) — scratch scripts, repros, draft bodies, debug
-  data. Not stashed, but no other agent looks inside your subdir, so
+  data. Git-ignored, but no other agent looks inside your subdir, so
   there is no collision. Use these freely.
-- **Top-level `temp/`, `scripts/`, `tests-local/`, `probes/`** — not
-  stashed and visible to every agent. Do not use for scratch; the
+- **Top-level `temp/`, `scripts/`, `tests-local/`, `probes/`** —
+  git-ignored and visible to every agent. Do not use for scratch; the
   next agent will see it and may be confused. Only put a file here if
   it genuinely belongs (a real tool in `scripts/`, a method file in
   `tests-local/`, a method's working data in `probes/`).
@@ -1033,7 +1030,7 @@ tracked directories on a feature branch.
 #### Only one-shot commands inside `work` and `redo-pr`
 
 Long-running processes are invisible to the lock. They keep running
-across a yield, on agent1's old state, while agent2 takes over. The
+across a handover, on agent1's old state, while agent2 takes over. The
 realistic offenders:
 
 - `npm run dev` (Vite dev server, port 5173 in the single tree;
@@ -1046,19 +1043,19 @@ realistic offenders:
 
 Inside `work` and `redo-pr`, **only use one-shot commands**:
 `npm run test`, `npm run ci`, `npm run build`, `npm run e2e`. They
-block, complete, return. The yield then sees a quiet workspace.
+block, complete, return. A handover then leaves a quiet workspace.
 
 If a UI ticket genuinely needs `npm run dev` for visual sanity-
-checking, stop it (Ctrl+C) **before** the next `update --step`. Do
-not assume the yield will tidy up after you; it cannot.
+checking, stop it (Ctrl+C) **before** you `pause-work` or release. Do
+not assume a handover will tidy up after you; it cannot.
 
-#### State the yield does not save: rebuild, do not trust
+#### State a handover does not save: rebuild, do not trust
 
-Each item below is unchanged across a yield. For each, the reclaiming
-agent needs to know what to do:
+Each item below is unchanged across a handover. For each, the agent
+taking over needs to know what to do:
 
 - **`node_modules/`** — whatever agent1 had. If `package-lock.json`
-  changed during the yield, run `npm install`; otherwise leave it.
+  changed during the handover, run `npm install`; otherwise leave it.
 - **`dist/`** — the last build, possibly agent1's. Rebuild before
   using; do not trust e2e or preview against it.
 - **`coverage/`, `.vitest-cache/`** — ignore; tooling regenerates on
@@ -1067,14 +1064,14 @@ agent needs to know what to do:
   (`.gitignore`d), regenerated from `ly-grammar.ohm` by
   `npm run build:ohm`. Both `prebuild` and `check` invoke it, so CI
   sees a fresh bundle.
-- **Running processes** — survive the yield on their old state. Do
+- **Running processes** — survive a handover on their old state. Do
   not assume they belong to you; check the port before starting your
   own (`netstat -ano | findstr :5173` in the single tree; for
   per-worktree ports see `worktree-ports.ts`).
 - **Terminal env vars, cwd, VS Code editor state** — per-terminal,
   not shared across agents anyway.
 
-Principle for the reclaiming agent: **`git status` is authoritative
+Principle for the agent taking over: **`git status` is authoritative
 for source state; everything else, rebuild it if you need it.**
 
 ### Concurrent-action rules
@@ -1219,11 +1216,11 @@ protocol, and the recovery rule after `err=True`, see
 update lock --step "<n Title>" [--method <m>]
 ```
 
-Update the held lock's `step` field. **Auto-yields to queued peers**
-when the queue is non-empty. Call this at the start of each numbered
-step in long methods. See
-[§ Workspace coordination](#workspace-coordination) for the auto-yield
-mechanism and the per-method requirements.
+Update the held lock's `step` field (an in-place rewrite; it does not
+yield). Call this at the start of each numbered step in long methods so
+peers see your live position and the T18 gate stays intact. See
+[§ Workspace coordination](#workspace-coordination) for the per-method
+requirements.
 
 ```text
 release workspace

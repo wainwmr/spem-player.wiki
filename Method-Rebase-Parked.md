@@ -153,17 +153,18 @@ Return to `main`:
 git checkout main
 ```
 
-If more branches remain, mark the boundary so the lock's auto-yield
-fires if a peer is queued:
+If more branches remain, update the step so peers can see your progress
+through the loop:
 
 ```console
 python scripts/lock.py update <AGENT> --step "3e Next branch" --from-step "3d Push <branch>" --to-step "3e Next branch"
 ```
 
-`update --step` auto-yields if a peer is queued (releasing the lock,
-letting the peer take it, then reclaiming under the same method). If
-no peer is queued this is a no-op and the loop continues immediately.
-Then proceed to the next branch.
+`update --step` is an in-place label update; it does not yield. Peers
+see you advance and the T18 gate records the transition. If a queued
+peer is waiting and the remaining branches will take a while, the
+queue-pressure line is your cue to `pause-work`. Then proceed to the
+next branch.
 
 ### 4. Confirm on main
 

@@ -167,17 +167,18 @@ Return to `main`:
 git checkout main
 ```
 
-If more PRs remain, mark the boundary so the lock's auto-yield fires
-if a peer is queued:
+If more PRs remain, update the step so peers can see your progress
+through the loop:
 
 ```console
 python scripts/lock.py update <AGENT> --step "3g Next PR" --from-step "3f Push <branch>" --to-step "3g Next PR"
 ```
 
-`update --step` auto-yields if a peer is queued (releasing the lock,
-letting the peer take it, then reclaiming under the same method). If
-no peer is queued this is a no-op and the loop continues immediately.
-Then proceed to the next PR.
+`update --step` is an in-place label update; it does not yield. Peers
+see you advance and the T18 gate records the transition. If a queued
+peer is waiting and the remaining PRs will take a while, the
+queue-pressure line is your cue to `pause-work`. Then proceed to the
+next PR.
 
 ### 4. Confirm on main
 

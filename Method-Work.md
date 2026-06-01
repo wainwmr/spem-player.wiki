@@ -155,7 +155,8 @@ re-entries within the same iteration loop.)
 Run only the test file(s) that exercise the change. Iterate (edit, rerun)
 until green. This is where most cycles happen; the fast feedback loop
 is the point. Call `update --step` again when re-entering this sub-step
-if the iteration took a non-trivial pause, so the auto-yield can fire.
+if the iteration took a non-trivial pause, so peers see your live
+position.
 
 #### 10b. Full unit tests
 
