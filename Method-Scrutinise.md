@@ -116,10 +116,10 @@ For each member, look for (for example, not exhaustive):
     each step inside long lock windows. The live `step` field is what
     peers read to gauge the wait and what the auto-yield uses to find
     a safe seam.
-  - Structure work as **MUOWs** (Meaningful Units of Work) between
-    claim/release pairs, not one long unbreakable hold. A claim that
-    spans more than a handful of small writes is a candidate for
-    splitting.
+  - Structure work as **MUOWs** (Meaningful Units of Work — defined in
+    `ARCH.md` § Design Principles) between claim/release pairs, not one
+    long unbreakable hold. A claim that spans more than a handful of
+    small writes is a candidate for splitting.
   - Surface queue pressure (the `pressure_line` output from
     `lock.py status` / `update`) so the user can see when to yield.
   - For helpers consumed by other methods that may already hold the

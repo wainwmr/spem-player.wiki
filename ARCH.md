@@ -68,6 +68,26 @@ fresh. The queue, auto-yield, stash-yield, and the unified-claim
 auto-release on same-agent re-claim make this discipline cheap and
 recoverable; they do not replace it.
 
+### Meaningful Units of Work (MUOWs)
+
+A MUOW is the smallest unit of work that, if interrupted partway, would lose
+meaningful context on resume — the end of a TDD red-green cycle, after a test
+run, between commits. Arbitrary time intervals are not MUOW boundaries, and nor
+is the middle of a unit (halfway through writing a file).
+
+The consequence is structural, not behavioural: **split a long method step so
+that each step is roughly one MUOW.** An agent holding the lock then calls
+`update --step` at each step boundary as routine, and the auto-yield lands on a
+safe seam by construction — the holder never has to judge mid-step whether now
+is a good moment to yield. `method-rebase-pr` (granular steps 3a–3g) is the
+model; `method-work`'s 10a/10b/10c split is the same move.
+
+Followability test: a workflow-only agent never needs the term — it runs the
+well-split steps and the yield happens for free. MUOW is a concept for whoever
+*authors* methods, which is why it lives here and not in `AGENTS-LOCAL.md`; the
+operational pressure-response an agent reads at runtime is in `AGENTS-LOCAL.md`
+§ Queue pressure tiers.
+
 ### Wording changes to agent-instruction files require Clive
 
 Before proposing a wording change to a method file, `AGENTS-LOCAL.md`,
@@ -227,6 +247,24 @@ The startup sequence has two layers: **boot** (cross-project) and **project star
 6. Wait for script test results and report.
 
 Startup is the user's first interaction with the project in a session. It ensures the workspace is clean, the board is current, and the agent has full context before doing work.
+
+---
+
+## Work management
+
+Four related concepts. See `tests-local/plan-todo-handover-redesign.md` for the
+full design.
+
+- **Backlog** — all open Workbench items (Meta and Spem).
+- **Shortlist ("the list")** — promoted subset (`label:list`). Curated,
+  doc-backed, no history. The answer to "what's on the list?"
+- **Dashboard** — awareness view over self-refreshing queues (board, PR-parked,
+  Vera, redo-pr). Primarily spem BAU.
+- **Stack** — LIFO breadcrumb of suspended work. See AGENTS-LOCAL `stack`
+  command.
+
+Spem BAU lives on Mark's board. Meta work lives on the Workbench; promoted
+items are the shortlist.
 
 ---
 

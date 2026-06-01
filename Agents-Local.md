@@ -620,6 +620,13 @@ The agent performs status transitions at the following points:
 - Publishing a PR moves an item from In Progress to Review.
 - Mark's merge of the PR to `main` moves an item to Done.
 
+### Meta work and the shortlist
+
+Meta work defaults to the Workbench (backstage). Promote an item to the
+shortlist when it is current and actionable. Spem BAU stays on Mark's board.
+When the user asks "what's on the list?", they mean promoted Meta items, not
+the full backlog or board tickets.
+
 ### Method chaining
 
 When a method explicitly instructs the agent to call another method, the agent proceeds automatically without stating intent, waiting for confirmation, or offering alternatives. Method files are procedural instructions, not suggestions. Examples:
@@ -1408,6 +1415,21 @@ reminder <title> [--embargo YYYY-MM-DD]
 ```
 
 Manage local Workbench items — Spem (code anomalies) and Meta (tooling, process, reminders). See `tests-local/method-item.md`.
+
+```text
+list
+```
+
+Show the shortlist — promoted meta items. Equivalent to
+`workbench list --label list`.
+
+```text
+promote <issue-number>
+relegate <issue-number>
+```
+
+Add or remove the `list` label on a Workbench item. The curation verb for
+"this is now on my plate" / "this is off my plate".
 
 ```text
 summarise activity [--hours N]
