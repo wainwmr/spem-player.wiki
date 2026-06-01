@@ -32,6 +32,8 @@ Use this template for tickets with Difficulty **M** or **L**. These are structur
 
 13. **Open questions** — anything that needs Mark's input before work can start. Include "None" if there are none.
 
+14. **Follow-up items** — List every additional action, risk, or dependency discovered during investigation that is not addressed by the Recommended fix or Test plan. If none, write "None." If any, state the disposition: folded into this ticket, filed as Ticket #NNN, or rejected with reason.
+
 ## Preserving Investigation Detail
 
 Information developed during investigation (data structures, call graphs, file relationships, rendering comparisons, tool configurations, dependency graphs, CI step order) must be captured in the specification. Do not discard it because it feels like "too much detail". A specification that is too long can be skimmed; one that is too short forces the developer to re-read source code.

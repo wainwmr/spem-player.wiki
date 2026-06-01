@@ -26,6 +26,8 @@ Use this template for tickets with Difficulty **XS** or **S**. These are small f
 
 10. **Open questions** — anything that needs Mark's input before work can start. Include "None" if there are none.
 
+11. **Follow-up items** — List every additional action, risk, or dependency discovered during investigation that is not addressed by the Recommended fix or Test plan. If none, write "None." If any, state the disposition: folded into this ticket, filed as Ticket #NNN, or rejected with reason.
+
 ## Omitted Sections
 
 Do not write **Steps to Reproduce**, **Expected result**, or **Actual result** unless the bug is user-facing and non-obvious. For a timer leak or a stale file deletion, the symptom is self-evident from the Description.
