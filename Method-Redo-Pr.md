@@ -127,9 +127,11 @@ python scripts/lock.py update <AGENT> --step "6d Commit" --from-step "6c Full CI
 ```
 
 New commits on top — do not amend pushed commits. One commit per
-coherent thought; a `fix:` or `refactor:` prefix, imperative mood.
-After the final commit, return the workspace to `main` and release the
-lock:
+coherent thought; a `fix:` or `refactor:` prefix, imperative mood. Each push
+to the open PR runs the full CI workflows (a `test` run and the Netlify
+preview deploy), so don't push partial work yourself — let `publish` make the
+single push once the rework is complete. After the final commit, return the
+workspace to `main` and release the lock:
 
 ```console
 git checkout main

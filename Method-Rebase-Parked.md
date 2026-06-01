@@ -74,8 +74,9 @@ Record the commit list in the handover document. Categorise each branch:
   change: iterative fixes, "fix the fix" sequences, or commits that would
   read as noise in Mark's review history (e.g. "fix typo", "address lint").
 
-Present the categorisation to the user and ask for approval before
-proceeding. Do not squash without explicit confirmation.
+Apply the categorisation and act on it: squash the squash candidates without
+pausing for approval. Report what you squashed in the closing summary so the
+decision is visible after the fact.
 
 ### 3. For each parked branch (in order)
 
@@ -115,7 +116,7 @@ If the rebase exits non-zero:
   in a mid-rebase state.
 - The branch will be revisited in step 5 (walkthrough resolution).
 
-#### 3c. Squash (if approved in Step 2)
+#### 3c. Squash (if a squash candidate in Step 2)
 
 ```console
 python scripts/lock.py update <AGENT> --step "3c Squash <branch>" --from-step "3b Rebase <branch>" --to-step "3c Squash <branch>"

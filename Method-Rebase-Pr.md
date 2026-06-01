@@ -95,7 +95,8 @@ Categorise:
 - **Clean** — commits are each a coherent standalone change (e.g. "code
   change" + "regenerate build artifacts"). Keep them separate.
 - **Squash candidate** — iterative fix-the-fix sequences that add noise to
-  the review history. Confirm squash message with the user before proceeding.
+  the review history. Squash them without pausing for approval; the squashed
+  message is reported in the retrospective.
 - **Drop candidate** — a commit that is a leftover from an older base
   (e.g. a shared doc commit that no longer belongs). Use `git rebase --onto`
   to drop it.
@@ -107,7 +108,7 @@ python scripts/lock.py update <AGENT> --step "3b Checkout <branch>" --from-step 
 git checkout <branch>
 ```
 
-#### 3c. Squash (if confirmed in Step 3a)
+#### 3c. Squash (if a squash candidate in Step 3a)
 
 Rebase first, then squash from the rebased position:
 

@@ -651,6 +651,16 @@ evaluate, not commands to obey. Before implementing feedback:
 
 3. Do not implement feedback you believe is incorrect just to avoid friction.
 
+### Close the Loop
+
+When an agent discovers a related finding during specification, investigation, or bug-hunt that is not covered by the current ticket's scope or test plan, the agent must resolve it before ending the session. Permitted dispositions:
+
+- **Folded** — brought into the current ticket scope, with the ticket body updated.
+- **Filed** — turned into a new ticket or Workbench item, with the number recorded in the current ticket.
+- **Rejected** — explicitly declined, with a one-sentence reason recorded in the current ticket.
+
+The agent must not write "a separate ticket should cover X" or equivalent breadcrumb constructions. A sentence is not an action. If the agent cannot decide the disposition, it must ask the user explicitly; silence is not consent.
+
 ### Signing AI-generated content
 
 When posting content where authorship may be unclear — GitHub issue or PR

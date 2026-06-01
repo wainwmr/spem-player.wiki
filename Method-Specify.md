@@ -304,6 +304,10 @@ Include enough detail to survive compaction. Link the lesson to the ticket numbe
 
 If the ticket is assigned to Mark, still assess and specify it unless Mark has explicitly asked you not to. Do not claim it or move it to In Progress.
 
+### Step 13: Close the Loop
+
+Before declaring the session complete, scan the specification for implicit actions — any additional work, risk, or dependency not covered by the Recommended fix or Test plan. Resolve each into Folded, Filed, or Rejected before ending the session. Record the resolution in the ticket body or a comment. If none are found, record "Close the Loop: none" in the ticket body or a comment.
+
 ## Specification Quality Feedback Loop
 
 A specification is a hypothesis. If a PR based on it is later rejected because the specification was incomplete, wrong, or led to poor tests, update the specification comment with a delta (see Step 8, re-specification) and record the lesson in the handover document. Link the lesson to the ticket so future `redo-pr` sessions can trace the root cause.

@@ -358,5 +358,38 @@ was insufficient — treat it as still open.
    python scripts/lock.py release
    ```
 
-Do not remove the `Vera` label; it is permanent. Return to
-`method-publish.md`.
+### 8. Squash the gate's scaffolding
+
+The cycle's `chore: add Vera ...` commits, the per-finding synthesis-update
+commits, and the `chore: Vera gate passed` commit exist only to carry the
+transient `VERA-NNN*.md` files across compaction. The files are gone by now, so
+those commits are pure noise that would otherwise reach Mark's PR. Collapse the
+branch so it carries only its real work:
+
+```console
+python scripts/lock.py claim <AGENT> <branch> --method vera-gate --step "8 Squash scaffolding"
+git checkout <branch>
+git reset --soft "$(git merge-base origin/main HEAD)"
+git commit -m "<clean conventional-commit message for the ticket>"
+git checkout main
+python scripts/lock.py release
+```
+
+Reset to the **merge-base**, not `origin/main`: the branch has not been rebased
+here, so resetting to `origin/main` would fold in reversals of every upstream
+commit merged since the branch diverged. The merge-base captures only the
+branch's own net work. The `VERA-NNN*.md` files net to nothing across the cycle,
+so they vanish from history; the `fix: ... (Vera NNN-NN)` changes fold into the
+feature commit. Default to one commit (describe the change as the original
+feature commit did); keep a pre-existing commit separate only if it is genuinely
+a distinct coherent change.
+
+The **commit guard** above does not apply to this commit: `reset --soft`
+deliberately stages the branch's whole diff, so `git diff --cached --name-only`
+lists every changed file by design.
+
+This is deterministic cleanup of the gate's own commits, so it needs no user
+approval. It is also best-effort: if you skip it, the branch still publishes;
+the only cost is noisier PR history.
+
+Do not remove the `Vera` label; it is permanent. Return to `method-publish.md`.
