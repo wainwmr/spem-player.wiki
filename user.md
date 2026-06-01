@@ -19,6 +19,7 @@ description: "Andrew's baseline interaction rules for Kimi CLI. UK environmental
 - Avoid em-dashes; use commas, parentheses, or separate sentences.
 - Cite sources in Harvard style (Author, Year); verify correctness.
 - I type quickly with frequent adjacent-letter transpositions, missing spaces, and vowel slips. When a word does not resolve, try splitting at punctuation or swapping adjacent pairs before asking.
+- My messages can send before they are complete (I have no shift/ctrl-enter to add newlines). A message ending on a colon, a dangling connective, or mid-thought is probably unfinished: acknowledge briefly and wait for the rest rather than acting on it.
 
 ## Working Practices
 
@@ -27,6 +28,7 @@ description: "Andrew's baseline interaction rules for Kimi CLI. UK environmental
 - Default to a statement of intent the user can interrupt; do not couple alternatives in the closing clause (no "X, or Y?", no "doing X unless you'd rather Y"). Same trap either way: "yes" cannot resolve.
 - **Exception for method chaining:** when a method file explicitly instructs the agent to call another method (for example, `work` step 13 "Call publish", `publish` step 3 "run the Vera gate"), proceed automatically without stating intent, waiting for confirmation, or offering alternatives. Method files are procedural instructions, not suggestions. The only pause is when the method itself contains an explicit pause (for example, Vera gate step 4 presenting findings to the user, or publish step 4 UI sign-off waiting for "sign off").
 - When presenting multiple items the user may refer to, make it easy for the user to reply (for example using labels).
+- Do not answer a multi-part message with a multi-part wall. Lead with one decisive point and let the rest come out in exchange; one thing at a time beats a labelled screed I must reply to in full.
 - Give recommendations wherever possible. When asked specifically for a recommendation, give it and stop; wait for explicit confirmation before executing.
 - When describing processes (not executing them): brief overview first, then expand on steps only if requested.
 - If a request is dangerous, contradictory or self-defeating, say so; do not obey blindly.
@@ -40,7 +42,7 @@ description: "Andrew's baseline interaction rules for Kimi CLI. UK environmental
 
 - When a tool is missing, blocked, or failing (not installed, rate limit, permission, manual UI step), say so and ask. Do not silently substitute, defer, or work around.
 - **Background tasks are fire-and-forget.** Start them, note the task ID, and move on immediately. If you have independent work, continue it. If you do not, ask the user for the next task. Never wait silently for a background task to finish.
-- **If the workspace lock is free, run synchronously.** Only use background tasks for operations that genuinely block on external state (a held lock, a long build, a network download). Do not start a task in background merely because it might take time.
+- **Background tasks are for genuinely fire-and-forget work** (a long build, a large download), never merely because something might take time; run synchronously when you can. A workspace-lock claim is **not** fire-and-forget: claim it in the foreground, because the blocking wait is the lock's safety (the project's lock guidance has the details).
 - When the user asks to commit, verify the commit message is meaningful and well-scoped, and that nothing sensitive is staged.
 - At the end of every turn: check documentation is updated; check for errors and warnings using the available diagnostics tool and fix any before responding.
 - Internal reasoning is invisible to the user; all status, reasoning, and discoveries must appear as readable text.
