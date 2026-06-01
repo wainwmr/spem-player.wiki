@@ -59,7 +59,7 @@ ask the user to answer Bob's questions.
 ### 5. Prepare branch
 
 ```console
-python scripts/lock.py claim <AGENT> <branch> --method redo-pr --step "5 Prepare branch"
+python ~/.local/bin/lock.py claim <AGENT> <branch> --method redo-pr --step "5 Prepare branch"
 git checkout <branch>
 git rebase origin/main
 ```
@@ -80,7 +80,7 @@ Workspace coordination for the full contract.
 #### 6a. Implement (test-first)
 
 ```console
-python scripts/lock.py update <AGENT> --step "6a Implement" --from-step "5 Prepare branch" --to-step "6a Implement"
+python ~/.local/bin/lock.py update <AGENT> --step "6a Implement" --from-step "5 Prepare branch" --to-step "6a Implement"
 ```
 
 Make the minimal changes the valid feedback requires. Test-first: a new
@@ -91,7 +91,7 @@ changes still gets a test that would have caught the issue.
 #### 6b. Tight-loop test
 
 ```console
-python scripts/lock.py update <AGENT> --step "6b Tight test" --from-step "6a Implement" --to-step "6b Tight test"
+python ~/.local/bin/lock.py update <AGENT> --step "6b Tight test" --from-step "6a Implement" --to-step "6b Tight test"
 npx vitest run <changed-file>
 ```
 
@@ -100,7 +100,7 @@ Iterate on the affected test file(s) until green.
 #### 6c. Full CI gate
 
 ```console
-python scripts/lock.py update <AGENT> --step "6c Full CI" --from-step "6b Tight test" --to-step "6c Full CI"
+python ~/.local/bin/lock.py update <AGENT> --step "6c Full CI" --from-step "6b Tight test" --to-step "6c Full CI"
 npm run ci
 ```
 
@@ -123,7 +123,7 @@ intermediate fast-feedback step less valuable, and `npm run ci` runs
 #### 6d. Commit + return to main
 
 ```console
-python scripts/lock.py update <AGENT> --step "6d Commit" --from-step "6c Full CI" --to-step "6d Commit"
+python ~/.local/bin/lock.py update <AGENT> --step "6d Commit" --from-step "6c Full CI" --to-step "6d Commit"
 ```
 
 New commits on top — do not amend pushed commits. One commit per
@@ -135,7 +135,7 @@ workspace to `main` and release the lock:
 
 ```console
 git checkout main
-python scripts/lock.py release
+python ~/.local/bin/lock.py release
 ```
 
 The checkout-main step preserves the invariant that the workspace is on

@@ -13,11 +13,11 @@ Edit the user skill in place. Do not regenerate from a source file. The skill is
 ## Guard
 
 Two concurrent runs of this method would last-write-wins on
-`~/.kimi/skills/user/SKILL.md`. If `scripts/lock.py` exists, claim the
+`~/.kimi/skills/user/SKILL.md`. If `~/.local/bin/lock.py` exists, claim the
 workspace lock before reading:
 
 ```console
-python scripts/lock.py claim <AGENT> main --method revise-user-skill --step "1 Read and measure"
+python ~/.local/bin/lock.py claim <AGENT> main --method revise-user-skill --step "1 Read and measure"
 ```
 
 The lock is held through the walkthrough and the final write (step 7).
@@ -25,7 +25,7 @@ Memory reconciliation (step 8) and resumption (step 9) operate on
 per-agent memory files, not the shared skill — release before those:
 
 ```console
-python scripts/lock.py release
+python ~/.local/bin/lock.py release
 ```
 
 Apply the same yield-between-rounds pattern used in `method-create-copilot.md`:
@@ -34,7 +34,7 @@ section walkthrough, reclaim before presenting the next round. Update the
 `--step` label to the section being walked. The skill file is held only
 briefly per round, so a peer agent's work is not blocked.
 
-If `scripts/lock.py` does not exist, skip all lock commands in this method.
+If `~/.local/bin/lock.py` does not exist, skip all lock commands in this method.
 
 ## Principles
 

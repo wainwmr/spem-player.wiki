@@ -185,13 +185,13 @@ and architecture update check.
    First, check and report current state:
 
    ```console
-   python scripts/lock.py status
+   python ~/.local/bin/lock.py status
    ```
 
    Then claim:
 
    ```console
-   python scripts/lock.py claim <AGENT> wiki --method bug-hunt --step "6 Report commit"
+   python ~/.local/bin/lock.py claim <AGENT> wiki --method bug-hunt --step "6 Report commit"
    ```
 
    Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT).
@@ -202,7 +202,7 @@ and architecture update check.
    ```
 
    ```console
-   python scripts/lock.py release
+   python ~/.local/bin/lock.py release
    ```
 
 8. Update HANDOVER.

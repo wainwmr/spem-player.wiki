@@ -31,8 +31,8 @@ child returns. See ARCH § Locking Mechanism for the contract.
 ### 1. Pre-flight
 
 ```console
-python scripts/lock.py status
-python scripts/lock.py claim <AGENT> main --method publish-queue --step "1 Pre-flight"
+python ~/.local/bin/lock.py status
+python ~/.local/bin/lock.py claim <AGENT> main --method publish-queue --step "1 Pre-flight"
 git status --short          # must be clean
 git branch --show-current   # must be main
 git fetch origin
@@ -48,7 +48,7 @@ planner runs — otherwise the file-footprint diffs include reversals of
 upstream changes (`doc/CI.md`-style false overlaps).
 
 ```console
-python scripts/lock.py update <AGENT> --step "2 Rebase parked" --from-step "1 Pre-flight" --to-step "2 Rebase parked"
+python ~/.local/bin/lock.py update <AGENT> --step "2 Rebase parked" --from-step "1 Pre-flight" --to-step "2 Rebase parked"
 ```
 
 Invoke `tests-local/method-rebase-parked.md` for all parked branches.
@@ -58,7 +58,7 @@ remaining behind-`origin/main` branches and will warn.
 ### 3. Plan
 
 ```console
-python scripts/lock.py update <AGENT> --step "3 Plan" --from-step "2 Rebase parked" --to-step "3 Plan"
+python ~/.local/bin/lock.py update <AGENT> --step "3 Plan" --from-step "2 Rebase parked" --to-step "3 Plan"
 python scripts/park_planner.py --human --json-out temp/publish-queue-$(date +%Y-%m-%d).json
 ```
 
@@ -84,7 +84,7 @@ Present to the user. Then release the lock before the user-input pause
 in step 5 (no method holds the lock across an idle wait):
 
 ```console
-python scripts/lock.py release
+python ~/.local/bin/lock.py release
 ```
 
 ### 5. Approval
@@ -100,13 +100,13 @@ invocation manages its own claims internally (see the banner at the
 top of this file for the structural limit this currently runs into):
 
 ```console
-python scripts/lock.py claim <AGENT> main --method publish-queue --step "6 Publish loop"
+python ~/.local/bin/lock.py claim <AGENT> main --method publish-queue --step "6 Publish loop"
 ```
 
 For each branch in the approved order:
 
 ```console
-python scripts/lock.py update <AGENT> --step "6 Publish <branch>" --from-step "<prev>" --to-step "6 Publish <branch>"
+python ~/.local/bin/lock.py update <AGENT> --step "6 Publish <branch>" --from-step "<prev>" --to-step "6 Publish <branch>"
 ```
 
 (On the first iteration `<prev>` is `"6 Publish loop"`. On subsequent
@@ -128,7 +128,7 @@ Review and reorder Mark's board to match the recommended merge order.
 Top of column = first to merge.
 
 ```console
-python scripts/lock.py update <AGENT> --step "7 Reorder Review" --from-step "<last publish iteration>" --to-step "7 Reorder Review"
+python ~/.local/bin/lock.py update <AGENT> --step "7 Reorder Review" --from-step "<last publish iteration>" --to-step "7 Reorder Review"
 ```
 
 GitHub Projects v2 supports item position via GraphQL. Iterate **in
@@ -155,7 +155,7 @@ IDs. Project node ID for Mark's board: see
 ### 8. Per-branch Workbench updates
 
 ```console
-python scripts/lock.py update <AGENT> --step "8 Workbench updates" --from-step "7 Reorder Review" --to-step "8 Workbench updates"
+python ~/.local/bin/lock.py update <AGENT> --step "8 Workbench updates" --from-step "7 Reorder Review" --to-step "8 Workbench updates"
 ```
 
 For each parked branch's existing "PR ready" Workbench item, append a
@@ -172,7 +172,7 @@ Review; the Workbench item has done its job).
 ### 9. Report
 
 ```console
-python scripts/lock.py update <AGENT> --step "9 Report" --from-step "8 Workbench updates" --to-step "9 Report"
+python ~/.local/bin/lock.py update <AGENT> --step "9 Report" --from-step "8 Workbench updates" --to-step "9 Report"
 ```
 
 Summarise to the user:
@@ -185,7 +185,7 @@ Summarise to the user:
 Release the workspace:
 
 ```console
-python scripts/lock.py release
+python ~/.local/bin/lock.py release
 ```
 
 ## Error handling

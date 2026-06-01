@@ -29,7 +29,7 @@ git checkout main
 ### 3. Release the lock
 
 ```console
-python scripts/lock.py release
+python ~/.local/bin/lock.py release
 ```
 
 `release` records the git state at the moment of release and is idempotent —

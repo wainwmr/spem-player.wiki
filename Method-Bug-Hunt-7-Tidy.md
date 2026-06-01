@@ -78,7 +78,7 @@ Probe cleanup, session file cleanup, Workbench gap items, and Bob post-mortem.
    b. Claim the workspace lock before committing to the wiki repo:
 
       ```console
-      python scripts/lock.py claim <AGENT> wiki --method bug-hunt --step "5b Tidy summary commit"
+      python ~/.local/bin/lock.py claim <AGENT> wiki --method bug-hunt --step "5b Tidy summary commit"
       ```
 
       Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT).
@@ -93,7 +93,7 @@ Probe cleanup, session file cleanup, Workbench gap items, and Bob post-mortem.
       Release the lock:
 
       ```console
-      python scripts/lock.py release
+      python ~/.local/bin/lock.py release
       ```
 
    c. Write or update `tests-local/bughunt-stats.json` for this target. If the

@@ -123,14 +123,14 @@ The bail mutates the workspace (commit, push, checkout) and the board
 (label). All of those require the lock. The `work` method releases its
 lock at step 12 before chaining here, so claim fresh:
 
-1. `python scripts/lock.py claim <AGENT> <branch> --method publish --step "3 Vera deferred"`
+1. `python ~/.local/bin/lock.py claim <AGENT> <branch> --method publish --step "3 Vera deferred"`
 2. Commit any pending workspace changes on the feature branch.
 3. Set the `Vera` label if not already on the ticket:
    `gh issue edit <NNN> --repo wainwmr/spem-player --add-label "Vera"`
 4. `git push --force-with-lease origin <branch>` — push so the capable
    agent can fetch.
 5. `git checkout main` — preserve the lock-FREE-on-main invariant.
-6. `python scripts/lock.py release`
+6. `python ~/.local/bin/lock.py release`
 7. Report: "Vera invoke for #<NNN>; not Vera-capable on `<AGENT>`. Ticket
    stays In Progress with the Vera label set. Resume with `publish <NNN>`
    on a Vera-capable agent."

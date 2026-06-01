@@ -222,9 +222,9 @@ Once cleared (or if none found):
 #### 4.1 Run npm install
 
 ```console
-python scripts/lock.py claim <AGENT> main --method consequences --step "4 npm install"
+python ~/.local/bin/lock.py claim <AGENT> main --method consequences --step "4 npm install"
 npm install   # run in background with timeout 600s; monitor stdout
-python scripts/lock.py release    # when npm install completes
+python ~/.local/bin/lock.py release    # when npm install completes
 ```
 
 Claim the lock so a parallel agent's work is not disturbed by mid-build

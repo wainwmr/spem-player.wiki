@@ -59,10 +59,10 @@ end, the file is left in place for the next session to read and delete at boot.
    the next session to find.
 
    ```console
-   python scripts/lock.py status
+   python ~/.local/bin/lock.py status
    ```
 
-   - If `HELD` by **this agent**: run `python scripts/lock.py release`.
+   - If `HELD` by **this agent**: run `python ~/.local/bin/lock.py release`.
    - If `FREE` or `HELD` by a different agent: no action.
 
 2. Skip this step in emergency mode.

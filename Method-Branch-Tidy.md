@@ -98,7 +98,7 @@ require no action. Currently: `andrew/birthday-rickroll`.
    lock first:
 
    ```console
-   python scripts/lock.py claim <AGENT> main --method branch-tidy --step "5 Execute deletions"
+   python ~/.local/bin/lock.py claim <AGENT> main --method branch-tidy --step "5 Execute deletions"
    ```
 
    - Standard workflow (local and origin):
@@ -110,7 +110,7 @@ require no action. Currently: `andrew/birthday-rickroll`.
    Release the lock once the deletions are done:
 
    ```console
-   python scripts/lock.py release
+   python ~/.local/bin/lock.py release
    ```
 
 6. Post-execution verify.

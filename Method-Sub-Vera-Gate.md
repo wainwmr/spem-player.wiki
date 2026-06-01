@@ -187,12 +187,12 @@ the format above. Post it as a ticket comment, then commit the file:
 ```console
 python "$USERPROFILE/.local/bin/gh_safe_post.py" issue-comment \
     --repo wainwmr/spem-player <NNN> VERA-NNN-ORIGINAL.md
-python scripts/lock.py claim <AGENT> <branch> --method vera-gate --step "2a Original Report"
+python ~/.local/bin/lock.py claim <AGENT> <branch> --method vera-gate --step "2a Original Report"
 git checkout <branch>
 git add VERA-NNN-ORIGINAL.md
 git commit -m "chore: add Vera original report for #NNN (cycle K)"
 git checkout main
-python scripts/lock.py release
+python ~/.local/bin/lock.py release
 ```
 
 Note the comment URL — the synthesis will link back to it at close-out.
@@ -206,12 +206,12 @@ placeholder; it is finalised at close-out when you know how the cycle
 actually went.
 
 ```console
-python scripts/lock.py claim <AGENT> <branch> --method vera-gate --step "3 Generate VERA-NNN.md"
+python ~/.local/bin/lock.py claim <AGENT> <branch> --method vera-gate --step "3 Generate VERA-NNN.md"
 git checkout <branch>
 git add VERA-NNN.md
 git commit -m "chore: add Vera synthesis stub for #NNN (cycle K)"
 git checkout main
-python scripts/lock.py release
+python ~/.local/bin/lock.py release
 ```
 
 The `git checkout <branch>` at the start re-enters the feature branch (the
@@ -271,26 +271,26 @@ For each finding with status `open`, one at a time, labelled NNN-NN:
 For each finding being addressed:
 
 ```console
-python scripts/lock.py claim <AGENT> <branch> --method vera-gate --step "5a Red"
+python ~/.local/bin/lock.py claim <AGENT> <branch> --method vera-gate --step "5a Red"
 git checkout <branch>
 ```
 
 Write a failing test that catches the defect.
 
 ```console
-python scripts/lock.py update <AGENT> --step "5b Green" --from-step "5a Red" --to-step "5b Green"
+python ~/.local/bin/lock.py update <AGENT> --step "5b Green" --from-step "5a Red" --to-step "5b Green"
 ```
 
 Write the minimal fix and run the full test suite for regressions.
 
 ```console
-python scripts/lock.py update <AGENT> --step "5c Commit fix" --from-step "5b Green" --to-step "5c Commit fix"
+python ~/.local/bin/lock.py update <AGENT> --step "5c Commit fix" --from-step "5b Green" --to-step "5c Commit fix"
 ```
 
 Commit, one commit per finding, message `fix: <short description> (Vera NNN-NN)`.
 
 ```console
-python scripts/lock.py update <AGENT> --step "5d Update synthesis" --from-step "5c Commit fix" --to-step "5d Update synthesis"
+python ~/.local/bin/lock.py update <AGENT> --step "5d Update synthesis" --from-step "5c Commit fix" --to-step "5d Update synthesis"
 ```
 
 Set the finding's Resolution to `addressed (commit <hash>)` in
@@ -298,7 +298,7 @@ Set the finding's Resolution to `addressed (commit <hash>)` in
 
 ```console
 git checkout main
-python scripts/lock.py release
+python ~/.local/bin/lock.py release
 ```
 
 If a finding needs a non-trivial refactor or reveals scope beyond the
@@ -350,12 +350,12 @@ was insufficient — treat it as still open.
    commit:
 
    ```console
-   python scripts/lock.py claim <AGENT> <branch> --method vera-gate --step "7 Close out"
+   python ~/.local/bin/lock.py claim <AGENT> <branch> --method vera-gate --step "7 Close out"
    git checkout <branch>
    git rm VERA-NNN.md VERA-NNN-ORIGINAL.md
    git commit -m "chore: Vera gate passed for #NNN (cycle K)"
    git checkout main
-   python scripts/lock.py release
+   python ~/.local/bin/lock.py release
    ```
 
 ### 8. Squash the gate's scaffolding
@@ -367,12 +367,12 @@ those commits are pure noise that would otherwise reach Mark's PR. Collapse the
 branch so it carries only its real work:
 
 ```console
-python scripts/lock.py claim <AGENT> <branch> --method vera-gate --step "8 Squash scaffolding"
+python ~/.local/bin/lock.py claim <AGENT> <branch> --method vera-gate --step "8 Squash scaffolding"
 git checkout <branch>
 git reset --soft "$(git merge-base origin/main HEAD)"
 git commit -m "<clean conventional-commit message for the ticket>"
 git checkout main
-python scripts/lock.py release
+python ~/.local/bin/lock.py release
 ```
 
 Reset to the **merge-base**, not `origin/main`: the branch has not been rebased

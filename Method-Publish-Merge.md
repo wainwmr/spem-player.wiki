@@ -22,9 +22,9 @@ T18-friendly branching.
 #### 8a. Push to origin
 
 ```console
-python scripts/lock.py claim <AGENT> <branch> --method publish-merge --step "8a Push to origin"
+python ~/.local/bin/lock.py claim <AGENT> <branch> --method publish-merge --step "8a Push to origin"
 git push --force-with-lease origin <branch>
-python scripts/lock.py release
+python ~/.local/bin/lock.py release
 ```
 
 The branch is pushed to origin so `gh pr create` (8b) can reference it.
@@ -56,9 +56,9 @@ Set the ticket's Status from In Progress to Review.
 ### 11. Return to main
 
 ```console
-python scripts/lock.py claim <AGENT> <branch> --method publish-merge --step "11 Return to main"
+python ~/.local/bin/lock.py claim <AGENT> <branch> --method publish-merge --step "11 Return to main"
 git checkout main
-python scripts/lock.py release
+python ~/.local/bin/lock.py release
 ```
 
 Restores the lock-FREE-on-main invariant before the retrospective.

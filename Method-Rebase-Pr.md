@@ -21,13 +21,13 @@ notifications. When in doubt, leave it.
 - Claim the workspace. First, check and report current state:
 
   ```console
-  python scripts/lock.py status
+  python ~/.local/bin/lock.py status
   ```
 
   Then claim:
 
   ```console
-  python scripts/lock.py claim <AGENT> main --method rebase-pr --step "0 Pre-flight"
+  python ~/.local/bin/lock.py claim <AGENT> main --method rebase-pr --step "0 Pre-flight"
   ```
 
   Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT).
@@ -84,7 +84,7 @@ Repeat this step for each confirmed PR. Record the outcome as you go.
 #### 3a. Inspect commits
 
 ```console
-python scripts/lock.py update <AGENT> --step "3a Inspect <branch>" --from-step "0 Pre-flight" --to-step "3a Inspect <branch>"
+python ~/.local/bin/lock.py update <AGENT> --step "3a Inspect <branch>" --from-step "0 Pre-flight" --to-step "3a Inspect <branch>"
 git log origin/main..<branch> --oneline
 ```
 
@@ -104,7 +104,7 @@ Categorise:
 #### 3b. Checkout
 
 ```console
-python scripts/lock.py update <AGENT> --step "3b Checkout <branch>" --from-step "3a Inspect <branch>" --to-step "3b Checkout <branch>"
+python ~/.local/bin/lock.py update <AGENT> --step "3b Checkout <branch>" --from-step "3a Inspect <branch>" --to-step "3b Checkout <branch>"
 git checkout <branch>
 ```
 
@@ -113,7 +113,7 @@ git checkout <branch>
 Rebase first, then squash from the rebased position:
 
 ```console
-python scripts/lock.py update <AGENT> --step "3c Squash <branch>" --from-step "3b Checkout <branch>" --to-step "3c Squash <branch>"
+python ~/.local/bin/lock.py update <AGENT> --step "3c Squash <branch>" --from-step "3b Checkout <branch>" --to-step "3c Squash <branch>"
 git rebase origin/main
 git reset --soft HEAD~<n>
 git commit -m "<agreed commit message>"
@@ -126,7 +126,7 @@ an unexpectedly large staged change.
 #### 3d. Drop a shared commit (if identified in Step 3a)
 
 ```console
-python scripts/lock.py update <AGENT> --step "3d Drop commit <branch>" --from-step "3b Checkout <branch>" --to-step "3d Drop commit <branch>"
+python ~/.local/bin/lock.py update <AGENT> --step "3d Drop commit <branch>" --from-step "3b Checkout <branch>" --to-step "3d Drop commit <branch>"
 git rebase --onto origin/main <commit-to-drop> <branch>
 ```
 
@@ -137,7 +137,7 @@ Step 3e.
 #### 3e. Rebase (if no squash or drop)
 
 ```console
-python scripts/lock.py update <AGENT> --step "3e Rebase <branch>" --from-step "3b Checkout <branch>" --to-step "3e Rebase <branch>"
+python ~/.local/bin/lock.py update <AGENT> --step "3e Rebase <branch>" --from-step "3b Checkout <branch>" --to-step "3e Rebase <branch>"
 git rebase origin/main
 ```
 
@@ -150,7 +150,7 @@ If the rebase exits non-zero:
 #### 3f. Push
 
 ```console
-python scripts/lock.py update <AGENT> --step "3f Push <branch>" --from-step "3e Rebase <branch>" --to-step "3f Push <branch>"
+python ~/.local/bin/lock.py update <AGENT> --step "3f Push <branch>" --from-step "3e Rebase <branch>" --to-step "3f Push <branch>"
 git push --force-with-lease origin <branch>
 ```
 
@@ -172,7 +172,7 @@ If more PRs remain, update the step so peers can see your progress
 through the loop:
 
 ```console
-python scripts/lock.py update <AGENT> --step "3g Next PR" --from-step "3f Push <branch>" --to-step "3g Next PR"
+python ~/.local/bin/lock.py update <AGENT> --step "3g Next PR" --from-step "3f Push <branch>" --to-step "3g Next PR"
 ```
 
 `update --step` is an in-place label update; it does not yield. Peers
@@ -209,7 +209,7 @@ Report:
 Release the workspace:
 
 ```console
-python scripts/lock.py release
+python ~/.local/bin/lock.py release
 ```
 
 ## Error handling

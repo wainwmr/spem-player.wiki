@@ -21,13 +21,13 @@ below regardless.
 First, check and report current state:
 
 ```console
-python scripts/lock.py status
+python ~/.local/bin/lock.py status
 ```
 
 Then claim:
 
 ```console
-python scripts/lock.py claim <AGENT> <branch> --method sync --step "2 Claim"
+python ~/.local/bin/lock.py claim <AGENT> <branch> --method sync --step "2 Claim"
 ```
 
 Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT) and
@@ -38,7 +38,7 @@ and do not proceed.
 ### 3. Stash uncommitted changes if present
 
 ```console
-python scripts/lock.py update <AGENT> --step "3 Stash" --from-step "2 Claim" --to-step "3 Stash"
+python ~/.local/bin/lock.py update <AGENT> --step "3 Stash" --from-step "2 Claim" --to-step "3 Stash"
 ```
 
 - Record the hash of the current top stash (if any):
@@ -52,7 +52,7 @@ python scripts/lock.py update <AGENT> --step "3 Stash" --from-step "2 Claim" --t
 ### 4. Rebase current branch onto origin/main
 
 ```console
-python scripts/lock.py update <AGENT> --step "4 Rebase" --from-step "3 Stash" --to-step "4 Rebase"
+python ~/.local/bin/lock.py update <AGENT> --step "4 Rebase" --from-step "3 Stash" --to-step "4 Rebase"
 git rebase origin/main
 ```
 
@@ -66,7 +66,7 @@ Exit with error.
 ### 6. Push to fork
 
 ```console
-python scripts/lock.py update <AGENT> --step "6 Push to fork" --from-step "4 Rebase" --to-step "6 Push to fork"
+python ~/.local/bin/lock.py update <AGENT> --step "6 Push to fork" --from-step "4 Rebase" --to-step "6 Push to fork"
 git push --force-with-lease fork <branch>
 ```
 
@@ -79,7 +79,7 @@ git push --force-with-lease fork <branch>
 Only if we created one in step 3.
 
 ```console
-python scripts/lock.py update <AGENT> --step "7 Restore stash" --from-step "6 Push to fork" --to-step "7 Restore stash"
+python ~/.local/bin/lock.py update <AGENT> --step "7 Restore stash" --from-step "6 Push to fork" --to-step "7 Restore stash"
 ```
 
 - Query `git stash list` and verify `stash@{0}` has the message `sync auto-stash`.
@@ -95,7 +95,7 @@ to step 8 before releasing the workspace.
 ### 8. Check package-lock.json
 
 ```console
-python scripts/lock.py update <AGENT> --step "8 Check package-lock" --from-step "7 Restore stash" --to-step "8 Check package-lock"
+python ~/.local/bin/lock.py update <AGENT> --step "8 Check package-lock" --from-step "7 Restore stash" --to-step "8 Check package-lock"
 ```
 
 - After the rebase (step 4) and stash restore (step 7), check whether `package-lock.json` changed:
@@ -107,7 +107,7 @@ python scripts/lock.py update <AGENT> --step "8 Check package-lock" --from-step 
 Then release the workspace:
 
 ```console
-python scripts/lock.py release
+python ~/.local/bin/lock.py release
 ```
 
 ### 9. Report final branch position

@@ -33,7 +33,7 @@ New scripts that mutate state, perform I/O, or are non-trivial must have pytest 
 | `update_wiki.py` | Syncs method files from `tests-local/` and `~/.local/bin/` to `wiki/`; runs markdownlint; commits and pushes | Yes (wiki repo) | — |
 | `validate_refactor_report.py` | Validates a refactor report against the nine-section template | No | — |
 | `workbench.py` | Manages Workbench project items — list, add, close, show | Yes | — |
-| `lock.py` | Manages the `agent_lock` in `tests-local/agent-locks.json` | Yes | Yes (`scripts/test/test_lock.py`, 18 tests) |
+| `lock.py` | Manages the `agent_lock` in `~/.local/share/agents/spem-lock.json` | Yes | Yes (`~/.local/bin/test_lock.py`, 18 tests) |
 
 ## Shared infrastructure
 
@@ -51,7 +51,7 @@ Scripts that bypass `_gh_runner.py` and call `subprocess.run(..., text=True)` wi
 
 Schema snapshot for the GitHub Project board. `board_maintenance.py` diffs the live schema against it on every session startup. Run with `--update-baseline` to accept detected changes. Never edit manually.
 
-### `tests-local/agent-locks.json`
+### `~/.local/share/agents/spem-lock.json`
 
 Shared lock file for inter-agent coordination. One key is in use:
 
@@ -84,9 +84,9 @@ Single lock for all inter-agent coordination: workspace operations, sync_tools, 
 **CLI:**
 
 ```console
-python scripts/lock.py claim AGENT BRANCH OP [--timeout N] [--interval N]
-python scripts/lock.py release
-python scripts/lock.py status
+python ~/.local/bin/lock.py claim AGENT BRANCH OP [--timeout N] [--interval N]
+python ~/.local/bin/lock.py release
+python ~/.local/bin/lock.py status
 ```
 
 **Atomicity:** read-check-write is not atomic. The race window is acceptable on a single-developer workstation where agents take turns. Do not use in a multi-writer environment without a true atomic lock.
@@ -140,6 +140,6 @@ The `assignees` field in `gh project item-list` JSON is not uniform. It may be a
 
 ## Testing
 
-`lock.py` has 18 pytest tests in `scripts/test/test_lock.py` covering: status (free/held/other-keys), release (idempotent, preserves other keys), claim (success, timeout, succeeds-after-release), and CLI (all three subcommands). Run with `pytest scripts/test/test_lock.py`.
+`lock.py` has 18 pytest tests in `~/.local/bin/test_lock.py` covering: status (free/held/other-keys), release (idempotent, preserves other keys), claim (success, timeout, succeeds-after-release), and CLI (all three subcommands). Run with `pytest ~/.local/bin/test_lock.py`.
 
 All other scripts currently lack automated tests. Coverage gap tracked as Item [#9](https://github.com/wainwright1000/spem-tools/issues/9).

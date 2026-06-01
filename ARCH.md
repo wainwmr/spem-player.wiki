@@ -200,7 +200,7 @@ lives in `tests-local/plan-todo-handover-redesign.md`, not here.)
 The local tooling has two organising axes. **Functional groups** (vertical) follow the stages of work: Session, Ticket Workflow, Inspection, Tooling. **Ecosystems** (horizontal) are cross-cutting concerns that several methods and scripts consume. The functional groups appear as sections below (Startup, Workflow Methods, Bug Hunt System). The horizontal ecosystems are listed here and detailed in the sections that follow. A piece of code is typically interested in one vertical group and one or more horizontal ecosystems; the mapping is thematic, not strict.
 
 - **Agents** — the roster of automated workers that operate this repo. Three are active on `main`: **CLAUDE**, **KIMI**, **COPILOT** (see `~/.local/share/agents/capabilities.json` for the per-agent capability matrix). All three share one working tree (`~/Spem`), serialised by the lock, and re-derive state from the world rather than memory. Two more are being brought up via the worktree restructure: **VERA** (a dedicated worktree for the pre-publish gate, today run in-process by the publishing agent) and **TELE** (a standalone Claude hosting the Telegram channel, run outside VS Code from the `~/Spem/spem-tele/` worktree). TELE is already live handling the channel ahead of the full restructure (see `tests-local/plan-worktree-restructure.md` P8c). TELE carries one piece of agent-specific tooling, **blackout detection**: on boot it warns when a laptop sleep/wake gap may have flushed Telegram's 24-hour message queue on reconnect. The mechanism, the as-yet-unwired boot read-back, and the cutover auto-memory question live in the plan. Update this bullet and § Locking during P9 of the worktree restructure; see `tests-local/plan-worktree-restructure.md`.
-- **Locking** — `lock.py`, `agent-locks.json`, `agent-locks.json.filelock`. Lock-discipline rules surface in nearly every mutating method. See § Locking Mechanism.
+- **Locking** — `lock.py`, `spem-lock.json`, `spem-lock.json.filelock`. Lock-discipline rules surface in nearly every mutating method. See § Locking Mechanism.
 - **GitHub CLI** — `_gh_runner.py`, `gh_project_helper.py`, `gh_safe_post.py`, `workbench_cache.py`, `gh_queue.py`. Consumed by ticket, specify, work, publish, redo-pr, item, mark, ticket-status, branch-tidy, board_stats. See § GitHub CLI Subsystem.
 - **Session continuity** — handover, bye, recover, recover-search; `recover_extract.py`, `session_parse.py`, `session_summary.py`, `context.py`, `compaction_check.py`; `HANDOVER-<AGENT>.md`; lock-claim-as-checkpoint. See § Session continuity.
 - **Wiki sync** — `wiki/` repo, `update_wiki.py`, `apply_board_status.py`; source-vs-mirror rules; wiki-native pages (Home, Sidebar, Footer, refactor-*). See § Wiki.
@@ -544,7 +544,7 @@ The wiki is a separate git repository at `wiki/`, cloned from `wainwright1000/sp
 
 The workspace lock prevents concurrent agents from corrupting shared state.
 
-**Script:** `scripts/lock.py`
+**Script:** `~/.local/bin/lock.py`
 
 - `lock.py claim <AGENT> <branch> --method <m> --step "<n Title>"` — unified
   claim entry point. Three outcomes: lock free → claim, exit 0; held by
@@ -750,14 +750,14 @@ rules depend on.
 
 ### Atomicity
 
-All read-modify-write operations on `agent-locks.json` are serialised
+All read-modify-write operations on `spem-lock.json` are serialised
 through an OS-level exclusive lock on a sibling `<path>.filelock` file
 (stdlib `msvcrt` on Windows, `fcntl` on Unix). The filelock is held only
 around each individual transaction; polling between transactions does
 not hold it. This makes concurrent `claim` attempts safe even under
 sub-second polling overlap.
 
-### agent-locks.json schema
+### spem-lock.json schema
 
 - `agent_lock` — active lock record (`agent`, `branch`, `method`, `step`)
   while held; absent when free.
@@ -810,7 +810,7 @@ Control).
 - Do not run `create-copilot` on two agents simultaneously.
 - Do not run `revise-user-skill` on two agents simultaneously.
 
-**Agent locks:** `tests-local/agent-locks.json` records which agent holds
+**Agent locks:** `~/.local/share/agents/spem-lock.json` records which agent holds
 which resource lock. `sync_tools.py` claims the `agent_lock` before
 running and releases it on exit.
 

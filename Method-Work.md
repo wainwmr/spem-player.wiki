@@ -87,7 +87,7 @@ Run `method-sync.md` to bring `main` level with `origin/main`.
 ### 6. Create branch
 
 ```console
-python scripts/lock.py claim <AGENT> <branch> --method work --step "6 Create branch"
+python ~/.local/bin/lock.py claim <AGENT> <branch> --method work --step "6 Create branch"
 git checkout -b <branch> origin/main
 ```
 
@@ -97,7 +97,7 @@ is created and held for the rest of the implementation.
 ### 7. Prepare board
 
 ```console
-python scripts/lock.py update <AGENT> --step "7 Prepare board" --from-step "6 Create branch" --to-step "7 Prepare board"
+python ~/.local/bin/lock.py update <AGENT> --step "7 Prepare board" --from-step "6 Create branch" --to-step "7 Prepare board"
 ```
 
 Run `ensure-fields` (`method-ensure-board-fields.md`) for the ticket; infer
@@ -107,7 +107,7 @@ Progress. If bundling, move the bundled tickets too.
 ### 8. Write tests (red)
 
 ```console
-python scripts/lock.py update <AGENT> --step "8 Write tests" --from-step "7 Prepare board" --to-step "8 Write tests"
+python ~/.local/bin/lock.py update <AGENT> --step "8 Write tests" --from-step "7 Prepare board" --to-step "8 Write tests"
 ```
 
 Write the tests per Bob's guidance. Run them and confirm they fail. For UI,
@@ -117,19 +117,19 @@ state, keyboard shortcuts. Run `npm run build:ohm` first if the tests import
 the Ohm grammar bundle.
 
 After each test file you write, pulse the lock label (see "Pulsing within
-a multi-file step" in the intro): `python scripts/lock.py update <AGENT>
+a multi-file step" in the intro): `python ~/.local/bin/lock.py update <AGENT>
 --step "8 Write tests <filename>"`.
 
 ### 9. Write the fix
 
 ```console
-python scripts/lock.py update <AGENT> --step "9 Write fix" --from-step "8 Write tests" --to-step "9 Write fix"
+python ~/.local/bin/lock.py update <AGENT> --step "9 Write fix" --from-step "8 Write tests" --to-step "9 Write fix"
 ```
 
 Write the minimal code to make the failing tests pass.
 
 After each file you edit, pulse the lock label (see the intro):
-`python scripts/lock.py update <AGENT> --step "9 Write fix <filename>"`.
+`python ~/.local/bin/lock.py update <AGENT> --step "9 Write fix <filename>"`.
 
 ### 10. Rerun tests (green)
 
@@ -144,7 +144,7 @@ to step 9 with the regression test as the new red).
 #### 10a. Tight-loop test
 
 ```console
-python scripts/lock.py update <AGENT> --step "10a Tight test" --from-step "9 Write fix" --to-step "10a Tight test"
+python ~/.local/bin/lock.py update <AGENT> --step "10a Tight test" --from-step "9 Write fix" --to-step "10a Tight test"
 npx vitest run <changed-file>
 ```
 
@@ -161,7 +161,7 @@ position.
 #### 10b. Full unit tests
 
 ```console
-python scripts/lock.py update <AGENT> --step "10b Full unit" --from-step "10a Tight test" --to-step "10b Full unit"
+python ~/.local/bin/lock.py update <AGENT> --step "10b Full unit" --from-step "10a Tight test" --to-step "10b Full unit"
 npm run test:unit
 ```
 
@@ -170,7 +170,7 @@ Catches unit-test regressions outside the affected file. Fast (~10–30s).
 #### 10c. Full CI gate
 
 ```console
-python scripts/lock.py update <AGENT> --step "10c Full CI" --from-step "10b Full unit" --to-step "10c Full CI"
+python ~/.local/bin/lock.py update <AGENT> --step "10c Full CI" --from-step "10b Full unit" --to-step "10c Full CI"
 npm run ci
 ```
 
@@ -196,7 +196,7 @@ for the mechanism and the note about non-byte-identical rebuilds.
 #### 10d. Integration tests (conditional)
 
 ```console
-python scripts/lock.py update <AGENT> --step "10d Integration" --from-step "10c Full CI" --to-step "10d Integration"
+python ~/.local/bin/lock.py update <AGENT> --step "10d Integration" --from-step "10c Full CI" --to-step "10d Integration"
 npm run test:integration
 ```
 
@@ -216,7 +216,7 @@ binaries must be installed).
 ### 11. Commit
 
 ```console
-python scripts/lock.py update <AGENT> --step "11 Commit" --from-step "<10c Full CI or 10d Integration>" --to-step "11 Commit"
+python ~/.local/bin/lock.py update <AGENT> --step "11 Commit" --from-step "<10c Full CI or 10d Integration>" --to-step "11 Commit"
 ```
 
 Use `10c Full CI` if 10d was skipped (change did not touch build paths);
@@ -230,9 +230,9 @@ If bundling, loop steps 8 to 11 for each bundled ticket.
 ### 12. Return to main and release the lock
 
 ```console
-python scripts/lock.py update <AGENT> --step "12 Release" --from-step "11 Commit" --to-step "12 Release"
+python ~/.local/bin/lock.py update <AGENT> --step "12 Release" --from-step "11 Commit" --to-step "12 Release"
 git checkout main
-python scripts/lock.py release
+python ~/.local/bin/lock.py release
 ```
 
 This step is load-bearing. It maintains the **Lock-FREE-on-main between

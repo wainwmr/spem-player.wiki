@@ -156,13 +156,13 @@ in a code commit.
    First, check and report current state:
 
    ```console
-   python scripts/lock.py status
+   python ~/.local/bin/lock.py status
    ```
 
    Then claim:
 
    ```console
-   python scripts/lock.py claim <AGENT> wiki --method investigate --step "9 Commit report"
+   python ~/.local/bin/lock.py claim <AGENT> wiki --method investigate --step "9 Commit report"
    ```
 
    Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT).
@@ -173,7 +173,7 @@ in a code commit.
    ```
 
    ```console
-   python scripts/lock.py release
+   python ~/.local/bin/lock.py release
    ```
 
 10. **Update HANDOVER.** Note the investigation item number, the conclusion

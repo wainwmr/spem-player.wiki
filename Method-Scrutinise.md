@@ -210,7 +210,7 @@ For each Fix-now: one commit. Where the edit touches tracked source on a
 feature branch, claim the lock around the write:
 
 ```console
-python scripts/lock.py claim <AGENT> <branch> --method scrutinise --step "8 Fix-now <slug>"
+python ~/.local/bin/lock.py claim <AGENT> <branch> --method scrutinise --step "8 Fix-now <slug>"
 ```
 
 Edit, commit, release. For changes to excluded paths (`tests-local/`,

@@ -377,7 +377,7 @@ python ~/spem-tools/sync_tools.py --auto-commit --agent <AGENT>
 - `--dry-run` — preview without writing
 - `--force` — overwrite despite conflicts
 - `--auto-commit` — commit if changes detected
-- `--agent` — agent name recorded in `tests-local/agent-locks.json` during the sync
+- `--agent` — agent name recorded in `~/.local/share/agents/spem-lock.json` during the sync
   lock. Always pass this; omitting it logs the claim as "unknown".
   Use `CLAUDE`, `KIMI`, or `COPILOT` — whichever you are.
 
@@ -736,7 +736,7 @@ before proceeding.
 ### Claim a lock
 
 ```console
-python scripts/lock.py claim <AGENT> <branch> --method <method-name> --step "<n Title>" --interval 1 --timeout 290
+python ~/.local/bin/lock.py claim <AGENT> <branch> --method <method-name> --step "<n Title>" --interval 1 --timeout 290
 ```
 
 Arguments:
@@ -767,7 +767,7 @@ was lost to a shell kill) or never granted. Always disambiguate by
 running:
 
 ```console
-python scripts/lock.py status
+python ~/.local/bin/lock.py status
 ```
 
 If the holder is yourself, you have the lock; proceed and release
@@ -782,7 +782,7 @@ Inside long lock windows (`work`, `redo-pr`, `publish`, `publish-merge`,
 numbered step** is:
 
 ```console
-python scripts/lock.py update <AGENT> --step "<n Title>" --from-step "<n-1 Title>" --to-step "<n Title>"
+python ~/.local/bin/lock.py update <AGENT> --step "<n Title>" --from-step "<n-1 Title>" --to-step "<n Title>"
 ```
 
 `--from-step` is the step-transition assertion (see below). Always
@@ -872,7 +872,7 @@ should pass `--from-step` on every update.
 ### Release on exit
 
 ```console
-python scripts/lock.py release
+python ~/.local/bin/lock.py release
 ```
 
 Idempotent. Safe to call even if this agent does not currently hold
@@ -956,7 +956,7 @@ The wait IS the work — and once it returns, finish the step list.
 
 ### Shell timeout for claim calls
 
-When you spawn a shell to run `python scripts/lock.py claim`, set the
+When you spawn a shell to run `python ~/.local/bin/lock.py claim`, set the
 shell's timeout to **300s** (the maximum a Kimi foreground shell
 allows). `lock.py`'s own internal timeout is 290s, and the ~10s gap
 lets `lock.py` print its clean timeout message and narration before the
@@ -1097,7 +1097,7 @@ should surface the relevant rule if the user is about to violate it.
 2. **Do not run `sync` on two agents simultaneously.** Concurrent
    rebases and force-pushes to `fork` will conflict. Technical guard:
    `sync_tools.py` claims the `agent_lock` in
-   `tests-local/agent-locks.json` via `lock.py` before running and
+   `~/.local/share/agents/spem-lock.json` via `lock.py` before running and
    releases it on exit. If another agent holds the lock,
    `sync_tools.py` blocks.
 3. **Do not run `create-copilot` on two agents simultaneously.** Last

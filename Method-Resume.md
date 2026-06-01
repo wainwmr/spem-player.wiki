@@ -20,7 +20,7 @@ the PR's head branch (`gh pr view <NNN> --repo wainwmr/spem-player --json
 headRefName`). If the glob matches more than one branch, ask the user which.
 
 ```console
-python scripts/lock.py claim <AGENT> <branch> --method resume --step "2 Claim and check out"
+python ~/.local/bin/lock.py claim <AGENT> <branch> --method resume --step "2 Claim and check out"
 git checkout <branch>
 ```
 

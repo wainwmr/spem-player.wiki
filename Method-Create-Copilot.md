@@ -26,16 +26,16 @@ The copilot instructions should stay as close to the source material as possible
 
 ## Guard
 
-If `scripts/lock.py` exists, check and report current state:
+If `~/.local/bin/lock.py` exists, check and report current state:
 
 ```console
-python scripts/lock.py status
+python ~/.local/bin/lock.py status
 ```
 
 Then claim the agent lock:
 
 ```console
-python scripts/lock.py claim <AGENT> main --method create-copilot --step "1 Guard"
+python ~/.local/bin/lock.py claim <AGENT> main --method create-copilot --step "1 Guard"
 ```
 
 This blocks until the lock is free (~10-minute timeout, default 590s).
@@ -44,17 +44,17 @@ If it times out, stop and tell the user. If it succeeds, proceed.
 After writing `~/.github/copilot-instructions.md` (step 6 of the interactive protocol):
 
 ```console
-python scripts/lock.py release
+python ~/.local/bin/lock.py release
 ```
 
-If `scripts/lock.py` does not exist, skip this guard entirely.
+If `~/.local/bin/lock.py` does not exist, skip this guard entirely.
 
 ## Sources
 
-If `scripts/lock.py` exists:
+If `~/.local/bin/lock.py` exists:
 
 ```console
-python scripts/lock.py update <AGENT> --step "2 Read sources" --from-step "1 Guard"
+python ~/.local/bin/lock.py update <AGENT> --step "2 Read sources" --from-step "1 Guard"
 ```
 
 If `AGENTS.md` does not exist, bail — this method cannot run without it.
@@ -70,10 +70,10 @@ Read all of these before proceeding:
 
 ## Preparation
 
-If `scripts/lock.py` exists:
+If `~/.local/bin/lock.py` exists:
 
 ```console
-python scripts/lock.py update <AGENT> --step "3 Map sections" --from-step "2 Read sources"
+python ~/.local/bin/lock.py update <AGENT> --step "3 Map sections" --from-step "2 Read sources"
 ```
 
 1. List the current h2 and h3 sections in each source file.
@@ -161,12 +161,12 @@ At the start of every user turn, before using any other tool, run python ~/.loca
 
 ## Interactive protocol
 
-All `python scripts/lock.py` calls in this section are conditional on
-`scripts/lock.py` existing. If it does not exist, skip those lines and
+All `python ~/.local/bin/lock.py` calls in this section are conditional on
+`~/.local/bin/lock.py` existing. If it does not exist, skip those lines and
 proceed.
 
 ```console
-python scripts/lock.py update <AGENT> --step "4 Walk through sections" --from-step "3 Map sections"
+python ~/.local/bin/lock.py update <AGENT> --step "4 Walk through sections" --from-step "3 Map sections"
 ```
 
 ### Yield while waiting for user input
@@ -201,7 +201,7 @@ Skip the yield only if the session is observably the only agent active
 5. After all sections are confirmed, update the lock and assemble the file:
 
    ```console
-   python scripts/lock.py update <AGENT> --step "5 Write file" --from-step "4 Walk through sections"
+   python ~/.local/bin/lock.py update <AGENT> --step "5 Write file" --from-step "4 Walk through sections"
    ```
 
    (If you yielded between sections via per-section reclaims,

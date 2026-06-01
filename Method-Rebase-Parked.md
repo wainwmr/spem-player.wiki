@@ -22,13 +22,13 @@ notifications.
 - Claim the workspace. First, check and report current state:
 
   ```console
-  python scripts/lock.py status
+  python ~/.local/bin/lock.py status
   ```
 
   Then claim:
 
   ```console
-  python scripts/lock.py claim <AGENT> main --method rebase-parked --step "0 Pre-flight"
+  python ~/.local/bin/lock.py claim <AGENT> main --method rebase-parked --step "0 Pre-flight"
   ```
 
   Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT).
@@ -86,7 +86,7 @@ document as you go.
 #### 3a. Checkout
 
 ```console
-python scripts/lock.py update <AGENT> --step "3a Checkout <branch>" --from-step "0 Pre-flight" --to-step "3a Checkout <branch>"
+python ~/.local/bin/lock.py update <AGENT> --step "3a Checkout <branch>" --from-step "0 Pre-flight" --to-step "3a Checkout <branch>"
 git checkout <branch>
 ```
 
@@ -97,7 +97,7 @@ subsequent branches, the prior loop iteration ended with step 3e, so
 #### 3b. Rebase
 
 ```console
-python scripts/lock.py update <AGENT> --step "3b Rebase <branch>" --from-step "3a Checkout <branch>" --to-step "3b Rebase <branch>"
+python ~/.local/bin/lock.py update <AGENT> --step "3b Rebase <branch>" --from-step "3a Checkout <branch>" --to-step "3b Rebase <branch>"
 git rebase origin/main
 ```
 
@@ -119,7 +119,7 @@ If the rebase exits non-zero:
 #### 3c. Squash (if a squash candidate in Step 2)
 
 ```console
-python scripts/lock.py update <AGENT> --step "3c Squash <branch>" --from-step "3b Rebase <branch>" --to-step "3c Squash <branch>"
+python ~/.local/bin/lock.py update <AGENT> --step "3c Squash <branch>" --from-step "3b Rebase <branch>" --to-step "3c Squash <branch>"
 git reset --soft origin/main
 git commit -m "<agreed commit message>"
 ```
@@ -135,7 +135,7 @@ conventional commit format used by the project (`feat:`, `fix:`,
 #### 3d. Push
 
 ```console
-python scripts/lock.py update <AGENT> --step "3d Push <branch>" --from-step "3c Squash <branch>" --to-step "3d Push <branch>"
+python ~/.local/bin/lock.py update <AGENT> --step "3d Push <branch>" --from-step "3c Squash <branch>" --to-step "3d Push <branch>"
 git push --force-with-lease origin <branch>
 ```
 
@@ -158,7 +158,7 @@ If more branches remain, update the step so peers can see your progress
 through the loop:
 
 ```console
-python scripts/lock.py update <AGENT> --step "3e Next branch" --from-step "3d Push <branch>" --to-step "3e Next branch"
+python ~/.local/bin/lock.py update <AGENT> --step "3e Next branch" --from-step "3d Push <branch>" --to-step "3e Next branch"
 ```
 
 `update --step` is an in-place label update; it does not yield. Peers
@@ -181,7 +181,7 @@ For each branch that aborted with conflicts during step 3, in order:
    step 3 ran to completion; pass `--from-step "3e Next branch"` if
    step 3 produced conflicts mid-loop, otherwise the prior step is
    whichever ran last):
-   `python scripts/lock.py update <AGENT> --step "5 Resolve <branch>" --from-step "3e Next branch" --to-step "5 Resolve <branch>"`.
+   `python ~/.local/bin/lock.py update <AGENT> --step "5 Resolve <branch>" --from-step "3e Next branch" --to-step "5 Resolve <branch>"`.
 2. Restart the rebase:
    `git checkout <branch>; git rebase origin/main`.
 3. Read both sides of each conflicting hunk — what the parked branch
@@ -227,7 +227,7 @@ Report to the user:
 Release the workspace:
 
 ```console
-python scripts/lock.py release
+python ~/.local/bin/lock.py release
 ```
 
 ## Error handling

@@ -26,9 +26,9 @@ see ARCH.md § PR parking lifecycle.
   since it writes a remote ref):
 
   ```console
-  python scripts/lock.py claim <AGENT> <branch> --method publish-park --step "7b Park"
+  python ~/.local/bin/lock.py claim <AGENT> <branch> --method publish-park --step "7b Park"
   git push fork <branch>
-  python scripts/lock.py release
+  python ~/.local/bin/lock.py release
   ```
 
   `git push` names the branch explicitly; no checkout needed. The
@@ -41,9 +41,9 @@ see ARCH.md § PR parking lifecycle.
 ### 11. Return to main
 
 ```console
-python scripts/lock.py claim <AGENT> <branch> --method publish-park --step "11 Return to main"
+python ~/.local/bin/lock.py claim <AGENT> <branch> --method publish-park --step "11 Return to main"
 git checkout main
-python scripts/lock.py release
+python ~/.local/bin/lock.py release
 ```
 
 Restores the lock-FREE-on-main invariant before the retrospective.
