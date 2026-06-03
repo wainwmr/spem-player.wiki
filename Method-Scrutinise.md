@@ -98,6 +98,11 @@ For each member, look for (for example, not exhaustive):
   never load-bearing state", "State lives in the world".
 - Parallel-but-divergent patterns across cluster members (one method does
   X, another does X' for no recorded reason).
+- Repo-doc review wiring (when a cluster member is `method-work.md`,
+  `method-redo-pr.md`, or `method-publish.md`): `work` step 11 and `redo-pr`
+  6d call `method-sub-doc-review.md` in **update** mode, `publish` step 5
+  calls it in **verify** mode, and the file→doc mapping in `AGENTS-LOCAL.md`
+  § Repo-doc mapping is current against the actual `doc/` set and source tree.
 - Testing adequacy: is the test suite proportional to the risk and surface
   area of the code? Flag both **underspecification** (untested branches,
   missing edge cases, no negative tests) and **overkill** (tests that

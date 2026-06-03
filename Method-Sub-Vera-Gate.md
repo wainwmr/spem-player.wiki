@@ -176,7 +176,7 @@ via a **ref-based local diff**: `git diff origin/main...<branch>` and
 `git show <branch>:<file>`. **Do not use `gh pr diff`**: in redo-pr mode the fixes
 are not pushed until publish-merge (after the gate), so `gh pr diff` reflects the
 stale PR head and the gate would review the wrong code. The ref-based form is
-correct whether the workspace is on `main` or the branch. Wait for all five to
+correct whether the workspace is on your home branch or the branch. Wait for all five to
 complete.
 
 ### 2a. Post the Original Report
@@ -191,7 +191,7 @@ python ~/.local/bin/lock.py claim <AGENT> <branch> --method vera-gate --step "2a
 git checkout <branch>
 git add VERA-NNN-ORIGINAL.md
 git commit -m "chore: add Vera original report for #NNN (cycle K)"
-git checkout main
+git checkout <AGENT>
 python ~/.local/bin/lock.py release
 ```
 
@@ -210,13 +210,13 @@ python ~/.local/bin/lock.py claim <AGENT> <branch> --method vera-gate --step "3 
 git checkout <branch>
 git add VERA-NNN.md
 git commit -m "chore: add Vera synthesis stub for #NNN (cycle K)"
-git checkout main
+git checkout <AGENT>
 python ~/.local/bin/lock.py release
 ```
 
 The `git checkout <branch>` at the start re-enters the feature branch (the
-calling agent left the workspace on `main` per the lock-FREE invariant),
-and the `git checkout main` at the end returns to it before the release.
+calling agent left the workspace on your home branch per the lock-FREE invariant),
+and the `git checkout <AGENT>` at the end returns to it before the release.
 The same pattern is used on every subsequent claim within this method.
 
 Report a summary to the user: total findings by severity.
@@ -294,10 +294,10 @@ python ~/.local/bin/lock.py update <AGENT> --step "5d Update synthesis" --from-s
 ```
 
 Set the finding's Resolution to `addressed (commit <hash>)` in
-`VERA-NNN.md` and commit that. Then return to `main` and release the lock:
+`VERA-NNN.md` and commit that. Then return to your home branch and release the lock:
 
 ```console
-git checkout main
+git checkout <AGENT>
 python ~/.local/bin/lock.py release
 ```
 
@@ -354,7 +354,7 @@ was insufficient — treat it as still open.
    git checkout <branch>
    git rm VERA-NNN.md VERA-NNN-ORIGINAL.md
    git commit -m "chore: Vera gate passed for #NNN (cycle K)"
-   git checkout main
+   git checkout <AGENT>
    python ~/.local/bin/lock.py release
    ```
 
@@ -371,7 +371,7 @@ python ~/.local/bin/lock.py claim <AGENT> <branch> --method vera-gate --step "8 
 git checkout <branch>
 git reset --soft "$(git merge-base origin/main HEAD)"
 git commit -m "<clean conventional-commit message for the ticket>"
-git checkout main
+git checkout <AGENT>
 python ~/.local/bin/lock.py release
 ```
 

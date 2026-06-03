@@ -71,7 +71,7 @@ run `git diff --check` to catch leftover conflict markers. `git status
 
 ### 6. Implement changes
 
-Four sub-steps with `update --step` between them. Each call carries
+Five sub-steps with `update --step` between them. Each call carries
 `--from-step` declaring the step you just finished — the script refuses
 the transition if the lock is not on that step, catching missed
 sub-steps before you can step on a peer's work. See AGENTS-LOCAL §
@@ -120,10 +120,22 @@ Run e2e tests separately if Playwright tests changed.
 intermediate fast-feedback step less valuable, and `npm run ci` runs
 `test:unit` anyway so unit coverage isn't skipped.)
 
-#### 6d. Commit + return to main
+#### 6d. Review repo docs
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "6d Commit" --from-step "6c Full CI" --to-step "6d Commit"
+python ~/.local/bin/lock.py update <AGENT> --step "6d Review repo docs" --from-step "6c Full CI" --to-step "6d Review repo docs"
+```
+
+Run `tests-local/method-sub-doc-review.md` in **update** mode: for each
+`doc/*.md` the rework's changes map to (per `AGENTS-LOCAL.md` § Repo-doc
+mapping), check the whole doc area against reality and edit it to match. Leave
+the edits uncommitted — 6e commits them with the code. If nothing maps, record
+`doc review: not applicable`.
+
+#### 6e. Commit + return to your home branch
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --step "6e Commit" --from-step "6d Review repo docs" --to-step "6e Commit"
 ```
 
 New commits on top — do not amend pushed commits. One commit per
@@ -131,10 +143,10 @@ coherent thought; a `fix:` or `refactor:` prefix, imperative mood. Each push
 to the open PR runs the full CI workflows (a `test` run and the Netlify
 preview deploy), so don't push partial work yourself — let `publish` make the
 single push once the rework is complete. After the final commit, return the
-workspace to `main` and release the lock:
+workspace to your home branch and release the lock:
 
 ```console
-git checkout main
+git checkout <AGENT>
 python ~/.local/bin/lock.py release
 ```
 

@@ -16,7 +16,7 @@ briefing from the artifact.
 python scripts/op.py boot-data [--sync] [--update-status] [--rerank] [--pytest]
 ```
 
-Writes `temp/<AGENT>/startup-data.json` with six data sources:
+Writes `temp/startup-data.json` with six data sources:
 `lock_status`, `workbench`, `mark_activity`, `ticket_status`,
 `branch_tidy`, `bug_hunt_next`. Each source has `ok` and `error`
 fields; one failure does not abort the others. The gather itself runs

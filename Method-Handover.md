@@ -79,7 +79,7 @@ end, the file is left in place for the next session to read and delete at boot.
 
    - What we are currently doing (the active task)
    - What we were doing before that, particularly if those tasks were not fully
-     completed. *Spem:* the **work-stack** (`temp/<AGENT>/work-stack.json`) holds
+     completed. *Spem:* the **work-stack** (`temp/work-stack.json`) holds
      this LIFO chain — confirm it is current rather than re-describing it at
      length; add prose only for nuance the frames cannot carry. *Generic:*
      describe the task stack in prose here.
@@ -105,7 +105,7 @@ end, the file is left in place for the next session to read and delete at boot.
 
      - *Spem project:* do **not** replicate it. The list lives on the Workbench
        (`list`-labelled items) and the resumption breadcrumb in
-       `temp/<AGENT>/work-stack.json`; boot reads both. Just ensure the
+       `temp/work-stack.json`; boot reads both. Just ensure the
        work-stack file is current and note any list curation (promotions,
        relegations, `bl:` blocks) you have not yet applied on the Workbench.
 

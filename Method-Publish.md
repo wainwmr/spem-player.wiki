@@ -51,9 +51,9 @@ unchanged.
   git checkout <branch>
   ```
 
-  Accept either main or the feature branch as the entry state. `work` and
-  `redo-pr` both end on main with the feature branch retained locally
-  (preserving the "lock FREE implies workspace on main" invariant);
+  Accept either your home branch or the feature branch as the entry state. `work` and
+  `redo-pr` both end on your home branch with the feature branch retained locally
+  (preserving the "lock FREE implies workspace on your home branch" invariant);
   publish brings the feature branch back into the working tree here. A
   direct user invocation of `publish` from main is also valid. Any
   other branch on entry is a user mistake — report and ask.
@@ -129,7 +129,7 @@ lock at step 12 before chaining here, so claim fresh:
    `gh issue edit <NNN> --repo wainwmr/spem-player --add-label "Vera"`
 4. `git push --force-with-lease origin <branch>` — push so the capable
    agent can fetch.
-5. `git checkout main` — preserve the lock-FREE-on-main invariant.
+5. `git checkout <AGENT>` — preserve the lock-FREE-on-home-branch invariant.
 6. `python ~/.local/bin/lock.py release`
 7. Report: "Vera invoke for #<NNN>; not Vera-capable on `<AGENT>`. Ticket
    stays In Progress with the Vera label set. Resume with `publish <NNN>`
@@ -163,17 +163,26 @@ If the Area is none of those, skip.
 
 ### 5. Prepare documentation updates
 
-For every file touched on the branch (`git diff --name-only
-origin/main...HEAD`), locate the refactor report(s) in `wiki/` and any
-relevant architecture page. Write the intended updates — timestamps, commit
-hashes, items closed as `Fixed in #NNN`, coverage changes, new sections —
-into the post-merge Workbench item for this ticket ("Post-merge: update docs
-for #NNN"). Find or create that item; there is one per ticket, never a
-duplicate.
+Two kinds of documentation, handled differently.
 
-Do not edit the wiki here. Refactor reports and architecture pages describe
-`main`; the update is applied after the PR merges, by the project-startup
-Workbench review.
+**Repo docs (`doc/*.md`) — verify now.** Run
+`tests-local/method-sub-doc-review.md` in **verify** mode. Repo docs ship in
+this PR, so they must already match the branch — work/redo-pr's "Review repo
+docs" step should have updated them. If the gate finds drift, follow the
+sub-method's verify-mode reconcile: claim the lock and fix it on the branch
+here, or abort back to work/redo-pr if the drift shows the code is wrong.
+
+**Archidocs (refactor reports, architecture pages) — post-merge.** For every
+file touched on the branch (`git diff --name-only origin/main...HEAD`), locate
+the refactor report(s) in `wiki/` and any relevant architecture page. Write the
+intended updates — timestamps, commit hashes, items closed as `Fixed in #NNN`,
+coverage changes, new sections — into the post-merge Workbench item for this
+ticket ("Post-merge: update docs for #NNN"). Find or create that item; there is
+one per ticket, never a duplicate.
+
+Do not edit the wiki here. Refactor reports and architecture pages describe the
+released state; the update is applied after the PR merges, by the
+project-startup Workbench review.
 
 ### 6. Hand off to the conflict gate
 
@@ -285,7 +294,7 @@ After the procedure above completes (with or without a conflict found):
   Workbench item naming the conflict, and runs the closing steps.
 
 Method chaining: invoke the chosen child method immediately. Do not pause
-or ask. The lock is FREE and the workspace is on `main` at this boundary
+or ask. The lock is FREE and the workspace is on your home branch at this boundary
 (per step 6's release).
 
 ## After Mark merges

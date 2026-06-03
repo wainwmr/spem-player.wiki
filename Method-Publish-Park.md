@@ -38,15 +38,15 @@ see ARCH.md § PR parking lifecycle.
   `gh issue edit <NNN> --add-label "pr park" --repo wainwmr/spem-player`.
 - Create a Workbench item: `PR ready: <branch> (#NNN) — conflict with PR #<R_num>`.
 
-### 11. Return to main
+### 11. Return to your home branch
 
 ```console
-python ~/.local/bin/lock.py claim <AGENT> <branch> --method publish-park --step "11 Return to main"
-git checkout main
+python ~/.local/bin/lock.py claim <AGENT> <branch> --method publish-park --step "11 Return to your home branch"
+git checkout <AGENT>
 python ~/.local/bin/lock.py release
 ```
 
-Restores the lock-FREE-on-main invariant before the retrospective.
+Restores the lock-FREE-on-home-branch invariant before the retrospective.
 
 ### 12. Retrospective
 

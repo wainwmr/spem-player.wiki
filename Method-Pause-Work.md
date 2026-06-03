@@ -3,7 +3,7 @@ pause work
 ```
 
 Suspend an active work session: commit any work in progress, return to
-`main`, and release the workspace lock. Return later with the `resume`
+your home branch, and release the workspace lock. Return later with the `resume`
 command.
 
 ## Steps
@@ -20,10 +20,10 @@ git commit -m "WIP: <brief description of work in progress>"
 The `WIP:` prefix marks the commit for amendment before publish. If the tree
 is already clean, skip; do not create an empty commit.
 
-### 2. Return to main
+### 2. Return to your home branch
 
 ```console
-git checkout main
+git checkout <AGENT>
 ```
 
 ### 3. Release the lock

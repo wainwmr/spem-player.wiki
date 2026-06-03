@@ -33,7 +33,7 @@ Document stewards:
 
 Repository documents:
 
-- `AGENTS-LOCAL.md` — local agent instructions. **Read in full** (~1,650
+- `~/Spem/AGENTS-LOCAL.md` — local agent instructions. **Read in full** (~1,650
   lines); this is the one most often read only partially.
 - `tests-local/ARCH.md` — local tooling architecture.
 - `doc/CONTRIBUTING.md` — board workflow, ticket lifecycle, PR process.

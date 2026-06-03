@@ -10,10 +10,10 @@ This method handles the bootstrap process.
 
 1. Read the following **in full, not as a reference**.
 
-   If `AGENTS.md` does not exist, bail — this method cannot run without it.
+   If `~/Spem/AGENTS.md` does not exist, bail — this method cannot run without it.
 
-   - `AGENTS.md`
-   - `AGENTS-LOCAL.md` (if it exists)
+   - `~/Spem/AGENTS.md`
+   - `~/Spem/AGENTS-LOCAL.md` (if it exists)
    - `tests-local/ARCH.md` (if it exists)
    - `doc/CONTRIBUTING.md` (if it exists)
    - `tests-local/method-bug-hunt-4-classify.md` (if it exists)
@@ -42,59 +42,29 @@ This method handles the bootstrap process.
      Exit 0: run `python ~/.local/bin/reinject_telegram_diaglog.py --quiet`.
      Exit non-zero (or no matrix): skip silently.
 
-4. Check stored credentials for external services.
+4. Load the Telegram comms skill (TELE only).
+
+   The Telegram-hosting agent has operating rules — channel etiquette, the
+   typing cue, the context-usage marker, reticence with Mark in the group —
+   that the other agents must not carry. Gate on the same capability as the
+   reinject above:
+
+   ```console
+   python ~/.local/bin/capability.py <AGENT> owns-telegram-channel
+   ```
+
+   Exit 0: read `.claude/skills/telegram-comms/SKILL.md` **in full** (as with
+   the skills in step 2) and follow it for the session. Exit non-zero (or no
+   matrix): skip silently.
+
+5. Check stored credentials for external services.
 
    - On Windows: query the Windows Credential Manager via `git credential fill`.
    - Report what tokens are available (e.g. GitHub PAT for which user).
 
-5. Check whether the workspace is a git repo.
+6. Check whether the workspace is a git repo.
 
    - Report repo name, current branch, and origin.
-
-6. Report briefly.
-
-   - Summarise findings in one or two sentences per check.
-   - Expand only if something requires attention.
-   - **Surface the agent's reasoning/effort setting prominently** if
-     this agent can read its own effort setting. Gate the probe via
-     the capability matrix (`~/.local/share/agents/capabilities.json`,
-     accessed through `~/.local/bin/capability.py`):
-
-     ```console
-     python ~/.local/bin/capability.py <AGENT> can-see-effort-level
-     ```
-
-     Exit 0: probe the candidate config locations the running agent
-     knows about (e.g. `~/.claude/settings.json` with field
-     `effortLevel` and/or `fastMode`, or any equivalent the agent is
-     aware of). Report what you find. The UI indicator is often hidden
-     behind a flap and easy to leave in an unintended state, so
-     showing it on every boot is valuable.
-
-     Exit non-zero: skip silently. Exit 2 indicates the matrix file
-     is missing — also skip silently in that case (bootstrap path on
-     a fresh setup that has not yet populated the matrix).
-
-   - **Surface current conversation context usage** if this agent can
-     read its own context usage. Gate the probe the same way:
-
-     ```console
-     python ~/.local/bin/capability.py <AGENT> can-see-context-usage
-     ```
-
-     Exit 0: invoke `python ~/.local/bin/context.py --agent <AGENT>` and
-     surface its output. The agent runs in a finite token window and has
-     no intrinsic introspection of where it is in that window, so this is
-     useful at boot to know how much room is left before handover or
-     compaction.
-
-     Exit non-zero (or no matrix): skip silently.
-
-   - **Self-check before handing back:** the boot report has two
-     required sections, this environment summary AND the session-history
-     block produced by step 9. If you have presented one without the
-     other, the report is incomplete. Run step 9 before declaring boot
-     done.
 
 7. Copilot compaction-tracking initialisation.
 
@@ -116,28 +86,48 @@ This method handles the bootstrap process.
 
    - Note whether the file exists. Do not skip subsequent steps.
    - Also read your work-stack breadcrumb if it exists
-     (`temp/<AGENT>/work-stack.json`) and print it ("you were N deep: …") as the
+     (`temp/work-stack.json`) and print it ("you were N deep: …") as the
      pop-reminder. Read-if-exists: a no-op where there is no work-stack. See
      `tests-local/method-stack.md`.
 
 9. Session history awareness.
 
    Orient yourself on what has happened across the agents working in this
-   project since yesterday. Read the prompts and responses (not thinking,
-   not tool calls) from Claude, Kimi, and Copilot for the window from
-   05:00 the previous day to now, filtered to the current project.
-   `session_summary.py` performs exactly that read:
+   project **since your last boot**. Read the prompts and responses (not
+   thinking, not tool calls) from Claude, Kimi, and Copilot, filtered to the
+   current project.
+
+   The window starts at your own last-boot watermark, floored at 05:00 the
+   previous day — so a first boot or a long gap still shows the familiar
+   window and never dumps weeks. `boot_marker.py` holds the per-agent
+   watermark; `session_summary.py` does the read:
 
    ```console
-   python ~/.local/bin/session_summary.py
+   # Bash
+   marker=$(python ~/.local/bin/boot_marker.py read <AGENT>)
+   python ~/.local/bin/session_summary.py --start "$marker"
+
+   # PowerShell
+   $marker = python $env:USERPROFILE/.local/bin/boot_marker.py read <AGENT>
+   python $env:USERPROFILE/.local/bin/session_summary.py --start $marker
    ```
 
-   Read its output to orient yourself; do not reproduce it in your reply.
+   Read the summary to orient yourself; do not reproduce it in your reply.
    Then say, in a sentence or so, what happened in that period. What is
    worth mentioning, and how you put it, is your call.
 
-   (Vera and Tele run from sibling worktrees `session_summary.py` does not
-   yet read; extending it to cover them is tracked separately.)
+   Only **after** you have produced the summary, advance your watermark so the
+   next boot starts from here. Advance-last is deliberate: if boot fails before
+   this point the watermark is untouched and the window simply re-shows.
+
+   ```console
+   python ~/.local/bin/boot_marker.py bump <AGENT>
+   ```
+
+   (The watermark above fixes the *window*; *coverage* — gathering the whole
+   project family across all agent identities, Vera and Tele included — is now
+   handled by `session_summary.py` via `session_parse.py`'s family helpers and
+   the `actual-agent` identity→format map (Workbench Item #341).)
 
 10. If a handover was found: reconcile it against the session log.
     Run `recover_extract.py` in default compaction audit mode to find the
@@ -164,3 +154,49 @@ This method handles the bootstrap process.
     Summarise the handover to the user: what was in progress, the proposed
     next action, and any flags. Do not begin execution of any of the tasks
     mentioned until the user has given explicit instruction to proceed.
+
+11. Report briefly.
+
+    - Summarise findings from steps 3–6 and 9–10 in one or two sentences per
+      check.
+
+    - Expand only if something requires attention.
+    - **Surface the agent's reasoning/effort setting prominently** if
+      this agent can read its own effort setting. Gate the probe via
+      the capability matrix (`~/.local/share/agents/capabilities.json`,
+      accessed through `~/.local/bin/capability.py`):
+
+      ```console
+      python ~/.local/bin/capability.py <AGENT> can-see-effort-level
+      ```
+
+      Exit 0: probe the candidate config locations the running agent
+      knows about (e.g. `~/.claude/settings.json` with field
+      `effortLevel` and/or `fastMode`, or any equivalent the agent is
+      aware of). Report what you find. The UI indicator is often hidden
+      behind a flap and easy to leave in an unintended state, so
+      showing it on every boot is valuable.
+
+      Exit non-zero: skip silently. Exit 2 indicates the matrix file
+      is missing — also skip silently in that case (bootstrap path on
+      a fresh setup that has not yet populated the matrix).
+
+    - **Surface current conversation context usage** if this agent can
+      read its own context usage. Gate the probe the same way:
+
+      ```console
+      python ~/.local/bin/capability.py <AGENT> can-see-context-usage
+      ```
+
+      Exit 0: invoke `python ~/.local/bin/context.py --agent <AGENT>` and
+      surface its output. The agent runs in a finite token window and has
+      no intrinsic introspection of where it is in that window, so this is
+      useful at boot to know how much room is left before handover or
+      compaction.
+
+      Exit non-zero (or no matrix): skip silently.
+
+    - **Self-check before handing back:** the boot report has two
+      required sections — the environment summary (steps 3–6) and the
+      session-history block (step 9). Verify both are present before
+      declaring boot done.

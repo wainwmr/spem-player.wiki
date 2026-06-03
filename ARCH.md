@@ -63,8 +63,8 @@ genuine skips.
 Claim the workspace lock immediately before mutating; release immediately
 after. No method holds the lock across a stop, a yield, a handoff, or a
 user-input wait. **Between methods the lock is free and the workspace is
-on `main`** — every method ends in that state and every method claims
-fresh. The queue, `pause-work`, lock-FREE-on-main-between-methods, and
+on your home branch (`<AGENT>`)** — every method ends in that state and every method claims
+fresh. The queue, `pause-work`, lock-FREE-on-home-branch-between-methods, and
 the unified-claim auto-release on same-agent re-claim make this
 discipline cheap and recoverable; they do not replace it.
 
@@ -126,6 +126,25 @@ is neither premature nor lost.
 is for current-system updates discovered during specification or bug-hunt; it
 does not handle post-merge updates. The project-startup Workbench review applies
 the item to the wiki once the ticket closes.
+
+### Repo docs vs archidocs
+
+Two documentation tiers, updated on different clocks because they live in
+different repositories.
+
+- **Repo docs** (`doc/*.md`) are version-controlled beside the code they
+  describe, so they merge atomically with it: they are updated **on the
+  branch, in the same PR**. The repo-doc review (`method-sub-doc-review.md`)
+  enforces this — `work` step 11 and `redo-pr` 6d run it in update mode,
+  `publish` step 5 in verify mode. The file-to-doc mapping lives in
+  `AGENTS-LOCAL.md` § Repo-doc mapping.
+- **Archidocs** (refactor reports, architecture pages) live in the separate
+  `wiki/` repository and cannot merge atomically with code; they describe the
+  released state and are updated **post-merge** via the Workbench `Meta/doc`
+  item, per the principle above.
+
+The test is the repository, not the content: same repo as the code means it
+travels in the PR; separate repo means post-merge.
 
 ### A plan is not long-term documentation
 
@@ -195,14 +214,42 @@ world is fungible, what lives only in one agent's context is perishable.
 todo-specific machinery — the shortlist, dashboard, and work-stack artifacts —
 lives in `tests-local/plan-todo-handover-redesign.md`, not here.)
 
+### Origin carries live PRs; parked branches live on fork
+
+A feature branch triggers builds only while it has an open PR. CI runs on
+`push` to `main` and on `pull_request` to `main`, so a push to any other branch
+with no open PR builds nothing. Build-safety is a property of the PR, not of
+the remote the branch sits on.
+
+That licenses a legibility convention: keep `origin` feature heads to active PRs
+only, and push parked or preserved branches to `fork` (and keep them local),
+never `origin`. The `origin` branch list then reads as a census of live work:
+every head is `main` or an open PR. Parking a branch for any reason means close
+(or never open) the PR, push the branch to `fork`, drop the `origin` head, and
+keep it local. See § PR parking lifecycle.
+
 ## Ecosystems
 
 The local tooling has two organising axes. **Functional groups** (vertical) follow the stages of work: Session, Ticket Workflow, Inspection, Tooling. **Ecosystems** (horizontal) are cross-cutting concerns that several methods and scripts consume. The functional groups appear as sections below (Startup, Workflow Methods, Bug Hunt System). The horizontal ecosystems are listed here and detailed in the sections that follow. A piece of code is typically interested in one vertical group and one or more horizontal ecosystems; the mapping is thematic, not strict.
 
-- **Agents** — the roster of automated workers that operate this repo. Three are active on `main`: **CLAUDE**, **KIMI**, **COPILOT** (see `~/.local/share/agents/capabilities.json` for the per-agent capability matrix). All three share one working tree (`~/Spem`), serialised by the lock, and re-derive state from the world rather than memory. Two more are being brought up via the worktree restructure: **VERA** (a dedicated worktree for the pre-publish gate, today run in-process by the publishing agent) and **TELE** (a standalone Claude hosting the Telegram channel, run outside VS Code from the `~/Spem/spem-tele/` worktree). TELE is already live handling the channel ahead of the full restructure (see `tests-local/plan-worktree-restructure.md` P8c). TELE carries one piece of agent-specific tooling, **blackout detection**: on boot it warns when a laptop sleep/wake gap may have flushed Telegram's 24-hour message queue on reconnect. The mechanism, the as-yet-unwired boot read-back, and the cutover auto-memory question live in the plan. Update this bullet and § Locking during P9 of the worktree restructure; see `tests-local/plan-worktree-restructure.md`.
+- **Agents** — the roster of automated workers that operate this repo.
+  Five agents operate across dedicated worktrees: **CLAUDE**
+  (`spem-claude`), **KIMI** (`spem-kimi`), **COPILOT**
+  (`spem-copilot`), **VERA** (`spem-vera`), and **TELE**
+  (`spem-tele`). See `~/.local/share/agents/capabilities.json` for the
+  per-agent capability matrix. Each worktree is isolated; coordination
+  is via the workspace lock and the method files. TELE is already live
+  handling the channel ahead of the full restructure (see
+  `tests-local/plan-worktree-restructure.md` P8c). TELE carries one
+  piece of agent-specific tooling, **blackout detection**: on boot it
+  warns when a laptop sleep/wake gap may have flushed Telegram's
+  24-hour message queue on reconnect. The mechanism, the as-yet-unwired
+  boot read-back, and the cutover auto-memory question live in the plan.
+  Update this bullet and § Locking during P9 of the worktree
+  restructure; see `tests-local/plan-worktree-restructure.md`.
 - **Locking** — `lock.py`, `spem-lock.json`, `spem-lock.json.filelock`. Lock-discipline rules surface in nearly every mutating method. See § Locking Mechanism.
 - **GitHub CLI** — `_gh_runner.py`, `gh_project_helper.py`, `gh_safe_post.py`, `workbench_cache.py`, `gh_queue.py`. Consumed by ticket, specify, work, publish, redo-pr, item, mark, ticket-status, branch-tidy, board_stats. See § GitHub CLI Subsystem.
-- **Session continuity** — handover, bye, recover, recover-search; `recover_extract.py`, `session_parse.py`, `session_summary.py`, `context.py`, `compaction_check.py`; `HANDOVER-<AGENT>.md`; lock-claim-as-checkpoint. See § Session continuity.
+- **Session continuity** — handover, bye, recover, recover-search; `recover_extract.py`, `session_parse.py`, `session_summary.py`, `boot_marker.py`, `context.py`, `compaction_check.py`; `HANDOVER-<AGENT>.md`; lock-claim-as-checkpoint. See § Session continuity.
 - **Wiki sync** — `wiki/` repo, `update_wiki.py`, `apply_board_status.py`; source-vs-mirror rules; wiki-native pages (Home, Sidebar, Footer, refactor-*). See § Wiki.
 - **Spem-tools backup** — `~/spem-tools` repo, `sync_tools.py`, `.git/info/exclude` as effective manifest, `agent_lock` guarding concurrent sync. See § Spem-tools Repository.
 - **Local Python testing** — `scripts/test/`, `~/.local/bin/` test files, `conftest.py`, `test-new-script.md` checklist, `check_encoding.py`. See § Local Python Testing.
@@ -229,7 +276,7 @@ The startup sequence has two layers: **boot** (cross-project) and **project star
 **Project startup** (`tests-local/method-project-startup.md`):
 
 1. Gather: `python scripts/op.py boot-data` writes
-   `temp/<AGENT>/startup-data.json` with six read-only data sources
+   `temp/startup-data.json` with six read-only data sources
    (lock_status, workbench, mark_activity, ticket_status,
    branch_tidy, bug_hunt_next). The default gather is read-only;
    opt-in flags run mutating pre-steps before it — `--sync`,
@@ -328,6 +375,37 @@ mismatch the agent reports it and asks the user rather than guessing.
 Boot step 7 reads the agent's own handover file if it exists. If the previous
 session ended cleanly, the handover is already there and resumption is
 immediate.
+
+### Boot session-history watermark
+
+Boot step 9 orients the agent on cross-agent activity *since its own last
+boot*, not a fixed rolling window. `~/.local/bin/boot_marker.py` holds a
+per-agent watermark: one file per identity (`<AGENT>.json`) under
+`~/.local/share/agents/last-boot/`. The directory and case-insensitive
+identity convention are reused from `agent_capabilities`, so the watermark
+tracks `$XDG_DATA_HOME` and stays co-located with the capability matrix. One
+file per identity (not a shared keyed file) so concurrent boots never race on
+a read-modify-write.
+
+`read` returns `max(stored marker, default_since())` — the watermark floored
+at 05:00 the previous day. The floor (reused from `session_summary.default_since`)
+collapses three cases into one rule: a first boot, a long absence, and a normal
+overnight gap all fall back to the familiar 05:00-yesterday window and never
+dump weeks. `session_summary.py --start <that>` renders the window; `bump`
+advances the watermark **after** the summary is produced. Advance-last is
+deliberate: a crash before `bump` leaves the watermark untouched and the window
+re-shows next boot — fail toward re-showing, never toward skipping.
+
+This fixes the *window*; *coverage* is the orthogonal sibling concern and is now
+addressed too (Workbench Item #341). `session_parse.py` defines the project
+family — every `spem-*` worktree slug plus the shared root — and an
+identity→format map (`resolve_format`, reading the matrix's `actual-agent`
+field: VERA/TELE → claude). `session_summary.py` and `recover_extract.py` gather
+by that family across all identities: Claude across the family slugs, Kimi by
+the family-name keyword, Copilot across the family's workspaces (resolved from
+each `workspace.json`, replacing the single hard-coded hash). Identity-targeted
+lookups (`--agent vera`) narrow back to that worktree's own slug. See
+§ Session log tooling.
 
 ### Context-usage introspection
 
@@ -482,7 +560,7 @@ They are the data half of the context doctrine in the Design Principles above.
   copy to drift (the failure the redesign set out to kill). Spem work is BAU on
   the board; the list is mostly the meta side.
 - **The work-stack** — a per-agent LIFO of suspended task-frames in
-  `temp/<AGENT>/work-stack.json`: the "where am I" breadcrumb and pop-reminder,
+  `temp/work-stack.json`: the "where am I" breadcrumb and pop-reminder,
   persisted across compaction. It generalises `pause-work` from one branch level
   to any task at any depth. See `tests-local/method-stack.md`.
 - **plan-session** — the fit-function made runnable: given the user's stated
@@ -544,6 +622,13 @@ The wiki is a separate git repository at `wiki/`, cloned from `wainwright1000/sp
 
 The workspace lock prevents concurrent agents from corrupting shared state.
 
+The lock protects **shared** state: origin refs (force-pushes), the
+board, shared backups (`spem-tools`). **Local work in your isolated
+worktree** — checkout, rebase, squash, commit, local files — needs **no
+lock**. The line is **shared vs isolated**, not git vs not-git. Claim at
+the moment you mutate shared state and release immediately after. Never
+hold the lock across local work.
+
 **Script:** `~/.local/bin/lock.py`
 
 - `lock.py claim <AGENT> <branch> --method <m> --step "<n Title>"` — unified
@@ -570,8 +655,8 @@ The workspace lock prevents concurrent agents from corrupting shared state.
   this at the start of each step inside long lock windows so the
   live-step display reflects the holder's position and the step gate
   records the transition. To hand the workspace over mid-method the
-  holder runs `pause-work` (commit work-in-progress, return to `main`,
-  release), which is the explicit, safe yield.
+  holder runs `pause-work` (commit work-in-progress, return to your home
+  branch, release), which is the explicit, safe yield.
 - `lock.py release` — idempotent release. Records the git state (branch,
   HEAD, position vs `origin/main`) into both `last_release` (most recent
   across all agents) and `releases_by_agent[<AGENT>]` (per-agent
@@ -712,7 +797,7 @@ The holder does not yield to queued peers mid-method; `update --step`
 is an in-place label update, not a handover. A queued peer waits for the
 holder's natural release (between methods the lock is always free, and
 holds are short). To hand over before a method ends, the holder runs
-`pause-work` (commit WIP, return to `main`, release); the peer at the
+`pause-work` (commit WIP, return to your home branch, release); the peer at the
 head of the queue then claims on its next poll. Long phases (`npm run
 ci`, the Vera toolkit run, a slow `git push`) therefore hold the lock
 for their full duration, which is why holds are kept short and the
@@ -722,15 +807,20 @@ timeout sits at 290s.
 
 There is no auto-yield. A mid-method handover is `pause-work`, which
 **commits** the holder's tracked work to its feature branch before
-returning to `main` and releasing, so tracked source survives as a
+returning to your home branch and releasing, so tracked source survives as a
 commit, not a stash. Several things still differ between two agents on
 the shared tree, and a handover does not reconcile them:
 
-- **Files in excluded directories** (`temp/`, `scripts/`,
-  `tests-local/`, `probes/`, `wiki/`, `AGENTS-LOCAL.md`) are not part of
-  any feature branch — `git` ignores them. The lock file itself lives
-  under `tests-local/` for exactly this reason; everything else in those
-  directories is visible to whichever agent currently holds the lock.
+- **Excluded directories are not carried on a feature branch.** `git`
+  ignores `tests-local/`, `scripts/`, `probes/`, `wiki/`, `temp/`, and
+  `AGENTS-LOCAL.md`. Of these, the tooling dirs and `AGENTS-LOCAL.md` are
+  a *single shared copy* symlinked (hardlinked, for the file) into every
+  worktree, so all agents already see the same file: editing one is
+  shared state and lock-guarded, not something a handover transfers.
+  `temp/` is the opposite, a real per-worktree directory, so one agent's
+  scratch never reaches another. The lock file lives under `tests-local/`
+  precisely because it must be the one shared copy. See § Multi-agent VS
+  Code runtime.
 - **Long-running processes** (`npm run dev`, `--watch` flags,
   Playwright UI) keep running across a handover. The lock has no way to
   detect or terminate them.
@@ -782,7 +872,7 @@ Control).
   handoff to another method.
 - **Run claims in the foreground.** The blocking wait *is* the lock's
   safety: a background claim returns immediately, so the agent can march
-  on without actually holding the lock (onto `main`, or a peer's branch).
+  on without actually holding the lock (onto your home branch, or a peer's branch).
   A foreground claim holds the agent until the lock is genuinely granted.
   Keep `--timeout` at the 290s default; it is uniform across agents (the
   tightest shell, Kimi's, caps at 300s, and 290 resolves cleanly under
@@ -933,7 +1023,7 @@ debatable / wrong), consult Bob, prepare the branch, implement, then hand to
 publish. It releases the lock before handing over.
 
 **Pause / Resume** (`method-pause-work.md`, `method-resume.md`) — `pause work`
-suspends a session: commit any WIP, check out `main`, release the lock.
+suspends a session: commit any WIP, check out your home branch, release the lock.
 `resume NNN` returns: claim the lock, check out the branch for `NNN`, and
 report whether to continue `work`, run `redo-pr`, or run `publish`.
 
@@ -1271,6 +1361,138 @@ pytest patterns that have caused false test failures in this codebase.
 `scripts/check_encoding.py` scans `scripts/*.py` for `subprocess.run(..., text=True)`
 calls missing an explicit `encoding=` parameter. Run it after adding a new script
 or before publishing a PR that modifies scripts. Exit code 1 if any are found.
+
+---
+
+## Multi-agent VS Code runtime
+
+How the agent ecosystem physically runs inside VS Code after the worktree
+restructure. The agents share one container (`~/Spem`, a bare repo); a VS Code
+window is opened on one worktree, and that window's *workspace folder* decides
+which agent gets a native panel. The rest run as terminals or via patched
+extensions pointed at their own worktrees. (This supersedes the "three agents
+share one working tree, serialised by the lock" framing in § Ecosystems and
+§ Locking, which predate the restructure and are tracked for reconciliation in
+Item [#340](https://github.com/wainwright1000/spem-tools/issues/340).)
+
+### Shared tooling vs per-worktree scratch
+
+The worktrees do not each carry their own copy of the local tooling. The bare
+repo holds one copy of `tests-local/`, `scripts/`, `probes/`, and `wiki/` at the
+container root, **symlinked** into every worktree; `AGENTS-LOCAL.md` is
+**hardlinked** the same way. So `spem-vera/tests-local/ARCH.md` and
+`spem-claude/tests-local/ARCH.md` are the same file on disk: an edit in any
+worktree is seen at once by every agent. They are shared state, so claim the
+lock before editing them (the file-edit discipline in the persona docs and
+§ Locking).
+
+Only `temp/` is a real per-worktree directory (isolated scratch), along with
+each worktree's tracked-source checkout on its feature branch. Rule of thumb:
+the bare repo's local tooling is shared (lock to edit); `temp/` and your branch
+checkout are yours alone.
+
+### Where each agent runs
+
+- **Copilot** — a chat panel bound to the window's workspace folder, so the
+  window is opened on `spem-copilot`. No CLI; cannot be pointed elsewhere.
+- **Claude / Kimi panels** — the extension launches its CLI with `cwd` = the
+  workspace folder by default. A per-window setting (`claudeCode.workDirOverride`
+  / `kimi.workDirOverride`) overrides that to the agent's own worktree, so one
+  window hosts Claude-in-`spem-claude` and Kimi-in-`spem-kimi` alongside
+  Copilot-in-`spem-copilot`.
+- **Terminal agents** (any extra Claude/Kimi) — a terminal whose cwd *is* the
+  worktree; the CLI uses process cwd directly, no patch needed.
+- **TELE** — runs outside VS Code entirely; see Telegram channel below.
+
+### Vera: a second Claude via a renamed clone
+
+A window gives one native panel per extension, so a second Claude panel (Vera,
+in spem-vera) needs a second *extension identity*. Vera is a renamed clone of the
+Claude Code extension (`clone_vera_extension.py`): the install is copied and its
+identity surface renamed to `Vera.vera-code` — `veraCode.*` config,
+`vera-vscode.*` commands, `veraVSCode*`/`vera-sidebar*` views, and the global
+`registerFileSystemProvider` schemes (`_claude_fs_*`, `_claude_vscode_fs_*` →
+`_vera_*`). The clone inherits Claude's cwd-patch, which the rename turns into a
+read of `veraCode.workDirOverride`; the window settings point that at spem-vera.
+The clone must then be listed in `~/.vscode/extensions/extensions.json`
+(`register_vera.py`) — VS Code ignores unregistered folders.
+
+The rename is surgical, not global — told apart by string form:
+
+- **Rename** (extension-only, never in URLs/API): `claudeCode` (config
+  namespace), `claude-vscode.` (dotted manifest ids), `claudeVSCode` (view/panel
+  ids), and the **global fs-provider schemes** `claude_vscode`/`claude_fs`. A
+  shared scheme makes the clone fail to activate ("a provider for the scheme …
+  is already registered").
+- **Preserve** (runtime/protocol/external identity — renaming breaks auth, the
+  CLI protocol, or links): **bare** `claude-vscode` (`CLAUDE_CODE_ENTRYPOINT`,
+  telemetry, MCP names); the `_claude_*` IPC message types; the `claude_code_*`
+  API fields; **bare** `claude-code` (`anthropics/claude-code`, the SDK); model
+  names; `.claude*` paths; `api.anthropic.com`; `code.claude.com`.
+
+The clone is frozen at its build version, and a Claude update wipes the
+cwd-patch, so after each update: re-patch the new version, then re-clone from it
+(`method-clone-vera.md`). (Supersedes the earlier note that a second same-agent
+panel was impossible.)
+
+### Extension patches, and why they need re-asserting
+
+The cwd overrides are not stock features; they are small in-place patches to the
+installed extensions / CLI, re-applied by idempotent, version-agnostic scripts
+in `~/.local/bin` (each keeps a `.orig` backup):
+
+- `patch_kimi_cwd.py` — Kimi's `workspaceRoot` honours `kimi.workDirOverride`.
+- `patch_claude_cwd.py` — Claude's launch honours `claudeCode.workDirOverride`
+  (derives the bundle's minified vscode alias; aborts rather than mis-patch if
+  it changes).
+- `patch_kimi_timeout.py` — raises Kimi's hard-coded foreground shell-timeout
+  cap (`MAX_FOREGROUND_TIMEOUT` in the UV-cache `kimi_cli`) from 300s to 24h.
+
+These live inside the VS Code extensions dir and the UV cache, **which
+extension/Kimi updates wipe** — so re-run them after an update. The `Spem`
+launcher (`~/.local/bin/spem-launch.ps1`) re-asserts all three before opening the
+window and shows a component-version table. The patch *technique* is durable; the
+patched files are disposable.
+
+### cwd is reliable; the environment is not
+
+The patches inject the agent's **cwd** (its worktree), not its environment. An
+agent's tool-spawned shells therefore sit in the right worktree, but do **not**
+reliably inherit per-worktree environment variables: a non-interactive shell may
+not source a profile, and nothing in the launch exports them. The consequence
+for any per-worktree configuration is a rule: **key it off the worktree's
+location on disk** (cwd, or a file resolved relative to a module via
+`import.meta.url`), never off an environment variable a launch step was assumed
+to have set. The dev/preview port offset is the worked example — board ticket
+[#456](https://github.com/wainwmr/spem-player/issues/456) has `worktree-ports.ts`
+read a module-relative `.worktree-offset` file rather than trust
+`SPEM_PORT_OFFSET` from the environment.
+
+### Reading diagnostics (the Problems tab)
+
+Three channels, by necessity: **Copilot** uses the in-process VS Code API;
+**Claude Code** has its extension inject diagnostics into the session context;
+**Kimi**, an external CLI with no API, reads them over the **diagnostics MCP**
+HTTP server (`diagnostics-mcp-server`, default port 3846). Only one server can
+bind the port per machine, so a second window needs a different
+`diagnostics-mcp-server.port`.
+
+### Telegram channel (TELE)
+
+The Telegram bot allows exactly **one `getUpdates` consumer per token**; the
+plugin enforces it by having each new poller evict the previous one. To keep
+ownership stable the plugin is enabled **only** in
+`spem-tele/.claude/settings.json` (not at user level), so only a session
+launched there spawns the poller. TELE is that session: a Claude run outside VS
+Code from the `spem-tele` worktree, started by `~/.local/bin/start-tele.ps1` — a
+supervisor that restarts on crash but stops on a clean `/exit` or a
+`~/.tele-stop` flag. Owning the channel needs both plugin enablement (spawns the
+poller) and the `--channels` launch flag (binds inbound messages as prompts).
+
+Operating procedure — launching, the worktree→agent map, re-applying patches
+after updates — lives with the `Spem` launcher and the script headers; the
+operating rules belong in AGENTS-LOCAL (Aggie's pending pass). Per-script detail
+stays in the scripts.
 
 ---
 

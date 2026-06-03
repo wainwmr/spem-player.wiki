@@ -1,0 +1,55 @@
+# Sub-method: Repo-doc review
+
+Bring the `doc/*.md` files into line with the code on this branch. Repo docs
+live in the same repository as the code they describe, so they ship in the
+same PR. (Contrast the wiki archidocs, which describe the released state and
+are updated after merge — see `tests-local/ARCH.md` § Repo docs vs archidocs.)
+
+Called in two modes, set by the caller:
+
+- **update** — `method-work.md`, `method-redo-pr.md`. You edit the docs on the
+  branch.
+- **verify** — `method-publish.md`. You confirm the docs already match; this is
+  the gate.
+
+## Steps
+
+### 1. Map the change to doc areas
+
+```console
+git diff --name-only origin/main...HEAD
+```
+
+Map each changed path to a `doc/*.md` file via the mapping in
+`AGENTS-LOCAL.md` § Repo-doc mapping. A path may map to more than one doc;
+include all of them. If nothing maps, record `doc review: not applicable` and
+return.
+
+### 2. Read each mapped doc in full and check it AREA-WIDE
+
+For every mapped `doc/X.md`, read the whole file and check all of it against
+the current state of that area — **not only the lines this branch changed**.
+Touching one workflow means re-reading all of `doc/CI.md` against everything in
+`.github/workflows/`. Look for three things:
+
+- a new code artefact with no doc entry at all (the easiest to miss);
+- a description that no longer matches what the code does;
+- a doc entry for something the code no longer has.
+
+The diff tells you *which* docs to open. It does not tell you what is stale
+inside them; only reading the whole doc against reality does that.
+
+### 3. Reconcile
+
+- **update mode** — edit `doc/X.md` to match, then run `delint doc/X.md`. Leave
+  the edits uncommitted; the caller's commit step takes them in with the code.
+- **verify mode** — the docs should already match. If they do, pass. If you
+  find drift, the upstream update was skipped: claim the lock, make the fix,
+  `delint`, commit it on the branch, and record the upstream miss in the
+  retrospective so the skip is visible. Abort back to `work`/`redo-pr` only when
+  the drift shows the *code* is wrong, not when only the doc lags.
+
+### 4. Record the outcome
+
+For each mapped doc, record `updated` or `no change needed`; in verify mode also
+note any upstream miss. Return to the caller.

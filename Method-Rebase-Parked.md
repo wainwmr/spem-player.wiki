@@ -49,7 +49,7 @@ move the local `main` branch. Without the fast-forward, subsequent tools
 that compare against local `main` instead of `origin/main` silently use
 stale data. The `--ff-only` flag refuses if a non-fast-forward would be
 required, which guards against accidentally merging local work; on a
-clean rebase-parked entry there should be no local commits on main.
+clean rebase-parked entry there should be no local commits on your home branch.
 
 Do not proceed to branch inspection until both commands are complete.
 All downstream `origin/main` and `main` comparisons depend on fresh
@@ -148,10 +148,10 @@ before retrying.
 
 #### 3e. Return to main and yield
 
-Return to `main`:
+Return to your home branch:
 
 ```console
-git checkout main
+git checkout <AGENT>
 ```
 
 If more branches remain, update the step so peers can see your progress
@@ -167,11 +167,11 @@ peer is waiting and the remaining branches will take a while, the
 queue-pressure line is your cue to `pause-work`. Then proceed to the
 next branch.
 
-### 4. Confirm on main
+### 4. Confirm on your home branch
 
-Verify you are on `main` (`git branch --show-current`). Step 3e returns to
-`main` after each branch, so this should always be true. If not, run
-`git checkout main`.
+Verify you are on your home branch (`git branch --show-current`). Step 3e returns to
+your home branch (`<AGENT>`) after each branch, so this should always be true. If not, run
+`git checkout <AGENT>`.
 
 ### 5. Conflict-resolution walkthrough (only if step 3 saw conflicts)
 

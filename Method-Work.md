@@ -16,8 +16,8 @@ deviation on the ticket.
 post-compaction session can resume. The handover is memory, not a gate — do
 not wait on it.
 
-`work` holds the workspace lock from step 6 (branch creation) until step 12
-(return to main and release). It is the long-running task; if another
+`work` holds the workspace lock from step 6 (branch creation) until step 13
+(return to your home branch and release). It is the long-running task; if another
 agent needs the workspace, the user pauses `work` and resumes it later.
 
 **Every numbered step below opens with `lock.py update --step "<n
@@ -213,37 +213,49 @@ recorded.
 Run e2e tests separately if Playwright tests were added (browser
 binaries must be installed).
 
-### 11. Commit
+### 11. Review repo docs
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "11 Commit" --from-step "<10c Full CI or 10d Integration>" --to-step "11 Commit"
+python ~/.local/bin/lock.py update <AGENT> --step "11 Review repo docs" --from-step "<10c Full CI or 10d Integration>" --to-step "11 Review repo docs"
 ```
 
 Use `10c Full CI` if 10d was skipped (change did not touch build paths);
 use `10d Integration` if 10d ran.
 
+Run `tests-local/method-sub-doc-review.md` in **update** mode: for each
+`doc/*.md` the branch's changes map to (per `AGENTS-LOCAL.md` § Repo-doc
+mapping), check the whole doc area against reality and edit it to match. Leave
+the edits uncommitted — step 12 commits them with the code. Pulse the lock label
+per doc updated. If nothing maps, record `doc review: not applicable`.
+
+### 12. Commit
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --step "12 Commit" --from-step "11 Review repo docs" --to-step "12 Commit"
+```
+
 One commit per coherent thought — the fix, the tests, a trivial refactor.
 Clear message: a `fix:` / `feat:` / `docs:` / `refactor:` prefix, imperative
 mood, no trailing period. Do not amend commits that have already been pushed.
-If bundling, loop steps 8 to 11 for each bundled ticket.
+If bundling, loop steps 8 to 12 for each bundled ticket.
 
-### 12. Return to main and release the lock
+### 13. Return to your home branch and release the lock
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "12 Release" --from-step "11 Commit" --to-step "12 Release"
-git checkout main
+python ~/.local/bin/lock.py update <AGENT> --step "13 Release" --from-step "12 Commit" --to-step "13 Release"
+git checkout <AGENT>
 python ~/.local/bin/lock.py release
 ```
 
-This step is load-bearing. It maintains the **Lock-FREE-on-main between
-methods** invariant: when this method ends, the workspace is on `main` and
+This step is load-bearing. It maintains the **Lock-FREE-on-home-branch between
+methods** invariant: when this method ends, the workspace is on your home branch (`<AGENT>`) and
 the lock is free. Skipping it deadlocks the next method (typically
 `publish`) which claims the lock fresh.
 
 The feature branch still exists locally with the commit on it; `publish`
 step 2 checks it out.
 
-### 13. Bug-hunt opportunity
+### 14. Bug-hunt opportunity
 
 Assess honestly whether this session leaves context worth exploiting before it
 is lost. Lead with the context temperature: a narrow mechanical fix taught you
@@ -252,7 +264,7 @@ targets (valid files or groups per `wiki/Architecture.md`), each with one
 sentence on why now beats later. If the context is not warm, say so plainly;
 do not manufacture suggestions.
 
-### 14. Call publish
+### 15. Call publish
 
 Hand to `method-publish.md`. Publish opens the PR, runs the Vera gate if
 warranted, prepares the documentation updates, moves the board item to Review,

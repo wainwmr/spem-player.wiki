@@ -8,7 +8,7 @@ out with Return-to-main and Retrospective.
 
 Called from `method-publish.md` step 7's decision when the conflict gate
 found no conflict with any open Review PR. The lock is FREE and the
-workspace is on `main` at entry (publish steps 5-7 do not claim the
+workspace is on your home branch at entry (publish steps 5-7 do not claim the
 lock; the origin push moves here, into step 8a).
 
 Step numbering continues from publish.md: this method's steps are 8-12,
@@ -53,15 +53,15 @@ no reopen; PRs are not closed.
 
 Set the ticket's Status from In Progress to Review.
 
-### 11. Return to main
+### 11. Return to your home branch
 
 ```console
-python ~/.local/bin/lock.py claim <AGENT> <branch> --method publish-merge --step "11 Return to main"
-git checkout main
+python ~/.local/bin/lock.py claim <AGENT> <branch> --method publish-merge --step "11 Return to your home branch"
+git checkout <AGENT>
 python ~/.local/bin/lock.py release
 ```
 
-Restores the lock-FREE-on-main invariant before the retrospective.
+Restores the lock-FREE-on-home-branch invariant before the retrospective.
 
 ### 12. Retrospective
 

@@ -104,7 +104,7 @@ The project-startup gather. `op.py boot-data` is the entry point;
 `boot_data.py` implements the six read-only gather sources
 (`lock_status`, `workbench`, `mark_activity`, `ticket_status`,
 `branch_tidy`, `bug_hunt_next`) and writes
-`temp/<AGENT>/startup-data.json`.
+`temp/startup-data.json`.
 
 - **When to run**: project startup
   (`tests-local/method-project-startup.md` step 1), or manually to
@@ -326,6 +326,20 @@ level, not per-repo).
   unknown keys also exit 1 — the matrix fails closed); `2` matrix file
   missing or unparseable.
 - **Tests**: `~/.local/bin/test_capability.py` (11 pytest cases).
+
+#### `~/.local/bin/ff_cookies.py` and `~/.local/bin/auth_browse.cjs`
+
+Authenticated browser automation. `ff_cookies.py <host>` extracts a site's
+cookies from the live Firefox profile (Firefox stores them unencrypted, so they
+can be read while it is running) in Playwright format; `auth_browse.cjs <url>
+<cookies.json>` injects them into a fresh headless Chromium so automation acts
+as the logged-in user. Use when a task must read the user's logged-in state
+(e.g. his GitHub account settings) and an anonymous browser would hit a login
+wall. Firefox must be logged in to the site; the transplant reflects the live
+session. See `~/.local/bin/method-auth-browse.md`.
+
+- **Tests**: `~/.local/bin/test_ff_cookies.py` (11 pytest cases — the cookie
+  mapping).
 
 ## Local Testing
 
@@ -631,7 +645,7 @@ the full backlog or board tickets.
 
 When a method explicitly instructs the agent to call another method, the agent proceeds automatically without stating intent, waiting for confirmation, or offering alternatives. Method files are procedural instructions, not suggestions. Examples:
 
-- `work` step 13 "Call publish" means: run `publish` immediately after the final commit, do not stop and ask.
+- `work` step 15 "Call publish" means: run `publish` immediately after the final commit, do not stop and ask.
 - `publish` step 3 Vera assessment means: if Vera is invoked, run the Vera gate immediately, do not stop and ask.
 - `sync` step 1 "Run report" means: if `sync` is called, `report` runs automatically as its first sub-step.
 
@@ -676,6 +690,37 @@ Systematic enforcement points:
 Apply elsewhere when authorship may be ambiguous (filed tickets, multi-paragraph
 issue comments, etc.).
 
+### Repo-doc mapping
+
+When a change touches a source path, the `doc/*.md` file(s) it maps to must be
+checked against reality — area-wide, not just the diff. This is the mapping the
+repo-doc review consults (`tests-local/method-sub-doc-review.md`, called from
+`work`, `redo-pr`, and `publish`).
+
+Heuristic, not exhaustive. A path may map to more than one doc; check all. If a
+path is not listed, use judgement: read the file's header and ask which doc
+describes that area.
+
+- `.github/workflows/*` → `doc/CI.md` (also `doc/BUILD.md` for
+  `deploy-production` / `netlify-preview`)
+- `.github/scripts/*` → `doc/CI.md`
+- `.github/dependabot.yml` → `doc/CI.md`
+- `build/*` → `doc/BUILD.md` (also `doc/CI.md` if it feeds a workflow, e.g.
+  `ciDurationReport.mjs`)
+- `package.json` scripts → `doc/BUILD.md` and/or `doc/TESTING.md` (per the
+  script changed)
+- `vite.config.ts` → `doc/BUILD.md` (build) and `doc/TESTING.md` (test config)
+- `tsconfig.json`, `.nvmrc` → `doc/BUILD.md` and `doc/CI.md`
+- `netlify.toml` → `doc/BUILD.md`
+- `src/ohmjs/*.ohm` → `doc/BUILD.md`
+- `src/test/*`, `playwright.config.ts`, `e2e/*` → `doc/TESTING.md`
+- `eslint.config.js`, prettier config → `doc/CONTRIBUTING.md` (code style)
+- branching / PR / commit / component conventions → `doc/CONTRIBUTING.md`
+
+Repo docs ship in the same PR as the code (same repository). This is distinct
+from wiki archidocs, which describe the released state and update post-merge —
+see `tests-local/ARCH.md` § Repo docs vs archidocs.
+
 ## Session Startup
 
 All agents follow `~/.local/bin/method-boot.md`. The project startup method
@@ -694,6 +739,15 @@ Claude), **Kimi Code CLI** (often shortened to Kimi), and **GitHub Copilot**
 (often shortened to Copilot). Assume you are not alone; coordinate via the
 workspace lock and the method files.
 
+Your worktree is yours alone — checkouts, rebases, and edits here never
+collide with another agent. The lock guards shared state only — pushes to
+origin, the board, shared backups. Local work needs no lock. Between
+methods, rest on your home branch (`<AGENT>`), not `main` — `main` lives
+only in the bare repo. Claim the lock around the shared change itself and
+release it immediately after — never hold it across local work. Feature
+commits go on a branch off `origin/main`; never commit to your home
+branch — it is a guardrail you rest on, not a place you work.
+
 For the system-level mechanism design (lock file schema, atomicity,
 queue contention model), see [`tests-local/ARCH.md`](tests-local/ARCH.md)
 § Locking Mechanism.
@@ -703,8 +757,8 @@ queue contention model), see [`tests-local/ARCH.md`](tests-local/ARCH.md)
 - **Claim late, release early, hold briefly.** Claim immediately before
   a workspace mutation; release immediately after. No method holds the
   lock across a stop, a yield, a handoff, or a user-input wait.
-- **Lock-FREE-on-main between methods.** Every method ends with the
-  lock released and the workspace on `main`. The next method claims
+- **Lock-FREE-on-home-branch between methods.** Every method ends with the
+  lock released and the workspace on your home branch (`<AGENT>`). The next method claims
   fresh. Skipping the release deadlocks the next claim (same agent on
   both sides queues against itself).
 - **One step, one topic.** Every step has a short title quoted in the
@@ -741,8 +795,8 @@ python ~/.local/bin/lock.py claim <AGENT> <branch> --method <method-name> --step
 
 Arguments:
 
-- `<branch>` — the branch the lock is tied to. `main` for methods that
-  operate on main (sync, branch-tidy, rebase-parked). Feature branch
+- `<branch>` — the branch the lock is tied to. Your home branch (`<AGENT>`) for methods that
+  operate on shared state (sync, branch-tidy, rebase-parked). Feature branch
   for ticket work.
 - `--method` — identifies the holding method when peers check status.
 - `--step` — short titled step label, prefixed with the step number,
@@ -752,7 +806,7 @@ Arguments:
   set its own timeout to **at least 300s** (see Shell timeout below).
 
 On success the claim reports two deltas: the global delta since the
-last release across all agents (the workspace-FREE-on-main invariant
+last release across all agents (the workspace-FREE-on-home-branch invariant
 check), and the agent's personal delta since its own last release
 (resume-point check).
 
@@ -814,7 +868,7 @@ The call does three things at once:
 The update is always an in-place rewrite of the step label; it does
 **not** hand the lock over. A queued peer waits for your natural
 release, not for an `update --step`. To yield the workspace mid-method,
-run `pause-work` (commit WIP, return to `main`, release) — the explicit,
+run `pause-work` (commit WIP, return to your home branch, release) — the explicit,
 safe handover.
 
 Only the lock-holder may call `update`; the script exits 1 otherwise.
@@ -912,7 +966,7 @@ be nested-helper "lock borrowing" — simpler model, no special API.
 ### Lock-waiting protocol
 
 When `lock.py claim` blocks, **claim and wait**. The methods are
-designed to yield (waiter queue, lock-FREE-on-main-between-methods,
+designed to yield (waiter queue, lock-FREE-on-home-branch-between-methods,
 `pause-work`). The peer will release.
 
 **Do — narrate the wait.** `lock.py claim` prints periodic status
@@ -1006,17 +1060,21 @@ KIMI queued, waiting 3m12s; you are on step '<your step>'.
 
 There is no auto-yield: to hand the workspace to a peer mid-method you
 run `pause-work`, which commits your work-in-progress before returning
-to `main` and releasing. The practices below keep the rest of your work
+to your home branch and releasing. The practices below keep the rest of your work
 (scratch files, running processes, build artifacts) in the right places
 so a `pause-work`, or a plain release between methods, does not surprise
 you or the peer.
 
-#### Scratch goes in `temp/<AGENT>/`
+#### Scratch goes in `temp/`
 
 Spem excludes `temp/`, `scripts/`, `tests-local/`, `probes/`, `wiki/`,
-and `AGENTS-LOCAL.md` via `.git/info/exclude`. Files in those paths
-are *ignored* by git, so they are not carried with a feature branch,
-and the next agent on the shared tree sees them as-is.
+and `AGENTS-LOCAL.md` via `.git/info/exclude`, so git does not carry them
+on a feature branch. But "excluded from git" is not "isolated from other
+agents": the tooling dirs (`scripts/`, `tests-local/`, `probes/`, `wiki/`)
+and `AGENTS-LOCAL.md` are a **single copy symlinked into every worktree**, so
+editing one edits the file every agent sees. That is shared state: claim the
+lock first. Only `temp/` is a real per-worktree directory, isolated to you.
+(See `tests-local/ARCH.md` § Multi-agent VS Code runtime.)
 
 Locations, ranked:
 
@@ -1024,18 +1082,18 @@ Locations, ranked:
   `public/`) — real TDD work and feature edits. Live on your feature
   branch; `pause-work` commits them before any handover. Use these on a
   feature branch.
-- **`temp/<AGENT>/` — your own subdir** (`temp/CLAUDE/`, `temp/KIMI/`,
-  `temp/COPILOT/`) — scratch scripts, repros, draft bodies, debug
-  data. Git-ignored, but no other agent looks inside your subdir, so
-  there is no collision. Use these freely.
-- **Top-level `temp/`, `scripts/`, `tests-local/`, `probes/`** —
-  git-ignored and visible to every agent. Do not use for scratch; the
-  next agent will see it and may be confused. Only put a file here if
-  it genuinely belongs (a real tool in `scripts/`, a method file in
-  `tests-local/`, a method's working data in `probes/`).
+- **`temp/` — scratch workspace** — scratch scripts, repros, draft bodies,
+  debug data. The one genuinely per-worktree directory, isolated to you. Use
+  it freely, no lock.
+- **Shared tooling dirs** (`scripts/`, `tests-local/`, `probes/`, `wiki/`) —
+  one copy, symlinked into every worktree and visible to **all** agents, not
+  just yours. Do not use for scratch; another agent will see it and may be
+  confused. Edit a file here only when it genuinely belongs (a real tool in
+  `scripts/`, a method file in `tests-local/`, a method's working data in
+  `probes/`, a wiki-native page in `wiki/`), and claim the lock first.
 
-Rule of thumb: **scratch goes in `temp/<AGENT>/`**, real work goes in
-tracked directories on a feature branch.
+Rule of thumb: **scratch goes in `temp/`** (per-worktree, no lock); the shared
+tooling dirs are one copy for every agent — claim the lock to edit them.
 
 #### Only one-shot commands inside `work` and `redo-pr`
 
@@ -1193,7 +1251,7 @@ pause work
 ```
 
 Suspend an active work session: commit any uncommitted changes as a WIP
-save point, return to `main`, and release the workspace lock. See
+save point, return to your home branch, and release the workspace lock. See
 `tests-local/method-pause-work.md`.
 
 ```text
@@ -1369,7 +1427,7 @@ stack show
 The per-agent **work-stack**: the "where am I" breadcrumb and pop-reminder,
 persisted across compaction. `push` suspends the current task for a nested one;
 `pop` resumes the parent (and prompts the popped task's disposition); `show`
-prints the breadcrumb. Maintained as `temp/<AGENT>/work-stack.json` by
+prints the breadcrumb. Maintained as `temp/work-stack.json` by
 convention (no script). See `tests-local/method-stack.md`.
 
 ```text
@@ -1471,6 +1529,15 @@ test-new-script
 
 Consult before writing the first pytest for any new script. See
 `tests-local/method-test-new-script.md`.
+
+```text
+clone-vera
+```
+
+Re-create the Vera extension (a renamed clone of Claude Code) from the current
+Claude version, so Vera runs as a second native Claude panel pointed at
+`spem-vera`. Run after each Claude Code update. See
+`~/.local/bin/method-clone-vera.md`.
 
 ## Markdown Linting
 
@@ -1712,9 +1779,11 @@ the GraphQL node IDs:
    ```console
    gh project item-edit --project-id <project-id> --id <item-id> --field-id <field-id> --single-select-option-id <option-id>
 
-This removes the manual step for status transitions. PR linking to a board
-item's **Development** field still requires the GitHub web UI; `gh` CLI cannot
-set that link on an existing item.
+This removes the manual step for status transitions. The **Development**-field
+link between a PR and its board item is created automatically by the
+`Fixes #NNN` / `See #NNN` keywords in the PR body (see `doc/CONTRIBUTING.md`
+§ Pull Request Process) — the `gh` CLI cannot set that link directly, but does
+not need to.
 
 ## Common Workflows
 

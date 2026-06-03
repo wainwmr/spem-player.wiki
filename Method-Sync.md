@@ -56,12 +56,13 @@ python ~/.local/bin/lock.py update <AGENT> --step "4 Rebase" --from-step "3 Stas
 git rebase origin/main
 ```
 
-### 5. Handle rebase failure
+**On rebase failure** (non-zero exit): print "Rebase failed. Conflicts
+detected." with the instructions `git rebase --continue`, then restore the
+stash manually. **Stop immediately.** Do not push. Do not restore the stash
+automatically. Exit with error. (See also `## Error handling`.)
 
-If rebase exits non-zero, print "Rebase failed. Conflicts detected." and
-the instructions `git rebase --continue` then restore the stash manually.
-**Stop immediately.** Do not push. Do not restore stash automatically.
-Exit with error.
+This is the rebase's failure branch, not a sequence step — on success the
+flow advances 4 → 6, which is why step 6's `--from-step` is `"4 Rebase"`.
 
 ### 6. Push to fork
 

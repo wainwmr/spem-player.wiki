@@ -52,7 +52,7 @@ python ~/.local/bin/lock.py update <AGENT> --step "2 Rebase parked" --from-step 
 ```
 
 Invoke `tests-local/method-rebase-parked.md` for all parked branches.
-On completion, return to `main`. The planner in step 3 checks for any
+On completion, return to your home branch. The planner in step 3 checks for any
 remaining behind-`origin/main` branches and will warn.
 
 ### 3. Plan

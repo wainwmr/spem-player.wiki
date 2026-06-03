@@ -17,7 +17,7 @@ Add an `op.py stack` gadget later *only* if hand-maintenance proves error-prone
 
 ## Storage
 
-`temp/<AGENT>/work-stack.json` — a JSON array; the **last element is the top**
+`temp/work-stack.json` — a JSON array; the **last element is the top**
 (the current task). It is per-agent ("where *I* am"), so no lock is needed and
 there is no shared-tier concurrency. Each frame:
 
@@ -59,7 +59,7 @@ Print the breadcrumb, deepest-last: `N deep: <bottom> < … < <top>`.
 ## Boot and resume
 
 Whatever resumes a session — `boot`, `resume`, or `project-startup` — reads
-`temp/<AGENT>/work-stack.json` if it exists and prints the breadcrumb, naming
+`temp/work-stack.json` if it exists and prints the breadcrumb, naming
 the top frame as the resume point. This is the "where was I" half of
 resumption; the handover carries the richer context. The two complement each
 other: the stack file is always-current and structured, the handover is the

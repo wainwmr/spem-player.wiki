@@ -162,10 +162,10 @@ before retrying.
 
 #### 3g. Return to main and yield
 
-Return to `main`:
+Return to your home branch:
 
 ```console
-git checkout main
+git checkout <AGENT>
 ```
 
 If more PRs remain, update the step so peers can see your progress
@@ -181,11 +181,11 @@ peer is waiting and the remaining PRs will take a while, the
 queue-pressure line is your cue to `pause-work`. Then proceed to the
 next PR.
 
-### 4. Confirm on main
+### 4. Confirm on your home branch
 
-Verify you are on `main` (`git branch --show-current`). Step 3g returns to
-`main` after each PR, so this should always be true. If not, run
-`git checkout main`.
+Verify you are on your home branch (`git branch --show-current`). Step 3g returns to
+your home branch (`<AGENT>`) after each PR, so this should always be true. If not, run
+`git checkout <AGENT>`.
 
 ### 5. Report
 
