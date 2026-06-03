@@ -28,6 +28,8 @@ Use this template for tickets with Difficulty **XS** or **S**. These are small f
 
 11. **Follow-up items** — List every additional action, risk, or dependency discovered during investigation that is not addressed by the Recommended fix or Test plan. If none, write "None." If any, state the disposition: folded into this ticket, filed as Ticket #NNN, or rejected with reason.
 
+12. **Documentation impact** — repo docs (`doc/*.md`) the fix is expected to affect, mapped from the files it will touch (see `AGENTS-LOCAL.md` § Repo-doc mapping). A forecast only: the authoritative check is the area-wide repo-doc review at `work`/`redo-pr` time, not this section. Write "None expected" if none.
+
 ## Omitted Sections
 
 Do not write **Steps to Reproduce**, **Expected result**, or **Actual result** unless the bug is user-facing and non-obvious. For a timer leak or a stale file deletion, the symptom is self-evident from the Description.
