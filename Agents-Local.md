@@ -734,10 +734,9 @@ state. This section is the canonical reference for the conventions,
 mechanics, and behavioural rules every method follows. Method files
 delegate here rather than restating the mechanics inline.
 
-Three agents work in this repository: **Claude Code** (often shortened to
-Claude), **Kimi Code CLI** (often shortened to Kimi), and **GitHub Copilot**
-(often shortened to Copilot). Assume you are not alone; coordinate via the
-workspace lock and the method files.
+Multiple agents operate this repository, each from its own worktree. Assume
+you are not alone; coordinate via the workspace lock and the method files.
+See `tests-local/ARCH.md` § Ecosystems for the canonical agent list.
 
 Your worktree is yours alone — checkouts, rebases, and edits here never
 collide with another agent. The lock guards shared state only — pushes to
