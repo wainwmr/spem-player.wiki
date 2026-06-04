@@ -54,6 +54,7 @@ Scripts that support the workflow live in `scripts/` and `~/.local/bin/`.
 - [Ensure Board Fields](Method-Ensure-Board-Fields) — populate Type, Area, Difficulty
 - [Mark](Method-Mark) — Mark's recent activity
 - [Project Startup](Method-Project-Startup)
+- [Coordinate](Method-Coordinate) — run as the coordinator: allocate and verify work across agents, stay read-only off the shared tree, render the list (plan-session)
 - [Rebase Parked](Method-Rebase-Parked) — rebase parked branches onto origin/main
 - [Rebase PR](Method-Rebase-Pr) — rebase open PR branches onto origin/main when Mark is not active
 - [Handover](Method-Handover) — see [Session Startup](Session-Startup)
