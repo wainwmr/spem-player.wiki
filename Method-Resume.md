@@ -5,6 +5,11 @@ resume <NNN>
 Return to the feature branch for ticket `NNN` and route to the right next
 method. `resume` replaces the former `reopen` and `resume work` commands.
 
+`resume` holds **no workspace lock** and is not a T18 step-gated method (it is
+short and order-harmless — see `t18-lock-principles.md` § Method list). Checking
+out a branch in your own worktree is a local operation (no shared state), and the
+routing in step 3 is read-only, so the method claims nothing.
+
 ## Steps
 
 ### 1. Pre-flight
@@ -12,22 +17,22 @@ method. `resume` replaces the former `reopen` and `resume work` commands.
 `git status --short` must be clean. On a dirty working tree, stop and ask the
 user whether to stash, commit, or abort before going further.
 
-### 2. Claim and check out
+### 2. Check out the feature branch
 
 Resolve `NNN` to the feature branch. First try the branch glob
 `andrew/<NNN>-*`. If `NNN` is a PR number rather than a ticket number, read
 the PR's head branch (`gh pr view <NNN> --repo wainwmr/spem-player --json
 headRefName`). If the glob matches more than one branch, ask the user which.
 
+Checking out your own worktree is a local operation — no lock (P2):
+
 ```console
-python ~/.local/bin/lock.py claim <AGENT> <branch> --method resume --step "2 Claim and check out"
 git checkout <branch>
 ```
 
-Claim with the resolved branch name, not the glob. The claim reports the git
-state: the branch is expected to exist and not be behind `origin/main`. On a
-mismatch, report it and ask. If the checkout fails, release the lock and
-report to the user.
+Use the resolved branch name, not the glob. The branch is expected to exist and
+not be behind `origin/main`; on a mismatch (or if the checkout fails), report it
+and ask the user.
 
 ### 3. Report state and route
 

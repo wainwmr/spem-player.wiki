@@ -247,8 +247,6 @@ The local tooling has two organising axes. **Functional groups** (vertical) foll
   warns when a laptop sleep/wake gap may have flushed Telegram's
   24-hour message queue on reconnect. The mechanism, the as-yet-unwired
   boot read-back, and the cutover auto-memory question live in the plan.
-  Update this bullet and § Locking during P9 of the worktree
-  restructure; see `tests-local/plan-worktree-restructure.md`.
 - **Locking** — `lock.py`, `spem-lock.json`, `spem-lock.json.filelock`. Lock-discipline rules surface in nearly every mutating method. See § Locking Mechanism.
 - **GitHub CLI** — `_gh_runner.py`, `gh_project_helper.py`, `gh_safe_post.py`, `workbench_cache.py`, `gh_queue.py`. Consumed by ticket, specify, work, publish, redo-pr, item, mark, ticket-status, branch-tidy, board_stats. See § GitHub CLI Subsystem.
 - **Session continuity** — handover, bye, recover, recover-search; `recover_extract.py`, `session_parse.py`, `session_summary.py`, `boot_marker.py`, `context.py`, `compaction_check.py`; `HANDOVER-<AGENT>.md`; lock-claim-as-checkpoint. See § Session continuity.
@@ -424,13 +422,17 @@ silently for agents whose session log is not discoverable.
   per-turn `message.usage.{input_tokens, output_tokens, cache_read_input_tokens,
   cache_creation_input_tokens}`. Default window: 920,000 tokens.
 - Kimi Code CLI: `~/.kimi/sessions/<hash>/<uuid>/context.jsonl` with
-  per-turn `{"role": "_usage", "token_count": N}`. Default window:
-  `max_context_size - reserved_context_size` read from `~/.kimi/config.toml`
-  (falls back to 262,144 if config is missing).
+  per-turn `{"role": "_usage", "token_count": N}`. Default window: the full
+  `max_context_size` read from `~/.kimi/config.toml` (falls back to 262,144 if
+  config is missing) — matching Kimi's own UI, which reports against the full
+  window with no reserved-margin subtraction.
 
-The script collects results from all probes and by default returns the
-most-recently modified session. When multiple agents have active sessions,
-always pass `--agent <name>` to avoid cross-agent mtime aliasing.
+The script prefers the session under the running agent's own working-directory
+project slug, so each agent reads its own session even when several
+Claude-family agents (a VS Code CLAUDE and a terminal TELE/VERA) are active. It
+falls back to the most-recently-modified session only when the cwd has none.
+`--agent <name>` forces a specific agent's session, resolved to its log format
+via the matrix's `actual-agent` field.
 
 The point is to give the agent an answer to "how much room do I have
 before compaction?" that does not depend on the user looking at the UI
@@ -811,19 +813,20 @@ timeout sits at 290s.
 There is no auto-yield. A mid-method handover is `pause-work`, which
 **commits** the holder's tracked work to its feature branch before
 returning to your home branch and releasing, so tracked source survives as a
-commit, not a stash. Several things still differ between two agents on
-the shared tree, and a handover does not reconcile them:
+commit, not a stash. Several things still differ between agents even with
+separate worktrees, and a handover does not reconcile them:
 
-- **Excluded directories are not carried on a feature branch.** `git`
-  ignores `tests-local/`, `scripts/`, `probes/`, `wiki/`, `temp/`, and
-  `AGENTS-LOCAL.md`. Of these, the tooling dirs and `AGENTS-LOCAL.md` are
-  a *single shared copy* symlinked (hardlinked, for the file) into every
-  worktree, so all agents already see the same file: editing one is
-  shared state and lock-guarded, not something a handover transfers.
-  `temp/` is the opposite, a real per-worktree directory, so one agent's
-  scratch never reaches another. The lock file lives under `tests-local/`
-  precisely because it must be the one shared copy. See § Multi-agent VS
-  Code runtime.
+- **Shared tooling is not carried on a feature branch.** `git` ignores the
+  local tooling dirs (`tests-local/`, `scripts/`, `probes/`, `wiki/`) and
+  `temp/`. The tooling dirs are a *single shared copy* symlinked (dir
+  junctions) into every worktree, and the root files (`AGENTS-LOCAL.md`,
+  `AGENTS.md`, `CLAUDE.md`) are canonical-only at `~/Spem`, read by absolute
+  path — so all agents see the same file either way: editing it is shared
+  state and lock-guarded, not something a handover transfers. `temp/` is the
+  opposite, a real per-worktree directory, so one agent's scratch never
+  reaches another. The lock file is global
+  (`~/.local/share/agents/spem-lock.json`), not in any tree. See
+  § Multi-agent VS Code runtime.
 - **Long-running processes** (`npm run dev`, `--watch` flags,
   Playwright UI) keep running across a handover. The lock has no way to
   detect or terminate them.
@@ -852,8 +855,10 @@ sub-second polling overlap.
 
 ### spem-lock.json schema
 
-- `agent_lock` — active lock record (`agent`, `branch`, `method`, `step`)
-  while held; absent when free.
+- `agent_lock` — active lock record (`agent`, `branch`, `method`, `step`,
+  `method_steps` — the parsed `## Steps` list cached for the T18 gate) while
+  held; absent when free. It carries no timestamp or PID, so a holder that
+  ends without `release()` leaves no staleness signal (Item #343).
 - `queue` — array of waiters, FIFO order (head at index 0). Each entry
   has `agent`, `method`, `step`, and `since` (ISO timestamp). Empty or
   absent when no peers are waiting.
@@ -966,9 +971,7 @@ When `gh project` calls fail with "API rate limit exceeded", see
 
 ## Capability Probing
 
-`~/.local/bin/capability.py` reads `~/.local/share/agents/capabilities.json` and exits `0` (true), `1` (false), or `2` (matrix missing). Used to gate agent-specific features — for example, `can-see-context-usage` and `has-vera`. The matrix is agent-level, not per-repo; it moved to `~/.local/` in 2026-05-27.
-
-*Stub — expand when a third or fourth capability lands.*
+`~/.local/bin/capability.py` reads `~/.local/share/agents/capabilities.json` and exits `0` (true), `1` (false), or `2` (matrix missing). Used to gate agent-specific features — for example, `can-see-context-usage`, `has-vera`, and `owns-telegram-channel`. The matrix also carries an `actual-agent` field mapping each identity to its session-log format (VERA and TELE → CLAUDE), consumed by `context.py` and `op.py` so an identity name resolves to a probe format. The matrix is agent-level, not per-repo; it moved to `~/.local/` in 2026-05-27.
 
 ---
 
@@ -1317,7 +1320,7 @@ Reranking is normally performed by LLM reasoning (see `method-bughunt-rerank.md`
 6. Preserves active hunts (non-empty `status`) at their current priority.
 7. Writes the queue back.
 
-The tidy step (method-bug-hunt-7) still pushes completed hunts to the bottom by setting priority to `max + 1`. The next startup rerank will properly reintegrate them into the sorted list.
+The tidy step (`method-bug-hunt-7-tidy.md`) still pushes completed hunts to the bottom by setting priority to `max + 1`. The next startup rerank will properly reintegrate them into the sorted list.
 
 ---
 
@@ -1375,21 +1378,29 @@ How the agent ecosystem physically runs inside VS Code after the worktree
 restructure. The agents share one container (`~/Spem`, a bare repo); a VS Code
 window is opened on one worktree, and that window's *workspace folder* decides
 which agent gets a native panel. The rest run as terminals or via patched
-extensions pointed at their own worktrees. (This supersedes the "three agents
-share one working tree, serialised by the lock" framing in § Ecosystems and
-§ Locking, which predate the restructure and are tracked for reconciliation in
-Item [#340](https://github.com/wainwright1000/spem-tools/issues/340).)
+extensions pointed at their own worktrees. (The earlier "three agents share
+one working tree, serialised by the lock" framing in § Ecosystems and § Locking
+has been reconciled to this worktree model — Item
+[#346](https://github.com/wainwright1000/spem-tools/issues/346).)
 
 ### Shared tooling vs per-worktree scratch
 
 The worktrees do not each carry their own copy of the local tooling. The bare
 repo holds one copy of `tests-local/`, `scripts/`, `probes/`, and `wiki/` at the
-container root, **symlinked** into every worktree; `AGENTS-LOCAL.md` is
-**hardlinked** the same way. So `spem-vera/tests-local/ARCH.md` and
-`spem-claude/tests-local/ARCH.md` are the same file on disk: an edit in any
-worktree is seen at once by every agent. They are shared state, so claim the
-lock before editing them (the file-edit discipline in the persona docs and
-§ Locking).
+container root, **symlinked** (dir junctions) into every worktree. So
+`spem-vera/tests-local/ARCH.md` and `spem-claude/tests-local/ARCH.md` are the
+same file on disk: an edit in any worktree is seen at once by every agent. They
+are shared state, so claim the lock before editing them (the file-edit
+discipline in the persona docs and § Locking).
+
+The standalone root files (`AGENTS-LOCAL.md`, `AGENTS.md`, `CLAUDE.md`) are **no
+longer per-worktree copies** — they are canonical-only at `~/Spem`, read by
+absolute path; the markdownlint configs are an `extends`-stub plus a symlink. The
+old hardlinks were removed after they silently diverged.
+
+**Editor caveat:** VS Code's file-watcher often misses edits made *through* a
+junction, so a tab opened in one worktree can show a stale buffer after another
+worktree (or a tool) edits the shared file. Use **Revert File** to refresh.
 
 Only `temp/` is a real per-worktree directory (isolated scratch), along with
 each worktree's tracked-source checkout on its feature branch. Rule of thumb:

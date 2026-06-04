@@ -11,6 +11,18 @@ Entry preconditions: lock FREE, workspace on your home branch (per publish step 
 exit state). For the parking concept, evolution, and unparking lifecycle
 see ARCH.md § PR parking lifecycle.
 
+**End-of-step checkpoints (T18).** Every step ends with a checkpoint recording
+its completion; `--method publish-park` is required. The parsed step sequence is
+`7b -> 11 -> 12` (numerically non-contiguous but list-adjacent, which is what the
+gate checks). The entry step (7b) uses the **re-init form** (`--step "7b Park on
+conflict"`, no `--from-step`/`--to-step`) because it crosses the method boundary
+from `publish` step 7. The one shared-state step is **7b, the push to fork**:
+claim the lock at its start, check the claim's exit code before the push, push,
+release, then checkpoint. The `pr park` label and Workbench item (still step 7b)
+and the return-to-home checkout (step 11) are item-scoped or local — lockless. On
+a FATAL (exit 3/4), stop and reconcile; on a failed step, do not checkpoint —
+re-run it.
+
 ## Steps
 
 ### 7b. Park on conflict
@@ -26,11 +38,12 @@ see ARCH.md § PR parking lifecycle.
   since it writes a remote ref):
 
   ```console
-  python ~/.local/bin/lock.py claim <AGENT> <branch> --method publish-park --step "7b Park"
+  python ~/.local/bin/lock.py claim <AGENT> <branch> --method publish-park --step "7b Park on conflict"
   git push fork <branch>
   python ~/.local/bin/lock.py release
   ```
 
+  Confirm the claim succeeded (exit 0; on exit 5 retry) before the push. The
   `git push` names the branch explicitly; no checkout needed. The
   workspace stays on your home branch.
 
@@ -38,15 +51,24 @@ see ARCH.md § PR parking lifecycle.
   `gh issue edit <NNN> --add-label "pr park" --repo wainwmr/spem-player`.
 - Create a Workbench item: `PR ready: <branch> (#NNN) — conflict with PR #<R_num>`.
 
-### 11. Return to your home branch
+The `pr park` label and the Workbench item are item-scoped — no lock. Checkpoint
+the completed step (re-init entry — 7b is this method's first step):
 
 ```console
-python ~/.local/bin/lock.py claim <AGENT> <branch> --method publish-park --step "11 Return to your home branch"
-git checkout <AGENT>
-python ~/.local/bin/lock.py release
+python ~/.local/bin/lock.py update <AGENT> --method publish-park --step "7b Park on conflict"
 ```
 
-Restores the lock-FREE-on-home-branch invariant before the retrospective.
+### 11. Return to your home branch
+
+A local checkout in your own worktree needs no lock (P2). Return home, then
+checkpoint:
+
+```console
+git checkout <AGENT>
+python ~/.local/bin/lock.py update <AGENT> --method publish-park --from-step "7b Park on conflict" --to-step "11 Return to your home branch"
+```
+
+Restores the workspace-on-home-branch invariant before the retrospective.
 
 ### 12. Retrospective
 
@@ -63,3 +85,7 @@ step 3 indicators if the evidence warrants. No change is a valid outcome.
 If this was a redo-pr (rework after rejection), also reflect as Fred: why was
 the PR rejected — a one-off or a recurring class? Does the class warrant a
 preventive change? Record the answer; file only if a change is warranted.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method publish-park --from-step "11 Return to your home branch" --to-step "12 Retrospective"
+```

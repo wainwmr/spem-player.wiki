@@ -96,6 +96,8 @@ the agent continues to Step 2.
 
 Before deciding, quote the first three sections of the issue body. If any section contains technical detail, it is a specification.
 
+> **Form-created issues:** A ticket created via a GitHub issue form may contain Description, Steps to Reproduce, Expected result, and Actual result in its body. This is creation-level detail, not a full specification. Treat it as **specification** unless Recommended fix, Test plan, or Notes with technical detail are also present.
+
 ### Step 3: Read prior investigation and source code
 
 - For every file the ticket touches, consult [File Mappings](File-Mappings) to find the group's refactor report, then read that report first. The refactor report is the canonical prior investigation. Do not re-discover what is already documented.
@@ -197,6 +199,8 @@ Use the template matched to the ticket's type and Difficulty:
 2. If the ticket's primary output is code changes to fix a bug or implement a feature, use XS/S or M/L based on the Difficulty field.
 3. If unsure, default to the more detailed template (M/L or Architectural) rather than the concise one.
 
+If the issue was created via a GitHub issue form, the body may already contain Description, Steps to Reproduce, Expected result, Actual result, or Current context. Do not duplicate these sections. Verify them against the source code, correct any stale references, and integrate them into the specification. Write only the sections the template requires that are not already present.
+
 #### Posting a fresh specification
 
 Edit permission is confirmed: `gh issue edit` succeeds on Mark's repository.
@@ -227,6 +231,13 @@ repost unchanged sections.
 ### Step 9: Apply the `specified` label
 
 Run `gh issue edit <number> --add-label specified`.
+
+If the issue currently has the `needs-triage` label (form-created), remove it
+and add the `gh` label in the same call:
+
+```console
+gh issue edit <number> --add-label specified --remove-label needs-triage --add-label gh
+```
 
 Do **not** change the board status. The ticket stays in whatever status
 it was in — Todo, In Progress, or Review — because `specify` can be

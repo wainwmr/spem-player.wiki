@@ -13,7 +13,9 @@ has advanced past the `seen` tag.
 
 The `seen` tag is a local-only git tag pointing at the commit of
 `origin/main` up to which we have reviewed consequences. It is not pushed
-to either remote; each clone tracks its own review point.
+to either remote. In the worktree layout it lives in the shared `~/Spem/.git`,
+so it is **one tag across all worktrees** — whoever runs `consequences` first
+advances it for everyone.
 
 ## Output shape
 

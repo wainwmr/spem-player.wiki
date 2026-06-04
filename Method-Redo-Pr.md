@@ -6,9 +6,24 @@ Rework a PR after Mark has asked for changes — through a `CHANGES_REQUESTED`
 review, or through a comment. Run when Mark has reviewed an open PR and wants
 changes.
 
-`redo-pr` claims the workspace lock at step 5, before checking out the branch,
-and releases it after the final commit in step 6. It never hands to `publish`
-while holding the lock.
+`redo-pr` holds **no workspace lock**. It runs entirely in your own worktree —
+checkout, rebase, commit, and doc edits are all local; the one shared mutation
+(the push to the open PR) lives in `publish`, not here. So redo-pr touches no
+shared state and claims nothing.
+
+**End-of-step checkpoints (T18).** Every numbered step ends with a checkpoint —
+its last action records that you have **completed** the step:
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "<n-1 Title>" --to-step "<n Title>"
+```
+
+`--method redo-pr` is required (the call records with no lock held). The opening
+step (1) and the step-3 skip-to-7 branch use the **re-init form** (`--step "<n
+Title>"`, no `--from-step`/`--to-step`), which skips the adjacency check. If you
+try to advance past a step you never recorded, the gate is FATAL (exit 3/4): stop
+and reconcile. On failure, do not checkpoint — fix and re-run the
+still-unrecorded step.
 
 ## Steps
 
@@ -17,6 +32,10 @@ while holding the lock.
 `git status --short` must be clean. Expected git state on entry: a clean
 working tree. On a mismatch, report it and ask the user before going further.
 The PR branch is checked out in step 5.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method redo-pr --step "1 Pre-flight"
+```
 
 ### 2. Gather PR information
 
@@ -39,15 +58,30 @@ Check branch state: whether the branch still exists locally and on `origin`,
 and whether it needs rebasing onto `origin/main`. List your other open PRs
 and note any that touch the same files.
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "1 Pre-flight" --to-step "2 Gather PR information"
+```
+
 ### 3. Evaluate each point
 
 Assess each point of Mark's feedback against project conventions, TDD, and the
 existing code: valid (a real defect or gap), debatable (plausible but you
 disagree — frame the disagreement as a question), or wrong (note why).
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "2 Gather PR information" --to-step "3 Evaluate each point"
+```
+
 If accepting the valid points would not change the code or tests at all, skip
 to step 7; `publish` posts the comment explaining your position on the
-debatable points. Otherwise continue.
+debatable points. Record the jump with the re-init form (a legitimate skip of
+steps 4-6), then go to step 7:
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method redo-pr --step "7 Call publish"
+```
+
+Otherwise continue.
 
 ### 4. Consult Bob
 
@@ -56,10 +90,15 @@ any tests to add or change beyond what Mark asked, whether to keep the rework
 atomic, and the commit strategy. Translate them into concrete actions. Do not
 ask the user to answer Bob's questions.
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "3 Evaluate each point" --to-step "4 Consult Bob"
+```
+
 ### 5. Prepare branch
 
+Checkout and rebase are local to your worktree — no lock (P2):
+
 ```console
-python ~/.local/bin/lock.py claim <AGENT> <branch> --method redo-pr --step "5 Prepare branch"
 git checkout <branch>
 git rebase origin/main
 ```
@@ -69,38 +108,44 @@ If the branch is not local but exists on `origin`, run `git checkout -b
 run `git diff --check` to catch leftover conflict markers. `git status
 --short` must be clean before proceeding.
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "4 Consult Bob" --to-step "5 Prepare branch"
+```
+
 ### 6. Implement changes
 
-Five sub-steps with `update --step` between them. Each call carries
-`--from-step` declaring the step you just finished — the script refuses
-the transition if the lock is not on that step, catching missed
-sub-steps before you can step on a peer's work. See AGENTS-LOCAL §
+Five sub-steps, each ending with a checkpoint. The checkpoints carry
+`--from-step` declaring the step you just finished; the gate refuses the
+transition if your recorded step is not that one, catching a missed sub-step.
+All lockless — the work here is local to your worktree. See AGENTS-LOCAL §
 Workspace coordination for the full contract.
 
 #### 6a. Implement (test-first)
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --step "6a Implement" --from-step "5 Prepare branch" --to-step "6a Implement"
-```
 
 Make the minimal changes the valid feedback requires. Test-first: a new
 test Mark wants is written failing first; a test he wants rewritten is
 changed to fail against current code first; a code change without test
 changes still gets a test that would have caught the issue.
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "5 Prepare branch" --to-step "6a Implement"
+```
+
 #### 6b. Tight-loop test
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "6b Tight test" --from-step "6a Implement" --to-step "6b Tight test"
 npx vitest run <changed-file>
 ```
 
 Iterate on the affected test file(s) until green.
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "6a Implement" --to-step "6b Tight test"
+```
+
 #### 6c. Full CI gate
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "6c Full CI" --from-step "6b Tight test" --to-step "6c Full CI"
 npm run ci
 ```
 
@@ -120,11 +165,11 @@ Run e2e tests separately if Playwright tests changed.
 intermediate fast-feedback step less valuable, and `npm run ci` runs
 `test:unit` anyway so unit coverage isn't skipped.)
 
-#### 6d. Review repo docs
-
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "6d Review repo docs" --from-step "6c Full CI" --to-step "6d Review repo docs"
+python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "6b Tight test" --to-step "6c Full CI"
 ```
+
+#### 6d. Review repo docs
 
 Run `tests-local/method-sub-doc-review.md` in **update** mode: for each
 `doc/*.md` the rework's changes map to (per `AGENTS-LOCAL.md` § Repo-doc
@@ -132,30 +177,40 @@ mapping), check the whole doc area against reality and edit it to match. Leave
 the edits uncommitted — 6e commits them with the code. If nothing maps, record
 `doc review: not applicable`.
 
-#### 6e. Commit + return to your home branch
-
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "6e Commit" --from-step "6d Review repo docs" --to-step "6e Commit"
+python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "6c Full CI" --to-step "6d Review repo docs"
 ```
+
+#### 6e. Commit + return to your home branch
 
 New commits on top — do not amend pushed commits. One commit per
 coherent thought; a `fix:` or `refactor:` prefix, imperative mood. Each push
 to the open PR runs the full CI workflows (a `test` run and the Netlify
 preview deploy), so don't push partial work yourself — let `publish` make the
 single push once the rework is complete. After the final commit, return the
-workspace to your home branch and release the lock:
+workspace to your home branch (a local checkout — no lock):
 
 ```console
 git checkout <AGENT>
-python ~/.local/bin/lock.py release
 ```
 
 The checkout-home-branch step preserves the invariant that the workspace is on
-your home branch whenever the lock is FREE, so the next agent's claim — whether
-this agent's own `publish` step or an unrelated peer — arrives on a
-clean home branch. `publish` step 2 will check the feature branch back out.
+your home branch between methods, so the next method — whether this agent's own
+`publish` step or an unrelated peer — arrives on a clean home branch. `publish`
+step 2 will check the feature branch back out.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "6d Review repo docs" --to-step "6e Commit"
+```
 
 ### 7. Call publish
+
+If you came through step 6 (the normal path), checkpoint step 7 complete (the
+skip-to-7 branch already recorded it with the re-init form at step 3):
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "6e Commit" --to-step "7 Call publish"
+```
 
 Hand to `method-publish.md`. It detects redo-pr mode, runs the Vera gate if
 the `Vera` label is set, updates the PR, posts the review-response comment,

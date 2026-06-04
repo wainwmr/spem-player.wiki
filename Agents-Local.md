@@ -104,7 +104,8 @@ The project-startup gather. `op.py boot-data` is the entry point;
 `boot_data.py` implements the six read-only gather sources
 (`lock_status`, `workbench`, `mark_activity`, `ticket_status`,
 `branch_tidy`, `bug_hunt_next`) and writes
-`temp/startup-data.json`.
+`temp/startup-data.json` (per-worktree; the worktree already isolates each
+agent, so there is no per-agent subdirectory).
 
 - **When to run**: project startup
   (`tests-local/method-project-startup.md` step 1), or manually to
@@ -285,9 +286,12 @@ in this repo.
   session log exists for the running agent. Cross-agent methods can call it
   unconditionally.
 - **Flags**: `--window N` override the assumed window; `--json` for
-  machine-readable output; `--agent {auto,claude,kimi}` to prefer a specific
-  agent's session (default `auto` picks the most-recently modified session).
-- **Tests**: `~/.local/bin/test_context.py` (20 pytest cases).
+  machine-readable output; `--agent <name>` to prefer a specific agent's
+  session — choices are data-driven from the capability matrix (`auto`, the
+  probe formats `claude`/`kimi`, plus identity names `tele`/`vera`/`copilot`
+  resolved via `actual-agent`). Default `auto` prefers the running agent's own
+  cwd session, falling back to most-recent mtime.
+- **Tests**: `~/.local/bin/test_context.py` (26 pytest cases).
 
 #### `~/.local/bin/compaction_check.py`
 
@@ -701,19 +705,20 @@ Heuristic, not exhaustive. A path may map to more than one doc; check all. If a
 path is not listed, use judgement: read the file's header and ask which doc
 describes that area.
 
-- `.github/workflows/*` → `doc/CI.md` (also `doc/BUILD.md` for
-  `deploy-production` / `netlify-preview`)
+- `.github/workflows/*` → `doc/CI.md` (also `doc/BUILD.md` for the `lilypond`
+  SVG-build workflow; production deploy and PR previews are now Netlify-native,
+  with no GitHub Actions workflow)
 - `.github/scripts/*` → `doc/CI.md`
 - `.github/dependabot.yml` → `doc/CI.md`
-- `build/*` → `doc/BUILD.md` (also `doc/CI.md` if it feeds a workflow, e.g.
-  `ciDurationReport.mjs`)
+- `lilypond/build/*`, `lilypond/src/**` → `doc/BUILD.md` (the score/SVG build,
+  relocated from `build/` and `src/lilypond/` by #474; `build/` no longer exists)
 - `package.json` scripts → `doc/BUILD.md` and/or `doc/TESTING.md` (per the
   script changed)
 - `vite.config.ts` → `doc/BUILD.md` (build) and `doc/TESTING.md` (test config)
 - `tsconfig.json`, `.nvmrc` → `doc/BUILD.md` and `doc/CI.md`
 - `netlify.toml` → `doc/BUILD.md`
 - `src/ohmjs/*.ohm` → `doc/BUILD.md`
-- `src/test/*`, `playwright.config.ts`, `e2e/*` → `doc/TESTING.md`
+- `src/test/*`, `lilypond/test/*`, `playwright.config.ts`, `e2e/*` → `doc/TESTING.md`
 - `eslint.config.js`, prettier config → `doc/CONTRIBUTING.md` (code style)
 - branching / PR / commit / component conventions → `doc/CONTRIBUTING.md`
 
@@ -1122,10 +1127,10 @@ Long-running processes are invisible to the lock. They keep running
 across a handover, on agent1's old state, while agent2 takes over. The
 realistic offenders:
 
-- `npm run dev` (Vite dev server, port 5173 in the single tree;
-  per-worktree offsets in `worktree-ports.ts`)
-- `npm run preview` (production preview, port 4173 in the single tree;
-  per-worktree offsets in `worktree-ports.ts`)
+- `npm run dev` (Vite dev server, base port 5173 plus the worktree's
+  offset from `worktree-ports.ts`)
+- `npm run preview` (production preview, base port 4173 plus the
+  worktree's offset from `worktree-ports.ts`)
 - `npm run test:watch` or any `--watch` flag
 - `npx playwright test --ui`
 - Background Python scripts, debug servers, port-binding tools
@@ -1155,13 +1160,37 @@ taking over needs to know what to do:
   sees a fresh bundle.
 - **Running processes** — survive a handover on their old state. Do
   not assume they belong to you; check the port before starting your
-  own (`netstat -ano | findstr :5173` in the single tree; for
-  per-worktree ports see `worktree-ports.ts`).
+  own (`netstat -ano | findstr :<port>`; the port is base 5173 plus the
+  worktree's offset — see `worktree-ports.ts`).
 - **Terminal env vars, cwd, VS Code editor state** — per-terminal,
   not shared across agents anyway.
 
 Principle for the agent taking over: **`git status` is authoritative
 for source state; everything else, rebuild it if you need it.**
+
+### Cap parallel subagent batches
+
+A parallel `Agent`/`Task` batch **blocks on the slowest member, and the tool
+has no per-subagent timeout** — so one runaway subagent hangs the whole turn
+indefinitely. This bit hard once (Item #359): a Vera-gate reviewer stalled
+~2h18m on a trivial diff while the other four returned in ~8 min, freezing the
+turn for over two hours. It is not agent- or clone-specific — any agent doing
+fan-out (the Vera gate's five reviewers, `Explore`, `recover-search`, bug-hunt
+probes) is exposed. This is upstream bug `anthropics/claude-code#65423` (open);
+the missing per-subagent timeout (`#49150`) was closed *not-planned*, so the cap
+below is the durable mitigation, not a stopgap.
+
+Guard a batch with three things, not a polling loop:
+
+- **Primitive.** Spawn with `run_in_background` so you are not foreground-blocked,
+  and `TaskStop <task-id>` any member that runs away. `TaskStop` cleanly kills a
+  running subagent (confirmed).
+- **Threshold — 15 minutes.** Legitimate subagents finish in roughly 1–8 min; a
+  run past ~15 min is a stall, not work. Judge the deadline from the
+  completion-notification timestamps or a `sleep`-based alarm; do not
+  foreground-block on a bare batch.
+- **Gap rule.** A stopped member is a gap, not a result: re-run that one once; if
+  it stalls again, proceed and record the missing member rather than hanging.
 
 ### Concurrent-action rules
 
@@ -1435,6 +1464,15 @@ Never restate the backlog as a markdown wall. See
 `tests-local/method-plan-session.md`.
 
 ```text
+coordinate
+```
+
+Hold context and orchestrate the agent ecosystem — keep the backlog live, allocate
+work to the best-placed agent, and verify their output — without taking the
+tickets yourself. Deliberately loose; the role lives on judgement. See
+`tests-local/method-coordinate.md`.
+
+```text
 stack
 stack push "<label>" [--ref X]
 stack pop
@@ -1486,7 +1524,11 @@ Analyse errors, unexpected results, and changes of direction from the current se
 branch-tidy [--confirm] [--include-origin]
 ```
 
-Tidy stale branches by cross-referencing PRs. Dry-run by default. See `tests-local/method-branch-tidy.md`.
+Tidy stale branches by cross-referencing PRs. It **auto-deletes** branches whose
+PR has merged; branches with closed-but-unmerged PRs are flagged as anomalies for
+manual review (not deleted). `--include-origin` also removes the remote copies.
+(It is *not* dry-run by default — it acts on the clearly-safe ones.) See
+`tests-local/method-branch-tidy.md`.
 
 ```text
 item

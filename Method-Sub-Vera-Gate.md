@@ -170,14 +170,21 @@ git ls-files VERA-NNN.md VERA-NNN-ORIGINAL.md
 
 ### 2. Run the toolkit (pass 1)
 
-Launch all five agents in parallel against the branch diff. The gate reviews the
-**local branch tip** — the code about to be published — so each reviewer reads it
-via a **ref-based local diff**: `git diff origin/main...<branch>` and
-`git show <branch>:<file>`. **Do not use `gh pr diff`**: in redo-pr mode the fixes
-are not pushed until publish-merge (after the gate), so `gh pr diff` reflects the
-stale PR head and the gate would review the wrong code. The ref-based form is
-correct whether the workspace is on your home branch or the branch. Wait for all five to
-complete.
+Launch all five agents in parallel against the branch diff, **spawned with
+`run_in_background`** so a single runaway reviewer cannot hang the gate. The gate
+reviews the **local branch tip** — the code about to be published — so each
+reviewer reads it via a **ref-based local diff**: `git diff origin/main...<branch>`
+and `git show <branch>:<file>`. **Do not use `gh pr diff`**: in redo-pr mode the
+fixes are not pushed until publish-merge (after the gate), so `gh pr diff` reflects
+the stale PR head and the gate would review the wrong code. The ref-based form is
+correct whether the workspace is on your home branch or the branch.
+
+Collect each reviewer as it returns, and apply the **15-minute batch cap**
+(`AGENTS-LOCAL.md` § Cap parallel subagent batches): `TaskStop` any reviewer still
+running at ~15 min and re-run that one once; if it stalls again, proceed and record
+the missing reviewer in the synthesis. Do **not** foreground-block on the bare
+batch — a single stalled reviewer would otherwise freeze the gate for hours (one
+stalled ~2h18m on a trivial diff, Item #359).
 
 ### 2a. Post the Original Report
 

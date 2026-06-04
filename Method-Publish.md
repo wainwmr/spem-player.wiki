@@ -15,6 +15,23 @@ step 3, around the commit / push / label / checkout sequence. The Vera gate
 manage their own claims. Every claim records the method and step, so the lock
 file shows what is in progress.
 
+**End-of-step checkpoints (T18).** Every numbered step ends with a checkpoint —
+its last action records that you have **completed** the step:
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "<n-1 Title>" --to-step "<n Title>"
+```
+
+Publish's mainline holds **no workspace lock** (the push lives in the child
+methods), so steps 1-7 are lockless checkpoints; `--method publish` is required
+so the call records with no lock held. The opening step (1) uses the **re-init
+form** (`--step "1 Detect mode"`, no `--from-step`/`--to-step`), which skips the
+adjacency check. If you try to advance past a step you never recorded, the gate
+is FATAL (exit 3/4): stop and reconcile, do not plough on. **On failure, do not
+checkpoint** — fix and re-run the still-unrecorded step. The sole lock window is
+the step-3 Vera-deferred bail (commit / push / label / checkout), which then
+exits the method without checkpointing.
+
 At step 7 the method splits in two. The conflict gate's outcome routes to
 either `method-publish-merge.md` (no conflict, open the PR) or
 `method-publish-park.md` (conflict, push to fork and park). Both child
@@ -40,6 +57,10 @@ Backstop: in redo-pr mode, if Mark's feedback is unaddressed — his most recent
 review or comment is more recent than the agent's most recent PR comment —
 stop and tell the user to run `redo-pr` first. Do not bounce the PR back
 unchanged.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method publish --step "1 Detect mode"
+```
 
 ### 2. Verify entry state
 
@@ -71,6 +92,10 @@ unchanged.
   ask the user. Do not proceed on a guess.
 - A ticket exists for the change. The branch name `andrew/NNN-...` requires a
   ticket number; if none exists, run `ticket` first.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "1 Detect mode" --to-step "2 Verify entry state"
+```
 
 ### 3. Vera
 
@@ -151,6 +176,13 @@ If the gate ran, run the bug-hunt-opportunity assessment while the gate's code
 work is still warm: an honest context-temperature read, and up to three
 suggested targets if the context is worth exploiting now.
 
+Checkpoint step 3 on every path that does not bail (the not-capable bail above
+exits the method without advancing):
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "2 Verify entry state" --to-step "3 Vera"
+```
+
 ### 4. UI sign-off
 
 If the ticket's Area is UI, Score, Canvas, Controls, or Audio: list the
@@ -160,6 +192,10 @@ off" or describe fixes. Wait for explicit sign-off. If fixes are requested,
 make them as new commits, rerun tests, and re-present this step.
 
 If the Area is none of those, skip.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "3 Vera" --to-step "4 UI sign-off"
+```
 
 ### 5. Prepare documentation updates
 
@@ -184,10 +220,35 @@ Do not edit the wiki here. Refactor reports and architecture pages describe the
 released state; the update is applied after the PR merges, by the
 project-startup Workbench review.
 
-### 6. Hand off to the conflict gate
+```console
+python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "4 UI sign-off" --to-step "5 Prepare documentation updates"
+```
 
-The branch tip must carry every commit (including any Vera-gate fixes)
-before step 7. Confirm with:
+### 6. Finalise the branch and hand off to the conflict gate
+
+**Version bump.** If this PR carries user-facing changes, bump `package.json` so
+the build artifacts and the PR carry the right version. The bump is **once per PR
+and idempotent** — it must not re-bump on a `redo-pr` re-run:
+
+1. Compare the branch's `package.json` version with `origin/main`'s. If they
+   already differ, a previous publish bumped it — do nothing; go to **Confirm
+   the tip**.
+2. Otherwise read the change type from the branch commits
+   (`git log origin/main..<branch> --oneline`):
+   - any `feat:` commit → bump the **minor** version (2.5.0 → 2.6.0)
+   - else any `fix:` commit → bump the **patch** version (2.5.0 → 2.5.1)
+   - only internal commits (`build:` / `ci:` / `docs:` / `refactor:` / `test:`)
+     → no bump; go to **Confirm the tip**.
+3. Edit `package.json` and commit it on its own: `chore: bump version to X.Y.Z`.
+   The fix is already committed by `work` / `redo-pr`; this is a separate,
+   reviewable commit — do not amend the existing one.
+
+Doing this before the gate routes means the bump rides the branch tip whether
+step 7 goes to merge (origin push) or park (fork push) — a parked branch keeps
+the right version for unparking.
+
+**Confirm the tip.** The branch tip must carry every commit (including any
+Vera-gate fixes) before step 7. Confirm with:
 
 ```console
 git log origin/main..<branch> --oneline
@@ -204,6 +265,10 @@ unconditionally. When the conflict gate then found a conflict and routed
 to park, the branch was left on both origin and fork — a loose end that
 neither child method owned. Moving the push into the children removes
 the dual-state.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "5 Prepare documentation updates" --to-step "6 Finalise the branch and hand off to the conflict gate"
+```
 
 ### 7. Conflict gate
 
@@ -292,6 +357,12 @@ After the procedure above completes (with or without a conflict found):
 - **Conflict found** with PR_R. Continue with `method-publish-park.md` —
   pushes the candidate to fork, sets the `pr park` label, files a
   Workbench item naming the conflict, and runs the closing steps.
+
+Record step 7 complete before chaining to the child method:
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "6 Finalise the branch and hand off to the conflict gate" --to-step "7 Conflict gate"
+```
 
 Method chaining: invoke the chosen child method immediately. Do not pause
 or ask. The lock is FREE and the workspace is on your home branch at this boundary

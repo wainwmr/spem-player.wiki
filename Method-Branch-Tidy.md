@@ -21,12 +21,21 @@ The source of truth is GitHub PR state. For each branch found locally or on `ori
 
 ## Safeguards
 
-1. **Dry-run by default.** Without `--confirm`, the script only prints what it would do.
+1. **Acts by default; `--dry-run` to preview.** A no-flag run *immediately
+   deletes* the safe-to-delete **local** branches (origin and fork are left
+   untouched unless their `--include-*` flag is passed). Pass `--dry-run` to
+   print the report and exit without deleting anything.
 2. **Ownership gate.** Only branches matching `andrew/*` or `wainwright1000/*` are candidates for deletion.
 3. **Protected branches.** `main` and `dev` are never touched.
 4. **Git merge verification.** Even for merged PRs, `git merge-base --is-ancestor` confirms all commits are in `origin/main`.
-5. **Per-branch confirmation.** When `--confirm` is used, the script asks `[y/n]` for every branch before deleting.
-6. **Remote deletion requires explicit flag.** Deleting origin branches requires both `--confirm` and `--include-origin`.
+5. **Safe set only.** Only branches the report puts in *Safe to delete*
+   (PR merged, or PR closed with every commit already in `origin/main`) are
+   ever auto-deleted. Anomalies and Workbench-parked branches are never touched
+   automatically.
+6. **Remote deletion requires an explicit flag.** Local safe branches delete by
+   default; deleting the **origin** copy requires `--include-origin`, and the
+   **fork** copy `--include-fork` (the fork also has a grace-window hold before
+   removal).
 
 ## Anomalies detected
 
@@ -59,7 +68,8 @@ require no action. Currently: `andrew/birthday-rickroll`.
 
 2. Collect data.
 
-   - Run `python scripts/branch_tidy.py` without flags to perform a dry run.
+   - Run `python scripts/branch_tidy.py --dry-run` to preview without deleting
+     (a no-flag run would delete the safe local branches immediately).
    - The script fetches all PRs, local branches, and origin branches
      automatically.
 
@@ -102,10 +112,8 @@ require no action. Currently: `andrew/birthday-rickroll`.
    ```
 
    - Standard workflow (local and origin):
-     `python scripts/branch_tidy.py --confirm --include-origin`
-   - With batch approval (no per-branch prompt):
-     `python scripts/branch_tidy.py --confirm --include-origin --yes`
-   - Local only (rare): `python scripts/branch_tidy.py --confirm`
+     `python scripts/branch_tidy.py --include-origin`
+   - Local only: `python scripts/branch_tidy.py`
 
    Release the lock once the deletions are done:
 
@@ -160,28 +168,22 @@ require no action. Currently: `andrew/birthday-rickroll`.
 
 ## Commands
 
-Dry run (recommended first step):
+Preview, deletes nothing (recommended first step):
 
 ```console
-python scripts/branch_tidy.py
+python scripts/branch_tidy.py --dry-run
 ```
 
 Standard tidy (local and origin):
 
 ```console
-python scripts/branch_tidy.py --confirm --include-origin
+python scripts/branch_tidy.py --include-origin
 ```
 
-Batch tidy without per-branch prompts:
+Local only (safe local branches; no remote changes):
 
 ```console
-python scripts/branch_tidy.py --confirm --include-origin --yes
-```
-
-Local only:
-
-```console
-python scripts/branch_tidy.py --confirm
+python scripts/branch_tidy.py
 ```
 
 Use a different repository:

@@ -15,6 +15,19 @@ Step numbering continues from publish.md: this method's steps are 8-12,
 matching the original linear publish flow before the split for
 T18-friendly branching.
 
+**End-of-step checkpoints (T18).** Every step ends with a checkpoint recording
+its completion; `--method publish-merge` is required. The entry step (8a) uses
+the **re-init form** (`--step "8a Push to origin"`, no `--from-step`/`--to-step`)
+because it crosses the method boundary from `publish` step 7. The one
+shared-state step is **8a, the push to origin**: claim the lock at its start,
+**check the claim's exit code before the push** (exit 0; on exit 5 retry the
+same-agent auto-release — never infer lock-holding from a later checkpoint
+succeeding), push, release, then record the end-of-step checkpoint. Steps 8b-12
+are lockless checkpoints — the board move (step 10) is item-scoped and the
+return-to-home checkout (step 11) is local, so neither needs the lock. On a
+FATAL (exit 3/4), stop and reconcile; on a failed step, do not checkpoint —
+re-run it.
+
 ## Steps
 
 ### 8. Push to origin and open the PR
@@ -31,6 +44,12 @@ The branch is pushed to origin so `gh pr create` (8b) can reference it.
 No checkout needed; `git push origin <branch>` pushes from the local ref
 without disturbing the working tree, so the workspace stays on your home branch.
 
+Checkpoint the completed push (re-init entry — 8a is this method's first step):
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method publish-merge --step "8a Push to origin"
+```
+
 #### 8b. Open or update the PR
 
 If the ticket carries a `pr park` label from an earlier deferral, remove it.
@@ -45,23 +64,38 @@ addressed or deferred, and responding to any contested feedback as questions;
 end it with a blank line and `- <Agent>`. Re-request Mark's review. There is
 no reopen; PRs are not closed.
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method publish-merge --from-step "8a Push to origin" --to-step "8b Open or update the PR"
+```
+
 ### 9. Verify the PR
 
 `gh pr view <num>` — confirm the PR is open and its description current.
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method publish-merge --from-step "8b Open or update the PR" --to-step "9 Verify the PR"
+```
+
 ### 10. Move the board item
 
-Set the ticket's Status from In Progress to Review.
+Set the ticket's Status from In Progress to Review. The board move is
+item-scoped — no lock (per `work` step 7's precedent).
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method publish-merge --from-step "9 Verify the PR" --to-step "10 Move the board item"
+```
 
 ### 11. Return to your home branch
 
+A local checkout in your own worktree needs no lock (P2). Return home, then
+checkpoint:
+
 ```console
-python ~/.local/bin/lock.py claim <AGENT> <branch> --method publish-merge --step "11 Return to your home branch"
 git checkout <AGENT>
-python ~/.local/bin/lock.py release
+python ~/.local/bin/lock.py update <AGENT> --method publish-merge --from-step "10 Move the board item" --to-step "11 Return to your home branch"
 ```
 
-Restores the lock-FREE-on-home-branch invariant before the retrospective.
+Restores the workspace-on-home-branch invariant before the retrospective.
 
 ### 12. Retrospective
 
@@ -78,3 +112,7 @@ step 3 indicators if the evidence warrants. No change is a valid outcome.
 If this was a redo-pr (rework after rejection), also reflect as Fred: why was
 the PR rejected — a one-off or a recurring class? Does the class warrant a
 preventive change? Record the answer; file only if a change is warranted.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method publish-merge --from-step "11 Return to your home branch" --to-step "12 Retrospective"
+```
