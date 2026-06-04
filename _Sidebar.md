@@ -60,6 +60,7 @@
 - [Branch Tidy](Method-Branch-Tidy)
 - [Delint](Method-Delint)
 - [Handover](Method-Handover)
+- [Coordinate](Method-Coordinate)
 - [Scrutinise](Method-Scrutinise)
 - [Consequences](Method-Consequences)
 - [Bye](Method-Bye)
