@@ -59,11 +59,7 @@ These commands check state and synchronise data. They do not mutate code.
 
 ### report
 
-Fetch upstream and report repository state. No mutation. Part of the sync workflow; see [Method-Sync](Method-Sync).
-
-### sync
-
-Report, then stash, rebase onto origin/main, force-push to fork, and restore stash. See [Method-Sync](Method-Sync).
+Fetch upstream and report repository state. No mutation.
 
 ### ticket-status
 

@@ -211,8 +211,9 @@ session. This is the corollary of "state lives in the world": what is in the
 world is fungible, what lives only in one agent's context is perishable.
 
 (These four are the generalisable half of the todo/handover redesign; the
-todo-specific machinery — the shortlist, dashboard, and work-stack artifacts —
-lives in `tests-local/plan-todo-handover-redesign.md`, not here.)
+shipped machinery — the shortlist and work-stack — is described in § Work
+tracking below, and the one unbuilt piece, the dashboard, in
+`tests-local/plan-dashboard.md`.)
 
 ### Origin carries live PRs; parked branches live on fork
 
@@ -300,8 +301,8 @@ Startup is the user's first interaction with the project in a session. It ensure
 
 ## Work management
 
-Four related concepts. See `tests-local/plan-todo-handover-redesign.md` for the
-full design.
+Four related concepts; the shipped shortlist and stack are detailed in § Work
+tracking below, and the unbuilt dashboard in `tests-local/plan-dashboard.md`.
 
 - **Backlog** — all open Workbench items (Meta and Spem).
 - **Shortlist ("the list")** — promoted subset (`label:list`). Curated,
@@ -552,7 +553,8 @@ returns only a structured summary. The main window sees no intermediate output.
 ## Work tracking: the list, the work-stack, and plan-session
 
 Work is tracked and resumed through three small artifacts and one method, built
-2026-05-31 (design and rationale in `tests-local/plan-todo-handover-redesign.md`).
+2026-05-31. The remaining unbuilt piece, the dashboard, is planned in
+`tests-local/plan-dashboard.md`.
 They are the data half of the context doctrine in the Design Principles above.
 
 - **The list** — a curated view over the one shared Workbench store: items
