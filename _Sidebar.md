@@ -18,7 +18,6 @@
 - [Publish Merge](Method-Publish-Merge)
 - [Publish Park](Method-Publish-Park)
 - [Publish Queue](Method-Publish-Queue)
-- [Sync](Method-Sync)
 - [Report](Method-Report)
 
 **Bug Hunt**
