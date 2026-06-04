@@ -1521,7 +1521,7 @@ review-session-errors
 Analyse errors, unexpected results, and changes of direction from the current session. Identify tooling bugs and process gaps worth capturing as Workbench items. Run after `bye` but before ending the session. See `tests-local/method-review-session-errors.md`.
 
 ```text
-branch-tidy [--confirm] [--include-origin]
+branch-tidy [--dry-run] [--include-origin]
 ```
 
 Tidy stale branches by cross-referencing PRs. It **auto-deletes** branches whose
