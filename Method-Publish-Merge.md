@@ -4,7 +4,7 @@ publish-merge
 
 Continuation of `method-publish.md` on the no-conflict path. Opens or
 updates the PR, verifies it, moves the board item to Review, then closes
-out with Return-to-main and Retrospective.
+out with Return-to-home-branch and Retrospective.
 
 Called from `method-publish.md` step 7's decision when the conflict gate
 found no conflict with any open Review PR. The lock is FREE and the
@@ -29,7 +29,7 @@ python ~/.local/bin/lock.py release
 
 The branch is pushed to origin so `gh pr create` (8b) can reference it.
 No checkout needed; `git push origin <branch>` pushes from the local ref
-without disturbing the working tree, so the workspace stays on `main`.
+without disturbing the working tree, so the workspace stays on your home branch.
 
 #### 8b. Open or update the PR
 

@@ -5,8 +5,11 @@ consequences [--since YYYY-MM-DD]
 Walk new commits on `origin/main` since the last `seen` tag, classify each by
 importance, surface anything we need to act on or sit up about, and advance
 `seen`. Read-mostly; claims the workspace lock only around mutating actions
-(currently: `npm install`). Designed to run at the end of `sync` and as a
-standalone command.
+(currently: `npm install`).
+
+**When to run:** standalone, whenever you want to review and react to new
+upstream commits. `project-startup`'s synthesis recommends it when `origin/main`
+has advanced past the `seen` tag.
 
 The `seen` tag is a local-only git tag pointing at the commit of
 `origin/main` up to which we have reviewed consequences. It is not pushed
@@ -59,7 +62,7 @@ git fetch origin
 git tag -l seen
 ```
 
-Expected state: clean working tree on `main`. If `seen` is absent, go to
+Expected state: clean working tree on your home branch (`<AGENT>`). If `seen` is absent, go to
 step 1a. Otherwise check the range is non-empty:
 
 ```console
@@ -222,7 +225,7 @@ Once cleared (or if none found):
 #### 4.1 Run npm install
 
 ```console
-python ~/.local/bin/lock.py claim <AGENT> main --method consequences --step "4 npm install"
+python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method consequences --step "4 npm install"
 npm install   # run in background with timeout 600s; monitor stdout
 python ~/.local/bin/lock.py release    # when npm install completes
 ```
@@ -343,10 +346,3 @@ Use judgement on the cadence:
   commit; report the rest as open.
 
 - Genuinely unsure → ask the user before advancing.
-
-### 8. Integration
-
-`sync` calls `consequences` as its final step, after the rebase and fork
-push complete. The standalone `consequences` command is available for
-ad-hoc runs (for example, after Mark has been active but no local sync
-was needed).

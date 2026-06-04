@@ -103,6 +103,7 @@ Before deciding, quote the first three sections of the issue body. If any sectio
 - Then read the ticket, any existing comments, and the relevant source files. Do not skim; read enough to understand the context:
   - For **application areas** (UI, Score, Canvas, Controls, Lily, Config): understand data structures, control flow, and rendering behaviour.
   - For **Tooling or Test areas**: understand the build pipeline, CI setup, existing tool configuration, and any relevant external tool documentation. Deep application logic is usually not required.
+  - **Working tree freshness (temporary).** The resting working tree does not fast-forward. Before relying on content read from it, verify currency with `git diff origin/main -- <file>` or read directly from `origin/main` via `git show origin/main:<file>`.
 
 ### Step 4: Late duplicate scan
 
@@ -300,7 +301,6 @@ Include enough detail to survive compaction. Link the lesson to the ticket numbe
 ### Tidy
 - Temp files deleted: yes / no
 - Working tree clean: yes / no
-```
 
 If the ticket is assigned to Mark, still assess and specify it unless Mark has explicitly asked you not to. Do not claim it or move it to In Progress.
 

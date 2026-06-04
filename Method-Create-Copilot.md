@@ -35,10 +35,10 @@ python ~/.local/bin/lock.py status
 Then claim the agent lock:
 
 ```console
-python ~/.local/bin/lock.py claim <AGENT> main --method create-copilot --step "1 Guard"
+python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method create-copilot --step "1 Guard"
 ```
 
-This blocks until the lock is free (~10-minute timeout, default 590s).
+This blocks until the lock is free (~5-minute timeout, default 290s).
 If it times out, stop and tell the user. If it succeeds, proceed.
 
 After writing `~/.github/copilot-instructions.md` (step 6 of the interactive protocol):
@@ -178,7 +178,7 @@ peer agent. Apply the "claim late, release early, hold briefly"
 principle:
 
 - **Release the lock immediately before pausing for user input.**
-- **Reclaim** (with `claim <AGENT> main --method create-copilot --step "4 Walk: <section>"`)
+- **Reclaim** (with `claim <AGENT> <AGENT> --method create-copilot --step "4 Walk: <section>"`)
   **before presenting the next round.** Use the section name in the step
   label so the lock's state reflects the live position.
 - A peer agent that wants the workspace during a user-input wait gets it

@@ -27,26 +27,26 @@ notifications. When in doubt, leave it.
   Then claim:
 
   ```console
-  python ~/.local/bin/lock.py claim <AGENT> main --method rebase-pr --step "0 Pre-flight"
+  python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method rebase-pr --step "0 Pre-flight"
   ```
 
   Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT).
   If the claim fails (exit 1): run `workspace status`, report who holds it,
   and do not proceed.
-- Confirm you are on `main`: `git branch --show-current`.
+- Confirm you are on your home branch (`<AGENT>`): `git branch --show-current`.
 
-### 1. Fetch and fast-forward main
+### 1. Fetch and fast-forward your home branch
 
 ```console
 git fetch origin
 git merge --ff-only origin/main
 ```
 
-`git fetch` updates remote-tracking refs (`origin/main`) but does **not**
-move the local `main` branch. Without the fast-forward, subsequent tools
-that compare against local `main` instead of `origin/main` silently use
+`git fetch` updates the remote-tracking ref (`origin/main`) but does **not**
+move your home branch. Fast-forwarding your home branch to `origin/main`
+keeps it current, so any tooling that reads it sees fresh state rather than
 stale data. The `--ff-only` flag refuses any non-fast-forward, guarding
-against accidentally merging local work on `main`.
+against accidentally merging local work onto your home branch.
 
 Do not proceed to branch inspection until both commands are complete.
 
@@ -160,7 +160,7 @@ git push --force-with-lease origin <branch>
 your last fetch. If it fails, run `git fetch origin` and inspect what changed
 before retrying.
 
-#### 3g. Return to main and yield
+#### 3g. Return to your home branch and yield
 
 Return to your home branch:
 

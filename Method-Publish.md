@@ -18,7 +18,7 @@ file shows what is in progress.
 At step 7 the method splits in two. The conflict gate's outcome routes to
 either `method-publish-merge.md` (no conflict, open the PR) or
 `method-publish-park.md` (conflict, push to fork and park). Both child
-methods end with `Return to main` and `Retrospective`; the duplication
+methods end with `Return to your home branch` and `Retrospective`; the duplication
 is shallow (each tail is a single short step pointing at canonical
 patterns).
 
@@ -55,7 +55,7 @@ unchanged.
   `redo-pr` both end on your home branch with the feature branch retained locally
   (preserving the "lock FREE implies workspace on your home branch" invariant);
   publish brings the feature branch back into the working tree here. A
-  direct user invocation of `publish` from main is also valid. Any
+  direct user invocation of `publish` from your home branch is also valid. Any
   other branch on entry is a user mistake — report and ask.
 
 - Verify the feature branch is current with `origin/main`. Check
@@ -197,7 +197,7 @@ Step 7's conflict gate is read-only and operates on the local branch
 tip. No push is needed at this point — the origin push (if step 7 routes
 to merge) lives in `method-publish-merge.md` step 8a; the fork push (if
 it routes to park) lives in `method-publish-park.md` step 7b. The
-workspace stays on `main` throughout step 7.
+workspace stays on your home branch throughout step 7.
 
 This split exists because publish step 6 used to push to origin
 unconditionally. When the conflict gate then found a conflict and routed
@@ -273,7 +273,7 @@ lock claim needed.
    e. Clean up the temp ref: `git update-ref -d "refs/tmp/r-<R_num>"`.
 
 4. **No conflicts after all Review PRs are checked.** The workspace is
-   still on `main` from step 6 (no checkout in this step); proceed to
+   still on your home branch from step 6 (no checkout in this step); proceed to
    the decision below.
 
 Why `refs/tmp/r-<R_num>` instead of a feature-style branch?
@@ -288,7 +288,7 @@ After the procedure above completes (with or without a conflict found):
 
 - **No conflict found.** Continue with `method-publish-merge.md` — opens
   or updates the PR, verifies it, moves the board item to Review, and
-  runs the closing steps (Return to main, Retrospective).
+  runs the closing steps (Return to your home branch, Retrospective).
 - **Conflict found** with PR_R. Continue with `method-publish-park.md` —
   pushes the candidate to fork, sets the `pr park` label, files a
   Workbench item naming the conflict, and runs the closing steps.

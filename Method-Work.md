@@ -16,38 +16,54 @@ deviation on the ticket.
 post-compaction session can resume. The handover is memory, not a gate — do
 not wait on it.
 
-`work` holds the workspace lock from step 6 (branch creation) until step 13
-(return to your home branch and release). It is the long-running task; if another
-agent needs the workspace, the user pauses `work` and resumes it later.
+`work` holds **no workspace lock**. It starts on your home branch, branches off
+`origin/main`, and runs entirely in your own worktree: branch creation writes a
+uniquely-named ref (no collision), the board move is item-scoped (no collision),
+and the tests, code, and commit are all local. The one genuinely shared
+mutation — the push to origin — lives in `publish`, not here. So work touches no
+shared state and claims nothing. (See `t18-lock-principles.md` § B and
+`plan-t18-rollout.md`: work is the decouple's poster child.)
 
-**Every numbered step below opens with `lock.py update --step "<n
-Title>" --from-step "<n-1 Title>"`. This call confirms you have
-completed step n-1 (script refuses with FATAL if the lock is not
-on that step) and yields to any queued peers before step n's work
-begins. Together: it stops peer agents from stepping into a
-half-finished window, and stops you from unknowingly skipping a
-step. See AGENTS-LOCAL § Workspace coordination for the full
-contract.**
+**Every numbered step ends with a checkpoint** — its last action is
 
-**Pulsing within a multi-file step.** When one step writes or edits
-several files (steps 8 and 9), call `lock.py update <AGENT> --step "<n>
-<Title> <filename>"` after each file (basename only, no path). This is a
-label refresh, not a transition, so pass neither `--from-step` nor
-`--to-step`. The step number stays `<n>`, so the next step's opener
-(`--from-step "<n> <Title>"`) still matches; `lock.py` compares the
-number-token, not the label. Each pulse is an extra yield seam for
-queued peers and shows them which file is in hand.
+```console
+python ~/.local/bin/lock.py update <AGENT> --method work --from-step "<n-1 Title>" --to-step "<n Title>"
+```
+
+— recording that you have **completed** step n. Because work holds no lock this
+is a **lockless checkpoint**: it appends to your per-agent step-log and runs the
+T18 order gate (which reads your current step from that log) without touching
+the lock. `--method work` is required — it is what lets the call record with no
+lock held. If you try to advance past a step you never recorded, the gate is
+FATAL (exit 3/4): stop and reconcile, do not plough on. See AGENTS-LOCAL
+§ Workspace coordination.
+
+**Run entry and loop re-entry use the re-init form.** The opening step (1) and
+any loop-back (bundling re-enters step 8) record with `--step "<n Title>"` and
+**no** `--from-step`/`--to-step`. That skips the adjacency check, so a stale
+step left in the log by a previous run — or the jump back to step 8 — does not
+false-trip the gate. Every other step uses the `--from-step`/`--to-step`
+transition form above.
+
+**On failure, do not checkpoint.** If a step fails part-way (tests fail, build
+breaks), do **not** run its checkpoint. Fix and re-run; the checkpoint fires
+only when the step passes. Re-doing the current, still-unrecorded step is always
+allowed, so a failure leaves you free to retry, never stuck.
 
 ## Steps
 
 ### 1. Pre-flight
 
 - `git status --short` must be clean; `git branch --show-current` is expected
-  to be `main`. Expected git state: on `main`, clean, possibly behind
-  `origin/main`. On any mismatch — a feature branch, a dirty tree, or `main`
-  ahead of `origin/main` — report what was expected against what was found,
-  and ask the user.
+  to be your home branch (`<AGENT>`). Expected git state: on your home branch,
+  clean, possibly behind `origin/main`. On any mismatch — a feature branch, a
+  dirty tree, or your home branch ahead of `origin/main` — report what was
+  expected against what was found, and ask the user.
 - Verify the `origin` and `fork` remotes exist.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method work --step "1 Pre-flight"
+```
 
 ### 2. Read material
 
@@ -60,12 +76,20 @@ queued peers and shows them which file is in hand.
 - Your open PRs (`gh pr list --repo wainwmr/spem-player --state open --author
   '@me' --json number,title`); note any that touch the same files.
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method work --from-step "1 Pre-flight" --to-step "2 Read material"
+```
+
 ### 3. Evaluate spec consistency
 
 Compare the ticket's recommended fix against the current codebase and the
 refactor reports. Note any contradiction with established conventions, any
 scope that touches files the ticket does not mention, and any gap where the
 spec is unclear. Carry the findings into step 4.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method work --from-step "2 Read material" --to-step "3 Evaluate spec"
+```
 
 ### 4. Consult Bob
 
@@ -80,35 +104,57 @@ Translate Bob's recommendations into concrete actions: which tickets are
 bundled, which test files to write, the exact branch name, the commit plan.
 Do not ask the user to answer Bob's questions.
 
-### 5. Call sync
+```console
+python ~/.local/bin/lock.py update <AGENT> --method work --from-step "3 Evaluate spec" --to-step "4 Consult Bob"
+```
 
-Run `method-sync.md` to bring `main` level with `origin/main`.
+### 5. Fetch origin
+
+```console
+git fetch origin
+```
+
+Step 6 branches from `origin/main`, so a fetch is all that is needed to pick
+up Mark's latest before branching. Read-only; work holds no lock anywhere.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method work --from-step "4 Consult Bob" --to-step "5 Fetch origin"
+```
 
 ### 6. Create branch
 
 ```console
-python ~/.local/bin/lock.py claim <AGENT> <branch> --method work --step "6 Create branch"
 git checkout -b <branch> origin/main
 ```
 
-Use the branch name agreed in step 4. The lock is claimed before the branch
-is created and held for the rest of the implementation.
+Use the branch name agreed in step 4. The branch ref is uniquely named, so
+creating it collides with no peer — no lock needed.
+
+You are now on `origin/main`'s code, which may carry a newer `package-lock.json`
+than your last install in this worktree (Mark's dependency merges —
+`report`/`consequences` flag these). If it changed, sync `node_modules` before
+the test and build steps below, or they run against stale deps:
+
+```console
+npm ci
+```
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method work --from-step "5 Fetch origin" --to-step "6 Create branch"
+```
 
 ### 7. Prepare board
 
-```console
-python ~/.local/bin/lock.py update <AGENT> --step "7 Prepare board" --from-step "6 Create branch" --to-step "7 Prepare board"
-```
-
 Run `ensure-fields` (`method-ensure-board-fields.md`) for the ticket; infer
 and set Type, Area, and Difficulty if missing. Set the ticket Status to In
-Progress. If bundling, move the bundled tickets too.
-
-### 8. Write tests (red)
+Progress. If bundling, move the bundled tickets too. (The board move is
+item-scoped — no lock, per `publish-merge`'s board-move precedent.)
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "8 Write tests" --from-step "7 Prepare board" --to-step "8 Write tests"
+python ~/.local/bin/lock.py update <AGENT> --method work --from-step "6 Create branch" --to-step "7 Prepare board"
 ```
+
+### 8. Write tests (red)
 
 Write the tests per Bob's guidance. Run them and confirm they fail. For UI,
 Score, Canvas, Controls, or Audio tickets, verify the behaviour in a real
@@ -116,61 +162,56 @@ browser with Playwright (Chromium, Firefox, WebKit) — interaction, playback
 state, keyboard shortcuts. Run `npm run build:ohm` first if the tests import
 the Ohm grammar bundle.
 
-After each test file you write, pulse the lock label (see "Pulsing within
-a multi-file step" in the intro): `python ~/.local/bin/lock.py update <AGENT>
---step "8 Write tests <filename>"`.
+```console
+python ~/.local/bin/lock.py update <AGENT> --method work --from-step "7 Prepare board" --to-step "8 Write tests"
+```
 
 ### 9. Write the fix
 
-```console
-python ~/.local/bin/lock.py update <AGENT> --step "9 Write fix" --from-step "8 Write tests" --to-step "9 Write fix"
-```
-
 Write the minimal code to make the failing tests pass.
 
-After each file you edit, pulse the lock label (see the intro):
-`python ~/.local/bin/lock.py update <AGENT> --step "9 Write fix <filename>"`.
+```console
+python ~/.local/bin/lock.py update <AGENT> --method work --from-step "8 Write tests" --to-step "9 Write fix"
+```
 
 ### 10. Rerun tests (green)
 
-Four sub-steps with `update --step` between them. The inner loop iterates
-on 10a until the affected tests pass; 10b–10d run once each before
-commit. 10d is conditional on the change touching build-related paths.
-Each sub-step is a yield point.
+Three sub-steps, each ending with a checkpoint. The inner loop iterates on 10a
+until the affected tests pass; 10b and 10c run once each before commit.
 
-If any sub-step's tests fail, treat the failure as a new TDD cycle (back
-to step 9 with the regression test as the new red).
+If a sub-step's tests fail, treat the failure as a new TDD cycle (back to step 9
+with the regression test as the new red) and do **not** checkpoint the failed
+sub-step — re-running an unrecorded step is always allowed.
 
 #### 10a. Tight-loop test
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "10a Tight test" --from-step "9 Write fix" --to-step "10a Tight test"
 npx vitest run <changed-file>
 ```
 
-(Re-entering 10a iteratively: the `--from-step` value remains "9 Write fix"
-on the very first entry, then becomes "10a Tight test" on subsequent
-re-entries within the same iteration loop.)
+Run only the test file(s) that exercise the change. Iterate (edit, rerun) until
+green. This is where most cycles happen; the fast feedback loop is the point.
+Checkpoint only once the affected tests pass:
 
-Run only the test file(s) that exercise the change. Iterate (edit, rerun)
-until green. This is where most cycles happen; the fast feedback loop
-is the point. Call `update --step` again when re-entering this sub-step
-if the iteration took a non-trivial pause, so peers see your live
-position.
+```console
+python ~/.local/bin/lock.py update <AGENT> --method work --from-step "9 Write fix" --to-step "10a Tight test"
+```
 
 #### 10b. Full unit tests
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "10b Full unit" --from-step "10a Tight test" --to-step "10b Full unit"
 npm run test:unit
 ```
 
 Catches unit-test regressions outside the affected file. Fast (~10–30s).
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method work --from-step "10a Tight test" --to-step "10b Full unit"
+```
+
 #### 10c. Full CI gate
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "10c Full CI" --from-step "10b Full unit" --to-step "10c Full CI"
 npm run ci
 ```
 
@@ -180,8 +221,12 @@ Mirrors the GitHub Actions `test` job, the PR-required check. Do not
 skip this step in favour of 10a/10b alone; the gaps between them and
 the full pipeline are exactly where PRs fail CI.
 
-`npm run ci` does NOT include integration tests; 10d covers those when
-relevant.
+`npm run ci` does NOT include integration tests. **If the change touches
+build-related paths** — the same paths that gate the GitHub Actions
+`integration` job (see `doc/CI.md` § integration job for the canonical list; do
+not duplicate it here) — **also run** `npm run test:integration` here before
+checkpointing. Run e2e tests separately if Playwright tests were added (browser
+binaries must be installed).
 
 If `npm run ci` fails on pre-existing formatting in unrelated files
 (rare), verify the production build with `npx vite build`; do not
@@ -193,67 +238,49 @@ The first `npm run ci` after a batch edit of LilyPond sources can take
 one-off; subsequent runs are ~4–5 minutes. See `doc/BUILD.md` § Timing
 for the mechanism and the note about non-byte-identical rebuilds.
 
-#### 10d. Integration tests (conditional)
-
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "10d Integration" --from-step "10c Full CI" --to-step "10d Integration"
-npm run test:integration
+python ~/.local/bin/lock.py update <AGENT> --method work --from-step "10b Full unit" --to-step "10c Full CI"
 ```
-
-**Run only if the change touches build-related paths** — the same paths
-that gate the GitHub Actions `integration` job. See `doc/CI.md`
-§ integration job for the canonical list (do not duplicate it here).
-
-If the change does not touch those paths, **skip 10d entirely** and
-proceed to step 11 directly; step 11's `update --step` then uses
-`--from-step "10c Full CI"`. Do not call `update --step "10d
-Integration"` and then skip the work — the step must actually run to be
-recorded.
-
-Run e2e tests separately if Playwright tests were added (browser
-binaries must be installed).
 
 ### 11. Review repo docs
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --step "11 Review repo docs" --from-step "<10c Full CI or 10d Integration>" --to-step "11 Review repo docs"
-```
-
-Use `10c Full CI` if 10d was skipped (change did not touch build paths);
-use `10d Integration` if 10d ran.
 
 Run `tests-local/method-sub-doc-review.md` in **update** mode: for each
 `doc/*.md` the branch's changes map to (per `AGENTS-LOCAL.md` § Repo-doc
 mapping), check the whole doc area against reality and edit it to match. Leave
-the edits uncommitted — step 12 commits them with the code. Pulse the lock label
-per doc updated. If nothing maps, record `doc review: not applicable`.
-
-### 12. Commit
+the edits uncommitted — step 12 commits them with the code. If nothing maps,
+record `doc review: not applicable`.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "12 Commit" --from-step "11 Review repo docs" --to-step "12 Commit"
+python ~/.local/bin/lock.py update <AGENT> --method work --from-step "10c Full CI" --to-step "11 Review repo docs"
 ```
+
+### 12. Commit
 
 One commit per coherent thought — the fix, the tests, a trivial refactor.
 Clear message: a `fix:` / `feat:` / `docs:` / `refactor:` prefix, imperative
 mood, no trailing period. Do not amend commits that have already been pushed.
-If bundling, loop steps 8 to 12 for each bundled ticket.
 
-### 13. Return to your home branch and release the lock
+If bundling, repeat steps 8–12 for each bundled ticket. Re-enter step 8 for each
+subsequent ticket with the re-init form (`--step "8 Write tests"`, no
+`--from-step`/`--to-step`), then checkpoint 9–12 normally within each pass.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "13 Release" --from-step "12 Commit" --to-step "13 Release"
-git checkout <AGENT>
-python ~/.local/bin/lock.py release
+python ~/.local/bin/lock.py update <AGENT> --method work --from-step "11 Review repo docs" --to-step "12 Commit"
 ```
 
-This step is load-bearing. It maintains the **Lock-FREE-on-home-branch between
-methods** invariant: when this method ends, the workspace is on your home branch (`<AGENT>`) and
-the lock is free. Skipping it deadlocks the next method (typically
-`publish`) which claims the lock fresh.
+### 13. Return to your home branch
 
-The feature branch still exists locally with the commit on it; `publish`
-step 2 checks it out.
+```console
+git checkout <AGENT>
+python ~/.local/bin/lock.py update <AGENT> --method work --from-step "12 Commit" --to-step "13 Return home"
+```
+
+This step maintains the **workspace-on-home-branch between methods** invariant:
+when work ends, your worktree rests on your home branch (`<AGENT>`), so a
+post-compaction re-entry and the hand-off to `publish` both start from the
+expected place. The feature branch still exists locally with the commit on it;
+`publish` step 2 checks it out. (work held no lock, so there is nothing to
+release.)
 
 ### 14. Bug-hunt opportunity
 
@@ -264,8 +291,18 @@ targets (valid files or groups per `wiki/Architecture.md`), each with one
 sentence on why now beats later. If the context is not warm, say so plainly;
 do not manufacture suggestions.
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method work --from-step "13 Return home" --to-step "14 Bug-hunt opportunity"
+```
+
 ### 15. Call publish
 
-Hand to `method-publish.md`. Publish opens the PR, runs the Vera gate if
-warranted, prepares the documentation updates, moves the board item to Review,
-and returns to `main`.
+Record the final checkpoint, then hand to `method-publish.md`:
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method work --from-step "14 Bug-hunt opportunity" --to-step "15 Call publish"
+```
+
+`publish` opens the PR, runs the Vera gate if warranted, prepares the
+documentation updates, moves the board item to Review, and returns to your home
+branch.

@@ -22,13 +22,12 @@ Writes `temp/startup-data.json` with six data sources:
 fields; one failure does not abort the others. The gather itself runs
 read-only.
 
-Three optional mutating pre-steps run in order before the gather when
-their flag is set:
+Three optional pre-steps run in order before the gather when their flag is
+set (`--update-status` and `--rerank` mutate; `--sync` is read-only):
 
-- `--sync` runs a minimal sync (fetch + fast-forward of local main).
-  Use when `git rev-list --count HEAD..origin/main` is non-zero. For
-  complex cases (dirty tree, fork push, conflict, stash management)
-  run `method-sync.md` instead.
+- `--sync` fetches `origin` so the gather sees current remote state. It is
+  read-only: your home branch is never committed to, so there is nothing to
+  rebase or fast-forward, and no push.
 - `--update-status` runs `apply_board_status.py` to refresh refactor
   reports' "Already tracked" annotations.
 - `--rerank` runs `rerank_bughunt.py` to recalculate bug-hunt-queue
@@ -115,6 +114,10 @@ Use this priority order to surface what matters first:
    non-routine comments noted).
 9. **Bug-hunt queue top three** (from `bug_hunt_next`).
 10. **Unset-subtype items** (from step 4 triage).
+11. **Consequences.** If `origin/main` is ahead of the `seen` tag
+    (`git log --oneline seen..origin/main` is non-empty), recommend running
+    `consequences` to review and react to the new commits. Do not auto-run it:
+    it can mutate (`npm install`) and may need user input.
 
 If nothing significant changed, say so in one sentence.
 

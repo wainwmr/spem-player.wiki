@@ -4,10 +4,11 @@ report
 
 Fetch upstream and report repository state. No mutation.
 
-`report` is the read-only counterpart to `method-sync.md`. Sync invokes
-report's first three steps inline before claiming the workspace lock and
-mutating; report itself can be run on its own at any time without
-disturbing in-flight work.
+`report` fetches `origin` and `fork` and prints a repository intelligence
+report: Mark's new commits, your open PRs and their review state, and your
+branch divergence from the fork. It mutates nothing and can be run at any
+time without disturbing in-flight work. For the deeper review-and-react on new
+commits, run `consequences`.
 
 ## Steps
 
@@ -38,5 +39,4 @@ disturbing in-flight work.
 
 ### 4. Stop
 
-Do not rebase, stash, or push. `report` is read-only; mutation requires
-running `sync` explicitly (see `method-sync.md`).
+Do not rebase, stash, or push. `report` is read-only by design.

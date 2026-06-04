@@ -77,8 +77,21 @@ context call: what fits now, what to defer, and the threshold at which you will
 warn again (default: flag near ~72%). End with one concrete recommended next
 action.
 
-Render **the list itself via `TodoWrite`** — the VS Code-native list (one clean
-line per item, per the naming standard), not markdown bullets with emphasis.
+Render **the list itself via `TodoWrite`** — the VS Code-native list, one clean
+line per item, not markdown bullets with emphasis. Within the render:
+
+- **List the subissues, not just the parents** — the actionable unit (a parent
+  epic is not pickable; its current sub-task is).
+- **Prefix each subissue with its parent's short, stable code** so the grouping
+  reads at a glance: `(T18)` = #342, `(worktree)` = #317, `(Oppy)` = #323, and so
+  on. Reuse a parent's code; coin a short one for a new parent.
+- **Refer to Workbench items as `Item #NNN`**, board tickets as `Ticket #NNN`
+  (the reference convention).
+- Keep one item `in_progress` (the live sub-task); done items drop off (no
+  history).
+
+The **chat around the render is at most a headline sentence plus one recommended
+next action** — never the backlog restated as markdown.
 
 ## v0 note
 

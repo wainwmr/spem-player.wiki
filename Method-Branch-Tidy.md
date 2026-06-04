@@ -98,7 +98,7 @@ require no action. Currently: `andrew/birthday-rickroll`.
    lock first:
 
    ```console
-   python ~/.local/bin/lock.py claim <AGENT> main --method branch-tidy --step "5 Execute deletions"
+   python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method branch-tidy --step "5 Execute deletions"
    ```
 
    - Standard workflow (local and origin):

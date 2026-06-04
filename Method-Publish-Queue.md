@@ -32,9 +32,9 @@ child returns. See ARCH § Locking Mechanism for the contract.
 
 ```console
 python ~/.local/bin/lock.py status
-python ~/.local/bin/lock.py claim <AGENT> main --method publish-queue --step "1 Pre-flight"
+python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method publish-queue --step "1 Pre-flight"
 git status --short          # must be clean
-git branch --show-current   # must be main
+git branch --show-current   # must be your home branch (<AGENT>)
 git fetch origin
 ```
 
@@ -100,7 +100,7 @@ invocation manages its own claims internally (see the banner at the
 top of this file for the structural limit this currently runs into):
 
 ```console
-python ~/.local/bin/lock.py claim <AGENT> main --method publish-queue --step "6 Publish loop"
+python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method publish-queue --step "6 Publish loop"
 ```
 
 For each branch in the approved order:

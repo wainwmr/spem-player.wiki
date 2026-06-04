@@ -16,7 +16,7 @@ universal `boot`. It gathers no state and runs no scripts; it only reads.
 
 Read every file below to its **last line**. Several exceed a single read
 window: page through to the end, **do not stop at a truncation**.
-`AGENTS-LOCAL.md` in particular runs to roughly 1,650 lines and has been read
+`AGENTS-LOCAL.md` in particular runs to well over 1,500 lines and has been read
 only partially before, which is the failure this method exists to prevent.
 
 Cross-project personas and preferences:
@@ -33,8 +33,9 @@ Document stewards:
 
 Repository documents:
 
-- `~/Spem/AGENTS-LOCAL.md` — local agent instructions. **Read in full** (~1,650
-  lines); this is the one most often read only partially.
+- `~/Spem/AGENTS-LOCAL.md` — local agent instructions. **Read in full** (over
+  1,500 lines, several read windows); this is the one most often read only
+  partially.
 - `tests-local/ARCH.md` — local tooling architecture.
 - `doc/CONTRIBUTING.md` — board workflow, ticket lifecycle, PR process.
 - `tests-local/method-bug-hunt-4-classify.md` — the bug definition and the

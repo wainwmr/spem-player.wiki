@@ -63,7 +63,7 @@ genuine skips.
 Claim the workspace lock immediately before mutating; release immediately
 after. No method holds the lock across a stop, a yield, a handoff, or a
 user-input wait. **Between methods the lock is free and the workspace is
-on your home branch (`<AGENT>`)** — every method ends in that state and every method claims
+on your home branch** — every method ends in that state and every method claims
 fresh. The queue, `pause-work`, lock-FREE-on-home-branch-between-methods, and
 the unified-claim auto-release on same-agent re-claim make this
 discipline cheap and recoverable; they do not replace it.
@@ -237,8 +237,9 @@ The local tooling has two organising axes. **Functional groups** (vertical) foll
   (`spem-claude`), **KIMI** (`spem-kimi`), **COPILOT**
   (`spem-copilot`), **VERA** (`spem-vera`), and **TELE**
   (`spem-tele`). See `~/.local/share/agents/capabilities.json` for the
-  per-agent capability matrix. Each worktree is isolated; coordination
-  is via the workspace lock and the method files. TELE is already live
+  per-agent capability matrix. Each worktree is isolated; each agent
+  rests on its own home branch between methods. Coordination is via the
+  workspace lock and the method files. TELE is already live
   handling the channel ahead of the full restructure (see
   `tests-local/plan-worktree-restructure.md` P8c). TELE carries one
   piece of agent-specific tooling, **blackout detection**: on boot it
@@ -251,7 +252,7 @@ The local tooling has two organising axes. **Functional groups** (vertical) foll
 - **GitHub CLI** — `_gh_runner.py`, `gh_project_helper.py`, `gh_safe_post.py`, `workbench_cache.py`, `gh_queue.py`. Consumed by ticket, specify, work, publish, redo-pr, item, mark, ticket-status, branch-tidy, board_stats. See § GitHub CLI Subsystem.
 - **Session continuity** — handover, bye, recover, recover-search; `recover_extract.py`, `session_parse.py`, `session_summary.py`, `boot_marker.py`, `context.py`, `compaction_check.py`; `HANDOVER-<AGENT>.md`; lock-claim-as-checkpoint. See § Session continuity.
 - **Wiki sync** — `wiki/` repo, `update_wiki.py`, `apply_board_status.py`; source-vs-mirror rules; wiki-native pages (Home, Sidebar, Footer, refactor-*). See § Wiki.
-- **Spem-tools backup** — `~/spem-tools` repo, `sync_tools.py`, `.git/info/exclude` as effective manifest, `agent_lock` guarding concurrent sync. See § Spem-tools Repository.
+- **Spem-tools backup** — `~/Spem/spem-tools` repo, `sync_tools.py`, `.git/info/exclude` as effective manifest, `agent_lock` guarding concurrent sync. See § Spem-tools Repository.
 - **Local Python testing** — `scripts/test/`, `~/.local/bin/` test files, `conftest.py`, `test-new-script.md` checklist, `check_encoding.py`. See § Local Python Testing.
 - **Architecture documentation** — `tests-local/ARCH.md`, `tests-local/architecture-*.md`, `wiki/Architecture-*.md`, `sub-update-architecture` and `restructure-architecture` methods. The "ARCH is in the dialogue, not above it" stance governs all updates. See § Architecture Documentation.
 - **Capability probing** — `~/.local/share/agents/capabilities.json`, `~/.local/bin/capability.py`, the capability-gated probe pattern in boot, handover, publish, and scrutinise. Small but distinct; survives renames and new agents. Both script and matrix moved out of Spem-local locations into `~/.local/` (2026-05-27) because capabilities are agent-level, not per-repo. See § Capability Probing.
@@ -335,7 +336,7 @@ jotting pad for what must survive compaction. No method gates its progress on
 the handover's contents; an agent resuming work re-derives its position from
 git and the ticket, not from a step log.
 
-The `method-handover.md` routine commits the handover to `~/spem-tools`, which
+The `method-handover.md` routine commits the handover to `~/Spem/spem-tools`, which
 is why handover files can conflict during `sync_tools.py` — the local copy and
 the spem-tools copy have both been modified.
 
@@ -602,16 +603,16 @@ The wiki is a separate git repository at `wiki/`, cloned from `wainwright1000/sp
 
 ## Spem-tools Repository
 
-`~/spem-tools` is a private backup repository for local tooling, configuration, and scripts that live outside the Spem repo. Default branch is **`core`** (not `main`).
+`~/Spem/spem-tools` is a private backup repository for local tooling, configuration, and scripts that live outside the Spem repo. Default branch is **`core`** (not `main`).
 
 ### What is backed up
 
 - From `~/Spem/`: everything listed in `.git/info/exclude` — `scripts/`, `tests-local/`, `AGENTS-LOCAL.md`, `pyproject.toml`, `.kimi/`
 - From Windows user profile: `~/.local/bin/*.py` and `method-*.md`, `~/.github/copilot-instructions.md`, `~/.kimi/skills/`
 
-**Sync script:** `~/spem-tools/sync_tools.py`
+**Sync script:** `~/Spem/spem-tools/sync_tools.py`
 
-- Copies sources into `~/spem-tools`
+- Copies sources into `~/Spem/spem-tools`
 - Detects conflicts via SHA-256 checksums in `.sync-state.json`
 - `--dry-run` to preview; `--auto-commit` to commit if changes detected; `--agent <AGENT>` to record who ran it
 - Conflicts require `--force` to resolve (e.g. handover files that were committed directly to spem-tools)
@@ -706,7 +707,7 @@ a one-line stderr nudge when a peer is queued behind the current
 holder. Silent otherwise. Informational only — never blocks, never
 refuses. Retrofit points:
 
-- `scripts/update_wiki.py` and `~/spem-tools/sync_tools.py` — both
+- `scripts/update_wiki.py` and `~/Spem/spem-tools/sync_tools.py` — both
   take `--agent`, so the nudge uses "you are on step '<X>'" framing.
 - `scripts/workbench.py` and `~/.local/bin/gh_project_helper.py` —
   neither takes `--agent`, so the nudge names the lock holder
@@ -882,9 +883,10 @@ Control).
   `lock.py update` at the start of each step so the lock's `step` field
   reflects the live position. Peer agents can read it and judge wait
   time, which discourages bypass-the-lock thinking. Adopted by
-  `method-work.md`, `method-redo-pr.md`, `method-sync.md`,
-  `method-sub-vera-gate.md`, `method-rebase-parked.md`,
-  `method-rebase-pr.md`, and `method-create-copilot.md`.
+  `method-redo-pr.md`, `method-sub-vera-gate.md`, `method-rebase-parked.md`,
+  `method-rebase-pr.md`, and `method-create-copilot.md`. (`method-work.md` was
+  this pattern's first user but is now fully lockless with end-of-step
+  checkpoints — see `AGENTS-LOCAL.md` § Step checkpoints.)
 - **Yield between interactive rounds.** Methods with user-driven loops
   (rebase-parked per branch, create-copilot per section,
   revise-user-skill per section) release the lock immediately before
@@ -896,7 +898,6 @@ Control).
 
 - Do not file a ticket for a file that has an active bug hunt
   (`status` non-empty in queue).
-- Do not run `sync` on two agents simultaneously.
 - Do not run `create-copilot` on two agents simultaneously.
 - Do not run `revise-user-skill` on two agents simultaneously.
 
@@ -1002,10 +1003,12 @@ below.
 
 **Work** (`method-work.md`) — moves the ticket from Todo to In Progress and
 implements it test-first: write failing tests, write the code, commit. It
-claims the workspace lock before creating the branch and releases it after the
-final commit. It has no Vera step — Vera is decided and run entirely in
-publish. Work ends with a bug-hunt-opportunity assessment, then hands to
-publish.
+**holds no workspace lock** — branch creation writes a uniquely-named ref, the
+board move is item-scoped, and the edits, tests, and commit are local, so work
+touches nothing that needs locking; the one lock-requiring mutation (the push)
+lives in publish, and each step ends with a lockless T18 checkpoint. It has no
+Vera step — Vera is decided and run entirely in publish. Work ends with a
+bug-hunt-opportunity assessment, then hands to publish.
 
 **Publish** (`method-publish.md`) — the keystone of the workflow. Twelve
 steps: detect mode (an open PR for the branch means redo-pr mode, none means
@@ -1467,6 +1470,20 @@ to have set. The dev/preview port offset is the worked example — board ticket
 [#456](https://github.com/wainwmr/spem-player/issues/456) has `worktree-ports.ts`
 read a module-relative `.worktree-offset` file rather than trust
 `SPEM_PORT_OFFSET` from the environment.
+
+### Per-worktree Claude config (auto-memory, plugins, permissions)
+
+Each Claude-family worktree carries its own `.claude/settings.json` (git-ignored,
+local-only). All set `autoMemoryDirectory` to the one shared pool
+(`~/.claude/projects/c--Users-Andrew-Spem/memory`), so Claude's auto-memory
+**converges** there rather than fragmenting across the per-cwd session slugs each
+worktree would otherwise generate. `spem-tele` additionally enables the Telegram
+plugin and `bypassPermissions` (see § Telegram channel).
+
+These files are local-only but **are** backed up: `sync_tools` copies each
+worktree's `settings.json` to `windows/claude-settings/<worktree>.json` in
+spem-tools (only `settings.json`, not the rest of `.claude/`), so a lost worktree
+config is restored from there.
 
 ### Reading diagnostics (the Problems tab)
 

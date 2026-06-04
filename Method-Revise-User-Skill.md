@@ -17,7 +17,7 @@ Two concurrent runs of this method would last-write-wins on
 workspace lock before reading:
 
 ```console
-python ~/.local/bin/lock.py claim <AGENT> main --method revise-user-skill --step "1 Read and measure"
+python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method revise-user-skill --step "1 Read and measure"
 ```
 
 The lock is held through the walkthrough and the final write (step 7).

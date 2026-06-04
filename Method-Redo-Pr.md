@@ -150,13 +150,13 @@ git checkout <AGENT>
 python ~/.local/bin/lock.py release
 ```
 
-The checkout-main step preserves the invariant that the workspace is on
-`main` whenever the lock is FREE, so the next agent's claim — whether
+The checkout-home-branch step preserves the invariant that the workspace is on
+your home branch whenever the lock is FREE, so the next agent's claim — whether
 this agent's own `publish` step or an unrelated peer — arrives on a
-clean main. `publish` step 2 will check the feature branch back out.
+clean home branch. `publish` step 2 will check the feature branch back out.
 
 ### 7. Call publish
 
 Hand to `method-publish.md`. It detects redo-pr mode, runs the Vera gate if
 the `Vera` label is set, updates the PR, posts the review-response comment,
-and returns to `main`.
+and returns to your home branch.

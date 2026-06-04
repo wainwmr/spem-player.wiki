@@ -44,7 +44,7 @@ The following directories are excluded from git via `.git/info/exclude`
 shared with upstream. See Git Strategy for the full split.
 
 Files and directories listed here exist only in this clone and are never
-upstreamed. They are automatically backed up to `~/spem-tools` — a separate
+upstreamed. They are automatically backed up to `~/Spem/spem-tools` — a separate
 git repository on branch `core` — by `sync_tools.py`, which reads
 `.git/info/exclude` to determine what to mirror. Because `spem-tools` is
 version-controlled, accidental edits or deletions to local files can be
@@ -73,7 +73,7 @@ recovered from the backup.
   (refactor reports, `Home.md`, `_Sidebar.md`, `_Footer.md`) are wiki-native
   and edited directly.
 
-- `~/spem-tools/` — Private backup repository for local tooling, configuration,
+- `~/Spem/spem-tools/` — Private backup repository for local tooling, configuration,
   and scripts that live outside the Spem repo. See the **spem-tools** section
   below for contents and sync procedure.
 
@@ -114,18 +114,15 @@ The project-startup gather. `op.py boot-data` is the entry point;
   merges results into the artifact. Default is read-only.
 - **Tests**: `scripts/test/test_op.py`, `scripts/test/test_boot_data.py`.
 
-### Sync
+### Report
 
 ```text
 report
-sync
 ```
 
-See `tests-local/method-sync.md`.
+See `tests-local/method-report.md`.
 
 - `report` — fetch upstream and report repository state. No mutation.
-- `sync` — report, then stash, rebase onto `origin/main`, force-push to fork,
-  and restore stash. Stops with instructions on conflict.
 
 ### Ticket creation
 
@@ -365,7 +362,7 @@ For the full procedure, see `tests-local/method-bug-hunt-3-analyse.md` step 6.
 
 ## spem-tools
 
-Private backup repository for local tooling, configuration, and scripts that live outside the Spem repo. Located at `~/spem-tools`. The default branch is **`core`** (not `main`). This is a guard rail: if you see `main`, you are in the wrong repository.
+Private backup repository for local tooling, configuration, and scripts that live outside the Spem repo. Located at `~/Spem/spem-tools`. The default branch is **`core`** (not `main`). This is a guard rail: if you see `main`, you are in the wrong repository.
 
 ### What is backed up
 
@@ -381,11 +378,11 @@ Files and directories listed in `.git/info/exclude` are mirrored under `spem/` i
 
 ### Sync script
 
-Run `python ~/spem-tools/sync_tools.py` from any directory. It copies sources into `~/spem-tools`, detects conflicts via SHA-256 checksums stored in `.sync-state.json`, and optionally auto-commits.
+Run `python ~/Spem/spem-tools/sync_tools.py` from any directory. It copies sources into `~/Spem/spem-tools`, detects conflicts via SHA-256 checksums stored in `.sync-state.json`, and optionally auto-commits.
 
 ```console
-python ~/spem-tools/sync_tools.py --dry-run
-python ~/spem-tools/sync_tools.py --auto-commit --agent <AGENT>
+python ~/Spem/spem-tools/sync_tools.py --dry-run
+python ~/Spem/spem-tools/sync_tools.py --auto-commit --agent <AGENT>
 ```
 
 - `--dry-run` — preview without writing
@@ -393,7 +390,7 @@ python ~/spem-tools/sync_tools.py --auto-commit --agent <AGENT>
 - `--auto-commit` — commit if changes detected
 - `--agent` — agent name recorded in `~/.local/share/agents/spem-lock.json` during the sync
   lock. Always pass this; omitting it logs the claim as "unknown".
-  Use `CLAUDE`, `KIMI`, or `COPILOT` — whichever you are.
+  Use your own agent identifier — e.g. `KIMI`.
 
 The `tests-local/method-bye.md` end-of-session routine runs `sync_tools.py --auto-commit` automatically.
 
@@ -406,7 +403,7 @@ where a commit goes:
   SCSS, HTML, `package.json`, `AGENTS.md`, `doc/`, `src/`, `public/`,
   `index.ts`, `index.html`, configs. Commit on a feature branch via the
   usual workflow.
-- **spem-tools** (`~/spem-tools`, branch `core`): everything in
+- **spem-tools** (`~/Spem/spem-tools`, branch `core`): everything in
   `.git/info/exclude` plus the external Windows-profile files listed
   above. Commit via `sync_tools.py --auto-commit`, not directly.
 - **wiki** (`~/Spem/wiki`, separate repo): wiki pages. Edit the source in
@@ -472,14 +469,18 @@ After a fresh clone, run `npm run build:ohm` before `npm test` or `npm run dev`.
 This generates `src/ohmjs/ly-grammar.ohm-bundle.{js,d.ts}` from the Ohm grammar
 source.
 
-### Sync Strategy
+### Staying current
 
-`main` is rebased onto `origin/main`, not merged. This keeps history linear
-and avoids merge bubbles. The trade-off is that every sync requires a
-force-push to `fork/main` to keep your fork in sync.
+Local `main` is never committed to: feature branches are created from
+`origin/main` and PRs target it, so `main` only ever moves by fast-forward to
+match `origin/main`. Keeping current is therefore a `fetch`, not a rebase —
+run `report` to fetch `origin` (and `fork`) and see where you stand. There is
+no routine force-push; the old rebase-`main`-and-push-`fork/main` dance
+belonged to the single-tree world.
 
-`fork/main` is your fork. Force-pushing to it is safe because no one else
-bases work on it. Always use `--force-with-lease`.
+`fork` (`wainwright1000/spem-player`) is a backup and the home of parked
+branches (see `tests-local/ARCH.md` § PR parking lifecycle), not part of
+routine syncing.
 
 Never force-push to `origin/main`.
 
@@ -647,7 +648,6 @@ When a method explicitly instructs the agent to call another method, the agent p
 
 - `work` step 15 "Call publish" means: run `publish` immediately after the final commit, do not stop and ask.
 - `publish` step 3 Vera assessment means: if Vera is invoked, run the Vera gate immediately, do not stop and ask.
-- `sync` step 1 "Run report" means: if `sync` is called, `report` runs automatically as its first sub-step.
 
 The only pauses are those built into the methods themselves (for example, publish step 4 UI sign-off waiting for the user to reply "sign off").
 
@@ -741,7 +741,7 @@ See `tests-local/ARCH.md` § Ecosystems for the canonical agent list.
 Your worktree is yours alone — checkouts, rebases, and edits here never
 collide with another agent. The lock guards shared state only — pushes to
 origin, the board, shared backups. Local work needs no lock. Between
-methods, rest on your home branch (`<AGENT>`), not `main` — `main` lives
+methods, rest on your home branch, not `main` — `main` lives
 only in the bare repo. Claim the lock around the shared change itself and
 release it immediately after — never hold it across local work. Feature
 commits go on a branch off `origin/main`; never commit to your home
@@ -757,7 +757,7 @@ queue contention model), see [`tests-local/ARCH.md`](tests-local/ARCH.md)
   a workspace mutation; release immediately after. No method holds the
   lock across a stop, a yield, a handoff, or a user-input wait.
 - **Lock-FREE-on-home-branch between methods.** Every method ends with the
-  lock released and the workspace on your home branch (`<AGENT>`). The next method claims
+  lock released and the workspace on your home branch. The next method claims
   fresh. Skipping the release deadlocks the next claim (same agent on
   both sides queues against itself).
 - **One step, one topic.** Every step has a short title quoted in the
@@ -782,9 +782,8 @@ queue contention model), see [`tests-local/ARCH.md`](tests-local/ARCH.md)
 ### Agent placeholder
 
 `<AGENT>` is a literal placeholder throughout method files and command
-lines. Replace it with the running agent's name: `CLAUDE`, `KIMI`, or
-`COPILOT`. An agent that does not know its own name must stop and ask
-before proceeding.
+lines. Replace it with the running agent's identifier (e.g. `KIMI`). An
+agent that does not know its own name must stop and ask before proceeding.
 
 ### Claim a lock
 
@@ -794,8 +793,8 @@ python ~/.local/bin/lock.py claim <AGENT> <branch> --method <method-name> --step
 
 Arguments:
 
-- `<branch>` — the branch the lock is tied to. Your home branch (`<AGENT>`) for methods that
-  operate on shared state (sync, branch-tidy, rebase-parked). Feature branch
+- `<branch>` — the branch the lock is tied to. Your home branch for methods that
+  operate on shared state (branch-tidy, rebase-parked). Feature branch
   for ticket work.
 - `--method` — identifies the holding method when peers check status.
 - `--step` — short titled step label, prefixed with the step number,
@@ -827,56 +826,79 @@ If the holder is yourself, you have the lock; proceed and release
 normally. If the holder is anyone else (or nothing), you do NOT have
 the lock; do not mutate the workspace; re-claim cleanly first.
 
-### Update step inside long lock windows
+### Step checkpoints in long methods
 
-Inside long lock windows (`work`, `redo-pr`, `publish`, `publish-merge`,
-`publish-park`, `sync`, `sub-vera-gate`, `rebase-parked`, `rebase-pr`,
-`create-copilot`, `revise-user-skill`), the **first action of every
-numbered step** is:
+A T18 method records a **checkpoint at the end of every numbered step,
+including the last** — announcing *"I have completed step n."* End-of-step
+(completion) is a stronger anti-skip commitment than announcing intent, and it
+closes the final-step gap a start-of-step call leaves open. The checkpoint:
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "<n Title>" --from-step "<n-1 Title>" --to-step "<n Title>"
+python ~/.local/bin/lock.py update <AGENT> --method <method> --from-step "<n-1 Title>" --to-step "<n Title>"
 ```
 
-`--from-step` is the step-transition assertion (see below). Always
-pass the previous step's title: on the first `update` after a `claim`,
-that is the step label `claim` recorded. On subsequent updates, it
-is the previous update's step label.
+**With or without the lock (the decouple).** `update` works whether or not you
+hold the workspace lock. A method that touches shared state holds the lock only
+around that mutation; the rest of its steps — and *all* steps of a fully-lockless
+method like `work` — checkpoint with no lock held. Lockless callers **must**
+pass `--method` (it is what lets the call record with no lock to read the method
+from). When you do hold the lock, the call also rewrites the lock record's
+`step` so peers see your live position. Either way it appends to your per-agent
+step-log and runs the T18 gate, which reads your current step from that log —
+that is what makes T18 work lockless.
 
-`--to-step` is the sequence-aware assertion (T18). Pass the same value
-as `--step`. `lock.py` consults the ordered step list recorded at
-claim time from the method's `## Steps` section and refuses transitions
-that skip a step. Fails open silently when the step labels are absent
-from the parsed list (method file missing, or labels live in prose
-rather than headings). Opt-in: methods adopt `--to-step` as their step
-labels become reliably parseable. Methods with branching flows split
-into linear child methods (e.g. `publish` step 7 routes to
-`publish-merge` or `publish-park`) so each path is a single linear
-sequence T18 can validate.
+**Rollout in progress.** The end-of-step form is the doctrine
+(`t18-lock-principles.md` P4) and the target for every T18 method, but
+conversion is phased. **`work` is converted** (fully lockless, end-of-step). The
+other long methods (`redo-pr`, `publish`, `publish-merge`, `publish-park`,
+`sub-vera-gate`, `rebase-parked`, `rebase-pr`, `create-copilot`,
+`revise-user-skill`) still use the older **opener-style** call — `update` as the
+*first* action of each step, with `--step` set — until Phase 2/3 converts them.
+**Follow whichever form the method file you are running actually uses; do not
+retrofit one onto the other mid-run.**
 
-The call does three things at once:
+`--from-step` is the step-transition assertion (see below). Pass the step you
+just completed. On the **first** checkpoint of a run there is no prior step:
+use the **re-init form** (`--step "<1 Title>"`, no `--from-step`/`--to-step`),
+which records the opening step without an adjacency check so a stale step left
+by a previous run cannot false-trip the gate. The same re-init form re-enters a
+loop (e.g. `work`'s bundling loop back to step 8).
 
-- Verifies the lock's current step shares the step-number-token of
-  `--from-step` (when given): the number, not the full label. If not,
-  the script refuses with a FATAL message and exits 3 — see
+`--to-step` is the sequence-aware assertion (T18). Pass the value of the step
+you are recording. `lock.py` consults the ordered step list parsed from the
+method's `## Steps` section and refuses transitions that skip a step. Fails open
+silently when the labels are absent from the parsed list (method file missing,
+or labels in prose rather than headings). Methods with branching flows split
+into linear child methods (e.g. `publish` step 7 routes to `publish-merge` or
+`publish-park`) so each path is a single linear sequence T18 can validate.
+
+The call does up to three things at once:
+
+- Verifies your current step (read from the step-log) shares the
+  step-number-token of `--from-step` when given — the number, not the full
+  label. If not, the script refuses with a FATAL message and exits 3 — see
   "Step-transition assertions" below.
-- Updates the lock's `step` field so peers see your live position.
-- Records an audit-trail entry pairing the step label to the work that
-  follows it.
+- When you hold the lock, updates the lock's `step` field so peers see your live
+  position.
+- Records an audit-trail entry in your per-agent step-log.
 
-The update is always an in-place rewrite of the step label; it does
-**not** hand the lock over. A queued peer waits for your natural
-release, not for an `update --step`. To yield the workspace mid-method,
-run `pause-work` (commit WIP, return to your home branch, release) — the explicit,
-safe handover.
+The update is always an in-place rewrite; it does **not** hand the lock over. A
+queued peer waits for your natural release, not for an `update`. To yield the
+workspace mid-method, run `pause-work` (commit WIP, return to your home branch,
+release) — the explicit, safe handover.
 
-Only the lock-holder may call `update`; the script exits 1 otherwise.
+Only the lock-holder may rewrite the lock's `step`; a non-holder `update`
+**without** `--method` exits 1. A lockless checkpoint (with `--method`) records
+to the step-log regardless of who holds the lock.
 
-Skipping `update --step` no longer stalls a peer (there is no auto-yield
-to miss), but it still costs: peers see a stale step label instead of
-your live position, and the next step's `--from-step` gate breaks
-because the intermediate step was never recorded. Call it at the start
-of each step regardless.
+**On failure, do not checkpoint.** Record a step only on success. A step that
+fails part-way (tests fail, push rejected, merge conflict) is left unrecorded —
+re-doing the current, still-unrecorded step is always allowed (same-number
+re-entry, the pulse); only *advancing past* an unrecorded step is FATAL. A
+failure leaves you free to retry, never stuck. Skipping a checkpoint on a step
+that did complete breaks the next step's `--from-step` gate and, while you hold
+the lock, leaves peers reading a stale step — so record one at the end of each
+completed step regardless.
 
 ### Step-transition assertions
 
@@ -1151,22 +1173,16 @@ should surface the relevant rule if the user is about to violate it.
    non-empty `status` field, wait for the hunt to finish first. A
    ticket filed during an active hunt may duplicate one the hunting
    agent is about to create.
-2. **Do not run `sync` on two agents simultaneously.** Concurrent
-   rebases and force-pushes to `fork` will conflict. Technical guard:
-   `sync_tools.py` claims the `agent_lock` in
-   `~/.local/share/agents/spem-lock.json` via `lock.py` before running and
-   releases it on exit. If another agent holds the lock,
-   `sync_tools.py` blocks.
-3. **Do not run `create-copilot` on two agents simultaneously.** Last
+2. **Do not run `create-copilot` on two agents simultaneously.** Last
    write wins silently on `~/.github/copilot-instructions.md`.
    Method-level guard: `method-create-copilot.md` claims the
    `agent_lock` via `lock.py` before proceeding and releases it after.
-4. **Do not run `revise-user-skill` on two agents simultaneously.**
+3. **Do not run `revise-user-skill` on two agents simultaneously.**
    Last write wins silently on `~/.kimi/skills/user/SKILL.md`.
    Method-level guard: `method-revise-user-skill.md` claims the
    `agent_lock` for the walkthrough and write, with the same
    yield-between-rounds pattern as create-copilot.
-5. **Do not remove the `Vera` label from a ticket.** It is permanent.
+4. **Do not remove the `Vera` label from a ticket.** It is permanent.
    It is set once during `publish` (in the Vera decision) and signals
    that every future rework cycle on this ticket requires
    Vera sign-off before publish. The label is never cleared — only
@@ -1194,19 +1210,13 @@ agent-instruction files keep the direct-to-Clive rule above.
 
 ## State Mutation Rules
 
-The following actions require explicit user confirmation before proceeding:
-
-- Agents may create tickets autonomously. Do not also specify them in the same
-  action — specification requires explicit instruction.
-
-- Do not move board items between statuses without explicit instruction.
-- Do not run `sync` (rebase, force-push) without explicit instruction.
-- Do not delete or hide board items without explicit instruction.
-
-Source-code changes are made only on a feature branch claimed for `work` or
-`redo-pr`, never directly on `main`. Investigations (`method-investigate.md`)
-are read-only and never edit source; a fix an investigation reveals is a
-separate `work` task on its own branch.
+Git-tracked source changes are worked through the ticket flow, never freehand. A
+change needs a board ticket — create it with the `ticket` method
+(`tests-local/method-ticket.md`), not by hand — and runs on a feature branch,
+never your home branch (see § Workspace coordination). `work` / `redo-pr` own the
+branch and link the ticket (`Fixes #NNN` / `See #NNN`); investigations
+(`method-investigate.md`) are read-only and never edit source — a fix an
+investigation reveals is a separate `work` task on its own branch.
 
 ## Commands
 
@@ -1322,10 +1332,9 @@ column so the top item is the recommended first-merge. See
 
 ```text
 report
-sync
 ```
 
-See `tests-local/method-sync.md`.
+See `tests-local/method-report.md`.
 
 ```text
 rebase-parked
@@ -1414,7 +1423,16 @@ plan-session
 Given the user's stated intentions for the session, curate and fit-sort **the
 list**, surface urgent items they did not mention, and give a context-budget
 call on what fits. The process side of the backlog (the fit-function, goal 7).
-See `tests-local/method-plan-session.md`.
+
+**Triggers** — any of these fires `plan-session`; the user never names the
+method: "what's next", "what's the list", "show me the list", "what's on the
+list", "put these in order", "re-order the list", "re-plan", "what should I do
+now".
+
+**Always render the list via `TodoWrite`** — one clean line per subissue, each
+prefixed with its parent's short code (e.g. `(T18)`, `(worktree)`, `(Oppy)`).
+Never restate the backlog as a markdown wall. See
+`tests-local/method-plan-session.md`.
 
 ```text
 stack
@@ -1485,7 +1503,8 @@ list
 ```
 
 Show the shortlist — promoted meta items. Equivalent to
-`workbench list --label list`.
+`workbench list --label list`. Render it the same way as `plan-session` — via
+`TodoWrite`, subissues prefixed with their parent code — never a markdown wall.
 
 ```text
 promote <issue-number>
@@ -1537,6 +1556,17 @@ Re-create the Vera extension (a renamed clone of Claude Code) from the current
 Claude version, so Vera runs as a second native Claude panel pointed at
 `spem-vera`. Run after each Claude Code update. See
 `~/.local/bin/method-clone-vera.md`.
+
+## Method Routing
+
+The methods standardise common activities. Match the activity, not the wording:
+
+- About to create a board ticket → `ticket`
+- About to specify a ticket → `specify`
+- About to edit tracked source or create a branch → `work`
+- About to open or update a PR → `publish`
+
+If the next action touches tracked source or mutates shared state and you cannot name the method, stop and ask.
 
 ## Markdown Linting
 
@@ -1789,7 +1819,6 @@ not need to.
 When arriving fresh into this folder, the likely activities are:
 
 1. **Report from Mark**: Run `report` to see Mark's latest commits and your PR status.
-2. **Sync if needed**: Run `sync` to rebase onto `origin/main` and push to `fork`.
-3. **Check the board**: Look at Todo items and assigned items.
-4. **Specify tickets**: Run `specify all` or `specify <ticket>`.
-5. **Work on a ticket**: `work <ticket>`, code, test, then `publish <branch>`.
+2. **Check the board**: Look at Todo items and assigned items.
+3. **Specify tickets**: Run `specify all` or `specify <ticket>`.
+4. **Work on a ticket**: `work <ticket>`, code, test, then `publish <branch>`.
