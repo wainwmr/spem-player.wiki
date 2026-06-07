@@ -96,4 +96,4 @@ None identified beyond the items listed in Refactor and Investigation.
 ## Already tracked
 
 - [#190](https://github.com/wainwmr/spem-player/issues/190) — (closed — not_planned) Dead code in MusicCanvasWatcher.ts handleCanvasHover (stale part text on "all" hover) — unreachable branch in production; `music-canvas-hover` never carries `part = "all"`.
-- [#203](https://github.com/wainwmr/spem-player/issues/203) — (Todo) disconnectedCallback leaves canvas listeners and breaks reconnect — covers `MusicCanvas.ts` only, not `MusicCanvasWatcher.ts`.
+- [#203](https://github.com/wainwmr/spem-player/issues/203) — (closed — completed) disconnectedCallback leaves canvas listeners and breaks reconnect — covers `MusicCanvas.ts` only, not `MusicCanvasWatcher.ts`.

@@ -83,7 +83,7 @@ Run once per `npm test` invocation. Slow in isolation (~19s) due to full app boo
 
 ## Already tracked
 
-- [#236](https://github.com/wainwmr/spem-player/issues/236) — `?dark=0` URL parameter has no effect; page always loads in dark mode (Todo)
+- [#236](https://github.com/wainwmr/spem-player/issues/236) — (closed — completed) `?dark=0` URL parameter has no effect; page always loads in dark mode (Todo)
 - [#115](https://github.com/wainwmr/spem-player/issues/115) — (closed — completed) Extract duplicated waitForEvent test helper to `src/test/helpers.ts` (Todo)
 - [#314](https://github.com/wainwmr/spem-player/issues/314) — (closed — completed) Review test infrastructure: coverage gaps, Python/JS boundary, and shared helpers (Todo)
 - Item [#90](https://github.com/wainwright1000/spem-tools/issues/90) — (closed — completed) Investigate `score.test.ts` timeout under full Vitest suite load (Spem, Todo)

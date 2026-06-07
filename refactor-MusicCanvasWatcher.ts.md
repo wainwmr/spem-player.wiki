@@ -197,4 +197,4 @@ None identified.
 ## Already tracked
 
 - [#190](https://github.com/wainwmr/spem-player/issues/190) — (closed — not_planned) "Dead code in MusicCanvasWatcher.ts handleCanvasHover". The `part === 'all'` branch is unreachable in production — `#getMousePos` always returns numeric parts (0–4). The `'all'` value is only returned by `#getTouchPos`, which fires touch events the watcher does not listen for.
-- [#203](https://github.com/wainwmr/spem-player/issues/203) — (Todo) "disconnectedCallback leaves canvas listeners and breaks reconnect".
+- [#203](https://github.com/wainwmr/spem-player/issues/203) — (closed — completed) "disconnectedCallback leaves canvas listeners and breaks reconnect".
