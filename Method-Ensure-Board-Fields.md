@@ -1,8 +1,7 @@
-```text
-ensure-fields <issue-number>
-```
+# Method: Ensure Board Fields
 
-Ensure a board item has Type, Area, and Difficulty populated.
+Sub-method: ensure a board item has Type, Area, and Difficulty populated.
+Called by `method-work`, `method-specify`, and `method-ticket`; not a user command.
 
 ## Steps
 

@@ -31,11 +31,14 @@ Document stewards:
 - `~/.kimi/skills/arch-coach/SKILL.md` — Archie (steward of `ARCH.md`).
 - `~/.kimi/skills/agents-coach/SKILL.md` — Aggie (steward of `AGENTS-LOCAL.md`).
 
-Repository documents:
+Repository documents. Paths below resolve from your worktree cwd. The
+exception is `AGENTS-LOCAL.md`: it is canonical-only at `~/Spem` (no
+per-worktree copy), so read it by that absolute path.
 
 - `~/Spem/AGENTS-LOCAL.md` — local agent instructions. **Read in full** (over
   1,500 lines, several read windows); this is the one most often read only
   partially.
+
 - `tests-local/ARCH.md` — local tooling architecture.
 - `doc/CONTRIBUTING.md` — board workflow, ticket lifecycle, PR process.
 - `tests-local/method-bug-hunt-4-classify.md` — the bug definition and the

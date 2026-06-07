@@ -552,6 +552,44 @@ returns only a structured summary. The main window sees no intermediate output.
 
 ---
 
+## Usage monitoring
+
+The usage widget reports subscription quota — distinct from `context.py`
+(§ Session continuity), which reports conversation-token room before compaction.
+Both are glance-introspection tools; this one answers "how much quota is left",
+not "how much room before compaction". Two artifacts plus tests:
+
+- `~/.local/bin/usage_limits.py` — the fetcher. Reads the OAuth access tokens the
+  Claude and Kimi CLIs already maintain on disk (`~/.claude/.credentials.json`,
+  `~/.kimi/credentials/kimi-code.json`), calls each provider's usage endpoint,
+  and emits a normalised view of four rolling windows (Claude 5-hour + weekly,
+  Kimi 5-hour + weekly): percentage used plus a burn-rate verdict (consumption
+  pace vs the pace that would exactly exhaust the window at its reset). `--json`
+  (default) feeds the extension; `--text` is for debugging. Tests:
+  `~/.local/bin/test_usage_limits.py`.
+- `~/.local/share/spem-usage-widget/` — a thin VS Code extension
+  (`spem-usage-widget`, activation `onStartupFinished`) that polls
+  `usage_limits.py --json` every `spemUsage.refreshSeconds` (default 120, floor
+  30) and paints one status-bar item per segment. Settings:
+  `spemUsage.pythonCommand`, `spemUsage.scriptPath`, `spemUsage.refreshSeconds`.
+
+Design decisions:
+
+- **All presentation lives in Python.** Status-bar text, colours, needle glyphs,
+  severity, and tooltip are computed in `usage_limits.py`; the extension renders
+  the segments it is handed. A look change is a Python edit, with no extension
+  reinstall.
+- **Token handling is read-only; the widget rides on CLI refresh.** Tokens are
+  re-read every poll. The widget never writes the shared credential files; it
+  relies on the Claude and Kimi CLIs refreshing them in place as they run, and
+  renders a 401 as a stale (muted) window rather than an error. Known, accepted
+  limitation (2026-06-04): an idle-but-running Kimi does not refresh its
+  15-minute token, so Kimi reads muted until its next request. Chosen
+  deliberately over having the widget self-refresh, which risked rotating the
+  refresh token out from under the CLI.
+
+---
+
 ## Work tracking: the list, the work-stack, and plan-session
 
 Work is tracked and resumed through three small artifacts and one method, built
@@ -995,8 +1033,9 @@ feature branch.
 
 ### Method summaries
 
-**Ticket** (`method-ticket.md`) — creates a GitHub issue on Mark's board.
-Sets Type, Area, and Difficulty. Does not specify; that is a separate step.
+**Ticket** (`method-ticket.md`) — creates a GitHub issue on Mark's board and
+sets Status to Todo. Leaves Type, Area, and Difficulty for specification (a
+separate step); it does not infer them at creation.
 
 **Specify** (`method-specify.md`) — reads the ticket and relevant codebase
 context (refactor reports, architecture pages), writes a full specification

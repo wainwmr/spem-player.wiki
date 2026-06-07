@@ -4,44 +4,18 @@ ticket <title> [--type bug|feature|tech debt] [--area <area>] [--body <text>|--b
 
 Create a new ticket on the Spem Player GitHub Project board.
 
-## Meta-instruction
-
-Follow these instructions step by step. Do not proceed to the next step until the current step is fully completed and its required output has been written to the handover document.
-
-At the end of each checkpoint step, append a structured summary to the handover document. If context compaction occurs, read the handover document to determine the current step before continuing.
-
-## Handover document structure for ticket sessions
-
-```markdown
-## Ticket Session — YYYY-MM-DD
-
-Get the current date from the system: `[System.DateTime]::Now.ToString("yyyy-MM-dd")`. Do not use cached or assumed times.
-
-### Ticket
-- Title: <proposed title>
-- Bob consulted: yes / no
-- Title changed: yes / no
-
-### Creation
-- Issue: #NNN
-- URL: <url>
-- Board item: yes / no
-- Status: Todo
-
-### Error
-- <if any>
-
-### Tidy
-- Temp files deleted: yes / no
-```
+Position is re-derived from the world — the issue (does it exist?), the board
+(added? what status?), and git — not from a handover. The handover is optional
+jotting, never a gate: do not block a step on writing to it, and do not read it
+to decide the current step.
 
 ## Steps
 
 ### Step 0: Pre-flight
 
 - Verify `gh` CLI is authenticated for `github.com`.
-- Verify the working tree is clean (`git status --short`). If dirty, note it in the handover document but do not wait on it.
-- Record the current branch in the handover document under `## Starting Branch`.
+- Verify the working tree is clean (`git status --short`). If dirty, note it but do not wait on it.
+- Note the current branch.
 
 ### Step 1: Gather context
 
@@ -80,7 +54,7 @@ Approve, edit, or cancel?
 
 - **Approve** → proceed to Step 4.
 - **Edit** → accept the user's change, update the draft, and present again. Repeat until approved or cancelled.
-- **Cancel** → stop. Record in the handover document that creation was cancelled by user.
+- **Cancel** → stop. Note that creation was cancelled by the user.
 
 ### Step 4: Consult Bob (lightweight sanity check)
 
@@ -95,12 +69,12 @@ Bob does a quick sanity check on the approved draft:
 The agent translates Bob's recommendations into concrete actions:
 
 - If Bob flags nothing significant → proceed.
-- If Bob suggests a minor title tweak → apply it and note in the handover document. Do not re-present to the user; ticket quality rules will catch deviations at specification time.
-- If Bob flags a likely duplicate → run Step 5 (duplicate scan) before creation, even for non-bug tickets.
+- If Bob suggests a minor title tweak → apply it. Do not re-present to the user; ticket quality rules will catch deviations at specification time.
+- If Bob flags a likely duplicate → run Step 6 (duplicate scan) before creation, even for non-bug tickets.
 
 The agent verifies that every topic Bob advised on has a corresponding concrete action. The user must never be asked to answer Bob's questions.
 
-### Step 3: Finalise title and body
+### Step 5: Finalise title and body
 
 - Lock the title agreed with Bob.
 - Prepare the body for submission.
@@ -114,18 +88,18 @@ Preferred pattern:
 python scripts/ticket.py "Title" --body-file temp/ticket-body.md
 ```
 
-### Step 5: Duplicate scan
+### Step 6: Duplicate scan
 
-For **bug** tickets, scan open board items (status not Done, not Ready for Main), matching on file name, function name, and symptom keywords. Threshold is conservative; a shared file name alone is not enough.
+For **bug** tickets, scan open board items (status not Done), matching on file name, function name, and symptom keywords. Threshold is conservative; a shared file name alone is not enough.
 
 - If an obvious duplicate is found, report it to the user and ask whether to add a comment to the existing ticket instead. Stop.
 - If no duplicate is found, proceed.
 
 For **feature** and **tech debt** tickets, skip this step unless Bob flagged a likely duplicate in Step 4.
 
-Record the result in the handover document.
+Note the result.
 
-### Step 6: Create the ticket
+### Step 7: Create the ticket
 
 Run `scripts/ticket.py` with the approved title and body.
 
@@ -149,7 +123,7 @@ Example (with target guard):
 python scripts/ticket.py "Fix canvas click returning wrong bar on narrow viewports" --type bug --area Canvas --target src/ts/MusicScore.ts --body-file temp/ticket-body.md
 ```
 
-### Step 7: Verification gate
+### Step 8: Verification gate
 
 Before proceeding, confirm:
 
@@ -164,9 +138,9 @@ If any check fails, diagnose and recover:
 - Status not Todo: run `gh project item-edit` with the project ID, item ID, and Status field to set Todo.
 - Issue does not resolve: report the error and stop.
 
-Record issue number and URL in the handover document.
+Note the issue number and URL.
 
-### Step 8: Reference next steps
+### Step 9: Reference next steps
 
 Inform the user:
 
@@ -174,22 +148,15 @@ Inform the user:
 - If the ticket is thin, reference `method-specify.md` and `method-ensure-board-fields.md`.
 - Do not move the ticket to In Progress or assign it. It stays in Todo until specification begins.
 
-### Step 9: Tidy
+### Step 10: Tidy
 
 Delete temporary files created during creation (draft bodies, scratch scripts).
 
-Record in the handover document:
-
-```markdown
-### Tidy
-- Temp files deleted: yes / no
-```
-
-### Step 10: Post-mortem and item capture
+### Step 11: Post-mortem and item capture
 
 After the ticket is created and verified, review the session for process gaps before deciding whether any item is needed.
 
-#### 10a. Consult Bob
+#### 11a. Consult Bob
 
 The agent plays both roles.
 
@@ -202,30 +169,26 @@ Bob gives recommendations on:
 
 The agent translates Bob's recommendations into concrete actions:
 
-- One-off glitches → record in the handover document only; no persistent item.
+- One-off glitches → no persistent item.
 - Repeatable process gaps or method gaps → create a Workbench item via `python scripts/workbench.py add "<title>" --type Meta --source method-ticket`.
 
-#### 10b. Decision gate
+#### 11b. Decision gate
 
 Create a Workbench item **only** if the session reveals a tool, script, or method that needs retooling. An item is a todo, not a historical record. The goal is zero open items.
 
-If no retooling is needed, write session continuity notes to the handover document only and skip the persistent item.
+If no retooling is needed, jot optional continuity notes and skip the persistent item.
 
 If a persistent item is needed:
 
 1. Run `python scripts/workbench.py add "<title>" --type Meta --source method-ticket --body <body>`. See `tests-local/method-item.md` for the procedure.
-2. Also write session continuity notes to the handover document.
 
-#### 10c. Session continuity notes
+#### 11c. Session continuity notes (optional)
 
-Write to the handover document:
+If anything was learned worth carrying forward, jot it as optional notes (the handover is memory, not required state):
 
-```markdown
-### Lesson
 - **Tool/script insight:** <what was learned>
 - **Prevention:** <what would have avoided the issue>
 - **Retooling needed:** yes / no
-```
 
 ## Error handling
 

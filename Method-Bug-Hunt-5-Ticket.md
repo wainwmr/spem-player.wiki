@@ -14,7 +14,7 @@ no bugs or tooling bugs were found in step 4.
    b. **Early duplicate scan.** Check the board for the same symptom before
       drafting.
 
-   b. **Draft specification** using the 11-section template:
+   c. **Draft specification** using the 11-section template:
 
       1. Title (≤ 12 words, verb-first, user-visible symptom)
       2. User-visible symptom (sensory language: "the user sees / hears / cannot")
@@ -28,7 +28,7 @@ no bugs or tooling bugs were found in step 4.
       10. Risk and scope (what else might this touch?)
       11. Notes (Mark's context, related tickets, open questions)
 
-   c. **Bob review.**
+   d. **Bob review.**
 
       High risk (full alternating-turns dialogue):
       - "Can I reproduce this from the steps?"
@@ -42,17 +42,17 @@ no bugs or tooling bugs were found in step 4.
       - "Is the acceptance criterion something I can verify?"
       - If all yes: proceed. Otherwise: revise.
 
-   d. **Late duplicate scan.** Re-check after specification is complete.
+   e. **Late duplicate scan.** Re-check after specification is complete.
 
-   e. If duplicate: post spec as comment on existing ticket. Stop for this bug.
+   f. If duplicate: post spec as comment on existing ticket. Stop for this bug.
 
-   f. If related: note the dependency. Proceed.
+   g. If related: note the dependency. Proceed.
 
-   g. If new: create ticket via `method-ticket.md`.
+   h. If new: create ticket via `method-ticket.md`.
 
-   h. Move ticket to Specified.
+   i. Move ticket to Specified.
 
-   i. Delete any specification test code from the working tree.
+   j. Delete any specification test code from the working tree.
 
 2. Update HANDOVER.
 

@@ -131,7 +131,7 @@ See `tests-local/method-ticket.md`. The agent runs `scripts/ticket.py` as the
 implementation.
 
 - **When to run**: When you want to add a new item manually.
-- **Flags**: `--type`, `--area`, `--body`.
+- **Flags**: `--type`, `--area`, `--body`, `--body-file`, `--target`.
 
 ### `scripts/populate_board_fields.py`
 
