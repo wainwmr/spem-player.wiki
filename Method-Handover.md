@@ -45,10 +45,16 @@ Each agent writes to its own handover file in `temp/` (create if absent):
 - Kimi → `temp/HANDOVER-KIMI.md`
 - Claude Code → `temp/HANDOVER-CLAUDE.md`
 - Copilot → `temp/HANDOVER-COPILOT.md`
+- Vera → `temp/HANDOVER-VERA.md`
+- Tele → `temp/HANDOVER-TELE.md`
 
 The handover file is a compaction-safe jotting pad. Append to it throughout
 the session whenever something important must survive compaction. At session
 end, the file is left in place for the next session to read and delete at boot.
+
+Backup to spem-tools is handled by `sync_tools` (run at `bye`, or standalone),
+which copies each worktree's handover to `spem/handovers/` in the backup repo
+and pushes. This method does not commit the handover itself.
 
 ## Steps
 
@@ -154,19 +160,7 @@ end, the file is left in place for the next session to read and delete at boot.
    - Something was saved or gathered: "Additional info saved: [brief summary]."
    - Nothing to save or gather: "No additional info to save."
 
-7. **Spem only** — skip if generic project. Skip in emergency mode.
-
-   Commit the handover file to spem-tools.
-
-   Copy your handover file to its mirror location, then commit:
-
-   - `cp temp/HANDOVER-<AGENT>.md C:/Users/Andrew/spem-tools/spem/temp/HANDOVER-<AGENT>.md`
-   - `cd C:/Users/Andrew/spem-tools && git add spem/temp/HANDOVER-<AGENT>.md && git commit -m "handover: HANDOVER-<AGENT>.md"`
-
-   Substitute your agent name: `CLAUDE`, `KIMI`, or `COPILOT`. If git reports
-   nothing to commit, skip.
-
-8. **Persistent memory update.** Applies when `<AGENT>` has user-memories.
+7. **Persistent memory update.** Applies when `<AGENT>` has user-memories.
 
    ```console
    python ~/.local/bin/capability.py <AGENT> has-user-memories
@@ -174,7 +168,7 @@ end, the file is left in place for the next session to read and delete at boot.
 
    Exit 0: continue with the sub-steps below.
 
-   Exit non-zero: skip step 8 silently. Exit 2 means the matrix file
+   Exit non-zero: skip step 7 silently. Exit 2 means the matrix file
    is missing — also skip silently in that case (bootstrap path on a
    fresh setup that has not yet populated the matrix).
 
@@ -190,7 +184,7 @@ end, the file is left in place for the next session to read and delete at boot.
 
    3. Confirm to the user: "Memory updated: `<filename>` — `<one line>`."
 
-9. If this is emergency mode, go back and do the steps you omitted (2 and 6;
+8. If this is emergency mode, go back and do the steps you omitted (2 and 6;
    and step 1 if in the Spem project).
 
    Append the current time if different from what you previously recorded.

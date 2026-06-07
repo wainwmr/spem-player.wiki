@@ -61,6 +61,9 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
      to get a sorted list with full paths, start/end times, and durations. This
      list is sufficient — do not also use `ls` or `find` to enumerate sessions.
 
+   - **Vera / Tele:** Claude-format sessions under their own worktree slugs;
+     use `--agent claude` (the `actual-agent` map resolves the identity).
+
    Use `C:/Users/Andrew/.local/bin/session_parse.py` for all parsing. Do not hand-roll logic.
    Do not use `tail`, `cat`, or `grep` directly on `wire.jsonl` or `.jsonl` session files —
    the raw output is unreadable JSON blobs. The extractor is the only correct tool.

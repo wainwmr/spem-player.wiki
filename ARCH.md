@@ -335,9 +335,9 @@ jotting pad for what must survive compaction. No method gates its progress on
 the handover's contents; an agent resuming work re-derives its position from
 git and the ticket, not from a step log.
 
-The `method-handover.md` routine commits the handover to `~/Spem/spem-tools`, which
-is why handover files can conflict during `sync_tools.py` — the local copy and
-the spem-tools copy have both been modified.
+Handover backup is handled by `sync_tools.py`, which copies each worktree's
+`temp/HANDOVER-*.md` to `spem/handovers/` in the backup repo and pushes.
+`method-handover` does not commit the handover itself.
 
 ### Re-deriving git state — the lock claim as checkpoint
 
