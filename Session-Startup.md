@@ -11,12 +11,16 @@ As soon as you load the user skill, you're in control.  In my case, I get it to 
 
 The boot method is documented in [Method: Boot](Method-Boot). In brief:
 
-1. Read `AGENTS.md`, `AGENTS-LOCAL.md`, and active plans.
-2. Read skills in full (user, dev-coach/Bob, ai-coach/Clive).
-3. Check MCP servers and credentials.
-4. Check git repo state (branch, remotes, clean/dirty).
-5. Report briefly.
-6. Read and delete the agent's handover file if it exists.
+1. Read `./AGENTS.md`, `user` skill, and `ai-coach` (Clive) skill.
+2. If the cwd contains `spem`, read Spem-specific docs: `AGENTS-LOCAL.md`,
+   `ARCH.md`, `CONTRIBUTING.md`, plus `dev-coach` (Bob), `process-coach` (Fred),
+   `arch-coach` (Archie), and `agents-coach` (Aggie) skills.
+3. Check MCP servers, plug-ins, and agents.
+4. Check stored credentials.
+5. Check git repo state (branch, remotes, clean/dirty).
+6. Read handover file and work-stack if present.
+7. Session history awareness.
+8. Report briefly.
 
 Project-specific checks (sync, ticket-status, Workbench items, branch tidy) are in
 [Method: Project Startup](Method-Project-Startup), run manually when needed.
