@@ -63,81 +63,67 @@ in a code commit.
    If the evidence requires a temporary instrumented file, write it to
    `probes/` (excluded from git). Delete it when done.
 
-6. **Write a conclusion.**
+6. **Call `isitabug`.**
 
-   Use the same 5-bucket taxonomy as `method-bug-hunt-4-classify.md`. The
-   investigation resolves a Workbench item that bug hunt classified as
-   **Investigation**; the conclusion maps it to its true category.
+   Assemble the finding context from the evidence gathered in step 5:
 
-   Decision guide:
+   - **Target file** — from the item's `Source` field
+     (e.g. `src/ts/MusicScore.ts:136`).
+
+   - **Finding summary** — one-paragraph description of the suspected problem
+     and the fix shape if known.
+
+   - **Evidence pointer** — the probe output, test result, grep hit, or trace
+     that supports the finding.
+
+   Call `isitabug` with this context (`tests-local/method-isitabug.md`).
+   `isitabug` dedups against the rr, open board tickets, and open Workbench
+   items, then classifies and returns one of four outcomes:
+
+   - `(1) modify-rr` — add a Refactor item, add a False positive note, or
+     refine an existing rr entry.
+
+   - `(2) new-ticket` — file a Bug or Tooling bug board ticket.
+   - `(3) comment-existing` — add new evidence to an existing open board ticket.
+   - `(4) nothing-matched` — the finding is already captured; no modification.
+
+   Outcome `(5) defer` should be rare on a second pass (the investigation has
+   already gathered the evidence `isitabug`'s one-pass budget could not). If
+   it occurs, default back to step 5 and gather the specific missing evidence
+   `isitabug` flagged, then retry.
+
+7. **Execute the outcome and record the resolution.**
+
+   a. **modify-rr** — update the refactor report per `method-isitabug.md` § 7.1.
+      Add the new Refactor item or False positive note, or refine the existing
+      entry. The rr update is committed in step 9.
+
+   b. **new-ticket** — file the board ticket via `python scripts/ticket.py`
+      per `method-isitabug.md` § 7.2. Add the ticket number to the rr's
+      "Already tracked" section. The rr update is committed in step 9.
+
+   c. **comment-existing** — add a comment to the existing ticket via
+      `gh issue comment` per `method-isitabug.md` § 7.3. No rr update needed.
+
+   d. **nothing-matched** — record the `isitabug` outcome line as the
+      resolution. Optionally close a stale Workbench item that should have
+      been resolved already.
+
+   In all cases, close the Workbench item with the `isitabug` outcome line
+   in the closing comment:
 
    ```text
-   Is it currently breaking something the user can observe?
-     Yes → Bug
-   Is it currently breaking the build, tests, or CI?
-     Yes → Tooling bug
-   Is it wrong but works for now, and you are confident?
-     Yes → Refactor
-   Is it a linter or formatter complaint, or actually fine on reflection?
-     Yes → False positive
-   None of the above and evidence is still insufficient?
-     → Inconclusive
+   isitabug(<target>): <outcome> — <pointer>
    ```
 
-   Conclusion formats:
+   Update the matching **Investigation item** in the rr with a **Resolution**
+   line: `**Resolved YYYY-MM-DD:** <outcome line>.`
 
-   - `Bug: <one-line description of the user-visible failure and when it occurs.>`
-   - `Tooling bug: <one-line description of the build, test, or CI breakage.>`
-   - `Refactor: <one-line description of the structural improvement.>`
-   - `False positive: <one-line explanation of why the concern is unfounded.>`
-   - `Inconclusive: <what additional evidence is needed and why it is hard to obtain.>`
-
-   Before writing `Bug`, re-read the definition in `AGENTS-LOCAL.md`
-   (Issues, Tickets, and Items > Bug definition). If the finding does not meet
-   it, downgrade to `Tooling bug`, `Refactor`, or `False positive`.
-
-7. **Record the outcome.**
-
-   a. Close the Workbench item with the conclusion in the body:
-
-      ```console
-      python scripts/workbench.py close <N>
-      ```
-
-      Then add the conclusion via the GitHub issue API or by editing the
-      issue body manually at `https://github.com/wainwright1000/spem-tools/issues/<N>`.
-
-   b. Update the refactor report in-place:
-
-      - Under the matching **Investigation item**, append a **Resolution**
-        line: `**Resolved YYYY-MM-DD:** <conclusion>.`
-
-      - If the conclusion is `Refactor`, add the item to the
-        **Refactor items** section. Keep the same concise style as existing
-        items (imperative sentence, reference the location if non-obvious).
-
-      - The Workbench back-link in "Already tracked" stays as-is. If for any
-        reason it is in plain-text form (`Workbench #NNN`), convert it to the
-        linked format: `Item [#NNN](https://github.com/wainwright1000/spem-tools/issues/NNN)`.
-        If the back-link is missing entirely, add it to "Already tracked" in
-        linked form.
-
-   c. If the conclusion is `Bug` or `Tooling bug`, file a board ticket:
-
-      ```console
-      python scripts/ticket.py "<title>" --type bug --body "<body>"
-      ```
-
-      For `Tooling bug`, set `Area=Tooling`.
-
-      Link the ticket number in the resolution line:
-      `**Resolved YYYY-MM-DD:** Bug — filed as board ticket #NNN.`
-      or
-      `**Resolved YYYY-MM-DD:** Tooling bug — filed as board ticket #NNN.`
-
-   d. If the conclusion is `Refactor` or `False positive`, no board ticket is
-      filed. The outcome is recorded in the refactor report and the closed
-      Workbench item only.
+   - The Workbench back-link in "Already tracked" stays as-is. If for any
+     reason it is in plain-text form (`Workbench #NNN`), convert it to the
+     linked format: `Item [#NNN](https://github.com/wainwright1000/spem-tools/issues/NNN)`.
+     If the back-link is missing entirely, add it to "Already tracked" in
+     linked form.
 
 8. **Fred takes charge — recommendations.**
 
@@ -176,18 +162,18 @@ in a code commit.
    python ~/.local/bin/lock.py release
    ```
 
-10. **Update HANDOVER.** Note the investigation item number, the conclusion
-    (Bug / Tooling bug / Refactor / False positive / Inconclusive), and whether
-    a board ticket or refactor report update was produced.
+10. **Update HANDOVER.** Note the investigation item number, the `isitabug`
+    outcome line, and whether a board ticket or refactor report update was
+    produced.
 
 ## Output Format
 
 When reporting completion, say:
 
 ```text
-Investigation <N> resolved: <Bug | Tooling bug | Refactor | False positive | Inconclusive>
+Investigation <N> resolved: <isitabug outcome line>
 <One sentence summary.>
-<If bug or tooling bug: Board ticket #NNN filed.>
-<If refactor: Added to refactor-<filename>.md.>
+<If new-ticket: Board ticket #NNN filed.>
+<If modify-rr: Added to / updated refactor-<filename>.md.>
 <Fred: N actions taken / M filed / K open questions.>
 ```

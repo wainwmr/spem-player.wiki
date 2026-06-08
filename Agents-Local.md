@@ -592,6 +592,14 @@ section. Do not file a Workbench item for these.
 See `tests-local/spec-isitabug.md` for the in-line triage method that
 routes findings by classification.
 
+### Canonical home
+
+Every repo-tracked finding must have an architecture page (intent) and a
+refactor report (reality). If either is missing on first contact, the agent
+creates both before recording the finding. The creation trigger lives in
+`tests-local/method-isitabug.md` step 1; the architecture page procedure
+lives in `tests-local/method-sub-update-architecture.md`.
+
 ### Fix small things now rather than filing them
 
 When you discover a small, self-contained **process or tooling** problem

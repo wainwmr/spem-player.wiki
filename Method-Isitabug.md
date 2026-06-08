@@ -29,11 +29,19 @@ For grouped reports, consult `wiki/Architecture.md`'s file→treatment mapping.
 
 If no rr exists:
 
-- Bug-hunt scope (`bughunt-queue.json`) → recommend running `bug-hunt <target>`
+- **Bug-hunt scope** (`bughunt-queue.json`) → recommend running `bug-hunt <target>`
   first; defer this call.
 
-- Outside bug-hunt scope (doc file, generated file) → rr-lookup is a no-op;
-  proceed to step 2.
+- **Repo-tracked but outside bug-hunt scope** → this is a canonical gap. Create
+  the rr using the appropriate template (per-file or group). Check
+  `wiki/Architecture.md` for an architecture page mapping; if none exists,
+  create the mapping and, where warranted, extend the architecture page using
+  `method-sub-update-architecture.md`. This is the canonical-home obligation:
+  every repo-tracked finding must have both an architecture page (intent) and
+  a refactor report (reality). Once created, re-enter step 2.
+
+- **Generated files, binary content, local-only directories** → rr-lookup is a
+  no-op; proceed to step 2.
 
 ### Step 2: Match against the rr
 

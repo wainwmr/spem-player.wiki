@@ -28,10 +28,13 @@ set (`--update-status` and `--rerank` mutate; `--sync` is read-only):
 - `--sync` fetches `origin` so the gather sees current remote state. It is
   read-only: your home branch is never committed to, so there is nothing to
   rebase or fast-forward, and no push.
+
 - `--update-status` runs `apply_board_status.py` to refresh refactor
   reports' "Already tracked" annotations.
+
 - `--rerank` runs `rerank_bughunt.py` to recalculate bug-hunt-queue
   priorities.
+
 - `--pytest` runs both pytest suites (`scripts/test/` and
   `~/.local/bin/`) synchronously after the gather and merges results
   into the artifact's `pytest` key. Cross-agent: every agent uses the
@@ -44,8 +47,10 @@ omit the flags the gather is purely read-only, as before.
 
 - `doc/CONTRIBUTING.md` — contribution guidelines, git strategy, PR
   conventions.
+
 - `doc/TESTING.md` — test conventions, running the suite, local
   tooling tests.
+
 - `doc/BUILD.md` — build instructions for scores and bundles.
 
 Document stewards (project-specific personas; `boot` loads the cross-project
@@ -83,14 +88,22 @@ Read `workbench` from the artifact and act:
   close the related branch, etc.). Close the Workbench item when
   resolved.
 
+- **`open_subtype_doc` items** — do-and-close. These are post-merge
+  documentation updates (created by `publish` step 5). Apply the update
+  and close the item.
+
 - **`open_subtype_fix` items** — list, sorted oldest-first. Aim for
   zero open; the list is the visibility, the action is on this
   session's capacity.
 
+- **`deferred_decisions` items** — list, sorted oldest-first. These are
+  open `check`-subtype items (Spem or Meta) that `isitabug` deferred.
+  Pick one and run `investigate <N>` if time and context allow.
+
 - **`unset_subtype` items** — triage each: read title/body, assign a
   subtype (`fix`/`feat`/`check`/`doc`/`pr`).
 
-Sub-step (a) is mandatory if any PR-subtype items exist; (b) and (c)
+Sub-step (a) is mandatory if any PR-subtype items exist; (b)–(e)
 are list-and-decide; the user may want to act in this session or
 defer.
 
@@ -103,18 +116,26 @@ Use this priority order to surface what matters first:
 
 1. **Agent lock.** If `lock_status.free == false`, lead with it:
    "Lock held by <agent> (<method> on <branch>) since <since>".
-2. **Actions required** from open PR-subtype items addressed in step 4.
+
+2. **Actions required** from open PR-subtype and doc-subtype items
+   addressed in step 4.
+
 3. **New upstream work** affecting your tickets (extract from
    `ticket_status`).
+
 4. **PR status changes** (from `ticket_status`).
 5. **New or stale assigned tickets** (from `ticket_status`).
 6. **Branch tidy candidates** (from `branch_tidy`).
-7. **Open fix-subtype items** (from step 4 listing).
-8. **Mark activity** (`mark_activity.last_seen_at` plus any
+7. **Deferred decisions** (`deferred_decisions` from step 4 — open
+   `check` items oldest-first).
+
+8. **Open fix-subtype items** (from step 4 listing).
+9. **Mark activity** (`mark_activity.last_seen_at` plus any
    non-routine comments noted).
-9. **Bug-hunt queue top three** (from `bug_hunt_next`).
-10. **Unset-subtype items** (from step 4 triage).
-11. **Consequences.** If `origin/main` is ahead of the `seen` tag
+
+10. **Bug-hunt queue top three** (from `bug_hunt_next`).
+11. **Unset-subtype items** (from step 4 triage).
+12. **Consequences.** If `origin/main` is ahead of the `seen` tag
     (`git log --oneline seen..origin/main` is non-empty), recommend running
     `consequences` to review and react to the new commits. Do not auto-run it:
     it can mutate (`npm install`) and may need user input.
@@ -133,4 +154,5 @@ Otherwise (background tasks from step 3):
 - If still running, wait until completion.
 - Report pass/fail count for each suite. If any failed, quote the
   failing test names and ask whether to investigate.
+
 - If all passed, report: "All N script tests passed (M + K)."
