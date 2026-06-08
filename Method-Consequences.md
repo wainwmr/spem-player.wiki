@@ -260,7 +260,7 @@ gh issue list --repo wainwmr/spem-player --search "updated:>YYYY-MM-DD" --json n
 Then `gh pr view <n> --comments` and `gh issue view <n> --comments` for
 each surfaced item. Filter out:
 
-- Agent users: `CLAUDE`, `KIMI`, `COPILOT` — that's us.
+- Agent users: `CLAUDE`, `KIMI`, `COPILOT`, `VERA`, `TELE`, `ZIMI` — that's us.
 - User `wainwright1000` — Andrew's fork author (us).
 - Bot accounts: `netlify`, `app/dependabot`, `github-actions`.
 - Reviews from Mark (`wainwmr`) whose body matches exactly `All good` or

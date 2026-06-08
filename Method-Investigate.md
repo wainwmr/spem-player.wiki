@@ -165,7 +165,7 @@ in a code commit.
    python ~/.local/bin/lock.py claim <AGENT> wiki --method investigate --step "9 Commit report"
    ```
 
-   Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT).
+   Replace `<AGENT>` with your agent name (CLAUDE, KIMI, COPILOT, VERA, TELE, or ZIMI).
    If the claim fails (exit 1): stop and do not commit until the lock is free.
 
    ```console

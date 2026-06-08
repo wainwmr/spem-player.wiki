@@ -1,0 +1,200 @@
+# Sub-method: `isitabug` — In-line findings triage
+
+Called inline by any finding-producing method (vera-gate, bug-hunt classify,
+work, redo-pr, investigate). Routes a single finding to one of five outcomes.
+Eliminates duplicated disposition logic across callers.
+
+This method is lockless — it performs only read-only evidence gathering and
+issue filing. The caller claims the lock around any write the outcome requires.
+
+## Inputs
+
+The caller supplies, in prose:
+
+- **Target file path** — repo-tracked file the finding concerns
+  (e.g. `src/ts/MusicCanvas.ts:574`).
+
+- **Finding summary** — one-paragraph description of the suspected problem
+  and proposed fix shape if known.
+
+- **Evidence pointer** — Vera report line, static-analysis hit, observation
+  during work, scrutinise audit entry, probe output.
+
+## Procedure
+
+### Step 1: Identify the target's refactor report
+
+For target file `src/ts/X.ts`, the rr lives at `wiki/refactor-X.ts.md`.
+For grouped reports, consult `wiki/Architecture.md`'s file→treatment mapping.
+
+If no rr exists:
+
+- Bug-hunt scope (`bughunt-queue.json`) → recommend running `bug-hunt <target>`
+  first; defer this call.
+
+- Outside bug-hunt scope (doc file, generated file) → rr-lookup is a no-op;
+  proceed to step 2.
+
+### Step 2: Match against the rr
+
+Scan the rr's Refactor items and Investigation items sections for existing
+entries that cover the same evidence gap or proposed action.
+
+The bar is **exact match** — same location, same root cause, same fix shape.
+A related entry on a neighbouring topic is not a match.
+
+If matched:
+
+- Existing entry is correct → outcome (4) **Nothing-matched**.
+- Existing entry needs refinement → outcome (1) **Modify rr**.
+- Existing entry is now resolved → outcome (1) **Modify rr**; annotate
+  `*(Fixed in [#NNN](url).)*` or `(Resolved YYYY-MM-DD: …)`.
+
+### Step 3: Match against open board tickets
+
+If no rr match, scan open tickets on `wainwmr/spem-player` for the same
+file + function + symptom combination:
+
+```console
+gh issue list --repo wainwmr/spem-player --state open --search "<file-path>"
+```
+
+Read candidates. The bar is exact match. If matched and the finding adds new
+evidence, outcome (3) **Comment existing ticket**. If matched and nothing to
+add, outcome (4) **Nothing-matched**.
+
+**Borderline cases** — same file or similar symptom but not exact match:
+consult Bob. Bob decides: comment existing, file new, or proceed to step 4.
+Record Bob's reasoning in the outcome line.
+
+### Step 4: Match against open Workbench Spem items
+
+If no rr or board match, scan open Workbench items:
+
+```console
+python scripts/workbench.py list --type Spem
+```
+
+If matched and the item already captures the finding, outcome (4)
+**Nothing-matched**. Optionally close the WB item if its disposition is now
+decided.
+
+### Step 5: Reachability verification (Bug candidates only)
+
+If the tentative classification is Bug, verify the following. Write the answers
+explicitly; a vague or missing answer is a gate failure.
+
+1. **Trigger** — the exact user action that causes the failure.
+2. **Reachability** — confirm that action is possible in the production
+   configuration. Fails if the failure only occurs under developer error,
+   corrupted builds, or theoretical states.
+
+3. **Execution trace** — for async, race, or DOM-lifecycle issues, trace the
+   actual execution order and confirm the interleaving occurs as described.
+
+If any check fails, downgrade to **Refactor** or **False positive** and record
+the specific gate failure. Do not file a Bug ticket for a finding that fails
+reachability.
+
+### Step 6: Classify if no match
+
+If no existing tracker captures the finding, classify on the spot using the
+5-bucket taxonomy from `method-bug-hunt-4-classify.md`:
+
+- **Bug** — reproducible user-facing failure, reachability passed → outcome (2)
+  **New board ticket**, `Type=bug`.
+
+- **Tooling bug** — current breakage in build, tests, CI → outcome (2)
+  **New board ticket**, `Type=bug, Area=Tooling`.
+
+- **Refactor** — code-quality issue with no user-visible impact, or reachability
+  failed → outcome (1) **Modify rr**. Add a new Refactor item.
+
+- **False positive** — not a problem on closer inspection, or reachability
+  failed → outcome (1) **Modify rr**. Add a brief False positive note.
+
+- **Genuinely uncertain after one pass** → outcome (5) **Defer**.
+
+Step 6 is where the evidence budget bites. If a one-pass read does not yield
+a confident classification, defer — do not guess.
+
+### Step 7: Execute the outcome
+
+#### 7.1 Modify rr
+
+Write directly to `wiki/refactor-<target>.md`.
+
+- New Refactor item — numbered list entry, file + line, short imperative
+description, optional fix sketch. Number as `max(existing) + 1`.
+
+- False positive — brief annotation so future scans do not re-flag.
+- Refinement — edit in place; append `(Updated YYYY-MM-DD: …)` if substantial.
+- Resolved entry — annotate `*(Fixed in [#NNN](url).)*`.
+
+Commit + push the wiki change in the same step the caller commits its own
+artifacts. No separate `isitabug` commit.
+
+#### 7.2 New board ticket
+
+File via `python scripts/ticket.py "<title>" --type bug --body <body>`.
+Use the `Specification-Template-XS-S` or `Specification-Template-M-L` template.
+For Tooling bug, set `Area=Tooling`.
+
+Add the ticket number to the rr's "Already tracked" section in linked form.
+Commit + push the rr update in the same step.
+
+Return the ticket number in the outcome line.
+
+#### 7.3 Comment on existing ticket
+
+Add a comment via `gh issue comment <N> --repo wainwmr/spem-player --body-file
+<path>`. The comment adds new evidence, not restatement. Sign as the agent.
+
+No rr modification needed.
+
+#### 7.4 Nothing-matched
+
+Return the pointer to the existing tracker. No modifications.
+
+Optionally close a stale Workbench item that should have been resolved already.
+
+#### 7.5 Defer
+
+File a deferred-decision Workbench item with these mandatory body fields:
+
+```markdown
+**Question:** <one-paragraph statement of what needs to be decided>
+
+**Evidence gathered:** <bullet list of what was looked at and what was found>
+
+**Decision needed:** <what input would resolve the question>
+```
+
+Refuse the defer if any field is empty. Default back to step 6 and classify
+with what's there.
+
+Subtype routing:
+
+- Code question (`src/`, `build/`, etc.) → `--type Spem --subtype check`
+- Tooling question (CI, build script, package config) → `--type Meta --subtype check`
+
+Both are resolved later by `investigate`, which calls `isitabug` with
+additional evidence.
+
+## Return to caller
+
+End every call with one line:
+
+```text
+isitabug(<target>): <outcome> — <pointer to artifact>
+```
+
+Examples:
+
+- `isitabug(src/ts/MusicCanvas.ts:574): nothing-matched — rr refactor item 13`
+- `isitabug(build/buildScores.mjs): modify-rr — added Refactor item 10`
+- `isitabug(src/ts/MusicScore.ts:136): new-ticket — filed #412`
+- `isitabug(src/ts/MusicCanvas.ts:574): comment-existing — added evidence to #316`
+- `isitabug(src/ts/MusicCanvas.ts:574): defer — filed WB #NNN (Spem/check)`
+
+The caller records this line as the finding's Resolution.

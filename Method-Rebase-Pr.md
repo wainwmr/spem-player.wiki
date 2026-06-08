@@ -30,7 +30,7 @@ notifications. When in doubt, leave it.
   python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method rebase-pr --step "0 Pre-flight"
   ```
 
-  Replace `<AGENT>` with your agent name (CLAUDE, KIMI, or COPILOT).
+  Replace `<AGENT>` with your agent name (CLAUDE, KIMI, COPILOT, VERA, TELE, or ZIMI).
   If the claim fails (exit 1): run `workspace status`, report who holds it,
   and do not proceed.
 - Confirm you are on your home branch (`<AGENT>`): `git branch --show-current`.

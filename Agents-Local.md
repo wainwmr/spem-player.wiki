@@ -110,9 +110,11 @@ agent, so there is no per-agent subdirectory).
 - **When to run**: project startup
   (`tests-local/method-project-startup.md` step 1), or manually to
   refresh the artifact.
+
 - **Flags**: `--sync`, `--update-status`, `--rerank` run mutating
   pre-steps before the gather; `--pytest` runs both pytest suites and
   merges results into the artifact. Default is read-only.
+
 - **Tests**: `scripts/test/test_op.py`, `scripts/test/test_boot_data.py`.
 
 ### Report
@@ -282,15 +284,18 @@ in this repo.
 - **When to run**: Boot (already wired into `method-boot.md` step 6),
   handover (already wired into `~/.local/bin/method-handover.md`), and any
   time context usage comes up in conversation.
+
 - **Capability-probed**: prints nothing and exits zero when no discoverable
   session log exists for the running agent. Cross-agent methods can call it
   unconditionally.
+
 - **Flags**: `--window N` override the assumed window; `--json` for
   machine-readable output; `--agent <name>` to prefer a specific agent's
   session — choices are data-driven from the capability matrix (`auto`, the
   probe formats `claude`/`kimi`, plus identity names `tele`/`vera`/`copilot`
   resolved via `actual-agent`). Default `auto` prefers the running agent's own
   cwd session, falling back to most-recent mtime.
+
 - **Tests**: `~/.local/bin/test_context.py` (26 pytest cases).
 
 #### `~/.local/bin/compaction_check.py`
@@ -309,6 +314,7 @@ Kimi and Claude skip.
   mid-session. The agent must be instructed to call `--check` at the start of
   every turn and report the output before doing anything else; the per-turn
   protocol lives in `~/.github/copilot-instructions.md`.
+
 - **Tests**: `~/.local/bin/test_compaction_check.py` (12 pytest cases).
 
 #### `~/.local/bin/capability.py`
@@ -326,6 +332,7 @@ level, not per-repo).
 - **Exit codes**: `0` capability is true; `1` false (unknown agents and
   unknown keys also exit 1 — the matrix fails closed); `2` matrix file
   missing or unparseable.
+
 - **Tests**: `~/.local/bin/test_capability.py` (11 pytest cases).
 
 #### `~/.local/bin/ff_cookies.py` and `~/.local/bin/auth_browse.cjs`
@@ -353,10 +360,11 @@ each session.
 - `tests-local/probe-template-logic.cjs` — pure Node.js probe, no DOM required.
 - `tests-local/probe-template-jsdom.cjs` — jsdom probe for DOM simulation.
 
-**Conventions:**
+#### Conventions
 
 - Use `.cjs` extension. The project has `"type": "module"` in `package.json`,
   so `.js` files are treated as ESM and `require()` is unavailable.
+
 - One probe per attack vector. Do not bundle multiple checks.
 - Use jsdom where DOM is needed (already in `node_modules` from Vitest).
 - Clean up DOM state between runs.
@@ -407,9 +415,11 @@ where a commit goes:
   SCSS, HTML, `package.json`, `AGENTS.md`, `doc/`, `src/`, `public/`,
   `index.ts`, `index.html`, configs. Commit on a feature branch via the
   usual workflow.
+
 - **spem-tools** (`~/Spem/spem-tools`, branch `core`): everything in
   `.git/info/exclude` plus the external Windows-profile files listed
   above. Commit via `sync_tools.py --auto-commit`, not directly.
+
 - **wiki** (`~/Spem/wiki`, separate repo): wiki pages. Edit the source in
   `tests-local/` or `~/.local/bin/` and run `update_wiki.py`, except for
   no-source pages which are edited and committed directly inside `wiki/`
@@ -544,6 +554,19 @@ If a finding does not meet this definition, it is not a bug. Classify it as
 tooling bug, refactor, investigation, or false positive instead. See
 `tests-local/method-bug-hunt-4-classify.md` for the 5-bucket taxonomy.
 
+### When to call `isitabug`
+
+A finding is **sufficiently fishy** when, if true, it would change a developer's
+decision about whether to merge the current diff, whether to reuse a function or
+pattern, or whether to trust a documented invariant.
+
+Purely stylistic, renaming, or formatting findings are **not** sufficiently
+fishy. They are False positives by construction — handle them upstream (fix or
+suppress) and do not call `isitabug`.
+
+Borderline cases go through `isitabug`. The cost of one extra triage call is
+small; the cost of a missed defect is not.
+
 ### Finding dispositions — five buckets, not "items"
 
 Findings from bug-hunt, vera-gate, work, and scrutinise are classified into
@@ -605,8 +628,10 @@ Default destinations, in order of preference:
 
 1. **Spem app or upstream methodology** (user-facing in the app, build,
    tests, or doc/) → ticket via `tests-local/method-ticket.md`.
+
 2. **Local tooling, process, research question, embedded reminder** →
    Workbench Meta item via `python scripts/workbench.py add ... --type Meta`.
+
 3. **Cross-cutting agent behaviour** (something every agent should know
    in future, or a personal reflex to correct) → memory entry
    (per-agent) and/or AGENTS-LOCAL edit.
@@ -683,7 +708,7 @@ The agent must not write "a separate ticket should cover X" or equivalent breadc
 
 When posting content where authorship may be unclear — GitHub issue or PR
 comments, ticket bodies, board notes, generated documents — sign at the end
-with a blank line followed by `- Kimi`, `- Claude`, or `- Copilot` (whichever
+with a blank line followed by `- Kimi`, `- Claude`, `- Copilot`, `- Zimi`, `- Vera`, or `- Tele` (whichever
 agent you are).
 
 Systematic enforcement points:
@@ -708,12 +733,15 @@ describes that area.
 - `.github/workflows/*` → `doc/CI.md` (also `doc/BUILD.md` for the `lilypond`
   SVG-build workflow; production deploy and PR previews are now Netlify-native,
   with no GitHub Actions workflow)
+
 - `.github/scripts/*` → `doc/CI.md`
 - `.github/dependabot.yml` → `doc/CI.md`
 - `lilypond/build/*`, `lilypond/src/**` → `doc/BUILD.md` (the score/SVG build,
   relocated from `build/` and `src/lilypond/` by #474; `build/` no longer exists)
+
 - `package.json` scripts → `doc/BUILD.md` and/or `doc/TESTING.md` (per the
   script changed)
+
 - `vite.config.ts` → `doc/BUILD.md` (build) and `doc/TESTING.md` (test config)
 - `tsconfig.json`, `.nvmrc` → `doc/BUILD.md` and `doc/CI.md`
 - `netlify.toml` → `doc/BUILD.md`
@@ -756,24 +784,29 @@ For the system-level mechanism design (lock file schema, atomicity,
 queue contention model), see [`tests-local/ARCH.md`](tests-local/ARCH.md)
 § Locking Mechanism.
 
-### Conventions
+### Workspace conventions
 
 - **Claim late, release early, hold briefly.** Claim immediately before
   a workspace mutation; release immediately after. No method holds the
   lock across a stop, a yield, a handoff, or a user-input wait.
+
 - **Lock-FREE-on-home-branch between methods.** Every method ends with the
   lock released and the workspace on your home branch. The next method claims
   fresh. Skipping the release deadlocks the next claim (same agent on
   both sides queues against itself).
+
 - **One step, one topic.** Every step has a short title quoted in the
   lock's `step` field. A step that resists a one-line title is doing
   too much and should be split.
+
 - **State lives in the world.** Methods re-derive position from git,
   the ticket, the PR, the lock file. Do not trust remembered state
   across compaction.
+
 - **Capability over identity.** Prefer capability probes
   (`~/.local/bin/capability.py`) to agent-name branching wherever the
   behaviour depends on what the agent can do, not who it is.
+
 - **API renames need a doc sweep.** Deleting or renaming a public name
   in `lock.py` (or any other agent-facing helper) is not complete
   until the old name has been grepped for across
@@ -801,9 +834,11 @@ Arguments:
 - `<branch>` — the branch the lock is tied to. Your home branch for methods that
   operate on shared state (branch-tidy, rebase-parked). Feature branch
   for ticket work.
+
 - `--method` — identifies the holding method when peers check status.
 - `--step` — short titled step label, prefixed with the step number,
   quoted. Drives the live-step display.
+
 - `--interval 1` — poll every 1s when contended.
 - `--timeout 290` — wait up to 290s. The shell wrapping this call must
   set its own timeout to **at least 300s** (see Shell timeout below).
@@ -883,8 +918,10 @@ The call does up to three things at once:
   step-number-token of `--from-step` when given — the number, not the full
   label. If not, the script refuses with a FATAL message and exits 3 — see
   "Step-transition assertions" below.
+
 - When you hold the lock, updates the lock's `step` field so peers see your live
   position.
+
 - Records an audit-trail entry in your per-agent step-log.
 
 The update is always an in-place rewrite; it does **not** hand the lock over. A
@@ -927,11 +964,14 @@ On mismatch:
 
 - Exit code 3 (distinct from 0 success, 1 not-holder, 4 step drift,
   5 auto-release on same-agent claim).
+
 - FATAL message to stderr naming both the expected previous step and
   the actual current step.
+
 - Two recovery options spelled out: complete the missed step then
   retry, or run `lock.py status` to reconcile if the re-entry was
   inadvertent.
+
 - Lock state untouched. Queued peers continue to wait (correctly: the
   holder has not legitimately advanced).
 
@@ -969,6 +1009,7 @@ On call, three outcomes are possible:
 - **Lock free** → claim succeeds, exit 0.
 - **Held by another agent** → enrol in the queue and poll until granted.
   Standard waiting behaviour.
+
 - **Held by the same agent** (any method/step) → emit a WARNING to
   stderr naming both the prior and the proposed claim, release the prior
   lock, exit 5. The caller decides whether to retry (normal at a
@@ -1009,7 +1050,7 @@ Useful update shapes:
 - `KIMI no step change in 4 min — may have crashed. 1 min to timeout.`
 - `Lock claimed.`
 
-**Don't — replan, switch tasks, or skip the work to avoid the wait.**
+#### Don't — replan, switch tasks, or skip the work to avoid the wait
 
 1. Run the synchronous claim with the default `--timeout 290`. The
    design assumption is that holds are short (a meaningful unit of work
@@ -1017,16 +1058,20 @@ Useful update shapes:
    hold should approach the timeout. If the claim times out, the holder
    is stalled or a hold is overlong; investigate, do not reflexively
    extend.
+
 2. Do not switch tasks during the wait. Anything other than waiting is
    a task switch — no different branch, no different ticket, no
    "safe" read-only work on the same one, no preparation for the next
    step, no parallel computation. **Same-ticket, same-branch,
    read-only work counts** (the structural pull that nearly bit
    during scrutinise on 2026-05-26).
+
 3. Do not propose Plan B. No "alternatively…", no "in the meantime…",
    no second-guessing whether the holder will succeed.
+
 4. Do not re-plan when the claim returns. Resume the original task at
    the next step.
+
 5. Do not skip work to avoid the wait. The bigger error is leaving an
    important step undone because the lock was held. The wait will
    clear; missing work may not be noticed for sessions.
@@ -1108,9 +1153,11 @@ Locations, ranked:
   `public/`) — real TDD work and feature edits. Live on your feature
   branch; `pause-work` commits them before any handover. Use these on a
   feature branch.
+
 - **`temp/` — scratch workspace** — scratch scripts, repros, draft bodies,
   debug data. The one genuinely per-worktree directory, isolated to you. Use
   it freely, no lock.
+
 - **Shared tooling dirs** (`scripts/`, `tests-local/`, `probes/`, `wiki/`) —
   one copy, symlinked into every worktree and visible to **all** agents, not
   just yours. Do not use for scratch; another agent will see it and may be
@@ -1129,8 +1176,10 @@ realistic offenders:
 
 - `npm run dev` (Vite dev server, base port 5173 plus the worktree's
   offset from `worktree-ports.ts`)
+
 - `npm run preview` (production preview, base port 4173 plus the
   worktree's offset from `worktree-ports.ts`)
+
 - `npm run test:watch` or any `--watch` flag
 - `npx playwright test --ui`
 - Background Python scripts, debug servers, port-binding tools
@@ -1150,18 +1199,23 @@ taking over needs to know what to do:
 
 - **`node_modules/`** — whatever agent1 had. If `package-lock.json`
   changed during the handover, run `npm install`; otherwise leave it.
+
 - **`dist/`** — the last build, possibly agent1's. Rebuild before
   using; do not trust e2e or preview against it.
+
 - **`coverage/`, `.vitest-cache/`** — ignore; tooling regenerates on
   next run.
+
 - **`src/ohmjs/ly-grammar.ohm-bundle.{js,d.ts}`** — untracked
   (`.gitignore`d), regenerated from `ly-grammar.ohm` by
   `npm run build:ohm`. Both `prebuild` and `check` invoke it, so CI
   sees a fresh bundle.
+
 - **Running processes** — survive a handover on their old state. Do
   not assume they belong to you; check the port before starting your
   own (`netstat -ano | findstr :<port>`; the port is base 5173 plus the
   worktree's offset — see `worktree-ports.ts`).
+
 - **Terminal env vars, cwd, VS Code editor state** — per-terminal,
   not shared across agents anyway.
 
@@ -1185,10 +1239,12 @@ Guard a batch with three things, not a polling loop:
 - **Primitive.** Spawn with `run_in_background` so you are not foreground-blocked,
   and `TaskStop <task-id>` any member that runs away. `TaskStop` cleanly kills a
   running subagent (confirmed).
+
 - **Threshold — 15 minutes.** Legitimate subagents finish in roughly 1–8 min; a
   run past ~15 min is a stall, not work. Judge the deadline from the
   completion-notification timestamps or a `sleep`-based alarm; do not
   foreground-block on a bare batch.
+
 - **Gap rule.** A stopped member is a gap, not a result: re-run that one once; if
   it stalls again, proceed and record the missing member rather than hanging.
 
@@ -1202,15 +1258,18 @@ should surface the relevant rule if the user is about to violate it.
    non-empty `status` field, wait for the hunt to finish first. A
    ticket filed during an active hunt may duplicate one the hunting
    agent is about to create.
+
 2. **Do not run `create-copilot` on two agents simultaneously.** Last
    write wins silently on `~/.github/copilot-instructions.md`.
    Method-level guard: `method-create-copilot.md` claims the
    `agent_lock` via `lock.py` before proceeding and releases it after.
+
 3. **Do not run `revise-user-skill` on two agents simultaneously.**
    Last write wins silently on `~/.kimi/skills/user/SKILL.md`.
    Method-level guard: `method-revise-user-skill.md` claims the
    `agent_lock` for the walkthrough and write, with the same
    yield-between-rounds pattern as create-copilot.
+
 4. **Do not remove the `Vera` label from a ticket.** It is permanent.
    It is set once during `publish` (in the Vera decision) and signals
    that every future rework cycle on this ticket requires
@@ -1596,8 +1655,20 @@ clone-vera
 
 Re-create the Vera extension (a renamed clone of Claude Code) from the current
 Claude version, so Vera runs as a second native Claude panel pointed at
-`spem-vera`. Run after each Claude Code update. See
-`~/.local/bin/method-clone-vera.md`.
+`spem-vera`. See `~/.local/bin/method-clone-vera.md`.
+
+```text
+clone-zimi
+```
+
+Re-create the Zimi extension (a renamed clone of Kimi Code) from the current
+Kimi version, so Zimi runs as a second native Kimi panel pointed at `spem-zimi`.
+See `~/.local/bin/method-clone-zimi.md`.
+
+Both clones are normally refreshed **automatically** by the Spem launcher
+(`spem-launch.ps1`), which re-clones and re-registers a clone only when its
+source extension has updated past it. Run either command by hand only to force a
+re-clone or to recover from a failed launcher run.
 
 ## Method Routing
 
@@ -1646,13 +1717,6 @@ for Windows-specific operations only when Bash cannot do the job.
 
 - Never pass free text via inline `--body` to CLI tools — use `--body-file`.
 - Never rely on `~` expansion in PowerShell arguments — use `$env:USERPROFILE`.
-
-### Kimi Plan Mode
-
-On Windows, plan mode `WriteFile` and `StrReplaceFile` reject backslash paths
-(`c:\Users\...`) but accept forward slashes (`C:/Users/...`). Normal mode
-accepts both. Always use forward slashes when constructing paths for plan mode
-file operations.
 
 ### GitHub CLI
 
@@ -1781,6 +1845,10 @@ list of strings, a list of objects, or absent entirely. Write defensive parsing
 code that handles `str`, `list[dict]`, `list[str]`, and `None` rather than
 assuming a uniform shape.
 
+The `status` field is a plain string (e.g. `"Todo"`, `"In Progress"`), not an
+object with a `.name` property. In PowerShell, filter with `$_.status -eq 'Todo'`
+rather than `$_.status.name -eq 'Todo'`.
+
 `gh project field-list` option objects contain only `id` and `name`. They do NOT
 contain `description` or other metadata. Do not assume field presence without
 first inspecting the actual JSON keys. The GitHub web UI may show fields that
@@ -1844,11 +1912,13 @@ the GraphQL node IDs:
 
    ```console
    python ~/.local/bin/gh_project_helper.py fields --project 2 --owner wainwmr
+   ```
 
 3. Move an item:
 
    ```console
    gh project item-edit --project-id <project-id> --id <item-id> --field-id <field-id> --single-select-option-id <option-id>
+   ```
 
 This removes the manual step for status transitions. The **Development**-field
 link between a PR and its board item is created automatically by the

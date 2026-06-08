@@ -41,8 +41,8 @@ per-worktree copy), so read it by that absolute path.
 
 - `tests-local/ARCH.md` — local tooling architecture.
 - `doc/CONTRIBUTING.md` — board workflow, ticket lifecycle, PR process.
-- `tests-local/method-bug-hunt-4-classify.md` — the bug definition and the
-  five-bucket finding taxonomy.
+- `tests-local/method-isitabug.md` — the in-line triage method that routes
+  findings by classification to their canonical home.
 
 ### 2. Confirm
 

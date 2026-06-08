@@ -8,7 +8,7 @@ This page documents the local-only Python tooling in `scripts/` — board mainte
 
 ## Overview
 
-`scripts/` is local-only (excluded from upstream via `.git/info/exclude`). Files are mirrored to `~/spem-tools` via `sync_tools.py`. Each script is a standalone CLI tool; shared subprocess helpers live in `_gh_runner.py`.
+`scripts/` is local-only (excluded from upstream via `.git/info/exclude`). Files are mirrored to `~/Spem/spem-tools` via `sync_tools.py`. Each script is a standalone CLI tool; shared subprocess helpers live in `_gh_runner.py`.
 
 New scripts that mutate state, perform I/O, or are non-trivial must have pytest coverage. Before writing the first test for any new script, read `tests-local/method-test-new-script.md` — it documents 7 recurring pytest patterns that cause false test failures in this codebase.
 
@@ -25,7 +25,6 @@ New scripts that mutate state, perform I/O, or are non-trivial must have pytest 
 | `branch_tidy.py` | Cross-references local branches against open PRs to identify stale branches | No (dry-run by default) | — |
 | `check_encoding.py` | Scans `scripts/*.py` for `subprocess.run(text=True)` calls missing `encoding=` | No | — |
 | `cleanup_duplicates.py` | Removes duplicate items from the board | Yes (with `--confirm`) | — |
-| `count_tokens.py` | Token counting utility | No | — |
 | `find_assigned.py` | Lists board items assigned to you that are not Done | No | — |
 | `populate_board_fields.py` | Fills missing Type, Area, Difficulty fields on board items | Yes | — |
 | `set_categories.py` | Batch-sets category fields on board items | Yes | — |

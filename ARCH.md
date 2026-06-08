@@ -234,10 +234,10 @@ keep it local. See § PR parking lifecycle.
 The local tooling has two organising axes. **Functional groups** (vertical) follow the stages of work: Session, Ticket Workflow, Inspection, Tooling. **Ecosystems** (horizontal) are cross-cutting concerns that several methods and scripts consume. The functional groups appear as sections below (Startup, Workflow Methods, Bug Hunt System). The horizontal ecosystems are listed here and detailed in the sections that follow. A piece of code is typically interested in one vertical group and one or more horizontal ecosystems; the mapping is thematic, not strict.
 
 - **Agents** — the roster of automated workers that operate this repo.
-  Five agents operate across dedicated worktrees: **CLAUDE**
+  Six agents operate across dedicated worktrees: **CLAUDE**
   (`spem-claude`), **KIMI** (`spem-kimi`), **COPILOT**
-  (`spem-copilot`), **VERA** (`spem-vera`), and **TELE**
-  (`spem-tele`). See `~/.local/share/agents/capabilities.json` for the
+  (`spem-copilot`), **VERA** (`spem-vera`), **TELE**
+  (`spem-tele`), and **ZIMI** (`spem-zimi`). See `~/.local/share/agents/capabilities.json` for the
   per-agent capability matrix. Each worktree is isolated; each agent
   rests on its own home branch between methods. Coordination is via the
   workspace lock and the method files. TELE is already live
@@ -961,7 +961,7 @@ The GitHub CLI subsystem is a layered stack of helpers that addresses four probl
 **`scripts/_gh_runner.py`** — the lowest-level subprocess wrapper used by all scripts in `scripts/`. Provides three functions:
 
 - `run(cmd, encoding, check, cwd)` — runs any command and returns stdout as a string. Defaults to `utf-8` encoding and raises `RuntimeError` on non-zero exit.
-- `run_gh_project(args)` — wraps `gh project` with `utf-8-sig` encoding. `gh project` commands on Windows prepend a BOM to JSON output; `utf-8-sig` strips it silently.
+- `run_gh_project(args)` — wraps `gh project` with `utf-8-sig` encoding. This is defensive BOM-tolerant decoding: `utf-8-sig` strips a leading BOM if present and is otherwise a harmless superset of `utf-8`. A BOM was historically seen on `gh project` output via PowerShell *redirection* (`> file` / `Out-File` transcodes to UTF-16-LE with BOM), not from `gh` itself — `gh` does not prepend a BOM to stdout (verified 2026-06-07 via subprocess capture).
 - `run_gh_api(args)` — wraps `gh api` with `utf-8` encoding.
 
 The encoding split (`utf-8-sig` for `gh project`, `utf-8` for everything else) is the single source of truth for this project-wide rule. Scripts must not inline `subprocess.run` with `encoding="utf-8-sig"` themselves.
@@ -1459,7 +1459,7 @@ checkout are yours alone.
   worktree; the CLI uses process cwd directly, no patch needed.
 - **TELE** — runs outside VS Code entirely; see Telegram channel below.
 
-### Vera: a second Claude via a renamed clone
+### Vera and Zimi: second instances via renamed clones
 
 A window gives one native panel per extension, so a second Claude panel (Vera,
 in spem-vera) needs a second *extension identity*. Vera is a renamed clone of the
@@ -1485,10 +1485,28 @@ The rename is surgical, not global — told apart by string form:
   API fields; **bare** `claude-code` (`anthropics/claude-code`, the SDK); model
   names; `.claude*` paths; `api.anthropic.com`; `code.claude.com`.
 
-The clone is frozen at its build version, and a Claude update wipes the
+**Zimi** is the same move for Kimi — a second Kimi panel in spem-zimi
+(`clone_zimi_extension.py`, `Zimi.zimi-code`, override `zimi.workDirOverride`).
+Two architectural differences from Vera. Kimi registers **no**
+`registerFileSystemProvider` schemes, so there is no scheme-collision class. And
+the bare brand `kimi` is **overloaded** — it is the config section *and* the CLI
+binary/protocol name, and also appears in filenames (`kimi.json`/`exe`/`bat`),
+URLs (`kimi.com`) and entrypoint identity (`kimi-vscode`) — so the rename is an
+**explicit allow-list of VS Code ids** guarded by a preserve-landmine
+count-assert, not Vera's broad string-form families. One operational quirk:
+Kimi's bundled-CLI extractor shells `tar`, which under VS Code's PATH resolves to
+Git's MSYS tar and misparses the `c:` drive-letter, so first launch fails to
+extract the CLI; Zimi sidesteps it (as Kimi does) by spawning the uv-installed
+PATH CLI via `zimi.executablePath`.
+
+Both clones are frozen at their build version, and a source update wipes the
 cwd-patch, so after each update: re-patch the new version, then re-clone from it
-(`method-clone-vera.md`). (Supersedes the earlier note that a second same-agent
-panel was impossible.)
+(`method-clone-vera.md` / `method-clone-zimi.md`). The Spem launcher now does
+this **conditionally on startup** — re-cloning and re-registering (via the shared
+`register_clone.py`, which both `register_vera.py` and `register_zimi.py` wrap)
+only when the source extension has moved past the existing clone — so it is
+rarely a manual step. (Supersedes the earlier note that a second same-agent panel
+was impossible.)
 
 ### Extension patches, and why they need re-asserting
 
@@ -1496,7 +1514,9 @@ The cwd overrides are not stock features; they are small in-place patches to the
 installed extensions / CLI, re-applied by idempotent, version-agnostic scripts
 in `~/.local/bin` (each keeps a `.orig` backup):
 
-- `patch_kimi_cwd.py` — Kimi's `workspaceRoot` honours `kimi.workDirOverride`.
+- `patch_kimi_cwd.py` — Kimi's `workspaceRoot` honours `kimi.workDirOverride`
+  (derives the bundle's vscode alias locally from the getter — the bundle uses
+  several aliases — and aborts on a shape change).
 - `patch_claude_cwd.py` — Claude's launch honours `claudeCode.workDirOverride`
   (derives the bundle's minified vscode alias; aborts rather than mis-patch if
   it changes).
@@ -1506,7 +1526,8 @@ in `~/.local/bin` (each keeps a `.orig` backup):
 These live inside the VS Code extensions dir and the UV cache, **which
 extension/Kimi updates wipe** — so re-run them after an update. The `Spem`
 launcher (`~/.local/bin/spem-launch.ps1`) re-asserts all three before opening the
-window and shows a component-version table. The patch *technique* is durable; the
+window, shows a component-version table, and conditionally refreshes the renamed
+clones (the Vera/Zimi re-clone above). The patch *technique* is durable; the
 patched files are disposable.
 
 ### cwd is reliable; the environment is not

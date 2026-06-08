@@ -88,7 +88,7 @@ For each member, look for (for example, not exhaustive):
   commands, dead links.
 - Comment rot: comments that contradict the code, or describe an older
   version.
-- Tone drift: agent-specific language (`CLAUDE` / `KIMI` / `COPILOT`
+- Tone drift: agent-specific language (`CLAUDE` / `KIMI` / `COPILOT` / `VERA` / `TELE` / `ZIMI`
   hardcoded) that should be agent-agnostic; voice inconsistencies.
 - Step-numbering and structural drift: parallel methods that adopted
   different numbering styles, different sub-method conventions, different

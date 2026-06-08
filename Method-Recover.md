@@ -108,8 +108,8 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
      through the session transcript to build context. Stop at whichever of
      these comes first:
 
-     1. **A handover write** — a tool call that writes to
-        `temp/HANDOVER-CLAUDE.md` (or the Kimi/Copilot equivalent). If found,
+     1. **A handover write** — a tool call that writes to your agent's handover
+        file (`temp/HANDOVER-<AGENT>.md`). If found,
         read the content that was written; it is a pre-compaction state
         snapshot and you need not look further back.
 

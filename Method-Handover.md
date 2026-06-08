@@ -42,11 +42,12 @@ the context usage reading is 98% or higher.
 
 Each agent writes to its own handover file in `temp/` (create if absent):
 
-- Kimi → `temp/HANDOVER-KIMI.md`
-- Claude Code → `temp/HANDOVER-CLAUDE.md`
-- Copilot → `temp/HANDOVER-COPILOT.md`
-- Vera → `temp/HANDOVER-VERA.md`
-- Tele → `temp/HANDOVER-TELE.md`
+- KIMI     → `temp/HANDOVER-KIMI.md`
+- CLAUDE   → `temp/HANDOVER-CLAUDE.md`
+- COPILOT  → `temp/HANDOVER-COPILOT.md`
+- VERA     → `temp/HANDOVER-VERA.md`
+- TELE     → `temp/HANDOVER-TELE.md`
+- ZIMI     → `temp/HANDOVER-ZIMI.md`
 
 The handover file is a compaction-safe jotting pad. Append to it throughout
 the session whenever something important must survive compaction. At session

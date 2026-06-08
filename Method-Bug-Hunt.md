@@ -52,9 +52,8 @@ The treatment for any target is determined by `wiki/Architecture.md`. See
 
 ## HANDOVER
 
-Each session writes to your agent's handover file (`temp/HANDOVER-CLAUDE.md`,
-`temp/HANDOVER-KIMI.md`, or `temp/HANDOVER-COPILOT.md`; no target suffix —
-each agent runs one bug hunt at a time and has its own file).
+Each session writes to your agent's handover file (`temp/HANDOVER-<AGENT>.md`;
+no target suffix — each agent runs one bug hunt at a time and has its own file).
 If context compaction occurs mid-session, read the HANDOVER to resume from
 the last completed step. The HANDOVER template is in
 `method-bug-hunt-1-start.md`.

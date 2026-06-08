@@ -151,6 +151,7 @@ Cross-link discipline:
 
 - The "Earlier cycles" line lists Synthesis comments from cycles 1..K-1
   (none on the first cycle).
+
 - The Original Report's "See also: Final Synthesis" link is filled in at
   close-out by editing the comment (`gh issue edit`).
 
@@ -165,6 +166,7 @@ git ls-files VERA-NNN.md VERA-NNN-ORIGINAL.md
 - Either file present: a prior session ran the toolkit. Load both, count
   passes completed, and skip to step 4 (evaluation) or step 6 (re-run)
   depending on how many findings remain open.
+
 - Both absent: this is the first run of the cycle. Determine cycle counter
   `K` (see "Cycle counter" above) and proceed to step 2.
 
@@ -244,13 +246,16 @@ For each finding with status `open`, one at a time, labelled NNN-NN:
      defensive nit is a class-of-bug worry with no current manifestation.
      File defensive nits as a Workbench item or refactor report entry;
      do not fix them here.
+
    - **Caused by this diff, or merely exposed by it?** If the finding
      describes a pre-existing failure mode this diff did not introduce,
      it is out of scope for this PR. It belongs in the refactor report
      for the affected file and, if actionable, a separate ticket.
+
    - **Proportionate fix?** Vera sometimes proposes refactors larger than
      the defect warrants. Bob considers the minimal change that makes the
      finding go away without expanding scope.
+
    - **Reversal under pressure?** If the user pushes back on Bob's
      evaluation, Bob restates the criteria he is applying and surfaces
      any new information from the user. He does NOT flip his position on
@@ -262,12 +267,24 @@ For each finding with status `open`, one at a time, labelled NNN-NN:
    not applicable. Plus: address now | defer (with destination — a
    Workbench item or a refactor report) | reject (with one-line defence).
 
-3. Decide based on Bob's verdict. If the user disagrees, Bob's defence
-   must be substantive, not capitulation. Address now (step 5); defer to
-   the destination Bob named (`workbench.py add "..." --type Spem`,
-   recording the item number in the Resolution; or an entry in the
-   refactor report for the affected file); or reject, recording Bob's
-   defence in the Resolution.
+3. Decide based on Bob's verdict.
+
+   - **Reject** — record Bob's defence in the Resolution. Skip
+     `isitabug`.
+
+   - **Address now or defer** — call `isitabug` with the finding's
+     target file, summary, and Vera report pointer. Record `isitabug`'s
+     outcome line as the finding's Resolution.
+
+     If `isitabug` returns `nothing-matched`, `comment-existing`,
+     `modify-rr`, or `defer` — skip step 5 (RGR).
+
+     If Bob said **address now** and `isitabug` returns `new-ticket` —
+     file the ticket, then proceed to step 5 (RGR). Reference the ticket
+     in the commit message or PR description.
+
+     If Bob said **defer** and `isitabug` returns `new-ticket` — file
+     the ticket and skip RGR.
 
 4. Update the finding's **Bob's triage** and **Resolution** lines in
    `VERA-NNN.md`, and commit the update so the state survives compaction.

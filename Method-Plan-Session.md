@@ -82,9 +82,10 @@ line per item, not markdown bullets with emphasis. Within the render:
 
 - **List the subissues, not just the parents** — the actionable unit (a parent
   epic is not pickable; its current sub-task is).
-- **Prefix each subissue with its parent's short, stable code** so the grouping
-  reads at a glance: `(T18)` = #342, `(worktree)` = #317, `(Oppy)` = #323, and so
-  on. Reuse a parent's code; coin a short one for a new parent.
+- **Prefix each subissue with `Item #NNN` then its parent's short, stable code**
+  so the grouping reads at a glance: `Item #342` (T18), `Item #317` (worktree),
+  `Item #323` (Oppy), and so on. Reuse a parent's code; coin a short one for a
+  new parent.
 - **Refer to Workbench items as `Item #NNN`**, board tickets as `Ticket #NNN`
   (the reference convention).
 - Keep one item `in_progress` (the live sub-task); done items drop off (no

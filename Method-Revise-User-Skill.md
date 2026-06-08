@@ -77,7 +77,7 @@ The idea is that the agent reads the most important rules first, before context 
 
 - Non-obvious failure modes.
 - Format examples that specify exact syntax (Harvard "Author, Year").
-- Tool references that prevent known errors (`gh_project_helper.py` encoding).
+- Tool references that prevent known errors (`gh_safe_post.py` for free-text posts).
 - The intent behind a rule, even when tightening the wording.
 
 ### How to place a new rule
@@ -107,7 +107,7 @@ writing the bullet:
 
 ### 1. Read and measure
 
-Read `user/SKILL.md`. Run `count_tokens.py` to establish a baseline.
+Read `user/SKILL.md`. Run `python ~/.local/bin/count_tokens.py <file>` to establish a baseline.
 
 ### 2. Section-by-section walkthrough
 
@@ -145,7 +145,7 @@ Accumulate all confirmed changes across sections. Apply in a single edit at step
 
 ### 7. Apply and measure
 
-Apply the confirmed edits with `StrReplaceFile`. Run `count_tokens.py` again. Report the delta.
+Apply the confirmed edits with `StrReplaceFile`. Run `python ~/.local/bin/count_tokens.py <file>` again. Report the delta.
 
 ### 8. Reconcile with memories (Claude only)
 

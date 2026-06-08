@@ -25,7 +25,7 @@ require no dev tools.
 
    Read `tests-local/bughunt-queue.json`. Find the entry whose `target` matches
    the resolved target (exact string match). Set its `status` to `"running: <agent>"`,
-   where `<agent>` is your own name (Claude, Kimi, or Copilot). Write the file back.
+   where `<agent>` is your own name (CLAUDE, KIMI, COPILOT, VERA, TELE, or ZIMI). Write the file back.
 
    If no matching entry exists, add one with `priority` set to the current lowest
    priority + 1, `reason` set to `"Added at runtime — not in original queue"`,
@@ -84,8 +84,8 @@ require no dev tools.
    Record in HANDOVER whether a prior report was found and whether it altered
    the scope of this hunt.
 
-8. Write HANDOVER to your agent's handover file (`temp/HANDOVER-CLAUDE.md`,
-   `temp/HANDOVER-KIMI.md`, or `temp/HANDOVER-COPILOT.md`). No target suffix.
+8. Write HANDOVER to your agent's handover file (`temp/HANDOVER-<AGENT>.md`).
+   No target suffix.
 
    Use the template below. Fill in all fields in the Target block. Leave
    Survey, Findings, Tickets, Report, and Tidy blank for now. Get the

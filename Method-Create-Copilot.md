@@ -121,10 +121,10 @@ Include or exclude the Bob/Clive consultation protocol depending on whether Copi
 **Source:** `user/SKILL.md`
 **Heuristic:** Copy verbatim.
 
-### Shell Command Reliability Hierarchy
+### Shell commands
 
 **Source:** `user/SKILL.md`
-**Heuristic:** Copy verbatim.
+**Heuristic:** Copy verbatim. Covers the `Shell commands`, `Shell rules (any shell)`, and `If you must use PowerShell` sections (the former `Shell command reliability hierarchy` + `Forbidden in all contexts`, restructured 2026-06-08 when Kimi moved to a Git Bash backend; the PowerShell rules are now relegated into the fallback block).
 
 ### Session Recovery
 

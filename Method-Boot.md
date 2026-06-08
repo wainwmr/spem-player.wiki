@@ -83,6 +83,7 @@ This method handles the bootstrap process.
    - COPILOT  → `temp/HANDOVER-COPILOT.md`
    - VERA     → `temp/HANDOVER-VERA.md`
    - TELE     → `temp/HANDOVER-TELE.md`
+   - ZIMI     → `temp/HANDOVER-ZIMI.md`
 
    - Note whether the file exists. Do not skip subsequent steps.
    - Also read your work-stack breadcrumb if it exists

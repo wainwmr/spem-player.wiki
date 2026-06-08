@@ -39,7 +39,7 @@ git fetch origin
 ```
 
 If the working tree is dirty, stop and ask. If a peer agent holds the
-lock, wait. Replace `<AGENT>` with `CLAUDE`, `KIMI`, or `COPILOT`.
+lock, wait. Replace `<AGENT>` with `CLAUDE`, `KIMI`, `COPILOT`, `VERA`, `TELE`, or `ZIMI`.
 
 ### 2. Rebase the park
 
