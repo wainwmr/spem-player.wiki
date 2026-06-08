@@ -59,6 +59,7 @@ allowed, so a failure leaves you free to retry, never stuck.
   clean, possibly behind `origin/main`. On any mismatch — a feature branch, a
   dirty tree, or your home branch ahead of `origin/main` — report what was
   expected against what was found, and ask the user.
+
 - Verify the `origin` and `fork` remotes exist.
 
 ```console
@@ -69,8 +70,10 @@ python ~/.local/bin/lock.py update <AGENT> --method work --step "1 Pre-flight"
 
 - The full ticket specification (issue body) and every comment on it. Comments
   from Mark or the user may supersede the body.
+
 - Refactor reports in `wiki/` for the files the ticket will touch, and the
   architecture page for the ticket's Area.
+
 - Closely related Specified or Todo tickets.
 - Existing test coverage for the affected files.
 - Your open PRs (`gh pr list --repo wainwmr/spem-player --state open --author
@@ -169,6 +172,12 @@ python ~/.local/bin/lock.py update <AGENT> --method work --from-step "7 Prepare 
 ### 9. Write the fix
 
 Write the minimal code to make the failing tests pass.
+
+If you spot an adjacent issue in repo-tracked source during this step,
+call `isitabug` (`tests-local/method-isitabug.md`) rather than ad-hoc
+decide. The "fix small things now" rule from `AGENTS-LOCAL.md` still
+applies to trivial process or tooling fixes; source-code findings go
+through `isitabug` and its outcome is recorded before proceeding.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method work --from-step "8 Write tests" --to-step "9 Write fix"

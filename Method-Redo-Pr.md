@@ -127,6 +127,11 @@ test Mark wants is written failing first; a test he wants rewritten is
 changed to fail against current code first; a code change without test
 changes still gets a test that would have caught the issue.
 
+If you spot an adjacent issue in repo-tracked source during this step,
+call `isitabug` (`tests-local/method-isitabug.md`) rather than ad-hoc
+decide. Source-code findings go through `isitabug`; process or tooling
+fixes follow the "fix small things now" rule in `AGENTS-LOCAL.md`.
+
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "5 Prepare branch" --to-step "6a Implement"
 ```
