@@ -1,12 +1,12 @@
 - **Generated:** 2026-05-23 23:22 UTC
-- **Updated:** 2026-05-30 18:35 UTC
+- **Updated:** 2026-06-08 11:35 UTC
 - **Commit:** b40682c
 - **Scope:** index.ts
 - **Target file hash:** 046379ae183be590cca0b0107d47ffa90d055fd17a5523675d6ca30acb0d2584
 
 ## Summary
 
-- Refactor items: 6
+- Refactor items: 7
 - Investigation items: 1
 - Bugs filed: 2
 - Audited: 2026-05-30
@@ -112,6 +112,29 @@ Coverage run on `main.test.ts` reports 0% for `index.ts` (the file is not instru
    **Recommended fix:** guard `helpIcon` the same way as `feedbackIcon`:
    `if (helpIcon) { helpIcon.innerHTML = helpSvg; helpIcon.setAttribute("tabindex", "-1"); }`
 
+7. Alt-modifier asymmetry in `keyboardTapped`
+
+   **Location:** Lines 266-363.
+
+   `isPlainScrollKey` checks `!e.metaKey && !e.ctrlKey && SCROLL_KEYS.has(e.code)` —
+   it does not exclude `e.altKey`. After #482, `Alt+ArrowLeft/Right` is correctly
+   handled via `isModifierSeek` (fine seek with `preventDefault`). But `Alt+Space`
+   and `Alt+ArrowUp/Down` also satisfy `isPlainScrollKey`, so they call
+   `preventDefault()` and act on the key: Alt+Space toggles play/pause,
+   Alt+ArrowUp/Down changes choir. This is inconsistent — Alt is the fine-seek
+   modifier for Left/Right only; it should not affect Space or Up/Down.
+
+   The modifier logic is also encoded in three places (`isModifierSeek`, the
+   `metaKey || ctrlKey` guard, and inline `e.altKey` ternaries), making it easy
+   for a change to one site to desync the others.
+
+   **Recommended fix:** consolidate modifier handling into a `seekModeFor(e)` helper
+   returning `"section" | "fine" | "bar" | null` for arrow keys, and explicitly
+   ignore Alt on Space/Up/Down (do not `preventDefault`, do not act). Pairs with
+   Vera-deferred 10-15 (`SEEK_KEYS` constant) and Workbench
+   [#274](https://github.com/wainwright1000/spem-tools/issues/274) (branded-type
+   refactor).
+
 ### Vera-deferred items (from [#10](https://github.com/wainwmr/spem-player/issues/10) cycles 1 + 2, PR [#395](https://github.com/wainwmr/spem-player/pull/395))
 
 Deferred during the Vera gate on the keyboard event-swallowing narrowing. Pairs with whoever next touches the keyboard handler in `index.ts`.
@@ -163,3 +186,4 @@ Workbench items:
 - Item [#182](https://github.com/wainwright1000/spem-tools/issues/182) — (closed — completed) setRecording does not propagate to score or canvas
 - Item [#183](https://github.com/wainwright1000/spem-tools/issues/183) — (closed — completed) loop() never finishes after playing to end
 - Item [#213](https://github.com/wainwright1000/spem-tools/issues/213) — (closed — completed) index.ts: URL parameter split on '=' truncates values containing '='. Fixed in `andrew/workbench-quick-wins`.
+- Item [#360](https://github.com/wainwright1000/spem-tools/issues/360) — (closed — refactor item 7) Alt-modifier handling asymmetry in `keyboardTapped`.
