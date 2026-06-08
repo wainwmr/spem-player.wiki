@@ -20,8 +20,9 @@ Agents should read the relevant architecture page before specifying or working o
 | Scripts | [Scripts](Architecture-Scripts) | `scripts/*.py` (local-only) | per-file |
 | SCSS | [Tooling](Architecture-Tooling) | `src/scss/style.scss` | per-file |
 | SVG | [SVG Icons](Architecture-Svg) | `src/icons/*.svg` | group-svg |
-| Test | [Test](Architecture-Test) | `src/test/*.test.ts` | per-file |
-| Tooling | [Tooling](Architecture-Tooling) | `vite.config.ts`, `playwright.config.ts`, `tsconfig.json`, `eslint.config.js`, `index.html`, `build/buildScores.mjs`, `build/postprocessSvg.mjs` | per-file |
+| Test | [Test](Architecture-Test) | `src/test/*.test.ts`, `e2e/*.spec.ts` | per-file |
+| Tooling | [Tooling](Architecture-Tooling) | `vite.config.ts`, `playwright.config.ts`, `tsconfig.json`, `eslint.config.js`, `index.html`, `build/buildScores.mjs`, `build/postprocessSvg.mjs`, `build/install-lilypond.sh`, `build/scoreCacheKey.mjs`, `netlify.toml`, `.nvmrc` | per-file |
+| Tooling | [Tooling](Architecture-Tooling) | `.github/workflows/*.yml`, `.github/dependabot.yml`, `.github/scripts/*.mjs` | group-ci |
 | SVG scores | | `src/scores/**/*.svg` — generated on demand, not in git (Ticket #94) | — |
 
 **Bug hunt treatment values:**
