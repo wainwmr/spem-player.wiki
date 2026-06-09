@@ -12,28 +12,47 @@ notifications. When in doubt, leave it.
 
 <!-- markdownlint-disable MD007 MD029 -->
 
+## End-of-step checkpoints (T18)
+
+Every numbered step ends with a checkpoint — its last action is
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "<n-1 Title>" --to-step "<n Title>"
+```
+
+Run entry and loop re-entry use the re-init form (`--step "<n Title>"`, no
+`--from-step`/`--to-step`).
+
+**Two-call rule for shared-state steps.** The push in step 3f touches shared
+state (origin refs). This step makes **two** calls: a **claim at the step's
+start** (wrapping the shared mutation), and the **checkpoint at the step's end**.
+Check the claim's exit code before mutating.
+
+**On failure, do not checkpoint.** If a step fails part-way (rebase conflict,
+push rejected), do **not** run its checkpoint. Fix and re-run, or skip to the
+next PR and revisit later.
+
+**Lockless local steps.** Fetch, branch inspection, checkout, rebase, squash,
+commit drop, and returning home are local work in your isolated worktree and
+need no lock.
+
 ## Steps
 
 ### 0. Pre-flight
 
 - Check the working tree: `git status --short`. If dirty, stop and ask the
   user whether to stash, commit, or abort. Do not proceed with a dirty tree.
-- Claim the workspace. First, check and report current state:
+- Check and report current lock state:
 
   ```console
   python ~/.local/bin/lock.py status
   ```
 
-  Then claim:
-
-  ```console
-  python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method rebase-pr --step "0 Pre-flight"
-  ```
-
-  Replace `<AGENT>` with your agent name (CLAUDE, KIMI, COPILOT, VERA, TELE, or ZIMI).
-  If the claim fails (exit 1): run `workspace status`, report who holds it,
-  and do not proceed.
 - Confirm you are on your home branch (`<AGENT>`): `git branch --show-current`.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --step "0 Pre-flight"
+```
 
 ### 1. Fetch and fast-forward your home branch
 
@@ -49,6 +68,10 @@ stale data. The `--ff-only` flag refuses any non-fast-forward, guarding
 against accidentally merging local work onto your home branch.
 
 Do not proceed to branch inspection until both commands are complete.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "0 Pre-flight" --to-step "1 Fetch and fast-forward"
+```
 
 ### 2. Identify target PR(s)
 
@@ -77,6 +100,10 @@ For each open PR, consider whether it is a candidate:
 Present the candidate list to the user for confirmation before proceeding.
 Do not rebase any PR without explicit user confirmation.
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "1 Fetch and fast-forward" --to-step "2 Identify target PRs"
+```
+
 ### 3. For each target PR (in order)
 
 Repeat this step for each confirmed PR. Record the outcome as you go.
@@ -84,11 +111,8 @@ Repeat this step for each confirmed PR. Record the outcome as you go.
 #### 3a. Inspect commits
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "3a Inspect <branch>" --from-step "0 Pre-flight" --to-step "3a Inspect <branch>"
 git log origin/main..<branch> --oneline
 ```
-
-(First PR: `--from-step "0 Pre-flight"`. Subsequent PRs: `--from-step "3g Next PR"`.)
 
 Categorise:
 
@@ -101,11 +125,24 @@ Categorise:
   (e.g. a shared doc commit that no longer belongs). Use `git rebase --onto`
   to drop it.
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "2 Identify target PRs" --to-step "3a Inspect <branch>"
+```
+
+On subsequent PRs, use the re-init form:
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --step "3a Inspect <branch>"
+```
+
 #### 3b. Checkout
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "3b Checkout <branch>" --from-step "3a Inspect <branch>" --to-step "3b Checkout <branch>"
 git checkout <branch>
+```
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "3a Inspect <branch>" --to-step "3b Checkout <branch>"
 ```
 
 #### 3c. Squash (if a squash candidate in Step 3a)
@@ -113,7 +150,6 @@ git checkout <branch>
 Rebase first, then squash from the rebased position:
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "3c Squash <branch>" --from-step "3b Checkout <branch>" --to-step "3c Squash <branch>"
 git rebase origin/main
 git reset --soft HEAD~<n>
 git commit -m "<agreed commit message>"
@@ -123,21 +159,32 @@ Rebase before squashing — `git reset --soft origin/main` on a stale branch
 picks up the accumulated diff between the old and new origin/main, producing
 an unexpectedly large staged change.
 
+If the rebase exits non-zero, abort (`git rebase --abort`), note the
+conflict, and proceed to step 3g. Do not leave the repo mid-rebase.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "3b Checkout <branch>" --to-step "3c Squash <branch>"
+```
+
 #### 3d. Drop a shared commit (if identified in Step 3a)
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "3d Drop commit <branch>" --from-step "3b Checkout <branch>" --to-step "3d Drop commit <branch>"
 git rebase --onto origin/main <commit-to-drop> <branch>
 ```
 
 This replays commits after `<commit-to-drop>` onto `origin/main`, removing
-the unwanted commit entirely. Resolve any resulting conflicts the same way as
-Step 3e.
+the unwanted commit entirely.
+
+If the rebase exits non-zero, abort (`git rebase --abort`), note the
+conflict, and proceed to step 3g. Do not leave the repo mid-rebase.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "3b Checkout <branch>" --to-step "3d Drop commit <branch>"
+```
 
 #### 3e. Rebase (if no squash or drop)
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "3e Rebase <branch>" --from-step "3b Checkout <branch>" --to-step "3e Rebase <branch>"
 git rebase origin/main
 ```
 
@@ -147,38 +194,62 @@ If the rebase exits non-zero:
 - Run `git rebase --abort`.
 - Proceed to step 3g. Do not leave the repo mid-rebase.
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "3b Checkout <branch>" --to-step "3e Rebase <branch>"
+```
+
 #### 3f. Push
 
+Claim the workspace for the shared-state mutation:
+
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "3f Push <branch>" --from-step "3e Rebase <branch>" --to-step "3f Push <branch>"
+python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method rebase-pr --step "3f Push <branch>" --interval 1 --timeout 290
+```
+
+Then push:
+
+```console
 git push --force-with-lease origin <branch>
 ```
 
-(`--from-step` is whichever of 3c/3d/3e ran. If squash, `--from-step "3c Squash <branch>"`; if drop, `--from-step "3d Drop commit <branch>"`.)
+Release immediately after the push:
+
+```console
+python ~/.local/bin/lock.py release
+```
 
 `--force-with-lease` refuses if the remote branch has been updated since
 your last fetch. If it fails, run `git fetch origin` and inspect what changed
 before retrying.
 
-#### 3g. Return to your home branch and yield
+```console
+python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "3c Squash <branch>" --to-step "3f Push <branch>"
+```
 
-Return to your home branch:
+(If squash was skipped, use whichever of 3d or 3e ran instead:
+`--from-step "3d Drop commit <branch>"` or `--from-step "3e Rebase <branch>"`.)
+
+#### 3g. Return to your home branch and yield
 
 ```console
 git checkout <AGENT>
 ```
 
-If more PRs remain, update the step so peers can see your progress
-through the loop:
+If the rebase in 3c, 3d, or 3e failed, use the re-init form (the rebase step
+was never recorded):
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "3g Next PR" --from-step "3f Push <branch>" --to-step "3g Next PR"
+python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --step "3g Next PR"
 ```
 
-`update --step` is an in-place label update; it does not yield. Peers
-see you advance and the T18 gate records the transition. If a queued
-peer is waiting and the remaining PRs will take a while, the
-queue-pressure line is your cue to `pause-work`. Then proceed to the
+Otherwise:
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "3f Push <branch>" --to-step "3g Next PR"
+```
+
+If a queued peer is waiting and the remaining PRs will take a while,
+the queue-pressure line is your cue to `pause-work`. Then proceed to the
 next PR.
 
 ### 4. Confirm on your home branch
@@ -186,6 +257,18 @@ next PR.
 Verify you are on your home branch (`git branch --show-current`). Step 3g returns to
 your home branch (`<AGENT>`) after each PR, so this should always be true. If not, run
 `git checkout <AGENT>`.
+
+If step 3 ran (PRs were processed):
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "3g Next PR" --to-step "4 Confirm home branch"
+```
+
+If no PRs were confirmed (step 3 did not run):
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --step "4 Confirm home branch"
+```
 
 ### 5. Report
 
@@ -206,10 +289,8 @@ Report:
 - Which had conflicts and were skipped (with a note on what conflicted).
 - Any PRs skipped because Mark appeared active.
 
-Release the workspace:
-
 ```console
-python ~/.local/bin/lock.py release
+python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "4 Confirm home branch" --to-step "5 Report"
 ```
 
 ## Error handling

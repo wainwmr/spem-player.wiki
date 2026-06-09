@@ -1,30 +1,45 @@
 # Architecture — Config
 
 - **Generated:** 2026-05-16 (stub)
-- **Updated:** 2026-05-16
-- **Commit:** _stub — to be populated by first bug-hunt covering these files_
+- **Updated:** 2026-06-09
+- **Commit:** c2b5e59
 
 This page documents the Spem Player's runtime configuration and shared application state. It is the canonical reference for any ticket touching `spem.json`, the `State` interface, or bar-time mappings.
 
 ## Overview
 
-_(stub — populated by bug-hunt sessions)_
+Configuration lives in three layers: a static JSON manifest (`public/spem.json`), a TypeScript module exporting the canonical config object (`src/ts/config.ts`), and a types/colours helper (`src/ts/common.ts`). Most runtime code imports from `common.ts`, which re-exports the config object alongside type definitions and conversion utilities.
 
 ## Files in scope
 
-- `public/spem.json` — runtime config: choir count, parts, tempo, `intro_beats` per recording.
-- `public/site.webmanifest` — PWA manifest.
-- `src/ts/common.ts` — `State` interface and shared types consumed by all custom elements.
-- `src/ts/config.ts` — `bartime` / `barno` arrays mapping audio time ↔ bar number per recording; tempo calculations.
+- `public/spem.json` — static runtime metadata: choir count, part names, score types, audio/svg prefixes, tempo, LilyPond path. Loaded by the PWA manifest and available to external tools.
+- `src/ts/common.ts` — `State` interface, `PartType`, `Position`, `Colors`, `Status`, and helper functions: `colors()`, `getBarFromTime()`, `getTimeFromBar()`, `toRecordingIndex()`. Also validates config invariants at module load.
+- `src/ts/config.ts` — the canonical config object: version, parts, scores, recording metadata, choir names, `choirHues`, `intro_beats`, `barno` / `bartime` tempo-mapping arrays.
 
 ## Data flow
 
-_(stub — populated by bug-hunt sessions)_
+`config.ts` exports a plain object literal. `common.ts` imports it and provides:
+
+- **Type safety** — `State`, `RecordingIndex`, `PartType`, and other domain types.
+- **Bar/time conversion** — `getBarFromTime()` and `getTimeFromBar()` linearly interpolate between the `barno` / `bartime` anchor points per recording. These are the bridge between the audio playback position and the global bar state.
+- **Colour resolution** — `colors()` reads CSS custom properties from `document.body` at runtime (dark/light theme, choir hues). Falls back to a hard-coded default when the stylesheet is absent (unit tests, early load).
+- **Validation** — `common.ts` throws at module load if `config.recording.length !== 2` (RecordingIndex assumes two recordings) or if `bartime[v].length !== barno[v].length` (interval lookup would corrupt).
+
+Consumers:
+
+- `MusicControls.ts` — reads `config.recording`, `config.choirs`, `bartime`/`barno` for playback position and file selection.
+- `MusicCanvas.ts` — reads `colors().choir` for rendering; `config.choirHues` mirrors the CSS custom properties.
+- `MusicScore.ts` — reads `config.choirs` for filename mapping.
+- `index.ts` — initialises the canonical `State` object from defaults and URL parameters.
 
 ## Known fragility
 
-_(stub — populated by bug-hunt sessions)_
+- **Manual sync: `choirHues` vs CSS** — `config.choirHues` and the `--color-c1`..`--color-c8` custom properties in `src/scss/style.scss` must be kept in sync by hand. `colors()` TODO notes that the CSS branch still reads from the stylesheet, not from config.
+- **Hard-coded `RecordingIndex = 0 | 1`** — `toRecordingIndex()` and the `RecordingIndex` type assume exactly two recordings. Adding a third requires touching the type, the clamp logic, and the validation throw in `common.ts`.
+- **Bar/time boundary clamping** — both `getBarFromTime()` and `getTimeFromBar()` clamp out-of-range inputs to the first/last anchor point. This can cause audio sync drift at the end of the piece. See [#104](https://github.com/wainwmr/spem-player/issues/104) and [#176](https://github.com/wainwmr/spem-player/issues/176).
+- **Non-finite time handling** — `HTMLMediaElement.currentTime` can be `NaN` before metadata loads. `getBarFromTime()` guards against this, but the wider semantic question (clamp vs throw vs log) is open. See [#368](https://github.com/wainwmr/spem-player/issues/368).
 
 ## Cross-cutting interactions
 
-_(stub — populated by bug-hunt sessions)_
+- `common.ts` is imported by nearly every module in `src/ts/`. Changes to the `State` interface or `Position` type propagate across all custom elements.
+- The `Config` type shape in `common.ts` is deliberately narrower than the runtime config object (it omits `barno`, `bartime`, `choirHues`) to keep the interface stable. The full object is imported directly where needed.

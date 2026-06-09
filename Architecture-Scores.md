@@ -1,8 +1,8 @@
 # Architecture — Scores and SVG Rendering
 
 - **Generated:** 2026-05-11 01:30 UTC
-- **Updated:** 2026-05-22 09:56:22 local
-- **Commit:** d62328d
+- **Updated:** 2026-06-09
+- **Commit:** c2b5e59
 
 This page documents how the Spem Player generates, loads, parses, and renders musical scores. It is the canonical reference for any ticket touching `MusicScore.ts`, `lily.ts`, the SVG scores, the LilyPond source, or the build pipeline.
 
@@ -12,9 +12,9 @@ For state management, event flow, keyboard input, and URL parameter handling, se
 
 ### Source to SVG
 
-The scores start as LilyPond source files in `src/lilypond/Hugh Keyte/` (active) and `src/lilypond/OUP/` (present but unused by the UI). The active build script is:
+The scores start as LilyPond source files in `lilypond/src/Hugh Keyte/` (active) and `lilypond/src/OUP/` (present but unused by the UI). The active build script is:
 
-- `build/buildScores.mjs` — invoked via `npm run build:scores`; loops over all `.ly` files matching the selected notation, runs `lilypond --svg`, then post-processes each SVG with `build/postprocessSvg.mjs`.
+- `lilypond/build/buildScores.mjs` — invoked via `npm run build:scores`; loops over all `.ly` files matching the selected notation, runs `lilypond --svg`, then post-processes each SVG with `lilypond/build/postprocessSvg.mjs`.
 
 SVGs are written to `src/scores/Hugh Keyte/{early,modern}/`.
 
@@ -27,7 +27,7 @@ npm run build:scores -- --notation early
 
 Omitting either run leaves the other notation variant stale. A single `--choir` flag can target one choir if needed.
 
-**Post-processing pipeline** (`build/postprocessSvg.mjs`):
+**Post-processing pipeline** (`lilypond/build/postprocessSvg.mjs`):
 
 1. Parse point-and-click anchor `href`s to determine voice part; add `data-part="N"` to child elements.
 2. Unwrap anchors (move children to parent, remove `<a>` element).
@@ -38,7 +38,7 @@ Omitting either run leaves the other notation variant stale. A single `--choir` 
 
 ### Key LilyPond settings
 
-`src/lilypond/Hugh Keyte/layout.ly`:
+`lilypond/src/Hugh Keyte/layout.ly`:
 
 - `page-breaking = #ly:one-line-breaking` — forces the entire score onto one long horizontal line
 - `paper-height = 110\mm` — fixed height
@@ -66,13 +66,22 @@ This changes how note heads are rendered in the SVG. Instead of `<path>` or `<po
 
 ### SVG generation command
 
-From `build/buildScores.mjs`:
+From `lilypond/build/buildScores.mjs`:
 
 ```javascript
 execSync(`lilypond --svg -o "src/scores/${version}/${notation}/" "${ly}"`)
 ```
 
 No custom SVG options are passed. LilyPond uses its default SVG backend, which produces the flat, identifier-free output described below.
+
+### Two-stage build architecture
+
+Since PR #474, the project uses a two-stage build:
+
+1. **LilyPond stage** — `.github/workflows/lilypond.yml` triggers on changes to `lilypond/src/` or `lilypond/build/`. It installs LilyPond, runs `npm run build:scores`, and **commits regenerated SVGs to `src/scores/` with `[skip ci]`** (`permissions: contents: write`).
+2. **App stage** — Netlify native integration runs `npm run build` (Ohm bundle + Vite). No LilyPond is needed on Netlify because SVGs are already committed.
+
+**SVGs are tracked in git again.** The 16 SVGs under `src/scores/` are committed and no longer gitignored. This reverses #318, which had made them generated-on-demand artifacts.
 
 ## LilyPond Parsing
 
@@ -159,18 +168,16 @@ This means the SVG cannot be queried with CSS selectors like `#soprano` or `.sta
 
 The viewBox height of a typical SVG is ~62.6 units. The 5 staves are stacked vertically with the following Y-coordinate clusters (from `translate` attributes, rounded to 1 decimal place):
 
-| Y-coordinate cluster | Element types | Count | Content |
-| --- | --- | --- | --- |
-| 6.4 | line=1, path=153, rect=428 | 582 | Soprano staff |
-| 11.9 | rect=165 | 165 | Soprano lyrics (extender lines) |
-| 17.9 | line=1, path=140, rect=427 | 569 | Alto staff |
-| 25.1 | rect=170 | 170 | Alto lyrics (extender lines) |
-| 32.1 | line=1, path=159, rect=420 | 580 | Tenor staff |
-| 37.6 | rect=156 | 156 | Tenor lyrics (extender lines) |
-| 42.4 | line=1, path=144, rect=378 | 523 | Baritone staff |
-| 48.3 | rect=146 | 146 | Baritone lyrics (extender lines) |
-| 53.5 | line=1, path=171, rect=342 | 514 | Bass staff |
-| 59.1 | rect=116 | 116 | Bass lyrics (extender lines) |
+- 6.4 - line=1, path=153, rect=428 - 582 - Soprano staff
+- 11.9 - rect=165 - 165 - Soprano lyrics (extender lines)
+- 17.9 - line=1, path=140, rect=427 - 569 - Alto staff
+- 25.1 - rect=170 - 170 - Alto lyrics (extender lines)
+- 32.1 - line=1, path=159, rect=420 - 580 - Tenor staff
+- 37.6 - rect=156 - 156 - Tenor lyrics (extender lines)
+- 42.4 - line=1, path=144, rect=378 - 523 - Baritone staff
+- 48.3 - rect=146 - 146 - Baritone lyrics (extender lines)
+- 53.5 - line=1, path=171, rect=342 - 514 - Bass staff
+- 59.1 - rect=116 - 116 - Bass lyrics (extender lines)
 
 **Staff lines:** The `line=1` at each staff level is the staff itself. The 5 horizontal lines are drawn as separate `<line>` elements within the same translate group, at y offsets like 4.4, 5.4, 6.4, 7.4, 8.4 (relative to the group transform).
 
@@ -193,7 +200,7 @@ choirs: [
 
 The ALC recording uses 8 named groups (I A, I B, etc.). The CotE recording uses numbered choirs 1–8. The SVG files are named after the ALC convention. Each SVG contains 5 parts: Soprano, Alto, Tenor, Baritone, Bass.
 
-In the LilyPond source (`src/lilypond/Hugh Keyte/modern/Choir I A.ly`), the voices are defined in top-to-bottom order:
+In the LilyPond source (`lilypond/src/Hugh Keyte/modern/Choir I A.ly`), the voices are defined in top-to-bottom order:
 
 1. Soprano (`\clef "treble"`)
 2. Alto (`\clef "treble"`)
@@ -209,7 +216,7 @@ This maps to the Y-coordinate clusters: Soprano is highest (smallest y), Bass is
 
 `MusicScore` is a custom element that loads and displays the SVG scores.
 
-**Loading flow:**
+#### Loading flow
 
 1. `setChoir()` calls `#loadScore()`
 2. `#loadScore()` calls `#loadSvg()` which dynamically imports the SVG string via Vite's `?raw` suffix:
@@ -307,7 +314,7 @@ The wiggle is caused by small variations in LilyPond's SVG output between choir 
 
 ## Lyric Files
 
-Lyrics are stored separately from notes in `src/lilypond/Hugh Keyte/spem words.ly` (2,730 lines) and `src/lilypond/OUP/spem words.ly` (2,562 lines).
+Lyrics are stored separately from notes in `lilypond/src/Hugh Keyte/spem words.ly` (2,730 lines) and `lilypond/src/OUP/spem words.ly` (2,562 lines).
 
 ### Structure
 

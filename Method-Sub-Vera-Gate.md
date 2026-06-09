@@ -9,7 +9,24 @@ important finding is resolved or explicitly deferred.
 
 The gate claims the workspace lock only around its commits and releases it
 between them; running the toolkit, posting comments, and evaluating findings
-need no lock. Every claim records the method (`vera-gate`) and step.
+need no lock. Every claim records the method (`sub-vera-gate`) and step.
+
+**End-of-step checkpoints (T18).** Every numbered step ends with a checkpoint —
+its last action records that you have **completed** the step:
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "<n-1 Title>" --to-step "<n Title>"
+```
+
+`--method sub-vera-gate` is required (the call records with no lock held). The
+opening step (1) and skip branches use the **re-init form** (`--step "<n
+Title>"`, no `--from-step`/`--to-step`), which skips the adjacency check. If you
+try to advance past a step you never recorded, the gate is FATAL (exit 3/4):
+stop and reconcile, do not plough on. **On failure, do not checkpoint** — fix
+and re-run the still-unrecorded step. Shared-state steps (2a, 3, 7, 8) claim
+the lock at their start and release it before their end-of-step checkpoint (the
+two-call rule); the lock-free tail between release and checkpoint is correct —
+`update` appends to the per-agent step-log regardless of lock state.
 
 ## Commit guard (run before every commit in this method)
 
@@ -170,6 +187,24 @@ git ls-files VERA-NNN.md VERA-NNN-ORIGINAL.md
 - Both absent: this is the first run of the cycle. Determine cycle counter
   `K` (see "Cycle counter" above) and proceed to step 2.
 
+Checkpoint step 1 (re-init):
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --step "1 Detect session state"
+```
+
+If skipping to step 4 or 6, record the jump with the re-init form:
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --step "4 Evaluate findings"
+```
+
+or
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --step "6 Re-run the toolkit"
+```
+
 ### 2. Run the toolkit (pass 1)
 
 Launch all five agents in parallel against the branch diff, **spawned with
@@ -188,6 +223,10 @@ the missing reviewer in the synthesis. Do **not** foreground-block on the bare
 batch — a single stalled reviewer would otherwise freeze the gate for hours (one
 stalled ~2h18m on a trivial diff, Item #359).
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "1 Detect session state" --to-step "2 Run the toolkit"
+```
+
 ### 2a. Post the Original Report
 
 Compile the five agents' verbatim prose into `VERA-NNN-ORIGINAL.md` using
@@ -196,12 +235,18 @@ the format above. Post it as a ticket comment, then commit the file:
 ```console
 python "$USERPROFILE/.local/bin/gh_safe_post.py" issue-comment \
     --repo wainwmr/spem-player <NNN> VERA-NNN-ORIGINAL.md
-python ~/.local/bin/lock.py claim <AGENT> <branch> --method vera-gate --step "2a Original Report"
+python ~/.local/bin/lock.py claim <AGENT> <branch> --method sub-vera-gate --step "2a Original Report"
 git checkout <branch>
 git add VERA-NNN-ORIGINAL.md
 git commit -m "chore: add Vera original report for #NNN (cycle K)"
 git checkout <AGENT>
 python ~/.local/bin/lock.py release
+```
+
+Checkpoint the completed step (re-init — 2a is this method's first step):
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --step "2a Original Report"
 ```
 
 Note the comment URL — the synthesis will link back to it at close-out.
@@ -215,12 +260,18 @@ placeholder; it is finalised at close-out when you know how the cycle
 actually went.
 
 ```console
-python ~/.local/bin/lock.py claim <AGENT> <branch> --method vera-gate --step "3 Generate VERA-NNN.md"
+python ~/.local/bin/lock.py claim <AGENT> <branch> --method sub-vera-gate --step "3 Generate VERA-NNN.md"
 git checkout <branch>
 git add VERA-NNN.md
 git commit -m "chore: add Vera synthesis stub for #NNN (cycle K)"
 git checkout <AGENT>
 python ~/.local/bin/lock.py release
+```
+
+Checkpoint step 3 complete:
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "2a Original Report" --to-step "3 Generate VERA-NNN.md"
 ```
 
 The `git checkout <branch>` at the start re-enters the feature branch (the
@@ -293,42 +344,83 @@ For each finding with status `open`, one at a time, labelled NNN-NN:
      `fix-now` — file or fix as appropriate and skip RGR.
 
 4. Update the finding's **Bob's triage** and **Resolution** lines in
-   `VERA-NNN.md`, and commit the update so the state survives compaction.
-   Use the same claim pattern as every other commit in this method.
+   `VERA-NNN.md`, and commit the update so the state survives compaction:
+
+   ```console
+   python ~/.local/bin/lock.py claim <AGENT> <branch> --method sub-vera-gate --step "4 Evaluate findings"
+   git checkout <branch>
+   git add VERA-NNN.md
+   git commit -m "chore: update Vera synthesis for #NNN (cycle K)"
+   git checkout <AGENT>
+   python ~/.local/bin/lock.py release
+   ```
+
+Checkpoint step 4 complete:
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "3 Generate VERA-NNN.md" --to-step "4 Evaluate findings"
+```
 
 ### 5. Address the finding (RGR)
 
 For each finding being addressed:
 
+#### 5a. Red
+
 ```console
-python ~/.local/bin/lock.py claim <AGENT> <branch> --method vera-gate --step "5a Red"
 git checkout <branch>
 ```
 
 Write a failing test that catches the defect.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "5b Green" --from-step "5a Red" --to-step "5b Green"
+python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "4 Evaluate findings" --to-step "5a Red"
 ```
+
+#### 5b. Green
 
 Write the minimal fix and run the full test suite for regressions.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "5c Commit fix" --from-step "5b Green" --to-step "5c Commit fix"
+python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "5a Red" --to-step "5b Green"
 ```
 
-Commit, one commit per finding, message `fix: <short description> (Vera NNN-NN)`.
+#### 5c. Commit fix
+
+Claim the lock, commit, and release:
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "5d Update synthesis" --from-step "5c Commit fix" --to-step "5d Update synthesis"
-```
-
-Set the finding's Resolution to `addressed (commit <hash>)` in
-`VERA-NNN.md` and commit that. Then return to your home branch and release the lock:
-
-```console
+python ~/.local/bin/lock.py claim <AGENT> <branch> --method sub-vera-gate --step "5c Commit fix"
+git add <changed-files>
+git commit -m "fix: <short description> (Vera NNN-NN)"
 git checkout <AGENT>
 python ~/.local/bin/lock.py release
+```
+
+Checkpoint:
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "5b Green" --to-step "5c Commit fix"
+```
+
+#### 5d. Update synthesis
+
+Set the finding's Resolution to `addressed (commit <hash>)` in
+`VERA-NNN.md`.
+
+```console
+python ~/.local/bin/lock.py claim <AGENT> <branch> --method sub-vera-gate --step "5d Update synthesis"
+git checkout <branch>
+git add VERA-NNN.md
+git commit -m "chore: update Vera synthesis for #NNN (cycle K)"
+git checkout <AGENT>
+python ~/.local/bin/lock.py release
+```
+
+Checkpoint:
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "5c Commit fix" --to-step "5d Update synthesis"
 ```
 
 If a finding needs a non-trivial refactor or reveals scope beyond the
@@ -344,7 +436,19 @@ on the current branch tip.
 - New findings: add them to `VERA-NNN.md` (numbered on from the last),
   using the same format. **Do NOT modify `VERA-NNN-ORIGINAL.md`** — that
   file is locked to pass 1's raw output. Commit the synthesis update
-  and loop back to step 4.
+  and loop back to step 4:
+
+  ```console
+  python ~/.local/bin/lock.py claim <AGENT> <branch> --method sub-vera-gate --step "6 Re-run the toolkit"
+  git checkout <branch>
+  git add VERA-NNN.md
+  git commit -m "chore: update Vera synthesis for #NNN (cycle K)"
+  git checkout <AGENT>
+  python ~/.local/bin/lock.py release
+  ```
+
+  Re-enter step 4 with the re-init form (`--step "4 Evaluate findings"`,
+  no `--from-step`/`--to-step`).
 
 If you decide to **skip a final re-run** (e.g. the changes since the last
 clean pass are documentation-only), record that decision in the synthesis
@@ -352,6 +456,12 @@ Summary at close-out so the absence of a final pass is on the record.
 
 A finding that reappears unchanged after a fix attempt is a sign the fix
 was insufficient — treat it as still open.
+
+Checkpoint step 6 complete:
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "5d Update synthesis" --to-step "6 Re-run the toolkit"
+```
 
 ### 7. Close out
 
@@ -380,12 +490,18 @@ was insufficient — treat it as still open.
    commit:
 
    ```console
-   python ~/.local/bin/lock.py claim <AGENT> <branch> --method vera-gate --step "7 Close out"
+   python ~/.local/bin/lock.py claim <AGENT> <branch> --method sub-vera-gate --step "7 Close out"
    git checkout <branch>
    git rm VERA-NNN.md VERA-NNN-ORIGINAL.md
    git commit -m "chore: Vera gate passed for #NNN (cycle K)"
    git checkout <AGENT>
    python ~/.local/bin/lock.py release
+   ```
+
+   Checkpoint step 7 complete:
+
+   ```console
+   python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "6 Re-run the toolkit" --to-step "7 Close out"
    ```
 
 ### 8. Squash the gate's scaffolding
@@ -397,12 +513,18 @@ those commits are pure noise that would otherwise reach Mark's PR. Collapse the
 branch so it carries only its real work:
 
 ```console
-python ~/.local/bin/lock.py claim <AGENT> <branch> --method vera-gate --step "8 Squash scaffolding"
+python ~/.local/bin/lock.py claim <AGENT> <branch> --method sub-vera-gate --step "8 Squash scaffolding"
 git checkout <branch>
 git reset --soft "$(git merge-base origin/main HEAD)"
 git commit -m "<clean conventional-commit message for the ticket>"
 git checkout <AGENT>
 python ~/.local/bin/lock.py release
+```
+
+Checkpoint step 8 complete:
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "7 Close out" --to-step "8 Squash scaffolding"
 ```
 
 Reset to the **merge-base**, not `origin/main`: the branch has not been rebased

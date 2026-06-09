@@ -1,0 +1,82 @@
+# Architecture — UI
+
+- **Generated:** 2026-06-09
+- **Updated:** 2026-06-09
+- **Commit:** c2b5e59
+
+This page documents the user-interface shell, theming system, and inline SVG icons. It is the canonical reference for any ticket touching `index.html`, `src/scss/style.scss`, or `src/icons/`.
+
+## Overview
+
+The UI is a single-page application hosted in `index.html`. Four autonomous custom elements (`music-score`, `music-canvas`, `music-controls`, `music-canvas-watcher`) render the main content. All styling lives in one SCSS file (`style.scss`). Icons are inline SVGs loaded as strings via Vite's `?raw` suffix.
+
+## Files in scope
+
+- `index.html` — SPA shell, custom element host tags, static content (help panel, feedback modal), external scripts (fonts, analytics).
+- `src/scss/style.scss` — single-file stylesheet, CSS custom properties for theming, layout for all components.
+- `src/icons/*.svg` — inline SVG icons: darkswitch, feedback, help, loading, pause, play, recordingswitch, scoreswitch.
+
+## Theming
+
+Themes are implemented via CSS custom properties on `body`:
+
+```css
+body {
+  --color-background: hsl(210, 65%, 20%);
+  --color-text: hsl(0, 0%, 92%);
+  --color-title: hsl(210, 65%, 80%);
+  --color-highlight: hsl(210, 65%, 25%);
+  --color-score-highlight: hsl(210, 65%, 25%);
+}
+```
+
+Light theme overrides these values via `body.light-theme`. The `colors()` function in `common.ts` reads the same custom properties at runtime for Canvas 2D rendering.
+
+Choir colours are HSL hues stored in `--color-c1` through `--color-c8`. The canvas uses these directly; the JavaScript fallback in `colors()` mirrors `config.choirHues`.
+
+Font: `Alegreya` for modern notation, `Macondo Swash Caps` for early notation (switched via `body` CSS class).
+
+### Dark/light toggle
+
+`toggleDark()` in `index.ts` toggles the `light-theme` class on `document.body`, calls `colors(true)` to reload the palette, and redraws the canvas. Moon/sun SVG icons are toggled via `display` attributes.
+
+## SVG Icons
+
+Icons live in `src/icons/` as plain SVG files. They are imported as raw strings:
+
+```typescript
+import darkswitchSvg from "../icons/darkswitch.svg?raw";
+```
+
+This allows dynamic injection into the DOM. All icons use `currentColor` for fill/stroke so they inherit the theme's text colour automatically.
+
+### Icon inventory
+
+| File | Usage |
+| --- | --- |
+| `darkswitch.svg` | Dark/light mode toggle |
+| `feedback.svg` | Feedback modal trigger |
+| `help.svg` | Help panel trigger |
+| `loading.svg` | Audio loading spinner |
+| `pause.svg` | Playback pause |
+| `play.svg` | Playback play |
+| `recordingswitch.svg` | Recording toggle |
+| `scoreswitch.svg` | Score viewmode toggle |
+
+## SCSS Structure
+
+`style.scss` is a single file covering:
+
+- CSS custom property definitions (default + light-theme override)
+- Layout (`#backdrop`, `.viewportDiv`, flex containers)
+- Component-specific rules for `music-score`, `music-canvas`, `music-controls`, `music-canvas-watcher`
+- Help panel and feedback modal styling
+- Print media query
+
+## Known fragility
+
+- **Single SCSS file** — all UI styling is in one file. Cross-cutting changes risk unintended side effects on unrelated components.
+- **Manual choir hue sync** — `config.choirHues` and `--color-c1`..`--color-c8` must be kept in sync by hand. See `Architecture-Config`.
+- **Feedback modal mobile layout** — `#feedback-modal` uses `position: absolute; max-width: 80%; left: 10%` with no narrow-viewport media query. The flex footer overflows on ~375 px screens. See [#513](https://github.com/wainwmr/spem-player/issues/513).
+- **Duplicate BMC script** — the Buy Me a Coffee button script is loaded in both the help panel and the feedback modal. Second execution may not be idempotent.
+- **Missing `<main>` landmark** — affects screen reader navigation.

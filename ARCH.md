@@ -943,10 +943,9 @@ Control).
   `lock.py update` at the start of each step so the lock's `step` field
   reflects the live position. Peer agents can read it and judge wait
   time, which discourages bypass-the-lock thinking. Adopted by
-  `method-redo-pr.md`, `method-sub-vera-gate.md`, `method-rebase-parked.md`,
-  `method-rebase-pr.md`, and `method-create-copilot.md`. (`method-work.md` was
-  this pattern's first user but is now fully lockless with end-of-step
-  checkpoints — see `AGENTS-LOCAL.md` § Step checkpoints.)
+  no remaining methods.
+  (`method-work.md` was this pattern's first user but is now fully lockless
+  with end-of-step checkpoints — see `AGENTS-LOCAL.md` § Step checkpoints.)
 - **Yield between interactive rounds.** Methods with user-driven loops
   (rebase-parked per branch, create-copilot per section,
   revise-user-skill per section) release the lock immediately before
@@ -1099,6 +1098,18 @@ specialist agents run in parallel against the branch diff:
 - `pr-review-toolkit:silent-failure-hunter`
 - `pr-review-toolkit:type-design-analyzer`
 - `pr-review-toolkit:comment-analyzer`
+
+**Versioning and updates.** The toolkit is an unversioned upstream plugin
+(`anthropics/claude-plugins-official`; every plugin there reports
+`version: unknown`), so the gate runs whatever the plugin cache holds, and there
+is no version string to pin against. **Item #195 is the toolkit's tracking
+home**: it carries the fingerprint history (a content hash of the agent files,
+standing in for the absent version number) and the agreed update procedure.
+Consult #195 before taking an upstream update or modifying the toolkit — record
+the new fingerprint there. The planned in-housing (a repo-owned copy under
+`.claude/agents/`, merged forward against upstream so our mods survive updates)
+is specified in #195 too; this section will describe that model once it lands.
+Until then the gate uses the upstream plugin unmodified.
 
 **Decision and label.** Publish step 3 decides whether to invoke Vera. If it
 does, it sets the `Vera` label on the ticket. The label is permanent: once

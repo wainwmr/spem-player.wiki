@@ -894,11 +894,10 @@ that is what makes T18 work lockless.
 
 **Rollout in progress.** The end-of-step form is the doctrine
 (`t18-lock-principles.md` P4) and the target for every T18 method, but
-conversion is phased. **`work` is converted** (fully lockless, end-of-step). The
-other long methods (`redo-pr`, `publish`, `publish-merge`, `publish-park`,
-`sub-vera-gate`, `rebase-parked`, `rebase-pr`, `create-copilot`,
-`revise-user-skill`) still use the older **opener-style** call — `update` as the
-*first* action of each step, with `--step` set — until Phase 2/3 converts them.
+conversion is phased. **`work`, `redo-pr`, `publish`, `publish-merge`,
+`publish-park`, `sub-vera-gate`, `rebase-parked`, `rebase-pr`,
+`create-copilot`, and `revise-user-skill` are converted** (end-of-step).
+All long methods on the T18-applies list now use end-of-step checkpoints.
 **Follow whichever form the method file you are running actually uses; do not
 retrofit one onto the other mid-run.**
 
@@ -1097,10 +1096,11 @@ The wait IS the work — and once it returns, finish the step list.
 ### Shell timeout for claim calls
 
 When you spawn a shell to run `python ~/.local/bin/lock.py claim`, set the
-shell's timeout to **300s** (the maximum a Kimi foreground shell
-allows). `lock.py`'s own internal timeout is 290s, and the ~10s gap
-lets `lock.py` print its clean timeout message and narration before the
-shell kills the process.
+shell's timeout to **at least 300s** — a small margin over `lock.py`'s own
+290s internal timeout, so `lock.py` can print its clean timeout message and
+narration before the shell gives up. 300s sits comfortably under every agent's
+foreground cap (tightest is Claude's 600s; Kimi/Zimi run 24h since the 1.47
+migration).
 
 Do not rely on your harness's default. Each agent controls its shell
 TTL per call; harness defaults are typically too short (60s–300s).

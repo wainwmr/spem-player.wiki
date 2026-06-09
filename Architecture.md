@@ -6,26 +6,22 @@ Agents should read the relevant architecture page before specifying or working o
 
 ## Pages
 
-| Area | Architecture page | Related files | Bug hunt treatment |
-| --- | --- | --- | --- |
-| Audio | [Audio and Playback Controls](Architecture-Controls) | `MusicControls.ts` | per-file |
-| Canvas | [Canvas Overview](Architecture-Canvas) | `MusicCanvas.ts`, `MusicElement.ts`, `index.ts` | per-file |
-| Config | [Config](Architecture-Config) | `spem.json`, `public/site.webmanifest`, `common.ts`, `config.ts` | per-file |
-| Config | [Config](Architecture-Config) | `public/spem.json`, `.postcssrc.json`, `package.json` | group-json |
-| Controls | [Audio and Playback Controls](Architecture-Controls) | `MusicControls.ts`, `MusicElement.ts`, `index.ts` | per-file |
-| Lily | [Scores and SVG Rendering](Architecture-Scores) | `lily.ts`, `music-classes.ts` | per-file |
-| Lily | [Scores and SVG Rendering](Architecture-Scores) | `src/lilypond/**/*.ly` | group-lilypond |
-| Ohm | [Ohm Grammar](Architecture-Ohm) | `src/ohmjs/ly-grammar.ohm` | per-file |
-| Score | [Scores and SVG Rendering](Architecture-Scores) | `MusicScore.ts`, `MusicElement.ts`, `index.ts` | per-file |
-| Scripts | [Scripts](Architecture-Scripts) | `scripts/*.py` (local-only) | per-file |
-| SCSS | [Tooling](Architecture-Tooling) | `src/scss/style.scss` | per-file |
-| SVG | [SVG Icons](Architecture-Svg) | `src/icons/*.svg` | group-svg |
-| Test | [Test](Architecture-Test) | `src/test/*.test.ts`, `e2e/*.spec.ts` | per-file |
-| Tooling | [Tooling](Architecture-Tooling) | `vite.config.ts`, `playwright.config.ts`, `tsconfig.json`, `eslint.config.js`, `index.html`, `build/buildScores.mjs`, `build/postprocessSvg.mjs`, `build/install-lilypond.sh`, `build/scoreCacheKey.mjs`, `netlify.toml`, `.nvmrc` | per-file |
-| Tooling | [Tooling](Architecture-Tooling) | `.github/workflows/*.yml`, `.github/dependabot.yml`, `.github/scripts/*.mjs` | group-ci |
-| SVG scores | | `src/scores/**/*.svg` — generated on demand, not in git (Ticket #94) | — |
+- Audio - [Audio and Playback Controls](Architecture-Controls) - `MusicControls.ts` - per-file
+- Build/Deploy - [Build and Deploy](Architecture-Tooling) - `.github/workflows/*.yml`, `netlify.toml`, `lilypond/build/*` - group-ci
+- Canvas - [Canvas Overview](Architecture-Canvas) - `MusicCanvas.ts`, `MusicElement.ts`, `index.ts` - per-file
+- Config - [Config](Architecture-Config) - `public/spem.json`, `public/site.webmanifest`, `src/ts/common.ts`, `src/ts/config.ts`, `package.json` - per-file
+- Controls - [Audio and Playback Controls](Architecture-Controls) - `MusicControls.ts`, `MusicElement.ts`, `index.ts` - per-file
+- Lily - [Scores and SVG Rendering](Architecture-Scores) - `src/ts/lily.ts`, `src/ts/music-classes.ts` - per-file
+- Lily - [Scores and SVG Rendering](Architecture-Scores) - `lilypond/src/**/*.ly` - group-lilypond
+- Ohm - [Ohm Grammar](Architecture-Ohm) - `src/ohmjs/ly-grammar.ohm` - per-file
+- Score - [Scores and SVG Rendering](Architecture-Scores) - `MusicScore.ts`, `MusicElement.ts`, `index.ts` - per-file
+- SCSS - [UI](Architecture-UI) - `src/scss/style.scss` - per-file
+- SVG - [UI](Architecture-UI) - `src/icons/*.svg` - group-svg
+- Test - [Test](Architecture-Test) - `src/test/*.test.ts`, `e2e/*.spec.ts` - per-file
+- Tooling - [Tooling](Architecture-Tooling) - `vite.config.ts`, `playwright.config.ts`, `tsconfig.json`, `eslint.config.js`, `index.html`, `package.json`, `.nvmrc` - per-file
+- UI - [UI](Architecture-UI) - `index.html`, `src/scss/style.scss`, `src/icons/*.svg` - per-file
 
-**Bug hunt treatment values:**
+### Bug hunt treatment values
 
 - `per-file` — single file, deep analysis, probes allowed, coverage assessed
 - `group-*` — homogeneous group, shallow analysis, no coverage
@@ -34,9 +30,9 @@ Agents should read the relevant architecture page before specifying or working o
 
 **Fallback:** If a file is not in the table, default to `per-file` and tell the user before proceeding.
 
-**Exclusions (do not bug-hunt):**
+### Exclusions (do not bug-hunt)
 
-- Generated artefacts: `src/ohmjs/ly-grammar.ohm-bundle.js`, `src/ohmjs/ly-grammar.ohm-bundle.d.ts`, future generated SVGs
+- Generated artefacts: `src/ohmjs/ly-grammar.ohm-bundle.js`, `src/ohmjs/ly-grammar.ohm-bundle.d.ts`
 - Binary content: `public/audio/**/*.mp3`, `*.png`, `*.ico`
 - `package-lock.json`
 - Local-only directories: `.claude/`, `.mcp/`, `temp/`, `probes/`, `wiki/`

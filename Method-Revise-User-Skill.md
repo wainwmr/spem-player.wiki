@@ -10,31 +10,31 @@ Slim down `~/.kimi/skills/user/SKILL.md` section by section. Reduce bloat, incre
 
 Edit the user skill in place. Do not regenerate from a source file. The skill is the canonical document; heuristics are applied directly to it.
 
-## Guard
+## End-of-step checkpoints (T18)
 
-Two concurrent runs of this method would last-write-wins on
-`~/.kimi/skills/user/SKILL.md`. If `~/.local/bin/lock.py` exists, claim the
-workspace lock before reading:
+Every numbered step ends with a checkpoint — its last action is
 
 ```console
-python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method revise-user-skill --step "1 Read and measure"
+python ~/.local/bin/lock.py update <AGENT> --method revise-user-skill --from-step "<n-1 Title>" --to-step "<n Title>"
 ```
 
-The lock is held through the walkthrough and the final write (step 7).
-Memory reconciliation (step 8) and resumption (step 9) operate on
-per-agent memory files, not the shared skill — release before those:
+Run entry and loop re-entry use the re-init form (`--step "<n Title>"`, no
+`--from-step`/`--to-step`).
 
-```console
-python ~/.local/bin/lock.py release
-```
+**Lock discipline.** This method claims the workspace lock in step 1 and holds
+it through step 7 (the shared skill file write). Steps 8 and 9 are lockless
+(they operate on per-agent memory files).
 
-Apply the same yield-between-rounds pattern used in `method-create-copilot.md`:
-release the lock immediately before pausing for user input during the
-section walkthrough, reclaim before presenting the next round. Update the
-`--step` label to the section being walked. The skill file is held only
-briefly per round, so a peer agent's work is not blocked.
+Apply the yield-between-rounds pattern during the section walkthrough: release
+the lock immediately before pausing for user input, reclaim before presenting
+the next round. Update the `--step` label to the current step and section so
+peers see live position.
 
-If `~/.local/bin/lock.py` does not exist, skip all lock commands in this method.
+**On failure, do not checkpoint.** If a step fails part-way, do **not** run its
+checkpoint. Fix and re-run.
+
+All `python ~/.local/bin/lock.py` calls are conditional on `~/.local/bin/lock.py`
+existing. If it does not exist, skip those lines and proceed.
 
 ## Principles
 
@@ -107,11 +107,25 @@ writing the bullet:
 
 ### 1. Read and measure
 
+Claim the workspace:
+
+```console
+python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method revise-user-skill --step "1 Read and measure" --interval 1 --timeout 290
+```
+
 Read `user/SKILL.md`. Run `python ~/.local/bin/count_tokens.py <file>` to establish a baseline.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method revise-user-skill --step "1 Read and measure"
+```
 
 ### 2. Section-by-section walkthrough
 
 Process the skill top to bottom: Communication → Working Practices → Commands → Reminder Mechanism → Sessions → System. Complete each section before moving to the next.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method revise-user-skill --from-step "1 Read and measure" --to-step "2 Section-by-section walkthrough"
+```
 
 ### 3. Invoke Bob and Clive
 
@@ -122,9 +136,23 @@ For each section, first present the current section text verbatim. Then get verd
 
 Both personas should produce concrete recommendations, not just assessments. Present Bob's recommendations under a **Bob** heading with labels (A, B, C...) and Clive's recommendations under a **Clive** heading with their own labels. The user can respond by letter.
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method revise-user-skill --from-step "2 Section-by-section walkthrough" --to-step "3 Invoke Bob and Clive"
+```
+
+On subsequent sections, use the re-init form:
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method revise-user-skill --step "3 Invoke Bob and Clive"
+```
+
 ### 4. Recommendations
 
 After presenting Bob and Clive's input, synthesise a **Recommendations** section: a consolidated labelled list of concrete proposed changes. This is the most useful output for the user and the basis for step 5.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method revise-user-skill --from-step "3 Invoke Bob and Clive" --to-step "4 Recommendations"
+```
 
 ### 5. Propose concrete edits
 
@@ -135,6 +163,10 @@ Present before/after for each change. Include:
 - What is being moved and where.
 - What is being reordered and the logic.
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method revise-user-skill --from-step "4 Recommendations" --to-step "5 Propose concrete edits"
+```
+
 ### 6. Wait for explicit confirmation
 
 Do not mutate the file until the user approves, amends, or rejects the proposal. Acceptable approval signals: "yes", "do it", "ok", "approved", "proceed", or any instruction to apply the change.
@@ -143,9 +175,23 @@ After confirming individual changes for a section, present the full proposed sec
 
 Accumulate all confirmed changes across sections. Apply in a single edit at step 7.
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method revise-user-skill --from-step "5 Propose concrete edits" --to-step "6 Wait for explicit confirmation"
+```
+
 ### 7. Apply and measure
 
 Apply the confirmed edits with `StrReplaceFile`. Run `python ~/.local/bin/count_tokens.py <file>` again. Report the delta.
+
+Release the workspace:
+
+```console
+python ~/.local/bin/lock.py release
+```
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method revise-user-skill --from-step "6 Wait for explicit confirmation" --to-step "7 Apply and measure"
+```
 
 ### 8. Reconcile with memories (Claude only)
 
@@ -180,9 +226,17 @@ Memories with `name: ""` or missing frontmatter fields are bugs in the
 memory itself — fix on the way past. Present a single labelled summary
 table of the triage to the user before mutating; let the user redirect.
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method revise-user-skill --from-step "7 Apply and measure" --to-step "8 Reconcile with memories"
+```
+
 ### 9. Resumption
 
 If the session ends before the skill is fully revised, record the next unchecked section in the handover document. On resumption, pick up at that section.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method revise-user-skill --from-step "8 Reconcile with memories" --to-step "9 Resumption"
+```
 
 ## Edit tactics reference
 

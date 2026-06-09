@@ -67,10 +67,8 @@ npm run build
 
 Runs in sequence:
 
-1. `npm run format:check` — Prettier formatting verification
-2. `npm run lint` — ESLint
-3. `npm run build:ohm` — regenerates `ly-grammar.ohm-bundle.js` from `src/ohmjs/ly-grammar.ohm`
-4. `vite build` — bundles to `dist/`
+1. `npm run build:ohm` — regenerates `ly-grammar.ohm-bundle.js` from `src/ohmjs/ly-grammar.ohm` (via `prebuild`)
+2. `vite build` — bundles to `dist/`
 
 ### Ohm grammar bundle
 
@@ -80,7 +78,7 @@ npm run build:ohm
 
 Invokes `@ohm-js/cli` to compile the `.ohm` grammar file into a self-contained JavaScript bundle. This step is required before tests can run because `lily.ts` imports the bundle.
 
-**Skip-worktree note:** the generated bundle files (`ly-grammar.ohm-bundle.js` and `.d.ts`) are tracked in git but have `--skip-worktree` set locally to ignore working-tree changes. Do not commit local versions.
+The generated bundle files are gitignored. They must be built before tests or deployment.
 
 ### Score generation
 
@@ -88,9 +86,9 @@ Invokes `@ohm-js/cli` to compile the `.ohm` grammar file into a self-contained J
 npm run build:scores
 ```
 
-Runs `build/buildScores.mjs` (Node.js), which iterates over all `Choir*.ly` files under `src/lilypond/Hugh Keyte/` and invokes LilyPond to generate SVG scores. Then runs `build/postprocessSvg.mjs` (Node.js), which annotates parts and strips `height` and `width` attributes from each generated SVG.
+Runs `lilypond/build/buildScores.mjs` (Node.js), which iterates over all `Choir*.ly` files under `lilypond/src/Hugh Keyte/` and invokes LilyPond to generate SVG scores. Then runs `lilypond/build/postprocessSvg.mjs` (Node.js), which annotates parts and strips `height` and `width` attributes from each generated SVG.
 
-**Bug-hunt note:** `build/postprocessSvg.mjs` applies structural transformations to LilyPond-generated SVG; it is a candidate for separate bug-hunt analysis under the Tooling area.
+**Bug-hunt note:** `lilypond/build/postprocessSvg.mjs` applies structural transformations to LilyPond-generated SVG; it is a candidate for separate bug-hunt analysis under the Tooling area.
 
 ## Entry (index.html)
 
@@ -158,10 +156,6 @@ The Vite `html-version` plugin replaces placeholders at build time:
 - Custom element tags without explicit closers are invalid HTML5.
 - Commented-out dead code (lines 181–188) should be removed.
 
-## SCSS (style.scss)
-
-_(stub — populated by bug-hunt sessions; expected topics: single-file structure, dark/light theme variables, PostCSS pipeline interaction via `.postcssrc.json`, autoprefixer)_
-
 ## Test Configuration
 
 ### Unit and integration tests
@@ -197,11 +191,11 @@ All CI/CD automation lives in `.github/workflows/*.yml`, `.github/dependabot.yml
 ### Workflow relationships
 
 ```text
-push/PR to main ──→ ci.yml (test job) ──→ deploy-production.yml (on success)
+push/PR to main ──→ ci.yml (test job)
                            │
-                           └── integration job (path-filtered on PRs)
+                           └── lilypond.yml (on changes to lilypond/)
 
-PR opened/synchronised ──→ netlify-preview.yml
+PR opened/synchronised ──→ Netlify native build + preview
 
 daily cron 02:00 UTC ──→ e2e.yml
 daily cron 08:00 UTC ──→ monitor-resources.yml
@@ -215,23 +209,15 @@ The primary CI workflow. Triggered on push to `main`, pull requests to `main`, a
 
 **`test` job** — required status check for branch protection. Runs `npm run check` (lint, format, type check, unused, deps), `npm run build`, and `npm run test:unit`. Uploads the `dist/` folder as a build artifact (retention: 1 day). Reports phase durations against soft budgets (unit tests < 120s, total measured phases < 360s). A budget breach emits a workflow warning annotation but does **not** fail the job.
 
-**`integration` job** — runs `npm run test:integration`. Gated on PRs by `dorny/paths-filter` to skip unless the PR touches build-related paths (see `doc/CI.md` for the canonical path list). Not a required check; failures surface but do not block merge. Hard timeout: 15 minutes.
-
-**Score SVG cache:** Both `ci.yml` and `netlify-preview.yml` compute a cache key via `build/scoreCacheKey.mjs` and restore `src/scores` from `actions/cache`. On an exact-key hit, LilyPond installation and score generation are skipped entirely (~570s saved). There is no `restore-keys` fallback: a partial match would restore stale SVGs.
+**Score SVG cache:** `ci.yml` computes a cache key via `lilypond/build/scoreCacheKey.mjs` and restores `src/scores` from `actions/cache`. On an exact-key hit, LilyPond installation and score generation are skipped entirely (~570s saved). There is no `restore-keys` fallback: a partial match would restore stale SVGs.
 
 ### `e2e.yml`
 
 End-to-end test workflow. Triggered on daily cron (02:00 UTC) and manual `workflow_dispatch`. Installs Playwright browser binaries, runs `npm run build`, then `npm run e2e`. On failure, uploads the Playwright HTML report as an artifact (retention: 7 days). Intentionally excluded from the PR gate because Playwright tests are slow and can flake on infrastructure issues.
 
-### `netlify-preview.yml`
+### `lilypond.yml`
 
-PR preview deploy workflow. Triggered on `pull_request` (opened, synchronize). Builds the site, deploys to Netlify via CLI with a PR-number alias (`pr-NUMBER`), then posts or updates a bot comment on the PR containing the preview URL. Uses a marker comment (`<!-- NETLIFY_PREVIEW -->`) to avoid duplicate comments on repeated pushes.
-
-### `deploy-production.yml`
-
-Production deploy workflow. Triggered by `workflow_run` when the `CI` workflow completes successfully on a push to `main`. Checks out the exact commit SHA that CI validated, downloads the `dist` artifact produced by the `test` job, and deploys to Netlify via CLI (`--prod`). Does not rebuild the site.
-
-Concurrency group `deploy-production` with `cancel-in-progress: true` prevents multiple deploys from racing.
+LilyPond SVG regeneration workflow. Triggered on push/PR when `lilypond/src/` or `lilypond/build/` changes. Installs LilyPond, runs `npm run test:lilypond`, then `npm run build:scores`, and commits updated SVGs to `src/scores/` with `[skip ci]`. Requires `permissions: contents: write`.
 
 ### Dependabot and auto-merge
 
@@ -252,11 +238,15 @@ The `main` branch has a GitHub Ruleset ("Main should be golden") that enforces:
 
 ## Deployment
 
+Netlify handles production deploys and PR previews natively via GitHub integration. No GitHub Actions deploy workflow exists.
+
 Netlify configuration (`netlify.toml`):
 
 - Build command: `npm run build`
 - Publish directory: `dist`
-- Automated deploy on merge to `main`
+- Deploy on push to `main` (production) and on PR (preview)
+- `ignore` filter skips builds when only excluded paths changed
+- `src/lilypond/` is intentionally excluded from the ignore list — `.ly` changes trigger the LilyPond workflow, which commits updated SVGs, and the SVG commit then triggers Netlify
 
 Live site: [www.spemplayer.net](https://www.spemplayer.net)
 

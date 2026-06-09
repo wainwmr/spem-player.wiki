@@ -24,38 +24,53 @@ This method regenerates `~/.github/copilot-instructions.md` from the source file
 
 The copilot instructions should stay as close to the source material as possible. Only omit or alter when there is a specific, justified reason. Default to verbatim copy.
 
-## Guard
+## End-of-step checkpoints (T18)
 
-If `~/.local/bin/lock.py` exists, check and report current state:
+Every numbered step ends with a checkpoint — its last action is
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method create-copilot --from-step "<n-1 Title>" --to-step "<n Title>"
+```
+
+Run entry uses the re-init form (`--step "<1 Title>"`, no `--from-step`/`--to-step`).
+
+**Lock discipline.** This method claims the workspace lock in step 1 and holds it
+through step 4 (the interactive walkthrough). The lock is yielded between
+walkthrough rounds — released before each user-input pause and reclaimed before
+presenting the next section — so peers are not blocked for the duration of the
+conversation. Step 5 writes the shared output file and releases the lock.
+Step 6 is lockless.
+
+**On failure, do not checkpoint.** If a step fails part-way, do **not** run its
+checkpoint. Fix and re-run.
+
+All `python ~/.local/bin/lock.py` calls are conditional on `~/.local/bin/lock.py`
+existing. If it does not exist, skip those lines and proceed.
+
+## Steps
+
+### 1. Guard
+
+Check and report current lock state:
 
 ```console
 python ~/.local/bin/lock.py status
 ```
 
-Then claim the agent lock:
+Then claim the workspace:
 
 ```console
-python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method create-copilot --step "1 Guard"
+python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method create-copilot --step "1 Guard" --interval 1 --timeout 290
 ```
 
 This blocks until the lock is free (~5-minute timeout, default 290s).
 If it times out, stop and tell the user. If it succeeds, proceed.
 
-After writing `~/.github/copilot-instructions.md` (step 6 of the interactive protocol):
-
 ```console
-python ~/.local/bin/lock.py release
+python ~/.local/bin/lock.py update <AGENT> --method create-copilot --step "1 Guard"
 ```
 
-If `~/.local/bin/lock.py` does not exist, skip this guard entirely.
-
-## Sources
-
-If `~/.local/bin/lock.py` exists:
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --step "2 Read sources" --from-step "1 Guard"
-```
+### 2. Read sources
 
 If `AGENTS.md` does not exist, bail — this method cannot run without it.
 
@@ -68,17 +83,92 @@ Read all of these before proceeding:
 - `AGENTS-LOCAL.md` (if it exists)
 - `doc/CONTRIBUTING.md` (if it exists)
 
-## Preparation
-
-If `~/.local/bin/lock.py` exists:
-
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "3 Map sections" --from-step "2 Read sources"
+python ~/.local/bin/lock.py update <AGENT> --method create-copilot --from-step "1 Guard" --to-step "2 Read sources"
 ```
+
+### 3. Map sections
 
 1. List the current h2 and h3 sections in each source file.
 2. Map each section to the most relevant handler below.
 3. If the structure of a source file has changed (sections added, removed, merged, or renamed), do not blindly follow the handler names. Apply the heuristic from the most relevant handler, or flag it as uncertain.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method create-copilot --from-step "2 Read sources" --to-step "3 Map sections"
+```
+
+### 4. Walk through sections
+
+All `python ~/.local/bin/lock.py` calls in this step are conditional on
+`~/.local/bin/lock.py` existing.
+
+#### Yield while waiting for user input
+
+The walkthrough is the long part of this method, and each round of
+section confirmation is interactive — the agent presents, waits for the
+user, presents the next. The wait is real work-blocking time for any
+peer agent. Apply the "claim late, release early, hold briefly"
+principle:
+
+- **Release the lock immediately before pausing for user input.**
+- **Reclaim** (with `claim <AGENT> <AGENT> --method create-copilot --step "4 Walk: <section>"`)
+  **before presenting the next round.** Use the section name in the step
+  label so the lock's state reflects the live position.
+- A peer agent that wants the workspace during a user-input wait gets it
+  for the seconds-to-minutes between rounds. The reclaim adds a few
+  seconds of lag per round, which is acceptable.
+
+Skip the yield only if the session is observably the only agent active
+(no parallel work in flight). The default is yield.
+
+#### Walkthrough protocol
+
+1. Ask the user: "Are there any specific sections you want to revisit, or shall I walk through all of them?"
+2. If the user names specific sections, jump to those. For all other sections, state "Fast-forward: [section name] — applying previous heuristic" and move on without asking.
+3. If the user says "all", "walk through all", or gives no guidance, visit every section in order.
+4. For each section being visited:
+   - State the source file and section name.
+   - State the heuristic.
+   - If the heuristic says "copy verbatim", state that and ask "Confirm?"
+   - If the heuristic says "adapt", show the adapted text and ask "Confirm or amend?"
+   - If the heuristic says "exclude", state what is excluded and why, and ask "Confirm?"
+   - If the heuristic says "include new content", show the proposed content and ask "Confirm or amend?"
+
+After all sections are confirmed, checkpoint. If you yielded between
+sections via per-section reclaims, the lock is held from the last
+reclaim; if the walkthrough was skipped, the lock from step 1 is still
+held.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method create-copilot --from-step "3 Map sections" --to-step "4 Walk through sections"
+```
+
+(If you yielded between sections, `--from-step` is `"4 Walk: <last-section-name>"`
+instead — whichever step label the lock currently holds.)
+
+### 5. Write file
+
+Write `~/.github/copilot-instructions.md` in the order defined by the handlers.
+
+After writing, release the workspace:
+
+```console
+python ~/.local/bin/lock.py release
+```
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method create-copilot --from-step "4 Walk through sections" --to-step "5 Write file"
+```
+
+(If you yielded between sections in step 4, `--from-step` is `"4 Walk: <last-section-name>"`.)
+
+### 6. Report
+
+Report: "`copilot-instructions.md` written. [N] sections unchanged, [M] sections adapted, [P] sections added."
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method create-copilot --from-step "5 Write file" --to-step "6 Report"
+```
 
 ## Section handlers
 
@@ -158,55 +248,3 @@ At the start of every user turn, before using any other tool, run python ~/.loca
 
 **Source:** `AGENTS-LOCAL.md`
 **Heuristic:** Generate a list of commands and actions that Copilot should not perform without explicit user instruction. This prevents Copilot from mutating board state, publishing PRs, or running Kimi-specific workflows. Review the State Mutation Rules and Commands sections in `AGENTS-LOCAL.md` to build the list.
-
-## Interactive protocol
-
-All `python ~/.local/bin/lock.py` calls in this section are conditional on
-`~/.local/bin/lock.py` existing. If it does not exist, skip those lines and
-proceed.
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --step "4 Walk through sections" --from-step "3 Map sections"
-```
-
-### Yield while waiting for user input
-
-The walkthrough is the long part of this method, and each round of
-section confirmation is interactive — the agent presents, waits for the
-user, presents the next. The wait is real work-blocking time for any
-peer agent. Apply the "claim late, release early, hold briefly"
-principle:
-
-- **Release the lock immediately before pausing for user input.**
-- **Reclaim** (with `claim <AGENT> <AGENT> --method create-copilot --step "4 Walk: <section>"`)
-  **before presenting the next round.** Use the section name in the step
-  label so the lock's state reflects the live position.
-- A peer agent that wants the workspace during a user-input wait gets it
-  for the seconds-to-minutes between rounds. The reclaim adds a few
-  seconds of lag per round, which is acceptable.
-
-Skip the yield only if the session is observably the only agent active
-(no parallel work in flight). The default is yield.
-
-1. Ask the user: "Are there any specific sections you want to revisit, or shall I walk through all of them?"
-2. If the user names specific sections, jump to those. For all other sections, state "Fast-forward: [section name] — applying previous heuristic" and move on without asking.
-3. If the user says "all", "walk through all", or gives no guidance, visit every section in order.
-4. For each section being visited:
-   - State the source file and section name.
-   - State the heuristic.
-   - If the heuristic says "copy verbatim", state that and ask "Confirm?"
-   - If the heuristic says "adapt", show the adapted text and ask "Confirm or amend?"
-   - If the heuristic says "exclude", state what is excluded and why, and ask "Confirm?"
-   - If the heuristic says "include new content", show the proposed content and ask "Confirm or amend?"
-5. After all sections are confirmed, update the lock and assemble the file:
-
-   ```console
-   python ~/.local/bin/lock.py update <AGENT> --step "5 Write file" --from-step "4 Walk through sections"
-   ```
-
-   (If you yielded between sections via per-section reclaims,
-   `--from-step` is `"4 Walk: <last-section-name>"` instead — whichever
-   step label the lock currently holds.)
-
-   Write `~/.github/copilot-instructions.md` in the order defined by the handlers.
-6. Report: "`copilot-instructions.md` written. [N] sections unchanged, [M] sections adapted, [P] sections added."

@@ -13,29 +13,48 @@ notifications.
 
 <!-- markdownlint-disable MD007 MD029 -->
 
+## End-of-step checkpoints (T18)
+
+Every numbered step ends with a checkpoint — its last action is
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "<n-1 Title>" --to-step "<n Title>"
+```
+
+Run entry and loop re-entry use the re-init form (`--step "<n Title>"`, no
+`--from-step`/`--to-step`).
+
+**Two-call rule for shared-state steps.** The push in step 3d and the
+conflict-resolution pushes in step 5 touch shared state (origin refs). These
+steps make **two** calls: a **claim at the step's start** (wrapping the shared
+mutation), and the **checkpoint at the step's end**. Check the claim's exit code
+before mutating.
+
+**On failure, do not checkpoint.** If a step fails part-way (rebase conflict,
+push rejected), do **not** run its checkpoint. Fix and re-run, or skip to the
+next branch and revisit in step 5.
+
+**Lockless local steps.** Fetch, branch inspection, checkout, rebase, squash,
+and returning home are local work in your isolated worktree and need no lock.
+
 ## Steps
 
 ### 0. Pre-flight
 
 - Check the working tree: `git status --short`. If dirty, stop and ask the
   user whether to stash, commit, or abort. Do not proceed with a dirty tree.
-- Claim the workspace. First, check and report current state:
+- Check and report current lock state:
 
   ```console
   python ~/.local/bin/lock.py status
   ```
 
-  Then claim:
-
-  ```console
-  python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method rebase-parked --step "0 Pre-flight"
-  ```
-
-  Replace `<AGENT>` with your agent name (CLAUDE, KIMI, COPILOT, VERA, TELE, or ZIMI).
-  If the claim fails (exit 1): run `workspace status`, report who holds it,
-  and do not proceed.
 - Confirm you are on your home branch (`<AGENT>`): `git branch --show-current`.
 - Record the starting state in the handover document.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --step "0 Pre-flight"
+```
 
 ### 1. Fetch and fast-forward your home branch
 
@@ -53,6 +72,10 @@ clean rebase-parked entry there should be no local commits on your home branch.
 
 Do not proceed to branch inspection until both commands are complete.
 All downstream `origin/main` comparisons depend on this fresh state.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "0 Pre-flight" --to-step "1 Fetch and fast-forward"
+```
 
 ### 2. Identify parked branches
 
@@ -77,6 +100,10 @@ Apply the categorisation and act on it: squash the squash candidates without
 pausing for approval. Report what you squashed in the closing summary so the
 decision is visible after the fact.
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "1 Fetch and fast-forward" --to-step "2 Identify parked branches"
+```
+
 ### 3. For each parked branch (in order)
 
 Repeat this step for each branch. Record the outcome in the handover
@@ -85,18 +112,22 @@ document as you go.
 #### 3a. Checkout
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "3a Checkout <branch>" --from-step "0 Pre-flight" --to-step "3a Checkout <branch>"
 git checkout <branch>
 ```
 
-(On the first branch, `--from-step` is `"0 Pre-flight"`. On
-subsequent branches, the prior loop iteration ended with step 3e, so
-`--from-step` is `"3e Next branch"`.)
+```console
+python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "2 Identify parked branches" --to-step "3a Checkout <branch>"
+```
+
+On subsequent branches, use the re-init form:
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --step "3a Checkout <branch>"
+```
 
 #### 3b. Rebase
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "3b Rebase <branch>" --from-step "3a Checkout <branch>" --to-step "3b Rebase <branch>"
 git rebase origin/main
 ```
 
@@ -115,10 +146,13 @@ If the rebase exits non-zero:
   in a mid-rebase state.
 - The branch will be revisited in step 5 (walkthrough resolution).
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "3a Checkout <branch>" --to-step "3b Rebase <branch>"
+```
+
 #### 3c. Squash (if a squash candidate in Step 2)
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "3c Squash <branch>" --from-step "3b Rebase <branch>" --to-step "3c Squash <branch>"
 git reset --soft origin/main
 git commit -m "<agreed commit message>"
 ```
@@ -131,39 +165,61 @@ not upstream history. The commit message should follow the
 conventional commit format used by the project (`feat:`, `fix:`,
 `docs:`, `build:`, etc.).
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "3b Rebase <branch>" --to-step "3c Squash <branch>"
+```
+
 #### 3d. Push
 
+Claim the workspace for the shared-state mutation:
+
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "3d Push <branch>" --from-step "3c Squash <branch>" --to-step "3d Push <branch>"
+python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method rebase-parked --step "3d Push <branch>" --interval 1 --timeout 290
+```
+
+Then push:
+
+```console
 git push --force-with-lease origin <branch>
 ```
 
-(If squash was skipped in 3c, use `--from-step "3b Rebase <branch>"`
-instead.)
+Release immediately after the push:
+
+```console
+python ~/.local/bin/lock.py release
+```
 
 `--force-with-lease` refuses if the remote branch has been updated since
 your last fetch, preventing silent overwrites. If it fails, investigate
 before retrying.
 
-#### 3e. Return to your home branch and yield
+```console
+python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "3c Squash <branch>" --to-step "3d Push <branch>"
+```
 
-Return to your home branch:
+(If squash was skipped in 3c, use `--from-step "3b Rebase <branch>"`
+instead.)
+
+#### 3e. Return to your home branch and yield
 
 ```console
 git checkout <AGENT>
 ```
 
-If more branches remain, update the step so peers can see your progress
-through the loop:
+If the rebase in 3b failed, use the re-init form (3b was never recorded):
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "3e Next branch" --from-step "3d Push <branch>" --to-step "3e Next branch"
+python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --step "3e Next branch"
 ```
 
-`update --step` is an in-place label update; it does not yield. Peers
-see you advance and the T18 gate records the transition. If a queued
-peer is waiting and the remaining branches will take a while, the
-queue-pressure line is your cue to `pause-work`. Then proceed to the
+Otherwise:
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "3d Push <branch>" --to-step "3e Next branch"
+```
+
+If a queued peer is waiting and the remaining branches will take a while,
+the queue-pressure line is your cue to `pause-work`. Then proceed to the
 next branch.
 
 ### 4. Confirm on your home branch
@@ -172,32 +228,55 @@ Verify you are on your home branch (`git branch --show-current`). Step 3e return
 your home branch (`<AGENT>`) after each branch, so this should always be true. If not, run
 `git checkout <AGENT>`.
 
+If step 3 ran (branches were found):
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "3e Next branch" --to-step "4 Confirm home branch"
+```
+
+If no branches were found (step 3 did not run):
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --step "4 Confirm home branch"
+```
+
 ### 5. Conflict-resolution walkthrough (only if step 3 saw conflicts)
+
+Claim the workspace once for the entire conflict-resolution cluster:
+
+```console
+python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method rebase-parked --step "5 Resolve conflicts" --interval 1 --timeout 290
+```
 
 For each branch that aborted with conflicts during step 3, in order:
 
-1. Reclaim the lock (the prior step depends on whether the loop in
-   step 3 ran to completion; pass `--from-step "3e Next branch"` if
-   step 3 produced conflicts mid-loop, otherwise the prior step is
-   whichever ran last):
-   `python ~/.local/bin/lock.py update <AGENT> --step "5 Resolve <branch>" --from-step "3e Next branch" --to-step "5 Resolve <branch>"`.
-2. Restart the rebase:
+1. Restart the rebase:
    `git checkout <branch>; git rebase origin/main`.
-3. Read both sides of each conflicting hunk — what the parked branch
+2. Read both sides of each conflicting hunk — what the parked branch
    intended (commit + diff) versus what `origin/main` now has.
-4. **If a sensible resolution is obvious — including semantic ones —
+3. **If a sensible resolution is obvious — including semantic ones —
    apply it and report**: show both sides and the edit you made so the
    user can spot-check. The user prefers a recommendation already
    applied to a puzzle to solve. Bias toward action.
-5. **Only if the conflict is genuinely ambiguous** (semantic
+4. **Only if the conflict is genuinely ambiguous** (semantic
    incompatibility, two equally plausible readings), surface it
    briefly and wait for direction.
-6. Finish: `git diff --check`, `git rebase --continue` per hunk, then
+5. Finish: `git diff --check`, `git rebase --continue` per hunk, then
    `git push --force-with-lease origin <branch>`. Return to your home
    branch and yield as in step 3e.
 
 A branch left unresolved stays on its old base; note it in the step 6
 report.
+
+After all conflict branches are handled, release the workspace:
+
+```console
+python ~/.local/bin/lock.py release
+```
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "3e Next branch" --to-step "5 Resolve conflicts"
+```
 
 ### 6. Report
 
@@ -223,11 +302,11 @@ Report to the user:
   `origin/main` after rebase — rare but possible if the branch was
   rebased recently).
 
-Release the workspace:
-
 ```console
-python ~/.local/bin/lock.py release
+python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "5 Resolve conflicts" --to-step "6 Report"
 ```
+
+If step 5 did not run, use `--from-step "4 Confirm home branch"` instead.
 
 ## Error handling
 
