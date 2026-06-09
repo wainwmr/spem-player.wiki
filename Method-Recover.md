@@ -211,17 +211,17 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
 
    - Whether any finding warrants retooling a script, method, or skill.
 
-   **Decision gate:** Create a Workbench item **only** if the session reveals a
-   tool, script, or method that needs retooling. An item is a todo, not a
-   historical record. The goal is zero open items.
+   **Decision gate:** For each finding that warrants retooling, call
+   `fixnow` (`tests-local/method-fixnow.md`) with the target file,
+   summary, and recover audit pointer. `fixnow` routes the finding to
+   fix-now, update-doc, file-meta, nothing-matched, or defer. Record the
+   outcome line in the handover.
 
    - **One-off glitches or context-loss errors:** Record a brief note in the
      agent handover file only; no persistent item.
 
-   - **Repeatable process gaps where the rule was in context and was still
-     violated:** Run `python scripts/workbench.py add "<title>" --type Meta
-     --source method-recover --body <body>`. See `tests-local/method-item.md`
-     for the procedure.
+   - **Repeatable process gaps:** `fixnow` handles filing. Do not file
+     directly from recover.
 
 7. Report completion.
 

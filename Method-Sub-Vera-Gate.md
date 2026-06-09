@@ -272,19 +272,25 @@ For each finding with status `open`, one at a time, labelled NNN-NN:
    - **Reject** — record Bob's defence in the Resolution. Skip
      `isitabug`.
 
-   - **Address now or defer** — call `isitabug` with the finding's
-     target file, summary, and Vera report pointer. Record `isitabug`'s
-     outcome line as the finding's Resolution.
+   - **Address now or defer** — branch by target scope:
+     - **Repo-tracked** (`src/`, `build/`, `.github/`, `doc/`,
+       `package.json`, etc.) → call `isitabug`.
+     - **Local-only** (`scripts/`, `tests-local/`, `AGENTS-LOCAL.md`,
+       `ARCH.md`, etc.) → call `fixnow`
+       (`tests-local/method-fixnow.md`).
 
-     If `isitabug` returns `nothing-matched`, `comment-existing`,
-     `modify-rr`, or `defer` — skip step 5 (RGR).
+     Record the outcome line as the finding's Resolution.
 
-     If Bob said **address now** and `isitabug` returns `new-ticket` —
-     file the ticket, then proceed to step 5 (RGR). Reference the ticket
-     in the commit message or PR description.
+     If the outcome is `nothing-matched`, `comment-existing`,
+     `modify-rr`, `update-doc`, `file-meta`, or `defer` — skip step 5
+     (RGR).
 
-     If Bob said **defer** and `isitabug` returns `new-ticket` — file
-     the ticket and skip RGR.
+     If Bob said **address now** and the outcome is `new-ticket` or
+     `fix-now` — file or fix as appropriate, then proceed to step 5
+     (RGR).
+
+     If Bob said **defer** and the outcome is `new-ticket` or
+     `fix-now` — file or fix as appropriate and skip RGR.
 
 4. Update the finding's **Bob's triage** and **Resolution** lines in
    `VERA-NNN.md`, and commit the update so the state survives compaction.

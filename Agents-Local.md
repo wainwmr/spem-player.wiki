@@ -604,8 +604,10 @@ lives in `tests-local/method-sub-update-architecture.md`.
 
 When you discover a small, self-contained **process or tooling** problem
 during another task — a failing method file, a broken helper script,
-a stale board check, an obvious lint violation in a method — **fix it
-in the moment** rather than filing a Workbench item for "later".
+a stale board check, an obvious lint violation in a method — **call
+`fixnow`** (`tests-local/method-fixnow.md`) rather than filing a
+Workbench item for "later". `fixnow` classifies; if the outcome is
+`fix-now`, apply it immediately.
 
 Do **not** apply this rule to code changes discovered during an
 investigation. A bug belongs in a board ticket; a refactor belongs
@@ -626,8 +628,9 @@ for the keyboard.
 
 When you discover a problem that extends beyond the current task — a
 platform-specific bug, a tooling gap, a method shortcoming, a flaky
-behaviour, a stale doc, an open research question — **file it**, do not
-just describe it to the user in chat. Chat is not persistent storage;
+behaviour, a stale doc, an open research question — **call `fixnow`**
+(`tests-local/method-fixnow.md`), do not just describe it to the user
+in chat. `fixnow` routes the finding to its canonical home. Chat is not persistent storage;
 the user should not have to remember problems across sessions, and the
 agent should not assume "telling the user" is the same as "tracking the
 problem".
