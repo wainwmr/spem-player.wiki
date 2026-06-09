@@ -1,15 +1,15 @@
 - **Generated:** 2026-05-23 23:22 UTC
-- **Updated:** 2026-06-09 17:55 UTC
-- **Commit:** a81f2a8
+- **Updated:** 2026-06-09 23:57 UTC
+- **Commit:** c2b5e59
 - **Scope:** index.ts
-- **Target file hash:** 046379ae183be590cca0b0107d47ffa90d055fd17a5523675d6ca30acb0d2584
+- **Target file hash:** 2214f9e0a72d26b32738b4a526d75d132831b2ae
 
 ## Summary
 
 - Refactor items: 7
 - Investigation items: 1
 - Bugs filed: 2
-- Audited: 2026-05-30
+- Audited: 2026-06-09
 
 ## 1. File-level summary
 
@@ -152,7 +152,7 @@ Deferred during the Vera gate on the keyboard event-swallowing narrowing. Pairs 
 
 1. **setRecording propagation gap**
 
-   **Resolved 2026-05-28:** Bug. Root cause of [#237](https://github.com/wainwmr/spem-player/issues/237). Item [#182](https://github.com/wainwright1000/spem-tools/issues/182) (closed — completed).
+   **Status:** Still present in `index.ts` at commit c2b5e59. `setRecording()` (lines 503-509) updates `controls` and `recordinglabel` but does not call `score.setAttribute("recording", …)` or `canvas.setAttribute("recording", …)`. Root cause of [#237](https://github.com/wainwmr/spem-player/issues/237). Item [#182](https://github.com/wainwright1000/spem-tools/issues/182) (closed — completed) addressed the label-side symptom; the wiring gap remains. Tracked in static-analysis section 6.
 
 2. **loop() never finishes comment**
 
