@@ -1,9 +1,12 @@
 # Architecture — Audio and Playback Controls
 
 - **Generated:** 2026-05-11 HH:MM UTC
-- **Commit:** d62328d
+- **Updated:** 2026-06-09 17:55 UTC
+- **Commit:** a81f2a8
 
 This page documents the `music-controls` custom element, the HTML5 Audio playback system, and the bar-to-time synchronisation mechanism. It is the canonical reference for any ticket touching `MusicControls.ts`, audio playback, input widgets, or the bar/time mapping.
+
+**Keyboard input note:** `Alt+ArrowLeft`/`Alt+ArrowRight` is an explicit app-owned combo (fine seek by 1/64th note). The handler calls `preventDefault` to prevent browser Back/Forward navigation on Windows. See PR [#482](https://github.com/wainwmr/spem-player/pull/482).
 
 ## Overview
 

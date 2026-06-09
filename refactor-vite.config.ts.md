@@ -13,7 +13,9 @@
 
 ## File-level summary
 
-`vite.config.ts` (65 lines) is the Vite build configuration. It exports a single `defineConfig` object with three concerns: asset inclusion (`.ohm`, `.ly` files), Vitest test configuration (jsdom environment, coverage exclusions), and two Vite plugins — a `commonjs` transform for the Ohm grammar bundle and an `html-version` injector that replaces `%VERSION%`, `%YEAR%`, and `data-branch` placeholders in `index.html`.
+`vite.config.ts` (65 lines) is the Vite build configuration. It exports a single `defineConfig` object with three concerns: asset inclusion (`.ohm`, `.ly` files), Vitest test configuration (jsdom environment, coverage exclusions, and an `exclude` array), and two Vite plugins — a `commonjs` transform for the Ohm grammar bundle and an `html-version` injector that replaces `%VERSION%`, `%YEAR%`, and `data-branch` placeholders in `index.html`.
+
+**Note:** PR #489 (commit 7e6c331) added `.github/**` to the Vitest `exclude` array so that `node:test`-style `.mjs` test files in `.github/scripts/` are not picked up by `npm run test:unit`.
 
 The file reads `package.json` at module load time and attempts to detect the current git branch via `execSync`. If the git command fails (e.g. not a git repo, shallow CI clone), the branch falls back to an empty string.
 

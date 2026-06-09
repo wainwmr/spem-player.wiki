@@ -18,7 +18,7 @@ File: `vite.config.ts`
 
 - `globals: true` — test globals (`describe`, `it`, `expect`) are available without import
 - `environment: "jsdom"` — DOM simulation for component tests
-- `exclude: ["e2e/**", "node_modules/**"]` — e2e tests run via Playwright, not Vitest
+- `exclude: [".github/**", "e2e/**", "node_modules/**"]` — `.github/**` added in PR #489 (commit 7e6c331) to prevent `node:test`-style `.mjs` test files in `.github/scripts/` from being picked up by `npm run test:unit`; e2e tests run via Playwright, not Vitest
 - Coverage excludes SVG, SCSS, LilyPond, grammar bundle, and test files
 
 ### Asset handling

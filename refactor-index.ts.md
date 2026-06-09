@@ -1,6 +1,6 @@
 - **Generated:** 2026-05-23 23:22 UTC
-- **Updated:** 2026-06-08 11:35 UTC
-- **Commit:** b40682c
+- **Updated:** 2026-06-09 17:55 UTC
+- **Commit:** a81f2a8
 - **Scope:** index.ts
 - **Target file hash:** 046379ae183be590cca0b0107d47ffa90d055fd17a5523675d6ca30acb0d2584
 
@@ -80,7 +80,7 @@ Coverage run on `main.test.ts` reports 0% for `index.ts` (the file is not instru
 - `setRecording` line 465-473: does not propagate recording change to `music-score` or `music-canvas`
 - `parseURL` line 180: `dark = true` ignores the parameter value entirely. Confirmed by probe `probe-index-dark-param.cjs`.
 - `REPEAT_EXEMPT_KEYS` (line 251) omits `ArrowUp`/`ArrowDown`, preventing choir cycling when held. Confirmed by probe `probe-index-keyboard-repeat.cjs`. Filed as [#417](https://github.com/wainwmr/spem-player/issues/417).
-- `isModifierSeek` (line 285-287) only checks `Cmd`/`Ctrl`, not `Alt`. The app handles `Alt+Arrow` (seek by hemidemisemiquaver, lines 371-380) but does not `preventDefault`, so browsers where `Alt+Arrow` has a default action may scroll or navigate. See Investigation item 4.
+- ~~`isModifierSeek` (line 258) only checked `Cmd`/`Ctrl`, not `Alt`~~ *(Fixed in PR #482 / commit 818000f.)* The guard now includes `e.altKey` for `ArrowLeft`/`ArrowRight`, making `Alt+Arrow` an explicit app-owned combo that calls `preventDefault`. The misleading comment that claimed "no modifier is held" for plain keys was also corrected.
 
 ## 7. Refactor items
 
@@ -164,7 +164,7 @@ Deferred during the Vera gate on the keyboard event-swallowing narrowing. Pairs 
 
 4. **Alt+Arrow missing preventDefault**
 
-   **Resolved 2026-05-30:** Bug. On Windows browsers (Chrome, Edge, Firefox), `Alt+Left` triggers Back navigation and `Alt+Right` triggers Forward. The app's `Alt+Arrow` handler (1/64th note seek, lines 371-380) does not call `preventDefault`, so the browser navigates away while the app seeks. Filed as board ticket [#420](https://github.com/wainwmr/spem-player/issues/420).
+   **Resolved 2026-06-04:** Bug. Fixed in PR [#482](https://github.com/wainwmr/spem-player/pull/482) (commit 818000f). On Windows browsers (Chrome, Edge, Firefox), `Alt+Left` triggers Back navigation and `Alt+Right` triggers Forward. The app's `Alt+Arrow` handler (1/64th note seek, lines 345-351) now calls `preventDefault` explicitly via the hardened `isModifierSeek` guard. Filed as board ticket [#420](https://github.com/wainwmr/spem-player/issues/420).
 
 ## 9. Already tracked
 

@@ -1,6 +1,6 @@
 - **Generated:** 2026-05-19 07:21 UTC
-- **Updated:** 2026-05-19 07:21 UTC
-- **Commit:** c0b846e
+- **Updated:** 2026-06-09 17:55 UTC
+- **Commit:** a81f2a8
 - **Scope:** src/test/keyboard.test.ts
 - **Target file hash:** b6c18341bdc8460b22492bce25ff5fb86843978f7e73bcc20f8a64e7b0565aff
 
@@ -10,7 +10,7 @@
 
 ## Code character
 
-Integration-style test with a heavy `beforeAll` that constructs the full DOM and imports all modules. The 8 tests focus on a narrow slice of the `keyboardTapped` function in `index.ts`. Dominant risk is coverage: the vast majority of keyboard shortcuts are untested at the unit level.
+Integration-style test with a heavy `beforeAll` that constructs the full DOM and imports all modules. The 38 tests (8 original + 30 added across PR #395 and PR #482) focus on keyboard shortcut handling including scroll-key swallowing, modifier guards, and auto-repeat suppression. Dominant risk is coverage: the vast majority of keyboard shortcuts are untested at the unit level.
 
 No markers, no console output, no commented-out code.
 
@@ -25,7 +25,7 @@ No markers, no console output, no commented-out code.
 ## Test coverage
 
 - **File:** `src/test/keyboard.test.ts`
-- **Status:** 8 tests pass.
+- **Status:** 38 tests pass.
 - **Execution time:** ~20 seconds (heavy integration setup).
 
 Added 2026-05-28 (PR [#404](https://github.com/wainwmr/spem-player/pull/404),
