@@ -49,3 +49,11 @@ and ask the user.
     `redo-pr`;
   - a branch mid-implementation with no PR: continue `work`;
   - a branch that looks complete, with no PR or a parked PR: run `publish`.
+- **First checkpoint of the resumed run = re-init.** When you resume into a
+  method (especially mid-method), make your first `lock.py update` the re-init
+  form — `--step "<your current step>"`, **no** `--from-step`. A prior session
+  of the same method may have left a later step in your per-agent step-log;
+  `current_step` returns it (same method), so it would false-trip the from-step
+  gate. The re-init reseeds the baseline without an adjacency check; continue
+  with `--from-step` on subsequent steps as normal. See AGENTS-LOCAL
+  § Step checkpoints.

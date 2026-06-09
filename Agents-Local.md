@@ -762,12 +762,6 @@ Repo docs ship in the same PR as the code (same repository). This is distinct
 from wiki archidocs, which describe the released state and update post-merge —
 see `tests-local/ARCH.md` § Repo docs vs archidocs.
 
-## Session Startup
-
-All agents follow `~/.local/bin/method-boot.md`. The project startup method
-(`tests-local/method-project-startup.md`) covers project-specific checks
-and can be run manually when needed.
-
 ## Workspace coordination
 
 The workspace lock prevents concurrent agents from corrupting shared
@@ -991,6 +985,16 @@ not currently fake the bell, and the friction of the gate is enough
 to interrupt the autopilot pattern that produces missed steps. If
 artifact-level verification ever becomes necessary, an opt-in
 `--verify <artifact>` extension is the next step.
+
+**Method-scoped.** The step the gate compares against is read per-method — your
+last checkpoint for the `--method` on this call. At a method boundary (the
+recorded step belongs to a different method) the gate treats it as a fresh entry
+(auto-reinit) instead of refusing, so a from-step still framed in a prior method
+does not FATAL the next method's first gated update. Same-method adjacency is
+enforced exactly as before. A step left by a prior *session of the same method*
+is not auto-cleared (it comes through the method-filtered read); when you resume
+mid-method, make your first checkpoint a re-init (`--step`, no `--from-step`) to
+reseed the baseline — see § Step checkpoints.
 
 **Backwards compatibility.** Omitting `--from-step` keeps the
 pre-existing `update` behaviour with no transition check, so methods
@@ -1313,6 +1317,11 @@ never your home branch (see § Workspace coordination). `work` / `redo-pr` own t
 branch and link the ticket (`Fixes #NNN` / `See #NNN`); investigations
 (`method-investigate.md`) are read-only and never edit source — a fix an
 investigation reveals is a separate `work` task on its own branch.
+
+This applies to `.github/**` (CI workflows and scripts) too: it is
+tracked-upstream Spem source, not local-only tooling like the root `scripts/`
+directory, so a finding there routes through `ticket` → `work` and never the
+"fix small things now" reflex.
 
 ## Commands
 

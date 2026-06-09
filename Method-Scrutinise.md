@@ -184,7 +184,8 @@ here). Force every finding into one of:
   a Workbench Meta item, or a board ticket if it is a user-visible bug in
   the application.
 - **Defer-with-note** — judgment call where the user should weigh in.
-  Surface in chat; do not silently drop.
+  Call `fixnow` (`tests-local/method-fixnow.md`); the user can override
+  the classification during Pass B.
 
 Present in two passes.
 
@@ -211,7 +212,11 @@ spending attention on specific items.
 
 ### 8. Apply
 
-For each Fix-now: one commit. Where the edit touches tracked source on a
+For each finding, call `fixnow` (`tests-local/method-fixnow.md`) with the
+target file, summary, and evidence pointer. `fixnow` returns one of five
+outcomes; the caller records the outcome line as the finding's Resolution.
+
+If `fixnow` returns `fix-now` and the edit touches tracked source on a
 feature branch, claim the lock around the write:
 
 ```console
@@ -225,22 +230,18 @@ will pick the change up.
 
 **Lock-hold discipline.** Claim immediately before the first write; release
 immediately after the last write of the batch. If a user-input wait is
-expected mid-batch (questions, classification debates, context-iteration
-pauses), **release the lock first and reclaim before the next write**.
-Holding the lock across a user-wait blocks peer agents on what is
-effectively idle time and violates "claim late, release early, hold
-briefly".
+expected mid-batch, **release the lock first and reclaim before the next
+write**.
 
-For File items:
+If `fixnow` returns `file-meta`, the Workbench item has already been filed.
+No further action needed.
 
-```console
-python scripts/workbench.py add "<title>" --type Meta --source method-scrutinise --body <body>
-```
+If `fixnow` returns `defer`, the deferred-decision item has been filed.
+No further action needed.
 
-See `tests-local/method-item.md` for the full procedure.
-
-For Defer-with-note: surface in chat. The user may convert to a Fix-now or
-File mid-flow.
+The user may override `fixnow`'s classification during Pass B. If the user
+converts a finding to a different classification mid-flow, call `fixnow`
+again with the revised context.
 
 ### 9. Tidy
 

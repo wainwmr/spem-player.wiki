@@ -3,6 +3,9 @@
 Sub-method: ensure a board item has Type, Area, and Difficulty populated.
 Called by `method-work`, `method-specify`, and `method-ticket`; not a user command.
 
+**Writing `Type: X` in the issue body does not set the field.** The Project
+field is separate metadata; this step sets and verifies the actual field.
+
 ## Steps
 
 1. Check current fields.
@@ -62,4 +65,17 @@ Called by `method-work`, `method-specify`, and `method-ticket`; not a user comma
 
    Only pass flags for fields that are actually missing. The script leaves already-populated fields unchanged.
 
-6. Report what was set and why.
+6. Verify the fields are actually set (gate).
+
+   ```console
+   python scripts/populate_board_fields.py <issue-number> --verify
+   ```
+
+   This is a read-only assertion on the Project fields, not the issue body. A
+   non-zero exit is a **gate failure**: the script prints `missing: <fields>`.
+   Do **not** report this method complete while it fails — return to Step 3,
+   set the named field(s) via Step 5, and re-run `--verify` until it exits 0.
+   Verifying the field rather than the paperwork is the point: an issue body
+   that says `Type: bug` can coexist with an unset Type field.
+
+7. Report what was set and why.

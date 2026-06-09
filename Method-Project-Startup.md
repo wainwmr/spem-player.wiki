@@ -136,9 +136,8 @@ Use this priority order to surface what matters first:
 10. **Bug-hunt queue top three** (from `bug_hunt_next`).
 11. **Unset-subtype items** (from step 4 triage).
 12. **Consequences.** If `origin/main` is ahead of the `seen` tag
-    (`git log --oneline seen..origin/main` is non-empty), recommend running
-    `consequences` to review and react to the new commits. Do not auto-run it:
-    it can mutate (`npm install`) and may need user input.
+    (`git log --oneline seen..origin/main` is non-empty), run `consequences`
+    to review and react to the new commits.
 
 If nothing significant changed, say so in one sentence.
 

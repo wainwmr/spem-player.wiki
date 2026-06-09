@@ -774,6 +774,21 @@ by releasing the prior and exiting 5 for the caller to retry; the
 step-transition check refuses without releasing because the holder
 has not legitimately advanced.
 
+**Method-scoped.** The "currently-recorded step" is read *per-method*: the
+agent's last checkpoint for the method on this `update` call (from the per-agent
+step-log, with a same-method backfill from the lock record when no log line
+exists yet). At a method boundary — the lock's recorded method differs from the
+`--method` on the call — there is no prior step in the new method's frame, so the
+gate auto-reinits (treats it as a fresh entry) rather than refusing the new
+method's from-step against the old method's step. Same-method adjacency is
+unchanged. This is what stops a step left by a prior method (e.g. a `walkthrough`
+straddling `boot`/`repodocs`) from tripping the next method's first gated update.
+A stale step from a prior *session of the same method*, by contrast, is **not**
+auto-cleared — it comes straight through the method-filtered read — so a resumed
+run's first checkpoint must use the re-init form (`--step`, no `--from-step`),
+which reseeds the baseline without an adjacency check (see `AGENTS-LOCAL.md`
+§ Step checkpoints).
+
 The mismatch behaviour:
 
 - Exit code 3 (distinct from 0 success, 1 not-holder/no-lock, 4 step
@@ -857,8 +872,8 @@ separate worktrees, and a handover does not reconcile them:
 - **Shared tooling is not carried on a feature branch.** `git` ignores the
   local tooling dirs (`tests-local/`, `scripts/`, `probes/`, `wiki/`) and
   `temp/`. The tooling dirs are a *single shared copy* symlinked (dir
-  junctions) into every worktree, and the root files (`AGENTS-LOCAL.md`,
-  `AGENTS.md`, `CLAUDE.md`) are canonical-only at `~/Spem`, read by absolute
+  junctions) into every worktree, and the root files (`AGENTS-LOCAL.md` and
+  `AGENTS.md`) are canonical-only at `~/Spem`, read by absolute
   path — so all agents see the same file either way: editing it is shared
   state and lock-guarded, not something a handover transfers. `temp/` is the
   opposite, a real per-worktree directory, so one agent's scratch never
@@ -1432,10 +1447,12 @@ same file on disk: an edit in any worktree is seen at once by every agent. They
 are shared state, so claim the lock before editing them (the file-edit
 discipline in the persona docs and § Locking).
 
-The standalone root files (`AGENTS-LOCAL.md`, `AGENTS.md`, `CLAUDE.md`) are **no
-longer per-worktree copies** — they are canonical-only at `~/Spem`, read by
-absolute path; the markdownlint configs are an `extends`-stub plus a symlink. The
-old hardlinks were removed after they silently diverged.
+The standalone root files (`AGENTS-LOCAL.md` and `AGENTS.md`) are **no longer
+per-worktree copies** — they are canonical-only at `~/Spem`, read by absolute
+path; the markdownlint configs are an `extends`-stub plus a symlink. The old
+hardlinks were removed after they silently diverged. There is no `~/Spem/CLAUDE.md`:
+Claude reads a single user-level `~/.claude/CLAUDE.md` in every project, which
+imports the user skill and triggers `boot`, the single loader for project docs.
 
 **Editor caveat:** VS Code's file-watcher often misses edits made *through* a
 junction, so a tab opened in one worktree can show a stale buffer after another

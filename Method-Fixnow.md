@@ -1,0 +1,160 @@
+# Sub-method: `fixnow` — In-line local findings triage
+
+Called inline by any finding-producing method (scrutinise, work, redo-pr,
+vera-gate, recover). Routes a single finding about local-only content to one
+of five outcomes. Eliminates the "surface in chat" and "fix small things now"
+patterns that lose findings.
+
+This method is lockless — it performs only read-only evidence gathering and
+issue filing. The caller claims the lock around any write the outcome requires.
+
+## Inputs
+
+The caller supplies, in prose:
+
+- **Target file path** — the local-only file the finding concerns
+  (e.g. `scripts/boot_data.py:45`, `tests-local/method-work.md`,
+  `AGENTS-LOCAL.md § Workspace coordination`).
+
+- **Finding summary** — one-paragraph description of the suspected problem
+  and proposed fix shape if known.
+
+- **Evidence pointer** — scrutinise audit entry, observation during work,
+  recover audit finding, Vera report line.
+
+## Procedure
+
+### Step 1: Identify the target's canonical home
+
+For a method file → the method file itself.
+For a script → `AGENTS-LOCAL.md` § Scripts or `tests-local/ARCH.md`.
+For `ARCH.md` / `AGENTS-LOCAL.md` → the file itself.
+For a wiki page → the wiki page (source in `tests-local/` or `~/.local/bin/`
+if synced; wiki-native if not).
+
+If no canonical home exists, the finding is about a documentation gap.
+Proceed to step 4 with classification **Update-doc**.
+
+### Step 2: Match against open Workbench Meta items
+
+Scan open Meta items:
+
+```console
+python scripts/workbench.py list --type Meta
+```
+
+Look for existing entries that cover the same file, same root cause, and same
+fix shape. The bar is **exact match**.
+
+If matched:
+
+- Existing entry is correct → outcome (4) **Nothing-matched**.
+- Existing entry needs refinement → outcome (3) **File-meta** (edit the item).
+- Existing entry is now resolved → outcome (2) **Update-doc**; annotate and
+  close the item.
+
+### Step 3: Match against canonical docs
+
+Grep method files, `ARCH.md`, and `AGENTS-LOCAL.md` for existing coverage.
+The bar is exact match.
+
+If matched and nothing to add → outcome (4) **Nothing-matched**.
+If matched but the doc is stale or incomplete → outcome (2) **Update-doc**.
+
+### Step 4: Classify if no match
+
+If no existing tracker captures the finding, classify on the spot:
+
+- **Fix-now** — single file, a few lines, no design call, root cause
+  understood, does not derail current task scope → outcome (1).
+
+- **Update-doc** — the finding is that a method file, `ARCH.md`,
+  `AGENTS-LOCAL.md`, or wiki page is stale, incomplete, or contradictory
+  → outcome (2).
+
+- **File-meta** — needs design, cross-cutting change, or a decision the
+  current agent cannot make → outcome (3).
+
+- **Defer** — genuinely uncertain after one pass → outcome (5).
+
+Step 4 is where the evidence budget bites. If one pass does not yield a
+confident classification, defer — do not guess.
+
+### Step 5: Execute the outcome
+
+Per the sections below. Each outcome has a defined action and a defined return
+value to the caller.
+
+## Outcomes
+
+### 5.1 Fix-now
+
+Claim the workspace lock, edit, commit, release. One commit per finding.
+
+For changes to excluded paths (`tests-local/`, `scripts/`, `AGENTS-LOCAL.md`,
+`~/.kimi/skills/`), no source-tree commit is needed in the main repo, but still
+claim the lock if `update_wiki.py` or `sync_tools.py` will pick the change up.
+
+Return the commit hash in the outcome line.
+
+### 5.2 Update-doc
+
+Claim the workspace lock, edit the doc, commit or sync as appropriate, release.
+
+For method files and architecture pages: edit the source, then run
+`scripts/update_wiki.py` if the wiki mirror needs refreshing.
+
+For `AGENTS-LOCAL.md` or `~/.kimi/skills/`: the change is picked up by
+`sync_tools.py` at `bye`.
+
+Return a pointer to the updated doc section.
+
+### 5.3 File-meta
+
+File via `python scripts/workbench.py add "<title>" --type Meta --source
+method-fixnow --body <body>`. See `tests-local/method-item.md` for the full
+procedure.
+
+Return the item number in the outcome line.
+
+### 5.4 Nothing-matched
+
+Return the pointer to the existing tracker. No modifications.
+
+Optionally close a stale Workbench item that should have been resolved already.
+
+### 5.5 Defer
+
+File a deferred-decision Workbench Meta item with `subtype=check` and these
+mandatory body fields:
+
+```markdown
+**Question:** <one-paragraph statement of what needs to be decided>
+
+**Evidence gathered:** <bullet list of what was looked at and what was found>
+
+**Decision needed:** <what input would resolve the question>
+```
+
+Refuse the defer if any field is empty. Default back to step 4 and classify
+with what's there.
+
+Resolved later by `investigate`, which calls `fixnow` with additional evidence.
+
+## Return to caller
+
+End every call with one line:
+
+```text
+fixnow(<target>): <outcome> — <pointer to artifact>
+```
+
+Examples:
+
+- `fixnow(tests-local/method-work.md): nothing-matched — Meta item 147`
+- `fixnow(scripts/boot_data.py): fix-now — commit a1b2c3d`
+- `fixnow(AGENTS-LOCAL.md): update-doc — updated § Workspace coordination`
+- `fixnow(tests-local/ARCH.md): file-meta — filed Meta #412`
+- `fixnow(scripts/queue_check.py): defer — filed Meta #413 (check)`
+
+The caller records this line as the finding's Resolution.

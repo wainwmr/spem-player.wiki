@@ -6,24 +6,36 @@ boot
 
 This method handles the bootstrap process.
 
+## Identity
+
+Before anything else, confirm **which agent you are** from your working
+directory — every `<AGENT>` reference below (lock claims, boot markers,
+capability probes, handover files, step logs) is wrong if this is wrong. In this
+project each agent runs from its own `spem-<agent>` worktree, so your `<AGENT>`
+is **the worktree's agent, not the CLI brand you happen to be**: a Kimi CLI
+running in `spem-zimi` is **ZIMI**, not KIMI (`spem-vera` → VERA, `spem-claude`
+→ CLAUDE, and so on). Check `pwd`; outside a `spem-*` worktree, use your usual
+agent name.
+
 ## Steps
 
 1. Read the following **in full, not as a reference**.
 
-   If `~/Spem/AGENTS.md` does not exist, bail — this method cannot run without it.
+   If `./AGENTS.md` does not exist, bail — this method cannot run without it.
 
-   - `~/Spem/AGENTS.md`
-   - `~/Spem/AGENTS-LOCAL.md` (if it exists)
-   - `tests-local/ARCH.md` (if it exists)
-   - `doc/CONTRIBUTING.md` (if it exists)
-   - `tests-local/method-bug-hunt-4-classify.md` (if it exists)
-
-2. Read skills in full.
-
+   - `./AGENTS.md`
    - `~/.kimi/skills/user/SKILL.md`
-   - `~/.kimi/skills/dev-coach/SKILL.md` (Bob)
    - `~/.kimi/skills/ai-coach/SKILL.md` (Clive)
+
+2. If the current working directory contains `spem`, read the following Spem-specific documents **in full**.
+
+   - `~/Spem/AGENTS-LOCAL.md`
+   - `tests-local/ARCH.md`
+   - `doc/CONTRIBUTING.md`
+   - `~/.kimi/skills/dev-coach/SKILL.md` (Bob)
    - `~/.kimi/skills/process-coach/SKILL.md` (Fred)
+   - `~/.kimi/skills/arch-coach/SKILL.md` (Archie)
+   - `~/.kimi/skills/agents-coach/SKILL.md` (Aggie)
 
 3. Check for configured MCP servers, plug-ins and agents
 
@@ -95,8 +107,7 @@ This method handles the bootstrap process.
 
    Orient yourself on what has happened across the agents working in this
    project **since your last boot**. Read the prompts and responses (not
-   thinking, not tool calls) from Claude, Kimi, and Copilot, filtered to the
-   current project.
+   thinking, not tool calls) from all agents, filtered to the current project.
 
    The window starts at your own last-boot watermark, floored at 05:00 the
    previous day — so a first boot or a long gap still shows the familiar
@@ -126,9 +137,9 @@ This method handles the bootstrap process.
    ```
 
    (The watermark above fixes the *window*; *coverage* — gathering the whole
-   project family across all agent identities, Vera and Tele included — is now
-   handled by `session_summary.py` via `session_parse.py`'s family helpers and
-   the `actual-agent` identity→format map (Workbench Item #341).)
+   project family across all agent identities — is now handled by
+   `session_summary.py` via `session_parse.py`'s family helpers and the
+   `actual-agent` identity→format map (Workbench Item #341).)
 
 10. If a handover was found: reconcile it against the session log.
     Run `recover_extract.py` in default compaction audit mode to find the

@@ -175,9 +175,10 @@ Write the minimal code to make the failing tests pass.
 
 If you spot an adjacent issue in repo-tracked source during this step,
 call `isitabug` (`tests-local/method-isitabug.md`) rather than ad-hoc
-decide. The "fix small things now" rule from `AGENTS-LOCAL.md` still
-applies to trivial process or tooling fixes; source-code findings go
-through `isitabug` and its outcome is recorded before proceeding.
+decide. If you spot an adjacent issue in local-only tooling (`scripts/`,
+`tests-local/`, `AGENTS-LOCAL.md`, etc.), call `fixnow`
+(`tests-local/method-fixnow.md`) rather than ad-hoc decide. Record the
+outcome line before proceeding.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method work --from-step "8 Write tests" --to-step "9 Write fix"

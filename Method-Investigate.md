@@ -19,6 +19,10 @@ Good times to run an investigation:
 
 ## Workspace
 
+**Investigate never edits tracked source — not even to prototype a fix.** This
+method only reads. A fix it reveals is a separate `work` task on its own branch
+(`AGENTS-LOCAL.md` § State Mutation Rules).
+
 **Investigations are workspace-free.** All evidence-gathering is read-only:
 grep, trace, read source files, run existing tests. You do not need the workspace
 lock unless you need to write a temporary probe file (use `probes/` — excluded
