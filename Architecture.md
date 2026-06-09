@@ -7,7 +7,7 @@ Agents should read the relevant architecture page before specifying or working o
 ## Pages
 
 - Audio - [Audio and Playback Controls](Architecture-Controls) - `MusicControls.ts` - per-file
-- Build/Deploy - [Build and Deploy](Architecture-Tooling) - `.github/workflows/*.yml`, `netlify.toml`, `lilypond/build/*` - group-ci
+- Build/Deploy - [Build and Deploy](Architecture-Build) - `.github/workflows/*.yml`, `netlify.toml`, `lilypond/build/*` - group-ci
 - Canvas - [Canvas Overview](Architecture-Canvas) - `MusicCanvas.ts`, `MusicElement.ts`, `index.ts` - per-file
 - Config - [Config](Architecture-Config) - `public/spem.json`, `public/site.webmanifest`, `src/ts/common.ts`, `src/ts/config.ts`, `package.json` - per-file
 - Controls - [Audio and Playback Controls](Architecture-Controls) - `MusicControls.ts`, `MusicElement.ts`, `index.ts` - per-file
@@ -40,6 +40,20 @@ Agents should read the relevant architecture page before specifying or working o
 ## Linkback policy
 
 When a refactor report links to an architecture page, the architecture page must link back to that file. The table above serves as the canonical mapping. When a new link is created from a refactor report to an architecture page, add the file to the relevant row in this table.
+
+## Principles
+
+1. **Identity = board Area, via a mapping layer.** A page's reason to exist is one or more board Areas with cross-cutting depth. Every board Area maps to exactly one archidoc domain (a page or a section); a domain may cover several Areas (for example, Audio + Controls). The table makes the N:1 relationship explicit.
+2. **Sub-areas are sections, not pages.** Ohm, SVG icons, SCSS belong as sections inside their parent Area page unless a sub-area has enough standalone depth to justify its own page.
+3. **A page is born populated; a section is never left as a stub promise.** Never create a page or leave a section as an empty placeholder to be filled "later". Any page that exists carries real content.
+4. **Four-way content boundary:**
+   - **Archidoc** (`wiki/Architecture-*`) — how the app works: mechanisms, data flows, cross-file interactions, released-state behaviour.
+   - **Refactor report** — per-file bugs and code-quality findings.
+   - **`tests-local/ARCH.md`** — local tooling architecture, not the app.
+   - **`doc/*`** — repo docs shipped with the code in the same PR.
+5. **Mechanism-stable, not fix-transient.** Content should survive the next bug fix. If it changes every time a line of code changes, it belongs in a refactor report or a code comment.
+6. **Every page carries a freshness contract:** Area(s), Related files (real, current paths), and an Updated/Commit stamp. Path references should be checkable so a restructure or consequences follow-up can detect drift automatically.
+7. **Granularity ceiling.** A page over ~150 lines or with 5+ subheads under one heading is a split candidate.
 
 ## Contributing
 

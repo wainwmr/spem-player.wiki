@@ -73,6 +73,31 @@ This allows dynamic injection into the DOM. All icons use `currentColor` for fil
 - Help panel and feedback modal styling
 - Print media query
 
+## Progressive Web App
+
+The app is a PWA via `vite-plugin-pwa` (Workbox-based). The plugin is configured in `vite.config.ts` with `manifest: false` because the manifest is maintained manually in `public/site.webmanifest`.
+
+### PWA files in scope
+
+- `public/site.webmanifest` — static manifest: app name, icons, theme colours, `display: standalone`.
+- `src/ts/pwa-update.ts` — update-toast logic. Imports `registerSW` from `virtual:pwa-register` and shows a DOM toast when Workbox reports an available update.
+
+### Update toast behaviour
+
+When a new service-worker version is ready:
+
+1. `pwa-update.ts` creates a `.pwa-update-toast` div with "Update available", "Refresh", and "Dismiss" buttons.
+2. "Refresh" calls `updateSW(true)` (the registration callback from `registerSW`), which activates the waiting worker and reloads the page.
+3. "Dismiss" removes the toast; the update remains pending until the next page load.
+
+The toast is injected directly into `document.body`. It is not a custom element and does not participate in the `MusicElement` event system.
+
+### Build implications
+
+- `vite-plugin-pwa` generates the service worker and precache manifest at build time.
+- The `manifest-version` custom plugin (in `vite.config.ts`) injects the current version string into `dist/site.webmanifest` after the PWA plugin has copied the static manifest.
+- `globPatterns` in the Workbox config precache `js,css,html,svg,png,ico,json,webmanifest` files.
+
 ## Known fragility
 
 - **Single SCSS file** — all UI styling is in one file. Cross-cutting changes risk unintended side effects on unrelated components.
@@ -80,3 +105,4 @@ This allows dynamic injection into the DOM. All icons use `currentColor` for fil
 - **Feedback modal mobile layout** — `#feedback-modal` uses `position: absolute; max-width: 80%; left: 10%` with no narrow-viewport media query. The flex footer overflows on ~375 px screens. See [#513](https://github.com/wainwmr/spem-player/issues/513).
 - **Duplicate BMC script** — the Buy Me a Coffee button script is loaded in both the help panel and the feedback modal. Second execution may not be idempotent.
 - **Missing `<main>` landmark** — affects screen reader navigation.
+- **PWA toast unstyled** — the `.pwa-update-toast` element has no SCSS rules; it relies on browser-default styling unless inline styles are added.

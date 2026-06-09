@@ -20,10 +20,10 @@ git commit -m "WIP: <brief description of work in progress>"
 The `WIP:` prefix marks the commit for amendment before publish. If the tree
 is already clean, skip; do not create an empty commit.
 
-### 2. Return to your home branch
+### 2. Repoint to detached origin/main
 
 ```console
-git checkout <AGENT>
+git checkout --detach origin/main
 ```
 
 ### 3. Release the lock

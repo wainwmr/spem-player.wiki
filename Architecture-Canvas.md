@@ -1,7 +1,8 @@
 # Architecture — Canvas Overview
 
 - **Generated:** 2026-05-11 HH:MM UTC
-- **Commit:** d62328d
+- **Updated:** 2026-06-09
+- **Commit:** c2b5e59
 
 This page documents the `music-canvas` custom element and the Canvas 2D overview it renders. It is the canonical reference for any ticket touching `MusicCanvas.ts`, canvas rendering, colour theming, or the visual overview of all 40 parts.
 
@@ -17,8 +18,8 @@ For state management, event flow, keyboard input, and URL parameter handling, se
 
 The canvas consumes data produced by `lily.ts`:
 
-- **`dict`** — a sparse array indexed by bar number. Each entry contains `Note` and `Rest` objects for that bar, tagged with choir and part indices.
-- **`ranges`** — an array of singing sections per choir/part, each with `{ from, to }` bar boundaries.
+- **`notesByQuant`** — a `Map<number, NoteEntry[]>` keyed by bar number (quantised to hemidemisemiquaver resolution). `notesByQuant.get(intbar)` returns all notes and rests at that position, tagged with choir and part indices.
+- **`ranges`** — a `Map<string, Range[]>` keyed by `"choir-part"` strings. `ranges.get("${c}-${p}")` returns the singing sections for that choir and part, each with `{ from, to }` bar boundaries.
 
 Both are populated by `processLilypond()`, which parses the LilyPond source. `MusicCanvas` copies references to these globals during `#init()`. See `Architecture-Scores` for how `processLilypond()` works.
 
@@ -41,7 +42,7 @@ Choir VIII: Soprano, Alto, Tenor, Baritone, Bass
 
 ### Singing ranges
 
-For each choir/part, `draw()` iterates over `ranges` and draws a filled rectangle for every singing section. The rectangle spans from `range.from` to `range.to` horizontally and covers the part's vertical row.
+For each choir/part, `draw()` retrieves `ranges.get("${c}-${p}")` and draws a filled rectangle for every singing section. The rectangle spans from `range.from` to `range.to` horizontally and covers the part's vertical row.
 
 ### Colour model
 
@@ -84,7 +85,7 @@ Wheel events scroll the score horizontally. The canvas listens for `wheel` event
 
 `seek(pos, direction)` finds the next section boundary (singing to resting or resting to singing) for the given choir. It is called on `Ctrl+ArrowLeft` and `Ctrl+ArrowRight` keyboard navigation.
 
-**Data source issue:** `seek()` currently checks `dict[intbar]`, which only contains notes at exact integer bar positions. Notes starting at fractional positions are missed. The `ranges` array is the correct data source for this operation.
+**Data source issue:** `seek()` currently checks `notesByQuant.get(intbar)`, which only contains notes at exact integer bar positions. Notes starting at fractional positions are missed. The `ranges` Map is the correct data source for this operation.
 
 ## DOM Lifecycle
 
@@ -96,7 +97,7 @@ The same `.bind(this)` leak exists in `MusicCanvasWatcher.ts` (no `disconnectedC
 
 - `draw()` is called on every `requestAnimationFrame` during playback and on every state change.
 - A throttle guard (`secondsPassed < 0.01`) drops frames based on wall-clock time, not vsync.
-- `processLilypond()` runs inside `#init()`. Multiple canvas instances would trigger it multiple times, causing duplicate entries in `dict`. See [#178](https://github.com/wainwmr/spem-player/issues/178).
+- `processLilypond()` runs inside `#init()`. Multiple canvas instances would trigger it multiple times, but because each call builds fresh Maps, stale data is overwritten rather than accumulated. See [#178](https://github.com/wainwmr/spem-player/issues/178).
 
 ## Implications for Features
 

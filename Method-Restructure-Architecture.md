@@ -44,6 +44,41 @@ If none of these are met, record "Diff gate: change too small to review" in the 
 
 If the change is substantial, record "Diff gate: significant change detected" and proceed to Step 2.
 
+### Step 1b: App-repo drift gate
+
+The wiki diff gate in Step 1 is blind to upstream app-repo re-architectures (for example, #474 moved the LilyPond pipeline and deploy mechanism without changing the archidocs themselves). This step closes that gap.
+
+Read `scripts/.last_app_architecture_review`. If the file does not exist, treat this as the first review and proceed to Step 2.
+
+If it exists, extract paths referenced in the architecture docs and check whether any have changed in the app repo since the baseline:
+
+```console
+cd <repo-root>
+last_app=$(cat scripts/.last_app_architecture_review)
+paths=$(grep -oE '[-a-zA-Z0-9_./]+' wiki/Architecture-*.md wiki/Architecture.md | sort -u | grep -E '^(src/|lilypond/|\.github/|public/|e2e/|vite\.config\.|netlify\.|package\.json)' | tr '\n' ' ')
+git diff --stat "$last_app"..origin/main -- $paths
+```
+
+Also check for removed paths:
+
+```console
+for p in $paths; do
+  [ -e "$p" ] || echo "REMOVED: $p"
+done
+```
+
+Assess whether the change is substantial. Apply these heuristics:
+
+- Any path referenced in an architecture doc has changed.
+- Any path referenced in an architecture doc no longer exists.
+- More than 20 lines changed across matched paths.
+
+If any are met, record "App-repo drift: significant upstream change detected" and proceed to Step 2.
+
+If the wiki diff gate (Step 1) said "too small" AND the app-repo drift gate says "no drift", update **both** baselines (Step 9) and stop.
+
+If the wiki diff gate said "significant" OR the app-repo drift gate says "drift", proceed to Step 2.
+
 ### Step 2: Read corpus
 
 Read every `wiki/Architecture-*.md` page and `wiki/Architecture.md`. For each page, record:
@@ -128,16 +163,23 @@ If Bob approved the structural edits:
 
 If no structural edits were made, record "No structural changes committed".
 
-### Step 9: Update baseline
+### Step 9: Update baselines
 
-Write the current commit hash to `scripts/.last_architecture_review`:
+Write the current wiki commit hash to `scripts/.last_architecture_review`:
 
 ```console
 cd wiki
 git rev-parse HEAD > ../scripts/.last_architecture_review
 ```
 
-This marks the review as complete. Future diff gates will compare against this commit.
+Write the current app-repo `origin/main` commit hash to `scripts/.last_app_architecture_review`:
+
+```console
+cd <repo-root>
+git rev-parse origin/main > scripts/.last_app_architecture_review
+```
+
+This marks the review as complete. Future diff gates will compare against both commits.
 
 ### Step 10: Tidy
 

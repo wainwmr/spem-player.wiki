@@ -35,7 +35,7 @@ exits the method without checkpointing.
 At step 7 the method splits in two. The conflict gate's outcome routes to
 either `method-publish-merge.md` (no conflict, open the PR) or
 `method-publish-park.md` (conflict, push to fork and park). Both child
-methods end with `Return to your home branch` and `Retrospective`; the duplication
+methods end with `Repoint to detached origin/main` and `Retrospective`; the duplication
 is shallow (each tail is a single short step pointing at canonical
 patterns).
 
@@ -72,11 +72,11 @@ python ~/.local/bin/lock.py update <AGENT> --method publish --step "1 Detect mod
   git checkout <branch>
   ```
 
-  Accept either your home branch or the feature branch as the entry state. `work` and
-  `redo-pr` both end on your home branch with the feature branch retained locally
+  Accept either the detached rest point (detached at `origin/main`) or the feature branch as the entry state. `work` and
+  `redo-pr` both end detached at `origin/main` with the feature branch retained locally
   (preserving the "lock FREE implies workspace on your home branch" invariant);
   publish brings the feature branch back into the working tree here. A
-  direct user invocation of `publish` from your home branch is also valid. Any
+  direct user invocation of `publish` from the detached rest point is also valid. Any
   other branch on entry is a user mistake — report and ask.
 
 - Verify the feature branch is current with `origin/main`. Check
@@ -154,7 +154,7 @@ lock at step 12 before chaining here, so claim fresh:
    `gh issue edit <NNN> --repo wainwmr/spem-player --add-label "Vera"`
 4. `git push --force-with-lease origin <branch>` — push so the capable
    agent can fetch.
-5. `git checkout <AGENT>` — preserve the lock-FREE-on-home-branch invariant.
+5. `git checkout --detach origin/main` — preserve the lock-FREE-on-home-branch invariant.
 6. `python ~/.local/bin/lock.py release`
 7. Report: "Vera invoke for #<NNN>; not Vera-capable on `<AGENT>`. Ticket
    stays In Progress with the Vera label set. Resume with `publish <NNN>`
@@ -258,7 +258,7 @@ Step 7's conflict gate is read-only and operates on the local branch
 tip. No push is needed at this point — the origin push (if step 7 routes
 to merge) lives in `method-publish-merge.md` step 8a; the fork push (if
 it routes to park) lives in `method-publish-park.md` step 7b. The
-workspace stays on your home branch throughout step 7.
+workspace stays at its detached rest point throughout step 7.
 
 This split exists because publish step 6 used to push to origin
 unconditionally. When the conflict gate then found a conflict and routed
@@ -338,7 +338,7 @@ lock claim needed.
    e. Clean up the temp ref: `git update-ref -d "refs/tmp/r-<R_num>"`.
 
 4. **No conflicts after all Review PRs are checked.** The workspace is
-   still on your home branch from step 6 (no checkout in this step); proceed to
+   still at its detached rest point from step 6 (no checkout in this step); proceed to
    the decision below.
 
 Why `refs/tmp/r-<R_num>` instead of a feature-style branch?
@@ -353,7 +353,7 @@ After the procedure above completes (with or without a conflict found):
 
 - **No conflict found.** Continue with `method-publish-merge.md` — opens
   or updates the PR, verifies it, moves the board item to Review, and
-  runs the closing steps (Return to your home branch, Retrospective).
+  runs the closing steps (Repoint to detached origin/main, Retrospective).
 - **Conflict found** with PR_R. Continue with `method-publish-park.md` —
   pushes the candidate to fork, sets the `pr park` label, files a
   Workbench item naming the conflict, and runs the closing steps.
@@ -365,7 +365,7 @@ python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "6 Final
 ```
 
 Method chaining: invoke the chosen child method immediately. Do not pause
-or ask. The lock is FREE and the workspace is on your home branch at this boundary
+or ask. The lock is FREE and the workspace is at its detached rest point at this boundary
 (per step 6's release).
 
 ## After Mark merges

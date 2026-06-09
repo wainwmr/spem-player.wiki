@@ -278,15 +278,14 @@ subsequent ticket with the re-init form (`--step "8 Write tests"`, no
 python ~/.local/bin/lock.py update <AGENT> --method work --from-step "11 Review repo docs" --to-step "12 Commit"
 ```
 
-### 13. Return to your home branch
+### 13. Repoint to detached origin/main
 
 ```console
-git checkout <AGENT>
-python ~/.local/bin/lock.py update <AGENT> --method work --from-step "12 Commit" --to-step "13 Return home"
+git checkout --detach origin/main
+python ~/.local/bin/lock.py update <AGENT> --method work --from-step "12 Commit" --to-step "13 Repoint to rest"
 ```
 
-This step maintains the **workspace-on-home-branch between methods** invariant:
-when work ends, your worktree rests on your home branch (`<AGENT>`), so a
+This step leaves the worktree at its detached rest point (`origin/main`), so a
 post-compaction re-entry and the hand-off to `publish` both start from the
 expected place. The feature branch still exists locally with the commit on it;
 `publish` step 2 checks it out. (work held no lock, so there is nothing to
@@ -302,7 +301,7 @@ sentence on why now beats later. If the context is not warm, say so plainly;
 do not manufacture suggestions.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method work --from-step "13 Return home" --to-step "14 Bug-hunt opportunity"
+python ~/.local/bin/lock.py update <AGENT> --method work --from-step "13 Repoint to rest" --to-step "14 Bug-hunt opportunity"
 ```
 
 ### 15. Call publish

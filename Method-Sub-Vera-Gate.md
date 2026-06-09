@@ -239,7 +239,7 @@ python ~/.local/bin/lock.py claim <AGENT> <branch> --method sub-vera-gate --step
 git checkout <branch>
 git add VERA-NNN-ORIGINAL.md
 git commit -m "chore: add Vera original report for #NNN (cycle K)"
-git checkout <AGENT>
+git checkout --detach origin/main
 python ~/.local/bin/lock.py release
 ```
 
@@ -264,7 +264,7 @@ python ~/.local/bin/lock.py claim <AGENT> <branch> --method sub-vera-gate --step
 git checkout <branch>
 git add VERA-NNN.md
 git commit -m "chore: add Vera synthesis stub for #NNN (cycle K)"
-git checkout <AGENT>
+git checkout --detach origin/main
 python ~/.local/bin/lock.py release
 ```
 
@@ -275,8 +275,8 @@ python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "2
 ```
 
 The `git checkout <branch>` at the start re-enters the feature branch (the
-calling agent left the workspace on your home branch per the lock-FREE invariant),
-and the `git checkout <AGENT>` at the end returns to it before the release.
+calling agent left the workspace detached at `origin/main` per the lock-FREE invariant),
+and the `git checkout --detach origin/main` at the end returns to it before the release.
 The same pattern is used on every subsequent claim within this method.
 
 Report a summary to the user: total findings by severity.
@@ -351,7 +351,7 @@ For each finding with status `open`, one at a time, labelled NNN-NN:
    git checkout <branch>
    git add VERA-NNN.md
    git commit -m "chore: update Vera synthesis for #NNN (cycle K)"
-   git checkout <AGENT>
+   git checkout --detach origin/main
    python ~/.local/bin/lock.py release
    ```
 
@@ -393,7 +393,7 @@ Claim the lock, commit, and release:
 python ~/.local/bin/lock.py claim <AGENT> <branch> --method sub-vera-gate --step "5c Commit fix"
 git add <changed-files>
 git commit -m "fix: <short description> (Vera NNN-NN)"
-git checkout <AGENT>
+git checkout --detach origin/main
 python ~/.local/bin/lock.py release
 ```
 
@@ -413,7 +413,7 @@ python ~/.local/bin/lock.py claim <AGENT> <branch> --method sub-vera-gate --step
 git checkout <branch>
 git add VERA-NNN.md
 git commit -m "chore: update Vera synthesis for #NNN (cycle K)"
-git checkout <AGENT>
+git checkout --detach origin/main
 python ~/.local/bin/lock.py release
 ```
 
@@ -443,7 +443,7 @@ on the current branch tip.
   git checkout <branch>
   git add VERA-NNN.md
   git commit -m "chore: update Vera synthesis for #NNN (cycle K)"
-  git checkout <AGENT>
+  git checkout --detach origin/main
   python ~/.local/bin/lock.py release
   ```
 
@@ -494,7 +494,7 @@ python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "5
    git checkout <branch>
    git rm VERA-NNN.md VERA-NNN-ORIGINAL.md
    git commit -m "chore: Vera gate passed for #NNN (cycle K)"
-   git checkout <AGENT>
+   git checkout --detach origin/main
    python ~/.local/bin/lock.py release
    ```
 
@@ -517,7 +517,7 @@ python ~/.local/bin/lock.py claim <AGENT> <branch> --method sub-vera-gate --step
 git checkout <branch>
 git reset --soft "$(git merge-base origin/main HEAD)"
 git commit -m "<clean conventional-commit message for the ticket>"
-git checkout <AGENT>
+git checkout --detach origin/main
 python ~/.local/bin/lock.py release
 ```
 

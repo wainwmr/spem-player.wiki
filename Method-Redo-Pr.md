@@ -186,22 +186,22 @@ the edits uncommitted — 6e commits them with the code. If nothing maps, record
 python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "6c Full CI" --to-step "6d Review repo docs"
 ```
 
-#### 6e. Commit + return to your home branch
+#### 6e. Commit + repoint to detached origin/main
 
 New commits on top — do not amend pushed commits. One commit per
 coherent thought; a `fix:` or `refactor:` prefix, imperative mood. Each push
 to the open PR runs the full CI workflows (a `test` run and the Netlify
 preview deploy), so don't push partial work yourself — let `publish` make the
-single push once the rework is complete. After the final commit, return the
-workspace to your home branch (a local checkout — no lock):
+single push once the rework is complete. After the final commit, repoint the
+workspace to its detached rest point (a local checkout — no lock):
 
 ```console
-git checkout <AGENT>
+git checkout --detach origin/main
 ```
 
-The checkout-home-branch step preserves the invariant that the workspace is on
-your home branch between methods, so the next method — whether this agent's own
-`publish` step or an unrelated peer — arrives on a clean home branch. `publish`
+The repoint step leaves the workspace at its detached rest point (`origin/main`)
+between methods, so the next method — whether this agent's own
+`publish` step or an unrelated peer — arrives at a clean rest point. `publish`
 step 2 will check the feature branch back out.
 
 ```console

@@ -58,17 +58,17 @@ the completed step (re-init entry — 7b is this method's first step):
 python ~/.local/bin/lock.py update <AGENT> --method publish-park --step "7b Park on conflict"
 ```
 
-### 11. Return to your home branch
+### 11. Repoint to detached origin/main
 
-A local checkout in your own worktree needs no lock (P2). Return home, then
-checkpoint:
+A local checkout in your own worktree needs no lock (P2). Repoint to the
+detached rest point, then checkpoint:
 
 ```console
-git checkout <AGENT>
-python ~/.local/bin/lock.py update <AGENT> --method publish-park --from-step "7b Park on conflict" --to-step "11 Return to your home branch"
+git checkout --detach origin/main
+python ~/.local/bin/lock.py update <AGENT> --method publish-park --from-step "7b Park on conflict" --to-step "11 Repoint to detached origin/main"
 ```
 
-Restores the workspace-on-home-branch invariant before the retrospective.
+Restores the detached rest point before the retrospective.
 
 ### 12. Retrospective
 
@@ -87,5 +87,5 @@ the PR rejected — a one-off or a recurring class? Does the class warrant a
 preventive change? Record the answer; file only if a change is warranted.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method publish-park --from-step "11 Return to your home branch" --to-step "12 Retrospective"
+python ~/.local/bin/lock.py update <AGENT> --method publish-park --from-step "11 Repoint to detached origin/main" --to-step "12 Retrospective"
 ```
