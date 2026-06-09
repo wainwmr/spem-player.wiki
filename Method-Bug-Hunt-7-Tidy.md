@@ -148,7 +148,31 @@ Probe cleanup, session file cleanup, Workbench gap items, and Bob post-mortem.
    If context is worth exploiting, suggest up to three targets. For each: the
    target, one sentence on why now beats later, and when it was last run.
 
-8. Update HANDOVER.
+8. Closing report to user.
+
+   When reporting hunt results to the user, state the disposition of every
+   finding explicitly. Do not use "new findings" without qualification — it
+   is ambiguous between "I have documented these" and "I have fixed these".
+
+   Use this structure:
+
+   - **Documented in refactor report** — new findings added to
+     `wiki/refactor-<target>.md` for future work. These are not yet actioned.
+   - **Confirmed pre-existing** — findings that matched an existing refactor
+     item or ticket and were verified unchanged.
+   - **Actioned this session** — only for tooling bugs or process fixes
+     actually applied during the hunt. Code refactors and user-facing bugs
+     are never actioned during bug hunt; they are documented for future work.
+
+   Example:
+
+   ```text
+   Refactor items: 8 (2 new and documented in the refactor report,
+   5 pre-existing confirmed unchanged, 1 refined with probe evidence)
+   Bugs: 0
+   ```
+
+9. Update HANDOVER.
 
    In the Tidy block, fill in:
 

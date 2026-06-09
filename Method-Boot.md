@@ -19,7 +19,28 @@ agent name.
 
 ## Steps
 
-1. Read the following **in full, not as a reference**.
+1. Refresh the resting tree.
+
+   Before reading any tracked source, repoint a **resting** worktree onto a
+   fresh snapshot of `origin/main`, so boot never reads stale home-branch
+   source. This is a hard gate, not a courtesy: repoint **ONLY** if the working
+   tree is clean **and** HEAD is not ahead of `origin/main` **and** HEAD is
+   detached or on a home branch. If a feature branch is checked out, the tree is
+   dirty, or HEAD is ahead, **do NOT repoint** — that worktree is mid-work and
+   `resume`/`work` owns its HEAD.
+
+   The helper enforces the predicate (and degrades gracefully if the fetch
+   fails, so being offline never blocks boot):
+
+   ```console
+   python ~/.local/bin/boot_refresh.py
+   ```
+
+   Report its one line: `repointed` means you booted onto detached `origin/main`;
+   `mid-work` means HEAD was left as-is for `resume`. Continue boot regardless of
+   the outcome — a refresh problem never aborts boot.
+
+2. Read the following **in full, not as a reference**.
 
    If `./AGENTS.md` does not exist, bail — this method cannot run without it.
 
@@ -27,7 +48,7 @@ agent name.
    - `~/.kimi/skills/user/SKILL.md`
    - `~/.kimi/skills/ai-coach/SKILL.md` (Clive)
 
-2. If the current working directory contains `spem`, read the following Spem-specific documents **in full**.
+3. If the current working directory contains `spem`, read the following Spem-specific documents **in full**.
 
    - `~/Spem/AGENTS-LOCAL.md`
    - `tests-local/ARCH.md`
@@ -37,7 +58,7 @@ agent name.
    - `~/.kimi/skills/arch-coach/SKILL.md` (Archie)
    - `~/.kimi/skills/agents-coach/SKILL.md` (Aggie)
 
-3. Check for configured MCP servers, plug-ins and agents
+4. Check for configured MCP servers, plug-ins and agents
 
    - Report which are installed and available.
    - Give a one-line summary of what each does.
@@ -54,7 +75,7 @@ agent name.
      Exit 0: run `python ~/.local/bin/reinject_telegram_diaglog.py --quiet`.
      Exit non-zero (or no matrix): skip silently.
 
-4. Load the Telegram comms skill (TELE only).
+5. Load the Telegram comms skill (TELE only).
 
    The Telegram-hosting agent has operating rules — channel etiquette, the
    typing cue, the context-usage marker, reticence with Mark in the group —
@@ -66,19 +87,23 @@ agent name.
    ```
 
    Exit 0: read `.claude/skills/telegram-comms/SKILL.md` **in full** (as with
-   the skills in step 2) and follow it for the session. Exit non-zero (or no
+   the skills in step 3) and follow it for the session. Exit non-zero (or no
    matrix): skip silently.
 
-5. Check stored credentials for external services.
+6. Check stored credentials for external services.
 
    - On Windows: query the Windows Credential Manager via `git credential fill`.
    - Report what tokens are available (e.g. GitHub PAT for which user).
 
-6. Check whether the workspace is a git repo.
+7. Check whether the workspace is a git repo.
 
-   - Report repo name, current branch, and origin.
+   - Report repo name and origin.
+   - Report the HEAD state explicitly: `detached@<sha> (origin/main)` when at
+     rest, or the feature-branch name when mid-work. Keep **detached** visible —
+     it reads as "a snapshot of `origin/main`, verify me", which is the point of
+     resting detached rather than on a named home branch.
 
-7. Copilot compaction-tracking initialisation.
+8. Copilot compaction-tracking initialisation.
 
    If you are COPILOT, run `python ~/.local/bin/compaction_check.py --init`.
    The first line of output is the 16-character secret; remember it in
@@ -87,7 +112,7 @@ agent name.
 
    If you are not COPILOT, skip this step.
 
-8. Read your own handover file. Read another agent's only for a deliberate
+9. Read your own handover file. Read another agent's only for a deliberate
    handoff or recovery, never as your own state. Your files:
 
    - CLAUDE   → `temp/HANDOVER-CLAUDE.md`
@@ -103,45 +128,45 @@ agent name.
      pop-reminder. Read-if-exists: a no-op where there is no work-stack. See
      `tests-local/method-stack.md`.
 
-9. Session history awareness.
+10. Session history awareness.
 
-   Orient yourself on what has happened across the agents working in this
-   project **since your last boot**. Read the prompts and responses (not
-   thinking, not tool calls) from all agents, filtered to the current project.
+    Orient yourself on what has happened across the agents working in this
+    project **since your last boot**. Read the prompts and responses (not
+    thinking, not tool calls) from all agents, filtered to the current project.
 
-   The window starts at your own last-boot watermark, floored at 05:00 the
-   previous day — so a first boot or a long gap still shows the familiar
-   window and never dumps weeks. `boot_marker.py` holds the per-agent
-   watermark; `session_summary.py` does the read:
+    The window starts at your own last-boot watermark, floored at 05:00 the
+    previous day — so a first boot or a long gap still shows the familiar
+    window and never dumps weeks. `boot_marker.py` holds the per-agent
+    watermark; `session_summary.py` does the read:
 
-   ```console
-   # Bash
-   marker=$(python ~/.local/bin/boot_marker.py read <AGENT>)
-   python ~/.local/bin/session_summary.py --start "$marker"
+    ```console
+    # Bash
+    marker=$(python ~/.local/bin/boot_marker.py read <AGENT>)
+    python ~/.local/bin/session_summary.py --start "$marker"
 
-   # PowerShell
-   $marker = python $env:USERPROFILE/.local/bin/boot_marker.py read <AGENT>
-   python $env:USERPROFILE/.local/bin/session_summary.py --start $marker
-   ```
+    # PowerShell
+    $marker = python $env:USERPROFILE/.local/bin/boot_marker.py read <AGENT>
+    python $env:USERPROFILE/.local/bin/session_summary.py --start $marker
+    ```
 
-   Read the summary to orient yourself; do not reproduce it in your reply.
-   Then say, in a sentence or so, what happened in that period. What is
-   worth mentioning, and how you put it, is your call.
+    Read the summary to orient yourself; do not reproduce it in your reply.
+    Then say, in a sentence or so, what happened in that period. What is
+    worth mentioning, and how you put it, is your call.
 
-   Only **after** you have produced the summary, advance your watermark so the
-   next boot starts from here. Advance-last is deliberate: if boot fails before
-   this point the watermark is untouched and the window simply re-shows.
+    Only **after** you have produced the summary, advance your watermark so the
+    next boot starts from here. Advance-last is deliberate: if boot fails before
+    this point the watermark is untouched and the window simply re-shows.
 
-   ```console
-   python ~/.local/bin/boot_marker.py bump <AGENT>
-   ```
+    ```console
+    python ~/.local/bin/boot_marker.py bump <AGENT>
+    ```
 
-   (The watermark above fixes the *window*; *coverage* — gathering the whole
-   project family across all agent identities — is now handled by
-   `session_summary.py` via `session_parse.py`'s family helpers and the
-   `actual-agent` identity→format map (Workbench Item #341).)
+    (The watermark above fixes the *window*; *coverage* — gathering the whole
+    project family across all agent identities — is now handled by
+    `session_summary.py` via `session_parse.py`'s family helpers and the
+    `actual-agent` identity→format map (Workbench Item #341).)
 
-10. If a handover was found: reconcile it against the session log.
+11. If a handover was found: reconcile it against the session log.
     Run `recover_extract.py` in default compaction audit mode to find the
     last compaction boundary, go back a few prompts until you get a clear
     idea of what was going on and the goals at the time.
@@ -167,9 +192,9 @@ agent name.
     next action, and any flags. Do not begin execution of any of the tasks
     mentioned until the user has given explicit instruction to proceed.
 
-11. Report briefly.
+12. Report briefly.
 
-    - Summarise findings from steps 3–6 and 9–10 in one or two sentences per
+    - Summarise findings from steps 4–7 and 10–11 in one or two sentences per
       check.
 
     - Expand only if something requires attention.
@@ -209,6 +234,6 @@ agent name.
       Exit non-zero (or no matrix): skip silently.
 
     - **Self-check before handing back:** the boot report has two
-      required sections — the environment summary (steps 3–6) and the
-      session-history block (step 9). Verify both are present before
+      required sections — the environment summary (steps 4–7) and the
+      session-history block (step 10). Verify both are present before
       declaring boot done.

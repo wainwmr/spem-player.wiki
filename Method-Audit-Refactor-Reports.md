@@ -85,8 +85,9 @@ list.
 
 5. Update `tests-local/bughunt-stats.json`.
 
-   Keyed by report filename (e.g. `"refactor-buildScores.mjs.md"`). Write or
-   update each entry:
+   Keyed by **target name** (e.g. `"build/buildScores.mjs"`) — the same key the
+   consumer (`rerank_bughunt.py`, `stats.get(target)`) and ARCH use, **not** the
+   report filename. Write or update each entry:
 
    ```json
    {
@@ -118,11 +119,11 @@ list.
    cd wiki && git add -A && git commit -m "audit: add Summary blocks to refactor reports" && git push
    ```
 
-8. Commit `bughunt-stats.json` to the Spem repo.
+8. Back up `bughunt-stats.json`.
 
-   ```console
-   git add tests-local/bughunt-stats.json && git commit -m "chore: add bughunt-stats.json"
-   ```
+   `tests-local/` is git-excluded in the Spem repo (`.git/info/exclude`), so the
+   file is not committed there. It is backed up to spem-tools by `sync_tools.py`
+   (run at `bye`); no explicit commit step is needed here.
 
 9. Report.
 

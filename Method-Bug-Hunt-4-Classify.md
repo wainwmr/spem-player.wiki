@@ -19,6 +19,13 @@ For each finding from the analyse step:
 
 3. Record the outcome line (`isitabug(<target>): <outcome> — <pointer>`).
 
+> **fixnow boundary.** `fixnow` is for process or tooling problems discovered
+> during non-bug-hunt tasks (`AGENTS-LOCAL.md` § Fix small things now). Bug hunt
+> findings are code or test quality issues in the repo. Route them through
+> `isitabug` only: refactors to the refactor report, bugs to board tickets. Do
+> not route bug hunt code findings through `fixnow`. The only exception is a
+> tooling bug in the test harness or CI configuration itself.
+
 ### 2. Aggregate outcomes
 
 Count by outcome for the HANDOVER Findings block:
