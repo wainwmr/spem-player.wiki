@@ -1,17 +1,17 @@
 # refactor-canvas.test.ts.md
 
 - **Generated:** 2026-05-18 17:08 UTC
-- **Updated:** 2026-05-21 19:10 UTC
-- **Commit:** 451ee0e
+- **Updated:** 2026-06-09 17:25 UTC
+- **Commit:** 2f6aa2e
 - **Scope:** src/test/canvas.test.ts
-- **Target file hash:** c983d7f6693f27f301b1f4c252dbd2af8322882bff68c376255c5b2f34a29ab1
+- **Target file hash:** 21bebc216a8245f08e884d83802ab5fad1b7ecf572376e074b8ef7120b97e9f3
 
 ## Summary
 
-- Refactor items: 6
+- Refactor items: 8
 - Investigation items: 0
 - Bugs filed: 0
-- Audited: 2026-05-29
+- Audited: 2026-06-09
 
 ## File-level summary
 
@@ -65,11 +65,15 @@ None. File parses cleanly.
 ## Refactor items
 
 1. canvas.test.ts:14 `var canvas` — uses `var` instead of `let`.
-2. canvas.test.ts:20 `await new Promise((r) => setTimeout(r, 500))` — arbitrary 500ms delay in `beforeAll`; fragile under load. Replace with deterministic wait for `connectedCallback` completion.
+2. canvas.test.ts:12 `await new Promise((r) => setTimeout(r, 500))` — arbitrary 500ms delay in `beforeAll`. Probe (2026-06-09) proved all 24 tests pass with 0ms delay; the wait is dead weight. Remove entirely or replace with a deterministic wait for `connectedCallback` completion if a microtask is still needed.
 3. canvas.test.ts:40-47 `dict.splice(0)` / `push(...savedDict)` — mutates global `dict`/`ranges` directly; relies on Vitest module isolation. Use a sandboxed element or mock instead.
 4. canvas.test.ts:122-128 `seek()` forward test — weak assertions (`>= 0`, `<= barCount`) do not verify the seek actually finds a section change. Assert the exact expected bar.
 5. canvas.test.ts:28 vs :30 — inconsistent assertion style (`toBeNull()` vs `not.toBe(null)`).
-6. Extract duplicated `getBoundingClientRect` mock (used 6 times) into a test helper.
+6. Extract duplicated `getBoundingClientRect` mock (used 10 times) into a test helper.
+
+7. canvas.test.ts:21 `console.log(canvas?.innerHTML)` — leftover debug output in test. Remove.
+
+8. canvas.test.ts:31-37 `draw() early returns when dict/ranges are empty` — test name is misleading. The comment correctly notes it exercises the `!this.canvas` guard (element not in DOM), not the `ranges.length === 0` guard. Rename the test or add a dedicated test that exercises the `ranges.length === 0` branch with a canvas present.
 
 ## Investigation items
 
