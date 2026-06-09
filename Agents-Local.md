@@ -779,11 +779,13 @@ See `tests-local/ARCH.md` § Ecosystems for the canonical agent list.
 Your worktree is yours alone — checkouts, rebases, and edits here never
 collide with another agent. The lock guards shared state only — pushes to
 origin, the board, shared backups. Local work needs no lock. Between
-methods, rest on your home branch, not `main` — `main` lives
-only in the bare repo. Claim the lock around the shared change itself and
+methods, rest on a **detached HEAD at `origin/main`**, not a named branch —
+`main` itself lives only in the bare repo, and the worktree is a snapshot of it.
+Boot repoints this (fetch + `git checkout --detach origin/main`) so a resting
+tree never drifts. Claim the lock around the shared change itself and
 release it immediately after — never hold it across local work. Feature
-commits go on a branch off `origin/main`; never commit to your home
-branch — it is a guardrail you rest on, not a place you work.
+commits go on a branch off `origin/main`; never commit while detached at rest —
+a detached commit is on no branch and is lost at the next repoint.
 
 For the system-level mechanism design (lock file schema, atomicity,
 queue contention model), see [`tests-local/ARCH.md`](tests-local/ARCH.md)
@@ -795,8 +797,8 @@ queue contention model), see [`tests-local/ARCH.md`](tests-local/ARCH.md)
   a workspace mutation; release immediately after. No method holds the
   lock across a stop, a yield, a handoff, or a user-input wait.
 
-- **Lock-FREE-on-home-branch between methods.** Every method ends with the
-  lock released and the workspace on your home branch. The next method claims
+- **Lock-FREE-at-rest between methods.** Every method ends with the
+  lock released and the workspace detached at `origin/main`. The next method claims
   fresh. Skipping the release deadlocks the next claim (same agent on
   both sides queues against itself).
 
@@ -849,7 +851,7 @@ Arguments:
   set its own timeout to **at least 300s** (see Shell timeout below).
 
 On success the claim reports two deltas: the global delta since the
-last release across all agents (the workspace-FREE-on-home-branch invariant
+last release across all agents (the workspace-FREE-at-rest invariant
 check), and the agent's personal delta since its own last release
 (resume-point check).
 
@@ -934,7 +936,7 @@ The call does up to three things at once:
 
 The update is always an in-place rewrite; it does **not** hand the lock over. A
 queued peer waits for your natural release, not for an `update`. To yield the
-workspace mid-method, run `pause-work` (commit WIP, return to your home branch,
+workspace mid-method, run `pause-work` (commit WIP, repoint to detached `origin/main`,
 release) — the explicit, safe handover.
 
 Only the lock-holder may rewrite the lock's `step`; a non-holder `update`
@@ -1051,7 +1053,7 @@ be nested-helper "lock borrowing" — simpler model, no special API.
 ### Lock-waiting protocol
 
 When `lock.py claim` blocks, **claim and wait**. The methods are
-designed to yield (waiter queue, lock-FREE-on-home-branch-between-methods,
+designed to yield (waiter queue, lock-FREE-at-rest-between-methods,
 `pause-work`). The peer will release.
 
 **Do — narrate the wait.** `lock.py claim` prints periodic status
@@ -1149,8 +1151,8 @@ KIMI queued, waiting 3m12s; you are on step '<your step>'.
 ### Yield-safe working practices
 
 There is no auto-yield: to hand the workspace to a peer mid-method you
-run `pause-work`, which commits your work-in-progress before returning
-to your home branch and releasing. The practices below keep the rest of your work
+run `pause-work`, which commits your work-in-progress before repointing
+to detached `origin/main` and releasing. The practices below keep the rest of your work
 (scratch files, running processes, build artifacts) in the right places
 so a `pause-work`, or a plain release between methods, does not surprise
 you or the peer.
@@ -1320,7 +1322,7 @@ agent-instruction files keep the direct-to-Clive rule above.
 Git-tracked source changes are worked through the ticket flow, never freehand. A
 change needs a board ticket — create it with the `ticket` method
 (`tests-local/method-ticket.md`), not by hand — and runs on a feature branch,
-never your home branch (see § Workspace coordination). `work` / `redo-pr` own the
+never the detached rest point (see § Workspace coordination). `work` / `redo-pr` own the
 branch and link the ticket (`Fixes #NNN` / `See #NNN`); investigations
 (`method-investigate.md`) are read-only and never edit source — a fix an
 investigation reveals is a separate `work` task on its own branch.
@@ -1372,7 +1374,7 @@ pause work
 ```
 
 Suspend an active work session: commit any uncommitted changes as a WIP
-save point, return to your home branch, and release the workspace lock. See
+save point, repoint to detached `origin/main`, and release the workspace lock. See
 `tests-local/method-pause-work.md`.
 
 ```text

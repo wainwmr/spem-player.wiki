@@ -16,7 +16,7 @@ deviation on the ticket.
 post-compaction session can resume. The handover is memory, not a gate — do
 not wait on it.
 
-`work` holds **no workspace lock**. It starts on your home branch, branches off
+`work` holds **no workspace lock**. It starts from the detached rest point, branches off
 `origin/main`, and runs entirely in your own worktree: branch creation writes a
 uniquely-named ref (no collision), the board move is item-scoped (no collision),
 and the tests, code, and commit are all local. The one genuinely shared
@@ -54,11 +54,12 @@ allowed, so a failure leaves you free to retry, never stuck.
 
 ### 1. Pre-flight
 
-- `git status --short` must be clean; `git branch --show-current` is expected
-  to be your home branch (`<AGENT>`). Expected git state: on your home branch,
-  clean, possibly behind `origin/main`. On any mismatch — a feature branch, a
-  dirty tree, or your home branch ahead of `origin/main` — report what was
-  expected against what was found, and ask the user.
+- `git status --short` must be clean; `git rev-parse --abbrev-ref HEAD` is
+  expected to print `HEAD` (detached at `origin/main`). Expected git state:
+  detached at the `origin/main` rest point, clean, possibly behind a freshly
+  fetched `origin/main`. On any mismatch — a feature branch, a dirty tree, or
+  HEAD ahead of `origin/main` — report what was expected against what was
+  found, and ask the user.
 
 - Verify the `origin` and `fork` remotes exist.
 

@@ -219,4 +219,4 @@ python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "6e Comm
 
 Hand to `method-publish.md`. It detects redo-pr mode, runs the Vera gate if
 the `Vera` label is set, updates the PR, posts the review-response comment,
-and returns to your home branch.
+and repoints to the detached rest point.

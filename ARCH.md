@@ -63,8 +63,8 @@ genuine skips.
 Claim the workspace lock immediately before mutating; release immediately
 after. No method holds the lock across a stop, a yield, a handoff, or a
 user-input wait. **Between methods the lock is free and the workspace is
-on your home branch** — every method ends in that state and every method claims
-fresh. The queue, `pause-work`, lock-FREE-on-home-branch-between-methods, and
+detached at `origin/main`** — every method ends in that state, boot repoints it,
+and every method claims fresh. The queue, `pause-work`, lock-FREE-at-rest-between-methods, and
 the unified-claim auto-release on same-agent re-claim make this
 discipline cheap and recoverable; they do not replace it.
 
@@ -239,7 +239,7 @@ The local tooling has two organising axes. **Functional groups** (vertical) foll
   (`spem-copilot`), **VERA** (`spem-vera`), **TELE**
   (`spem-tele`), and **ZIMI** (`spem-zimi`). See `~/.local/share/agents/capabilities.json` for the
   per-agent capability matrix. Each worktree is isolated; each agent
-  rests on its own home branch between methods. Coordination is via the
+  rests detached at `origin/main` between methods (boot repoints it). Coordination is via the
   workspace lock and the method files. TELE is already live
   handling the channel ahead of the full restructure (see
   `tests-local/plan-worktree-restructure.md` P8c). TELE carries one
@@ -855,7 +855,7 @@ The holder does not yield to queued peers mid-method; `update --step`
 is an in-place label update, not a handover. A queued peer waits for the
 holder's natural release (between methods the lock is always free, and
 holds are short). To hand over before a method ends, the holder runs
-`pause-work` (commit WIP, return to your home branch, release); the peer at the
+`pause-work` (commit WIP, repoint to detached `origin/main`, release); the peer at the
 head of the queue then claims on its next poll. Long phases (`npm run
 ci`, the Vera toolkit run, a slow `git push`) therefore hold the lock
 for their full duration, which is why holds are kept short and the
@@ -865,7 +865,7 @@ timeout sits at 290s.
 
 There is no auto-yield. A mid-method handover is `pause-work`, which
 **commits** the holder's tracked work to its feature branch before
-returning to your home branch and releasing, so tracked source survives as a
+repointing to detached `origin/main` and releasing, so tracked source survives as a
 commit, not a stash. Several things still differ between agents even with
 separate worktrees, and a handover does not reconcile them:
 
@@ -933,7 +933,7 @@ Control).
   handoff to another method.
 - **Run claims in the foreground.** The blocking wait *is* the lock's
   safety: a background claim returns immediately, so the agent can march
-  on without actually holding the lock (onto your home branch, or a peer's branch).
+  on without actually holding the lock (onto the detached rest point, or a peer's branch).
   A foreground claim holds the agent until the lock is genuinely granted.
   Keep `--timeout` at the 290s default; it is uniform across agents (the
   tightest shell, Kimi's, caps at 300s, and 290 resolves cleanly under
@@ -1084,7 +1084,7 @@ debatable / wrong), consult Bob, prepare the branch, implement, then hand to
 publish. It releases the lock before handing over.
 
 **Pause / Resume** (`method-pause-work.md`, `method-resume.md`) — `pause work`
-suspends a session: commit any WIP, check out your home branch, release the lock.
+suspends a session: commit any WIP, repoint to detached `origin/main`, release the lock.
 `resume NNN` returns: claim the lock, check out the branch for `NNN`, and
 report whether to continue `work`, run `redo-pr`, or run `publish`.
 

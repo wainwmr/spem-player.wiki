@@ -4,10 +4,10 @@ publish-park
 
 Continuation of `method-publish.md` on the conflict path. Pushes the
 candidate branch to fork, sets the `pr park` label, files a Workbench
-item naming the blocking PR, then closes out with Return-to-home-branch and
-Retrospective.
+item naming the blocking PR, then closes out with the Repoint and Retrospective
+steps.
 
-Entry preconditions: lock FREE, workspace on your home branch (per publish step 7's
+Entry preconditions: lock FREE, workspace at its detached rest point (per publish step 7's
 exit state). For the parking concept, evolution, and unparking lifecycle
 see ARCH.md § PR parking lifecycle.
 
@@ -45,7 +45,7 @@ re-run it.
 
   Confirm the claim succeeded (exit 0; on exit 5 retry) before the push. The
   `git push` names the branch explicitly; no checkout needed. The
-  workspace stays on your home branch.
+  workspace stays at its detached rest point.
 
 - Add the `pr park` label to the candidate's ticket:
   `gh issue edit <NNN> --add-label "pr park" --repo wainwmr/spem-player`.

@@ -67,3 +67,10 @@ From real coordination failures and wins:
 - **Your value-add is interpretation against the goal, not relay or re-checking.**
   The human can read the agent's output too; what only the coordinator adds is
   reading it and saying how it moves what we are trying to achieve. Lead with that.
+- **Don't parallelise shared-state edits — serialise by domain.** Tasks that mutate
+  the same shared resource (method files, wiki/archidocs, the board, `~/.local/bin`)
+  contend on the one workspace lock; they cannot truly run at once, so fanning
+  several out just thrashes the queue and they hog. Run one editor per shared-resource
+  domain at a time, and keep genuine parallelism for **lock-free** work —
+  investigations, `temp/` drafting, feature-branch code, bug-hunt analysis. Contention
+  you see is usually a dispatch you should not have made.

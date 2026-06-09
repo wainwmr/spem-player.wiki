@@ -2,8 +2,8 @@
 pause work
 ```
 
-Suspend an active work session: commit any work in progress, return to
-your home branch, and release the workspace lock. Return later with the `resume`
+Suspend an active work session: commit any work in progress, repoint to
+the detached rest point, and release the workspace lock. Return later with the `resume`
 command.
 
 ## Steps

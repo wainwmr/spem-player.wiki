@@ -33,7 +33,7 @@ push rejected), do **not** run its checkpoint. Fix and re-run, or skip to the
 next PR and revisit later.
 
 **Lockless local steps.** Fetch, branch inspection, checkout, rebase, squash,
-commit drop, and returning home are local work in your isolated worktree and
+commit drop, and repointing to the detached rest point are local work in your isolated worktree and
 need no lock.
 
 ## Steps
@@ -48,29 +48,30 @@ need no lock.
   python ~/.local/bin/lock.py status
   ```
 
-- Confirm you are on your home branch (`<AGENT>`): `git branch --show-current`.
+- Confirm you are at rest (detached at `origin/main`): `git rev-parse --abbrev-ref HEAD` prints `HEAD`.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --step "0 Pre-flight"
 ```
 
-### 1. Fetch and fast-forward your home branch
+### 1. Fetch and repoint the detached rest point
 
 ```console
 git fetch origin
-git merge --ff-only origin/main
+git checkout --detach origin/main
 ```
 
-`git fetch` updates the remote-tracking ref (`origin/main`) but does **not**
-move your home branch. Fast-forwarding your home branch to `origin/main`
-keeps it current, so any tooling that reads it sees fresh state rather than
-stale data. The `--ff-only` flag refuses any non-fast-forward, guarding
-against accidentally merging local work onto your home branch.
+`git fetch` updates the remote-tracking ref (`origin/main`); `git checkout
+--detach origin/main` repoints your detached rest HEAD onto the fresh
+snapshot, so any tooling that reads the worktree sees current state rather
+than stale data. There is no home branch to advance — at rest the worktree
+*is* `origin/main` — and the clean-tree check in step 0 guarantees no local
+work is at risk.
 
 Do not proceed to branch inspection until both commands are complete.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "0 Pre-flight" --to-step "1 Fetch and fast-forward"
+python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "0 Pre-flight" --to-step "1 Fetch and repoint"
 ```
 
 ### 2. Identify target PR(s)
@@ -101,7 +102,7 @@ Present the candidate list to the user for confirmation before proceeding.
 Do not rebase any PR without explicit user confirmation.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "1 Fetch and fast-forward" --to-step "2 Identify target PRs"
+python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "1 Fetch and repoint" --to-step "2 Identify target PRs"
 ```
 
 ### 3. For each target PR (in order)
@@ -229,10 +230,10 @@ python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "3c Sq
 (If squash was skipped, use whichever of 3d or 3e ran instead:
 `--from-step "3d Drop commit <branch>"` or `--from-step "3e Rebase <branch>"`.)
 
-#### 3g. Return to your home branch and yield
+#### 3g. Repoint to detached origin/main and yield
 
 ```console
-git checkout <AGENT>
+git checkout --detach origin/main
 ```
 
 If the rebase in 3c, 3d, or 3e failed, use the re-init form (the rebase step
@@ -252,22 +253,22 @@ If a queued peer is waiting and the remaining PRs will take a while,
 the queue-pressure line is your cue to `pause-work`. Then proceed to the
 next PR.
 
-### 4. Confirm on your home branch
+### 4. Confirm at rest
 
-Verify you are on your home branch (`git branch --show-current`). Step 3g returns to
-your home branch (`<AGENT>`) after each PR, so this should always be true. If not, run
-`git checkout <AGENT>`.
+Verify you are detached at `origin/main` (`git rev-parse --abbrev-ref HEAD` prints `HEAD`). Step 3g repoints to
+detached `origin/main` after each PR, so this should always be true. If not, run
+`git checkout --detach origin/main`.
 
 If step 3 ran (PRs were processed):
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "3g Next PR" --to-step "4 Confirm home branch"
+python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "3g Next PR" --to-step "4 Confirm at rest"
 ```
 
 If no PRs were confirmed (step 3 did not run):
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --step "4 Confirm home branch"
+python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --step "4 Confirm at rest"
 ```
 
 ### 5. Report
@@ -290,7 +291,7 @@ Report:
 - Any PRs skipped because Mark appeared active.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "4 Confirm home branch" --to-step "5 Report"
+python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "4 Confirm at rest" --to-step "5 Report"
 ```
 
 ## Error handling

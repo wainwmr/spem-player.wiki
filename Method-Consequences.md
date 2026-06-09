@@ -64,7 +64,7 @@ git fetch origin
 git tag -l seen
 ```
 
-Expected state: clean working tree on your home branch (`<AGENT>`). If `seen` is absent, go to
+Expected state: clean working tree, detached at `origin/main`. If `seen` is absent, go to
 step 1a. Otherwise check the range is non-empty:
 
 ```console

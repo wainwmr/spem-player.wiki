@@ -214,7 +214,7 @@ reviewer reads it via a **ref-based local diff**: `git diff origin/main...<branc
 and `git show <branch>:<file>`. **Do not use `gh pr diff`**: in redo-pr mode the
 fixes are not pushed until publish-merge (after the gate), so `gh pr diff` reflects
 the stale PR head and the gate would review the wrong code. The ref-based form is
-correct whether the workspace is on your home branch or the branch.
+correct whether the workspace is at its detached rest point or the branch.
 
 Collect each reviewer as it returns, and apply the **15-minute batch cap**
 (`AGENTS-LOCAL.md` § Cap parallel subagent batches): `TaskStop` any reviewer still

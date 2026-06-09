@@ -26,7 +26,7 @@ Three optional pre-steps run in order before the gather when their flag is
 set (`--update-status` and `--rerank` mutate; `--sync` is read-only):
 
 - `--sync` fetches `origin` so the gather sees current remote state. It is
-  read-only: your home branch is never committed to, so there is nothing to
+  read-only: the detached rest point is never committed to, so there is nothing to
   rebase or fast-forward, and no push.
 
 - `--update-status` runs `apply_board_status.py` to refresh refactor

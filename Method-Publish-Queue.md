@@ -34,7 +34,7 @@ child returns. See ARCH § Locking Mechanism for the contract.
 python ~/.local/bin/lock.py status
 python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method publish-queue --step "1 Pre-flight"
 git status --short          # must be clean
-git branch --show-current   # must be your home branch (<AGENT>)
+git rev-parse --abbrev-ref HEAD   # must print HEAD (detached at origin/main)
 git fetch origin
 ```
 
@@ -52,7 +52,7 @@ python ~/.local/bin/lock.py update <AGENT> --step "2 Rebase parked" --from-step 
 ```
 
 Invoke `tests-local/method-rebase-parked.md` for all parked branches.
-On completion, return to your home branch. The planner in step 3 checks for any
+On completion, repoint to the detached rest point. The planner in step 3 checks for any
 remaining behind-`origin/main` branches and will warn.
 
 ### 3. Plan

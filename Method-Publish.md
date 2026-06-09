@@ -74,7 +74,7 @@ python ~/.local/bin/lock.py update <AGENT> --method publish --step "1 Detect mod
 
   Accept either the detached rest point (detached at `origin/main`) or the feature branch as the entry state. `work` and
   `redo-pr` both end detached at `origin/main` with the feature branch retained locally
-  (preserving the "lock FREE implies workspace on your home branch" invariant);
+  (preserving the "lock FREE implies workspace at its detached rest point" invariant);
   publish brings the feature branch back into the working tree here. A
   direct user invocation of `publish` from the detached rest point is also valid. Any
   other branch on entry is a user mistake — report and ask.
@@ -154,7 +154,7 @@ lock at step 12 before chaining here, so claim fresh:
    `gh issue edit <NNN> --repo wainwmr/spem-player --add-label "Vera"`
 4. `git push --force-with-lease origin <branch>` — push so the capable
    agent can fetch.
-5. `git checkout --detach origin/main` — preserve the lock-FREE-on-home-branch invariant.
+5. `git checkout --detach origin/main` — preserve the lock-FREE-at-rest invariant.
 6. `python ~/.local/bin/lock.py release`
 7. Report: "Vera invoke for #<NNN>; not Vera-capable on `<AGENT>`. Ticket
    stays In Progress with the Vera label set. Resume with `publish <NNN>`
