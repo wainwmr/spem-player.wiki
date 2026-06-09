@@ -35,7 +35,7 @@ push rejected), do **not** run its checkpoint. Fix and re-run, or skip to the
 next branch and revisit in step 5.
 
 **Lockless local steps.** Fetch, branch inspection, checkout, rebase, squash,
-and returning home are local work in your isolated worktree and need no lock.
+and repointing to the detached rest point are local work in your isolated worktree and need no lock.
 
 ## Steps
 
@@ -49,32 +49,32 @@ and returning home are local work in your isolated worktree and need no lock.
   python ~/.local/bin/lock.py status
   ```
 
-- Confirm you are on your home branch (`<AGENT>`): `git branch --show-current`.
+- Confirm you are at rest (detached at `origin/main`): `git rev-parse --abbrev-ref HEAD` prints `HEAD`.
 - Record the starting state in the handover document.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --step "0 Pre-flight"
 ```
 
-### 1. Fetch and fast-forward your home branch
+### 1. Fetch and repoint the detached rest point
 
 ```console
 git fetch origin
-git merge --ff-only origin/main
+git checkout --detach origin/main
 ```
 
-`git fetch` updates the remote-tracking ref (`origin/main`) but does **not**
-move your home branch. Fast-forwarding your home branch to `origin/main`
-keeps it current, so any tooling that reads it sees fresh state rather than
-stale data. The `--ff-only` flag refuses if a non-fast-forward would be
-required, which guards against accidentally merging local work; on a
-clean rebase-parked entry there should be no local commits on your home branch.
+`git fetch` updates the remote-tracking ref (`origin/main`); `git checkout
+--detach origin/main` repoints your detached rest HEAD onto the fresh
+snapshot, so any tooling that reads the worktree sees current state rather
+than stale data. There is no home branch to advance — at rest the worktree
+*is* `origin/main` — and the clean-tree check in step 0 guarantees no local
+work is at risk.
 
 Do not proceed to branch inspection until both commands are complete.
 All downstream `origin/main` comparisons depend on this fresh state.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "0 Pre-flight" --to-step "1 Fetch and fast-forward"
+python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "0 Pre-flight" --to-step "1 Fetch and repoint"
 ```
 
 ### 2. Identify parked branches
@@ -101,7 +101,7 @@ pausing for approval. Report what you squashed in the closing summary so the
 decision is visible after the fact.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "1 Fetch and fast-forward" --to-step "2 Identify parked branches"
+python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "1 Fetch and repoint" --to-step "2 Identify parked branches"
 ```
 
 ### 3. For each parked branch (in order)
@@ -200,10 +200,10 @@ python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "3
 (If squash was skipped in 3c, use `--from-step "3b Rebase <branch>"`
 instead.)
 
-#### 3e. Return to your home branch and yield
+#### 3e. Repoint to detached origin/main and yield
 
 ```console
-git checkout <AGENT>
+git checkout --detach origin/main
 ```
 
 If the rebase in 3b failed, use the re-init form (3b was never recorded):
@@ -222,22 +222,22 @@ If a queued peer is waiting and the remaining branches will take a while,
 the queue-pressure line is your cue to `pause-work`. Then proceed to the
 next branch.
 
-### 4. Confirm on your home branch
+### 4. Confirm at rest
 
-Verify you are on your home branch (`git branch --show-current`). Step 3e returns to
-your home branch (`<AGENT>`) after each branch, so this should always be true. If not, run
-`git checkout <AGENT>`.
+Verify you are detached at `origin/main` (`git rev-parse --abbrev-ref HEAD` prints `HEAD`). Step 3e repoints to
+detached `origin/main` after each branch, so this should always be true. If not, run
+`git checkout --detach origin/main`.
 
 If step 3 ran (branches were found):
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "3e Next branch" --to-step "4 Confirm home branch"
+python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "3e Next branch" --to-step "4 Confirm at rest"
 ```
 
 If no branches were found (step 3 did not run):
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --step "4 Confirm home branch"
+python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --step "4 Confirm at rest"
 ```
 
 ### 5. Conflict-resolution walkthrough (only if step 3 saw conflicts)
@@ -262,8 +262,8 @@ For each branch that aborted with conflicts during step 3, in order:
    incompatibility, two equally plausible readings), surface it
    briefly and wait for direction.
 5. Finish: `git diff --check`, `git rebase --continue` per hunk, then
-   `git push --force-with-lease origin <branch>`. Return to your home
-   branch and yield as in step 3e.
+   `git push --force-with-lease origin <branch>`. Repoint to detached
+   `origin/main` and yield as in step 3e.
 
 A branch left unresolved stays on its old base; note it in the step 6
 report.
@@ -306,7 +306,7 @@ Report to the user:
 python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "5 Resolve conflicts" --to-step "6 Report"
 ```
 
-If step 5 did not run, use `--from-step "4 Confirm home branch"` instead.
+If step 5 did not run, use `--from-step "4 Confirm at rest"` instead.
 
 ## Error handling
 

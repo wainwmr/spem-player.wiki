@@ -66,7 +66,9 @@ Branch coverage gaps tend to cluster around defensive paths (error handling, nul
 
 ### Mutable global state and module isolation
 
-`lily.ts` exports module-level mutable globals: `dict`, `ranges`, `scores`, `barCount`, `frLocations`. Multiple test files import these. The `setupLilypondParser` test asserts `dict.length === 0`, which only passes because Vitest isolates modules per test file by default. If isolation were disabled, the assertion would fail after any test that calls `processLilypond`.
+`lily.ts` exports `scores` and `barCount` as module-level mutable globals. `notesByQuant` and `ranges` were previously module-level but are now local to `processLilypond()` and returned in `LilypondData` (PRs #105/#106). `MusicCanvas.ts` caches the returned Maps in instance fields during `#init()`.
+
+The `setupLilypondParser` test previously asserted `dict.length === 0`; since `dict` no longer exists as a module-level export, that assertion has been removed or updated. Vitest module isolation remains relevant for `scores` and `barCount`.
 
 Implication: tests of modules with mutable globals are silently dependent on Vitest's default isolation behaviour. Disabling isolation (e.g. for performance) would break tests in `lily.test.ts`, `canvas.test.ts`, `controls.test.ts`, and `spem.test.ts`.
 
