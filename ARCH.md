@@ -1177,6 +1177,10 @@ a single `rebase-parked` invocation typically clears most of the park.
   specify and bug-hunt report). Post-merge updates are handled by `publish`
   step 5 via Workbench items.
 - `method-ensure-board-fields.md` — verify Type/Area/Difficulty on a ticket
+- `method-isitabug.md` — in-line triage for repo-tracked findings (called from
+  vera-gate, bug-hunt, work, redo-pr, investigate)
+- `method-fixnow.md` — in-line triage for local-only tooling findings (called
+  from scrutinise, work, redo-pr, vera-gate, recover)
 
 ---
 
