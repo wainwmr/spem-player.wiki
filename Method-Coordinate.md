@@ -52,3 +52,18 @@ with — the moves are yours.
 
 Everything else is yours to improvise. Read the room, pick the move, keep it
 moving.
+
+## Discipline
+
+From real coordination failures and wins:
+
+- **Set the frame; make the agent verify and decide within it.** Do not assert
+  state (who finished what, what is migrated, what an agent can do) in a dispatch.
+  Phrase it as *verify whether X* and let the executing agent confirm against the
+  actual files, with scope to make its own calls inside the frame you set. Agents
+  reading the real artifacts is what catches a coordinator's stale assumptions —
+  lean on it.
+- **Verify a hand-back against the agent's actual words, not a pattern-match.**
+- **Your value-add is interpretation against the goal, not relay or re-checking.**
+  The human can read the agent's output too; what only the coordinator adds is
+  reading it and saying how it moves what we are trying to achieve. Lead with that.
