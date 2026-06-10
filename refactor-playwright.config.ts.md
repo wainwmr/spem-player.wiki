@@ -1,17 +1,17 @@
 <!-- markdownlint-disable MD041 -->
 
 - **Generated:** 2026-05-16 22:05 UTC
-- **Updated:** 2026-05-20 00:59 UTC
-- **Commit:** 4680038
+- **Updated:** 2026-06-10
+- **Commit:** a0f2516
 - **Scope:** playwright.config.ts
-- **Target file hash:** SHA256 = 4b5d9520cb9b1687bcdd5132d46e8519844c4f9d6bf8a8676e79c20aff09ced8
+- **Target file hash:** SHA256 = e6c1f8689a348d537337290ad4865e2b7f3c3f381a9c5f1471360318e2327629
 
 ## Summary
 
-- Refactor items: 7
-- Investigation items: 2
+- Refactor items: 8
+- Investigation items: 0
 - Bugs filed: 0
-- Audited: 2026-05-19
+- Audited: 2026-06-10
 
 ## File-level summary
 
@@ -66,7 +66,7 @@ application source code.
 
 ### 1. Cross-browser coverage
 
-**Location:** Lines 13–26.
+**Location:** Lines 15–28.
 
 The `projects` array contains Desktop Chrome, Desktop Firefox, and Desktop
 Safari. Cross-browser regressions are now caught.
@@ -75,13 +75,15 @@ Safari. Cross-browser regressions are now caught.
 
 ### 2. Hardcoded server port
 
-**Location:** Lines 10, 27–29.
+**Location:** Lines 12, 29–40.
 
 `baseURL` and `webServer.port` both hardcode `4173`. If the preview server is
 configured to use a different port, both must change in lockstep.
 
 **Recommended fix:** derive the port from an environment variable or shared
 config.
+
+**Status:** Resolved 2026-05-25 in PR #774. Both now use `PREVIEW_PORT` imported from `worktree-ports.ts`.
 
 ### 3. CRLF line terminators
 
@@ -92,6 +94,8 @@ in the project use LF. Confirmed via probe: `playwright.config.ts` has CRLF;
 `vite.config.ts` is LF clean.
 
 **Recommended fix:** normalize to LF. Run `git add --renormalize playwright.config.ts` or use the `delint` command.
+
+**Status:** Resolved 2026-05-25. File now has LF line endings.
 
 ### 4. `github` reporter active in all environments
 
@@ -149,22 +153,27 @@ The same `HTMLAudioElement.prototype.play` mock is duplicated in two tests.
 
 **Recommended fix:** extract to a shared `beforeEach` hook or a test helper.
 
+### 8. No `forbidOnly` guard for CI
+
+**Location:** Entire file (missing configuration).
+
+If a developer accidentally commits a test with `.only`, Playwright will run only that test in CI and exit successfully. The `forbidOnly` option fails the run when `.only` is present, preventing silent test skipping.
+
+**Recommended fix:** add `forbidOnly: !!process.env.CI` to the config object.
+
 ## Investigation items
+
+No active investigations.
 
 ### A. CRLF line terminators in tsconfig.json
 
-`tsconfig.json` also has CRLF endings (confirmed by probe). Is this limited to
-files added before `.gitattributes` was configured, or is there an ongoing
-normalisation gap? Scan the repository for other files with CRLF.
+**Status:** Resolved 2026-06-10. `tsconfig.json` now has LF line endings. No broader normalisation gap detected.
 
 Item #71.
 
 ### B. Why does tsc fail to resolve @playwright/test?
 
-Item #52 reports tsc failing to resolve `@playwright/test`. Current probe
-shows `npx tsc --noEmit` passes. Determine whether the failure occurs in a
-different environment (IDE, pre-commit hook, older TypeScript version) or if
-it has been resolved.
+**Status:** Resolved 2026-06-10. `npx tsc --noEmit` passes with no playwright-related errors.
 
 Item #52.
 
