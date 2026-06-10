@@ -1,12 +1,12 @@
 - **Generated:** 2026-05-18 02:03 UTC
-- **Updated:** 2026-05-18 02:03 UTC
-- **Commit:** 7caae73
-- **Target file hash:** a5b6d671a744a847c5d371bfab4902f1b7e6d7998f13cb98273d6bb7a98985d9
+- **Updated:** 2026-06-10 12:18 UTC
+- **Commit:** c0ceb75
+- **Target file hash:** c61bea68b88a82c6dd59fb2283e45d17e52287c8a421f72c79c6c60f876f7c23
 - **Scope:** eslint.config.js
 
 ## File-level summary
 
-`eslint.config.js` (56 lines, 1433 bytes) is the ESLint flat configuration for the Spem Player codebase. It composes four base configs (`@eslint/js` recommended, `typescript-eslint` recommended, `eslint-config-prettier`) with project-specific overrides for two file groups: application source (`src/**/*.ts`, `*.ts`) and unit tests (`src/**/*.test.ts`). A final config object defines ignores for generated artefacts, dependencies, and build scripts.
+`eslint.config.js` (69 lines, 1716 bytes) is the ESLint flat configuration for the Spem Player codebase. It composes four base configs (`@eslint/js` recommended, `typescript-eslint` recommended, `eslint-config-prettier`) with project-specific overrides for two file groups: application source (`src/**/*.ts`, `*.ts`) and unit tests (`src/**/*.test.ts`). A final config object defines ignores for generated artefacts, dependencies, and build scripts.
 
 The file is consumed by `eslint . --max-warnings 0` (via `npm run lint`) and is invoked as step 2 of the production build pipeline (`npm run build`). It is also read by the VS Code ESLint extension for real-time diagnostics.
 
@@ -87,9 +87,11 @@ If type-aware rules are not planned, remove `parserOptions.project` to eliminate
 
 ### 3. Pin `ecmaVersion` to a fixed version
 
-**Location:** Line 13.
+**Location:** Lines 13 and 47.
 
-Replace `'latest'` with `'2022'` or `'2023'` to make lint behaviour predictable across ESLint updates. Update the value intentionally when the project adopts new language features.
+`ecmaVersion: 'latest'` appears in both the TypeScript config block (line 13) and the `.mjs` config block (line 47). Replace both with `'2022'` or `'2023'` to make lint behaviour predictable across ESLint updates. Update the value intentionally when the project adopts new language features.
+
+*(Updated 2026-06-10: second occurrence at line 47 identified during re-audit.)*
 
 ## Investigation items
 
@@ -97,8 +99,7 @@ Replace `'latest'` with `'2022'` or `'2023'` to make lint behaviour predictable 
 
 `ignores` at line 45-54 includes `build/`, excluding `buildScores.mjs` from all lint coverage. This was added intentionally in commit 4c507ee ("fix: Add build/ to eslint ignores, clean up buildScores.mjs"). Given recent build-script tickets (#300-#303), the rationale may be stale. Re-evaluate whether `buildScores.mjs` should be linted after those tickets resolve.
 
-**Resolved 2026-05-27:** Refactor. Rationale is stale. Tickets #301, #302,
-#303 have all closed; PR #336 rewrote the Python build scripts as
+**Resolved 2026-05-27:** Refactor. Rationale is stale. Tickets #301, #302, #303 have all closed; PR #336 rewrote the Python build scripts as
 JavaScript; `buildScores.mjs` and `postprocessSvg.mjs` have both gone
 through Vera gates. Force-linting confirms:
 
@@ -112,9 +113,16 @@ Fix: remove `'build/'` from the `ignores` array at line 50 of
 `eslint.config.js`. One-line change with no collateral cleanup. Tracked as
 Item [#131](https://github.com/wainwright1000/spem-tools/issues/131).
 
+## Summary
+
+- Refactor items: 3
+- Investigation items: 0
+- Bugs filed: 0
+- Audited: 2026-06-10
+
 ## Already tracked
 
-None.
+- [#509](https://github.com/wainwmr/spem-player/issues/509) — (Todo) eslint.config.js: honour .gitignore via includeIgnoreFile
 
 - Kimi
 - Item [#131](https://github.com/wainwright1000/spem-tools/issues/131) — (closed — completed) Build scripts in build/ are excluded from ESLint
