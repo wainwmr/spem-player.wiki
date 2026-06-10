@@ -57,6 +57,17 @@ is backwards — do the investigation first.
 
 ## Steps
 
+This method is **T18-gated** (end-of-step checkpoints). At the **end of every
+step**, record the transition so a peer cannot step into a half-finished window:
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method consequences --from-step "<n-1 Title>" --to-step "<n Title>"
+```
+
+The first checkpoint uses the re-init form (`--step "1 Pre-flight"`, no
+`--from-step`). The method is read-mostly; only step 4 claims the workspace
+lock, around `npm install`.
+
 ### 1. Pre-flight
 
 ```console
@@ -64,8 +75,9 @@ git fetch origin
 git tag -l seen
 ```
 
-Expected state: clean working tree, detached at `origin/main`. If `seen` is absent, go to
-step 1a. Otherwise check the range is non-empty:
+Expected state: clean working tree, detached at `origin/main`. If `seen` is
+absent, use the **Bootstrap** path below. Otherwise check the range is
+non-empty:
 
 ```console
 git log --oneline seen..origin/main
@@ -73,10 +85,8 @@ git log --oneline seen..origin/main
 
 If empty, report "no new commits since `seen` (at `<sha>`)" and exit.
 
-### 1a. Bootstrap (only when `seen` is absent)
-
-Ask the user for an initial baseline. Suggest the commit of `origin/main`
-as of 14 days ago by default:
+**Bootstrap (only when `seen` is absent).** Ask the user for an initial
+baseline. Suggest the commit of `origin/main` as of 14 days ago by default:
 
 ```console
 git log -1 --format='%h %ai %s' --before='14.days' origin/main
@@ -90,11 +100,15 @@ git tag seen <commit>
 
 The tag is local-only; no push.
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method consequences --step "1 Pre-flight"
+```
+
 ### 2. Walk the range
 
 Two passes are needed for complete coverage.
 
-#### 2a. PR merges (all PRs that landed)
+**PR merges (all PRs that landed).**
 
 ```console
 git log --merges --format='%h%x09%s' seen..origin/main
@@ -125,7 +139,7 @@ git diff --name-only <merge>^1 <merge>
 `git show --name-only` returns the **combined diff** for merge commits,
 which is empty for clean merges — do not use it here.
 
-#### 2b. Direct commits on the main line
+**Direct commits on the main line.**
 
 ```console
 git log --first-parent --no-merges --format='%h%x09%an%x09%s' seen..origin/main
@@ -140,6 +154,10 @@ To get the file list:
 
 ```console
 git show --name-only --format= <sha>
+```
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method consequences --from-step "1 Pre-flight" --to-step "2 Walk the range"
 ```
 
 ### 3. Classify each item
@@ -172,7 +190,7 @@ appears in the Spem repo, so it is not a rule.
 Direct commits (from step 2b) are always treated as notable at minimum,
 regardless of file changes — they bypassed our PR review.
 
-#### 3a. Dependency-bump depth and level
+**Dependency-bump depth and level.**
 
 For each `[deps]` / `Bump` PR, look at WHAT bumped and HOW:
 
@@ -197,11 +215,15 @@ Treatment:
 A user signal `--no-deps-investigate` skips step (a)–(d) on long runs
 when the user just wants the routine pass.
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method consequences --from-step "2 Walk the range" --to-step "3 Classify"
+```
+
 ### 4. Run actions
 
 Currently one auto-action: `npm install`.
 
-#### 4.0 Pre-flight: detect orphan processes
+**Pre-flight: detect orphan processes.**
 
 On Windows, `npm install` fails with `EBUSY` when another process holds
 files inside `node_modules/` open. The usual culprits are stuck
@@ -224,7 +246,7 @@ killing processes both apply.
 
 Once cleared (or if none found):
 
-#### 4.1 Run npm install
+**Run `npm install`.**
 
 ```console
 python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method consequences --step "4 npm install"
@@ -241,6 +263,10 @@ release the lock; on failure, surface the error including the failing
 file path (often diagnostic) and pause for the user.
 
 Other notable items are surfaced in the report but not auto-actioned.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method consequences --from-step "3 Classify" --to-step "4 Run actions"
+```
 
 ### 5. Mark activity scan
 
@@ -269,6 +295,10 @@ each surfaced item. Filter out:
 
 What survives the filter goes into the **Mark activity** section of the
 report.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method consequences --from-step "4 Run actions" --to-step "5 Mark activity"
+```
 
 ### 6. Report
 
@@ -332,6 +362,10 @@ Notes on building the report:
 - Mark's direct commits always get their own line with file count and
   what to check.
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method consequences --from-step "5 Mark activity" --to-step "6 Report"
+```
+
 ### 7. Advance `seen`
 
 Use judgement on the cadence:
@@ -348,3 +382,7 @@ Use judgement on the cadence:
   commit; report the rest as open.
 
 - Genuinely unsure → ask the user before advancing.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method consequences --from-step "6 Report" --to-step "7 Advance seen"
+```
