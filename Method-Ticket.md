@@ -42,6 +42,7 @@ First route on how you arrived here:
   Vera-gate finding, and the like): **no gate. File the ticket and proceed to Step 4.**
   The finding is already confirmed; the user reviews it at specification time, and
   stopping here breaks the delegated flow.
+
 - **Direct `ticket` invocation:** present the draft below and wait for an explicit
   response. Do not proceed without it.
 
@@ -133,8 +134,10 @@ python scripts/ticket.py "Fix canvas click returning wrong bar on narrow viewpor
 Before proceeding, confirm:
 
 - [ ] The issue URL resolves (`gh issue view <number>`).
-- [ ] The board item exists (`gh project item-list 2 --owner wainwmr --limit 200 --format json`
-  and grep for the issue number; verify `totalCount` matches item count before concluding).
+- [ ] The board item exists (`python scripts/op.py --agent <AGENT> perseus board-items`
+  and grep for the issue number; Perseus returns the complete board, so no
+  partial-page check is needed).
+
 - [ ] Status is **Todo**.
 
 If any check fails, diagnose and recover:

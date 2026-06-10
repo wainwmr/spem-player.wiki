@@ -57,11 +57,14 @@ Assess and specify a ticket.
 
 ### Step 1: Verify the ticket exists
 
-Run `gh issue view <number>` and cross-check against
-`gh project item-list 2 --owner wainwmr --limit 200 --format json`.
-Check that the `totalCount` field in the JSON matches the number of items returned.
-If they differ, the list is incomplete — re-run before concluding.
-Do not trust `refactor-*.md` for issue numbers. These files may contain stale,
+Run `gh issue view <number>` and cross-check against the board read via Perseus:
+
+```console
+python scripts/op.py --agent <AGENT> perseus board-items
+```
+
+Perseus paginates internally and returns the complete board, so there is no
+partial-page check to make. Do not trust `refactor-*.md` for issue numbers. These files may contain stale,
 invented, or locally-assigned references that collide with real issue numbers.
 If the number does not resolve to an existing ticket, stop and report the
 discrepancy to the user.
