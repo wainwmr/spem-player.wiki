@@ -157,10 +157,8 @@ Cross-cutting architectural knowledge. See [Architecture](Architecture) for the 
 - [Audio and Playback Controls](Architecture-Controls)
 - [Canvas Overview](Architecture-Canvas)
 - [Config](Architecture-Config) — runtime config, State interface, bar-time mappings
-- [Ohm Grammar](Architecture-Ohm) — LilyPond parser
+- [Lily (Runtime Parsing and Grammar)](Architecture-Lily) — LilyPond runtime parsing + Ohm grammar
 - [Scores and SVG Rendering](Architecture-Scores)
-- [Scripts](Architecture-Scripts) — local Python tooling
-- [SVG Icons](Architecture-Svg)
 - [Test](Architecture-Test) — Vitest + Playwright architecture
 - [Tooling](Architecture-Tooling) — Vite, build pipeline, deployment
 

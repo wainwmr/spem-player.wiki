@@ -11,9 +11,9 @@ Agents should read the relevant architecture page before specifying or working o
 - Canvas - [Canvas Overview](Architecture-Canvas) - `MusicCanvas.ts`, `MusicElement.ts`, `index.ts` - per-file
 - Config - [Config](Architecture-Config) - `public/spem.json`, `public/site.webmanifest`, `src/ts/common.ts`, `src/ts/config.ts`, `package.json` - per-file
 - Controls - [Audio and Playback Controls](Architecture-Controls) - `MusicControls.ts`, `MusicElement.ts`, `index.ts` - per-file
-- Lily - [Scores and SVG Rendering](Architecture-Scores) - `src/ts/lily.ts`, `src/ts/music-classes.ts` - per-file
+- Lily - [Lily (Runtime Parsing and Grammar)](Architecture-Lily) - `src/ts/lily.ts`, `src/ts/music-classes.ts` - per-file
 - Lily - [Scores and SVG Rendering](Architecture-Scores) - `lilypond/src/**/*.ly` - group-lilypond
-- Ohm - [Ohm Grammar](Architecture-Ohm) - `src/ohmjs/ly-grammar.ohm` - per-file
+- Ohm - [Lily (Runtime Parsing and Grammar)](Architecture-Lily) - `src/ohmjs/ly-grammar.ohm` - per-file
 - Score - [Scores and SVG Rendering](Architecture-Scores) - `MusicScore.ts`, `MusicElement.ts`, `index.ts` - per-file
 - SCSS - [UI](Architecture-UI) - `src/scss/style.scss` - per-file
 - SVG - [UI](Architecture-UI) - `src/icons/*.svg` - group-svg
