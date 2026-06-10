@@ -106,4 +106,4 @@ None.
 ## Already tracked
 
 - [#104](https://github.com/wainwmr/spem-player/issues/104) — (closed — completed) fix: handle all boundary values in getBarFromTime and getTimeFromBar.
-- [#368](https://github.com/wainwmr/spem-player/issues/368) — (open) Wider semantic question: clamp / throw / log for non-finite inputs in getBarFromTime.
+- [#368](https://github.com/wainwmr/spem-player/issues/368) — (closed — completed) Wider semantic question: clamp / throw / log for non-finite inputs in getBarFromTime.

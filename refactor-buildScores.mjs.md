@@ -70,4 +70,4 @@ None identified.
 ## 9. Already tracked
 
 - [#519](https://github.com/wainwmr/spem-player/issues/519) — compareVersions fails on pre-release LilyPond versions. (Todo)
-- [#521](https://github.com/wainwmr/spem-player/issues/521) — Partial SVG not cleaned up on LilyPond build failure. (Todo)
+- [#521](https://github.com/wainwmr/spem-player/issues/521) — (closed — duplicate) Partial SVG not cleaned up on LilyPond build failure. (Todo)

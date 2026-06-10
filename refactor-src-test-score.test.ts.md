@@ -156,5 +156,5 @@ bars array incomplete but not crashing).
 - **[#529](https://github.com/wainwmr/spem-player/issues/529)** —
   `test: score all-bars test times out under full Vitest suite load`.
   *(Todo, tooling bug)*
-- Item [#270](https://github.com/wainwright1000/spem-tools/issues/270) —
+- Item [#270](https://github.com/wainwright1000/spem-tools/issues/270) — (closed — completed)
   (open) Redesign `waitForEvent` to closure-based expectations.

@@ -127,7 +127,7 @@ Item [#410](https://github.com/wainwright1000/spem-tools/issues/410) — Verify 
 
 ## Already tracked
 
-- [#300](https://github.com/wainwmr/spem-player/issues/300) — (Todo) build: postprocessSvg.py hard-coded to Hugh Keyte, silently fails for OUP scores.
+- [#300](https://github.com/wainwmr/spem-player/issues/300) — (closed — not_planned) build: postprocessSvg.py hard-coded to Hugh Keyte, silently fails for OUP scores.
 - [#301](https://github.com/wainwmr/spem-player/issues/301) — (closed — completed) build: invalid escape sequence in postprocessSvg.py docstring triggers SyntaxWarning.
 - [#302](https://github.com/wainwmr/spem-player/issues/302) — (closed — completed) build: buildScores.mjs uses hardcoded python3, breaking on Windows.
 - Item [#135](https://github.com/wainwright1000/spem-tools/issues/135) — (closed — completed) Default words path in postprocessSvg.py contains a space — may break on some platforms.

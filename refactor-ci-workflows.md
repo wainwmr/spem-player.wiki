@@ -71,6 +71,6 @@ Entry points: All workflows are event-driven (GitHub Actions triggers). The moni
 
 ## Already tracked
 
-- [#302](https://github.com/wainwmr/spem-player/issues/302) — buildScores.mjs hardcodes `python3`; related CI concern because the same PATH construction pattern is used in workflows.
-- [#318](https://github.com/wainwmr/spem-player/issues/318) — LilyPond install in Netlify preview workflow (the caching optimisation that landed in `netlify-preview.yml`).
-- [#421](https://github.com/wainwmr/spem-player/issues/421) — Score cache key computation and validation (the logic now duplicated in `ci.yml` and `netlify-preview.yml`).
+- [#302](https://github.com/wainwmr/spem-player/issues/302) — (closed — completed) buildScores.mjs hardcodes `python3`; related CI concern because the same PATH construction pattern is used in workflows.
+- [#318](https://github.com/wainwmr/spem-player/issues/318) — (closed — completed) LilyPond install in Netlify preview workflow (the caching optimisation that landed in `netlify-preview.yml`).
+- [#421](https://github.com/wainwmr/spem-player/issues/421) — (closed — completed) Score cache key computation and validation (the logic now duplicated in `ci.yml` and `netlify-preview.yml`).
