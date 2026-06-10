@@ -59,112 +59,174 @@ require no action. Currently: `andrew/birthday-rickroll`.
 
 ## Steps
 
-1. Pre-flight.
+This method is **T18-gated** (end-of-step checkpoints). At the **end of every
+step**, record the transition so a peer cannot step into a half-finished window:
 
-   - Verify `gh` CLI is authenticated for `github.com`.
-   - Verify the working tree is clean (`git status --short`). If dirty, stop
-     and ask the user whether to stash, commit, or abort.
-   - Verify `origin` remote points to `wainwmr/spem-player`.
+```console
+python ~/.local/bin/lock.py update <AGENT> --method branch-tidy --from-step "<n-1 Title>" --to-step "<n Title>"
+```
 
-2. Collect data.
+The first checkpoint uses the re-init form (`--step "1 Pre-flight"`, no
+`--from-step`). Most steps are lockless; only the shared-state steps (5, 7)
+claim the workspace lock, and only around the mutation itself — the checkpoint
+`update` runs lockless after release.
 
-   - Run `python scripts/branch_tidy.py --dry-run` to preview without deleting
-     (a no-flag run would delete the safe local branches immediately).
-   - The script fetches all PRs, local branches, and origin branches
-     automatically.
+### 1. Pre-flight
 
-3. Check open branches for external commits.
+- Verify `gh` CLI is authenticated for `github.com`.
+- Verify the working tree is clean (`git status --short`). If dirty, stop
+  and ask the user whether to stash, commit, or abort.
+- Verify `origin` remote points to `wainwmr/spem-player`.
 
-   For each open branch (`andrew/*`), check whether anyone other than you has
-   pushed commits since it diverged from `origin/main`. Mark may occasionally
-   push a tweak to your branch during review — if you then rebase or force-push
-   without knowing, you will overwrite his work.
+```console
+python ~/.local/bin/lock.py update <AGENT> --method branch-tidy --step "1 Pre-flight"
+```
 
-   ```bash
-   git branch -r | grep "origin/andrew/" | while read b; do
-     authors=$(git log origin/main..$b --format="%an" | sort -u)
-     echo "$b: $authors"
-   done
-   ```
+### 2. Collect data
 
-   If any branch lists an author other than you, **do not force-push it** until
-   you have reviewed those commits and decided whether to incorporate them.
+- Run `python scripts/branch_tidy.py --dry-run` to preview without deleting
+  (a no-flag run would delete the safe local branches immediately).
+- The script fetches all PRs, local branches, and origin branches
+  automatically.
 
-4. Review the dry-run report.
+```console
+python ~/.local/bin/lock.py update <AGENT> --method branch-tidy --from-step "1 Pre-flight" --to-step "2 Collect data"
+```
 
-   - Before reviewing the **Anomalies** section, check Workbench for parked
-     PR items (title prefix "PR ready:"). Any orphan branch that has a
-     matching Workbench item is a deliberate park, not a true anomaly —
-     exclude it from anomaly handling and leave it for step 6.
-   - Check the **Safe to delete** section.
-   - Review remaining anomalies for any unexpected entries.
-   - Verify no branches you want to keep appear in **Safe to delete**.
-   - True anomalies can be deleted with explicit user instruction if you
-     accept the risk.
+### 3. Check open branches for external commits
 
-5. Execute deletions.
+For each open branch (`andrew/*`), check whether anyone other than you has
+pushed commits since it diverged from `origin/main`. Mark may occasionally
+push a tweak to your branch during review — if you then rebase or force-push
+without knowing, you will overwrite his work.
 
-   Deleting branches mutates the local repository, so claim the workspace
-   lock first:
+```bash
+git branch -r | grep "origin/andrew/" | while read b; do
+  authors=$(git log origin/main..$b --format="%an" | sort -u)
+  echo "$b: $authors"
+done
+```
 
-   ```console
-   python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method branch-tidy --step "5 Execute deletions"
-   ```
+If any branch lists an author other than you, **do not force-push it** until
+you have reviewed those commits and decided whether to incorporate them.
 
-   - Standard workflow (local and origin):
-     `python scripts/branch_tidy.py --include-origin`
-   - Local only: `python scripts/branch_tidy.py`
+```console
+python ~/.local/bin/lock.py update <AGENT> --method branch-tidy --from-step "2 Collect data" --to-step "3 Check external commits"
+```
 
-   Release the lock once the deletions are done:
+### 4. Review the dry-run report
 
-   ```console
-   python ~/.local/bin/lock.py release
-   ```
+- Before reviewing the **Anomalies** section, check Workbench for parked
+  PR items (title prefix "PR ready:"). Any orphan branch that has a
+  matching Workbench item is a deliberate park, not a true anomaly —
+  exclude it from anomaly handling and leave it for step 7.
+- Check the **Safe to delete** section.
+- Review remaining anomalies for any unexpected entries.
+- Verify no branches you want to keep appear in **Safe to delete**.
+- True anomalies can be deleted with explicit user instruction if you
+  accept the risk.
 
-6. Post-execution verify.
+```console
+python ~/.local/bin/lock.py update <AGENT> --method branch-tidy --from-step "3 Check external commits" --to-step "4 Review report"
+```
 
-   - Run `git branch -a` to confirm deleted branches are gone.
-   - If an origin branch was deleted by mistake, it can be restored from the
-     local branch if it still exists locally.
+### 5. Execute deletions
 
-7. Parked PR drain.
+Deleting **origin/fork** branches mutates shared state, so claim the
+workspace lock around the deletion:
 
-   - List Workbench items with title prefix "PR ready:":
+```console
+python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method branch-tidy --step "5 Execute deletions" --interval 1 --timeout 290
+```
 
-     ```console
-     python scripts/workbench.py list --type Meta --state OPEN
-     ```
+- Standard workflow (local and origin):
+  `python scripts/branch_tidy.py --include-origin`
+- Local only: `python scripts/branch_tidy.py`
 
-     Filter for items whose title starts with "PR ready:".
+Release the lock once the deletions are done:
 
-   - If none: skip this step.
+```console
+python ~/.local/bin/lock.py release
+```
 
-   - If any exist:
-     - Read the current Review WIP limit from the board baseline:
+End-of-step checkpoint (lockless, after release):
 
-       ```console
-       python -c "import json; data=json.load(open('scripts/board_baseline.json')); print(data.get('limits', {}).get('Review', 3))"
-       ```
+```console
+python ~/.local/bin/lock.py update <AGENT> --method branch-tidy --from-step "4 Review report" --to-step "5 Execute deletions"
+```
 
-     - Count items currently in the Review column on the board (same query
-       as `publish` step 5).
-     - If count >= limit: report how many branches are parked and waiting; no
-       further action this run.
-     - If count < limit:
-       a. Offer the user the list of parked branches, oldest first.
-       b. For each one the user approves (stop when Review count reaches limit):
-          - Open the PR following `method-publish` steps 4–5 (source,
-            target, `Fixes #NNN`, verify).
-          - Move the board item from **In Progress** to **Review**.
-          - Close the Workbench item:
-            `python scripts/workbench.py close <issue-number>`
-          - Re-check Review count before offering the next branch.
+### 6. Post-execution verify
 
-8. Triggered items check. *(Pending Item [#94](https://github.com/wainwright1000/spem-tools/issues/94).)*
+- Run `git branch -a` to confirm deleted branches are gone.
+- If an origin branch was deleted by mistake, it can be restored from the
+  local branch if it still exists locally.
 
-   When `python scripts/workbench.py triggered` is implemented, run it here.
-   It surfaces Workbench items whose linked Mark ticket has since closed or
-   merged — signalling that a follow-up action in this clone is now due.
+```console
+python ~/.local/bin/lock.py update <AGENT> --method branch-tidy --from-step "5 Execute deletions" --to-step "6 Post-execution verify"
+```
+
+### 7. Parked PR drain
+
+- List Workbench items with title prefix "PR ready:":
+
+  ```console
+  python scripts/workbench.py list --type Meta --state OPEN
+  ```
+
+  Filter for items whose title starts with "PR ready:".
+
+- If none exist, skip the drain (still record the checkpoint below).
+
+- If any exist:
+  - Read the current Review WIP limit from the board baseline:
+
+    ```console
+    python -c "import json; data=json.load(open('scripts/board_baseline.json')); print(data.get('limits', {}).get('Review', 3))"
+    ```
+
+  - Count items currently in the Review column on the board (same query
+    as `publish` step 5).
+  - If count >= limit: report how many branches are parked and waiting; no
+    further action this run.
+  - If count < limit, opening PRs and moving board items mutates shared
+    state — claim the workspace lock around the drain:
+
+    ```console
+    python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method branch-tidy --step "7 Parked PR drain" --interval 1 --timeout 290
+    ```
+
+    For each parked branch the user approves (oldest first; stop when the
+    Review count reaches the limit):
+
+    - Open the PR following `method-publish` steps 4–5 (source, target,
+      `Fixes #NNN`, verify).
+    - Move the board item from **In Progress** to **Review**.
+    - Close the Workbench item: `python scripts/workbench.py close <issue-number>`.
+    - Re-check the Review count before offering the next branch.
+
+    Release the lock once the drain is done:
+
+    ```console
+    python ~/.local/bin/lock.py release
+    ```
+
+End-of-step checkpoint (lockless, after release):
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method branch-tidy --from-step "6 Post-execution verify" --to-step "7 Parked PR drain"
+```
+
+### 8. Triggered items check
+
+*(Pending Item [#94](https://github.com/wainwright1000/spem-tools/issues/94).)*
+
+When `python scripts/workbench.py triggered` is implemented, run it here.
+It surfaces Workbench items whose linked Mark ticket has since closed or
+merged — signalling that a follow-up action in this clone is now due.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method branch-tidy --from-step "7 Parked PR drain" --to-step "8 Triggered items check"
+```
 
 ## Commands
 
