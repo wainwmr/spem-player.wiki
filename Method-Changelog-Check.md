@@ -1,0 +1,26 @@
+```text
+changelog-check
+```
+
+Run platform changelog checks at project-startup. Fetches Claude, Kimi, and
+Copilot changelogs, reports what's new since the last marker, and advances the
+marker on success.
+
+## Steps
+
+1. Run the check.
+
+   ```console
+   python ~/.local/bin/changelog_check.py check --bump
+   ```
+
+   - `--bump` advances the marker only after successful fetch and emission.
+   - Offline or fetch-fail warns but never blocks startup.
+
+2. Include any non-empty output in the project-startup briefing.
+
+## Marker files
+
+One JSON per platform under `~/.local/share/agents/changelog-markers/`:
+`claude.json`, `kimi.json`, `copilot.json`. Each holds `last_check` (ISO
+timestamp) and `last_version` (string).

@@ -43,6 +43,14 @@ set (`--update-status` and `--rerank` mutate; `--sync` is read-only):
 Any mutating pre-step that fails aborts before the gather runs. If you
 omit the flags the gather is purely read-only, as before.
 
+### 1a. Changelog check
+
+```console
+python ~/.local/bin/changelog_check.py check --bump
+```
+
+Include any new entries in the step 5 briefing.
+
 ### 2. Read project documentation
 
 - `doc/CONTRIBUTING.md` — contribution guidelines, git strategy, PR

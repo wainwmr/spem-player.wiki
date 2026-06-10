@@ -1375,7 +1375,7 @@ The bug hunt method has seven submethods which run sequentially:
 }
 ```
 
-##### Rules
+##### Queue rules
 
 - `status` non-empty = an agent is currently hunting this target. Skip it when resolving `next`.
 - `priority` is assigned at tidy time as `max(all priorities) + 1`. This means completed hunts sink to the bottom automatically.
@@ -1398,7 +1398,7 @@ The bug hunt method has seven submethods which run sequentially:
 }
 ```
 
-##### Rules
+##### Stats rules
 
 - Every target that has been bug-hunted must have an entry here.
 - Used by `method-bughunt-rerank.md` for reason hygiene (step 2).
