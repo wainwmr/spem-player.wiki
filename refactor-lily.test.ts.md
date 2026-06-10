@@ -1,42 +1,42 @@
 # refactor-lily.test.ts.md
 
 - **Generated:** 2026-05-18 16:07 UTC
-- **Updated:** 2026-05-25
-- **Commit:** 451ee0e
+- **Updated:** 2026-06-10 11:35
+- **Commit:** 1f6b30c
 - **Scope:** src/test/lily.test.ts
-- **Target file hash:** 3ded01878fea32f9c5a47ee8221059b67821ad0f84431b2a3fe83cce4b3d933d
+- **Target file hash:** 54121425dd1d7b6e42579bf91f5d820a0be35bc0a42a219e065af99c106ec9d0
 
 ## Summary
 
-- Refactor items: 7
-- Investigation items: 2
+- Refactor items: 8
+- Investigation items: 0
 - Bugs filed: 0
-- Audited: 2026-05-21
+- Audited: 2026-06-10
 
 ## File-level summary
 
-`src/test/lily.test.ts` contains Vitest unit tests for `src/ts/lily.ts`, the LilyPond parser module. It tests `romanise`, Ohm grammar matching, `setupLilypondParser`, `processLilypond`, `noteToPitchClass`, and `detectFalseRelations`. The test file is 167 lines with 10 tests. Consumed via `npm test`, `npm run coverage`, and CI.
+`src/test/lily.test.ts` contains Vitest unit tests for `src/ts/lily.ts`, the LilyPond parser module. It tests `romanise`, Ohm grammar matching, `setupLilypondParser`, `processLilypond`, `noteToPitchClass`, and `detectFalseRelations`. The test file is 227 lines with 16 tests. Consumed via `npm test`, `npm run coverage`, and CI.
 
 ## Code character
 
-Compact and focused. Mixes `const`, `let`, and `var` inconsistently. Test names are descriptive. The `processLilypond` test has an incorrect loop bound that silently skips 80% of the data it claims to verify.
+Compact and focused. Mixes `const`, `let`, and `var` inconsistently. Test names are descriptive. The `processLilypond` test has an incorrect loop bound that silently skips 80% of the data it claims to verify. Two tests use the newer result-object API while one older test still couples to the module-level `barCount` global.
 
 ## Markers and attack vectors
 
 No markers in the test file. The source file `lily.ts` contains one mapped marker:
 
-- `HACK` at lily.ts:237 — `fraction()` ignores the denominator, returning the numerator only.
+- `HACK` at lily.ts:261 — `barCount` is still exported as a module-level variable consumed by `MusicControls.ts`.
 
-Attack vectors: mutable global state (`dict`, `ranges`) shared across tests; parser performance degrades 2-3x under full suite CPU load.
+Attack vectors: module-level mutable state (`barCount`, `scores`) shared across tests; parser performance degrades 2–3x under full suite CPU load.
 
 ## Test coverage
 
 Coverage for `lily.ts` (via `npx vitest run --coverage src/test/lily.test.ts`):
 
-- Statements: 97.5%
-- Branch: 84.72%
+- Statements: 98.82%
+- Branch: 87.83%
 - Functions: 100%
-- Lines: 97.24%
+- Lines: 98.7%
 
 Untested branches (categorized):
 
@@ -53,9 +53,9 @@ Untested branches (categorized):
 
 ## Static analysis findings
 
-1. Line 64: `for (var p = 0; p < 1; p++)` checks only part 0 of each choir. The comment says "5 parts" but the loop iterates once. Parts 1-4 are never verified.
-2. Lines 33, 51, 63: `var` used where `const` or `let` would suffice.
-3. `setupLilypondParser` test asserts `dict.length === 0` and `ranges.length === 0`. These are module-level mutable globals. The assertion is correct because Vitest isolates modules per test file, but it is fragile if isolation is ever disabled.
+1. Line 77: `for (var p = 0; p < 1; p++)` checks only part 0 of each choir. The comment says "5 parts" but the loop iterates once. Parts 1-4 are never verified.
+2. Lines 37, 55, 76, 77: `var` used where `const` or `let` would suffice.
+3. `setupLilypondParser` test previously asserted `dict.length === 0` and `ranges.length === 0`. These module-level mutable globals have been removed from `lily.ts` (PRs #105/#106); the assertion was updated accordingly.
 4. `noteToPitchClass` accidentals tests cover C, E, and B only. D, F, G, and A with accidentals are untested.
 5. `romanise(9.2)` asserts truncation to `"IX"` but the test name does not document this edge case.
 6. "check lilypond parses OK" test mixes positive and negative grammar cases in a single block without grouping or comments.
@@ -65,19 +65,22 @@ Untested branches (categorized):
 1. Fix `processLilypond` range verification loop: change `p < 1` to `p < config.parts.length` (or `p < 5`).
 2. Add `noteToPitchClass` tests for accidentals on D, F, G, and A.
 3. Add `noteToPitchClass` test for invalid/null note name (defensive path).
-4. Add `detectFalseRelations` test for note pitch-class change during consecutive false relations (cover lily.ts:123-124).
+4. Add `detectFalseRelations` test for note pitch-class change during consecutive false relations (cover lily.ts:123-124). *(Probe confirmed 2026-06-10: the branch behaves correctly — when pitch class changes mid-span, the old location is closed and a new one opened.)*
 5. Document `romanise` truncation behaviour in test name or inline comment.
 6. Replace `var` with `const`/`let` throughout the test file.
 7. Split "check lilypond parses OK" into positive-case and negative-case tests with descriptive names.
+8. Align `processLilypond` test API usage: the test at line 71 couples to the module-level `barCount` global (line 74) while the newer test at line 85 uses the result object (`result.barCount`). Migrate the older test to the result-object API for consistency.
 
 ## Investigation items
 
-1. `processLilypond` takes ~2.3s under full Vitest suite vs ~0.7s isolated. CPU contention from parallel test files appears to slow parser initialisation. Same pattern observed in `score.test.ts` (ticket #307).
-2. `barCount` calculation in `processLilypond` uses `Math.floor(barCount) - 1`. The subtraction of 1 is undocumented and fragile if the piece length changes.
+None. Prior investigations resolved:
+
+- `processLilypond` full-suite slowdown — resolved as expected CPU contention (Item [#139](https://github.com/wainwright1000/spem-tools/issues/139)).
+- `barCount` `Math.floor - 1` — resolved; the subtraction was removed (Item [#138](https://github.com/wainwright1000/spem-tools/issues/138)).
 
 ## Already tracked
 
-- [#321](https://github.com/wainwmr/spem-player/issues/321) — (closed — completed) Restore fraction denominator parsing. Fixed in PR [#346](https://github.com/wainwmr/spem-player/pull/346); two new tests added: `fraction multiplier parses with denominator (#321)` (the bug case, `a4*3/4 → 0.75`) and `fraction multiplier parses without denominator (#321 regression)` (regression guard for the integer path).
+- [#321](https://github.com/wainwmr/spem-player/issues/321) — (closed — completed) Restore fraction denominator parsing. Fixed in PR [#346](https://github.com/wainwmr/spem-player/pull/346); two new tests added: `fraction multiplier parses with denominator (#321)` (the bug case, `a4*3/4 -> 0.75`) and `fraction multiplier parses without denominator (#321 regression)` (regression guard for the integer path).
 - [#178](https://github.com/wainwmr/spem-player/issues/178) — (closed — completed) `processLilypond()` accumulates duplicate entries in `dict` on repeated calls.
 - [#170](https://github.com/wainwmr/spem-player/issues/170) — (Todo) Protect against grammar/switch divergence in Duration parsing.
 - [#105](https://github.com/wainwmr/spem-player/issues/105) — (Todo) `dict` global in `lily.ts` has vague name and opaque nested-array type.
