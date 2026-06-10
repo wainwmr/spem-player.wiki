@@ -1,89 +1,67 @@
-- **Generated:** 2026-05-18 02:20 UTC
-- **Updated:** 2026-05-18 02:20 UTC
-- **Commit:** c0b846e
+# Refactor Report: src/test/darkmode.test.ts
+
+- **Generated:** 2026-06-10 22:33 UTC
+- **Updated:** 2026-06-10 22:33 UTC
+- **Commit:** 8243cfd
 - **Scope:** src/test/darkmode.test.ts
-- **Target file hash:** 1fea99673456944f518b47e99813f3d5733dba23c5d7c1372b7ac8de935c314e
+- **Target file hash:** db07d06e17d59a97a675affe1f031c1b3344303f46c8320c16efcc68b814a3fb
+
+## Summary
+
+- Refactor items: 3
+- Investigation items: 0
+- Bugs filed: 1
+- Audited: 2026-06-10
 
 ## File-level summary
 
-`src/test/darkmode.test.ts` is an integration-level Vitest test that verifies dark/light mode toggling via the `darkswitch` element. It bootstraps the full application by importing `index.ts`, constructs a complete DOM tree with all custom elements, and dispatches click events to verify classList and SVG icon state changes.
-
-Consumption path: executed by Vitest as part of `npm test`.
+Vitest integration test for dark/light mode toggling. Four tests exercise the default theme, click toggling on `#darkswitch`, and icon visibility updates. The suite imports custom elements and `index.ts` inside a `beforeAll` block that constructs a DOM fixture and installs window/media mocks.
 
 ## Code character
 
-- Well-structured integration test with 4 meaningful assertions
-- Sets up a comprehensive DOM fixture before importing the app
-- Uses async `beforeAll` with a 30s timeout
-- Contains a misleading type cast in `afterAll`
-- Shares setup patterns with `feedback.test.ts`, `keyboard.test.ts`, and `setbar.test.ts`
+- Small surface area: 110 lines, 4 tests.
+- Stateful test sequence: later tests assume earlier tests leave the DOM in a particular class state.
+- Heavy shared setup copied from three sibling integration test files.
 
 ## Markers and attack vectors
 
-No BUG/HACK/TODO/FIXME/XXX markers in the file.
-
-Attack vectors:
-
-- Slow full-app bootstrap (~19s) may mask flakiness under CPU contention
-- Fragile timing via `setTimeout(resolve, 0)` instead of explicit wait utilities
-- Missing coverage for URL dark mode parameter (`?dark=0`)
+- No TODO/HACK/BUG/FIXME markers found.
+- Attack vectors considered:
+  - Shared mutable DOM state between tests.
+  - Dead mocks propagated by copy-paste.
+  - Incorrect element type cast in `afterAll` cleanup.
 
 ## Test coverage
 
-When run in isolation:
+Coverage was not re-run for this hunt (low risk, prior scan 2026-05-18). The file tests:
 
-- `index.ts`: 36.5% statements, 14.36% branch, 26.19% functions
-- `MusicCanvas.ts`: 67.07% statements, 48.91% branch
-- `MusicScore.ts`: 58.64% statements, 35.86% branch
-- `MusicElement.ts`: 83.33% statements, 52.94% branch
-- `MusicControls.ts`: 54.59% statements, 16.25% branch
-- `MusicCanvasWatcher.ts`: 56.66% statements, 0% branch
-- `common.ts`: 57.69% statements, 66.66% branch
-- `config.ts`: 0% (object literal export not instrumented by v8)
-- `lily.ts`: 84.37% statements, 69.44% branch
-- `music-classes.ts`: 51.51% statements, 48.64% branch
+- Default dark mode body class.
+- Click toggle to light and back.
+- Icon `display` attribute updates.
 
-Must test:
+Untested branches/gaps:
 
-- URL `?dark=0` parameter parsing (currently untested; ticket #236)
-- System `prefers-color-scheme` media query path (if index.ts adds it)
+- URL parameter parsing for theme (`?dark=false`) is handled in `index.ts:parseURL()` and not covered here.
+- `colors(true)` and `canvas.draw()` calls inside `toggleDark()` are not asserted.
 
-Should test:
-
-- Direct `toggleDark()` function call via `exportedForTesting`
-
-Skip:
-
-- Build-time logic (version injection, PWA manifest)
-- Audio playback paths (out of scope for dark mode)
+Categorisation: Skip — the existing tests cover the user-facing toggle behaviour; the gaps are side-effect paths better tested at integration or e2e level.
 
 ## Call frequency
 
-Run once per `npm test` invocation. Slow in isolation (~19s) due to full app bootstrap including LilyPond parsing. Imported by Vitest via standard test discovery (`src/test/*.test.ts`). The test file imports `MusicCanvas`, `MusicScore`, `MusicControls`, `MusicCanvasWatcher` from `../ts/`, then imports `../../index.ts` and dispatches a `load` event.
-
-## Static analysis findings
-
-1. afterAll casts `music-controls` to `HTMLMediaElement` — wrong type; `music-controls` is a custom element extending `MusicElement` / `HTMLElement`, not `HTMLMediaElement`. The call to `pause()` works only because `MusicControls` defines its own `pause()` method.
-2. Magic delay timeouts — `await new Promise((resolve) => setTimeout(resolve, 0))` in three tests and `await new Promise((resolve) => setTimeout(resolve, 100))` in `afterAll`. These are fragile; `vi.waitFor` or a `flushPromises` helper would be more explicit.
-3. Unnecessary `matchMedia` mock — `window.matchMedia` is mocked in `beforeAll` but `index.ts` does not use it. This is a copied pattern from `feedback.test.ts`, `keyboard.test.ts`, and `setbar.test.ts`.
-4. Test is slow (~19s) due to full app bootstrap including LilyPond parsing via `index.ts`. This is a known full-suite CPU contention issue (see Architecture-Test.md).
-5. No test for `?dark=0` URL parameter — ticket #236 documents that this parameter has no effect. The test verifies click-toggle behaviour but not URL-driven initial state.
+Invoked by `pnpm test:unit` and the full `pnpm test` suite. The file is one of four integration-style test files that transitively import `index.ts` to exercise end-to-end wiring. Each run constructs the DOM fixture once (per-file, `beforeAll`) and dispatches four click events.
 
 ## Refactor items
 
-1. Fix afterAll type cast from `HTMLMediaElement` to `MusicControls` or `HTMLElement`
-2. Replace `setTimeout(resolve, 0)` with `vi.waitFor` or an explicit `flushPromises` helper
-3. Remove unnecessary `matchMedia` mock unless index.ts gains dark mode system preference detection
-4. Consider extracting shared test setup (DOM fixture, mock definitions, module imports) into a helper to reduce duplication across `darkmode.test.ts`, `feedback.test.ts`, `keyboard.test.ts`, and `setbar.test.ts`
-5. Add a test for `?dark=0` URL parameter behaviour once ticket #236 is fixed
+1. **Test ordering dependency** (lines 71–85). Test 3 assumes test 2 has left `document.body` in light mode. Running test 3 in isolation fails. Filed as Ticket [#542](https://github.com/wainwmr/spem-player/issues/542).
+
+2. **Dead `matchMedia` mock** (lines 7–14). The mock is copied into `darkmode.test.ts`, `feedback.test.ts`, `keyboard.test.ts`, and `setbar.test.ts`, but `index.ts` does not consult `window.matchMedia`. Already documented in `tests-local/architecture-test.md`; remove from all four files or extract shared setup so the dead code is not propagated.
+
+3. **Incorrect `HTMLMediaElement` cast in `afterAll`** (lines 58–65). `document.querySelector("music-controls")` returns a custom element, not an `HTMLMediaElement`. The cast is misleading even though `pause()` happens to exist on the custom element.
 
 ## Investigation items
 
-1. Is the 30s `beforeAll` timeout still necessary? The test currently runs in ~19s. Reducing the timeout would surface slowdown regressions earlier.
+None identified.
 
 ## Already tracked
 
-- [#236](https://github.com/wainwmr/spem-player/issues/236) — (closed — completed) `?dark=0` URL parameter has no effect; page always loads in dark mode (Todo)
-- [#115](https://github.com/wainwmr/spem-player/issues/115) — (closed — completed) Extract duplicated waitForEvent test helper to `src/test/helpers.ts` (Todo)
-- [#314](https://github.com/wainwmr/spem-player/issues/314) — (closed — completed) Review test infrastructure: coverage gaps, Python/JS boundary, and shared helpers (Todo)
-- Item [#90](https://github.com/wainwright1000/spem-tools/issues/90) — (closed — completed) Investigate `score.test.ts` timeout under full Vitest suite load (Spem, Todo)
+- Ticket [#542](https://github.com/wainwmr/spem-player/issues/542) — test ordering dependency in darkmode.test.ts.
