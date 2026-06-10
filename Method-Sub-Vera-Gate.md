@@ -227,7 +227,7 @@ stalled ~2h18m on a trivial diff, Item #359).
 python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "1 Detect session state" --to-step "2 Run the toolkit"
 ```
 
-### 2a. Post the Original Report
+#### Post the Original Report (within step 2)
 
 Compile the five agents' verbatim prose into `VERA-NNN-ORIGINAL.md` using
 the format above. Post it as a ticket comment, then commit the file:
@@ -235,7 +235,7 @@ the format above. Post it as a ticket comment, then commit the file:
 ```console
 python "$USERPROFILE/.local/bin/gh_safe_post.py" issue-comment \
     --repo wainwmr/spem-player <NNN> VERA-NNN-ORIGINAL.md
-python ~/.local/bin/lock.py claim <AGENT> <branch> --method sub-vera-gate --step "2a Original Report"
+python ~/.local/bin/lock.py claim <AGENT> <branch> --method sub-vera-gate --step "2 Original Report"
 git checkout <branch>
 git add VERA-NNN-ORIGINAL.md
 git commit -m "chore: add Vera original report for #NNN (cycle K)"
@@ -243,10 +243,11 @@ git checkout --detach origin/main
 python ~/.local/bin/lock.py release
 ```
 
-Checkpoint the completed step (re-init — 2a is this method's first step):
+Pulse the step label (same-number re-entry — this is still step 2, so no
+transition check fires):
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --step "2a Original Report"
+python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --step "2 Original Report"
 ```
 
 Note the comment URL — the synthesis will link back to it at close-out.
@@ -271,7 +272,7 @@ python ~/.local/bin/lock.py release
 Checkpoint step 3 complete:
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "2a Original Report" --to-step "3 Generate VERA-NNN.md"
+python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "2 Original Report" --to-step "3 Generate VERA-NNN.md"
 ```
 
 The `git checkout <branch>` at the start re-enters the feature branch (the
