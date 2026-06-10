@@ -1,20 +1,20 @@
 # Refactor Report — common.ts
 
 - **Generated:** 2026-05-10 09:18 UTC
-- **Updated:** 2026-05-25
-- **Commit:** 3007812
-- **Target file hash:** (regenerate after merge)
+- **Updated:** 2026-06-10
+- **Commit:** a0f2516
+- **Target file hash:** 170c5ce2f2c040a6
 
 ## Summary
 
 - Refactor items: 10
 - Investigation items: 4
 - Bugs filed: 0
-- Audited: 2026-05-21
+- Audited: 2026-06-10
 
 ## File-level summary
 
-`src/ts/common.ts` (123 lines) is a utility module providing shared types,
+`src/ts/common.ts` (243 lines) is a utility module providing shared types,
 constants, and helper functions used across the application. It defines the
 central `State` interface, `Position`, `Colors`, and `Config` types, plus three
 runtime functions: `colors()` (reads CSS custom properties for theming),
@@ -61,9 +61,10 @@ expects 8 hues. Attack vector: force `colors()` to return defaults and read
 
 - **File:** `src/test/common.test.ts`
 - **Status:** 8 tests pass.
-- **Coverage:** Statements 96.15%, Branches 95.83%, Functions 100%, Lines 95.45%.
-- **Uncovered:** Line 57 (CSS fallback path when `getComputedStyle` returns empty
-custom properties).
+- **Coverage:** Statements 91.66%, Branches 95.23%, Functions 100%, Lines 89.18%.
+- **Uncovered:** Lines 140, 152, 204, 242 (error-throw paths guarded by
+  module-load validation and input clamping). Line 57 (CSS fallback path when
+  `getComputedStyle` returns empty custom properties).
 
 **Must test:**
 
@@ -97,10 +98,12 @@ in `src/ts/`.
 
 ### 1. `toNum()` uses truthy check on `max`
 
-**Status:** resolved — defensive improvement, not bug. Tracked as Item [#157](https://github.com/wainwright1000/spem-tools/issues/157).
+**Status:** unresolved — fix never applied. Tracked as Item [#157](https://github.com/wainwright1000/spem-tools/issues/157).
 
-`if (max)` skipped clamping when `max = 0`. Changed to `if (max !== undefined)`.
-Tests: `toNum(5, true, 0) → 0`, `toNum(-1, true, 0) → 0`, `toNum(0, true, 0) → 0`.
+`if (max)` skips clamping when `max = 0`. Probe confirms `toNum(5, true, 0)`
+returns `5`, not `0`. The claimed fix to `if (max !== undefined)` was never
+merged; line 119 still carries the original truthy check (last changed
+2024-05-08). Current callers do not pass `max = 0`, so the defect is latent.
 
 ### 2. `toNum()` does not validate negative `max`
 
@@ -197,10 +200,12 @@ not match the actual runtime config shape (which includes `recording`,
 `recording_label`, `intro_beats`, `bartime`, `barno`, and `choirs` as a
 `string[][]`). The type is not imported by any module.
 
-**Resolved 2026-05-28:** Confirmed — no source file imports or uses the `Config`
-type. It should be removed. Related: `public/spem.json` is also dead data (see
+**Status:** unresolved — type still present. Confirmed 2026-05-28: no source
+file imports or uses the `Config` type. It should be removed. Related:
+`public/spem.json` is also dead data (see
 Item [#161](https://github.com/wainwright1000/spem-tools/issues/161) and
-refactor-json.md item B).
+refactor-json.md item B). The type remains in code (lines 53–60) as of
+2026-06-10.
 
 **Recommended fix:** remove the unused type, or update it to match the actual
 `config.ts` export shape.
