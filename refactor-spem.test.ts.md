@@ -1,14 +1,20 @@
-# Refactor Report — spem.test.ts
-
-- **Generated:** 2026-05-19 15:23 UTC
-- **Updated:** 2026-05-19 15:23 UTC
-- **Commit:** c0b846e
+- **Generated:** 2026-06-10 15:21 UTC
+- **Updated:** 2026-06-10 15:21 UTC
+- **Commit:** c0ceb75
 - **Scope:** src/test/spem.test.ts
-- **Target file hash:** 2c7fbd954077987a9d40bb3c17e7dd2bef2cb037eea80e2053f16d1db9806d30
+- **Target file hash:** 3ca6770c44ac8fd86d77696b032d345408b3281394c06583b7cfff72f6509cd4
+
+## Summary
+
+- Refactor items: 5
+- Investigation items: 0
+- Bugs filed: 0
+- Tooling bugs filed: 1
+- Audited: 2026-06-10
 
 ## File-level summary
 
-`spem.test.ts` (78 lines) is a musical-verification test for Tallis's *Spem in alium*. It calls `processLilypond()` from `lily.ts` and checks structural facts about the parsed score: 8 choirs of 5 parts, universal rests at specific bars, and the "respice" entry at bar 122.
+`spem.test.ts` (81 lines) is a musical-verification test for Tallis's *Spem in alium*. It calls `processLilypond()` from `lily.ts` and checks structural facts about the parsed score: 8 choirs of 5 parts, universal rests at specific bars, and the "respice" entry at bar 122.
 
 Consumption path: imported by Vitest during `npm test`. Runs in the jsdom environment.
 
@@ -50,23 +56,23 @@ None identified beyond the items listed in Refactor and Investigation.
 
 ## Refactor items
 
-1. `spem.test.ts:27` — `x.from = 122` uses assignment (`=`) instead of comparison (`===`). The `find()` predicate `(x) => (x.from = 122)` assigns 122 to the first element's `from` property, returns 122 (truthy), and causes `find()` to return immediately. The test always passes regardless of whether any singer actually starts at bar 122. It also mutates `ranges[c][p][0].from`.
+1. `spem.test.ts:30` — `x.from = 122` uses assignment (`=`) instead of comparison (`===`). The `find()` predicate `(x) => (x.from = 122)` assigns 122 to the first element's `from` property, returns 122 (truthy), and causes `find()` to return immediately. The test always passes regardless of whether any singer actually starts at bar 122. It also mutates `ranges[c][p][0].from`.
 
-2. `spem.test.ts:16,26` — `for (var p = 0; p < 1; p++)` checks only part 0 (Soprano), not all 5 parts. The tests "Everyone finishes at the end of bar 138" and "Everyone is singing respice at bar 122" claim to verify all singers but only check 1/5 of the parts.
+2. `spem.test.ts:17,28` — `for (var p = 0; p < 1; p++)` checks only part 0 (Soprano), not all 5 parts. The tests "Everyone finishes at the end of bar 138" and "Everyone is singing respice at bar 122" claim to verify all singers but only check 1/5 of the parts.
 
-3. `spem.test.ts:4` — `processLilypond()` is called at the `describe` level, outside any `beforeAll` or `beforeEach` hook. This causes it to run at module-evaluation time and mutate `lily.ts` global state (`dict`, `ranges`) before any test executes. The test relies on Vitest's default per-file module isolation to prevent cross-file pollution.
+3. `spem.test.ts:4` — `processLilypond()` is called at the `describe` level, outside any `beforeAll` or `beforeEach` hook. This causes it to run at module-evaluation time and mutate `lily.ts` global state (`scores`, `barCount`) before any test executes. The test relies on Vitest's default per-file module isolation to prevent cross-file pollution.
 
-4. `spem.test.ts` — 11 `var` usages instead of `let` or `const` (lines 8, 14, 16, 25, 26, 35, 36, 50, 51, 65, 66).
+4. `spem.test.ts` — 11 `var` usages instead of `let` or `const` (lines 8, 9, 16, 17, 27, 28, 38, 39, 53, 54, 68).
 
-5. `spem.test.ts` — string concatenation (`"choir/part " + c + "/" + p`) instead of template literals (`` `choir/part ${c}/${p}` ``) in test failure messages (lines 28, 42, 56, 71).
+5. `spem.test.ts` — string concatenation (`"choir/part " + c + "/" + p`) instead of template literals (`` `choir/part ${c}/${p}` ``) in test failure messages (lines 31, 45, 60, 75).
 
 ## Investigation items
 
-1. Does the `x.from = 122` mutation on line 27 persist and affect subsequent tests or other test files that import `ranges` from `lily.ts`? Within this file, the mutation happens during the third test; tests 4–6 do not read `.from` directly, but they use `find()` with `x.from <= N` comparisons, so the mutated value (122) participates in those checks. — Item #144.
-   **Resolved 2026-05-28:** False positive — the mutation persists within the file's module instance but does not affect subsequent tests (tests 4-6 search with thresholds 74.5, 108.5, 121.75, all < 122). Other test files are isolated by Vitest's per-file module isolation. The underlying assignment bug is real (Refactor item 1) but causes no cross-test pollution.
+None. Item #144 was resolved as a false positive on 2026-05-28.
 
 ## Already tracked
 
+- [#537](https://github.com/wainwmr/spem-player/issues/537) — (open) spem.test.ts has broken assertions and incomplete part loops.
 - [#107](https://github.com/wainwmr/spem-player/issues/107) — (closed — completed) `processLilypond()` mutates global variables instead of returning parsed data.
 - [#178](https://github.com/wainwmr/spem-player/issues/178) — (closed — completed) `processLilypond()` accumulates duplicate entries in `dict` on repeated calls.
 - [#105](https://github.com/wainwmr/spem-player/issues/105) — (Todo) `dict` global in `lily.ts` has vague name and opaque nested-array type.
