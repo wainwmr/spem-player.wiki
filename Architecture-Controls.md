@@ -1,7 +1,8 @@
 # Architecture — Audio and Playback Controls
 
 - **Generated:** 2026-05-11 HH:MM UTC
-- **Commit:** d62328d
+- **Updated:** 2026-06-10
+- **Commit:** afbf226
 
 This page documents the `music-controls` custom element, the HTML5 Audio playback system, and the bar-to-time synchronisation mechanism. It is the canonical reference for any ticket touching `MusicControls.ts`, audio playback, input widgets, or the bar/time mapping.
 
@@ -101,6 +102,10 @@ An `<input type="number">` displays the current bar. It accepts direct text entr
 ### Choir and part selects
 
 Dropdown `<select>` elements for choir (0–7) and part ("all" or 0–4). Changing either while audio is playing triggers `play()` to reload the audio file, which is correct, but prior to the `#isLooping` guard this also started a duplicate rAF loop.
+
+The choir dropdown is built by `#buildChoirDropdown()` (extracted in PR [#512](https://github.com/wainwmr/spem-player/pull/512) for ticket [#398](https://github.com/wainwmr/spem-player/issues/398)), which populates the options from `config.choirs[this.recording]` and restores the selection via `.value`. It runs at init and again on every recording change (`setRecording`), so the labels track the active recording — previously the options were built once from `config.choirs[0]` (ALC) and went stale when CotE was selected.
+
+**Equal-length-choir invariant:** the rebuild relies on every recording's choir list having the same length, so the selected index is always a valid option after a rebuild. All recordings have 8 choirs today; a future recording with a different count would make the `.value` restore silently fail to select. A length-parity assertion is tracked in ticket [#504](https://github.com/wainwmr/spem-player/issues/504).
 
 ### Recording toggle
 
