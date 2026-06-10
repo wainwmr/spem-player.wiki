@@ -1,14 +1,14 @@
 # refactor-canvas.test.ts.md
 
 - **Generated:** 2026-05-18 17:08 UTC
-- **Updated:** 2026-06-09 17:25 UTC
+- **Updated:** 2026-06-11
 - **Commit:** 2f6aa2e
 - **Scope:** src/test/canvas.test.ts
 - **Target file hash:** 21bebc216a8245f08e884d83802ab5fad1b7ecf572376e074b8ef7120b97e9f3
 
 ## Summary
 
-- Refactor items: 8
+- Refactor items: 9
 - Investigation items: 0
 - Bugs filed: 0
 - Audited: 2026-06-09
@@ -74,6 +74,8 @@ None. File parses cleanly.
 7. canvas.test.ts:21 `console.log(canvas?.innerHTML)` — leftover debug output in test. Remove.
 
 8. canvas.test.ts:31-37 `draw() early returns when dict/ranges are empty` — test name is misleading. The comment correctly notes it exercises the `!this.canvas` guard (element not in DOM), not the `ranges.length === 0` guard. Rename the test or add a dedicated test that exercises the `ranges.length === 0` branch with a canvas present.
+
+9. canvas.test.ts:986, 1006 (and 995, 1049) — residual timer waits in the disconnect/reconnect tests (Vera gate finding 517-03, cycle 1). The first-connect 500ms waits at 986 and 1006 are dead by the same synchronous-`#init` argument as item 2 (`appendChild` is a `[CEReactions]` operation; `#init` has no awaits). The 100ms post-reconnect waits at 995 and 1049 are **not** dead in kind: on reconnect `#init` takes its early-return branch, so `#startShimmerLoop` runs in `connectedCallback`'s post-await microtask continuation and the `shimmerLoopId` assertions need at least one yield — reducible to `await Promise.resolve()`, not removable. Net saving ~1.1s per run; a naive remove-all-timers sweep would break the reconnect tests. Zero-added-LOC candidate — see Item [#416](https://github.com/wainwright1000/spem-tools/issues/416).
 
 ## Investigation items
 
