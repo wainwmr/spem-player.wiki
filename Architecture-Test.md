@@ -1,8 +1,8 @@
 # Architecture — Test
 
 - **Generated:** 2026-05-18 16:13 UTC
-- **Updated:** 2026-05-18 23:40 UTC
-- **Commit:** c0b846e
+- **Updated:** 2026-06-10
+- **Commit:** 8243cfd
 
 This page documents the test architecture — unit tests via Vitest, end-to-end tests via Playwright, and shared dependencies. It is the canonical reference for any ticket touching `src/test/`, `e2e/`, or the test configuration.
 
@@ -44,6 +44,15 @@ jsdom limitations matter for custom-element tests. `music-canvas` requires the `
 The mutable-globals pattern is fragile (two overlapping `waitForEvent` calls race on the `expected*` vars) but matches the pre-extraction behaviour. Item [#270](https://github.com/wainwright1000/spem-tools/issues/270) tracks the redesign to closure-based expectations; the extraction by itself does not fix it.
 
 `src/test/helpers.test.ts` provides a single direct test of the happy path. The branch coverage for `waitForEvent` is almost entirely indirect, via the consuming test files.
+
+## Shared Vitest setup (`src/test/setup.ts`)
+
+`src/test/setup.ts` runs before every Vitest suite (wired via the test config) and installs two pieces of global test infrastructure:
+
+- `globalThis.__SPEM_TEST_SVG_LOADER` — fixture SVG loader consulted by `MusicScore.#loadSvg()` as a fallback after the `MusicScore.testSvgLoader` static. Installed as a global rather than the static because `vi.resetModules()` re-imports would lose a static property; the global survives. Typed by the ambient `declare global` in `src/ts/common.ts`.
+- A global `vi.mock("virtual:pwa-register", ...)` stub (PR [#540](https://github.com/wainwmr/spem-player/pull/540), ticket [#530](https://github.com/wainwmr/spem-player/issues/530)). `virtual:pwa-register` is supplied by vite-plugin-pwa at build time only; without the stub, any suite that transitively imports `index.ts` (which imports `pwa-update.ts`) fails at import under Vitest on Windows, where Node rejects the unresolved virtual id. The stub returns a no-op `registerSW`.
+
+Per-file overrides take precedence: `pwa-update-toast.test.ts` hoists its own `vi.mock("virtual:pwa-register", ...)` where it needs access to the registration callbacks. New suites needing different behaviour from a setup-level mock should follow that pattern rather than editing the shared setup.
 
 ## Prerequisites
 
