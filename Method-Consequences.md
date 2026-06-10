@@ -5,7 +5,7 @@ consequences [--since YYYY-MM-DD]
 Walk new commits on `origin/main` since the last `seen` tag, classify each by
 importance, surface anything we need to act on or sit up about, and advance
 `seen`. Read-mostly; claims the workspace lock only around mutating actions
-(currently: `npm install`).
+(currently: `pnpm install`).
 
 **When to run:** standalone, whenever you want to review and react to new
 upstream commits. `project-startup`'s synthesis recommends it when `origin/main`
@@ -22,7 +22,7 @@ advances it for everyone.
 Lead with one or two **narrative** sentences — what happened in human terms,
 not a count of structural categories. Examples:
 
-- "Dependabot bumped 4 packages — `npm install` needed. Mark merged 14
+- "Dependabot bumped 4 packages — `pnpm install` needed. Mark merged 14
   of our PRs with terse approvals plus one direct gitignore tweak. No
   new features."
 - "Quiet day: 2 doc fixes merged. Nothing notable; nothing needs running."
@@ -30,7 +30,7 @@ not a count of structural categories. Examples:
 Then the body, in order:
 
 1. **Actions taken** — what the agent has already done or is doing right
-   now (e.g. "npm install running in background"). Includes labels so the
+   now (e.g. "pnpm install running in background"). Includes labels so the
    user can reference them later.
 2. **Suggested actions** — things worth doing that need user confirmation
    or attention. Each gets a label and a one-or-two-sentence reason.
@@ -66,7 +66,7 @@ python ~/.local/bin/lock.py update <AGENT> --method consequences --from-step "<n
 
 The first checkpoint uses the re-init form (`--step "1 Pre-flight"`, no
 `--from-step`). The method is read-mostly; only step 4 claims the workspace
-lock, around `npm install`.
+lock, around `pnpm install`.
 
 ### 1. Pre-flight
 
@@ -175,7 +175,7 @@ Two signal sources combine to assign a class.
 
 **Files changed** (auto-flag rules):
 
-- `package.json` or `package-lock.json` → action: `npm install`
+- `package.json` or `pnpm-lock.yaml` → action: `pnpm install`
 - `doc/BUILD.md`, `doc/TESTING.md`, `doc/CONTRIBUTING.md`, `doc/CI.md` →
   notable
 
@@ -221,11 +221,11 @@ python ~/.local/bin/lock.py update <AGENT> --method consequences --from-step "2 
 
 ### 4. Run actions
 
-Currently one auto-action: `npm install`.
+Currently one auto-action: `pnpm install`.
 
 **Pre-flight: detect orphan processes.**
 
-On Windows, `npm install` fails with `EBUSY` when another process holds
+On Windows, `pnpm install` fails with `EBUSY` when another process holds
 files inside `node_modules/` open. The usual culprits are stuck
 `dart.exe` (from sass-embedded), `esbuild`, or background `vite`/`node`
 processes from previous sessions that never cleaned up.
@@ -246,16 +246,16 @@ killing processes both apply.
 
 Once cleared (or if none found):
 
-**Run `npm install`.**
+**Run `pnpm install`.**
 
 ```console
-python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method consequences --step "4 npm install"
-npm install   # run in background with timeout 600s; monitor stdout
-python ~/.local/bin/lock.py release    # when npm install completes
+python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method consequences --step "4 pnpm install"
+pnpm install   # run in background with timeout 600s; monitor stdout
+python ~/.local/bin/lock.py release    # when pnpm install completes
 ```
 
 Claim the lock so a parallel agent's work is not disturbed by mid-build
-dependency churn. Kick `npm install` off as a backgrounded task and
+dependency churn. Kick `pnpm install` off as a backgrounded task and
 **state in the report that it is running now in background** — the
 user must not be left wondering. When the harness notifies on
 completion, surface the outcome (success, warnings, failures);
@@ -310,12 +310,12 @@ an action attached — taken, filed as an item, or posed as an explicit question
 Nothing flagged closes as narration only.
 
 ```text
-Dependabot bumped 4 packages — npm install running in background.
+Dependabot bumped 4 packages — pnpm install running in background.
 Mark merged 14 of our PRs with terse approvals plus one direct
 gitignore tweak. No new features.
 
 Actions taken:
-  [A] npm install — running now in background (3 patch/transitive
+  [A] pnpm install — running now in background (3 patch/transitive
       bumps: dependency-cruiser, knip, vitest; sass-embedded
       1.99→1.100 (direct, minor — investigating release notes)).
 

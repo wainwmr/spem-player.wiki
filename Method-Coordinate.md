@@ -64,6 +64,11 @@ From real coordination failures and wins:
   reading the real artifacts is what catches a coordinator's stale assumptions —
   lean on it.
 - **Verify a hand-back against the agent's actual words, not a pattern-match.**
+- **Read the *whole* of a response you act on, not a capped extract.** The
+  session-tailing tools truncate by default, and the operative bit — a caveat, a
+  recommendation, the fourth point after the third — usually sits in the tail they
+  drop. Following up on the truncated version is how a coordinator ships a half-right
+  decision. (The response you're acting on — not everything every agent has ever said.)
 - **Your value-add is interpretation against the goal, not relay or re-checking.**
   The human can read the agent's output too; what only the coordinator adds is
   reading it and saying how it moves what we are trying to achieve. Lead with that.

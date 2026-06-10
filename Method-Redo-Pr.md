@@ -139,7 +139,7 @@ python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "5 Prepa
 #### 6b. Tight-loop test
 
 ```console
-npx vitest run <changed-file>
+pnpm exec vitest run <changed-file>
 ```
 
 Iterate on the affected test file(s) until green.
@@ -151,23 +151,23 @@ python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "6a Impl
 #### 6c. Full CI gate
 
 ```console
-npm run ci
+pnpm ci
 ```
 
-The full local pipeline — `npm run check` (knip, format:check, lint,
-build:ohm, tsc, depcruise) + `npm run build` + `npm run test:unit`.
+The full local pipeline — `pnpm check` (knip, format:check, lint,
+build:ohm, tsc, depcruise) + `pnpm build` + `pnpm test:unit`.
 Mirrors the GitHub Actions `test` job, the PR-required check. Do not
 skip in favour of 6b alone; the gaps are exactly where PRs fail CI.
 
-`npm run ci` does NOT include integration tests. If your rework
-touches build-related paths, also run `npm run test:integration` — see
+`pnpm ci` does NOT include integration tests. If your rework
+touches build-related paths, also run `pnpm test:integration` — see
 `doc/CI.md` § integration job for the canonical path list.
 
 Run e2e tests separately if Playwright tests changed.
 
 (Note: redo-pr has no separate "Full unit" sub-step between 6b and 6c
 — unlike `work`'s 10b. The narrower scope of a rework makes that
-intermediate fast-feedback step less valuable, and `npm run ci` runs
+intermediate fast-feedback step less valuable, and `pnpm ci` runs
 `test:unit` anyway so unit coverage isn't skipped.)
 
 ```console

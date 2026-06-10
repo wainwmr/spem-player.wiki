@@ -60,7 +60,7 @@ in a code commit.
 5. **Gather evidence.** Run the trace the prompt asks for:
    - Grep or read the source file at the stated location.
    - Run existing tests if they exercise the relevant path
-     (`npx vitest run src/test/<file>` — no workspace lock needed).
+     (`pnpm exec vitest run src/test/<file>` — no workspace lock needed).
 
    - Check git log if history context is needed.
 

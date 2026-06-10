@@ -140,7 +140,7 @@ than your last install in this worktree (Mark's dependency merges —
 the test and build steps below, or they run against stale deps:
 
 ```console
-npm ci
+pnpm install --frozen-lockfile
 ```
 
 ```console
@@ -163,7 +163,7 @@ python ~/.local/bin/lock.py update <AGENT> --method work --from-step "6 Create b
 Write the tests per Bob's guidance. Run them and confirm they fail. For UI,
 Score, Canvas, Controls, or Audio tickets, verify the behaviour in a real
 browser with Playwright (Chromium, Firefox, WebKit) — interaction, playback
-state, keyboard shortcuts. Run `npm run build:ohm` first if the tests import
+state, keyboard shortcuts. Run `pnpm build:ohm` first if the tests import
 the Ohm grammar bundle.
 
 ```console
@@ -197,7 +197,7 @@ sub-step — re-running an unrecorded step is always allowed.
 #### 10a. Tight-loop test
 
 ```console
-npx vitest run <changed-file>
+pnpm exec vitest run <changed-file>
 ```
 
 Run only the test file(s) that exercise the change. Iterate (edit, rerun) until
@@ -211,7 +211,7 @@ python ~/.local/bin/lock.py update <AGENT> --method work --from-step "9 Write fi
 #### 10b. Full unit tests
 
 ```console
-npm run test:unit
+pnpm test:unit
 ```
 
 Catches unit-test regressions outside the affected file. Fast (~10–30s).
@@ -223,28 +223,28 @@ python ~/.local/bin/lock.py update <AGENT> --method work --from-step "10a Tight 
 #### 10c. Full CI gate
 
 ```console
-npm run ci
+pnpm ci
 ```
 
-The canonical pre-commit gate — `npm run check` (knip, format:check,
-lint, build:ohm, tsc, depcruise) + `npm run build` + `npm run test:unit`.
+The canonical pre-commit gate — `pnpm check` (knip, format:check,
+lint, build:ohm, tsc, depcruise) + `pnpm build` + `pnpm test:unit`.
 Mirrors the GitHub Actions `test` job, the PR-required check. Do not
 skip this step in favour of 10a/10b alone; the gaps between them and
 the full pipeline are exactly where PRs fail CI.
 
-`npm run ci` does NOT include integration tests. **If the change touches
+`pnpm ci` does NOT include integration tests. **If the change touches
 build-related paths** — the same paths that gate the GitHub Actions
 `integration` job (see `doc/CI.md` § integration job for the canonical list; do
-not duplicate it here) — **also run** `npm run test:integration` here before
+not duplicate it here) — **also run** `pnpm test:integration` here before
 checkpointing. Run e2e tests separately if Playwright tests were added (browser
 binaries must be installed).
 
-If `npm run ci` fails on pre-existing formatting in unrelated files
-(rare), verify the production build with `npx vite build`; do not
+If `pnpm ci` fails on pre-existing formatting in unrelated files
+(rare), verify the production build with `pnpm exec vite build`; do not
 reformat unrelated files. If `origin/main` has moved since step 6,
-rebase onto it now and rerun `npm run ci`.
+rebase onto it now and rerun `pnpm ci`.
 
-The first `npm run ci` after a batch edit of LilyPond sources can take
+The first `pnpm ci` after a batch edit of LilyPond sources can take
 10+ minutes as SVGs regenerate during the build step. This is a
 one-off; subsequent runs are ~4–5 minutes. See `doc/BUILD.md` § Timing
 for the mechanism and the note about non-byte-identical rebuilds.

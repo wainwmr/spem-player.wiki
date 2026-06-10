@@ -27,7 +27,7 @@ consumption-path verification. Updates HANDOVER with findings.
 
 4. Consumption-path verification.
 
-   Trace how file(s) are invoked (npm script, import, CI, manual).
+   Trace how file(s) are invoked (package.json script, import, CI, manual).
 
    - For group targets: verify which files are consumed, which are orphaned.
    - Document unverified paths as investigation items.
@@ -35,13 +35,13 @@ consumption-path verification. Updates HANDOVER with findings.
 5. Coverage run (per-file AND risk >= medium).
 
    ```console
-   npm run coverage
+   pnpm coverage
    ```
 
    Or targeted:
 
    ```console
-   npx vitest run --coverage src/test/<file>.test.ts
+   pnpm exec vitest run --coverage src/test/<file>.test.ts
    ```
 
    Report coverage percentages and untested branches. Categorise gaps:
