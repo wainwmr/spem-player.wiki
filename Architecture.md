@@ -53,7 +53,7 @@ When a refactor report links to an architecture page, the architecture page must
    - **`doc/*`** — repo docs shipped with the code in the same PR.
 5. **Mechanism-stable, not fix-transient.** Content should survive the next bug fix. If it changes every time a line of code changes, it belongs in a refactor report or a code comment.
 6. **Every page carries a freshness contract:** Area(s), Related files (real, current paths), and an Updated/Commit stamp. Path references should be checkable so a restructure or consequences follow-up can detect drift automatically.
-7. **Granularity ceiling.** A page over ~150 lines or with 5+ subheads under one heading is a split candidate.
+7. **Granularity: cohesion over length.** A page is right-sized when it covers **one Area/domain** and a reader can navigate it by its `##` sections; length alone never forces a split, and a single Area is never split across two pages (principle 1's `Area → page` lookup is load-bearing). Two signals prompt a cohesion *review* — they are triggers, not caps: a heading with **5+ subheads** (a section doing too much — the stronger signal), or a page past **~250–300 lines**. If the page is one coherent Area and well-sectioned, leave it.
 
 ## Contributing
 
