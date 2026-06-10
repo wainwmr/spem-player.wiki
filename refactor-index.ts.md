@@ -1,15 +1,15 @@
 - **Generated:** 2026-05-23 23:22 UTC
-- **Updated:** 2026-06-09 23:57 UTC
-- **Commit:** c2b5e59
+- **Updated:** 2026-06-10 09:10 UTC
+- **Commit:** 2f6aa2e
 - **Scope:** index.ts
 - **Target file hash:** 2214f9e0a72d26b32738b4a526d75d132831b2ae
 
 ## Summary
 
-- Refactor items: 7
+- Refactor items: 9
 - Investigation items: 1
-- Bugs filed: 2
-- Audited: 2026-06-09
+- Bugs filed: 3
+- Audited: 2026-06-10
 
 ## 1. File-level summary
 
@@ -112,7 +112,23 @@ Coverage run on `main.test.ts` reports 0% for `index.ts` (the file is not instru
    **Recommended fix:** guard `helpIcon` the same way as `feedbackIcon`:
    `if (helpIcon) { helpIcon.innerHTML = helpSvg; helpIcon.setAttribute("tabindex", "-1"); }`
 
-7. Alt-modifier asymmetry in `keyboardTapped`
+7. IME composition guard uses deprecated `keyCode === 229` fallback
+
+   **Location:** Line 249.
+
+   `keyboardTapped` checks `e.isComposing || e.keyCode === 229` to block shortcuts during IME text composition. `keyCode` is deprecated and may be removed from browsers. When `isComposing` is false/undefined and `keyCode` is undefined (future browser), IME input is not blocked and shortcuts fire during composition.
+
+   **Recommended fix:** rely on `e.isComposing` as the sole guard. The `keyCode === 229` fallback is a legacy compatibility shim that should be removed once `isComposing` has sufficient browser support.
+
+8. `control` class blocking is exact-match case-sensitive
+
+   **Location:** Lines 240–246.
+
+   `classes.includes("control")` only matches the exact lowercase token `"control"`. If an element has class `"Control"` (uppercase C), the guard does not block shortcuts. HTML class names are case-insensitive in HTML5, so `"Control"` and `"control"` should be treated equivalently.
+
+   **Recommended fix:** normalise the class token check to lowercase, or use `e.target.classList.contains("control")` which is already case-normalised by the DOM.
+
+9. Alt-modifier asymmetry in `keyboardTapped`
 
    **Location:** Lines 266-363.
 
@@ -170,6 +186,7 @@ Deferred during the Vera gate on the keyboard event-swallowing narrowing. Pairs 
 
 Board tickets:
 
+- [#522](https://github.com/wainwmr/spem-player/issues/522) (Todo) — Part shortcuts fail on non-Latin keyboard layouts
 - [#92](https://github.com/wainwmr/spem-player/issues/92) (Todo) — Forced reflow violation
 - [#235](https://github.com/wainwmr/spem-player/issues/235) (Todo) — parseURL NaN state
 - [#236](https://github.com/wainwmr/spem-player/issues/236) (Todo) — ?dark=0 has no effect

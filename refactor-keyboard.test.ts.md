@@ -1,8 +1,15 @@
 - **Generated:** 2026-05-19 07:21 UTC
-- **Updated:** 2026-06-09 17:55 UTC
-- **Commit:** a81f2a8
+- **Updated:** 2026-06-10 09:10 UTC
+- **Commit:** 2f6aa2e
 - **Scope:** src/test/keyboard.test.ts
-- **Target file hash:** b6c18341bdc8460b22492bce25ff5fb86843978f7e73bcc20f8a64e7b0565aff
+- **Target file hash:** 307518b4892fd9af9618205d0ca5925549a1e4633a7c28b9220189ce8587a080
+
+## Summary
+
+- Refactor items: 5
+- Investigation items: 1
+- Bugs filed: 1
+- Audited: 2026-06-10
 
 ## File-level summary
 
@@ -26,7 +33,7 @@ No markers, no console output, no commented-out code.
 
 - **File:** `src/test/keyboard.test.ts`
 - **Status:** 38 tests pass.
-- **Execution time:** ~20 seconds (heavy integration setup).
+- **Execution time:** ~34 seconds (heavy integration setup).
 
 Added 2026-05-28 (PR [#404](https://github.com/wainwmr/spem-player/pull/404),
 ticket [#240](https://github.com/wainwmr/spem-player/issues/240)): new
@@ -47,10 +54,10 @@ report previously flagged as untested.
 
 Because this is an integration test, coverage is spread thinly across many files:
 
-- `index.ts`: 39.68% statements, 24.3% branch
-- `MusicControls.ts`: 72.43% statements, 38.75% branch
-- `MusicScore.ts`: 58.64% statements, 35.86% branch
-- `MusicCanvas.ts`: 67.98% statements, 47.82% branch
+- `index.ts`: 54.2% statements, 45.5% branch
+- `MusicControls.ts`: 75.13% statements, 43.75% branch
+- `MusicScore.ts`: 65.2% statements, 46.15% branch
+- `MusicCanvas.ts`: 81.87% statements, 69.14% branch
 
 **Must test (unit level):**
 
