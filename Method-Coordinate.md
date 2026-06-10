@@ -10,6 +10,59 @@ This method is deliberately thin. The role lives on judgement, and a script woul
 only blunt it. What follows is the shape of the job and the instruments to do it
 with — the moves are yours.
 
+## Start here — run this first, then report
+
+Coordinating is a different mode from executing, and the differences slip the moment
+you stop re-loading them. So `coordinate` opens by re-loading the mode, the live
+state, and the plan — then saying what it found. Do these four, in order.
+
+### 1. Re-read the rule deltas (what changes when you coordinate)
+
+Say them back so they are live, not assumed:
+
+- **Lead, not labourer.** You do not take tickets or do an executor's work. A task
+  that needs doing becomes a *dispatch* for the best-placed agent, not something you
+  do yourself. (Editing your own method/process docs is the one exception.)
+- **Read-only on shared state.** Stay off the tree and files the executors are
+  working. Mutate shared state only when it is plainly safe and no agent is better
+  placed — prefer a dispatch to a lock-claim every time.
+- **Two of the same agent do not serialise.** The lock keys on the agent *string*,
+  so if another CLAUDE (or VERA) is live, your claim **auto-releases theirs** — no
+  mutual exclusion, and you may yank the workspace from under them. With a same-name
+  peer active, do **not** claim the lock; dispatch instead.
+- **Read the whole of any response you act on**, never a capped extract — the
+  operative bit (a caveat, a recommendation, the 4th point after the 3rd) sits in the
+  tail the tailing tools drop. And defer to a live agent's first-hand account over
+  your own after-the-fact log-reconstruction.
+- **Verify identity before attributing.** KIMI and ZIMI both render kimi-format; the
+  coordinator logs under the spem-copilot slug — resolve the actual session path,
+  never trust an `--agent`-resolved guess.
+- **Announce the why, not the prompt** (interpret against the goal; the human can read
+  the dispatch). **Actions over findings** (a finding goes into the todolist as a
+  committed action, not "possible, shall I?"). **One pinned dispatch file**
+  (`temp/dispatches.md`, H2 blocks, newest at bottom). **Don't ask permission to write
+  a dispatch** — write it and explain in the same turn.
+
+(The fuller rationale for each is in § Discipline and § The few hard edges below.)
+
+### 2. Read the live picture
+
+- `temp/dispatches.md` — the in-flight dispatch log: what is out, to whom, status.
+- `python ~/.local/bin/lock.py status` — who holds the workspace and who is queued.
+- What each agent is actually doing now — `recover_extract.py --tail N --session <path>`
+  per agent (resolve the path; do not guess by `--agent`).
+
+### 3. Load the planning method
+
+Read `tests-local/method-plan-session.md` in full — it is the fit-function you render
+the list through, and the natural next move after orienting.
+
+### 4. Report what you just did
+
+In a few sentences: the rule deltas you re-loaded, the live picture (lock state, who is
+working what, the dispatch queue), and that plan-session is loaded. This spoken
+handshake is what proves the mode actually loaded — then coordinate.
+
 ## What it's for
 
 - A live, truthful picture of what is in flight and what comes next.
