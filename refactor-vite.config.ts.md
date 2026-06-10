@@ -1,7 +1,7 @@
 - **Generated:** 2026-05-24 13:50 UTC
-- **Updated:** 2026-05-25
-- **Commit:** 451ee0e
-- **Target file hash:** 266e831e2c180ec4ac85650fb87c71ebefabf6e28538ba64f1042590aa727ddb
+- **Updated:** 2026-06-10
+- **Commit:** a0f2516
+- **Target file hash:** b683bd6906a0d2d795ab2ed2587adbf2cf0701718660bad30a628279dc4ddd56
 - **Scope:** vite.config.ts
 
 ## Summary
@@ -151,6 +151,24 @@ branch = execSync("git branch --show-current", {
 Commit `5789502` added `maxWorkers: 4` and `testTimeout: 10000` to fix DOM-heavy test timeouts under parallel load ([#215](https://github.com/wainwmr/spem-player/issues/215)). Commit `451ee0e` (PR #175) accidentally removed both lines. With 8 logical cores and no cap, Vitest spawns 8 fork workers; `score.test.ts` and `setbar.test.ts` now time out non-deterministically under full-suite load. Restore the two settings.
 
 **Fixed 2026-05-25 in [#345](https://github.com/wainwmr/spem-player/pull/345):** both lines restored. Ticket [#322](https://github.com/wainwmr/spem-player/issues/322) tracked the regression. Cross-reference: [#307](https://github.com/wainwmr/spem-player/issues/307) (score.test.ts all-bars test timeout) was a symptom of the same revert and may now be closable — re-test before deciding.
+
+### 11. `manifest-version` plugin lacks error handling for missing manifest
+
+**Location:** Lines 94-99.
+
+```typescript
+{
+  name: "manifest-version",
+  writeBundle() {
+    const manifestPath = resolve(__dirname, "dist", "site.webmanifest");
+    const manifest = JSON.parse(readFileSync(manifestPath, "utf-8"));
+    manifest.version = versionWithBranch;
+    writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
+  },
+}
+```
+
+`readFileSync` throws if `dist/site.webmanifest` is missing or unreadable. While Vite normally copies `public/site.webmanifest` before `writeBundle` runs, an interrupted build, deleted source file, or custom pipeline would crash the build with an unhandled exception. Add a try/catch with a descriptive warning so the failure mode is explicit rather than a stack trace.
 
 ## Investigation items
 
