@@ -1,10 +1,17 @@
 # Refactor Report: tsconfig.json
 
-- **Generated:** 2026-05-18 07:30 UTC
-- **Updated:** 2026-05-18 07:30 UTC
-- **Commit:** 60350ba
+- **Generated:** 2026-06-11 00:00 UTC
+- **Updated:** 2026-06-11 00:00 UTC
+- **Commit:** 8243cfd
 - **Scope:** tsconfig.json
-- **Target file hash:** b43414c6cf638f0fc37e4a8dad64f32d3c75e20abf4fa5771fb59b6dfaa3750c
+- **Target file hash:** 53eace63ec25210490e141adb838b7003b1f407a23f3056762635bdec880d473
+
+## Summary
+
+- Refactor items: 1
+- Investigation items: 0
+- Bugs filed: TBD
+- Audited: 2026-06-11
 
 ## File-level summary
 
@@ -12,7 +19,7 @@ TypeScript compiler configuration for the Spem Player project. Defines compilati
 
 ## Code character
 
-Standard Vite-project tsconfig. Small (29 lines, 707 bytes), stable (6 commits since inception), no inline markers or TODOs. Two properties (`allowJs`, `sourceMap`) are misplaced at the top level rather than inside `compilerOptions`.
+Standard Vite-project tsconfig. Small (29 lines, 705 bytes), stable (7 commits since inception), no inline markers or TODOs. Two properties (`allowJs`, `sourceMap`) are misplaced at the top level rather than inside `compilerOptions`.
 
 ## Markers and attack vectors
 
@@ -33,6 +40,10 @@ Read on every CI build (`npm run typecheck`), every ESLint run (`npm run lint`),
 
 `tsc --noEmit` passes cleanly. `npx tsc --showConfig` reveals that `allowJs` and `sourceMap` at the top level are absent from the resolved `compilerOptions`, confirming they are ignored by TypeScript.
 
+**False positive — Playwright types resolution (from `json` group hunt, Investigation A).** `tsconfig.json` does not declare `@playwright/test` in the `types` array, yet `playwright.config.ts` type-checks without error. Playwright types are module-scoped and resolved via the package's `index.d.ts` through explicit imports; they do not need to be listed in `types`. Confirmed by `tsc --noEmit` passing cleanly. Workbench Item [#52](https://github.com/wainwright1000/spem-tools/issues/52) closed this question previously.
+
+**False positive — `index.ts` exclusion (from `json` group hunt, Static error).** The `include` array lists `src`, `vite.config.ts`, and `playwright.config.ts` but not `index.ts`. However, `index.ts` is included transitively via dynamic imports (`await import("../../index.ts")`) in `src/test/darkmode.test.ts`, `feedback.test.ts`, `keyboard.test.ts`, and `setbar.test.ts`. Empirical verification (deliberate type error in `index.ts` fails `tsc --noEmit`) confirms the file is type-checked.
+
 ## Refactor items
 
 1. **Misplaced `compilerOptions` properties** (line 2-3)
@@ -48,4 +59,4 @@ None identified.
 
 ## Already tracked
 
-None identified.
+- Item [#52](https://github.com/wainwright1000/spem-tools/issues/52) — (closed — completed) Why does tsc fail to resolve @playwright/test?
