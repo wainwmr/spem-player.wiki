@@ -1,7 +1,7 @@
 # Architecture — Scores and SVG Rendering
 
 - **Generated:** 2026-05-11 01:30 UTC
-- **Updated:** 2026-06-09
+- **Updated:** 2026-06-10
 - **Commit:** c2b5e59
 
 This page documents how the Spem Player generates, loads, and renders musical scores — the LilyPond-to-SVG build, the SVG file structure, and `MusicScore.ts` rendering. It is the canonical reference for any ticket touching `MusicScore.ts`, the SVG scores, or the score-generation pipeline.
@@ -181,7 +181,7 @@ This maps to the Y-coordinate clusters: Soprano is highest (smallest y), Bass is
 
 **Key observation:** The entire SVG is replaced on every choir change. Any DOM modifications (e.g., injected IDs, applied styles) are lost after `setChoir()`.
 
-**Race condition:** `setChoir()` and `setScoreType()` are `async` but the browser does not await `attributeChangedCallback`. Rapid `setAttribute("choir", ...)` calls enqueue multiple concurrent `setChoir()` invocations. Each awaits `import()` independently. Without cancellation, a stale load may overwrite the DOM or fire `music-score-loaded` after a newer load has already completed. See ticket [#391](https://github.com/wainwmr/spem-player/issues/391).
+**Race condition (guarded since [#391](https://github.com/wainwmr/spem-player/issues/391)):** `setChoir()` and `setScoreType()` are `async` but the browser does not await `attributeChangedCallback`, so rapid `setAttribute("choir", ...)` calls enqueue multiple concurrent `setChoir()` invocations, each awaiting `import()` independently. `#loadScore()` now guards against a slower earlier load winning: it captures `const generation = ++this.#loadGeneration` on entry and skips all DOM manipulation (and the `music-score-loaded` event) once the import resolves if `generation !== this.#loadGeneration` — so a stale load can no longer overwrite a newer one.
 
 ### Bar detection (getBars)
 

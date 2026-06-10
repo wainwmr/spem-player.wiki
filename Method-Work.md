@@ -176,7 +176,7 @@ Write the minimal code to make the failing tests pass.
 
 If you spot an adjacent issue in repo-tracked source during this step,
 call `isitabug` (`tests-local/method-isitabug.md`) rather than ad-hoc
-decide. If you spot an adjacent issue in local-only tooling (`scripts/`,
+decide. If you spot an adjacent issue in local-only files (`scripts/`,
 `tests-local/`, `AGENTS-LOCAL.md`, etc.), call `fixnow`
 (`tests-local/method-fixnow.md`) rather than ad-hoc decide. Record the
 outcome line before proceeding.

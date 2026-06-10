@@ -203,9 +203,9 @@ Use this structure:
   `wiki/refactor-<target>.md` for future work. These are not yet actioned.
 - **Confirmed pre-existing** — findings that matched an existing refactor
   item or ticket and were verified unchanged.
-- **Actioned this session** — only for tooling bugs or process fixes
-  actually applied during the hunt. Code refactors and user-facing bugs
-  are never actioned during bug hunt; they are documented for future work.
+- **Actioned this session** — only for process fixes actually applied
+  during the hunt. Bugs, tooling bugs, and code refactors are never
+  actioned during bug hunt; they are documented for future work.
 
 Example:
 

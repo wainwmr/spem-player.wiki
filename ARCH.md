@@ -506,7 +506,9 @@ Both methods are built on two shared scripts:
 
 - Kimi: `~/.kimi/sessions/<hash>/<uuid>/wire.jsonl`.
 - Copilot: `%APPDATA%\Code\User\workspaceStorage\<workspace-hash>\GitHub.copilot-chat\transcripts\<uuid>.jsonl`.
-  For the Spem workspace the hash is `df4023500fa3f75a28701365415513ec`.
+  For the `spem-copilot` worktree the hash is `82d121a7285a832a3e25fa22306ef28b`
+  (the pre-restructure multi-root `Spem.code-workspace` was
+  `df4023500fa3f75a28701365415513ec`, where older Copilot transcripts still live).
   Compaction does not create a new file — the same `.jsonl` continues after
   the compaction pause. Old sessions accessed via VS Code history are
   read-only; the history feature is display-only, not a new session.
@@ -1190,7 +1192,7 @@ a single `rebase-parked` invocation typically clears most of the park.
 - `method-ensure-board-fields.md` — verify Type/Area/Difficulty on a ticket
 - `method-isitabug.md` — in-line triage for repo-tracked findings (called from
   vera-gate, bug-hunt, work, redo-pr, investigate)
-- `method-fixnow.md` — in-line triage for local-only tooling findings (called
+- `method-fixnow.md` — in-line triage for local-only process gaps (called
   from scrutinise, work, redo-pr, vera-gate, recover)
 
 ---
@@ -1204,7 +1206,10 @@ source file (or homogeneous file group) is periodically deep-scanned for bugs,
 tooling breakages, refactoring opportunities, and suspicious patterns requiring
 investigation. Findings are classified into five buckets per
 `method-bug-hunt-4-classify.md` (Bug, Tooling Bug, Refactor, Investigation,
-False Positive). Tickets are created for bugs and tooling bugs; Workbench
+False Positive). The organising axis is defect vs not-a-defect: Bug and
+Tooling bug are defects (board tickets with Type `bug` and `tooling bug`
+respectively); Refactor is structural improvement (not a defect). Tickets
+are created for bugs and tooling bugs; Workbench
 items (type=Spem) are created for investigations and later resolved via
 `method-investigate.md`. Refactor items and false positives are recorded in
 per-file refactor reports only.
@@ -1271,12 +1276,14 @@ The bug hunt method has seven submethods which run sequentially:
 
 - **Classify** — sorts findings into the five buckets (defined in
   `method-bug-hunt-4-classify.md`): Bug, Tooling Bug, Refactor,
-  Investigation, False Positive. Bob consulted on borderline cases.
+  Investigation, False Positive. The defect axis: Bug (Type `bug`) and
+  Tooling bug (Type `tooling bug`, Area `Tooling`) are defects; Refactor
+  is structural improvement, not a defect. Bob consulted on borderline cases.
 
-- **Ticket** — creates GitHub issues for confirmed bugs and tooling bugs;
-  creates Workbench items (type=Spem) for investigations. These Workbench items
-  are later resolved via `method-investigate.md` using the same 5-bucket
-  taxonomy.
+- **Ticket** — creates GitHub issues for confirmed bugs (Type `bug`) and
+  tooling bugs (Type `tooling bug`, Area `Tooling`); creates Workbench items
+  (type=Spem) for investigations. These Workbench items are later resolved
+  via `method-investigate.md` using the same 5-bucket taxonomy.
 
 - **Report** — writes or updates the per-file refactor report in `wiki/`.
 - **Tidy** — updates `bughunt-queue.json` (`last_run`, clears `status`, pushes

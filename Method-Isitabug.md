@@ -113,7 +113,7 @@ If no existing tracker captures the finding, classify on the spot using the
   **New board ticket**, `Type=bug`.
 
 - **Tooling bug** — current breakage in build, tests, CI → outcome (2)
-  **New board ticket**, `Type=bug, Area=Tooling`.
+  **New board ticket**, `Type=tooling bug, Area=Tooling`.
 
 - **Refactor** — code-quality issue with no user-visible impact, or reachability
   failed → outcome (1) **Modify rr**. Add a new Refactor item.
@@ -144,9 +144,9 @@ artifacts. No separate `isitabug` commit.
 
 #### 7.2 New board ticket
 
-File via `python scripts/ticket.py "<title>" --type bug --body <body>`.
+File via `python scripts/ticket.py "<title>" --type tooling bug --body <body>`.
 Use the `Specification-Template-XS-S` or `Specification-Template-M-L` template.
-For Tooling bug, set `Area=Tooling`.
+For Tooling bug, set `Type=tooling bug` and `Area=Tooling`.
 
 Add the ticket number to the rr's "Already tracked" section in linked form.
 Commit + push the rr update in the same step.
@@ -184,7 +184,8 @@ with what's there.
 Subtype routing:
 
 - Code question (`src/`, `build/`, etc.) → `--type Spem --subtype check`
-- Tooling question (CI, build script, package config) → `--type Meta --subtype check`
+- Repo-tooling question (CI, build script, package config) → `--type Spem --subtype check`
+- Local-tooling question (local script, method file, agent infra) → `--type Meta --subtype check`
 
 Both are resolved later by `investigate`, which calls `isitabug` with
 additional evidence.

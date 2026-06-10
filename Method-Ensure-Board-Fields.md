@@ -24,9 +24,10 @@ field is separate metadata; this step sets and verifies the actual field.
    Use these heuristics:
 
    - **Type**
-     - `bug` — defect, crash, incorrect behaviour, performance problem
+     - `bug` — user-visible defect: crash, incorrect behaviour, performance problem
+     - `tooling bug` — defect in repo-tracked build scripts, test harness, CI, or dev tooling; not user-visible
      - `feature` — new capability, user-facing enhancement
-     - `tech debt` — cleanup, refactoring, tooling, build scripts, tests
+     - `tech debt` — structural or maintenance improvement; works but suboptimal. Not a bug, not a tooling bug
 
    - **Area**
      - Map from files affected (see File Mappings):

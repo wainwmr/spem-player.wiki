@@ -87,7 +87,8 @@ in a code commit.
    - `(1) modify-rr` — add a Refactor item, add a False positive note, or
      refine an existing rr entry.
 
-   - `(2) new-ticket` — file a Bug or Tooling bug board ticket.
+   - `(2) new-ticket` — file a Bug (Type `bug`) or Tooling bug (Type `tooling bug`,
+     Area `Tooling`) board ticket.
    - `(3) comment-existing` — add new evidence to an existing open board ticket.
    - `(4) nothing-matched` — the finding is already captured; no modification.
 

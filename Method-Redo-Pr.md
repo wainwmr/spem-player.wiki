@@ -129,7 +129,7 @@ changes still gets a test that would have caught the issue.
 
 If you spot an adjacent issue in repo-tracked source during this step,
 call `isitabug` (`tests-local/method-isitabug.md`) rather than ad-hoc
-decide. Local-only tooling findings go through `fixnow`
+decide. Local-only findings go through `fixnow`
 (`tests-local/method-fixnow.md`). Record the outcome line before proceeding.
 
 ```console

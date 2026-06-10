@@ -546,13 +546,24 @@ size assessment.
 
 ### Bug definition
 
-A **bug** is a **defect**: a reproducible failure that a user can encounter
-during normal use of the application. The symptom is observable without reading
-source code.
+The organising axis is **defect vs not-a-defect**.
 
-If a finding does not meet this definition, it is not a bug. Classify it as
-tooling bug, refactor, investigation, or false positive instead. See
+A **bug** is a **user-visible defect**: a reproducible failure that a user can
+encounter during normal use of the application. The symptom is observable
+without reading source code.
+
+A **tooling bug** is a **repo-tooling defect**: a reproducible failure in
+repo-tracked build scripts, test harnesses, CI configuration, or development
+tooling. It is not user-visible, but it is a defect nevertheless. Tooling bugs
+are board tickets with Type `tooling bug` and Area `Tooling`.
+
+If a finding does not meet either definition, it is not a defect. Classify it
+as refactor, investigation, or false positive instead. See
 `tests-local/method-bug-hunt-4-classify.md` for the 5-bucket taxonomy.
+
+**Local process gaps** (broken method files, stale local scripts, agent-
+infrastructure failures) are NOT tooling bugs. They are handled by `fixnow` or
+Workbench Meta items, never the board.
 
 ### When to call `isitabug`
 
@@ -574,6 +585,16 @@ the five buckets defined in `tests-local/method-bug-hunt-4-classify.md`: Bug,
 Tooling bug, Refactor, Investigation, False positive. The bucket determines
 disposition; the disposition determines where the record lives.
 
+- **Bug** → board ticket, Type `bug`.
+- **Tooling bug** → board ticket, Type `tooling bug`, Area `Tooling`.
+- **Refactor** → refactor report (rr-only). Board `tech debt` and the local
+  Refactor bucket are the same category: structural or maintenance
+  improvement, not a defect. They have two homes (board ticket vs refactor
+  report) depending on whether the work is tracked for Mark's review.
+
+- **Investigation** → Workbench Spem item (`--type Spem --subtype check`).
+- **False positive** → discarded or noted in the rr.
+
 Workbench Spem items exist for one specific purpose: **Investigations**
 (`--type Spem --subtype check`) — suspicious findings that need more
 evidence. They live in the rr's "Investigation items" section AND on
@@ -581,9 +602,13 @@ Workbench, and are resolved by `method-investigate.md` (which gathers
 evidence and reclassifies into one of the other four buckets). A Workbench
 Spem item with subtype `fix` for a confirmed repository source-code finding
 is a classification mismatch: the finding is either a Refactor (rr-only) or
-a Bug (board ticket on `wainwmr/spem-player`). Filing it as a Spem fix
-creates a tracking placeholder that can never be actioned directly — the
-actual fix needs a board ticket.
+a Bug or Tooling bug (board ticket on `wainwmr/spem-player`). Filing it as a
+Spem fix creates a tracking placeholder that can never be actioned directly
+— the actual fix needs a board ticket.
+
+**Local process gaps** (broken method files, stale local scripts, agent-
+infrastructure failures) are NOT tooling bugs. They are handled by `fixnow`
+or Workbench Meta items, never the board.
 
 Repository code-quality findings with no current user-visible impact are
 Refactors; their canonical home is the refactor report's "Refactor items"
@@ -602,7 +627,7 @@ lives in `tests-local/method-sub-update-architecture.md`.
 
 ### Fix small things now rather than filing them
 
-When you discover a small, self-contained **process or tooling** problem
+When you discover a small, self-contained **process gap**
 during another task — a failing method file, a broken helper script,
 a stale board check, an obvious lint violation in a method — **call
 `fixnow`** (`tests-local/method-fixnow.md`) rather than filing a
@@ -627,7 +652,7 @@ for the keyboard.
 ### Filing items vs reporting in chat
 
 When you discover a problem that extends beyond the current task — a
-platform-specific bug, a tooling gap, a method shortcoming, a flaky
+platform-specific bug, a process gap, a method shortcoming, a flaky
 behaviour, a stale doc, an open research question — **call `fixnow`**
 (`tests-local/method-fixnow.md`), do not just describe it to the user
 in chat. `fixnow` routes the finding to its canonical home. Chat is not persistent storage;
@@ -1603,7 +1628,7 @@ End-of-session wrap-up. See `~/.local/bin/method-handover.md` and `tests-local/m
 review-session-errors
 ```
 
-Analyse errors, unexpected results, and changes of direction from the current session. Identify tooling bugs and process gaps worth capturing as Workbench items. Run after `bye` but before ending the session. See `tests-local/method-review-session-errors.md`.
+Analyse errors, unexpected results, and changes of direction from the current session. Identify process gaps worth capturing as Workbench items (tooling bugs are board tickets, not Workbench items). Run after `bye` but before ending the session. See `tests-local/method-review-session-errors.md`.
 
 ```text
 branch-tidy [--dry-run] [--include-origin]

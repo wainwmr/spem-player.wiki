@@ -2,7 +2,7 @@
 review-session-errors
 ```
 
-Analyse errors, unexpected results, and changes of direction from the current session. Identify tooling bugs, process gaps, and method deficiencies worth capturing as Workbench items. Run after `bye` but before ending the session.
+Analyse errors, unexpected results, and changes of direction from the current session. Identify process gaps and method deficiencies worth capturing as Workbench items. Run after `bye` but before ending the session.
 
 ## When to Run
 
@@ -77,7 +77,7 @@ Group the collected errors into categories:
 6. **Environment.** Missing binary, wrong Python version, missing environment variable.
 7. **Agent discipline.** Violated user skill rule, skipped method step, ignored instruction.
 
-For each category, count occurrences and note whether the error was agent-correctable or indicates a tooling bug.
+For each category, count occurrences and note whether the error was agent-correctable or indicates a process gap.
 
 ### Step 4: Classify findings
 
@@ -86,16 +86,15 @@ Run this step as Fred — it is his lens. Every finding reaches a destination
 sized to the finding (Cynefin), not inflated. For each distinct error or
 pattern, classify it:
 
-- **Tooling bug.** A script, method, or tool is broken or misleading. Fixing it prevents recurrence. Examples: `session_audit.py` fails on JSON decode, `update_wiki.py` pushes CRLF, a method step references a deleted file.
-- **Process gap.** A method lacks a step, check, or verification gate. Examples: `method-recover.md` does not document wire.jsonl format, `method-work.md` has no mid-work rebase reminder.
+- **Process gap.** A method lacks a step, a script or tool is broken or misleading, or a workflow gate is missing. Fixing it prevents recurrence. Examples: `session_audit.py` fails on JSON decode, `update_wiki.py` pushes CRLF, a method step references a deleted file, `method-recover.md` does not document wire.jsonl format, `method-work.md` has no mid-work rebase reminder.
 - **Agent discipline.** The agent violated a known rule. Examples: used Python one-liner in PowerShell, ignored `AGENTS-LOCAL.md` state mutation rule, proceeded without user approval.
 - **One-off glitch.** Unlikely to recur. Examples: transient network failure, GitHub API timeout, user cancelled a command.
 
-**Decision gate:** Only tooling bugs and process gaps become Workbench items. Agent discipline issues are recorded in the handover document only unless they recur across three sessions. One-off glitches are discarded.
+**Decision gate:** Only process gaps become Workbench items. Agent discipline issues are recorded in the handover document only unless they recur across three sessions. One-off glitches are discarded.
 
 ### Step 5: Create items
 
-For each tooling bug or process gap:
+For each process gap:
 
 1. Run `python scripts/workbench.py add "<title>" --type Meta --source method-review-session-errors --body <body>`. See `tests-local/method-item.md` for the procedure.
 2. The body must contain:
@@ -116,9 +115,6 @@ Print a concise summary:
 ```text
 Session error review: N errors found
 
-Tooling bugs: <count>
-- <brief description>
-
 Process gaps: <count>
 - <brief description>
 
@@ -128,7 +124,7 @@ Agent discipline: <count>
 One-offs discarded: <count>
 ```
 
-Ask the user: "Shall I create Workbench items for the tooling bugs and process gaps?" Wait for explicit confirmation before creating items.
+Ask the user: "Shall I create Workbench items for the process gaps?" Wait for explicit confirmation before creating items.
 
 ### Step 7: Tidy
 
@@ -149,7 +145,7 @@ Ask the user: "Shall I create Workbench items for the tooling bugs and process g
 Add this method to the `bye` flow in `~/.local/bin/method-bye.md`:
 
 ```markdown
-5. Review session errors. Run `method-review-session-errors.md` to capture tooling bugs and process gaps before the session ends.
+5. Review session errors. Run `method-review-session-errors.md` to capture process gaps before the session ends.
 ```
 
 This ensures errors are harvested while context is fresh, not lost to compaction.

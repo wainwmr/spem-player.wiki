@@ -19,19 +19,18 @@ For each finding from the analyse step:
 
 3. Record the outcome line (`isitabug(<target>): <outcome> — <pointer>`).
 
-> **fixnow boundary.** `fixnow` is for process or tooling problems discovered
+> **fixnow boundary.** `fixnow` is for local process gaps discovered
 > during non-bug-hunt tasks (`AGENTS-LOCAL.md` § Fix small things now). Bug hunt
-> findings are code or test quality issues in the repo. Route them through
-> `isitabug` only: refactors to the refactor report, bugs to board tickets. Do
-> not route bug hunt code findings through `fixnow`. The only exception is a
-> tooling bug in the test harness or CI configuration itself.
+> findings are repo-tracked code or test quality issues. Route them through
+> `isitabug` only: refactors to the refactor report, bugs and tooling bugs to
+> board tickets. Do not route bug hunt findings through `fixnow`.
 
 ### 2. Aggregate outcomes
 
 Count by outcome for the HANDOVER Findings block:
 
 - **Bugs** — `new-ticket` with `Type=bug`
-- **Tooling bugs** — `new-ticket` with `Area=Tooling`
+- **Tooling bugs** — `new-ticket` with `Type=tooling bug, Area=Tooling`
 - **Refactor items** — `modify-rr` (Refactor section)
 - **Investigations** — `defer` (`subtype=check`)
 - **False positives** — discarded in step 1, or `modify-rr` (False
