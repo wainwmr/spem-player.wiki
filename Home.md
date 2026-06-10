@@ -124,7 +124,8 @@ Every file in the repository belongs to a group with a canonical refactor report
 - [main.test.ts](refactor-main.test.ts)
 - [music-classes.test.ts](refactor-music-classes.test.ts)
 - [musicelement.test.ts](refactor-musicelement.test.ts)
-- [postprocessSvg.test.ts](refactor-postprocessSvg.test.ts)
+- [postprocessSvg.test.ts](refactor-lilypond-test-postprocessSvg.test.ts) — current (moved to lilypond/ in PR #474)
+- [postprocessSvg.test.ts (archived)](refactor-postprocessSvg.test.ts) — Python/execSync version at src/test/
 - [score.test.ts](refactor-score.test.ts)
 - [setbar.test.ts](refactor-setbar.test.ts)
 - [smoke.spec.ts](refactor-smoke.spec.ts)
