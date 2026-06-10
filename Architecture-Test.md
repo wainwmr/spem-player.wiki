@@ -77,9 +77,9 @@ Implication: tests of modules with mutable globals are silently dependent on Vit
 Parser-intensive tests slow down ~3× under full suite load compared to isolation:
 
 - `lily.test.ts` / `processLilypond`: ~0.7s isolated, ~2.3s full suite.
-- `score.test.ts` / all-bars SVG load: ~7s isolated, times out at 20s full suite (ticket #307).
+- `score.test.ts` / all-bars SVG load: ~7s isolated, ~20s full suite before the fix (ticket #307). **Resolved** by PR #345 (2026-05-24, commit `ecbfa12`), which restored `maxWorkers: 4` and `testTimeout: 10000` in `vite.config.ts`. Current full-suite run: ~700 ms.
 
-The slowdown is CPU contention from parallel test file initialisation, not a code defect. Mitigation: raise default timeout for parser-intensive tests, or run them serially.
+The slowdown is CPU contention from parallel test file initialisation, not a code defect.
 
 ### Ohm bundle staleness
 
