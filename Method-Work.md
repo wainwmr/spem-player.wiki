@@ -223,7 +223,7 @@ python ~/.local/bin/lock.py update <AGENT> --method work --from-step "10a Tight 
 #### 10c. Full CI gate
 
 ```console
-pnpm ci
+pnpm run ci
 ```
 
 The canonical pre-commit gate — `pnpm check` (knip, format:check,
@@ -232,19 +232,19 @@ Mirrors the GitHub Actions `test` job, the PR-required check. Do not
 skip this step in favour of 10a/10b alone; the gaps between them and
 the full pipeline are exactly where PRs fail CI.
 
-`pnpm ci` does NOT include integration tests. **If the change touches
+`pnpm run ci` does NOT include integration tests. **If the change touches
 build-related paths** — the same paths that gate the GitHub Actions
 `integration` job (see `doc/CI.md` § integration job for the canonical list; do
 not duplicate it here) — **also run** `pnpm test:integration` here before
 checkpointing. Run e2e tests separately if Playwright tests were added (browser
 binaries must be installed).
 
-If `pnpm ci` fails on pre-existing formatting in unrelated files
+If `pnpm run ci` fails on pre-existing formatting in unrelated files
 (rare), verify the production build with `pnpm exec vite build`; do not
 reformat unrelated files. If `origin/main` has moved since step 6,
-rebase onto it now and rerun `pnpm ci`.
+rebase onto it now and rerun `pnpm run ci`.
 
-The first `pnpm ci` after a batch edit of LilyPond sources can take
+The first `pnpm run ci` after a batch edit of LilyPond sources can take
 10+ minutes as SVGs regenerate during the build step. This is a
 one-off; subsequent runs are ~4–5 minutes. See `doc/BUILD.md` § Timing
 for the mechanism and the note about non-byte-identical rebuilds.

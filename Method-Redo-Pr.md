@@ -151,7 +151,7 @@ python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "6a Impl
 #### 6c. Full CI gate
 
 ```console
-pnpm ci
+pnpm run ci
 ```
 
 The full local pipeline — `pnpm check` (knip, format:check, lint,
@@ -159,7 +159,7 @@ build:ohm, tsc, depcruise) + `pnpm build` + `pnpm test:unit`.
 Mirrors the GitHub Actions `test` job, the PR-required check. Do not
 skip in favour of 6b alone; the gaps are exactly where PRs fail CI.
 
-`pnpm ci` does NOT include integration tests. If your rework
+`pnpm run ci` does NOT include integration tests. If your rework
 touches build-related paths, also run `pnpm test:integration` — see
 `doc/CI.md` § integration job for the canonical path list.
 
@@ -167,7 +167,7 @@ Run e2e tests separately if Playwright tests changed.
 
 (Note: redo-pr has no separate "Full unit" sub-step between 6b and 6c
 — unlike `work`'s 10b. The narrower scope of a rework makes that
-intermediate fast-feedback step less valuable, and `pnpm ci` runs
+intermediate fast-feedback step less valuable, and `pnpm run ci` runs
 `test:unit` anyway so unit coverage isn't skipped.)
 
 ```console
