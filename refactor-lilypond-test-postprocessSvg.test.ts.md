@@ -82,7 +82,18 @@ None.
 
 The test SVGs contain unique paths, so `deduplicatePaths` never triggers. A regression in deduplication logic (for example, incorrect `use` transform copying or `defs` insertion) would not be caught.
 
-**Recommended fix:** add a test that supplies an SVG with at least two identical `d` attributes and matching non-transform attributes, then assert that the output contains `use href` and a `defs` block.
+**Probe evidence (2026-06-10):**
+
+Four probes were run against the `deduplicatePaths` implementation:
+
+- Basic deduplication: PASS. Identical paths are replaced with `use` elements; a `defs` block is created.
+- Transform preservation: PASS. Distinct transforms are copied to the `use` elements.
+- Attribute collision guard: PASS. Paths with the same `d` but different non-transform attributes are left unchanged.
+- Existing `defs`: FAIL. `deduplicatePaths` inserts a new `defs` before `svgElem.firstChild` without checking whether a `defs` already exists. The SVG ends up with two `defs` blocks.
+
+The duplicate-`defs` edge case is benign in the current pipeline (LilyPond SVGs do not emit `defs`), but it is a correctness gap if the function is ever used on SVGs that already contain one.
+
+**Recommended fix:** add a test that supplies an SVG with at least two identical `d` attributes and matching non-transform attributes, then assert that the output contains `use href` and a `defs` block. Consider reusing an existing `defs` element if present.
 
 ### 2. Test coverage is thin
 
