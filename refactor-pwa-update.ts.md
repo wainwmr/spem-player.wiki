@@ -1,5 +1,5 @@
 - **Generated:** 2026-06-09 17:55 UTC
-- **Updated:** 2026-06-09
+- **Updated:** 2026-06-10
 - **Commit:** 4a9c2d6
 - **Scope:** src/ts/pwa-update.ts
 - **Target file hash:** 07d8aa1fa2b0c7b5156382c3f732e75b6f3e3b8646f0a10d22984bbf56e53d00
@@ -32,6 +32,14 @@ displays a dismissible toast when a new service worker is available.
   at module load time).
 - `registerSW` runs immediately; `onNeedRefresh` may fire asynchronously when
   the service worker check completes.
+
+**Test-time note:** the build-time-only `virtual:pwa-register` import is now
+globally stubbed in the shared Vitest setup (`src/test/setup.ts`, PR
+[#540](https://github.com/wainwmr/spem-player/pull/540) for ticket
+[#530](https://github.com/wainwmr/spem-player/issues/530)), so suites that
+transitively import this module no longer crash under Vitest on Windows.
+`pwa-update-toast.test.ts` keeps its own hoisted `vi.mock`, which takes
+precedence where the registration callbacks are needed.
 
 ## Code character
 

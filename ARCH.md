@@ -11,8 +11,10 @@ priority order is:
 
 1. Fix the system — stop the failure from recurring. Cause first,
    symptom second.
+
 2. Restore content — repair the data loss or bad state that the
    failure produced.
+
 3. Resume workflow — pick up the original task.
 
 This is the same thinking as the explicit "stop the line" invocation,
@@ -32,6 +34,7 @@ Consequences:
 - Stopping a failure from recurring takes precedence over patching the
   data loss it caused. Do both, but the order matters — the patch is
   local, the prevention is durable.
+
 - When something is suspicious or unexplained, work it out until it
   resolves into (a) completed fixes, (b) board tickets, or
   (c) Workbench items. Don't leave unknowns floating.
@@ -138,6 +141,7 @@ different repositories.
   enforces this — `work` step 11 and `redo-pr` 6d run it in update mode,
   `publish` step 5 in verify mode. The file-to-doc mapping lives in
   `AGENTS-LOCAL.md` § Repo-doc mapping.
+
 - **Archidocs** (refactor reports, architecture pages) live in the separate
   `wiki/` repository and cannot merge atomically with code; they describe the
   released state and are updated **post-merge** via the Workbench `Meta/doc`
@@ -247,6 +251,7 @@ The local tooling has two organising axes. **Functional groups** (vertical) foll
   warns when a laptop sleep/wake gap may have flushed Telegram's
   24-hour message queue on reconnect. The mechanism, the as-yet-unwired
   boot read-back, and the cutover auto-memory question live in the plan.
+
 - **Locking** — `lock.py`, `spem-lock.json`, `spem-lock.json.filelock`. Lock-discipline rules surface in nearly every mutating method. See § Locking Mechanism.
 - **GitHub CLI** — `_gh_runner.py`, `gh_project_helper.py`, `gh_safe_post.py`, `workbench_cache.py`, `gh_queue.py`. Consumed by ticket, specify, work, publish, redo-pr, item, mark, ticket-status, branch-tidy, board_stats. See § GitHub CLI Subsystem.
 - **Session continuity** — handover, bye, recover, recover-search; `recover_extract.py`, `session_parse.py`, `session_summary.py`, `boot_marker.py`, `context.py`, `compaction_check.py`; `HANDOVER-<AGENT>.md`; lock-claim-as-checkpoint. See § Session continuity.
@@ -283,14 +288,18 @@ The startup sequence has two layers: **boot** (cross-project) and **project star
    `--update-status` (apply_board_status), `--rerank` — and `--pytest`
    runs both test suites and merges results into the artifact (steps 3
    and 6 then become no-ops).
+
 2. Read project documentation (`doc/CONTRIBUTING.md`, `doc/TESTING.md`,
    `doc/BUILD.md`).
+
 3. Start pytest script tests in background (two suites).
 4. Workbench triage: do-and-close PR-subtype items; list fix-subtype
    items oldest-first; triage unset-subtype items.
+
 5. Synthesise briefing for user (priority order: lock state →
    actions required → upstream → PR status → tickets → branch tidy →
    fix items → Mark activity → bug-hunt queue → unset items).
+
 6. Wait for script test results and report.
 
 Startup is the user's first interaction with the project in a session. It ensures the workspace is clean, the board is current, and the agent has full context before doing work.
@@ -305,8 +314,10 @@ tracking below, and the unbuilt dashboard in `tests-local/plan-dashboard.md`.
 - **Backlog** — all open Workbench items (Meta and Spem).
 - **Shortlist ("the list")** — promoted subset (`label:list`). Curated,
   doc-backed, no history. The answer to "what's on the list?"
+
 - **Dashboard** — awareness view over self-refreshing queues (board, PR-parked,
   Vera, redo-pr). Primarily spem BAU.
+
 - **Stack** — LIFO breadcrumb of suspended work. See AGENTS-LOCAL `stack`
   command.
 
@@ -416,11 +427,12 @@ boot) and `~/.local/bin/method-handover.md` (captured in the session-end
 state). Capability-probed via `~/.local/share/agents/capabilities.json` — fails
 silently for agents whose session log is not discoverable.
 
-**Probe paths:**
+#### Probe paths
 
 - Claude Code: `~/.claude/projects/<project-slug>/<session-uuid>.jsonl` with
   per-turn `message.usage.{input_tokens, output_tokens, cache_read_input_tokens,
   cache_creation_input_tokens}`. Default window: 920,000 tokens.
+
 - Kimi Code CLI: `~/.kimi/sessions/<hash>/<uuid>/context.jsonl` with
   per-turn `{"role": "_usage", "token_count": N}`. Default window: the full
   `max_context_size` read from `~/.kimi/config.toml` (falls back to 262,144 if
@@ -569,6 +581,7 @@ not "how much room before compaction". Two artifacts plus tests:
   pace vs the pace that would exactly exhaust the window at its reset). `--json`
   (default) feeds the extension; `--text` is for debugging. Tests:
   `~/.local/bin/test_usage_limits.py`.
+
 - `~/.local/share/spem-usage-widget/` — a thin VS Code extension
   (`spem-usage-widget`, activation `onStartupFinished`) that polls
   `usage_limits.py --json` every `spemUsage.refreshSeconds` (default 120, floor
@@ -581,6 +594,7 @@ Design decisions:
   severity, and tooltip are computed in `usage_limits.py`; the extension renders
   the segments it is handed. A look change is a Python edit, with no extension
   reinstall.
+
 - **Token handling is read-only; the widget rides on CLI refresh.** Tokens are
   re-read every poll. The widget never writes the shared credential files; it
   relies on the Claude and Kimi CLIs refreshing them in place as they run, and
@@ -604,10 +618,12 @@ They are the data half of the context doctrine in the Design Principles above.
   "List it" promotes; relegate removes. Because there is one store, there is no
   copy to drift (the failure the redesign set out to kill). Spem work is BAU on
   the board; the list is mostly the meta side.
+
 - **The work-stack** — a per-agent LIFO of suspended task-frames in
   `temp/work-stack.json`: the "where am I" breadcrumb and pop-reminder,
   persisted across compaction. It generalises `pause-work` from one branch level
   to any task at any depth. See `tests-local/method-stack.md`.
+
 - **plan-session** — the fit-function made runnable: given the user's stated
   intentions, curate and fit-sort the list, surface urgent items, and call the
   context budget (finish by fit, not by rank). See
@@ -641,7 +657,7 @@ The wiki is a separate git repository at `wiki/`, cloned from `wainwright1000/sp
 
 `tests-local/ARCH.md` is the canonical source. `tests-local/architecture-*.md` files scope analysis for bug hunts and specifications. `wiki/Architecture-*.md` mirrors the canonical sources via `update_wiki.py`; do not edit wiki copies by hand. The "ARCH is in the dialogue, not above it" stance means updates are prepared while context is warm and applied after merge.
 
-*Stub — expand as the documentation ecosystem matures.*
+### Stub — expand as the documentation ecosystem matures
 
 ---
 
@@ -687,6 +703,7 @@ hold the lock across local work.
   personal delta since this agent's own last release. The default
   `--timeout` is 290s, which stays under Kimi's 300s foreground-shell
   cap (the tightest agent shell limit).
+
 - `lock.py update <AGENT> --step "<n Title>" [--method <m>] [--from-step "<n-1 Title>"]`
   — updates the held lock's `step` (and optionally `method`). Only the
   holder may update. With `--from-step`, also asserts that the lock's
@@ -702,11 +719,13 @@ hold the lock across local work.
   records the transition. To hand the workspace over mid-method the
   holder runs `pause-work` (commit work-in-progress, return to your home
   branch, release), which is the explicit, safe yield.
+
 - `lock.py release` — idempotent release. Records the git state (branch,
   HEAD, position vs `origin/main`) into both `last_release` (most recent
   across all agents) and `releases_by_agent[<AGENT>]` (per-agent
   resume-point reference). The queue is not touched — queued peers
   detect the free lock on their next poll.
+
 - `lock.py status` — reports FREE or HELD with agent, method, step, and
   branch, plus the queue (each waiter's agent, method, and step).
 
@@ -737,8 +756,10 @@ symmetric — there is one model, not two.
 - **1** — not the holder, or timeout.
 - **3** — step assertion failed (`--from-step` mismatch or
   `--to-step` sequence not adjacent).
+
 - **4** — step drift: a step token used with `--to-step` is not in the
   method's `## Steps` list.
+
 - **5** — same-agent auto-release on `claim`: the prior lock has been
   released; retry the claim to proceed (or investigate if the prior
   state was unexpected).
@@ -753,6 +774,7 @@ refuses. Retrofit points:
 
 - `scripts/update_wiki.py` and `~/Spem/spem-tools/sync_tools.py` — both
   take `--agent`, so the nudge uses "you are on step '<X>'" framing.
+
 - `scripts/workbench.py` and `~/.local/bin/gh_project_helper.py` —
   neither takes `--agent`, so the nudge names the lock holder
   explicitly instead.
@@ -795,11 +817,14 @@ The mismatch behaviour:
 
 - Exit code 3 (distinct from 0 success, 1 not-holder/no-lock, 4 step
   drift, 5 same-agent auto-release on claim).
+
 - FATAL message to stderr with expected previous step, actual current
   step, and two recovery options (complete the missed step then retry,
   or reconcile via `lock.py status`).
+
 - Lock state unchanged; queued peers continue to wait (correct: the
   holder has not legitimately advanced).
+
 - Python callers: `update()` raises `StepTransitionRefused`; the CLI
   catches it.
 
@@ -858,7 +883,7 @@ is an in-place label update, not a handover. A queued peer waits for the
 holder's natural release (between methods the lock is always free, and
 holds are short). To hand over before a method ends, the holder runs
 `pause-work` (commit WIP, repoint to detached `origin/main`, release); the peer at the
-head of the queue then claims on its next poll. Long phases (`npm run
+head of the queue then claims on its next poll. Long phases (`pnpm run
 ci`, the Vera toolkit run, a slow `git push`) therefore hold the lock
 for their full duration, which is why holds are kept short and the
 timeout sits at 290s.
@@ -882,9 +907,11 @@ separate worktrees, and a handover does not reconcile them:
   reaches another. The lock file is global
   (`~/.local/share/agents/spem-lock.json`), not in any tree. See
   § Multi-agent VS Code runtime.
-- **Long-running processes** (`npm run dev`, `--watch` flags,
+
+- **Long-running processes** (`pnpm dev`, `--watch` flags,
   Playwright UI) keep running across a handover. The lock has no way to
   detect or terminate them.
+
 - **Build artifacts and dependencies** (`dist/`, `node_modules/`,
   `coverage/`, `.vitest-cache/`) are not committed. After a handover the
   agent taking over may find these out of sync with the source.
@@ -914,12 +941,15 @@ sub-second polling overlap.
   `method_steps` — the parsed `## Steps` list cached for the T18 gate) while
   held; absent when free. It carries no timestamp or PID, so a holder that
   ends without `release()` leaves no staleness signal (Item #343).
+
 - `queue` — array of waiters, FIFO order (head at index 0). Each entry
   has `agent`, `method`, `step`, and `since` (ISO timestamp). Empty or
   absent when no peers are waiting.
+
 - `last_release` — most recent release across all agents. Drives the
   invariant check at the next claim (nothing should have changed in the
   free window).
+
 - `releases_by_agent[<AGENT>]` — this agent's own resume-point reference.
   Drives the personal-delta check at the agent's next claim ("did
   anyone disturb the workspace since I was last here?").
@@ -933,6 +963,7 @@ Control).
   immediately before a workspace mutation and releases immediately after.
   No method holds the lock across a yield, a user-input wait, or a
   handoff to another method.
+
 - **Run claims in the foreground.** The blocking wait *is* the lock's
   safety: a background claim returns immediately, so the agent can march
   on without actually holding the lock (onto the detached rest point, or a peer's branch).
@@ -941,6 +972,7 @@ Control).
   tightest shell, Kimi's, caps at 300s, and 290 resolves cleanly under
   it). A claim that would need longer is a signal to investigate, not to
   widen the window.
+
 - **Update the step as you progress.** Inside a long lock window, call
   `lock.py update` at the start of each step so the lock's `step` field
   reflects the live position. Peer agents can read it and judge wait
@@ -948,6 +980,7 @@ Control).
   no remaining methods.
   (`method-work.md` was this pattern's first user but is now fully lockless
   with end-of-step checkpoints — see `AGENTS-LOCAL.md` § Step checkpoints.)
+
 - **Yield between interactive rounds.** Methods with user-driven loops
   (rebase-parked per branch, create-copilot per section,
   revise-user-skill per section) release the lock immediately before
@@ -959,6 +992,7 @@ Control).
 
 - Do not file a ticket for a file that has an active bug hunt
   (`status` non-empty in queue).
+
 - Do not run `create-copilot` on two agents simultaneously.
 - Do not run `revise-user-skill` on two agents simultaneously.
 
@@ -1153,6 +1187,7 @@ between the candidate branch and each open Review PR. Two outcomes:
 
 - **No conflict.** `publish-merge` continues: push to origin, open or
   update the PR, move the ticket to Review.
+
 - **Conflict.** `publish-park` continues: push to **fork only** (not
   origin, so Mark never sees the branch), set the `pr park` label on the
   ticket, file a Workbench item (subtype=pr, title
@@ -1189,9 +1224,11 @@ a single `rebase-parked` invocation typically clears most of the park.
 - `method-sub-update-architecture.md` — architecture-doc capture (called from
   specify and bug-hunt report). Post-merge updates are handled by `publish`
   step 5 via Workbench items.
+
 - `method-ensure-board-fields.md` — verify Type/Area/Difficulty on a ticket
 - `method-isitabug.md` — in-line triage for repo-tracked findings (called from
   vera-gate, bug-hunt, work, redo-pr, investigate)
+
 - `method-fixnow.md` — in-line triage for local-only process gaps (called
   from scrutinise, work, redo-pr, vera-gate, recover)
 
@@ -1268,7 +1305,7 @@ The bug hunt method has seven submethods which run sequentially:
   - Consumption-path verification: traces how the file is invoked and flags
     unverified paths as investigation items.
 
-  - Coverage run (per-file and risk >= medium): `npm run coverage` or targeted
+  - Coverage run (per-file and risk >= medium): `pnpm test:coverage` or targeted
     vitest. Categorises gaps as Must / Should / Skip.
 
   - Probe writing (per-file and risk = high): one `.cjs` probe per attack
@@ -1336,6 +1373,7 @@ The bug hunt method has seven submethods which run sequentially:
     }
   ]
 }
+```
 
 ##### Rules
 
@@ -1358,6 +1396,7 @@ The bug hunt method has seven submethods which run sequentially:
     "report_type": "per-file"
   }
 }
+```
 
 ##### Rules
 
@@ -1376,6 +1415,7 @@ The bug hunt method has seven submethods which run sequentially:
 
 1. The artifact's `bug_hunt_next` field already lists the top three
    targets (read of `bughunt-queue.json`).
+
 2. Run `scripts/rerank_bughunt.py` if priorities look stale, or pass
    `--rerank` to the boot-data gather. It is mutating (rewrites
    priorities + reasons in the queue file), so it runs inside
@@ -1489,13 +1529,16 @@ checkout are yours alone.
 
 - **Copilot** — a chat panel bound to the window's workspace folder, so the
   window is opened on `spem-copilot`. No CLI; cannot be pointed elsewhere.
+
 - **Claude / Kimi panels** — the extension launches its CLI with `cwd` = the
   workspace folder by default. A per-window setting (`claudeCode.workDirOverride`
   / `kimi.workDirOverride`) overrides that to the agent's own worktree, so one
   window hosts Claude-in-`spem-claude` and Kimi-in-`spem-kimi` alongside
   Copilot-in-`spem-copilot`.
+
 - **Terminal agents** (any extra Claude/Kimi) — a terminal whose cwd *is* the
   worktree; the CLI uses process cwd directly, no patch needed.
+
 - **TELE** — runs outside VS Code entirely; see Telegram channel below.
 
 ### Vera and Zimi: second instances via renamed clones
@@ -1518,6 +1561,7 @@ The rename is surgical, not global — told apart by string form:
   ids), and the **global fs-provider schemes** `claude_vscode`/`claude_fs`. A
   shared scheme makes the clone fail to activate ("a provider for the scheme …
   is already registered").
+
 - **Preserve** (runtime/protocol/external identity — renaming breaks auth, the
   CLI protocol, or links): **bare** `claude-vscode` (`CLAUDE_CODE_ENTRYPOINT`,
   telemetry, MCP names); the `_claude_*` IPC message types; the `claude_code_*`
@@ -1556,9 +1600,11 @@ in `~/.local/bin` (each keeps a `.orig` backup):
 - `patch_kimi_cwd.py` — Kimi's `workspaceRoot` honours `kimi.workDirOverride`
   (derives the bundle's vscode alias locally from the getter — the bundle uses
   several aliases — and aborts on a shape change).
+
 - `patch_claude_cwd.py` — Claude's launch honours `claudeCode.workDirOverride`
   (derives the bundle's minified vscode alias; aborts rather than mis-patch if
   it changes).
+
 - `patch_kimi_timeout.py` — raises Kimi's hard-coded foreground shell-timeout
   cap (`MAX_FOREGROUND_TIMEOUT` in the UV-cache `kimi_cli`) from 300s to 24h.
 

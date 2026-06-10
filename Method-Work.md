@@ -305,14 +305,28 @@ do not manufacture suggestions.
 python ~/.local/bin/lock.py update <AGENT> --method work --from-step "13 Repoint to rest" --to-step "14 Bug-hunt opportunity"
 ```
 
-### 15. Call publish
+### 15. Publish hand-off (capability-gated)
 
-Record the final checkpoint, then hand to `method-publish.md`:
+Record the final checkpoint:
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method work --from-step "14 Bug-hunt opportunity" --to-step "15 Call publish"
+python ~/.local/bin/lock.py update <AGENT> --method work --from-step "14 Bug-hunt opportunity" --to-step "15 Publish hand-off"
 ```
 
-`publish` opens the PR, runs the Vera gate if warranted, prepares the
-documentation updates, moves the board item to Review, and returns to your home
-branch.
+Then check whether you can run the publish gate:
+
+```console
+python ~/.local/bin/capability.py <AGENT> has-vera
+```
+
+**Exit 0** (Vera-capable): hand to `method-publish.md` as before. `publish`
+opens the PR, runs the Vera gate if warranted, prepares the documentation
+updates, moves the board item to Review, and repoints to rest.
+
+**Exit non-zero (or no matrix): STOP. Work ends here.** Do not run publish, do
+not push, do not open a PR — publish contains the Vera gate, which needs a
+Vera-capable agent. Your branch and commits are safe in the shared ref store; a
+Vera-capable agent publishes later via `resume NNN` -> `publish` (expect a
+rebase if time has passed). Hand back with: the branch name and commit(s), the
+gate result (`pnpm run ci` green), and the line "ticket NNN awaits publish by a
+Vera-capable agent". The ticket stays In Progress.

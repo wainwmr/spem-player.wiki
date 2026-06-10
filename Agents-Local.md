@@ -479,7 +479,7 @@ Use the linked form for all new document writing.
 
 ### Build Prerequisites
 
-After a fresh clone, run `npm run build:ohm` before `npm test` or `npm run dev`.
+After a fresh clone, run `pnpm build:ohm` before `pnpm test` or `pnpm dev`.
 This generates `src/ohmjs/ly-grammar.ohm-bundle.{js,d.ts}` from the Ohm grammar
 source.
 
@@ -1220,21 +1220,21 @@ Long-running processes are invisible to the lock. They keep running
 across a handover, on agent1's old state, while agent2 takes over. The
 realistic offenders:
 
-- `npm run dev` (Vite dev server, base port 5173 plus the worktree's
+- `pnpm dev` (Vite dev server, base port 5173 plus the worktree's
   offset from `worktree-ports.ts`)
 
-- `npm run preview` (production preview, base port 4173 plus the
+- `pnpm preview` (production preview, base port 4173 plus the
   worktree's offset from `worktree-ports.ts`)
 
-- `npm run test:watch` or any `--watch` flag
-- `npx playwright test --ui`
+- `pnpm test:watch` or any `--watch` flag
+- `pnpm exec playwright test --ui`
 - Background Python scripts, debug servers, port-binding tools
 
 Inside `work` and `redo-pr`, **only use one-shot commands**:
-`npm run test`, `npm run ci`, `npm run build`, `npm run e2e`. They
+`pnpm test`, `pnpm run ci`, `pnpm build`, `pnpm e2e`. They
 block, complete, return. A handover then leaves a quiet workspace.
 
-If a UI ticket genuinely needs `npm run dev` for visual sanity-
+If a UI ticket genuinely needs `pnpm dev` for visual sanity-
 checking, stop it (Ctrl+C) **before** you `pause-work` or release. Do
 not assume a handover will tidy up after you; it cannot.
 
@@ -1243,8 +1243,8 @@ not assume a handover will tidy up after you; it cannot.
 Each item below is unchanged across a handover. For each, the agent
 taking over needs to know what to do:
 
-- **`node_modules/`** — whatever agent1 had. If `package-lock.json`
-  changed during the handover, run `npm install`; otherwise leave it.
+- **`node_modules/`** — whatever agent1 had. If `pnpm-lock.yaml`
+  changed during the handover, run `pnpm install`; otherwise leave it.
 
 - **`dist/`** — the last build, possibly agent1's. Rebuild before
   using; do not trust e2e or preview against it.
@@ -1254,7 +1254,7 @@ taking over needs to know what to do:
 
 - **`src/ohmjs/ly-grammar.ohm-bundle.{js,d.ts}`** — untracked
   (`.gitignore`d), regenerated from `ly-grammar.ohm` by
-  `npm run build:ohm`. Both `prebuild` and `check` invoke it, so CI
+  `pnpm build:ohm`. Both `prebuild` and `check` invoke it, so CI
   sees a fresh bundle.
 
 - **Running processes** — survive a handover on their old state. Do
