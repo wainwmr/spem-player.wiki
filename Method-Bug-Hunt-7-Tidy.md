@@ -68,17 +68,18 @@ python scripts/workbench.py add "<title>" --type Meta --source method-bug-hunt-7
 python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-7-tidy --from-step "3 Verify tree" --to-step "4 Process gap review"
 ```
 
-### 5. Update the bug hunt queue and refactor report stats
+### 5. Update the bug hunt queue, refactor report, and stats
 
 Read `tests-local/bughunt-queue.json`. Find the entry for the current target.
 
 - Set `last_run` to today's date (YYYY-MM-DD).
 - Clear `status` to `""`.
 - Set `priority` to `max(priority across all entries) + 1`.
-- Set `reason` to a one-line summary: `"Scanned YYYY-MM-DD. <N> bugs, <N> tooling, <N> refactor, <N> investigations."`. Use the classification counts from the HANDOVER Findings block.
 - Write the file back.
 
-Full re-ranking is done at project-startup, not here.
+Do not set `reason` here. The reason string is rebuilt from canonical stats
+by `rerank_bughunt.py` at project-startup. Setting it manually creates a
+second source of truth that drifts.
 
 Then update the refactor report and stats file:
 
@@ -97,6 +98,7 @@ a. Open `wiki/refactor-<target>.md`. Locate the `## Summary` block
    - Refactor items: N
    - Investigation items: N
    - Bugs filed: N
+   - Tooling bugs filed: N
    - Audited: YYYY-MM-DD
    ```
 
@@ -126,22 +128,30 @@ b. Claim the workspace lock before committing to the wiki repo:
    python ~/.local/bin/lock.py release
    ```
 
-c. Write or update `tests-local/bughunt-stats.json` for this target. If the
-   file does not exist, create it as an empty JSON object first. Preserve all
-   other entries. The entry format:
+c. Write `tests-local/bughunt-stats.json` using the dedicated script. Do not
+   write this file manually — the script validates the write and fails loudly
+   if anything goes wrong.
 
-   ```json
-   {
-     "refactor_items": N,
-     "investigation_items": N,
-     "bugs_filed": N,
-     "last_audited": "YYYY-MM-DD",
-     "last_hunt": "YYYY-MM-DD",
-     "report_type": "per-file"
-   }
+   ```console
+   python scripts/update_bughunt_stats.py <target> \
+       --refactor <N> --investigation <N> --bugs <N> --hunt-date <YYYY-MM-DD>
    ```
 
-End-of-step checkpoint (lockless, after release):
+   Pass the total bug count (bugs + tooling bugs) to `--bugs`.
+
+   The script prints `OK: updated` or `OK: created` on success. If it prints
+   `FAIL`, stop. Do not record the step checkpoint until the script succeeds.
+
+d. Verify the stats entry exists and matches what you intended:
+
+   ```console
+   python -c "import json; d=json.load(open('tests-local/bughunt-stats.json')); print(json.dumps(d['<target>'], indent=2))"
+   ```
+
+   Check that `last_hunt` is today and the counts match the HANDOVER Findings
+   block. If they do not match, re-run step 5c before proceeding.
+
+End-of-step checkpoint (lockless, after release and verification):
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-7-tidy --from-step "4 Process gap review" --to-step "5 Update queue and stats"

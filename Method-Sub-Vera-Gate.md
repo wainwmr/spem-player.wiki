@@ -493,11 +493,15 @@ python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "5
    ```console
    python ~/.local/bin/lock.py claim <AGENT> <branch> --method sub-vera-gate --step "7 Close out"
    git checkout <branch>
-   git rm VERA-NNN.md VERA-NNN-ORIGINAL.md
+   git rm -f VERA-NNN.md VERA-NNN-ORIGINAL.md
    git commit -m "chore: Vera gate passed for #NNN (cycle K)"
    git checkout --detach origin/main
    python ~/.local/bin/lock.py release
    ```
+
+   `-f` is required: step 1 of this close-out edits the Summary in the
+   working tree without committing it (the posted comment is the durable
+   record), so a plain `git rm` always refuses on the modified file.
 
    Checkpoint step 7 complete:
 
