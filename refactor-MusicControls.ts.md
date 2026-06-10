@@ -1,12 +1,27 @@
 - **Generated:** 2026-05-18 03:50 UTC
-- **Updated:** 2026-05-18 03:50 UTC
-- **Commit:** c0b846e
+- **Updated:** 2026-06-10
+- **Commit:** afbf226
 - **Scope:** src/ts/MusicControls.ts
 - **Target file hash:** 4d7601655d1a41840055d2d0910a9d17e049753c97321259cb136c9db9dda5e7
 
 ## File-level summary
 
 `src/ts/MusicControls.ts` is a custom element (`music-controls`) that manages audio playback, choir/part/bar selection, and play/pause UI. It wraps an HTML5 Audio element, renders dropdowns and a number input, and fires custom events when state changes. It runs a `requestAnimationFrame` loop during playback to sync the bar position with audio time.
+
+**Fixed in [#398](https://github.com/wainwmr/spem-player/issues/398)** (PR
+[#512](https://github.com/wainwmr/spem-player/pull/512)): the choir dropdown
+previously showed stale ALC labels when the CotE recording was selected — the
+options were built once from `config.choirs[0]`. The build is now extracted to
+`#buildChoirDropdown()`, which rebuilds from `config.choirs[this.recording]` at
+init and on every recording change, restoring the selection via `.value`. The
+rebuild relies on the equal-length-choir invariant (every recording's choir
+list is the same length); a length-parity assertion is tracked in
+[#504](https://github.com/wainwmr/spem-player/issues/504). The same PR pinned
+the play/pause button with `flex: none` so controls-row reflow (e.g. a dropdown
+width change on rebuild) no longer renders the `border-radius: 50%` circle as
+an oval. Coverage: a 1→0 switch-back unit test in `controls.test.ts` and an e2e
+guard (button stays circular across the recording toggle) in
+`playback-toggle.spec.ts`.
 
 Consumption path: instantiated by `index.ts`, rendered in the DOM footer.
 
