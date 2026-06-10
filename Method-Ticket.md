@@ -34,9 +34,18 @@ From the context in Step 1, produce a draft ticket:
 - **Body:** Draft the body using the verbatim preference rule. If there is no body, note `(No description provided)`.
 - **Type / Area:** Only include if the user explicitly requested them. Otherwise leave blank for specification time.
 
-### Step 3: Interactive approval gate
+### Step 3: Approval gate — direct `ticket` only
 
-Present the draft to the user in this exact format:
+First route on how you arrived here:
+
+- **Delegated multi-step workflow** (`bug-hunt next`, `specify all`, `work <ticket>`, a
+  Vera-gate finding, and the like): **no gate. File the ticket and proceed to Step 4.**
+  The finding is already confirmed; the user reviews it at specification time, and
+  stopping here breaks the delegated flow.
+- **Direct `ticket` invocation:** present the draft below and wait for an explicit
+  response. Do not proceed without it.
+
+For the direct case, present the draft in this exact format:
 
 ```text
 Proposed ticket:
@@ -47,10 +56,6 @@ Proposed ticket:
 
 Approve, edit, or cancel?
 ```
-
-**If the user has already delegated a multi-step workflow** (for example, `bug-hunt next`, `specify all`, or `work <ticket>`), skip this gate and proceed to Step 4. The user reviews the ticket at specification time.
-
-**If the user invoked `ticket` directly,** wait for explicit response. Do not proceed without it.
 
 - **Approve** → proceed to Step 4.
 - **Edit** → accept the user's change, update the draft, and present again. Repeat until approved or cancelled.
