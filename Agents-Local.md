@@ -123,7 +123,18 @@ agent, so there is no per-agent subdirectory).
   pre-steps before the gather; `--pytest` runs both pytest suites and
   merges results into the artifact. Default is read-only.
 
-- **Tests**: `scripts/test/test_op.py`, `scripts/test/test_boot_data.py`.
+- **`op.py apply-shared`**: applies a set of anchored `old -> new` edits to
+  shared files (methods, wiki, ARCH, `AGENTS-LOCAL`) under one short,
+  self-releasing lock hold — claim, re-read each live file, validate every
+  anchor, write all-or-nothing, release. The agent drafts the edits lock-free
+  into a JSON file (`--edits-file`: a list of `{file, old, new}`); the hold is
+  just apply+write (sub-second), so the lock cannot be held across files. A
+  moved or ambiguous anchor aborts with nothing written (re-read and retry); a
+  multi-file set is atomic. Short-hold lock discipline by construction (Item
+  #401), not by memory. See `scripts/apply_shared.py`.
+
+- **Tests**: `scripts/test/test_op.py`, `scripts/test/test_boot_data.py`,
+  `scripts/test/test_apply_shared.py`.
 
 ### Report
 
