@@ -41,16 +41,20 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-1-start --step "1 C
 
 ### 2. Mark target as running in the queue
 
-Read `tests-local/bughunt-queue.json`. Find the entry whose `target` matches
-the resolved target (exact string match). Set its `status` to `"running: <agent>"`,
-where `<agent>` is your own name (CLAUDE, KIMI, COPILOT, VERA, TELE, or ZIMI). Write the file back.
+Claim the target through the list gadget. It sets `status` to
+`running: <AGENT>` in one atomic, lock-guarded write; `--create` adds the
+target first (treatment `per-file`) if the hunt is on a file not yet in the
+list:
 
-If no matching entry exists, add one with `priority` set to the current lowest
-priority + 1, `reason` set to `"Added at runtime — not in original queue"`,
-`status` set to `"running: <agent>"`, and `last_run` set to null.
+```console
+python scripts/op.py --agent <AGENT> bughunt claim <target> --create
+```
 
-This `status` write is what stops two agents hunting the same target. Do not
-record the checkpoint until it is on disk.
+The gadget's file lock serialises claim-vs-claim, so two agents cannot both win
+the same target — this is what stops a duplicated hunt. Do **not** hand-edit
+`bughunt-queue.json`. If the command reports a conflict (the target is already
+`running:` for another agent), it is being hunted elsewhere: stop and resolve a
+different target. Do not record the checkpoint until the claim has succeeded.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-1-start --from-step "1 Check tree" --to-step "2 Mark running"
