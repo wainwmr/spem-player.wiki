@@ -228,18 +228,20 @@ pnpm run ci
 
 The canonical pre-commit gate — `pnpm check` (knip, format:check,
 lint, build:ohm, tsc, depcruise) + `pnpm build` + `pnpm test:unit`.
-Mirrors the GitHub Actions `test` job, the PR-required check, except
-for the LilyPond integration suite (`pnpm run test:lilypond`), which
-that job also runs (see `doc/CI.md` § test job). Do not skip this step
-in favour of 10a/10b alone; the gaps between them and the full
-pipeline are exactly where PRs fail CI.
+Mirrors the GitHub Actions `test` job, the PR-required check. Do not
+skip this step in favour of 10a/10b alone; the gaps between them and
+the full pipeline are exactly where PRs fail CI.
 
-`pnpm run ci` does NOT include the LilyPond integration tests, but the
-required CI job runs them on every PR. **If the change touches
-`lilypond/`** (build scripts, sources, or tests) **also run**
-`pnpm run test:lilypond` here before checkpointing. Run e2e tests
-separately if Playwright tests were added (browser binaries must be
-installed).
+`pnpm run ci` does NOT include the LilyPond integration tests, and
+neither does the `test` job: CI runs them only in the Regenerate SVGs
+workflow (`lilypond.yml`), which triggers on `lilypond/src/**` and
+build-script changes — not on `lilypond/test/**` (#558). **If the
+change touches `lilypond/`** (build scripts, sources, or tests) **also
+run** `pnpm run test:lilypond` here before checkpointing; for test-only
+changes this local run is the only gate. On Windows the script's glob
+does not expand (#548) — pass the test file paths explicitly to
+`pnpm exec vitest run`. Run e2e tests separately if Playwright tests
+were added (browser binaries must be installed).
 
 If `pnpm run ci` fails on pre-existing formatting in unrelated files
 (rare), verify the production build with `pnpm exec vite build`; do not
