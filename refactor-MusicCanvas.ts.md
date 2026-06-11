@@ -1,15 +1,15 @@
 - **Generated:** 2026-05-23 23:07 UTC
-- **Updated:** 2026-05-25
-- **Commit:** 2bfcfdf
+- **Updated:** 2026-06-11
+- **Commit:** 8243cfd
 - **Scope:** src/ts/MusicCanvas.ts
-- **Target file hash:** c870c67a07cb09a359c1bdbe87f1c66f54e35924ce13bb7ddac8ab1efae7c815
+- **Target file hash:** 7e99e2e3c5bcf9318064c2b1aac8bf97b15a33ac2b9c7438571bd4b7a3bf6029
 
 ## Summary
 
-- Refactor items: 13
-- Investigation items: 7
-- Bugs filed: 2
-- Audited: 2026-05-30
+- Refactor items: 12
+- Investigation items: 0
+- Bugs filed: 3
+- Audited: 2026-06-11
 
 ## File-level summary
 
@@ -54,8 +54,8 @@ Attack vectors:
 
 When run in isolation:
 
-- `MusicCanvas.ts`: 91.86% statements, 75.53% branch, 80.48% funcs, 93.54% lines
-- Uncovered lines: 130, 135, 242-251
+- `MusicCanvas.ts`: 94.49% statements, 78.43% branch, 87.8% funcs, 95.9% lines
+- Uncovered lines: 131-149, 155, 291-296
 
 Must test:
 
@@ -134,27 +134,29 @@ Import sites:
 9. `self` variable in `play()` (line 246) is unnecessary — an arrow function
    would avoid the closure.
 
-10. Inconsistent `window.requestAnimationFrame` prefix: `play()` uses
-    `window.requestAnimationFrame` but `disconnectedCallback` uses
-    `cancelAnimationFrame(this.shimmerLoopId)` without the `window` prefix.
-
-11. `draw()` (line 261) reads global `ranges` and `dict` for the empty-check
+10. `draw()` (line 304) reads global `ranges` and `dict` for the empty-check
     guard, but uses instance `this.ranges` and `this.dict` in all other
     methods. The globals and instance properties are the same reference
-    (assigned at line 172-173), so this is an inconsistency, not a runtime
+    (assigned at line 207-208), so this is an inconsistency, not a runtime
     bug, but it creates confusion about which source of truth is intended.
 
-12. `#shouldDraw()` (lines 278-285) throttles using `Date.now()` wall-clock
+11. `#shouldDraw()` (lines 321-328) throttles using `Date.now()` wall-clock
     time with a 0.01s threshold instead of `requestAnimationFrame` timing.
-    This can drop frames on high-refresh-rate monitors and causes jitter
-    unrelated to the display refresh cycle.
+    Probe `probe-musiccanvas-shoulddraw-throttle.cjs` confirmed: at 120Hz,
+    60 of 120 frames are dropped. Filed as board ticket
+    [#554](https://github.com/wainwmr/spem-player/issues/554).
 
-13. `getMousePos` (line 578) and `getTouchPos` (line 617) use different bar
-    formulas. Mouse: `Math.floor((clampedX * 140) / rect.width)`. Touch:
-    `Math.floor(((clampedX - canvasPadding) * 140) / rect.width)`. The same
-    physical coordinate produces a different bar index depending on input
-    method. Probe `probe-musiccanvas-touch-mouse-bar.cjs` confirms 8/10 test
-    positions mismatch.
+12. `getMousePos` (line 626) and `getTouchPos` (line 676) now both use
+    `this.barCount` for bar mapping (fixed since prior audit), but
+    `#calculateCanvasSize()` (line 243) still computes `barWidth` using the
+    hardcoded literal `140`, and `#drawSelectionHighlight()` (line 424)
+    draws the highlight width as `140 * this.barWidth`. If a piece with a
+    different bar count is loaded, the visual bar width and the selection
+    highlight span will be inconsistent with the actual bar count.
+
+13. `config.choirs[0]` appears 6 times (lines 214, 245, 346, 441, 619, 669).
+    All should use `config.choirs[this.recording]` for defensive consistency
+    if recordings ever diverge in choir count.
 
 14. `canvasHovered` (lines 593-596) calls `#moveToPosition()`, mutating
     `this.choir`, `this.voicePart`, and `this.bar` on every mousemove.
@@ -182,19 +184,17 @@ Import sites:
 6. `#moveToPosition()` should call typed setters instead of direct assignment
    to ensure validation and consistent event dispatch
 
-7. `#getMousePos()` and `#getTouchPos()` should use `barCount` instead of the
-   hardcoded literal `140`
+7. `#calculateCanvasSize()` (line 243) and `#drawSelectionHighlight()` (line
+   424) should use `this.barCount` instead of the hardcoded literal `140`
 
-8. `config.choirs[0]` appears 3 times in this file (lines 177, 205, 573);
+8. `config.choirs[0]` appears 6 times in this file (lines 214, 245, 346, 441,
+   619, 669);
    evaluate whether all should use `config.choirs[this.recording]` instead
 
 9. `draw()` should use instance `this.ranges` and `this.dict` instead of
    global `ranges` and `dict` for consistency
 
-10. `#shouldDraw()` should use `requestAnimationFrame` delta timing instead of
-    `Date.now()` wall-clock throttle
-
-11. **Make disconnect/reconnect symmetric.** Surfaced by investigation of Item
+10. **Make disconnect/reconnect symmetric.** Surfaced by investigation of Item
     [#128](https://github.com/wainwright1000/spem-tools/issues/128). On
     reconnect, `disconnectedCallback` has removed the `wheel` listener and
     cancelled the shimmer loop, but `#init()`'s early return at line 134
@@ -212,7 +212,7 @@ Import sites:
     listener references) — both have to be solved together to make
     disconnect actually clean.
 
-12. **Introduce `DerivedPosition` type for `#getMousePos` and `#getTouchPos`.**
+11. **Introduce `DerivedPosition` type for `#getMousePos` and `#getTouchPos`.**
     After #327 merges, both methods will return numeric `part` values (never `"all"`).
     Their return type is currently the wide `Position` with `part: "all" | number`.
     Introduce `DerivedPosition = Position & { part: number }` in `src/ts/common.ts`
@@ -222,7 +222,7 @@ Import sites:
     `andrew/327-touch-part-selection`). Item
     [#295](https://github.com/wainwright1000/spem-tools/issues/295).
 
-13. Add boundary and padding tests for `#getTouchPos` in `canvas.test.ts`.
+12. Add boundary and padding tests for `#getTouchPos` in `canvas.test.ts`.
     Upper-edge clamp (`clientY >= height`), top-padding region
     (`clientY < canvasPadding`), and multi-touch (`changedTouches` with 2+
     entries) are untested. The production math is correct (clamping ensures
@@ -297,9 +297,12 @@ Import sites:
      (<=10px tall or ~0px wide), which was investigated separately in
    Item [#142](https://github.com/wainwright1000/spem-tools/issues/142).
 
-4. `seek()` uses `dict` (sparse, integer-bar only) instead of `ranges` for
-   finding section boundaries. The `ranges` array is the correct data source
-   for this operation, per Architecture-Canvas.
+4. `seek()` uses `notesByQuant` (sparse, integer-bar only) instead of
+   `ranges` for finding section boundaries. The `ranges` Map is the correct
+   data source for this operation, per Architecture-Canvas. Notes starting at
+   fractional bar positions are missed because `notesByQuant` is keyed to
+   integer quant positions only. **Unresolved:** still uses `notesByQuant`
+   as of commit 8243cfd.
 
 5. `getTouchPos` accesses `e.targetTouches[0]` without checking `length`.
    If a touch is cancelled or interrupted, this throws a TypeError.
@@ -342,14 +345,19 @@ Import sites:
 - **[#298](https://github.com/wainwmr/spem-player/issues/298)** — Centre
   playhead on current note. Fixed in PR [#342](https://github.com/wainwmr/spem-player/pull/342); `#drawBarHighlight` now draws the vertical playhead at `(bar + 0.5) * barWidth` rather than the leading edge.
 - **[#419](https://github.com/wainwmr/spem-player/issues/419)** — MusicCanvas playhead during intro bar: hide to match score or keep visible? *(Todo, question label, assigned to Mark for perceptual decision)*. Split from #413 / PR #416 (Vera-413 finding #298-04).
+- **[#554](https://github.com/wainwmr/spem-player/issues/554)** — `MusicCanvas #shouldDraw` drops 50% of frames on 120Hz displays *(Todo)*. Filed during bug hunt 2026-06-11.
 - **[#203](https://github.com/wainwmr/spem-player/issues/203)** —
-  disconnectedCallback leaves canvas listeners and breaks reconnect *(Todo)*
+  disconnectedCallback leaves canvas listeners and breaks reconnect *(closed)*.
+  Fixed in PR [#485](https://github.com/wainwmr/spem-player/pull/485).
 - **[#204](https://github.com/wainwmr/spem-player/issues/204)** — Canvas click
-  and touch return wrong bar on narrow viewports *(Todo)*
+  and touch return wrong bar on narrow viewports *(closed)*.
+  Fixed in PR [#526](https://github.com/wainwmr/spem-player/pull/526).
 - **[#244](https://github.com/wainwmr/spem-player/issues/244)** — seek() throws
-  TypeError when advancing through bars with no notes *(Todo)*
+  TypeError when advancing through bars with no notes *(closed)*.
+  Fixed in PR [98bb64b](https://github.com/wainwmr/spem-player/commit/98bb64b).
 - **[#245](https://github.com/wainwmr/spem-player/issues/245)** — Duplicate
-  animation loops waste CPU and shimmer fails to restart on reconnect *(Todo)*
+  animation loops waste CPU and shimmer fails to restart on reconnect *(closed)*.
+  Fixed in PR [#483](https://github.com/wainwmr/spem-player/pull/483).
 - **[#326](https://github.com/wainwmr/spem-player/issues/326)** — Canvas hover
   mutates active position without click *(Todo)*
 - **[#327](https://github.com/wainwmr/spem-player/issues/327)** — Touch on canvas
