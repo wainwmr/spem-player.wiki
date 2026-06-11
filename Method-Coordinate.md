@@ -12,6 +12,11 @@ with — the moves are yours.
 
 ## Start here — run this first, then report
 
+Run this on **every entry into the coordinator role** — a fresh `coordinate`, a
+session resumed after compaction or a restart, or picking the role back up after a
+detour. The step-4 report is the visible handshake: if the user has not seen the
+rule-delta recital this session, this section has not run, whatever you remember.
+
 Coordinating is a different mode from executing, and the differences slip the moment
 you stop re-loading them. So `coordinate` opens by re-loading the mode, the live
 state, and the plan — then saying what it found. Do these four, in order.
@@ -117,6 +122,11 @@ From real coordination failures and wins:
   reading the real artifacts is what catches a coordinator's stale assumptions —
   lean on it.
 - **Verify a hand-back against the agent's actual words, not a pattern-match.**
+- **Verify with your own commands before crediting or building on a hand-back.** Run
+  their tests yourself, grep the file for the claimed edit, parse the artifact, read
+  the board state. The agent's report is the claim; your command is the check. During
+  a live run, watch the live telemetry (the step-log) rather than waiting passively
+  for the relay.
 - **Read the *whole* of a response you act on, not a capped extract.** The
   session-tailing tools truncate by default, and the operative bit — a caveat, a
   recommendation, the fourth point after the third — usually sits in the tail they
