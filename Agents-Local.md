@@ -50,6 +50,14 @@ git repository on branch `core` — by `sync_tools.py`, which reads
 version-controlled, accidental edits or deletions to local files can be
 recovered from the backup.
 
+**The exclude file is double-duty — edit it with care.** Its entries are both
+git-ignore patterns AND the sync_tools backup manifest, and the **trailing
+slash is load-bearing** for the manifest half (it marks directory recursion;
+`sync_tools.py` keys on `pattern.endswith("/")`). Removing a trailing slash to
+tweak git behaviour silently turns that directory's backup off — one such edit
+pruned 162 files from spem-tools before being caught (2026-06-10). Change
+formatting only with a `sync_tools.py --dry-run` check after.
+
 - `AGENTS-LOCAL.md` — this file.
 - `scripts/` — Reusable local helper scripts (board maintenance, sync, ticket
   creation, audit markers, stats). See below for the script catalog.
@@ -1015,6 +1023,15 @@ On mismatch:
 - Lock state untouched. Queued peers continue to wait (correctly: the
   holder has not legitimately advanced).
 
+**The bell guards sequence, not sub-step completion.** A step with internal
+sub-actions records ONE checkpoint, and T18 only verifies the step-to-step
+transition — an agent can complete a step's first sub-action, skip the rest,
+ring the bell, and pass every gate (this silently dropped the bug-hunt
+stats-write across two agents and 14 hunts, 2026-06-10). When a sub-action is
+load-bearing, give it its own `###` step or an explicit gate in the method
+("do not record the checkpoint until X succeeds", ideally X = a loud-fail
+script) — see `method-bug-hunt-7-tidy.md` step 5 for the worked pattern.
+
 **Trust model.** The check reads the lock state, not the work
 itself. An agent who calls `update --from-step "<n>"` without having
 done step n's work — but having recorded it via a prior `update --step
@@ -1250,6 +1267,12 @@ taking over needs to know what to do:
 
 - **`node_modules/`** — whatever agent1 had. If `pnpm-lock.yaml`
   changed during the handover, run `pnpm install`; otherwise leave it.
+  **Never leave a renamed or backup copy of `node_modules` inside a
+  worktree** (`node_modules.npm-old` and the like): the rename escapes every
+  name-anchored ignore/exclude/watcher rule at once — one such backup fed
+  git status ~9,000 untracked files per refresh and froze the window's
+  extension host for hours (2026-06-10). Delete it or move it outside
+  `~/Spem` in the same breath as creating it.
 
 - **`dist/`** — the last build, possibly agent1's. Rebuild before
   using; do not trust e2e or preview against it.

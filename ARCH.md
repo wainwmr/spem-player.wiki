@@ -287,7 +287,10 @@ The startup sequence has two layers: **boot** (cross-project) and **project star
    opt-in flags run mutating pre-steps before it — `--sync`,
    `--update-status` (apply_board_status), `--rerank` — and `--pytest`
    runs both test suites and merges results into the artifact (steps 3
-   and 6 then become no-ops).
+   and 6 then become no-ops). Step 1a runs the marker-based changelog
+   monitor (`~/.local/bin/changelog_check.py check --bump`): new
+   Claude/Kimi/VS Code release entries since the per-platform markers are
+   surfaced in the briefing; offline or fetch failures never block startup.
 
 2. Read project documentation (`doc/CONTRIBUTING.md`, `doc/TESTING.md`,
    `doc/BUILD.md`).
@@ -516,7 +519,11 @@ Both methods are built on two shared scripts:
   working directory path with non-alphanumeric characters replaced by dashes
   (e.g. `C:\Users\Andrew\Spem` → `C--Users-Andrew-Spem`).
 
-- Kimi: `~/.kimi/sessions/<hash>/<uuid>/wire.jsonl`.
+- Kimi: `~/.kimi/sessions/<hash>/<uuid>/wire.jsonl`. The `<hash>` is
+  `md5(<worktree path>)`, so each identity has a fixed directory (spem-kimi →
+  `fdfa1ced…`, spem-zimi → `4369bb45…`); `session_parse.py` computes the
+  mapping, which is what lets `--agent KIMI` / `--agent ZIMI` resolve to
+  distinct sessions (bare lowercase `kimi` still means "either, most recent").
 - Copilot: `%APPDATA%\Code\User\workspaceStorage\<workspace-hash>\GitHub.copilot-chat\transcripts\<uuid>.jsonl`.
   For the `spem-copilot` worktree the hash is `82d121a7285a832a3e25fa22306ef28b`
   (the pre-restructure multi-root `Spem.code-workspace` was
