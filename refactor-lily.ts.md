@@ -139,6 +139,8 @@ New tests added 2026-05-22 (PR #107):
 17. `barCount` global is mutated before `detectFalseRelations` returns. At `lily.ts:384` the global `barCount` is written before `detectFalseRelations(activeNotes)` is called on line 385. If `detectFalseRelations` ever throws, the global reflects the current parse but `processLilypond()` will not return, leaving `MusicCanvas` instance fields stale while `MusicControls` (reading the global) sees the new value. Currently latent — `detectFalseRelations` does not throw today. Fix: move `barCount = localBarCount` to immediately before `return`.
 18. `detectFalseRelations` branch at lines 123-124 (note name changes but accidental stays same) is reachable but uncovered by tests. Probe confirmed the branch executes correctly; the gap is test coverage only. Add a Vitest case that covers this branch.
 
+19. Extend ranges immutability one collection level: `readonly ranges: ReadonlyMap<string, readonly Range[]>` on `LilypondData` (and the matching `MusicCanvas.ranges` field). #551 compiler-enforces the Range leaf fields; the Map and array levels remain convention-only. The documented deep-readonly blocker (canvas.test.ts mutating to exercise seek()'s defensive path) applies only to `notesByQuant`; `ranges` is never structurally mutated (the builder's local mutable Map remains assignable to the readonly view). Would also make mutable-alias annotations like the one removed from MusicCanvas.ts in #551's gate a compile error. From Vera 551-06 (2026-06-11); update the lily.ts immutability comment if taken.
+
 ## 8. Investigation items
 
 1. **Does `semantics(result).parse()` on a failed Ohm.js match throw or produce garbage?**
