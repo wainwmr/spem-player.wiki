@@ -137,6 +137,7 @@ New tests added 2026-05-22 (PR #107):
 16. `draw() early returns` test in `canvas.test.ts` exercises the `!this.canvas` guard (element not in DOM) rather than the `ranges.length === 0` guard it names. The `ranges.length` guard is untested; fixing requires either DOM attachment with a drawing context or guard restructuring.
 
 17. `barCount` global is mutated before `detectFalseRelations` returns. At `lily.ts:384` the global `barCount` is written before `detectFalseRelations(activeNotes)` is called on line 385. If `detectFalseRelations` ever throws, the global reflects the current parse but `processLilypond()` will not return, leaving `MusicCanvas` instance fields stale while `MusicControls` (reading the global) sees the new value. Currently latent — `detectFalseRelations` does not throw today. Fix: move `barCount = localBarCount` to immediately before `return`.
+18. `detectFalseRelations` branch at lines 123-124 (note name changes but accidental stays same) is reachable but uncovered by tests. Probe confirmed the branch executes correctly; the gap is test coverage only. Add a Vitest case that covers this branch.
 
 ## 8. Investigation items
 
