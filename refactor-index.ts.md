@@ -204,3 +204,9 @@ Workbench items:
 - Item [#183](https://github.com/wainwright1000/spem-tools/issues/183) — (closed — completed) loop() never finishes after playing to end
 - Item [#213](https://github.com/wainwright1000/spem-tools/issues/213) — (closed — completed) index.ts: URL parameter split on '=' truncates values containing '='. Fixed in `andrew/workbench-quick-wins`.
 - Item [#360](https://github.com/wainwright1000/spem-tools/issues/360) — (closed — completed) Alt-modifier handling asymmetry in `keyboardTapped`.
+
+## 10. New finding (2026-06-11)
+
+**Touch double-fire on canvas tap**
+
+`handleCanvasClick` is bound to both `music-canvas-touchstart` and `music-canvas-touchend` (index.ts:580-586). `MusicCanvas` dispatches both events for a single tap, causing duplicate state updates. Filed as board ticket [#570](https://github.com/wainwmr/spem-player/issues/570).
