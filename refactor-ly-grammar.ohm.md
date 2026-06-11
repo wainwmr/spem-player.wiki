@@ -1,6 +1,6 @@
 <!-- authoritative: true -->
 <!-- canonical_source: wiki -->
-<!-- last_reviewed: 2026-05-19 -->
+<!-- last_reviewed: 2026-06-11 -->
 
 > [!CAUTION]
 > **Authoritative source.** This refactor report is maintained in the wiki. The agent reads this page directly. Edits here affect how the agent investigates and specifies tickets.
@@ -12,17 +12,18 @@
 </div>
 
 - **Generated:** 2026-05-19 21:12 UTC
-- **Updated:** 2026-05-20 10:15 UTC
-- **Commit:** c0b846e
+- **Updated:** 2026-06-11 12:26 UTC
+- **Commit:** f72f115
 - **Scope:** src/ohmjs/ly-grammar.ohm
 - **Target file hash:** 64dee76d9d005931734bd8475d0526f5c2060323e9e5651971f2a5a7360f168f
 
 ## Summary
 
-- Refactor items: 6
-- Investigation items: 2
+- Refactor items: 8
+- Investigation items: 0
 - Bugs filed: 0
-- Audited: 2026-05-20
+- Tooling bugs filed: 0
+- Audited: 2026-06-11
 
 ## 1. File-level summary
 
@@ -71,7 +72,7 @@ Handler: none.
 
 2. **Mixed tabs and spaces for indentation.** Lines 1-6 use tabs; lines 19-22 use tabs and spaces inconsistently.
 
-3. **Redundant `#` operator:** `fraction = #(digit+ ("/" digit+)?)`. `fraction` is already a lexical rule (lowercase name), so the `#` lexify operator has no effect. Fix: remove `#` for clarity.
+3. **Redundant `#` operator:** `fraction = #(digit+ ("/" digit+)?)`. `fraction` is already a lexical rule (lowercase name), so the `#` lexify operator has no effect. Fix: remove `#` for clarity. A branch (`andrew/65-ohm-fraction-lexification`) implemented this fix but was never merged to main; the operator remains in the source.
 
 4. **`slur` rule name is misleading.** `slur = "~"` only matches ties (`~`). The Hugh Keyte source contains 8 ties and 0 slurs. If slurs (`(` / `)`) are ever added to the source, the grammar would need extension.
 
@@ -79,27 +80,27 @@ Handler: none.
 
 6. **Grammar completeness verified for Hugh Keyte only.** Probe `probes/probe_ohm_parse.py` (2026-05-18) confirmed the grammar parses the full `spem.ly` (4,336 lines) and all 40 `\relative` clauses without error. No verification exists for the OUP edition.
 
+7. **`note` semantic action silently drops `courtesy` and `expression` children.** The grammar supports both (`note = noteName accidental? octave? courtesy? durationScaled? expression? slur?`), but the `note` semantic action in `lily.ts` (line 208) captures them as unnamed parameters `_` and `_2` and passes no data to the `Note` constructor. If the source ever contains courtesy marks (`?`) or expressions (`^-.`, `_\fermata`), they are discarded at parse time.
+
+8. **`accidental` grammar only matches `is`/`es`, but `noteToPitchClass` handles `isis`/`eses`.** The grammar rule `accidental = "is" | "es"` does not support double sharps or double flats. The `noteToPitchClass` function in `lily.ts` (lines 77-80) defensively handles `isis` and `eses`, but the grammar would reject any source containing them. The current `spem.ly` source contains no double accidentals, so this is a latent inconsistency, not an active defect.
+
 ## 7. Refactor items
 
 1. Standardise indentation on spaces (2 or 4) to match project conventions
 2. Convert CRLF line terminators to LF
-3. Remove redundant `#` operator from `fraction` rule (line 48)
+3. Remove redundant `#` operator from `fraction` rule (line 48) — branch exists but unmerged
 4. Rename `slur` rule to `tie` for accuracy, or extend it to handle slurs (`(` / `)`)
 5. Add dedicated grammar tests covering each top-level rule with positive and negative cases
 6. Document which `expression` constructs are expected in source versus supported by grammar
+7. Align `note` semantic action with grammar: either remove `courtesy` and `expression` from the grammar (if permanently unsupported) or add fields to `Note` and handle them in `lily.ts`
+8. Align `accidental` grammar with `noteToPitchClass`: either extend the grammar to match `isis`/`eses` or remove the dead handling code from `noteToPitchClass`
 
 ## 8. Investigation items
 
-1. **Does the grammar support all constructs in the OUP edition source?**
-   The grammar was validated against Hugh Keyte `spem.ly` only. The OUP edition may contain different accidentals, articulations, or other constructs not covered by the current grammar.
-   **Resolved 2026-05-29:** False positive. A probe confirmed the OUP `spem.ly` fails to parse at line 4 (`ficta = { \once \set suggestAccidentals = ##t }`) because `=` and `##t` are not supported. However, the app only imports Hugh Keyte `spem.ly` (`src/ts/lily.ts:8`); the OUP edition is not consumed. The grammar is intentionally narrow and correctly scoped to its actual input.
-
-2. **`#(...)` lexification edge cases.**
-   Item [#65](https://github.com/wainwright1000/spem-tools/issues/65) questions whether the `#` operator on `fraction` has edge cases. While the operator is redundant in this context, verify that removing it does not change parse behavior for any valid input.
-   **Resolved 2026-05-28:** Refactor — `#` is redundant. Probe tests confirmed no parse behavior change across all valid inputs. Removed in branch `andrew/65-ohm-fraction-lexification`.
+None identified.
 
 ## 9. Already tracked
 
 - [#170](https://github.com/wainwmr/spem-player/issues/170) — Protect against grammar/switch divergence in Duration parsing (Todo)
-- [#287](https://github.com/wainwmr/spem-player/issues/287) — (closed — completed) tooling: tidy git-tracking of Ohm grammar build artifacts (Todo)
-- Item [#65](https://github.com/wainwright1000/spem-tools/issues/65) — (closed — completed) `#(...)` lexification edge cases (Spem, Todo)
+- [#287](https://github.com/wainwmr/spem-player/issues/287) — (closed — completed) tooling: tidy git-tracking of Ohm grammar build artefacts
+- Item [#65](https://github.com/wainwright1000/spem-tools/issues/65) — (closed — completed) `#(...)` lexification edge cases
