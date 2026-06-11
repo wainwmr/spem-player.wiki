@@ -105,6 +105,12 @@ returns `5`, not `0`. The claimed fix to `if (max !== undefined)` was never
 merged; line 119 still carries the original truthy check (last changed
 2024-05-08). Current callers do not pass `max = 0`, so the defect is latent.
 
+**Reachability verification (2026-06-11):** All callers pass positive max values:
+`config.choirs[0].length - 1 = 7`, `config.parts.length - 1 = 4`,
+`this.bars.length = 139`. No user action can produce `max = 0` in the current
+production configuration. Downgraded from Bug candidate to Refactor; thread is
+dead unless the configuration changes.
+
 ### 2. `toNum()` does not validate negative `max`
 
 **Location:** Line 90.

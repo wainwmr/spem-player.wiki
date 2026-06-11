@@ -154,6 +154,13 @@ setChoir(c: string | number) {
 The clamp uses `config.choirs[0]` regardless of the current recording. Both
 ALC and CotE currently have 8 choirs, so this is latent.
 
+**Reachability verification (2026-06-11):** Both recordings define exactly 8
+choirs (`config.choirs[0].length === config.choirs[1].length === 8`). A user
+switching recordings never encounters a different choir count. Tallis's *Spem
+in alium* is structurally fixed at 8 choirs; the configuration is not expected
+to vary. Downgraded from Bug candidate to Refactor; thread is dead unless a
+future recording diverges.
+
 **Recommended fix:** use `config.choirs[this.recording].length - 1`.
 
 ### 3. setPlaying() uses loose equality
@@ -266,11 +273,14 @@ attached to a canvas that is no longer in the DOM.
 
 ### C. toNum max===0 latent clamping bug
 
-**Status:** unprocessed
+**Status:** Resolved 2026-06-11 — Refactor (reachability failed).
 
-`toNum()` in `common.ts` uses `if (max)` to decide whether to clamp. When `max` is `0`, the condition is falsy and clamping is skipped. No current caller passes `max === 0` (`config.choirs[0].length - 1 = 7`, `config.parts.length - 1 = 4`, `config.recording.length - 1 = 1`), so the bug is latent.
+`toNum()` in `common.ts` uses `if (max)` to decide whether to clamp. When `max` is `0`, the condition is falsy and clamping is skipped. No current caller passes `max === 0` (`config.choirs[0].length - 1 = 7`, `config.parts.length - 1 = 4`, `this.bars.length = 139`), so the bug is latent.
 
-**What would confirm this:** add a test that calls `toNum(5, true, 0)` and assert the result is `0` (currently it returns `5`).
+**Reachability verification:** All callers pass positive max values. No user
+action can produce `max = 0` in the current production configuration. Thread is
+dead unless the configuration changes. See `refactor-common.ts.md` Refactor item
+1 for the canonical entry.
 
 ### D. fireEvent rapid firing under rapid attribute changes
 
