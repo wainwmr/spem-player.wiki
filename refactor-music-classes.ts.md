@@ -11,17 +11,17 @@
 
 </div>
 
-- **Generated:** 2026-05-19 20:05 UTC
-- **Updated:** 2026-05-22 02:50
-- **Commit:** `603e9e9`
+- **Generated:** 2026-06-11 18:24 UTC
+- **Updated:** 2026-06-11 18:24 UTC
+- **Commit:** `f72f115`
 - **Target file hash:** 224e7dba83cff62c3be12d5094152a12f8423913b35ce2f8c0c1cdf7448a3ef9
 
 ## Summary
 
 - Refactor items: 7
-- Investigation items: 2
-- Bugs filed: 0
-- Audited: 2026-05-22
+- Investigation items: 0
+- Bugs filed: TBD
+- Audited: 2026-06-11
 
 ## 1. File-level summary
 
@@ -164,6 +164,7 @@ Parameters are implicitly typed. Add explicit types: `constructor(duration: stri
 The dotted duration formula `this.sfths * (2 - 0.5 ** this.dotted.length)` was fixed for double-dot in [#229](https://github.com/wainwmr/spem-player/issues/229). Verify correctness for triple dots and beyond. Does the LilyPond source contain any triple-dotted notes?
 
 **Resolved 2026-05-28:** False positive. The formula is mathematically correct for all dot counts:
+
 - Single dot: `2 - 0.5^1 = 1.5` ✓
 - Double dot: `2 - 0.5^2 = 1.75` ✓
 - Triple dot: `2 - 0.5^3 = 1.875` ✓
@@ -177,6 +178,7 @@ Probe confirmed: no rounding error across any base duration or dot count, and ac
 The `Duration` switch covers `\longa`, `\breve`, `1`, `2`, `4`, `8`, `16`, `32`, `64`. Are there other duration values in the LilyPond source that are not handled? If so, they would silently produce `sfths = 0`.
 
 **Resolved 2026-05-28:** Refactor. No valid duration values fall through the switch.
+
 - The Ohm grammar (`ly-grammar.ohm` line 51) restricts `duration` to exactly the 9 values handled by the switch: `("\\longa" | "\\breve" | "64" | "32" | "16" | "8" | "4" | "2" | "1") "."*`.
 - The LilyPond source (`spem.ly` and included files) was searched for `\maxima`, `128`, and other potential duration values. No unhandled durations were found.
 - The default case (`sfths = 0`) is unreachable through normal parsing but is not safe: a note with `sfths = 0` would not advance the bar position in `lily.ts`, silently corrupting timing for all subsequent notes in the bar. The default case should throw an error instead of silently defaulting to zero.
