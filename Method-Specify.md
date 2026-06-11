@@ -57,11 +57,14 @@ Assess and specify a ticket.
 
 ### Step 1: Verify the ticket exists
 
-Run `gh issue view <number>` and cross-check against the board read via Perseus:
+Read the ticket and the board through Perseus. Raw `gh` reads are flaky and have hit 401s, so all reads go through the gateway:
 
 ```console
+python scripts/op.py --agent <AGENT> perseus issue <number>
 python scripts/op.py --agent <AGENT> perseus board-items
 ```
+
+`perseus issue` returns the normalised issue as a JSON object (`number`, `title`, `body`, `state`, `labels`, `author`, `url`). Use it wherever a later step needs the issue body, title, or labels; it replaces `gh issue view`.
 
 Perseus paginates internally and returns the complete board, so there is no
 partial-page check to make. Do not trust `refactor-*.md` for issue numbers. These files may contain stale,
@@ -69,17 +72,17 @@ invented, or locally-assigned references that collide with real issue numbers.
 If the number does not resolve to an existing ticket, stop and report the
 discrepancy to the user.
 
-**Open PR overlap check:** list your open PRs (`gh pr list --repo wainwmr/spem-player --state open --author '@me' --json number,title`) and check whether any touch the same files as this ticket. If overlap exists, flag it to Bob in Step 7.
-
-**Same-ticket PR check:** look for an open PR specifically against the
-ticket being specified — a branch named `<owner>/<NNN>-*` or a PR body
-that contains `Fixes #<NNN>`, `Closes #<NNN>`, or `Resolves #<NNN>`. Use:
+**Open PR checks.** Read the repo's open PRs once through Perseus, then run both checks below against the returned array:
 
 ```console
-gh pr list --repo wainwmr/spem-player --state open \
-  --json number,title,headRefName,body \
-  --jq '.[] | select(.headRefName | test("^[^/]+/<NNN>-")) // select(.body | test("(?i)(fixes|closes|resolves) #<NNN>\\b"))'
+python scripts/op.py --agent <AGENT> perseus prs --repo wainwmr/spem-player --state open
 ```
+
+This returns a JSON array of the open PRs (`number`, `title`, `body`, `headRefName`, `baseRefName`, `author`, `labels`, `url`). Perseus does not return changed files; the pre-Perseus command did not fetch them either, so file comparison is unchanged.
+
+**Overlap check:** filter the array to PRs authored by you (the `author` field matches your `gh` login) and check whether any touch the same files as this ticket. If overlap exists, flag it to Bob in Step 7.
+
+**Same-ticket PR check:** in the same Perseus array, look for an open PR specifically against the ticket being specified: a `headRefName` matching `^[^/]+/<NNN>-`, or a `body` matching `(?i)(fixes|closes|resolves) #<NNN>` (case-insensitive).
 
 If a same-ticket PR is found, **stop and report** to the user before
 proceeding. A same-ticket PR is a stronger "stop the line" signal than
