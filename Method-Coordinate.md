@@ -166,7 +166,7 @@ From real coordination failures and wins:
   thing before you dispatch new substantial work. `fix-now` is the narrow exception:
   small, self-contained, blocking. And a **tool is not done until it is adopted; a
   diagnosis, until it is fixed** — "built the gadget" is not "fixed the problem"
-  (apply-shared shipped unused; the lock cluster diagnosed but unfixed, 2026-06-11).
+  (apply-shared shipped-then-unused until #455 adopted it as the shared-edit default; the lock cluster diagnosed 2026-06-11).
 - **Stocktake periodically.** When a busy run feels slippy — and before you wrap —
   audit the open items against the session's follow-ons and check that every "said
   done" is *actually* done (an agent's "I closed it" is a claim — verify it). It is

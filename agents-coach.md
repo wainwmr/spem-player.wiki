@@ -109,11 +109,18 @@ question.
 
 ## Editing shared files
 
-Before editing any shared file — a method, a skill, `ARCH`, `AGENTS-LOCAL`, a
-plan doc, a script — claim the workspace lock, re-read the file, make the edit,
-then release. These files are shared across live agents; a second agent (even
-another instance of you) may be editing the same file at the same moment. The
-lock is cheap; a silent clobber is not.
+A shared file — a method, a skill, `ARCH`, `AGENTS-LOCAL`, a plan doc, a script
+— may be edited by another live agent (even another instance of you) at the same
+moment, so never hand-edit one in place. Make every shared edit, one file or
+several, with `op.py apply-shared`: you draft the anchored `old -> new` edits
+lock-free, then one call claims the workspace lock, re-reads each live file,
+applies all-or-nothing, and releases — sub-second.
+
+It is the default for *any* shared edit because it is at once the lazy path and
+the safe one: fewer steps than claim/edit/release (one self-releasing call); it
+re-reads under the lock, so a moved anchor aborts rather than clobbering a peer;
+you cannot accidentally hold the lock across files; and there is no per-edit
+decision to get wrong. See `AGENTS-LOCAL` § Workspace coordination.
 
 ## Boundaries and conflicts
 

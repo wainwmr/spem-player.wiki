@@ -893,6 +893,23 @@ For the system-level mechanism design (lock file schema, atomicity,
 queue contention model), see [`tests-local/ARCH.md`](tests-local/ARCH.md)
 § Locking Mechanism.
 
+### Editing shared files
+
+To **edit** a shared file (a method, a skill, `ARCH`, `AGENTS-LOCAL`, a plan
+doc, a script) — one file or several — use `op.py apply-shared`, never a
+hand-rolled claim/edit/release. You draft the anchored `old -> new` edits
+lock-free into a JSON list (`--edits-file`; author it with a short `json.dump`
+rather than hand-escaping multi-line anchors), and one call claims the lock,
+re-reads each live file, validates every anchor, writes all-or-nothing, and
+releases — a sub-second hold that cannot span files (Item #401). A moved or
+ambiguous anchor aborts with nothing written, so a peer's concurrent edit is
+never silently clobbered: re-read and retry. See § Scripts
+(`op.py apply-shared`) and `scripts/apply_shared.py`.
+
+The manual claim/release described below is the mechanism apply-shared is built
+on, and stays the path for the **non-edit** shared mutations — a push to
+`origin`, a board move, a backup — where there is no file content to anchor.
+
 ### Workspace conventions
 
 - **Claim late, release early, hold briefly.** Claim immediately before
