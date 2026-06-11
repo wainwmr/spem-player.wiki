@@ -12,17 +12,17 @@
 </div>
 
 - **Generated:** 2026-05-19 20:42 UTC
-- **Updated:** 2026-05-25
-- **Commit:** b60a7eb
+- **Updated:** 2026-06-11
+- **Commit:** 8243cfd
 - **Scope:** src/ts/lily.ts
-- **Target file hash:** 2678af3c1e082be25c692d2a292ef88d8f18e3ec0587be034126d444a96b430a
+- **Target file hash:** a442193a0a4b64e18e8126fb13698c1763a3ac91e18a089bceece860ef487c5f
 
 ## Summary
 
 - Refactor items: 10
 - Investigation items: 3
 - Bugs filed: 0
-- Audited: 2026-05-21
+- Audited: 2026-06-11
 
 ## 1. File-level summary
 
@@ -58,10 +58,10 @@
 
 ## 4. Test coverage
 
-Run 2026-05-21 with `npx vitest run --coverage src/test/lily.test.ts`:
+Run 2026-06-11 with `npx vitest run --coverage src/test/lily.test.ts`:
 
-- `lily.ts`: 97.5% statements, 84.72% branch, 100% functions, 97.24% lines
-- Uncovered lines: 123-124 (`detectFalseRelations` edge case), 265 (semantics re-init), 271 (parse error `console.error`)
+- `lily.ts`: 98.82% statements, 87.83% branch, 100% functions, 98.7% lines
+- Uncovered lines: 123-124 (`detectFalseRelations` edge case where note name changes but accidental does not)
 
 New tests added 2026-05-22 (PR #107):
 
