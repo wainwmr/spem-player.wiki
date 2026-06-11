@@ -85,6 +85,8 @@ if (multiplier != undefined && multiplier !== 1) {
 
 Use strict equality (`!==`). The `dotted` parameter has a default of `""`, so the `undefined` guard is technically unreachable unless `undefined` is passed explicitly.
 
+**Verdict 2026-06-11:** dead thread. `dotted` is always a string from the grammar and `multiplier` is always a number, so no real input makes `!=` differ from `!==`.
+
 ### 2. Loose equality in `Duration.toString`
 
 **Location:** Line 57.
@@ -94,6 +96,8 @@ if (this.multiplier != 1) str += "*" + this.multiplier;
 ```
 
 Use strict equality (`!== 1`).
+
+**Verdict 2026-06-11:** dead thread. `this.multiplier` is always a number in production, so `!= 1` and `!== 1` are equivalent on reachable input.
 
 ### 3. Loose equality in `Note.toString`
 
@@ -152,6 +156,8 @@ default:
 ```
 
 An unknown duration string produces `sfths = 0`, which would break timing calculations if it ever reached production. Consider throwing an error instead of silently defaulting.
+
+**Verdict 2026-06-11:** reachability re-confirmed unreachable — dead thread. The Ohm grammar (`ly-grammar.ohm` line 51) restricts `duration` to exactly the nine values handled by the switch, so no real score input reaches the default case. The defensive default is only reachable from direct constructor calls or future grammar changes.
 
 ### 7. `Duration` constructor parameter types are implicit
 
