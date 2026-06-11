@@ -368,20 +368,11 @@ python ~/.local/bin/lock.py update <AGENT> --method consequences --from-step "5 
 
 ### 7. Advance `seen`
 
-Use judgement on the cadence:
+The `seen` tag advances only when Andrew **engages** with the consequences — he references specific commits, PRs, or suggested actions in his reply. Engagement is the signal; silence is not.
 
-- All routine, no flags, no Mark surprises → advance straight to
-  `origin/main`:
-
-  ```console
-  git tag -f seen origin/main
-  ```
-
-- All flagged actions completed cleanly → advance.
-- Some commits need user input → advance up to the last cleanly-handled
-  commit; report the rest as open.
-
-- Genuinely unsure → ask the user before advancing.
+- Andrew references specific consequences — advance `seen` to `origin/main` (or to the last commit he engaged with).
+- Andrew does not engage — replies with a new topic, a greeting, or ignores the report entirely — leave `seen` where it is.
+- **Never** prompt Andrew with "mark as seen?", "shall I advance seen?", or any equivalent. The advance is inferred from his engagement, not asked for.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method consequences --from-step "6 Report" --to-step "7 Advance seen"

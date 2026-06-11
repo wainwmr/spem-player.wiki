@@ -216,6 +216,8 @@ fixes are not pushed until publish-merge (after the gate), so `gh pr diff` refle
 the stale PR head and the gate would review the wrong code. The ref-based form is
 correct whether the workspace is at its detached rest point or the branch.
 
+Reviewers must also never create worktrees, run installs, or delete `node_modules` — ref-based reads only. Under pnpm, `node_modules` contains junctions and links into the shared global store, and a recursive delete can follow them out of the worktree (pnpm #10707); the gate has no need to touch dependency trees at all.
+
 Collect each reviewer as it returns, and apply the **15-minute batch cap**
 (`AGENTS-LOCAL.md` § Cap parallel subagent batches): `TaskStop` any reviewer still
 running at ~15 min and re-run that one once; if it stalls again, proceed and record

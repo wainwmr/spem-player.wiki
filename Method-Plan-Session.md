@@ -23,14 +23,30 @@ If context-capable, run `python ~/.local/bin/context.py`. The remaining budget
 is the constraint everything else is sorted against. Note the figure; it drives
 steps 4 and 5.
 
-### 2. Read the list
+### 2. Read the backlog
 
-The list is the open Workbench items labelled `list`:
+Read three sources before fit-sorting:
 
-```console
-gh issue list --repo wainwright1000/spem-tools --label list --state open \
-  --json number,title,labels
-```
+1. **The list** — open Workbench items labelled `list`:
+
+   ```console
+   gh issue list --repo wainwright1000/spem-tools --label list --state open \\
+     --json number,title,labels
+   ```
+
+2. **Open Meta items** — the full Workbench backlog, not just the promoted `list` subset:
+
+   ```console
+   gh issue list --repo wainwright1000/spem-tools --state open --json number,title,labels
+   ```
+
+3. **Active plan docs** — `tests-local/plan-*.md` files with unchecked boxes or open sections:
+
+   ```console
+   ls tests-local/plan-*.md
+   ```
+
+   Skim each for outstanding work.
 
 `gh issue list --label` lags GitHub's search index just after a label edit; for
 freshly-changed items confirm with `gh issue view <n>` or the project board,
