@@ -96,7 +96,7 @@ The same `.bind(this)` leak exists in `MusicCanvasWatcher.ts` (no `disconnectedC
 ## Performance Notes
 
 - `draw()` is called on every `requestAnimationFrame` during playback and on every state change.
-- A throttle guard (`secondsPassed < 0.01`) drops frames based on wall-clock time, not vsync.
+- A throttle guard (`secondsPassed < 0.01`) drops frames based on wall-clock time, not vsync. At 120Hz the frame interval (~8.3ms) falls below the 10ms threshold, dropping approximately half of all frames. See [#554](https://github.com/wainwmr/spem-player/issues/554).
 - `processLilypond()` runs inside `#init()`. Multiple canvas instances would trigger it multiple times, but because each call builds fresh Maps, stale data is overwritten rather than accumulated. See [#178](https://github.com/wainwmr/spem-player/issues/178).
 
 ## Implications for Features
