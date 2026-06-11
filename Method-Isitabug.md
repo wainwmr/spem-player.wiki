@@ -14,7 +14,7 @@ outcomes, and **none of the five is "leave it open".** Recording a Refactor item
 in the rr, or filing a deferred-decision item, is itself the committed action — a
 dead thread closed, not abandoned. The outcome line is the deliverable, not the
 classification: do not stop at a verdict without executing its outcome. (ARCH
-§ Every verdict forks to a committed action.)
+§ Dispose, don't assess.)
 
 ## Inputs
 

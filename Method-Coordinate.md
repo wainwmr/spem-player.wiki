@@ -136,7 +136,7 @@ From real coordination failures and wins:
   record the dead thread in the rr* — so no finding can dangle. Ask for a
   *disposition* (an action), not an *assessment* (a noun the agent can stop at); the
   "unclear" prong must itself file an item or ask, never escape-hatch. This is ARCH
-  § Design Principles *"Every verdict forks to a committed action"* applied at
+  § Design Principles *"Dispose, don't assess"* applied at
   dispatch-authoring time — it is what made the thread-pull dispatches close cleanly
   where open-ended asks dangled for weeks.
 - **Verify a hand-back against the agent's actual words, not a pattern-match.**
@@ -160,3 +160,30 @@ From real coordination failures and wins:
   domain at a time, and keep genuine parallelism for **lock-free** work —
   investigations, `temp/` drafting, feature-branch code, bug-hunt analysis. Contention
   you see is usually a dispatch you should not have made.
+- **Clear down before shiny objects.** A discovery is *filed*, not *started* — filing
+  costs nothing and loses nothing; starting splits your attention and inflates the
+  half-finished pile. Prefer finishing — *and verifying, and adopting* — the current
+  thing before you dispatch new substantial work. `fix-now` is the narrow exception:
+  small, self-contained, blocking. And a **tool is not done until it is adopted; a
+  diagnosis, until it is fixed** — "built the gadget" is not "fixed the problem"
+  (apply-shared shipped unused; the lock cluster diagnosed but unfixed, 2026-06-11).
+- **Stocktake periodically.** When a busy run feels slippy — and before you wrap —
+  audit the open items against the session's follow-ons and check that every "said
+  done" is *actually* done (an agent's "I closed it" is a claim — verify it). It is
+  how you catch the half-finished before it rots (it caught #445 "reported closed but
+  wasn't").
+
+## Close out
+
+Before ending a coordination run, four moves:
+
+1. **Stocktake** — every follow-on filed, plans/items current, nothing "said-done"
+   left actually-undone (§ Discipline).
+2. **Handover** — write your live, in-head state as a *delta* against this method,
+   `dispatches.md`, the open items, and memory (it should be short): who is on what,
+   pending decisions, the loose ends you owe, the don't-let-slide items.
+3. **Retro** — what worked and what would work better, ending in a concrete change to
+   *this method* or to your user memory. (This step is itself the product of the first
+   such retro, 2026-06-11.)
+4. **Tidy** — kill any background watchers/daemons you started; release the lock; rest
+   detached.

@@ -39,10 +39,10 @@ Consequences:
   resolves into (a) completed fixes, (b) board tickets, or
   (c) Workbench items. Don't leave unknowns floating.
 
-### Every verdict forks to a committed action
+### Dispose, don't assess
 
-A judgment method pre-wires every verdict to a committed action, so no finding
-can dangle. An open-ended "assess whether X is a bug" is satisfiable by producing
+A judgment method pre-wires every verdict to a committed action ("dispose, don't
+assess"), so no finding can dangle. An open-ended "assess whether X is a bug" is satisfiable by producing
 the assessment — a noun — and stopping; the action is then a separate,
 un-pressured step that gets dropped. Make the *action* the deliverable per
 verdict (reachable → file the ticket, cite the trail; unreachable → record the

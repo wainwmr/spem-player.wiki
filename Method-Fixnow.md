@@ -14,8 +14,7 @@ No finding dangles: each routes to exactly one of the five outcomes, and **none
 is "leave it open".** Updating a stale doc, or filing a deferred-decision Meta
 item, is itself the committed action — a dead thread closed, not abandoned. The
 outcome line is the deliverable, not the classification: do not stop at a verdict
-without executing its outcome. (ARCH § Every verdict forks to a committed
-action.)
+without executing its outcome. (ARCH § Dispose, don't assess.)
 
 ## Inputs
 
