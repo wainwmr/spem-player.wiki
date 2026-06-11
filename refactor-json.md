@@ -1,250 +1,148 @@
+# Refactor Report — JSON Configuration Files
+
 - **Generated:** 2026-05-10 09:18 local time
-- **Updated:** 2026-05-16 17:21 local time
-- **Commit:** 015f411
-- **Scope:** public/spem.json, .postcssrc.json, tsconfig.json, package.json, package-lock.json, scripts/board_baseline.json, scripts/marker_registry.json, temp/assigned.json, temp/board.json, probes/board-items.json, probes/fields.json
+- **Updated:** 2026-06-11 17:01 local time
+- **Commit:** f72f115
+- **Scope:** public/spem.json, .postcssrc.json, tsconfig.json, package.json, pnpm-lock.yaml, knip.json, .markdownlint.json
 
 ## Summary
 
-- Refactor items: 2
-- Investigation items: 3
+- Refactor items: 4
+- Investigation items: 0
 - Bugs filed: 0
-- Audited: 2026-05-20
+- Audited: 2026-06-11
 
 ## Group-level summary
 
-The repository contains eleven JSON files in three categories.
+The repository contains seven JSON configuration files in two categories.
 
-**Application configuration** (5 files). These control build, type checking, and runtime behaviour:
+**Application configuration** (5 files). These control build, type checking, runtime behaviour, and tool configuration:
 
-- `public/spem.json` — runtime config served by Vite
+- `public/spem.json` — runtime config served by Vite; dead data, never consumed by application
 - `.postcssrc.json` — PostCSS plugin configuration
 - `tsconfig.json` — TypeScript compiler options
-- `package.json` — dependency manifest and npm scripts
-- `package-lock.json` — dependency lockfile
+- `package.json` — dependency manifest and pnpm scripts
+- `knip.json` — Knip unused-code detection configuration
 
-**Project management data** (5 files). These support GitHub Project board automation and are not part of the built application:
+**Tooling configuration** (2 files). These support linting and formatting:
 
-- `scripts/board_baseline.json` — board field baseline for `board_maintenance.py`
-- `scripts/marker_registry.json` — indexed HACK/TODO/BUG/ARGH markers
-- `temp/assigned.json` — board dump of assigned items
-- `temp/board.json` — board dump of all items
-- `probes/board-items.json` — snapshot of board items for offline analysis
-- `probes/fields.json` — board field definitions from GitHub GraphQL API
+- `.markdownlint.json` — extends the canonical config from `~/Spem`
 
-**Key relationship.** `public/spem.json` duplicates the hardcoded configuration in `src/ts/config.ts` but is never imported or fetched by the application. It is dead data. The four data dump files in `temp/` and `probes/` are UTF-16 encoded, which breaks standard JSON tooling.
+**Lock file** (1 file):
+
+- `pnpm-lock.yaml` — pnpm dependency lockfile (package-lock.json removed during pnpm migration)
+
+**Key relationship.** `public/spem.json` duplicates hardcoded configuration in `src/ts/config.ts` but is never imported or fetched by the application. It is dead data. The previous hunt also tracked `scripts/board_baseline.json`, `scripts/marker_registry.json`, and four UTF-16 data dumps in `temp/` and `probes/`; these files no longer exist in the tree.
 
 ## File inventory
 
 ### Application configuration
 
 - `public/spem.json`
-  - Size: 248 bytes
+  - Size: 240 bytes
   - Encoding: UTF-8 (no BOM)
   - Last modified: 2026-04-29
   - Consumption path: Served by Vite; not imported or fetched by application source
   - Git tracked: yes (last commit 5eabce6)
 
 - `.postcssrc.json`
-  - Size: 75 bytes
+  - Size: 70 bytes
   - Encoding: UTF-8 (no BOM)
   - Last modified: 2026-04-29
   - Consumption path: Read by Vite during build
   - Git tracked: yes (last commit a624e38)
 
 - `tsconfig.json`
-  - Size: 707 bytes
+  - Size: 705 bytes
   - Encoding: UTF-8 (no BOM)
   - Last modified: 2026-05-03
   - Consumption path: Consumed by `tsc` and by VS Code language server
   - Git tracked: yes (last commit 787a7c4)
 
 - `package.json`
-  - Size: 1902 bytes
+  - Size: 2337 bytes
   - Encoding: UTF-8 (no BOM)
   - Last modified: 2026-05-16
-  - Consumption path: Consumed by npm, Vite (`vite.config.ts` reads it for version injection)
+  - Consumption path: Consumed by pnpm, Vite (`vite.config.ts` reads it for version injection)
   - Git tracked: yes (last commit db79b26)
 
-- `package-lock.json`
-  - Size: 213334 bytes
+- `knip.json`
+  - Size: 220 bytes
   - Encoding: UTF-8 (no BOM)
-  - Last modified: 2026-05-03
-  - Consumption path: Consumed by npm install
-  - Git tracked: yes (last commit 440842e)
+  - Last modified: 2026-05-16
+  - Consumption path: Consumed by Knip
+  - Git tracked: yes (last commit db79b26)
 
-### Project management data
+### Tooling configuration
 
-- `scripts/board_baseline.json`
-  - Size: 2598 bytes
+- `.markdownlint.json`
+  - Size: 58 bytes
   - Encoding: UTF-8 (no BOM)
-  - Consumption path: Read by `scripts/board_maintenance.py`
-  - Git tracked: no
+  - Last modified: 2026-04-29
+  - Consumption path: Consumed by markdownlint-cli2
+  - Git tracked: yes (extends canonical config via absolute path)
 
-- `scripts/marker_registry.json`
-  - Size: 4408 bytes
-  - Consumption path: Read by `scripts/audit_markers.py`
-  - Git tracked: no
+### Lock file
 
-- `temp/assigned.json`
-  - Size: 11882 bytes
-  - Encoding: UTF-16 LE
-  - Consumption path: Generated by `scripts/` tooling; read by ad-hoc analysis scripts
-  - Git tracked: no
-
-- `temp/board.json`
-  - Size: 153604 bytes
-  - Encoding: UTF-16 LE
-  - Consumption path: Generated by `scripts/` tooling; read by ad-hoc analysis scripts
-  - Git tracked: no
-
-- `probes/board-items.json`
-  - Size: 194372 bytes
-  - Encoding: UTF-16 LE
-  - Consumption path: Snapshot for board analysis; read by ad-hoc scripts
-  - Git tracked: no
-
-- `probes/fields.json`
-  - Size: 3840 bytes
-  - Encoding: UTF-16 LE
-  - Consumption path: Snapshot of board field definitions; read by ad-hoc scripts
-  - Git tracked: no
+- `pnpm-lock.yaml`
+  - Consumption path: Consumed by pnpm install
+  - Git tracked: yes
 
 ## Static errors
 
-### UTF-16 encoding on four data dump files
-
-**Files:** `temp/assigned.json`, `temp/board.json`, `probes/board-items.json`, `probes/fields.json`
-
-JSON is defined as UTF-8 by RFC 8259. These four files are UTF-16 LE with BOM (`FF FE`). This breaks `jq`, Python `json.load` (without explicit encoding), `git diff` on most terminals, and the repository's own `read_file` tooling. The files were likely generated by PowerShell `ConvertTo-Json` with default Unicode output.
-
 ### tsconfig.json excludes the main entry point
 
-`tsconfig.json` includes `"src"`, `"vite.config.ts"`, and `"playwright.config.ts"`. It does not include `index.ts` at the project root. Running `tsc --noEmit` therefore skips type checking the application's main entry point.
-
-### package.json main field points to a non-existent file
-
-`"main": "src/index.js"` does not exist. The actual entry point is `index.ts` at the project root. For a standalone application the `main` field is rarely consumed, but it is misleading metadata.
+`tsconfig.json` includes `"src"`, `"vite.config.ts"`, and `"playwright.config.ts"`. It does not include `index.ts` at the project root. Running `tsc --noEmit` therefore skips type checking the application's main entry point. Unfixed since prior audit.
 
 ## Cross-file inconsistencies
 
 ### spem.json duplicates config.ts but is never consumed
 
-`public/spem.json` and `src/ts/config.ts` define identical values for `parts`, `scores`, `audio_prefix`, and `svg_prefix`. However, no TypeScript source file imports or fetches `spem.json`. The application uses the hardcoded `src/ts/config.ts` module instead. The JSON file is served into the void.
+`public/spem.json` and `src/ts/config.ts` define identical values for `parts`, `scores`, `audio_prefix`, and `svg_prefix`. However, no TypeScript source file imports or fetches `spem.json`. The application uses the hardcoded `src/ts/config.ts` module instead. The JSON file is served into the void. Confirmed dead by prior investigation (Item #53).
 
-### tsconfig.json includes playwright.config.ts but tsc cannot resolve the module
+### @types/jest remains in devDependencies despite Vitest usage
 
-`tsconfig.json` includes `playwright.config.ts`, yet `npx tsc --noEmit` fails with `error TS2307: Cannot find module '@playwright/test'`. The module is declared in `devDependencies` and is installed, so this is a module resolution or types configuration gap between TypeScript and the installed package.
+`devDependencies` includes `@types/jest@30.0.0`. The test suite uses Vitest (globals enabled, no Jest runner). This is a dead dependency with no consumer. Unfixed since prior audit.
 
-### package.json declares @types/jest but the project uses Vitest
+### package.json "ci" script shadows pnpm builtin
 
-`devDependencies` includes `@types/jest@30.0.0`. The test suite uses Vitest (globals enabled, no Jest runner). This is a dead dependency with no consumer.
-
-### board_baseline.json and fields.json are structurally consistent
-
-`scripts/board_baseline.json` defines the same thirteen fields as `probes/fields.json` (Title, Assignees, Status, Labels, Linked pull requests, Milestone, Repository, Reviewers, Parent issue, Sub-issues progress, Type, Area, Difficulty). No schema drift.
-
-## Data quality
-
-### Empty area fields in board dumps
-
-Four items in both `probes/board-items.json` and `temp/board.json` have an empty string for the `area` field:
-
-- Audio-to-canvas sync drift
-- docs: add BUGS.md and TECH_DEBT.md for tracking technical debt
-- [deps](deps-dev): Bump jsdom from 29.1.0 to 29.1.1 in the types-and-testing group
-- Space bar play/pause, docs and test fixes
-
-These items are not categorised on the project board.
-
-### spem.json contains an unused lilypond path with a space
-
-`"lilypond": "/lilypond/spem notes.ly"` contains a space in the filename. The path is not consumed by the application, but if it were ever fetched the space would require URL-encoding (`spem%20notes.ly`) to resolve correctly.
-
-### marker_registry.json has no unmapped markers
-
-All 23 markers have status `"mapped"`. No attack vectors are present that are not already ticketed.
+The script `"ci": "pnpm run check && pnpm run build && pnpm run test:unit"` collides with the `pnpm ci` command (equivalent to `pnpm install --frozen-lockfile`). Running `pnpm ci` in this repository executes the npm-script wrapper instead of the pnpm builtin. This is a W08 anti-pattern.
 
 ## Refactor items
 
-### 1. Convert four UTF-16 JSON files to UTF-8
-
-**Files:** `temp/assigned.json`, `temp/board.json`, `probes/board-items.json`, `probes/fields.json`
-
-Use PowerShell to re-encode:
-
-```powershell
-Get-Content file.json -Encoding Unicode | Set-Content file.json -Encoding UTF8
-```
-
-Or configure the generating scripts to emit UTF-8 explicitly (`Set-Content -Encoding UTF8`).
-
-### 2. Fix or remove the package.json main field
-
-**File:** `package.json`
-
-Change `"main": "src/index.js"` to `"main": "index.ts"` or remove the field entirely since this is a standalone application, not a library.
-
-### 3. Remove @types/jest dead dependency
-
-**File:** `package.json`
-
-Delete the `@types/jest` line from `devDependencies` and run `npm install` to update the lockfile.
-
-### 4. Add index.ts to tsconfig.json include
+### 1. Add index.ts to tsconfig.json include
 
 **File:** `tsconfig.json`
 
-Change `"include": ["src", "vite.config.ts", "playwright.config.ts"]` to include the root entry point. Options:
+Change `"include": ["src", "vite.config.ts", "playwright.config.ts"]` to include the root entry point:
 
-- Add `"index.ts"` explicitly: `["src", "index.ts", "vite.config.ts", "playwright.config.ts"]`
-- Or change `"src"` to `"."` and exclude `node_modules` and `dist`
+```json
+"include": ["src", "index.ts", "vite.config.ts", "playwright.config.ts"]
+```
 
-### 5. Delete or repurpose spem.json
+Or change `"src"` to `"."` and exclude `node_modules` and `dist`.
 
-**File:** `public/spem.json`
-
-If the file is genuinely unused, delete it to remove dead config. If there is a future plan to make the app configurable without rebuild, replace the hardcoded `src/ts/config.ts` with a dynamic `fetch("/spem.json")` and keep the JSON file as the single source of truth.
-
-### 6. Populate empty area fields on the board
-
-**Files:** `probes/board-items.json`, `temp/board.json` (and the live GitHub Project board)
-
-Assign an Area value to the four items with empty strings. This is a board maintenance task, not a code change.
-
-### 7. Synchronise `package.json` `ci` script with GitHub Actions workflow steps
+### 2. Remove @types/jest dead dependency
 
 **File:** `package.json`
 
-`package.json` defines `"ci": "npm run check && npm run build && npm run test:unit"`. The GitHub Actions workflow inlines the same pipeline as separate steps so it can measure per-phase duration. The two definitions must be kept in sync manually.
+Delete the `@types/jest` line from `devDependencies` and run `pnpm install` to update the lockfile.
 
-Extract `ci:check-build` (`npm run check && npm run build`) and `ci:unit` (`npm run test:unit`) as separate npm scripts, then compose `"ci": "npm run ci:check-build && npm run ci:unit"`. The workflow can then call the individual scripts, removing the duplication. Tracked as Item [#286](https://github.com/wainwright1000/spem-tools/issues/286). ~~*(Fixed in `andrew/workbench-quick-wins`.)*~~
+### 3. Delete or repurpose spem.json
+
+**File:** `public/spem.json`
+
+The file is genuinely unused. If there is a future plan to make the app configurable without rebuild, replace the hardcoded `src/ts/config.ts` with a dynamic `fetch("/spem.json")` and keep the JSON file as the single source of truth. Otherwise delete it.
+
+### 4. Rename or restructure package.json "ci" script to avoid pnpm builtin collision
+
+**File:** `package.json`
+
+Rename the `"ci"` script to `"ci:run"` or `"validate"` so it does not shadow `pnpm ci`. Update any documentation and CI references that depend on the old name. Tracked as Item [#286](https://github.com/wainwright1000/spem-tools/issues/286).
 
 ## Investigation items
 
-### A. Why does tsc fail to resolve @playwright/test?
-
-**Investigation document:** `scripts/investigations/json-why-does-tsc-fail-to-resolve-playwrighttest.md` (status: unprocessed)
-
-`@playwright/test` is installed and listed in `devDependencies`. `tsconfig.json` includes `playwright.config.ts` and declares `"types": ["vite/client", "vitest/globals"]`. The failure may be due to:
-
-- Missing `"@playwright/test"` in the `types` array
-- A module resolution mismatch between `"moduleResolution": "bundler"` and the Playwright package layout
-- An incomplete `node_modules` install
-
-Recommended next step: add `"@playwright/test"` to `types` in `tsconfig.json` and re-run `tsc --noEmit`.
-
-### B. Does any built bundle or service worker fetch spem.json?
-
-**Investigation document:** `scripts/investigations/json-does-any-built-bundle-or-service-worker-fetch-spemjson.md` (status: unprocessed)
-
-The TypeScript source and `index.html` contain no references to `spem.json`. However, a service worker or runtime dynamic import could fetch it. Verify by searching the built `dist/` output after `npm run build`.
-
-If no reference exists in the built output, `spem.json` is confirmed dead and can be deleted safely.
-
-**Resolved 2026-05-27:** Refactor. No source file, built bundle, service worker,
-CI step, or Netlify function references `spem.json`. There is no service worker
-or PWA configuration in `vite.config.ts`. The file is dead data served into the
-void. Refactor item 5 (delete or repurpose) is confirmed.
+None identified.
 
 ## Already tracked
 
@@ -253,3 +151,4 @@ No board tickets for JSON files, encoding, or configuration drift.
 - Item [#52](https://github.com/wainwright1000/spem-tools/issues/52) — (closed — completed) Why does tsc fail to resolve @playwright/test?
 - Item [#53](https://github.com/wainwright1000/spem-tools/issues/53) — (closed — completed) Does any built bundle or service worker fetch spem.json? **Resolved 2026-05-27:** Refactor. No source file, built bundle, service worker, CI step, or Netlify function references `spem.json`.
 - Item [#161](https://github.com/wainwright1000/spem-tools/issues/161) — (closed — completed) `spem.json` and `Config` type appear unused. **Resolved 2026-05-28:** Refactor. `spem.json` is dead data (confirmed by #53). `Config` type in `common.ts` is exported but never imported; it also does not match the actual `config.ts` shape. Both should be removed. See refactor-common.ts.md item 10 for the `Config` type finding.
+- Item [#286](https://github.com/wainwright1000/spem-tools/issues/286) — (Todo) Synchronise `package.json` `ci` script with GitHub Actions workflow steps.
