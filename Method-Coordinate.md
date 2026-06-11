@@ -31,10 +31,16 @@ Say them back so they are live, not assumed:
 - **Read-only on shared state.** Stay off the tree and files the executors are
   working. Mutate shared state only when it is plainly safe and no agent is better
   placed — prefer a dispatch to a lock-claim every time.
-- **Two of the same agent do not serialise.** The lock keys on the agent *string*,
-  so if another CLAUDE (or VERA) is live, your claim **auto-releases theirs** — no
-  mutual exclusion, and you may yank the workspace from under them. With a same-name
-  peer active, do **not** claim the lock; dispatch instead.
+- **Claim as `COORD`, not as your brand.** The lock keys on the agent *string*, so two of
+  the same name don't serialise — a second CLAUDE's claim **auto-releases** the first's,
+  yanking the workspace mid-write. The coordinator sidesteps this with a distinct identity:
+  **claim / release / update as `COORD`** (the step-log and resume-point follow the name).
+  Against a live CLAUDE you then genuinely **queue**, never evict, so a quick coordinator
+  mutation — a method/doc edit, an item filing, a board tidy — is safe to claim for at any
+  time. Still **prefer a dispatch to a lock-claim** for an executor's work; COORD is the
+  safety for *your* small mutations, not a licence to take tickets. (It fixes the lock
+  *semantics* only — you still share the *worktree* with other-CLAUDE, so no heavy or
+  conflicting edits in the same checkout: see § The few hard edges.)
 - **Read the whole of any response you act on**, never a capped extract — the
   operative bit (a caveat, a recommendation, the 4th point after the 3rd) sits in the
   tail the tailing tools drop. And defer to a live agent's first-hand account over
@@ -100,7 +106,10 @@ handshake is what proves the mode actually loaded — then coordinate.
 ## The few hard edges
 
 - The lock names agents by string: never claim it under a name a live agent is
-  already using (two VERAs collide and auto-release each other).
+  already using (two VERAs collide and auto-release each other). The coordinator's fix is
+  to claim as **COORD** — a distinct identity that queues against a live CLAUDE instead of
+  evicting it (#430). It fixes lock *semantics* only; the shared worktree still rules out
+  heavy or conflicting edits alongside another agent in the same checkout.
 - Capability is not availability — a flag can lie (an agent may *carry* a
   capability yet be unable to use it). Check the reality, not the matrix.
 - Don't half-build heavy or perishable work into the tail of your own context;
