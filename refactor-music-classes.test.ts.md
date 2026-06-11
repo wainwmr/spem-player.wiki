@@ -1,6 +1,6 @@
-- **Generated:** 2026-05-18 02:35 UTC
-- **Updated:** 2026-05-21 19:03 UTC
-- **Commit:** 3e5671e
+- **Generated:** 2026-06-11 18:26 UTC
+- **Updated:** 2026-06-11 18:26 UTC
+- **Commit:** f72f115
 - **Scope:** src/test/music-classes.test.ts
 - **Target file hash:** 76a4785a0fe5b7325c34ce70eb8d6ae52d77a1a57412cd9586ac9cc03de9465b
 
@@ -9,7 +9,7 @@
 - Refactor items: 8
 - Investigation items: 1
 - Bugs filed: 0
-- Audited: 2026-05-21
+- Audited: 2026-06-11
 
 ## File-level summary
 
@@ -63,7 +63,7 @@ Run once per `npm test` invocation. Very fast (~14ms). Imported by Vitest via st
 ## Static analysis findings
 
 1. `Component.toString()` returns `"huh"` — this appears to be a placeholder that was never replaced. All subclasses (`BarLine`, `Note`, `Rest`, `Command`) override `toString()`, so the base implementation is never reached in practice.
-2. `music-classes.ts` uses `var` instead of `let`/`const` (lines 54, 103, 122).
+2. `music-classes.ts` uses `var` instead of `let`/`const` (lines 54, 102, 121).
 3. Vague comment on line 43: `this.sfths = 0; // How did you get here??`
 4. Test gap: no test for `Component.toString()`.
 5. Test gap: no test for `Duration` with empty string input (defaults to `sfths = 0`).
