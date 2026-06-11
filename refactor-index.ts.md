@@ -1,6 +1,6 @@
 - **Generated:** 2026-05-23 23:22 UTC
-- **Updated:** 2026-06-10 09:10 UTC
-- **Commit:** 2f6aa2e
+- **Updated:** 2026-06-11 21:15 UTC
+- **Commit:** f72f115
 - **Scope:** index.ts
 - **Target file hash:** 2214f9e0a72d26b32738b4a526d75d132831b2ae
 
@@ -8,8 +8,8 @@
 
 - Refactor items: 9
 - Investigation items: 1
-- Bugs filed: 3
-- Audited: 2026-06-10
+- Bugs filed: 4
+- Audited: 2026-06-11
 
 ## 1. File-level summary
 
@@ -80,6 +80,7 @@ Coverage run on `main.test.ts` reports 0% for `index.ts` (the file is not instru
 - `setRecording` line 465-473: does not propagate recording change to `music-score` or `music-canvas`
 - `parseURL` line 180: `dark = true` ignores the parameter value entirely. Confirmed by probe `probe-index-dark-param.cjs`.
 - `REPEAT_EXEMPT_KEYS` (line 251) omits `ArrowUp`/`ArrowDown`, preventing choir cycling when held. Confirmed by probe `probe-index-keyboard-repeat.cjs`. Filed as [#417](https://github.com/wainwmr/spem-player/issues/417).
+- `handleCanvasClick` bound to both `music-canvas-touchstart` and `music-canvas-touchend` (lines 580-586). A single tap fires the handler twice because `MusicCanvas` dispatches both events. Confirmed by probe `probe-touch-double-fire.cjs`. Filed as [#570](https://github.com/wainwmr/spem-player/issues/570).
 - ~~`isModifierSeek` (line 258) only checked `Cmd`/`Ctrl`, not `Alt`~~ *(Fixed in PR #482 / commit 818000f.)* The guard now includes `e.altKey` for `ArrowLeft`/`ArrowRight`, making `Alt+Arrow` an explicit app-owned combo that calls `preventDefault`. The misleading comment that claimed "no modifier is held" for plain keys was also corrected.
 
 ## 7. Refactor items
@@ -196,6 +197,7 @@ Board tickets:
 - [#317](https://github.com/wainwmr/spem-player/issues/317) (In Progress) — Touch drag on canvas triggers rapid state updates — fixed in 799f9ed
 - [#402](https://github.com/wainwmr/spem-player/issues/402) (Todo) — Regression: audio ended fix from #98 accidentally reverted by PR #175
 - [#417](https://github.com/wainwmr/spem-player/issues/417) (Todo) — Holding ArrowUp or ArrowDown only changes choir once
+- [#570](https://github.com/wainwmr/spem-player/issues/570) (Todo) — Canvas tap triggers duplicate state updates from touchstart + touchend
 
 Workbench items:
 
@@ -204,9 +206,3 @@ Workbench items:
 - Item [#183](https://github.com/wainwright1000/spem-tools/issues/183) — (closed — completed) loop() never finishes after playing to end
 - Item [#213](https://github.com/wainwright1000/spem-tools/issues/213) — (closed — completed) index.ts: URL parameter split on '=' truncates values containing '='. Fixed in `andrew/workbench-quick-wins`.
 - Item [#360](https://github.com/wainwright1000/spem-tools/issues/360) — (closed — completed) Alt-modifier handling asymmetry in `keyboardTapped`.
-
-## 10. New finding (2026-06-11)
-
-**Touch double-fire on canvas tap**
-
-`handleCanvasClick` is bound to both `music-canvas-touchstart` and `music-canvas-touchend` (index.ts:580-586). `MusicCanvas` dispatches both events for a single tap, causing duplicate state updates. Filed as board ticket [#570](https://github.com/wainwmr/spem-player/issues/570).
