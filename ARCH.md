@@ -253,7 +253,7 @@ The local tooling has two organising axes. **Functional groups** (vertical) foll
   boot read-back, and the cutover auto-memory question live in the plan.
 
 - **Locking** — `lock.py`, `spem-lock.json`, `spem-lock.json.filelock`. Lock-discipline rules surface in nearly every mutating method. See § Locking Mechanism.
-- **GitHub CLI** — `_gh_runner.py`, `gh_project_helper.py`, `gh_safe_post.py`, `workbench_cache.py`, `gh_queue.py`. Consumed by ticket, specify, work, publish, redo-pr, item, mark, ticket-status, branch-tidy, board_stats. See § GitHub CLI Subsystem.
+- **GitHub CLI** — `_gh_runner.py`, `gh_project_helper.py`, `gh_safe_post.py`, `perseus.py`, `gh_queue.py`. Consumed by ticket, specify, work, publish, redo-pr, item, mark, ticket-status, branch-tidy, board_stats. See § GitHub CLI Subsystem.
 - **Session continuity** — handover, bye, recover, recover-search; `recover_extract.py`, `session_parse.py`, `session_summary.py`, `boot_marker.py`, `context.py`, `compaction_check.py`; `HANDOVER-<AGENT>.md`; lock-claim-as-checkpoint. See § Session continuity.
 - **Wiki sync** — `wiki/` repo, `update_wiki.py`, `apply_board_status.py`; source-vs-mirror rules; wiki-native pages (Home, Sidebar, Footer, refactor-*). See § Wiki.
 - **Spem-tools backup** — `~/Spem/spem-tools` repo, `sync_tools.py`, `.git/info/exclude` as effective manifest, `agent_lock` guarding concurrent sync. See § Spem-tools Repository.
@@ -1023,10 +1023,12 @@ The encoding split (`utf-8-sig` for `gh project`, `utf-8` for everything else) i
 
 Use this whenever the body text contains markdown, newlines, or user-generated content. Plain single-word arguments (titles, labels) can go inline.
 
-**`scripts/workbench_cache.py`** — caches the full Workbench item list in `tests-local/workbench-cache.json` with a 4-hour TTL. Reduces startup GraphQL consumption by eliminating redundant fetches: during a normal boot, `workbench.py list` and `branch_tidy.py` both need the item list; without the cache, each makes a separate `gh project item-list` call against the 93-item board. With the cache, the second call costs zero points.
+**`scripts/perseus.py`** — the single normalised gateway for GitHub reads. GraphQL project scopes (`board_items()` — project 2/wainwmr; `workbench_items()` — project 3/wainwright1000) and REST scopes (`issues()`, `prs()`, `issue()`), all paginated internally so no `--limit` cap can truncate a census. Output is camelCase-normalised: titles under `content.title`; `status`/`type`/`area`/`difficulty`/`embargoDate` top-level; `assignees`/`labels` coerced to `list[str]`; PR `state` lowercase with `merged` derived from `mergedAt`. Per-scope atomic file cache in `tests-local/perseus-cache-*.json` (board 15 min, workbench 4 h, REST 10 min) with free rate-limit checks before fetches.
 
-- `get_items(project, owner)` — returns cached items if fresh, otherwise fetches from GitHub and writes the cache.
-- `invalidate()` — deletes the cache file. Called automatically by `workbench.py` after `add` and `close` mutations, so the next read always reflects current board state.
+- `invalidate(scope)` — drops one scope's cache. Called automatically by `workbench.py` after `add` and `close`, so the next read reflects current state.
+- CLI: `op.py --agent <A> perseus board-items|workbench-items|issues|prs|issue`.
+- `gh_project_helper.get_project_items()` delegates the known Spem scopes to it; its raw `item-list` path remains only for non-Spem projects.
+- Replaced the per-script `gh pr list --limit` / `item-list` reads and the dedicated `workbench_cache.py` module (retired 2026-06-11).
 
 **`~/.local/bin/gh_queue.py`** — persistent, rate-limited command queue for bulk operations. Queue stored at `~/.config/gh_queue.json`. Reads the remaining GraphQL points before each command and adjusts delay adaptively (1–5 s, or pauses until reset when below 100 points). Supports `add`, `add-batch`, `run`, `status`, `pause`, `resume`, `clear`, and `retry`. Use for large batches (e.g. closing 30 Workbench items) where executing them immediately would exhaust the hourly limit.
 
@@ -1052,9 +1054,9 @@ When `gh project` calls fail with "API rate limit exceeded", see
 
 - All scripts in `scripts/` import from `_gh_runner`, never from `subprocess` directly for `gh` calls.
 - Free-text bodies go through `gh_safe_post.py`, not inline `--body`.
-- Workbench reads go through `workbench_cache.get_items()`, not `run_gh_project(["item-list", ...])` directly.
+- Board and Workbench reads go through `perseus` (`board_items()` / `workbench_items()`), and PR/issue lists through `perseus.prs()` / `issues()` — never raw `gh project item-list` or `gh pr list --limit`.
 - Bulk mutations (many `gh project item-edit` calls) go through `gh_queue.py run`.
-- After any mutation via `workbench.py`, the cache is invalidated automatically. After direct `gh project item-edit` calls outside `workbench.py`, call `workbench_cache.invalidate()` manually if the Workbench item list needs to be fresh.
+- After any mutation via `workbench.py`, the Perseus workbench scope is invalidated automatically. After direct `gh project item-edit` calls outside `workbench.py`, call `perseus.invalidate("workbench")` (or `"board"`) manually if the next read needs to be fresh.
 
 ---
 
