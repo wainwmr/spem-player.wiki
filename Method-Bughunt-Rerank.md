@@ -1,7 +1,7 @@
-# Method: Bug Hunt — Re-rank Queue
+# Method: Bug Hunt — Re-rank List
 
 ```text
-rerank queue
+rerank list
 ```
 
 Re-rank the bug hunt list with LLM judgment, layered on the gadget's
@@ -22,7 +22,7 @@ asks for a quick deterministic sort.
   read-only boot-data gather intentionally excludes it.)
 - After completing a bug hunt, if priorities look wrong.
 - After adding new targets.
-- Whenever the user runs `rerank queue`.
+- Whenever the user runs `rerank list`.
 
 ## Steps
 
@@ -38,7 +38,7 @@ python scripts/op.py --agent <AGENT> bughunt rerank
 ```
 
 This is your starting point. Reasons are now canonical — do not hand-write
-them, and do not edit `bughunt-queue.json` directly at any step below.
+them, and do not edit `bughunt-list.json` directly at any step below.
 
 ### 2. Verify reasons against reality
 

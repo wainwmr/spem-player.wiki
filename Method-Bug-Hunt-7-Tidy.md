@@ -68,7 +68,7 @@ python scripts/workbench.py add "<title>" --type Meta --source method-bug-hunt-7
 python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-7-tidy --from-step "3 Verify tree" --to-step "4 Process gap review"
 ```
 
-### 5. Update the bug hunt queue, refactor report, and stats
+### 5. Update the bug hunt list, refactor report, and stats
 
 Mark the current target done through the list gadget. It sets `last_run` to
 today, clears `status`, and normalises priorities to contiguous 1..N in one
@@ -78,7 +78,7 @@ atomic, lock-guarded write:
 python scripts/op.py --agent <AGENT> bughunt done <target>
 ```
 
-Do **not** hand-edit `bughunt-queue.json`. The old manual write set
+Do **not** hand-edit `bughunt-list.json`. The old manual write set
 `priority = max+1` without re-sorting, which left the list stored unsorted and
 read as corruption (the `1 → 41 → 6` confusion, #445); the gadget's normalise
 removes that by construction.
@@ -114,7 +114,7 @@ a. Open `wiki/refactor-<target>.md`. Locate the `## Summary` block
 b. Claim the workspace lock before committing to the wiki repo:
 
    ```console
-   python ~/.local/bin/lock.py claim <AGENT> wiki --method bug-hunt-7-tidy --step "5 Update queue and stats" --interval 1 --timeout 290
+   python ~/.local/bin/lock.py claim <AGENT> wiki --method bug-hunt-7-tidy --step "5 Update list and stats" --interval 1 --timeout 290
    ```
 
    Replace `<AGENT>` with your agent name (CLAUDE, KIMI, COPILOT, VERA, TELE, or ZIMI).
@@ -161,7 +161,7 @@ d. Verify the stats entry exists and matches what you intended:
 End-of-step checkpoint (lockless, after release and verification):
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-7-tidy --from-step "4 Process gap review" --to-step "5 Update queue and stats"
+python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-7-tidy --from-step "4 Process gap review" --to-step "5 Update list and stats"
 ```
 
 ### 6. Bob post-mortem
@@ -175,7 +175,7 @@ Capture candid observations. Do not filter for politeness. Write key
 post-mortem findings to HANDOVER.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-7-tidy --from-step "5 Update queue and stats" --to-step "6 Bob post-mortem"
+python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-7-tidy --from-step "5 Update list and stats" --to-step "6 Bob post-mortem"
 ```
 
 ### 7. Next hunt recommendation

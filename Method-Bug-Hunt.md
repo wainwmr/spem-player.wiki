@@ -15,11 +15,11 @@ bug-hunt related
 ```
 
 - `<target>` — a single file path or a group name (e.g. `ohm`, `sh`, `scss`)
-- `next` — resolve the target automatically from `tests-local/bughunt-queue.json`
+- `next` — resolve the target automatically from `tests-local/bughunt-list.json`
 
 ### Resolving `next`
 
-1. Read `tests-local/bughunt-queue.json`.
+1. Read `tests-local/bughunt-list.json`.
 2. Find the entry with the lowest `priority` value where `status` is empty.
    Skip any entries where `status` is non-empty (another agent is running them).
 

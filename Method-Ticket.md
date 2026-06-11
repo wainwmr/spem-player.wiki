@@ -113,7 +113,7 @@ Run `scripts/ticket.py` with the approved title and body.
 - Do not pass `--difficulty`. Difficulty is deferred to specification time.
 - The script always sets **Status = Todo**.
 - If step 1 identified a specific affected source file, pass `--target <file>`.
-  The script will check `bughunt-queue.json` and bail if another agent is
+  The script will check `bughunt-list.json` and bail if another agent is
   actively hunting that file — preventing duplicate tickets. If it bails, wait
   for the hunt to finish before filing.
 

@@ -301,7 +301,7 @@ The startup sequence has two layers: **boot** (cross-project) and **project star
 
 5. Synthesise briefing for user (priority order: lock state →
    actions required → upstream → PR status → tickets → branch tidy →
-   fix items → Mark activity → bug-hunt queue → unset items).
+   fix items → Mark activity → bug-hunt list → unset items).
 
 6. Wait for script test results and report.
 
@@ -999,7 +999,7 @@ Control).
 ### Rules enforced by convention (not code)
 
 - Do not file a ticket for a file that has an active bug hunt
-  (`status` non-empty in queue).
+  (`status` non-empty in the list).
 
 - Do not run `create-copilot` on two agents simultaneously.
 - Do not run `revise-user-skill` on two agents simultaneously.
@@ -1265,7 +1265,7 @@ Refactor reports describe reality (what the code does, what is wrong with it).
 Architecture pages describe intent (how the system should work). Both are
 required reading before specifying or working on a ticket in the relevant area.
 
-### bughunt-queue.json and the reranking method
+### bughunt-list.json and the reranking method
 
 This is the canonical list of all targets, with priorities and tracking metadata. Its purpose is to ensure bug hunts are directed at the target most in need of attention.
 
@@ -1288,7 +1288,7 @@ Higher score = higher priority = lower priority number. After sorting, the scrip
 
 Ad-hoc: user says bug hunt and specifies a target file, or file group.
 
-Priority handling: user says bug hunt next — the agent resolves the target from `bughunt-queue.json` (the one with the lowest priority).
+Priority handling: user says bug hunt next — the agent resolves the target from `bughunt-list.json` (the one with the lowest priority).
 
 Maximising context value: at the end of each hunt the tidy step assesses context temperature and recommends up to three candidates for the next hunt, based on what was discovered — cross-file patterns, architectural coupling, investigation threads pointing at adjacent files. The user then runs `bug-hunt <target>` directly on the recommended target while context is still live.
 
@@ -1298,7 +1298,7 @@ The bug hunt method has seven submethods which run sequentially:
 
 #### start → survey → analyse → classify → ticket → report → tidy
 
-- **Start** — claims the target in the queue (`status: running`), reads the
+- **Start** — claims the target in the list (`status: running`), reads the
   architecture sub-page for the target area, loads the refactor report if one
   exists, and writes the initial HANDOVER block.
 
@@ -1333,7 +1333,7 @@ The bug hunt method has seven submethods which run sequentially:
   via `method-investigate.md` using the same 5-bucket taxonomy.
 
 - **Report** — writes or updates the per-file refactor report in `wiki/`.
-- **Tidy** — updates `bughunt-queue.json` (`last_run`, clears `status`, pushes
+- **Tidy** — updates `bughunt-list.json` (`last_run`, clears `status`, pushes
   to bottom at `max + 1`), writes `bughunt-stats.json`, assesses context
   temperature and recommends up to three next targets.
 
@@ -1342,10 +1342,10 @@ The bug hunt method has seven submethods which run sequentially:
 - Table maps files → architecture pages → bug hunt treatment (`per-file`, `group-*`).
   - `per-file` — deep analysis: probes allowed, coverage assessed, architecture sub-page read
   - `group-*` — shallow analysis of a homogeneous file group: cross-file consistency checks, no coverage
-- Looked up in Step 1 (start) of the bug hunt method **only as a fallback**. The primary source for treatment is the `treatment` field on the queue entry itself.
+- Looked up in Step 1 (start) of the bug hunt method **only as a fallback**. The primary source for treatment is the `treatment` field on the list entry itself.
 - Architecture sub-pages (e.g. `Architecture-Scores.md`) scope the analysis in Step 3 (analyse).
 
-#### `tests-local/bughunt-queue.json`
+#### `tests-local/bughunt-list.json`
 
 - Array of targets with `target`, `priority`, `reason`, `status`, `last_run`, `treatment`.
 - `status` is set to `"running: <agent>"` during a hunt, cleared at tidy.
@@ -1368,7 +1368,7 @@ The bug hunt method has seven submethods which run sequentially:
 
 ### The JSON Files
 
-#### `bughunt-queue.json`
+#### `bughunt-list.json`
 
 ```json
 {
@@ -1385,13 +1385,13 @@ The bug hunt method has seven submethods which run sequentially:
 }
 ```
 
-##### Queue rules
+##### List rules
 
 - `status` non-empty = an agent is currently hunting this target. Skip it when resolving `next`.
 - `priority` is assigned at tidy time as `max(all priorities) + 1`. This means completed hunts sink to the bottom automatically.
 - `reason` is updated at tidy time with a one-line summary from the HANDOVER Findings block.
 - `last_run` is the date the hunt finished (tidy step), not when it started.
-- `treatment` is written at creation time (or when the queue is regenerated). It should match the Architecture.md row for the target.
+- `treatment` is written at creation time (or when the list is regenerated). It should match the Architecture.md row for the target.
 
 #### `bughunt-stats.json`
 
@@ -1412,11 +1412,11 @@ The bug hunt method has seven submethods which run sequentially:
 
 - Every target that has been bug-hunted must have an entry here.
 - Used by `method-bughunt-rerank.md` for reason hygiene (step 2).
-- If a target has `last_run` in the queue but no entry here, the queue is lying.
+- If a target has `last_run` in the list but no entry here, the list is lying.
 
 ##### Validation and backfill tools
 
-- `scripts/validate_bughunt_queue.py` — checks queue/stats integrity, validates `treatment` fields, and flags Architecture.md mapping gaps.
+- `scripts/validate_bughunt_list.py` — checks list/stats integrity, validates `treatment` fields, and flags Architecture.md mapping gaps.
 - `scripts/backfill_bughunt_stats.py` — reconstructs missing stats entries from existing refactor reports.
 
 ### Project Startup Check
@@ -1424,27 +1424,27 @@ The bug hunt method has seven submethods which run sequentially:
 `method-project-startup.md` synthesis (step 5, sub-item 9):
 
 1. The artifact's `bug_hunt_next` field already lists the top three
-   targets (read of `bughunt-queue.json`).
+   targets (read of `bughunt-list.json`).
 
 2. Run `scripts/rerank_bughunt.py` if priorities look stale, or pass
    `--rerank` to the boot-data gather. It is mutating (rewrites
-   priorities + reasons in the queue file), so it runs inside
+   priorities + reasons in the list file), so it runs inside
    `boot-data` only via that opt-in flag; the default gather stays
    read-only.
 
-The script rewrites all priorities and reasons from canonical sources every time it runs. There is no conditional skip — the cost of running the script is negligible compared to the context cost of reasoning about whether the queue is stale.
+The script rewrites all priorities and reasons from canonical sources every time it runs. There is no conditional skip — the cost of running the script is negligible compared to the context cost of reasoning about whether the list is stale.
 
 ### Reranking Mechanism
 
 Reranking is normally performed by LLM reasoning (see `method-bughunt-rerank.md`). A fast scripted fallback exists at `scripts/rerank_bughunt.py` for when context is tight or the user wants a quick sort. The script uses a weighted heuristic (age + risk + topical signals) and assigns contiguous priorities. It is deterministic and low-cost but lacks nuanced judgment.
 
-1. Reads `bughunt-queue.json` and `bughunt-stats.json`.
+1. Reads `bughunt-list.json` and `bughunt-stats.json`.
 2. Fetches open Workbench items, open board items, and open PRs (once each, cached).
 3. For every target with empty `status`, computes a score from age + risk + topical signals.
 4. Sorts by score descending, assigns contiguous priorities 1..N.
 5. Generates canonical reason strings from stats or refactor reports.
 6. Preserves active hunts (non-empty `status`) at their current priority.
-7. Writes the queue back.
+7. Writes the list back.
 
 The tidy step (`method-bug-hunt-7-tidy.md`) still pushes completed hunts to the bottom by setting priority to `max + 1`. The next startup rerank will properly reintegrate them into the sorted list.
 

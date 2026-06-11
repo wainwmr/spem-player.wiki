@@ -39,7 +39,7 @@ until the tree is clean.
 python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-1-start --step "1 Check tree"
 ```
 
-### 2. Mark target as running in the queue
+### 2. Mark target as running in the list
 
 Claim the target through the list gadget. It sets `status` to
 `running: <AGENT>` in one atomic, lock-guarded write; `--create` adds the
@@ -52,7 +52,7 @@ python scripts/op.py --agent <AGENT> bughunt claim <target> --create
 
 The gadget's file lock serialises claim-vs-claim, so two agents cannot both win
 the same target — this is what stops a duplicated hunt. Do **not** hand-edit
-`bughunt-queue.json`. If the command reports a conflict (the target is already
+`bughunt-list.json`. If the command reports a conflict (the target is already
 `running:` for another agent), it is being hunted elsewhere: stop and resolve a
 different target. Do not record the checkpoint until the claim has succeeded.
 
@@ -74,7 +74,7 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-1-start --from-step
 
 ### 4. Determine treatment
 
-Read `tests-local/bughunt-queue.json`. The entry for the current target
+Read `tests-local/bughunt-list.json`. The entry for the current target
 has a `treatment` field. Use that as the primary source.
 
 - If `treatment` is present and not empty: use it. Skip Architecture.md lookup.

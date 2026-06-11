@@ -29,7 +29,7 @@ For grouped reports, consult `wiki/Architecture.md`'s file→treatment mapping.
 
 If no rr exists:
 
-- **Bug-hunt scope** (`bughunt-queue.json`) → recommend running `bug-hunt <target>`
+- **Bug-hunt scope** (`bughunt-list.json`) → recommend running `bug-hunt <target>`
   first; defer this call.
 
 - **Repo-tracked but outside bug-hunt scope** → this is a canonical gap. Create

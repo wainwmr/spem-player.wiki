@@ -1350,7 +1350,7 @@ Rules enforced by convention, not code. Any agent reading these
 should surface the relevant rule if the user is about to violate it.
 
 1. **Before filing a ticket or Workbench item for a specific file:**
-   check `tests-local/bughunt-queue.json`. If that target has a
+   check `tests-local/bughunt-list.json`. If that target has a
    non-empty `status` field, wait for the hunt to finish first. A
    ticket filed during an active hunt may duplicate one the hunting
    agent is about to create.
