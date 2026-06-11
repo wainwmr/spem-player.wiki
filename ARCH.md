@@ -478,6 +478,42 @@ before compaction?" that does not depend on the user looking at the UI
 widget and pasting a percentage. The other defences exist to restore or
 preserve context; this defence lets the agent decide *when* to invoke them.
 
+### Agent context telemetry (the coordinator's peer view)
+
+`~/.local/bin/agent_context_poll.py` ("Matt") extends the per-agent probe above
+to *every* agent, giving the coordinator the live view of others' context that
+`context.py` (self-only) cannot. It reuses `context.py`'s probe and identity
+resolution and writes a snapshot the coordinator reads cheaply (Item #440).
+
+- **Modes:** `--once` (one sample, write, exit); `--interval N` (the daemon —
+  poll every N s, default 60); `--report` / `--show` (print the latest
+  per-agent block).
+
+- **Snapshot:** `~/.local/share/agents/context-telemetry.json` — a UTC
+  `last_poll` plus `agents[<NAME>]`, a **newest-first** history per agent capped
+  at `MAX_HISTORY` (20). Each sample carries `tokens`, `window`, `free`,
+  `trigger`, `headroom`, `near_trigger`, `delta_tokens`, and `timestamp`
+  (UTC ISO).
+
+- **Headroom-to-trigger, not raw %** — the actionable number is closeness to
+  compaction. A real trigger is known only for **Kimi** (computed from
+  `~/.kimi/config.toml`); the Claude family has no reliable trigger (it was a
+  source of phantom headroom), so `trigger`/`headroom` read `—` and
+  `tokens`/`window`/`free` are the figures to watch. Copilot is not probed yet.
+
+- **Reading it (the trap):** newest is `agents[<NAME>][0]`; its time field is
+  `timestamp`; `last_poll` is UTC. Reading `[-1]`, the wrong field, or comparing
+  the UTC stamp against local time all make live data *look* frozen — a read
+  error, not a stalled daemon.
+
+- **Run model:** launched as a background task and **not** self-managed — it
+  survives a compaction, so it must be stopped explicitly at session end. The
+  probe shares `context.py`'s identity resolution, so the Item #453 hardening
+  applies here too.
+
+- **Phase B (unbuilt):** tell an intended restart from an unintended compaction
+  by watching for a context drop, via a human notify protocol (Item #440).
+
 ### Reading session logs
 
 Two use cases require reading agent session files: **session log search** (finding
