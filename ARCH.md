@@ -1032,7 +1032,7 @@ Use this whenever the body text contains markdown, newlines, or user-generated c
 
 **`scripts/perseus.py`** — the single normalised gateway for GitHub reads. GraphQL project scopes (`board_items()` — project 2/wainwmr; `workbench_items()` — project 3/wainwright1000) and REST scopes (`issues()`, `prs()`, `issue()`), all paginated internally so no `--limit` cap can truncate a census. Output is camelCase-normalised: titles under `content.title`; `status`/`type`/`area`/`difficulty`/`embargoDate` top-level; `assignees`/`labels` coerced to `list[str]`; PR `state` lowercase with `merged` derived from `mergedAt`. Per-scope atomic file cache in `tests-local/perseus-cache-*.json` (board 15 min, workbench 4 h, REST 10 min) with free rate-limit checks before fetches.
 
-- `invalidate(scope)` — drops one scope's cache. Called automatically by `workbench.py` after `add` and `close`, so the next read reflects current state.
+- `invalidate(scope)` — drops one scope's cache. `scopes_for_mutation(cmd)` maps a `gh project` mutation to the scope(s) it stales and `invalidate_for_mutation(cmd)` clears them; `_gh_runner.run` calls the latter after any successful `gh project` command, so a mutation self-clears its cache at the write boundary and no caller invalidates by hand (#436). A REST issue write (`gh issue close`) is outside the net and invalidates explicitly.
 - CLI: `op.py --agent <A> perseus board-items|workbench-items|issues|prs|issue`.
 - `gh_project_helper.get_project_items()` delegates the known Spem scopes to it; its raw `item-list` path remains only for non-Spem projects.
 - Replaced the per-script `gh pr list --limit` / `item-list` reads and the dedicated `workbench_cache.py` module (retired 2026-06-11).
@@ -1063,7 +1063,7 @@ When `gh project` calls fail with "API rate limit exceeded", see
 - Free-text bodies go through `gh_safe_post.py`, not inline `--body`.
 - Board and Workbench reads go through `perseus` (`board_items()` / `workbench_items()`), and PR/issue lists through `perseus.prs()` / `issues()` — never raw `gh project item-list` or `gh pr list --limit`.
 - Bulk mutations (many `gh project item-edit` calls) go through `gh_queue.py run`.
-- After any mutation via `workbench.py`, the Perseus workbench scope is invalidated automatically. After direct `gh project item-edit` calls outside `workbench.py`, call `perseus.invalidate("workbench")` (or `"board"`) manually if the next read needs to be fresh.
+- Cache invalidation is automatic: every `gh project` mutation self-clears the affected scope at the `_gh_runner.run` boundary (#436), so no script or hand-run `gh project item-edit` need call `perseus.invalidate()`. Only a REST issue write outside `gh project` (e.g. `gh issue close`) requires an explicit `invalidate()`.
 
 ---
 

@@ -5,6 +5,21 @@ Updates HANDOVER with aggregated outcome counts.
 
 ## Steps
 
+This method is **T18-gated**: at the **end of every step**, record the
+transition under this method's own name (the bug-hunt phase is in the method
+name, the step number is local):
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-4-classify --from-step "<n-1 Title>" --to-step "<n Title>"
+```
+
+The first checkpoint uses the re-init form (`--step "1 Triage"`, no
+`--from-step`). This method holds **no workspace lock** — `isitabug` manages
+its own claim around any commit it makes; the classify steps themselves push
+nothing, so every checkpoint here is the lockless form (`--method` is required
+so the call records with no lock held). On a failed step, do not checkpoint —
+fix and re-run it.
+
 ### 1. Triage each finding
 
 For each finding from the analyse step:
@@ -25,6 +40,10 @@ For each finding from the analyse step:
 > `isitabug` only: refactors to the refactor report, bugs and tooling bugs to
 > board tickets. Do not route bug hunt findings through `fixnow`.
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-4-classify --step "1 Triage"
+```
+
 ### 2. Aggregate outcomes
 
 Count by outcome for the HANDOVER Findings block:
@@ -36,8 +55,19 @@ Count by outcome for the HANDOVER Findings block:
 - **False positives** — discarded in step 1, or `modify-rr` (False
   positive note)
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-4-classify --from-step "1 Triage" --to-step "2 Aggregate"
+```
+
 ### 3. Update HANDOVER
 
 Fill in counts and note any surprises.
 
 Update Submethod timings: Classify timestamp.
+
+The aggregated counts feed the report and tidy steps. Do not record the
+checkpoint until they are written to HANDOVER.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-4-classify --from-step "2 Aggregate" --to-step "3 Update HANDOVER"
+```

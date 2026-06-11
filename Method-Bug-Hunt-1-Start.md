@@ -12,84 +12,135 @@ require no dev tools.
 
 ## Steps
 
-1. Check working tree.
+This method is **T18-gated**: at the **end of every step**, record the
+transition under this method's own name (the bug-hunt phase is in the method
+name, the step number is local):
 
-   ```console
-   git status --short; git branch --show-current
-   ```
+```console
+python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-1-start --from-step "<n-1 Title>" --to-step "<n Title>"
+```
 
-   If dirty: ask the user whether to stash, commit, or abort. Do not proceed
-   until the tree is clean.
+The first checkpoint uses the re-init form (`--step "1 Check tree"`, no
+`--from-step`). This method holds **no workspace lock** — it reads and writes
+local and shared-tooling files but pushes nothing to origin, so every
+checkpoint is the lockless form (`--method` is required so the call records
+with no lock held). On a failed step, do not checkpoint — fix and re-run it.
 
-2. Mark target as running in the queue.
+### 1. Check working tree
 
-   Read `tests-local/bughunt-queue.json`. Find the entry whose `target` matches
-   the resolved target (exact string match). Set its `status` to `"running: <agent>"`,
-   where `<agent>` is your own name (CLAUDE, KIMI, COPILOT, VERA, TELE, or ZIMI). Write the file back.
+```console
+git status --short; git branch --show-current
+```
 
-   If no matching entry exists, add one with `priority` set to the current lowest
-   priority + 1, `reason` set to `"Added at runtime — not in original queue"`,
-   `status` set to `"running: <agent>"`, and `last_run` set to null.
+If dirty: ask the user whether to stash, commit, or abort. Do not proceed
+until the tree is clean.
 
-3. Clear leftover probes.
+```console
+python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-1-start --step "1 Check tree"
+```
 
-   ```console
-   ls probes/
-   ```
+### 2. Mark target as running in the queue
 
-   Delete any leftover probe files from a prior session.
+Read `tests-local/bughunt-queue.json`. Find the entry whose `target` matches
+the resolved target (exact string match). Set its `status` to `"running: <agent>"`,
+where `<agent>` is your own name (CLAUDE, KIMI, COPILOT, VERA, TELE, or ZIMI). Write the file back.
 
-4. Determine treatment.
+If no matching entry exists, add one with `priority` set to the current lowest
+priority + 1, `reason` set to `"Added at runtime — not in original queue"`,
+`status` set to `"running: <agent>"`, and `last_run` set to null.
 
-   Read `tests-local/bughunt-queue.json`. The entry for the current target
-   has a `treatment` field. Use that as the primary source.
+This `status` write is what stops two agents hunting the same target. Do not
+record the checkpoint until it is on disk.
 
-   - If `treatment` is present and not empty: use it. Skip Architecture.md lookup.
-   - If `treatment` is missing or empty: fall back to `wiki/Architecture.md`.
-     Find the row(s) whose Related files column matches the target file(s).
+```console
+python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-1-start --from-step "1 Check tree" --to-step "2 Mark running"
+```
 
-     - If not found: default to `per-file`, tell the user, ask for confirmation
-       before proceeding.
+### 3. Clear leftover probes
 
-     - If multiple rows with conflicting treatments: apply tiebreaker
-       (per-file > group-\*). Record the conflict in HANDOVER.
+```console
+ls probes/
+```
 
-5. Note treatment and architecture page.
+Delete any leftover probe files from a prior session.
 
-   Record:
+```console
+python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-1-start --from-step "2 Mark running" --to-step "3 Clear probes"
+```
 
-   - Treatment: `per-file` | `group-*`
-   - Architecture page name (or "none")
+### 4. Determine treatment
 
-6. Read the architecture sub-page (if it exists).
+Read `tests-local/bughunt-queue.json`. The entry for the current target
+has a `treatment` field. Use that as the primary source.
 
-   Note known bugs, fragility notes, DOM lifecycle constraints, coverage gaps,
-   and cross-cutting implications. If the sub-page is a stub, fall back to the
-   Architecture.md table row notes and flag the gap to the user.
+- If `treatment` is present and not empty: use it. Skip Architecture.md lookup.
+- If `treatment` is missing or empty: fall back to `wiki/Architecture.md`.
+  Find the row(s) whose Related files column matches the target file(s).
 
-7. Read the existing refactor report (if one exists).
+  - If not found: default to `per-file`, tell the user, ask for confirmation
+    before proceeding.
 
-   Check `wiki/refactor-<target>.md` (per-file) or `wiki/refactor-<group>.md`
-   (group). If the report exists, read it in full before proceeding.
+  - If multiple rows with conflicting treatments: apply tiebreaker
+    (per-file > group-\*). Record the conflict in HANDOVER.
 
-   Use the report to scope the analyse step:
+```console
+python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-1-start --from-step "3 Clear probes" --to-step "4 Determine treatment"
+```
 
-   - Do not write probes for findings that are already confirmed and classified.
-   - Carry forward any items marked "unprocessed" or "investigation" as active
-     attack vectors.
-   - Focus new analysis on gaps: code paths added since the last audit, findings
-     marked as resolved that may have regressed, or areas where the previous
-     report noted thin coverage.
+### 5. Note treatment and architecture page
 
-   Record in HANDOVER whether a prior report was found and whether it altered
-   the scope of this hunt.
+Record:
 
-8. Write HANDOVER to your agent's handover file (`temp/HANDOVER-<AGENT>.md`).
-   No target suffix.
+- Treatment: `per-file` | `group-*`
+- Architecture page name (or "none")
 
-   Use the template below. Fill in all fields in the Target block. Leave
-   Survey, Findings, Tickets, Report, and Tidy blank for now. Get the
-   timestamp from the system; do not use cached or assumed times.
+```console
+python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-1-start --from-step "4 Determine treatment" --to-step "5 Note treatment"
+```
+
+### 6. Read the architecture sub-page (if it exists)
+
+Note known bugs, fragility notes, DOM lifecycle constraints, coverage gaps,
+and cross-cutting implications. If the sub-page is a stub, fall back to the
+Architecture.md table row notes and flag the gap to the user.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-1-start --from-step "5 Note treatment" --to-step "6 Read arch sub-page"
+```
+
+### 7. Read the existing refactor report (if one exists)
+
+Check `wiki/refactor-<target>.md` (per-file) or `wiki/refactor-<group>.md`
+(group). If the report exists, read it in full before proceeding.
+
+Use the report to scope the analyse step:
+
+- Do not write probes for findings that are already confirmed and classified.
+- Carry forward any items marked "unprocessed" or "investigation" as active
+  attack vectors.
+- Focus new analysis on gaps: code paths added since the last audit, findings
+  marked as resolved that may have regressed, or areas where the previous
+  report noted thin coverage.
+
+Record in HANDOVER whether a prior report was found and whether it altered
+the scope of this hunt.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-1-start --from-step "6 Read arch sub-page" --to-step "7 Read refactor report"
+```
+
+### 8. Write HANDOVER
+
+Write HANDOVER to your agent's handover file (`temp/HANDOVER-<AGENT>.md`).
+No target suffix.
+
+Use the template below. Fill in all fields in the Target block. Leave
+Survey, Findings, Tickets, Report, and Tidy blank for now. Get the
+timestamp from the system; do not use cached or assumed times.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-1-start --from-step "7 Read refactor report" --to-step "8 Write HANDOVER"
+```
 
 ## HANDOVER Template
 
@@ -154,3 +205,4 @@ Next step: survey
 - Report:
 - Tidy:
 - End:
+```

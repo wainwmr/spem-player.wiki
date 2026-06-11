@@ -5,59 +5,100 @@ no bugs or tooling bugs were found in step 4.
 
 ## Steps
 
-1. For each confirmed bug or tooling bug.
+This method is **T18-gated**: at the **end of every step**, record the
+transition under this method's own name (the bug-hunt phase is in the method
+name, the step number is local):
 
-   a. **Definition check.** Re-read the bug and tooling bug definitions in
-      `AGENTS-LOCAL.md` and confirm this finding meets one of them. If not,
-      stop — it should not be ticketed as a bug or tooling bug.
+```console
+python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-5-ticket --from-step "<n-1 Title>" --to-step "<n Title>"
+```
 
-   b. **Early duplicate scan.** Check the board for the same symptom before
-      drafting.
+The first checkpoint uses the re-init form (`--step "1 Create tickets"`, no
+`--from-step`). This method holds **no workspace lock** — `method-ticket.md`
+manages its own claim around the board mutation; the steps here otherwise push
+nothing, so every checkpoint is the lockless form (`--method` is required so
+the call records with no lock held). On a failed step, do not checkpoint — fix
+and re-run it.
 
-   c. **Draft specification** using the 11-section template:
+If step 4 found no bugs or tooling bugs, this method is skipped: record step 1
+and step 2 as no-op checkpoints so the sequence stays intact, and move on.
 
-      1. Title (≤ 12 words, verb-first, user-visible symptom)
-      2. User-visible symptom (sensory language: "the user sees / hears / cannot")
-      3. Steps to reproduce
-      4. Expected behaviour
-      5. Actual behaviour
-      6. Affected files (with line numbers)
-      7. Root cause hypothesis
-      8. Test code (failing test that proves the bug)
-      9. Acceptance criteria (observable, not implementation-specific)
-      10. Risk and scope (what else might this touch?)
-      11. Notes (Mark's context, related tickets, open questions)
+### 1. Create tickets for confirmed bugs
 
-   d. **Bob review.**
+For each confirmed bug or tooling bug:
 
-      High risk (full alternating-turns dialogue):
-      - "Can I reproduce this from the steps?"
-      - "Is the symptom described in terms I would use?"
-      - "Is the acceptance criterion something I can verify?"
-      - Deeper challenge on root cause and scope.
+a. **Definition check.** Re-read the bug and tooling bug definitions in
+`AGENTS-LOCAL.md` and confirm this finding meets one of them. If not, stop —
+it should not be ticketed as a bug or tooling bug.
 
-      Low risk (abbreviated):
-      - "Can I reproduce this from the steps?"
-      - "Is the symptom described in terms I would use?"
-      - "Is the acceptance criterion something I can verify?"
-      - If all yes: proceed. Otherwise: revise.
+b. **Early duplicate scan.** Check the board for the same symptom before
+drafting.
 
-   e. **Late duplicate scan.** Re-check after specification is complete.
+c. **Draft specification** using the 11-section template:
 
-   f. If duplicate: post spec as comment on existing ticket. Stop for this bug.
+1. Title (≤ 12 words, verb-first, user-visible symptom)
+2. User-visible symptom (sensory language: "the user sees / hears / cannot")
+3. Steps to reproduce
+4. Expected behaviour
+5. Actual behaviour
+6. Affected files (with line numbers)
+7. Root cause hypothesis
+8. Test code (failing test that proves the bug)
+9. Acceptance criteria (observable, not implementation-specific)
+10. Risk and scope (what else might this touch?)
+11. Notes (Mark's context, related tickets, open questions)
 
-   g. If related: note the dependency. Proceed.
+d. **Bob review.**
 
-   h. If new: create ticket via `method-ticket.md`.
+High risk (full alternating-turns dialogue):
 
-   i. Move ticket to Specified.
+- "Can I reproduce this from the steps?"
+- "Is the symptom described in terms I would use?"
+- "Is the acceptance criterion something I can verify?"
+- Deeper challenge on root cause and scope.
 
-   j. Delete any specification test code from the working tree.
+Low risk (abbreviated):
 
-2. Update HANDOVER.
+- "Can I reproduce this from the steps?"
+- "Is the symptom described in terms I would use?"
+- "Is the acceptance criterion something I can verify?"
+- If all yes: proceed. Otherwise: revise.
 
-   In the Tickets block, fill in:
-   - Created (numbers and titles)
-   - Duplicates found (numbers and actions taken)
+e. **Late duplicate scan.** Re-check after specification is complete.
 
-   Update Submethod timings: Ticket timestamp.
+f. If duplicate: post spec as comment on existing ticket. Stop for this bug.
+
+g. If related: note the dependency. Proceed.
+
+h. If new: create ticket via `method-ticket.md`.
+
+i. Move ticket to Specified.
+
+j. Delete any specification test code from the working tree.
+
+This step's terminal artifacts are load-bearing. Do not record the checkpoint
+until every confirmed bug has reached a terminal disposition — a new ticket
+created and moved to Specified (h, i), a duplicate comment posted (f), or a
+one-line recorded reason for not ticketing (a) — and the created ticket
+numbers are captured for the step 2 HANDOVER write. A bug silently dropped
+here never becomes a ticket.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-5-ticket --step "1 Create tickets"
+```
+
+### 2. Update HANDOVER
+
+In the Tickets block, fill in:
+
+- Created (numbers and titles)
+- Duplicates found (numbers and actions taken)
+
+Update Submethod timings: Ticket timestamp.
+
+The Tickets block is the durable record of what step 1 produced. Do not record
+the checkpoint until it lists every created number.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-5-ticket --from-step "1 Create tickets" --to-step "2 Update HANDOVER"
+```

@@ -5,85 +5,121 @@ frequency, and risk calibration. Updates HANDOVER with survey findings.
 
 ## Steps
 
-1. Query in parallel.
+This method is **T18-gated**: at the **end of every step**, record the
+transition under this method's own name (the bug-hunt phase is in the method
+name, the step number is local):
 
-   a. GitHub Project board — open tickets related to target
+```console
+python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-2-survey --from-step "<n-1 Title>" --to-step "<n Title>"
+```
 
-   ```console
-   python scripts/board_check.py
-   ```
+The first checkpoint uses the re-init form (`--step "1 Query"`, no
+`--from-step`). This method holds **no workspace lock** — it only reads and
+writes local files, so every checkpoint is the lockless form (`--method` is
+required so the call records with no lock held). On a failed step, do not
+checkpoint — fix and re-run it.
 
-   b. `src/test/` — existing test files and their coverage status
+### 1. Query in parallel
 
-   c. Workbench — open Spem items for this target. Treat each as a pre-identified attack vector; carry them forward to the analyse step alongside any unmapped markers.
+a. GitHub Project board — open tickets related to target
 
-   d. Change frequency and last modifier.
+```console
+python scripts/board_check.py
+```
 
-   ```console
-   git log --follow --oneline -- <target>
-   ```
+b. `src/test/` — existing test files and their coverage status
 
-   e. File size and encoding.
+c. Workbench — open Spem items for this target. Treat each as a pre-identified attack vector; carry them forward to the analyse step alongside any unmapped markers.
 
-   ```console
-   wc -c <target>
-   file <target>
-   ```
+d. Change frequency and last modifier.
 
-   f. Cross-file pattern check (all treatments).
+```console
+git log --follow --oneline -- <target>
+```
 
-      After reading the target file(s), identify distinctive patterns:
-      - Shared setup blocks (mocks, fixtures, DOM construction)
-      - Copied functions or logic
-      - Common imports that suggest coupling
-      - Test files importing the same module(s)
+e. File size and encoding.
 
-      Run `grep -rn` for each distinctive pattern across the relevant source tree:
-      - For test files: `src/test/`
-      - For source files: `src/ts/`
-      - For build scripts: `build/`
-      - For group hunts: the group's file scope
+```console
+wc -c <target>
+file <target>
+```
 
-      For any pattern found in 2+ files, grep the architecture docs:
+f. Cross-file pattern check (all treatments).
 
-      ```console
-      grep -rn "<pattern>" tests-local/architecture-*.md
-      ```
+After reading the target file(s), identify distinctive patterns:
 
-      If the pattern is NOT in the architecture docs, it is a candidate for
-      cross-cutting documentation. Record it in the Survey block under
-      "Cross-file patterns" with file locations.
+- Shared setup blocks (mocks, fixtures, DOM construction)
+- Copied functions or logic
+- Common imports that suggest coupling
+- Test files importing the same module(s)
 
-      For group hunts, this step is the core of the survey — use it to identify
-      cross-file inconsistencies and variant drift.
+Run `grep -rn` for each distinctive pattern across the relevant source tree:
 
-2. Report concisely.
+- For test files: `src/test/`
+- For source files: `src/ts/`
+- For build scripts: `build/`
+- For group hunts: the group's file scope
 
-   - Mapped markers (count, list)
-   - Unmapped markers (count, list — these are attack vectors for probes)
-   - Open board tickets (count, list — note any that block this session)
-   - Open Workbench items (count, list — these are pre-identified attack vectors)
-   - Existing investigations (count; flag stale ones)
-   - Test files (which exist, coverage percentage if known)
-   - Architecture page key points (fragility notes, known constraints)
+For any pattern found in 2+ files, grep the architecture docs:
 
-3. Risk calibration (cascade — first match wins).
+```console
+grep -rn "<pattern>" tests-local/architecture-*.md
+```
 
-   - **High** if: unmapped markers exist OR coverage < 50% OR changed > 5×
-     last month
-   - **Medium** if (not High): mapped markers only OR coverage 50–80% OR
-     changed 2–5×
-   - **Low**: neither High nor Medium
+If the pattern is NOT in the architecture docs, it is a candidate for
+cross-cutting documentation. Record it in the Survey block under
+"Cross-file patterns" with file locations.
 
-4. Update HANDOVER.
+For group hunts, this step is the core of the survey — use it to identify
+cross-file inconsistencies and variant drift.
 
-   In the Survey block, fill in:
-   - Risk level
-   - Mapped markers (count, list)
-   - Unmapped markers (count, list)
-   - Open tickets (count, list)
-   - Existing investigations (count; stale list)
-   - Coverage: run | skipped (decision for step 3)
-   - Probes: run | skipped (decision for step 3)
+```console
+python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-2-survey --step "1 Query"
+```
 
-   Update Submethod timings: Survey timestamp.
+### 2. Report concisely
+
+- Mapped markers (count, list)
+- Unmapped markers (count, list — these are attack vectors for probes)
+- Open board tickets (count, list — note any that block this session)
+- Open Workbench items (count, list — these are pre-identified attack vectors)
+- Existing investigations (count; flag stale ones)
+- Test files (which exist, coverage percentage if known)
+- Architecture page key points (fragility notes, known constraints)
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-2-survey --from-step "1 Query" --to-step "2 Report"
+```
+
+### 3. Risk calibration (cascade, first match wins)
+
+- **High** if: unmapped markers exist OR coverage < 50% OR changed > 5×
+  last month
+- **Medium** if (not High): mapped markers only OR coverage 50–80% OR
+  changed 2–5×
+- **Low**: neither High nor Medium
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-2-survey --from-step "2 Report" --to-step "3 Risk calibration"
+```
+
+### 4. Update HANDOVER
+
+In the Survey block, fill in:
+
+- Risk level
+- Mapped markers (count, list)
+- Unmapped markers (count, list)
+- Open tickets (count, list)
+- Existing investigations (count; stale list)
+- Coverage: run | skipped (decision for step 3)
+- Probes: run | skipped (decision for step 3)
+
+Update Submethod timings: Survey timestamp.
+
+The Survey block (risk level especially) gates coverage and probe work in
+analyse. Do not record the checkpoint until it is written to HANDOVER.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-2-survey --from-step "3 Risk calibration" --to-step "4 Update HANDOVER"
+```

@@ -255,9 +255,13 @@ camelCase-normalised, cached per scope in `tests-local/perseus-cache-*.json`
   `workbench_items()` / `prs(repo, state=...)`, or the CLI:
   `op.py --agent <AGENT> perseus board-items|workbench-items|issues|prs|issue`.
 
-- **Invalidation**: `perseus.invalidate("workbench")` (or `"board"`). Called
-  automatically by `workbench.py` after `add` and `close`. Call it manually
-  after any direct `gh project item-edit` that changes the item list.
+- **Invalidation is automatic**: every `gh project` mutation
+  (item-edit/-add/-archive) self-clears the affected scope's cache at the
+  runner boundary (`_gh_runner.run`), so no caller — script or hand-run —
+  invalidates by hand (#436). Exception: a REST issue write outside `gh
+  project` (e.g. `workbench.py close` → `gh issue close`) does not pass the
+  net and invalidates explicitly. `perseus.invalidate(scope)` stays available
+  for that case.
 
 - **Tests**: `scripts/test/test_perseus.py`.
 
