@@ -105,7 +105,13 @@ if (this.octave != undefined) str += this.octave;
 if (this.slur != undefined) str += this.slur;
 ```
 
-Use strict equality (`!== undefined`). These properties are typed as `string | null`, so `!== null` may be more appropriate.
+**Verdict 2026-06-11:** reachable coercion difference, but currently correct — refactor, not a bug. On real LilyPond input `accidental`, `octave`, and `slur` are `null` when absent (`lily.ts` assigns `null` for empty matches), and `null != undefined` is `false`, so the current code correctly skips `null`. Changing to `!== undefined` would silently append `"null"` to the output.
+
+Refactor to an explicit, intentional guard that cannot be broken by a mechanical `===` pass. Options:
+- `if (this.accidental != null) ...` (keeps the current null-skip behaviour explicit), or
+- a non-empty-string check such as `if (this.accidental) ...` if the empty-string case should also be skipped.
+
+This path is cold (`toString` is used only in tests and debug output) and the null case is not covered by tests, so the guard must be self-documenting.
 
 ### 4. Redundant `duration` assignment in `Note` and `Rest`
 
