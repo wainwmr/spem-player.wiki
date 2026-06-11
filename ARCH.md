@@ -177,13 +177,13 @@ not commit dates.
 ### Oppify recurring fragile operations
 
 When the same multi-step operation recurs across agents or methods — especially
-ones prone to shell pitfalls (`&&`, quoting, BOM, free-text mangling) or to
-pagination or timeout hazards — route it through an Oppy gadget (`op.py`) that
-owns the interface. Fix the hazard once at the boundary, not at every call site:
-one paginated `board` query kills the incomplete-first-page class (Item #118);
-one `claim` gadget removes the per-agent harness-timeout differential (the
-ghost-lock fix). Oppify when the operation is deterministic, recurring, and
-fails as a repeated class, not a one-off. Never oppify `git` (the escape valve).
+ones prone to pagination or timeout hazards, MSYS2 path-conversion traps, or
+shell pitfalls in PowerShell contexts — route it through an Oppy gadget (`op.py`)
+that owns the interface. Fix the hazard once at the boundary, not at every call
+site: one paginated `board` query kills the incomplete-first-page class
+(Item #118); one `perseus` gateway normalises every GitHub read. Oppify when the
+operation is deterministic, recurring, and fails as a repeated class, not a
+one-off. Never oppify `git` (the escape valve).
 
 ### Context is the scarce resource
 
@@ -701,8 +701,9 @@ hold the lock across local work.
   prior step is unexpected. On a successful claim, reports two deltas:
   the global delta since the last release across all agents, and the
   personal delta since this agent's own last release. The default
-  `--timeout` is 290s, which stays under Kimi's 300s foreground-shell
-  cap (the tightest agent shell limit).
+  `--timeout` is 290s, kept short by design (Bob: a claim that cannot complete
+  in ~5 min is a stalled holder) and sitting well under the tightest agent
+  shell cap (Claude's 600s; Kimi/Zimi run 24h since the 1.47 migration).
 
 - `lock.py update <AGENT> --step "<n Title>" [--method <m>] [--from-step "<n-1 Title>"]`
   — updates the held lock's `step` (and optionally `method`). Only the
@@ -968,10 +969,10 @@ Control).
   safety: a background claim returns immediately, so the agent can march
   on without actually holding the lock (onto the detached rest point, or a peer's branch).
   A foreground claim holds the agent until the lock is genuinely granted.
-  Keep `--timeout` at the 290s default; it is uniform across agents (the
-  tightest shell, Kimi's, caps at 300s, and 290 resolves cleanly under
-  it). A claim that would need longer is a signal to investigate, not to
-  widen the window.
+  Keep `--timeout` at the 290s default; it is uniform across agents and
+  sits well under the tightest shell cap (Claude's 600s; Kimi/Zimi run
+  24h since the 1.47 migration). A claim that would need longer is a
+  signal to investigate, not to widen the window.
 
 - **Update the step as you progress.** Inside a long lock window, call
   `lock.py update` at the start of each step so the lock's `step` field
