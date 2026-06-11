@@ -74,3 +74,12 @@ Entry points: All workflows are event-driven (GitHub Actions triggers). The moni
 - [#302](https://github.com/wainwmr/spem-player/issues/302) — (closed — completed) buildScores.mjs hardcodes `python3`; related CI concern because the same PATH construction pattern is used in workflows.
 - [#318](https://github.com/wainwmr/spem-player/issues/318) — (closed — completed) LilyPond install in Netlify preview workflow (the caching optimisation that landed in `netlify-preview.yml`).
 - [#421](https://github.com/wainwmr/spem-player/issues/421) — (closed — completed) Score cache key computation and validation (the logic now duplicated in `ci.yml` and `netlify-preview.yml`).
+- [#558](https://github.com/wainwmr/spem-player/issues/558) — lilypond/test-only PRs trigger no workflow (`ci.yml` ignores `lilypond/**`; `lilypond.yml` paths omit `lilypond/test/**`), so the required `test` check never runs and the PR cannot merge. Includes the `doc/CI.md` § test job correction.
+
+## Staleness note (2026-06-11)
+
+This report predates #463 and #474 and no longer matches reality: the
+`integration` job, `deploy-production.yml`, and `netlify-preview.yml` no
+longer exist (production deploys and PR previews are Netlify-native, #533);
+`test:lilypond` runs in `lilypond.yml`, not `ci.yml`. Treat the descriptions
+above as historical until the next `.github/workflows` hunt rewrites them.
