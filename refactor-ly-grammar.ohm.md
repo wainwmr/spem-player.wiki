@@ -19,9 +19,9 @@
 
 ## Summary
 
-- Refactor items: 8
+- Refactor items: 7
 - Investigation items: 0
-- Bugs filed: 0
+- Bugs filed: 1
 - Tooling bugs filed: 0
 - Audited: 2026-06-11
 
@@ -80,9 +80,11 @@ Handler: none.
 
 6. **Grammar completeness verified for Hugh Keyte only.** Probe `probes/probe_ohm_parse.py` (2026-05-18) confirmed the grammar parses the full `spem.ly` (4,336 lines) and all 40 `\relative` clauses without error. No verification exists for the OUP edition.
 
-7. **`note` semantic action silently drops `courtesy` and `expression` children.** The grammar supports both (`note = noteName accidental? octave? courtesy? durationScaled? expression? slur?`), but the `note` semantic action in `lily.ts` (line 208) captures them as unnamed parameters `_` and `_2` and passes no data to the `Note` constructor. If the source ever contains courtesy marks (`?`) or expressions (`^-.`, `_\fermata`), they are discarded at parse time.
+7. **`note` semantic action silently drops `courtesy` and `expression` children.** The grammar supports both (`note = noteName accidental? octave? courtesy? durationScaled? expression? slur?`), but the `note` semantic action in `lily.ts` (line 208) captures them as unnamed parameters `_` and `_2` and passes no data to the `Note` constructor.
+   - **Courtesy marks (`?`):** REACHABLE. The Hugh Keyte `spem.ly` contains 86 courtesy marks (e.g. `fis?`, `bes?`). They parse successfully but are discarded. Filed as [#568](https://github.com/wainwmr/spem-player/issues/568).
+   - **Expression marks (`^-.`, `_\fermata`, etc.):** UNREACHABLE. No score source (Hugh Keyte or OUP) contains any expression marks. Dead thread: grammar support is speculative; remove from grammar or document as unsupported.
 
-8. **`accidental` grammar only matches `is`/`es`, but `noteToPitchClass` handles `isis`/`eses`.** The grammar rule `accidental = "is" | "es"` does not support double sharps or double flats. The `noteToPitchClass` function in `lily.ts` (lines 77-80) defensively handles `isis` and `eses`, but the grammar would reject any source containing them. The current `spem.ly` source contains no double accidentals, so this is a latent inconsistency, not an active defect.
+8. **`accidental` grammar only matches `is`/`es`, but `noteToPitchClass` handles `isis`/`eses`.** The grammar rule `accidental = "is" | "es"` does not support double sharps or double flats. The `noteToPitchClass` function in `lily.ts` (lines 77-80) defensively handles `isis` and `eses`, but the grammar would reject any source containing them. **UNREACHABLE:** no score source (Hugh Keyte or OUP) contains double accidentals. Dead thread: remove the dead handling code from `noteToPitchClass` or extend the grammar if future sources require it.
 
 ## 7. Refactor items
 
@@ -92,8 +94,8 @@ Handler: none.
 4. Rename `slur` rule to `tie` for accuracy, or extend it to handle slurs (`(` / `)`)
 5. Add dedicated grammar tests covering each top-level rule with positive and negative cases
 6. Document which `expression` constructs are expected in source versus supported by grammar
-7. Align `note` semantic action with grammar: either remove `courtesy` and `expression` from the grammar (if permanently unsupported) or add fields to `Note` and handle them in `lily.ts`
-8. Align `accidental` grammar with `noteToPitchClass`: either extend the grammar to match `isis`/`eses` or remove the dead handling code from `noteToPitchClass`
+7. Align `note` semantic action with grammar for `courtesy`: add a `courtesy` field to `Note` and pass the parsed mark through from `lily.ts` (see [#568](https://github.com/wainwmr/spem-player/issues/568)). For `expression`: remove from grammar or document as unsupported (unreachable — dead thread).
+8. Align `accidental` grammar with `noteToPitchClass`: remove the dead `isis`/`eses` handling code from `noteToPitchClass` (unreachable — dead thread) or extend the grammar if future sources require it.
 
 ## 8. Investigation items
 
