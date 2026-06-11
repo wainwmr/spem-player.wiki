@@ -1,5 +1,5 @@
 - **Generated:** 2026-05-18 23:23 UTC
-- **Updated:** 2026-05-19 23:15 UTC
+- **Updated:** 2026-06-11
 - **Commit:** e660300
 - **Scope:** src/test/controls.test.ts
 - **Target file hash:** a658e5fd2060a72f04da3048df6880c837f8c532
@@ -135,6 +135,14 @@ The test covers choir, part, and bar dropdown changes but not recording selectio
 
 **Recommended fix:** add a test that changes the recording select and verifies the `music-controls-changed` event fires with the correct recording.
 
+### 9. Event-helper tidy-ups (Vera gate finding 541-03, cycle 1)
+
+**Location:** `handleAudioStarted` (~line 146), `handleChange` (~line 247), `src/test/helpers.ts` `waitForEvent`.
+
+Pre-existing, none load-bearing: (a) the `new Promise((resolve, reject) => { try ... })` executor inside the `async` helpers is redundant — an async function that throws already returns a rejected promise; copy-paste residue from the linked the-koi.com article. (b) `// ... your logic ...` tutorial boilerplate appears twice, and one comment marker is doubled (`// //`). (c) `waitForEvent` hangs on a never-fired event until the Vitest timeout, producing a generic timeout rather than a failure naming the missing event. (d) `handleAudioStarted` could assert `detail.position` is defined for a marginally stronger contract check (the sibling `handleChange` already covers the `fireEvent` contract).
+
+**Recommended fix:** (a), (b) and (d) are largely subsumed by item 2's closure-based redesign (Item [#270](https://github.com/wainwright1000/spem-tools/issues/270)); fold (c) in if that redesign lands. No tickets — Refactor bucket.
+
 ## Investigation items
 
 ### I1. Bar input `max` attribute may reflect barCount off-by-one
@@ -151,3 +159,6 @@ The bar input `max` is set to `String(barCount)`. If `barCount` is 138 (as `lily
 
 - [#115](https://github.com/wainwmr/spem-player/issues/115) — (closed — completed) Extract duplicated `waitForEvent` test helper to `src/test/helpers.ts`. Fixed in PR [#343](https://github.com/wainwmr/spem-player/pull/343).
 - Item [#121](https://github.com/wainwright1000/spem-tools/issues/121) — (closed — completed) Bar input clamps to 137 but bar 139 is valid (Workbench).
+- [#541](https://github.com/wainwmr/spem-player/issues/541) — (Review) No-op `toBeNull` assertion in `handleAudioStarted` (refactor item 1 above; fix on `andrew/541-fix-tobeNull-assertion`).
+- [#544](https://github.com/wainwmr/spem-player/issues/544) — (Todo) eslint: no-op expect guard disabled for test files — the lint barrier whose absence let item 1 survive (Vera 541-01).
+- [#545](https://github.com/wainwmr/spem-player/issues/545) — (Todo) Falsy-zero guards in `handleChange` silently skip choir/part/bar assertions when the expected value is 0 (Vera 541-02; same silent-no-op family as #541).
