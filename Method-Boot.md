@@ -19,221 +19,304 @@ agent name.
 
 ## Steps
 
-1. Refresh the resting tree.
+This method is **T18-gated**: at the **end of every step**, record the
+transition. Boot holds no lock, so every checkpoint is the lockless form —
+`--method boot` is required. Substitute only `<AGENT>`:
 
-   Before reading any tracked source, repoint a **resting** worktree onto a
-   fresh snapshot of `origin/main`, so boot never reads stale home-branch
-   source. This is a hard gate, not a courtesy: repoint **ONLY** if the working
-   tree is clean **and** HEAD is not ahead of `origin/main` **and** HEAD is
-   detached or on a home branch. If a feature branch is checked out, the tree is
-   dirty, or HEAD is ahead, **do NOT repoint** — that worktree is mid-work and
-   `resume`/`work` owns its HEAD.
+```console
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "<n-1 label>" --to-step "<n label>"
+```
 
-   The helper enforces the predicate (and degrades gracefully if the fetch
-   fails, so being offline never blocks boot):
+Every boot starts with the **re-init form** on step 1 (`--step "1 Refresh
+tree"`, no `--from-step`) — the previous session's boot left its final step in
+your step-log, and re-init reseeds the baseline. A step whose probe says "skip"
+(capability-gated or conditional steps) still **completes** and still records
+its checkpoint. A step that **fails** records nothing — fix or report it; never
+checkpoint past a failure.
 
-   ```console
-   python ~/.local/bin/boot_refresh.py
-   ```
+### 1. Refresh the resting tree
 
-   Report its one line: `repointed` means you booted onto detached `origin/main`;
-   `mid-work` means HEAD was left as-is for `resume`. Continue boot regardless of
-   the outcome — a refresh problem never aborts boot.
+Before reading any tracked source, repoint a **resting** worktree onto a
+fresh snapshot of `origin/main`, so boot never reads stale home-branch
+source. This is a hard gate, not a courtesy: repoint **ONLY** if the working
+tree is clean **and** HEAD is not ahead of `origin/main` **and** HEAD is
+detached or on a home branch. If a feature branch is checked out, the tree is
+dirty, or HEAD is ahead, **do NOT repoint** — that worktree is mid-work and
+`resume`/`work` owns its HEAD.
 
-2. Read the following **in full, not as a reference**.
+The helper enforces the predicate (and degrades gracefully if the fetch
+fails, so being offline never blocks boot):
 
-   If `./AGENTS.md` does not exist, bail — this method cannot run without it.
+```console
+python ~/.local/bin/boot_refresh.py
+```
 
-   - `./AGENTS.md`
-   - `~/.kimi/skills/user/SKILL.md`
-   - `~/.kimi/skills/ai-coach/SKILL.md` (Clive)
+Report its one line: `repointed` means you booted onto detached `origin/main`;
+`mid-work` means HEAD was left as-is for `resume`. Continue boot regardless of
+the outcome — a refresh problem never aborts boot.
 
-3. If the current working directory contains `spem`, read the following Spem-specific documents **in full**.
+```console
+python ~/.local/bin/lock.py update <AGENT> --method boot --step "1 Refresh tree"
+```
 
-   - `~/Spem/AGENTS-LOCAL.md`
-   - `tests-local/ARCH.md`
-   - `doc/CONTRIBUTING.md`
-   - `~/.kimi/skills/dev-coach/SKILL.md` (Bob)
-   - `~/.kimi/skills/process-coach/SKILL.md` (Fred)
-   - `~/.kimi/skills/arch-coach/SKILL.md` (Archie)
-   - `~/.kimi/skills/agents-coach/SKILL.md` (Aggie)
+### 2. Read the core documents
 
-4. Check for configured MCP servers, plug-ins and agents
+Read the following **in full, not as a reference**.
 
-   - Report which are installed and available.
-   - Give a one-line summary of what each does.
-   - **TELE only:** re-apply the Telegram channel's disconnect logging.
-     Only TELE enables the telegram plugin, so only TELE's launch updates
-     and wipes the patch; the other agents share the cache but never
-     disturb it, so running this on their boots is a no-op. Gate the
-     probe via the capability matrix:
+If `./AGENTS.md` does not exist, bail — this method cannot run without it.
 
-     ```console
-     python ~/.local/bin/capability.py <AGENT> owns-telegram-channel
-     ```
+- `./AGENTS.md`
+- `~/.kimi/skills/user/SKILL.md`
+- `~/.kimi/skills/ai-coach/SKILL.md` (Clive)
 
-     Exit 0: run `python ~/.local/bin/reinject_telegram_diaglog.py --quiet`.
-     Exit non-zero (or no matrix): skip silently.
+```console
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "1 Refresh tree" --to-step "2 Core docs"
+```
 
-5. Load the Telegram comms skill (TELE only).
+### 3. Read the project documents
 
-   The Telegram-hosting agent has operating rules — channel etiquette, the
-   typing cue, the context-usage marker, reticence with Mark in the group —
-   that the other agents must not carry. Gate on the same capability as the
-   reinject above:
+If the current working directory contains `spem`, read the following
+Spem-specific documents **in full**.
 
-   ```console
-   python ~/.local/bin/capability.py <AGENT> owns-telegram-channel
-   ```
+- `~/Spem/AGENTS-LOCAL.md`
+- `tests-local/ARCH.md`
+- `doc/CONTRIBUTING.md`
+- `~/.kimi/skills/dev-coach/SKILL.md` (Bob)
+- `~/.kimi/skills/process-coach/SKILL.md` (Fred)
+- `~/.kimi/skills/arch-coach/SKILL.md` (Archie)
+- `~/.kimi/skills/agents-coach/SKILL.md` (Aggie)
 
-   Exit 0: read `.claude/skills/telegram-comms/SKILL.md` **in full** (as with
-   the skills in step 3) and follow it for the session. Exit non-zero (or no
-   matrix): skip silently.
+```console
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "2 Core docs" --to-step "3 Project docs"
+```
 
-6. Check stored credentials for external services.
+### 4. Check MCP servers, plug-ins and agents
 
-   - On Windows: query the Windows Credential Manager via `git credential fill`.
-   - Report what tokens are available (e.g. GitHub PAT for which user).
+- Report which are installed and available.
+- Give a one-line summary of what each does.
+- **TELE only:** re-apply the Telegram channel's disconnect logging.
+  Only TELE enables the telegram plugin, so only TELE's launch updates
+  and wipes the patch; the other agents share the cache but never
+  disturb it, so running this on their boots is a no-op. Gate the
+  probe via the capability matrix:
 
-7. Check whether the workspace is a git repo.
+  ```console
+  python ~/.local/bin/capability.py <AGENT> owns-telegram-channel
+  ```
 
-   - Report repo name and origin.
-   - Report the HEAD state explicitly: `detached@<sha> (origin/main)` when at
-     rest, or the feature-branch name when mid-work. Keep **detached** visible —
-     it reads as "a snapshot of `origin/main`, verify me", which is the point of
-     resting detached rather than on a named home branch.
+  Exit 0: run `python ~/.local/bin/reinject_telegram_diaglog.py --quiet`.
+  Exit non-zero (or no matrix): skip silently.
 
-8. Copilot compaction-tracking initialisation.
+```console
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "3 Project docs" --to-step "4 MCP check"
+```
 
-   If you are COPILOT, run `python ~/.local/bin/compaction_check.py --init`.
-   The first line of output is the 16-character secret; remember it in
-   working memory. Pass it to `--check` at the start of every subsequent
-   turn — the per-turn protocol is in `~/.github/copilot-instructions.md`.
+### 5. Load the Telegram comms skill (TELE only)
 
-   If you are not COPILOT, skip this step.
+The Telegram-hosting agent has operating rules — channel etiquette, the
+typing cue, the context-usage marker, reticence with Mark in the group —
+that the other agents must not carry. Gate on the same capability as the
+reinject above:
 
-9. Read your own handover file. Read another agent's only for a deliberate
-   handoff or recovery, never as your own state. Your files:
+```console
+python ~/.local/bin/capability.py <AGENT> owns-telegram-channel
+```
 
-   - CLAUDE   → `temp/HANDOVER-CLAUDE.md`
-   - KIMI     → `temp/HANDOVER-KIMI.md`
-   - COPILOT  → `temp/HANDOVER-COPILOT.md`
-   - VERA     → `temp/HANDOVER-VERA.md`
-   - TELE     → `temp/HANDOVER-TELE.md`
-   - ZIMI     → `temp/HANDOVER-ZIMI.md`
+Exit 0: read `.claude/skills/telegram-comms/SKILL.md` **in full** (as with
+the skills in step 3) and follow it for the session. Exit non-zero (or no
+matrix): skip silently — then record the checkpoint as usual.
 
-   - Note whether the file exists. Do not skip subsequent steps.
-   - Also read your work-stack breadcrumb if it exists
-     (`temp/work-stack.json`) and print it ("you were N deep: …") as the
-     pop-reminder. Read-if-exists: a no-op where there is no work-stack. See
-     `tests-local/method-stack.md`.
+```console
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "4 MCP check" --to-step "5 Telegram gate"
+```
 
-10. Session history awareness.
+### 6. Check stored credentials
 
-    Orient yourself on what has happened across the agents working in this
-    project **since your last boot**. Read the prompts and responses (not
-    thinking, not tool calls) from all agents, filtered to the current project.
+Check stored credentials for external services.
 
-    The window starts at your own last-boot watermark, floored at 05:00 the
-    previous day — so a first boot or a long gap still shows the familiar
-    window and never dumps weeks. `boot_marker.py` holds the per-agent
-    watermark; `session_summary.py` does the read:
+- On Windows: query the Windows Credential Manager via `git credential fill`.
+- Report what tokens are available (e.g. GitHub PAT for which user).
 
-    ```console
-    # Bash
-    marker=$(python ~/.local/bin/boot_marker.py read <AGENT>)
-    python ~/.local/bin/session_summary.py --start "$marker"
+```console
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "5 Telegram gate" --to-step "6 Credentials"
+```
 
-    # PowerShell
-    $marker = python $env:USERPROFILE/.local/bin/boot_marker.py read <AGENT>
-    python $env:USERPROFILE/.local/bin/session_summary.py --start $marker
-    ```
+### 7. Check git state
 
-    Read the summary to orient yourself; do not reproduce it in your reply.
-    Then say, in a sentence or so, what happened in that period. What is
-    worth mentioning, and how you put it, is your call.
+Check whether the workspace is a git repo.
 
-    Only **after** you have produced the summary, advance your watermark so the
-    next boot starts from here. Advance-last is deliberate: if boot fails before
-    this point the watermark is untouched and the window simply re-shows.
+- Report repo name and origin.
+- Report the HEAD state explicitly: `detached@<sha> (origin/main)` when at
+  rest, or the feature-branch name when mid-work. Keep **detached** visible —
+  it reads as "a snapshot of `origin/main`, verify me", which is the point of
+  resting detached rather than on a named home branch.
 
-    ```console
-    python ~/.local/bin/boot_marker.py bump <AGENT>
-    ```
+```console
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "6 Credentials" --to-step "7 Git state"
+```
 
-    (The watermark above fixes the *window*; *coverage* — gathering the whole
-    project family across all agent identities — is now handled by
-    `session_summary.py` via `session_parse.py`'s family helpers and the
-    `actual-agent` identity→format map (Workbench Item #341).)
+### 8. Copilot compaction-tracking initialisation
 
-11. If a handover was found: reconcile it against the session log.
-    Run `recover_extract.py` in default compaction audit mode to find the
-    last compaction boundary, go back a few prompts until you get a clear
-    idea of what was going on and the goals at the time.
-    Verify what was actually in progress,
-    and get a better idea of the what needs to happen next.
+If you are COPILOT, run `python ~/.local/bin/compaction_check.py --init`.
+The first line of output is the 16-character secret; remember it in
+working memory. Pass it to `--check` at the start of every subsequent
+turn — the per-turn protocol is in `~/.github/copilot-instructions.md`.
 
-    ```console
-    python ~/.local/bin/recover_extract.py
-    python ~/.local/bin/recover_extract.py --responses 5
-    ```
+If you are not COPILOT, skip this step — then record the checkpoint as usual.
 
-    Compare the reported user prompts, mutating tool calls, and agent
-    responses against the handover document.
+```console
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "7 Git state" --to-step "8 Copilot init"
+```
 
-    - **No discrepancy:** note this briefly in the boot report.
-    - **Discrepancy found:** flag it explicitly to the user. Do not accept
-      claims in the handover that the session log contradicts.
+### 9. Read your handover and work-stack
 
-    Delete the handover file from `temp/` now. The new session will create
-    a fresh one.
+Read your own handover file. Read another agent's only for a deliberate
+handoff or recovery, never as your own state. Your files:
 
-    Summarise the handover to the user: what was in progress, the proposed
-    next action, and any flags. Do not begin execution of any of the tasks
-    mentioned until the user has given explicit instruction to proceed.
+- CLAUDE   → `temp/HANDOVER-CLAUDE.md`
+- KIMI     → `temp/HANDOVER-KIMI.md`
+- COPILOT  → `temp/HANDOVER-COPILOT.md`
+- VERA     → `temp/HANDOVER-VERA.md`
+- TELE     → `temp/HANDOVER-TELE.md`
+- ZIMI     → `temp/HANDOVER-ZIMI.md`
 
-12. Report briefly.
+- Note whether the file exists. Do not skip subsequent steps.
+- Also read your work-stack breadcrumb if it exists
+  (`temp/work-stack.json`) and print it ("you were N deep: …") as the
+  pop-reminder. Read-if-exists: a no-op where there is no work-stack. See
+  `tests-local/method-stack.md`.
 
-    - Summarise findings from steps 4–7 and 10–11 in one or two sentences per
-      check.
+```console
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "8 Copilot init" --to-step "9 Handover read"
+```
 
-    - Expand only if something requires attention.
-    - **Surface the agent's reasoning/effort setting prominently** if
-      this agent can read its own effort setting. Gate the probe via
-      the capability matrix (`~/.local/share/agents/capabilities.json`,
-      accessed through `~/.local/bin/capability.py`):
+### 10. Session history awareness
 
-      ```console
-      python ~/.local/bin/capability.py <AGENT> can-see-effort-level
-      ```
+Orient yourself on what has happened across the agents working in this
+project **since your last boot**. Read the prompts and responses (not
+thinking, not tool calls) from all agents, filtered to the current project.
 
-      Exit 0: probe the candidate config locations the running agent
-      knows about (e.g. `~/.claude/settings.json` with field
-      `effortLevel` and/or `fastMode`, or any equivalent the agent is
-      aware of). Report what you find. The UI indicator is often hidden
-      behind a flap and easy to leave in an unintended state, so
-      showing it on every boot is valuable.
+The window starts at your own last-boot watermark, floored at 05:00 the
+previous day — so a first boot or a long gap still shows the familiar
+window and never dumps weeks. `boot_marker.py` holds the per-agent
+watermark; `session_summary.py` does the read:
 
-      Exit non-zero: skip silently. Exit 2 indicates the matrix file
-      is missing — also skip silently in that case (bootstrap path on
-      a fresh setup that has not yet populated the matrix).
+```console
+# Bash
+marker=$(python ~/.local/bin/boot_marker.py read <AGENT>)
+python ~/.local/bin/session_summary.py --start "$marker"
 
-    - **Surface current conversation context usage** if this agent can
-      read its own context usage. Gate the probe the same way:
+# PowerShell
+$marker = python $env:USERPROFILE/.local/bin/boot_marker.py read <AGENT>
+python $env:USERPROFILE/.local/bin/session_summary.py --start $marker
+```
 
-      ```console
-      python ~/.local/bin/capability.py <AGENT> can-see-context-usage
-      ```
+Read the summary to orient yourself; do not reproduce it in your reply.
+Then say, in a sentence or so, what happened in that period. What is
+worth mentioning, and how you put it, is your call.
 
-      Exit 0: invoke `python ~/.local/bin/context.py --agent <AGENT>` and
-      surface its output. The agent runs in a finite token window and has
-      no intrinsic introspection of where it is in that window, so this is
-      useful at boot to know how much room is left before handover or
-      compaction.
+Only **after** you have produced the summary, advance your watermark so the
+next boot starts from here. Advance-last is deliberate: if boot fails before
+this point the watermark is untouched and the window simply re-shows.
 
-      Exit non-zero (or no matrix): skip silently.
+```console
+python ~/.local/bin/boot_marker.py bump <AGENT>
+```
 
-    - **Self-check before handing back:** the boot report has two
-      required sections — the environment summary (steps 4–7) and the
-      session-history block (step 10). Verify both are present before
-      declaring boot done.
+(The watermark above fixes the *window*; *coverage* — gathering the whole
+project family across all agent identities — is now handled by
+`session_summary.py` via `session_parse.py`'s family helpers and the
+`actual-agent` identity→format map (Workbench Item #341).)
+
+Do **not** record this checkpoint until the bump has run — the checkpoint
+asserts the watermark advanced.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "9 Handover read" --to-step "10 Session history"
+```
+
+### 11. Reconcile the handover
+
+If a handover was found: reconcile it against the session log.
+Run `recover_extract.py` in default compaction audit mode to find the
+last compaction boundary, go back a few prompts until you get a clear
+idea of what was going on and the goals at the time.
+Verify what was actually in progress,
+and get a better idea of the what needs to happen next.
+
+```console
+python ~/.local/bin/recover_extract.py
+python ~/.local/bin/recover_extract.py --responses 5
+```
+
+Compare the reported user prompts, mutating tool calls, and agent
+responses against the handover document.
+
+- **No discrepancy:** note this briefly in the boot report.
+- **Discrepancy found:** flag it explicitly to the user. Do not accept
+  claims in the handover that the session log contradicts.
+
+Delete the handover file from `temp/` now. The new session will create
+a fresh one.
+
+Summarise the handover to the user: what was in progress, the proposed
+next action, and any flags. Do not begin execution of any of the tasks
+mentioned until the user has given explicit instruction to proceed.
+
+If no handover was found, this step completes trivially. Either way, do
+**not** record this checkpoint while a reconciled handover file is still in
+`temp/` — the checkpoint asserts the delete happened.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "10 Session history" --to-step "11 Reconcile handover"
+```
+
+### 12. Report briefly
+
+- Summarise findings from steps 4–7 and 10–11 in one or two sentences per
+  check.
+
+- Expand only if something requires attention.
+- **Surface the agent's reasoning/effort setting prominently** if
+  this agent can read its own effort setting. Gate the probe via
+  the capability matrix (`~/.local/share/agents/capabilities.json`,
+  accessed through `~/.local/bin/capability.py`):
+
+  ```console
+  python ~/.local/bin/capability.py <AGENT> can-see-effort-level
+  ```
+
+  Exit 0: probe the candidate config locations the running agent
+  knows about (e.g. `~/.claude/settings.json` with field
+  `effortLevel` and/or `fastMode`, or any equivalent the agent is
+  aware of). Report what you find. The UI indicator is often hidden
+  behind a flap and easy to leave in an unintended state, so
+  showing it on every boot is valuable.
+
+  Exit non-zero: skip silently. Exit 2 indicates the matrix file
+  is missing — also skip silently in that case (bootstrap path on
+  a fresh setup that has not yet populated the matrix).
+
+- **Surface current conversation context usage** if this agent can
+  read its own context usage. Gate the probe the same way:
+
+  ```console
+  python ~/.local/bin/capability.py <AGENT> can-see-context-usage
+  ```
+
+  Exit 0: invoke `python ~/.local/bin/context.py --agent <AGENT>` and
+  surface its output. The agent runs in a finite token window and has
+  no intrinsic introspection of where it is in that window, so this is
+  useful at boot to know how much room is left before handover or
+  compaction.
+
+  Exit non-zero (or no matrix): skip silently.
+
+- **Self-check before handing back:** the boot report has two
+  required sections — the environment summary (steps 4–7) and the
+  session-history block (step 10). Verify both are present before
+  declaring boot done.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "11 Reconcile handover" --to-step "12 Report"
+```

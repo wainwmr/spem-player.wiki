@@ -927,12 +927,13 @@ that is what makes T18 work lockless.
 (`t18-lock-principles.md` P4) and the target for every T18 method, but
 conversion is phased. **`work`, `redo-pr`, `publish`, `publish-merge`,
 `publish-park`, `publish-queue`, `sub-vera-gate`, `rebase-parked`,
-`rebase-pr`, `create-copilot`, and `revise-user-skill` are converted**
-(end-of-step). The remaining allow-listed methods — `consequences`,
-`branch-tidy`, and the `bug-hunt` family — are **not yet converted**: each
-needs its steps restructured into parser-clean `###` headings first (a numbered
-list or `####` sub-steps do not parse), so until then they run without the gate
-(fail-open per P11b).
+`rebase-pr`, `create-copilot`, `revise-user-skill`, `consequences`,
+`branch-tidy`, `bug-hunt-6-report`, `bug-hunt-7-tidy`, and `boot` are
+converted** (end-of-step). Still to convert: **`bye`** (next), and the
+lockless `bug-hunt` children (`1-start` … `5-ticket` — see
+`tests-local/plan-bughunt-t18.md`); each needs its steps restructured into
+parser-clean `###` headings first (a numbered list or `####` sub-steps do not
+parse), so until then they run without the gate (fail-open per P11b).
 **Follow whichever form the method file you are running actually uses; do not
 retrofit one onto the other mid-run.**
 
