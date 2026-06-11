@@ -70,16 +70,23 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-7-tidy --from-step 
 
 ### 5. Update the bug hunt queue, refactor report, and stats
 
-Read `tests-local/bughunt-queue.json`. Find the entry for the current target.
+Mark the current target done through the list gadget. It sets `last_run` to
+today, clears `status`, and normalises priorities to contiguous 1..N in one
+atomic, lock-guarded write:
 
-- Set `last_run` to today's date (YYYY-MM-DD).
-- Clear `status` to `""`.
-- Set `priority` to `max(priority across all entries) + 1`.
-- Write the file back.
+```console
+python scripts/op.py --agent <AGENT> bughunt done <target>
+```
 
-Do not set `reason` here. The reason string is rebuilt from canonical stats
-by `rerank_bughunt.py` at project-startup. Setting it manually creates a
-second source of truth that drifts.
+Do **not** hand-edit `bughunt-queue.json`. The old manual write set
+`priority = max+1` without re-sorting, which left the list stored unsorted and
+read as corruption (the `1 → 41 → 6` confusion, #445); the gadget's normalise
+removes that by construction.
+
+Do not set `reason` here either. The reason string is rebuilt from canonical
+stats by `rerank_bughunt.py` (now reachable as `op.py bughunt rerank`) at
+project-startup. Setting it manually creates a second source of truth that
+drifts.
 
 Then update the refactor report and stats file:
 

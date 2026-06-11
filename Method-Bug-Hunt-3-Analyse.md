@@ -72,7 +72,7 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-3-analyse --from-st
 ### 5. Coverage run (per-file AND risk >= medium)
 
 ```console
-pnpm coverage
+pnpm exec vitest run --coverage
 ```
 
 Or targeted:
