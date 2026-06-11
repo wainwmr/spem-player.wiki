@@ -551,4 +551,9 @@ This is deterministic cleanup of the gate's own commits, so it needs no user
 approval. It is also best-effort: if you skip it, the branch still publishes;
 the only cost is noisier PR history.
 
+After the squash, run `pnpm run ci` on the squashed tip and fix any failure
+before returning (amending the squashed commit is fine — it is unpushed). The
+gate's RGR cycles run vitest only, so `work`'s CI green predates every gate
+fix; lint, types, and knip can all be invalidated by gate-cycle edits.
+
 Do not remove the `Vera` label; it is permanent. Return to `method-publish.md`.
