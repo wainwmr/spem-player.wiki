@@ -1,8 +1,8 @@
 # Refactor Report — common.ts
 
 - **Generated:** 2026-05-10 09:18 UTC
-- **Updated:** 2026-06-10
-- **Commit:** a0f2516
+- **Updated:** 2026-06-11 09:37 UTC
+- **Commit:** 8243cfd
 - **Target file hash:** 170c5ce2f2c040a6
 
 ## Summary
@@ -54,8 +54,8 @@ no commented-out code.
 - **Placeholder:** `defaultColors.choir` contains `[360]` (line 49) but the app
 expects 8 hues. Attack vector: force `colors()` to return defaults and read
 `choir[c]` for `c > 0`.
-- ~~Defensive inconsistency: `toNum()` clamps with `if (max)` (truthy check),
-  which skips clamping when `max = 0`.~~ Resolved in Item #157.
+- `toNum()` clamps with `if (max)` (truthy check), which skips clamping when `max = 0`.
+  Tracked as Refactor item 1 below; fix never applied.
 
 ## Test coverage
 
