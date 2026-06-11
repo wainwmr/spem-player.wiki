@@ -1868,6 +1868,13 @@ for Windows-specific operations only when Bash cannot do the job.
 - `subprocess.run(..., text=True)` on Windows defaults to `cp1252`. Always pass
   an explicit `encoding=` parameter. See the user skill for the `utf-8` vs
   `utf-8-sig` mapping.
+- Do not pipe `update_wiki.py` or `sync_tools.py` through `tail` / `grep` /
+  `head`, and do not background them: the pipe makes the shell (and the
+  harness's exit code) see the filter's exit — `0` — not the script's, so a
+  non-zero lock-abort reads as success and a failed sync looks done (#457,
+  #454). Their output is terse by default; run them bare. If you must trim,
+  use `set -o pipefail` or check `${PIPESTATUS[0]}`. (`update_wiki.py --verbose`
+  restores the diagnostic footer.)
 
 #### PowerShell hard rules (when PowerShell is unavoidable)
 
