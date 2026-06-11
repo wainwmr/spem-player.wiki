@@ -155,6 +155,18 @@ and pushes. This method does not commit the handover itself.
    reflect this accurately — do not write "up to date" unless the command
    confirms it.
 
+   **Spem only — session lock-discipline (#417).** Append this session's
+   imposed-wait aggregate to the handover, so the cost your holds put on peers
+   is on the record. Run it verbatim; it is computed for you, with no judgement
+   about whether to include it:
+
+   ```console
+   python ~/.local/bin/lock.py telemetry --agent <AGENT> --since "$(python ~/.local/bin/boot_marker.py read <AGENT>)"
+   ```
+
+   The line reports peer-queued-while-held (the discipline metric) and max hold
+   (a secondary stall signal). Total hold time is deliberately not reported.
+
    Always report to the user at the end of this step — a compaction event may
    cut the session without warning. Use your judgement:
 

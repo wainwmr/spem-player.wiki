@@ -583,7 +583,8 @@ Both methods are built on two shared scripts:
   `md5(<worktree path>)`, so each identity has a fixed directory (spem-kimi →
   `fdfa1ced…`, spem-zimi → `4369bb45…`); `session_parse.py` computes the
   mapping, which is what lets `--agent KIMI` / `--agent ZIMI` resolve to
-  distinct sessions (bare lowercase `kimi` still means "either, most recent").
+  distinct sessions; names are matched case-insensitively so `--agent kimi`
+  is the KIMI identity, not a format-wide most-recent fallback.
 - Copilot: `%APPDATA%\Code\User\workspaceStorage\<workspace-hash>\GitHub.copilot-chat\transcripts\<uuid>.jsonl`.
   For the `spem-copilot` worktree the hash is `82d121a7285a832a3e25fa22306ef28b`
   (the pre-restructure multi-root `Spem.code-workspace` was
