@@ -1,8 +1,15 @@
 - **Generated:** 2026-05-18 03:50 UTC
-- **Updated:** 2026-06-10
+- **Updated:** 2026-06-11 13:21
 - **Commit:** afbf226
 - **Scope:** src/ts/MusicControls.ts
-- **Target file hash:** 4d7601655d1a41840055d2d0910a9d17e049753c97321259cb136c9db9dda5e7
+- **Target file hash:** 96567da0e8a2daebacf05f606b02df45a5d0b03d4fe3ba431110cd171a34eb6b
+
+## Summary
+
+- Refactor items: 5
+- Investigation items: 1
+- Bugs filed: 0
+- Audited: 2026-06-11
 
 ## File-level summary
 
@@ -47,13 +54,13 @@ Attack vectors:
 
 When run in isolation:
 
-- `MusicControls.ts`: 94.05% statements, 77.5% branch, 93.33% funcs, 97.7% lines
-- Uncovered lines: 257, 291-293
+- `MusicControls.ts`: 95.38% statements, 78.04% branch, 100% funcs, 99.45% lines
+- Uncovered lines: 273
 
 Must test:
 
 - `disconnectedCallback` behavior (currently untested — method does not exist)
-- `setChoir` autoplay path (line 287, uncovered)
+- `setChoir` autoplay path (line 304, uncovered)
 
 Should test:
 
@@ -66,7 +73,7 @@ Skip:
 
 ## Call frequency
 
-`connectedCallback()` runs once per element attachment, building the DOM and attaching listeners. `play()` starts the rAF loop when the user clicks play or presses Enter/Space. `pause()` stops it. `setChoir()` may trigger autoplay (line 287, uncovered).
+`connectedCallback()` runs once per element attachment, building the DOM and attaching listeners. `play()` starts the rAF loop when the user clicks play or presses Enter/Space. `pause()` stops it. `setChoir()` may trigger autoplay (line 304, uncovered).
 
 Import sites:
 
@@ -76,10 +83,10 @@ Import sites:
 ## Static analysis findings
 
 1. **Missing `disconnectedCallback`**. `connectedCallback` adds `change` listeners to `choirselect`, `partselect`, `barinput`, and a `click` listener to `playpausebutton`. None of these are ever removed. If the element is disconnected and reconnected, the old listeners remain and new ones are added.
-2. `.bind(this)` listeners at lines 117, 121, 125, and 147 create new function references that cannot be removed without storing them. This is the same pattern found in `MusicCanvas.ts`.
-3. `self` variable at line 250 in `play()` is unnecessary — the inner `loop` function can be an arrow function.
+2. `.bind(this)` listeners at lines 113, 117, 121, and 143 create new function references that cannot be removed without storing them. This is the same pattern found in `MusicCanvas.ts`.
+3. `self` variable at line 266 in `play()` is unnecessary — the inner `loop` function can be an arrow function.
 4. `var expectedBar`, `var expectedChoir`, `var expectedPart` at lines 5-7 in `controls.test.ts` should be `let`.
-5. No-op assertion at line 123 in `controls.test.ts`: `expect((event as CustomEvent).detail).not.toBeNull;` — missing `()`.
+5. No-op assertion at line 151 in `controls.test.ts`: `expect((event as CustomEvent).detail).not.toBeNull;` — missing `()`.
 
 ## Refactor items
 
@@ -87,7 +94,7 @@ Import sites:
 2. Store bound listener references as private fields (or convert to arrow function properties) so they can be removed
 3. Replace `self` closure in `play()` with an arrow function
 4. Replace `var` with `let` in `controls.test.ts`
-5. Fix no-op assertion at line 123 in `controls.test.ts`
+5. Fix no-op assertion at line 151 in `controls.test.ts`
 
 6. `connectedCallback` reads `barCount` global before `MusicCanvas` init completes
 
@@ -108,6 +115,14 @@ Import sites:
 However, all user-facing entry points clamp before reaching the component: `index.ts setBar()` wraps 140+ to 0 (fixed in Ticket #177); `#handleControlsChanged()` clamps input to `[0, barCount-1]` (fixed in Ticket #184); and the bar input keydown handler rejects non-digit keys. The out-of-range path is only reachable via direct programmatic calls bypassing `index.ts`.
 
 **Related:** Item #125 (same class of problem: programmatic `setBar()` paths lack validation that user-facing paths already have).
+
+1. Keyboard activation of play/pause `<div>` across browsers
+
+**Status:** deferred — needs browser verification.
+
+The play/pause button is a `<div>` with `tabindex="0"` and no explicit keyboard handler. When focused, Enter/Space is swallowed by `index.ts` (class `control` guard) but `<div>` elements do not have standardized keyboard activation behavior. Needs verification in Chromium, Firefox, and WebKit.
+
+Item [#446](https://github.com/wainwright1000/spem-tools/issues/446) — MusicControls: verify keyboard activation of play/pause div across browsers.
 
 ## Already tracked
 
