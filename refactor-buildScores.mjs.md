@@ -59,6 +59,8 @@ Invoked manually during development and automatically in CI when `lilypond/src/`
 
 4. **Failing integration test on Windows** (line 616-680 of `buildScores.integration.test.ts`). The test creates a failing fake lilypond as a Unix shell script only; on Windows the PATH lookup falls through to the original `lilypond.bat`, which succeeds, causing the assertion `expect(result2.status).not.toBe(0)` to fail.
 
+5. **Entry-point guard can throw ENOENT at module scope** (line 249-250). `realpathSync(process.argv[1])` runs unguarded at module evaluation; any context that imports this module while `argv[1]` is truthy but not an existing path (preload via `--import`, embedders, wrappers rewriting argv) crashes the importer with an unhandled ENOENT. Same exposure was fixed in `postprocessSvg.mjs` by #555's exported `isMainModule()` (ENOENT caught as not-main, other errors rethrown); reuse it here rather than duplicating the pattern.
+
 ## 7. Refactor items
 
 None identified.
