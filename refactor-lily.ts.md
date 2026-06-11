@@ -1,6 +1,6 @@
 <!-- authoritative: true -->
 <!-- canonical_source: wiki -->
-<!-- last_reviewed: 2026-05-21 -->
+<!-- last_reviewed: 2026-06-11 -->
 
 > [!CAUTION]
 > **Authoritative source.** This refactor report is maintained in the wiki. The agent reads this page directly. Edits here affect how the agent investigates and specifies tickets.
@@ -19,8 +19,8 @@
 
 ## Summary
 
-- Refactor items: 10
-- Investigation items: 3
+- Refactor items: 18
+- Investigation items: 4
 - Bugs filed: 0
 - Audited: 2026-06-11
 
