@@ -8,6 +8,15 @@ patterns that lose findings.
 This method is lockless — it performs only read-only evidence gathering and
 issue filing. The caller claims the lock around any write the outcome requires.
 
+## Principle — every finding terminates in an action
+
+No finding dangles: each routes to exactly one of the five outcomes, and **none
+is "leave it open".** Updating a stale doc, or filing a deferred-decision Meta
+item, is itself the committed action — a dead thread closed, not abandoned. The
+outcome line is the deliverable, not the classification: do not stop at a verdict
+without executing its outcome. (ARCH § Every verdict forks to a committed
+action.)
+
 ## Inputs
 
 The caller supplies, in prose:
@@ -78,7 +87,10 @@ If no existing tracker captures the finding, classify on the spot:
 - **Defer** — genuinely uncertain after one pass → outcome (5).
 
 Step 4 is where the evidence budget bites. If one pass does not yield a
-confident classification, defer — do not guess.
+confident classification, defer — do not guess. Defer is the fuzzy third prong,
+and it is itself a committed action: it files the deferred-decision Meta item in
+5.5 (with mandatory fields, refused if empty), it does not leave the finding
+open.
 
 ### Step 5: Execute the outcome
 

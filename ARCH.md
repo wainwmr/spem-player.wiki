@@ -39,6 +39,30 @@ Consequences:
   resolves into (a) completed fixes, (b) board tickets, or
   (c) Workbench items. Don't leave unknowns floating.
 
+### Every verdict forks to a committed action
+
+A judgment method pre-wires every verdict to a committed action, so no finding
+can dangle. An open-ended "assess whether X is a bug" is satisfiable by producing
+the assessment — a noun — and stopping; the action is then a separate,
+un-pressured step that gets dropped. Make the *action* the deliverable per
+verdict (reachable → file the ticket, cite the trail; unreachable → record the
+dead thread in the refactor report) and the assessment becomes only the means:
+the agent cannot stop until it has acted.
+
+**A recorded dead-thread verdict is an action.** "Leave it open" is the named
+wrong outcome, not a neutral third option; closure is the demanded state,
+whether by a fix, a ticket, a filed item, or a reasoned decision not to act.
+
+**The fuzzy-finding caveat.** Where a verdict is not cleanly decidable, the
+"unclear → gather evidence" prong must itself terminate in a committed action
+(file the investigation item, or ask) — never an escape hatch, or the dangle
+relocates to the soft bucket.
+
+The judgment methods (`isitabug`, `fixnow`, `bug-hunt-4-classify`) encode this
+per bucket; the coordinator applies it when authoring a dispatch
+(`method-coordinate.md`). This is the structural form of "don't leave unknowns
+floating" above, and of `AGENTS-LOCAL.md` § Close the Loop.
+
 ### State lives in the world, not in agent memory
 
 Agents re-derive their position from durable facts — git, the ticket, the PR,

@@ -7,6 +7,15 @@ Eliminates duplicated disposition logic across callers.
 This method is lockless — it performs only read-only evidence gathering and
 issue filing. The caller claims the lock around any write the outcome requires.
 
+## Principle — every finding terminates in an action
+
+This method exists so no finding dangles: each routes to exactly one of the five
+outcomes, and **none of the five is "leave it open".** Recording a Refactor item
+in the rr, or filing a deferred-decision item, is itself the committed action — a
+dead thread closed, not abandoned. The outcome line is the deliverable, not the
+classification: do not stop at a verdict without executing its outcome. (ARCH
+§ Every verdict forks to a committed action.)
+
 ## Inputs
 
 The caller supplies, in prose:
@@ -124,7 +133,10 @@ If no existing tracker captures the finding, classify on the spot using the
 - **Genuinely uncertain after one pass** → outcome (5) **Defer**.
 
 Step 6 is where the evidence budget bites. If a one-pass read does not yield
-a confident classification, defer — do not guess.
+a confident classification, defer — do not guess. Defer is the fuzzy third
+prong, and it is itself a committed action: it files the deferred-decision item
+in 7.5 (with mandatory fields, refused if empty), it does not leave the finding
+open.
 
 ### Step 7: Execute the outcome
 
