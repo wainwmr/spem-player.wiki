@@ -9,6 +9,7 @@
 - Refactor items: 7
 - Investigation items: 0
 - Bugs filed: 4
+- Tooling bugs filed: 0
 - Audited: 2026-06-11
 
 ## 1. File-level summary
