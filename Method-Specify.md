@@ -91,6 +91,19 @@ premise. The user confirms whether the re-spec is intended (typically:
 responding to Mark's feedback, or revising scope after discovery) before
 the agent continues to Step 2.
 
+**Epic-parent check.** An epic parent (a ticket with native sub-issues) is an
+umbrella that scopes its children; it is not specified as a unit. Query its
+sub-issue count (the native summary, not a label):
+
+```console
+gh api graphql -f query='query { repository(owner:"wainwmr", name:"spem-player") { issue(number:<NNN>) { subIssuesSummary { total } } } }' --jq '.data.repository.issue.subIssuesSummary.total'
+```
+
+If the total is greater than 0, this is an epic parent: do **not** write a
+specification for it — its children are specified individually. For a direct
+`specify <NNN>`, stop and report. For `specify all`, skip the epic parent and
+continue to the next ticket.
+
 ### Step 2: Determine spec vs re-spec
 
 **Warning:** A specification can live in the issue body, not just in comments or labels. Do not assume a ticket lacks a specification just because the `specified` label is absent. Read the body. If it contains Description, Recommended fix, Test plan, or Notes sections with technical detail, it is already specified.

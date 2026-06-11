@@ -93,6 +93,17 @@ python ~/.local/bin/lock.py update <AGENT> --method publish --step "1 Detect mod
 - A ticket exists for the change. The branch name `andrew/NNN-...` requires a
   ticket number; if none exists, run `ticket` first.
 
+- **Epic-parent guard.** An epic (a ticket with native sub-issues) is an
+  umbrella with no branch or PR of its own. Query its sub-issue count (the
+  native summary, not a label — see `work` step 1 for the exact query):
+
+  ```console
+  gh api graphql -f query='query { repository(owner:"wainwmr", name:"spem-player") { issue(number:<NNN>) { subIssuesSummary { total } } } }' --jq '.data.repository.issue.subIssuesSummary.total'
+  ```
+
+  If the total is greater than 0, **refuse and redirect**: "`#<NNN>` is an epic;
+  publish its children, not the umbrella." Do not open a PR for the parent.
+
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "1 Detect mode" --to-step "2 Verify entry state"
 ```

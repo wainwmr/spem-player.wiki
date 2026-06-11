@@ -457,6 +457,9 @@ item — whether in prose output, HANDOVER notes, or written documents.
 
 - Board ticket → `Ticket #NNN`
 - Workbench item → `Item #NNN`
+- Epic parent → `Epic #NNN`
+- Sub-issue child → `Ticket #NNN` (a normal ticket); name its parent only where
+  the relationship matters: `Ticket #NNN (child of Epic #MMM)`.
 
 Never say "Board #NNN" or "Workbench #NNN" — those forms are ambiguous
 and inconsistent.
@@ -551,6 +554,35 @@ where possible because of the potential ambiguity.
 GitHub does not allow deletion of issues or tickets. A gap in issue numbers
 means the missing number was a PR or an item not on the board. Do not assume
 a ticket went missing.
+
+### Epics and sub-issues
+
+GitHub native **sub-issues** group a set of tickets under an **epic parent**
+(Mark's #508 precedent; #565 is the first local epic). The local tooling models
+the family **minimally — no hierarchy**:
+
+- **Children are normal tickets.** Each sub-issue is a board ticket, worked,
+  specified, and published on its own. `perseus` stays flat: it returns the
+  parent and the children as unrelated board items, with no parent/child
+  relationship surfaced. (Surfacing the hierarchy is deferred — Item #447.)
+
+- **The epic parent is an umbrella, not a unit of work.** It has no branch and
+  no PR. `work` step 1 and `publish` step 2 refuse on it at entry-state and
+  redirect to the children, and `specify` does not specify it (its children are
+  specified individually). Detection is a native point-query —
+  `subIssuesSummary.total > 0` — **not a label**:
+
+  ```console
+  gh api graphql -f query='query { repository(owner:"wainwmr", name:"spem-player") { issue(number:<NNN>) { subIssuesSummary { total completed percentCompleted } } } }'
+  ```
+
+- **Create a child** with `ticket.py --parent <epic-NNN>`, which files the
+  ticket and links it as a native sub-issue of the epic.
+
+- **Lifecycle.** An epic parent does not move through `work`/`publish`. It is
+  closed **manually** once its children are done; `subIssuesSummary.completed ==
+  total` (`percentCompleted` 100) is the "all children done" readiness signal.
+  Auto-close on completion is deferred (Item #447).
 
 ### Board ticket fields
 

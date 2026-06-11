@@ -73,6 +73,30 @@ cross-cutting documentation. Record it in the Survey block under
 For group hunts, this step is the core of the survey — use it to identify
 cross-file inconsistencies and variant drift.
 
+g. Refactor report freshness (per-file targets only).
+
+The existing refactor report was read in `1 start` step 7. Before relying on
+its scope or coverage statements, verify it still describes the current file.
+
+```console
+python scripts/check_rr_freshness.py --target <target> --report wiki/refactor-<target-with-slashes-replaced>.md
+```
+
+The report filename mirrors the target path: `src/ts/lily.ts` →
+`wiki/refactor-src-ts-lily.ts.md`. The script compares the report's recorded
+`Commit:` and `Target file hash:` against the current HEAD and the target's
+SHA-256.
+
+- If the report is **fresh**: record `RR freshness: fresh` in the HANDOVER
+  Survey block and use the report normally.
+- If the report is **stale**: record `RR freshness: stale (<reason>)` and
+  treat the report's scope, coverage, and marker statements as historical,
+  not current. Do not skip analysis based on a stale report's "no markers"
+  or "full coverage" claims.
+
+For group targets, skip this sub-step — group reports do not record a target
+file hash.
+
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-2-survey --step "1 Query"
 ```
@@ -86,6 +110,7 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-2-survey --step "1 
 - Existing investigations (count; flag stale ones)
 - Test files (which exist, coverage percentage if known)
 - Architecture page key points (fragility notes, known constraints)
+- Refactor report freshness: fresh / stale / N/A (group target)
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-2-survey --from-step "1 Query" --to-step "2 Report"
@@ -112,6 +137,7 @@ In the Survey block, fill in:
 - Unmapped markers (count, list)
 - Open tickets (count, list)
 - Existing investigations (count; stale list)
+- RR freshness: fresh | stale (<reason>) | N/A (group target)
 - Coverage: run | skipped (decision for step 3)
 - Probes: run | skipped (decision for step 3)
 

@@ -171,6 +171,7 @@ Next step: survey
 - Unmapped markers:
 - Open tickets:
 - Existing investigations:
+- RR freshness: fresh | stale (<reason>) | N/A (group target)
 - Coverage: run | skipped
 - Probes: run | skipped
 - Cross-file patterns: <count, list, or "none found">

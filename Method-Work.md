@@ -63,6 +63,24 @@ allowed, so a failure leaves you free to retry, never stuck.
 
 - Verify the `origin` and `fork` remotes exist.
 
+- **Epic-parent guard.** An epic (a ticket with native sub-issues) is an
+  umbrella, not a unit of work — it has no branch and no PR. Query its
+  sub-issue count (detection is the native summary, not a label):
+
+  ```console
+  gh api graphql -f query='query { repository(owner:"wainwmr", name:"spem-player") { issue(number:<NNN>) { subIssuesSummary { total } } } }' --jq '.data.repository.issue.subIssuesSummary.total'
+  ```
+
+  If the total is greater than 0, **refuse and redirect** — do not create a
+  branch for the parent. List the children and stop:
+
+  ```console
+  gh api repos/wainwmr/spem-player/issues/<NNN>/sub_issues --jq '.[].number'
+  ```
+
+  Report: "Ticket `#<NNN>` is an epic (`<N>` sub-issues), an umbrella with no
+  branch of its own. Run `work` on a child instead: `#<AAA>`, `#<BBB>`."
+
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method work --step "1 Pre-flight"
 ```

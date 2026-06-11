@@ -130,6 +130,15 @@ From real coordination failures and wins:
   actual files, with scope to make its own calls inside the frame you set. Agents
   reading the real artifacts is what catches a coordinator's stale assumptions —
   lean on it.
+- **Fork every verdict to an action when you author a dispatch.** When a dispatch
+  asks an agent to *judge* (is this a bug? reachable? which bucket?), pre-wire each
+  verdict branch to a committed action — *reachable → file the ticket; unreachable →
+  record the dead thread in the rr* — so no finding can dangle. Ask for a
+  *disposition* (an action), not an *assessment* (a noun the agent can stop at); the
+  "unclear" prong must itself file an item or ask, never escape-hatch. This is ARCH
+  § Design Principles *"Every verdict forks to a committed action"* applied at
+  dispatch-authoring time — it is what made the thread-pull dispatches close cleanly
+  where open-ended asks dangled for weeks.
 - **Verify a hand-back against the agent's actual words, not a pattern-match.**
 - **Verify with your own commands before crediting or building on a hand-back.** Run
   their tests yourself, grep the file for the claimed edit, parse the artifact, read
