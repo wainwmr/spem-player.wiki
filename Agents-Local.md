@@ -235,19 +235,23 @@ scripts in this directory.
 
 - **Purpose**: Eliminates duplication and prevents cp1252 default encoding bugs.
 
-### `scripts/workbench_cache.py`
+### `scripts/perseus.py`
 
-Cache for the Workbench item list. Stores items in `tests-local/workbench-cache.json`
-with a 4-hour TTL to reduce GraphQL consumption during startup.
+The single gateway for GitHub reads: board and Workbench items via GraphQL
+scopes, issues and PRs via REST — paginated internally (no `--limit` caps),
+camelCase-normalised, cached per scope in `tests-local/perseus-cache-*.json`
+(board 15 min, Workbench 4 h, REST 10 min).
 
-- **When to use**: Do not call `run_gh_project(["item-list", ...])` directly for
-  Workbench reads. Call `workbench_cache.get_items(project, owner)` instead.
+- **When to use**: never call `run_gh_project(["item-list", ...])` or
+  `gh pr list --limit` directly. Call `perseus.board_items()` /
+  `workbench_items()` / `prs(repo, state=...)`, or the CLI:
+  `op.py --agent <AGENT> perseus board-items|workbench-items|issues|prs|issue`.
 
-- **Invalidation**: `workbench_cache.invalidate()` deletes the cache. Called
+- **Invalidation**: `perseus.invalidate("workbench")` (or `"board"`). Called
   automatically by `workbench.py` after `add` and `close`. Call it manually
-  after any direct `gh project item-edit` that changes the Workbench item list.
+  after any direct `gh project item-edit` that changes the item list.
 
-- **Tests**: `scripts/test/test_workbench_cache.py`.
+- **Tests**: `scripts/test/test_perseus.py`.
 
 ### `scripts/check_encoding.py`
 
@@ -1783,7 +1787,7 @@ for Windows-specific operations only when Bash cannot do the job.
 
 The GraphQL API has a primary limit of 5,000 points per hour, resetting at the top of the hour. Bulk operations (creating issues, editing project fields, archiving items) consume approximately 10 points each. Monitor usage before large batches. The adaptive queue processor at `~/.local/bin/gh_queue.py` checks `rateLimit { remaining resetAt }` before each command and adjusts delay automatically.
 
-**Startup cost reduction:** `scripts/workbench_cache.py` caches the Workbench item list with a 4-hour TTL so that the repeated reads during startup (`workbench.py list` and `branch_tidy.py`) cost at most one real API call per session. See `scripts/workbench_cache.py` and `ARCH.md § GitHub CLI Subsystem`.
+**Startup cost reduction:** `scripts/perseus.py` caches board and Workbench reads per scope (Workbench 4-hour TTL) so the repeated reads during startup (`workbench.py list` and `branch_tidy.py`) cost at most one real API call per session. See `ARCH.md § GitHub CLI Subsystem`.
 
 Check current usage at any time:
 
