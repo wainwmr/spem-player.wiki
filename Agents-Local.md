@@ -712,6 +712,24 @@ The agent performs status transitions at the following points:
 - Publishing a PR moves an item from In Progress to Review.
 - Mark's merge of the PR to `main` moves an item to Done.
 
+### The `stop!` hold signal
+
+A `stop!` label on a PR (and, belt-and-braces, on its ticket) is the
+Andrew↔Mark signal that the item is held and should be ignored, even
+though it may look ready. The hold usually accompanies the ticket being
+moved out of Review.
+
+Agents must:
+
+- **Recognise it.** Never treat a `stop!`-held PR or ticket as ready,
+  never mis-set its state, and never "tidy" it (for example, by moving
+  it to Review or closing it).
+- **Never add or remove `stop!`.** Only a dispatch that explicitly
+  instructs the agent to do so authorises this. Do not infer it from
+  context or conversation.
+
+First arose on PR #557 / Ticket #551 (2026-06-11).
+
 ### Meta work and the shortlist
 
 Meta work defaults to the Workbench (backstage). Promote an item to the

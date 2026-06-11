@@ -106,6 +106,12 @@ heuristic said to skip. The cost of running Vera on a small change is
 roughly five minutes; the cost of shipping a latent defect from a small
 change is unbounded.
 
+A non-Vera-capable agent must not use the skip-conditions below to
+self-exempt. If you are not capable, set the `Vera` label and proceed to
+the capability check below, which will bail. The skip-conditions are for
+the Vera-capable gate-runner to assess, not for a non-capable agent to
+bypass.
+
 Skip Vera only when:
 
 - The change is a pure docs / comment / formatting edit (no
@@ -141,8 +147,11 @@ Exit 0 (capable): run the Vera gate (`method-sub-vera-gate.md`). The gate
 runs the toolkit, works through the findings, commits fixes to the branch,
 and manages its own lock claims.
 
-Exit 1 (not capable): the gate cannot run on this agent. Perform a tidy
-bail so a capable agent can pick up later.
+Exit 1 (not capable): mandatory bail. This agent cannot complete
+`publish`. Perform the tidy bail immediately. Perceived triviality is
+never grounds to skip the bail — the skip-conditions above are for the
+Vera-capable gate-runner to assess, not for a non-capable agent to
+self-exempt.
 
 The bail mutates the workspace (commit, push, checkout) and the board
 (label). All of those require the lock. The `work` method releases its
