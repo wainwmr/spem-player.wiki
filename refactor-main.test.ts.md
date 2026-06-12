@@ -7,9 +7,9 @@
 ## Summary
 
 - Refactor items: 7
-- Investigation items: 1
+- Investigation items: 0
 - Bugs filed: 0
-- Audited: 2026-05-21
+- Audited: 2026-06-12
 
 ## File-level summary
 
@@ -87,12 +87,11 @@ Run once per `npm test` invocation. Fast in isolation (~4.4s) but contributes to
 4. Replace `var` with `const` or `let`
 5. Remove dead commented-out code (canvas, mock, assertions)
 6. Add `afterEach(() => document.body.innerHTML = "")` to prevent DOM leakage
-7. Consider merging this file into `spem.test.ts` or `setbar.test.ts` if the intent is integration testing
+7. Remove `main.test.ts` — it is redundant against `score.test.ts`, `controls.test.ts`, `darkmode.test.ts`, `feedback.test.ts`, `keyboard.test.ts`, and `setbar.test.ts`. File still present as of `22085b1`.
 
 ## Investigation items
 
-1. Is `main.test.ts` obsolete? `darkmode.test.ts`, `feedback.test.ts`, `keyboard.test.ts`, and `setbar.test.ts` all import `index.ts` and exercise its behaviour. This file claims to test `index.ts` but does not. Determine whether to rewrite it as a true integration test or remove it in favour of the other files.
-   **Resolved 2026-05-28:** Refactor — `main.test.ts` is redundant. Its DOM-presence assertions are covered by `score.test.ts` and `controls.test.ts`; `index.ts` integration behaviour is covered by `darkmode.test.ts`, `feedback.test.ts`, `keyboard.test.ts`, and `setbar.test.ts`. Remove the file.
+None identified.
 
 ## Already tracked
 
