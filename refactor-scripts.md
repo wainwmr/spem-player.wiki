@@ -10,6 +10,7 @@
 - Refactor items: 0
 - Investigation items: 0
 - Bugs filed: 0
+- Tooling bugs filed: 0
 - Audited: 2026-06-12
 
 ## Group-level summary
