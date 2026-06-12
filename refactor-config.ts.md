@@ -90,7 +90,7 @@ The `barno` and `bartime` arrays are manually maintained. A mismatch between the
 
 **Recommended fix:** add an explicit `choirCount` property, or validate at module load time that `choirs[0].length === choirs[1].length`.
 
-**Tracked:** Ticket [#504](https://github.com/wainwmr/spem-player/issues/504) is in progress to add a length-parity assertion.
+**Tracked:** Ticket [#504](https://github.com/wainwmr/spem-player/issues/504) was closed as tech debt under the bug-tightening cleanup ([#483](https://github.com/wainwmr/spem-player/issues/483) / Epic [#481](https://github.com/wainwmr/spem-player/issues/481)); the length-parity finding remains in this refactor report.
 
 ### 3. No explicit type annotation
 
@@ -147,7 +147,7 @@ Vitest with `@vitest/coverage-v8` reports 0% statement, branch, function, and li
 - [#101](https://github.com/wainwmr/spem-player/issues/101) — (closed — completed) Centralise choir hues in config.ts. Fixed in PR [#357](https://github.com/wainwmr/spem-player/pull/357); introduced `choirHues: number[]` as the single source of truth. Vera gate ran and surfaced a shared-reference aliasing bug that was also fixed in the same PR (Vera 101-01, 101-14).
 - [#104](https://github.com/wainwmr/spem-player/issues/104) — (closed — completed) `getBarFromTime` / `getTimeFromBar` tempo calculation may fail at boundaries if `bartime`/`barno` arrays are out of sync.
 - [#176](https://github.com/wainwmr/spem-player/issues/176) — (closed — completed) `getBarFromTime` and `getTimeFromBar` return 0 at final boundary, breaking audio sync at end of piece.
-- [#504](https://github.com/wainwmr/spem-player/issues/504) — (In Progress) config.choirs: add length-parity assertion.
+- [#504](https://github.com/wainwmr/spem-player/issues/504) — (closed — not_planned) config.choirs: add length-parity assertion. Closed as tech debt under #483 / Epic #481; captured in refactor item 2 above.
 - Item [#130](https://github.com/wainwright1000/spem-tools/issues/130) — (closed — completed) HDSQTIME hardcodes ALC tempo calculation for all recordings.
 - Item [#119](https://github.com/wainwright1000/spem-tools/issues/119) — (closed — completed) CotE sparse tempo mapping may reduce interpolation precision.
 - Item [#476](https://github.com/wainwright1000/spem-tools/issues/476) — (Todo) Investigate v8 coverage 0% for config.ts despite active tests.

@@ -143,6 +143,22 @@ Pre-existing, none load-bearing: (a) the `new Promise((resolve, reject) => { try
 
 **Recommended fix:** (a), (b) and (d) are largely subsumed by item 2's closure-based redesign (Item [#270](https://github.com/wainwright1000/spem-tools/issues/270)); fold (c) in if that redesign lands. No tickets — Refactor bucket.
 
+### 10. Falsy-zero guards in `handleChange` skip assertions when the expected value is 0
+
+**Location:** Lines 254–256.
+
+```typescript
+if (expectedChoir) expect(d.position.choir).toBe(expectedChoir);
+if (expectedPart) expect(d.position.part).toBe(expectedPart);
+if (expectedBar) expect(d.position.bar).toBe(expectedBar);
+```
+
+The `if` guards treat `0` as falsy, so assertions for `choir === 0`, `part === 0` or `bar === 0` are silently skipped. The test passes today because the current cases do not rely on these values, but the guard pattern is the same silent-no-op family as item 1.
+
+**Recommended fix:** assert only when the expected value is not `undefined`/`null`, e.g. `if (expectedChoir !== undefined) expect(...).toBe(expectedChoir);`, or pass the expected values into a closure-based helper and assert unconditionally.
+
+**Tracked:** Ticket [#545](https://github.com/wainwmr/spem-player/issues/545) was closed as tech debt under the bug-tightening cleanup ([#483](https://github.com/wainwmr/spem-player/issues/483) / Epic [#481](https://github.com/wainwmr/spem-player/issues/481)); the finding is captured in this refactor item.
+
 ## Investigation items
 
 ### I1. Bar input `max` attribute may reflect barCount off-by-one
@@ -161,4 +177,4 @@ The bar input `max` is set to `String(barCount)`. If `barCount` is 138 (as `lily
 - Item [#121](https://github.com/wainwright1000/spem-tools/issues/121) — (closed — completed) Bar input clamps to 137 but bar 139 is valid (Workbench).
 - [#541](https://github.com/wainwmr/spem-player/issues/541) — (closed — completed) No-op `toBeNull` assertion in `handleAudioStarted` (refactor item 1 above; fixed on `andrew/541-fix-tobeNull-assertion`, merged as b22d616).
 - [#544](https://github.com/wainwmr/spem-player/issues/544) — (Todo) eslint: no-op expect guard disabled for test files — the lint barrier whose absence let item 1 survive (Vera 541-01).
-- [#545](https://github.com/wainwmr/spem-player/issues/545) — (Todo) Falsy-zero guards in `handleChange` silently skip choir/part/bar assertions when the expected value is 0 (Vera 541-02; same silent-no-op family as #541).
+- [#545](https://github.com/wainwmr/spem-player/issues/545) — (closed — not_planned) Falsy-zero guards in `handleChange` silently skip choir/part/bar assertions when the expected value is 0. Closed as tech debt under #483 / Epic #481; captured in refactor item 10 above.

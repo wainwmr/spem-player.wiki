@@ -93,6 +93,26 @@ If type-aware rules are not planned, remove `parserOptions.project` to eliminate
 
 *(Updated 2026-06-10: second occurrence at line 47 identified during re-audit.)*
 
+### 4. `@typescript-eslint/no-unused-expressions` is disabled for test files
+
+**Location:** Lines 46–51.
+
+```javascript
+{
+  files: ['src/**/*.test.ts'],
+  rules: {
+    '@typescript-eslint/no-unused-expressions': 'off',
+    ...
+  },
+}
+```
+
+Turning this rule off for test files removes the lint barrier that would catch no-op `expect(...).not.toBeNull` expressions (without call parentheses) and similar unused-expression mistakes. The no-op assertion in `src/test/controls.test.ts` survived because the test-file override disables the rule that would have flagged it.
+
+**Recommended fix:** keep the rule on in test files, or use `allowTaggedTemplates` / `enforceForJSX` options if specific patterns need exemption. A targeted override is preferable to disabling the whole rule.
+
+**Tracked:** Ticket [#544](https://github.com/wainwmr/spem-player/issues/544) was closed as tech debt under the bug-tightening cleanup ([#483](https://github.com/wainwmr/spem-player/issues/483) / Epic [#481](https://github.com/wainwmr/spem-player/issues/481)); the finding is captured in this refactor item.
+
 ## Investigation items
 
 ### A. Build scripts excluded from linting
@@ -115,7 +135,7 @@ Item [#131](https://github.com/wainwright1000/spem-tools/issues/131).
 
 ## Summary
 
-- Refactor items: 3
+- Refactor items: 4
 - Investigation items: 0
 - Bugs filed: 0
 - Audited: 2026-06-10
@@ -123,6 +143,7 @@ Item [#131](https://github.com/wainwright1000/spem-tools/issues/131).
 ## Already tracked
 
 - [#509](https://github.com/wainwmr/spem-player/issues/509) — (Todo) eslint.config.js: honour .gitignore via includeIgnoreFile
+- [#544](https://github.com/wainwmr/spem-player/issues/544) — (closed — not_planned) eslint: no-op expect guard disabled for test files. Closed as tech debt under #483 / Epic #481; captured in refactor item 4 above.
 
 - Kimi
 - Item [#131](https://github.com/wainwright1000/spem-tools/issues/131) — (closed — completed) Build scripts in build/ are excluded from ESLint

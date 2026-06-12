@@ -377,7 +377,9 @@ None identified.
   score loads on rapid choir switching. *(closed — completed)*
 - **[#575](https://github.com/wainwmr/spem-player/issues/575)** — MusicScore
   load-error surfacing: unobserved async rejections and console.error-only sink.
-  *(Refactor — no user-reachable failure trigger found; remove from board or
-  fold into adjacent MusicScore work.)*
+  *(closed — not_planned) Closed as tech debt under #483 / Epic #481; captured
+  in refactor item 11 above.*
 - **[#237](https://github.com/wainwmr/spem-player/issues/237)** — Score
-  displays ALC choir labels when CotE recording is selected. *(In Progress)*
+  displays ALC choir labels when CotE recording is selected. *(closed —
+  superseded) Real bug, but the patch (#577) was declined; root fix tracked in
+  #573. Closed under #483 / Epic #481.*
