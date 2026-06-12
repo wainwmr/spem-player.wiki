@@ -94,8 +94,9 @@ python scripts/op.py --agent <AGENT> apply-shared --edits-file temp/<edits>.json
 ```
 
 Each call is a sub-second locked write; a moved anchor aborts with nothing
-written (re-draft and retry). Batch related edits into one call; never hold the
-lock across calls. For a **new** file, write it then add/commit under a short
+written (re-draft and retry). Batch related edits into one call; multiple edits
+to the same file compose sequentially against the evolving buffer, so
+multi-same-file sets are supported. Never hold the lock across calls. For a **new** file, write it then add/commit under a short
 claim-late / release-early; for a **non-file** shared mutation (a push, a board
 move), the same short claim around that one mutation. Do **not** claim once and
 hold across several writes.
