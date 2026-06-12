@@ -1242,33 +1242,50 @@ its own commits.
 
 ### PR parking lifecycle
 
-Mark's review constraint is merge difficulty, not queue depth. Two PRs that
-textually conflict with each other waste his time; ten clean PRs he can clear
-in a single sitting. The PR parking lifecycle exists to keep work moving when
-the conflict gate detects a textual conflict, without surfacing it to Mark.
+Mark's review has two costs, and parking addresses both without surfacing the
+parked work to him. **Textual conflict:** two PRs that conflict waste his time
+resolving them — the conflict gate (`publish` step 7) detects this per candidate.
+**Queue depth:** Mark merges PRs singly, and while the first is CI-green and just
+approved, every later PR must be rebased and re-run through CI before it merges —
+slow, tolerable at two in Review, too slow at three or more, so a soft Review WIP
+limit caps the queue. Park on either trigger: a conflict, or a Review queue
+already at its limit (work mode only).
 
 #### Evolution
 
-The previous system used a numeric ceiling on the Review column (typically
-3-5, varied across iterations). Empirically the ceiling was a poor proxy for
-merge difficulty: two conflict-prone PRs could overwhelm Mark while five
-clean PRs he processed in one sitting. The current system replaced the
-ceiling with a per-candidate trial merge against each open Review PR — the
-result drives the routing decision directly.
+The numeric ceiling on the Review column (once 3-5) was removed **as a
+merge-difficulty proxy**: it could let two conflict-prone PRs overwhelm Mark
+while five clean ones cleared in one sitting. The per-candidate trial merge (the
+conflict gate) replaced it for that purpose and now owns merge-difficulty
+routing. A ceiling has since **returned for a different reason** — Mark's
+single-merge CI cost (above), not merge difficulty — so the two now **coexist**:
+park on a conflict (the gate), or when the Review queue is already at its soft
+WIP limit (work mode only).
+
+The limit's source of truth is `board_baseline.json["limits"]["Review"]`,
+captured from Mark's live column pill by `board_maintenance.py`'s Playwright
+`fetch_limits`. **Gap:** `fetch_limits` is not auto-run at startup, so the
+captured limit can lag Mark's live pill until someone runs
+`board_maintenance.py --update-baseline`; with no `Review` entry there is no WIP
+trigger.
 
 #### Routing mechanism
 
 `publish` step 7 runs `git merge-tree --write-tree --merge-base origin/main`
 between the candidate branch and each open Review PR. Two outcomes:
 
-- **No conflict.** `publish-merge` continues: push to origin, open or
-  update the PR, move the ticket to Review.
-
 - **Conflict.** `publish-park` continues: push to **fork only** (not
   origin, so Mark never sees the branch), set the `pr park` label on the
   ticket, file a Workbench item (subtype=pr, title
   `PR ready: <branch> (#NNN) — conflict with PR #<R_num>`), leave the
   ticket in In Progress.
+
+- **No conflict, Review at the soft WIP limit (work mode only).**
+  `publish-park` continues the same way, with the park item titled
+  `PR ready: <branch> (#NNN) — Review WIP limit reached (<count> >= <limit>)`.
+
+- **No conflict, below the limit (or no limit).** `publish-merge` continues:
+  push to origin, open or update the PR, move the ticket to Review.
 
 Three signals capture the parked state:
 

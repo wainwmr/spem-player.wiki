@@ -49,7 +49,10 @@ re-run it.
 
 - Add the `pr park` label to the candidate's ticket:
   `gh issue edit <NNN> --add-label "pr park" --repo wainwmr/spem-player`.
-- Create a Workbench item: `PR ready: <branch> (#NNN) — conflict with PR #<R_num>`.
+- Create a Workbench item (subtype=pr) naming the park reason — either
+  `PR ready: <branch> (#NNN) — conflict with PR #<R_num>` (conflict gate) or
+  `PR ready: <branch> (#NNN) — Review WIP limit reached (<count> >= <limit>)`
+  (soft Review WIP limit; work mode only).
 
 The `pr park` label and the Workbench item are item-scoped — no lock. Checkpoint
 the completed step (re-init entry — 7b is this method's first step):

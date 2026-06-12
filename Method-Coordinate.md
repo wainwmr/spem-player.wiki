@@ -150,6 +150,15 @@ From real coordination failures and wins:
   recommendation, the fourth point after the third — usually sits in the tail they
   drop. Following up on the truncated version is how a coordinator ships a half-right
   decision. (The response you're acting on — not everything every agent has ever said.) And when collecting a hand-back, never set your *own* cap: a small `--responses`/`--tail N`, or a `| tail`, drops the load-bearing tail — the conclusion you are about to act on — at the worst possible moment. Read the hand-back in full.
+- **Label everything the human can reply to.** Tag every referable item in a choice, a finding, or a
+  multi-part answer with a short marker (`[A]`, `[B]`, `Whatelse:2`). An unlabelled wall is something
+  the human cannot point *into* to reply — this is the single most-repeated correction (it is in user
+  memory and still slips, so it lives here too).
+- **Verify before you dispatch — and have agents verify for you.** Check a build/edit is not already
+  done, or already another agent's live remit, before sending it; prefer a short "go and check X"
+  prompt to doing the check (or the edit) yourself. Two agents wired the same perseus tripwire
+  concurrently (2026-06-12) because a deliverable was dispatched without a visible task-claim and
+  nobody verified the live state first.
 - **Your value-add is interpretation against the goal, not relay or re-checking.**
   The human can read the agent's output too; what only the coordinator adds is
   reading it and saying how it moves what we are trying to achieve. Lead with that.

@@ -369,14 +369,36 @@ ref unconditionally.
 
 #### Decision: route to merge or park
 
-After the procedure above completes (with or without a conflict found):
+The Review column has a **soft WIP limit**, and parking enforces it. Mark merges
+PRs singly: the first is CI-green so he just approves it, but every later PR must
+be rebased and re-run through CI before it can merge — slow, tolerable at two in
+Review, too slow at three or more. Read the limit from `board_baseline.json`
+(Mark's live column pill, captured by `board_maintenance.py`'s Playwright
+`fetch_limits`):
 
-- **No conflict found.** Continue with `method-publish-merge.md` — opens
-  or updates the PR, verifies it, moves the board item to Review, and
-  runs the closing steps (Repoint to detached origin/main, Retrospective).
-- **Conflict found** with PR_R. Continue with `method-publish-park.md` —
-  pushes the candidate to fork, sets the `pr park` label, files a
-  Workbench item naming the conflict, and runs the closing steps.
+```console
+python -c "import json; print(json.load(open('scripts/board_baseline.json')).get('limits', {}).get('Review', ''))"
+```
+
+An empty result means no Review limit is set — skip the WIP trigger entirely. The
+**count** is the number of open Review PRs the procedure above trial-merged (open
+PRs to `origin/main` awaiting review), NOT the board column (which lags).
+
+After the procedure above completes, route in this order:
+
+- **Conflict found** with PR_R → `method-publish-merge.md`'s sibling
+  `method-publish-park.md`: push to fork, set the `pr park` label, file the park
+  item naming the conflict, run the closing steps.
+- **No conflict, but in WORK mode the open-Review-PR count is already ≥ the
+  Review limit** → `method-publish-park.md` as well, parking on the soft WIP
+  limit rather than a conflict (file the park item with reason
+  `Review WIP limit reached (<count> >= <limit>)`). This trigger fires **only in
+  work mode** — a new PR entering Review. In redo-pr mode the PR is already in
+  Review and already counted, so the limit must never block it; do not apply the
+  count check in redo-pr mode.
+- **No conflict, and the count is below the limit (or no limit is set)** →
+  `method-publish-merge.md`: open/update the PR, verify it, move the board item
+  to Review, run the closing steps.
 
 Record step 7 complete before chaining to the child method:
 

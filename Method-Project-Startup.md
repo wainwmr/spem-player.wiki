@@ -13,7 +13,7 @@ briefing from the artifact.
 ### 1. Gather
 
 ```console
-python scripts/op.py boot-data [--sync] [--update-status] [--rerank] [--pytest]
+python scripts/op.py --agent <AGENT> boot-data [--sync] [--update-status] [--rerank] [--pytest]
 ```
 
 Writes `temp/startup-data.json` with data sources:
