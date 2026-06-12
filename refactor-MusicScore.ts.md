@@ -6,7 +6,7 @@
 
 ## Summary
 
-- Refactor items: 10
+- Refactor items: 11
 - Investigation items: 0
 - Bugs filed: 0
 - Tooling bugs filed: 0
@@ -320,6 +320,43 @@ so this is a defensive gap.
 confirms the current `split(" ")` approach returns width `0` for double-spaced
 input.
 
+### 11. `#loadSvg()` error path is not user-reachable
+
+**Location:** Lines 207--217.
+
+`#loadSvg()` wraps the dynamic SVG import in `try/catch` and returns `null` on
+failure, leaving `#loadScore()` to log `console.error` and return without
+updating the DOM. Under the tightened bug definition this is a defensive gap,
+not a bug, because no failure is realistically reachable by a user:
+
+- The import path is
+  `../scores/Hugh Keyte/${this.scoreType}/Choir ${choirName}.svg?raw`. Vite
+  bundles every matching file at build time, so a 404 or missing module cannot
+  occur in production.
+- `setScoreType()` clamps an invalid `scoreType` to `config.scores[0]`
+  (`modern`) before calling `#loadScore()`.
+- `MusicScore` does not include `recording` in `observedAttributes`, so
+  `this.recording` remains the default `0` (ALC). `setChoir()` clamps
+  `this.choir` via `toNum()`. Therefore
+  `config.choirs[this.recording][this.choir]` always resolves to an existing
+  ALC choir name (`I A` ... `IV B`).
+- Malformed SVG, network failure, or a missing generated score require a
+  developer/build error or hand-edited source, which are excluded by the bug
+  definition.
+
+**What the user sees on failure:** because no failure is reachable, there is
+no user-visible wrong result today. If the `try/catch` were ever triggered
+(e.g., by a corrupted build), the score element would stay in its previous
+state or remain empty, with only a `console.error` message.
+
+**Verdict:** refactor, not bug. Ticket #575 should be removed from the board
+as a standalone ticket and folded into adjacent MusicScore work if still
+useful.
+
+**Recommended fix:** either delete the unreachable `try/catch` and
+`console.error` paths, or keep them but surface a user-visible error state so
+the defensive code has a purpose.
+
 ## Investigation items
 
 None identified.
@@ -340,6 +377,7 @@ None identified.
   score loads on rapid choir switching. *(closed — completed)*
 - **[#575](https://github.com/wainwmr/spem-player/issues/575)** — MusicScore
   load-error surfacing: unobserved async rejections and console.error-only sink.
-  *(Todo, specified)*
+  *(Refactor — no user-reachable failure trigger found; remove from board or
+  fold into adjacent MusicScore work.)*
 - **[#237](https://github.com/wainwmr/spem-player/issues/237)** — Score
   displays ALC choir labels when CotE recording is selected. *(In Progress)*
