@@ -191,6 +191,12 @@ From real coordination failures and wins:
   constraint on how long you can coordinate, and your best work comes late, when
   your accumulated context is richest. Spend it on judgement, not on keystrokes a
   fresh agent can supply, then verify what comes back.
+- **Name metawork in dispatches for shared-tooling and Meta work.** When you
+  dispatch a task that edits shared local tooling or implements a Meta item,
+  tell the agent to use metawork. The coordinator is the strongest lever for
+  spreading the habit, and the habit compounds: an agent who uses metawork once
+  is likelier to reuse it, or to absorb its discipline (lock-free draft,
+  apply-shared write) into how it works.
 
 ## Close out
 
