@@ -16,11 +16,16 @@ briefing from the artifact.
 python scripts/op.py boot-data [--sync] [--update-status] [--rerank] [--pytest]
 ```
 
-Writes `temp/startup-data.json` with six data sources:
-`lock_status`, `workbench`, `mark_activity`, `ticket_status`,
-`branch_tidy`, `bug_hunt_next`. Each source has `ok` and `error`
+Writes `temp/startup-data.json` with data sources:
+`lock_status`, `project_startup_marker`, `workbench`, `mark_activity`,
+`ticket_status`, `branch_tidy`, `bug_hunt_next`,
+`consequences_check`. Each source has `ok` and `error`
 fields; one failure does not abort the others. The gather itself runs
 read-only.
+
+`project_startup_marker` records the last successful project-startup
+run and the effective comparison window (`since`), floored at seven
+days ago.
 
 Three optional pre-steps run in order before the gather when their flag is
 set (`--update-status` and `--rerank` mutate; `--sync` is read-only):
@@ -118,34 +123,28 @@ defer.
 ### 5. Synthesise briefing
 
 Read the JSON artifact and produce an unscripted briefing for the
-user. **No template.** The agent's voice and judgment dominate.
+user. Use this template to surface what matters first, then add
+judgment and context:
 
-Use this priority order to surface what matters first:
+1. **Last project startup** was `<last_run>` (X days ago).
+2. **Lock state.**
+3. **Actions required:** Workbench `pr` and `doc` items;
+   `consequences` if `seen` is behind.
+4. **Mark activity:** last seen `<time>` and `<activity>`;
+   significant comments since startup; context counts;
+   significant reviews.
+5. **Board / PR status changes since startup.**
+6. **Branch tidy summary.**
+7. **Workbench fix / deferred / unset items.**
+8. **Bug-hunt queue top three.**
+9. **Changelog updates.**
 
-1. **Agent lock.** If `lock_status.free == false`, lead with it:
-   "Lock held by <agent> (<method> on <branch>) since <since>".
+After producing the summary, bump the project-startup marker so the
+next run compares from now:
 
-2. **Actions required** from open PR-subtype and doc-subtype items
-   addressed in step 4.
-
-3. **New upstream work** affecting your tickets (extract from
-   `ticket_status`).
-
-4. **PR status changes** (from `ticket_status`).
-5. **New or stale assigned tickets** (from `ticket_status`).
-6. **Branch tidy candidates** (from `branch_tidy`).
-7. **Deferred decisions** (`deferred_decisions` from step 4 — open
-   `check` items oldest-first).
-
-8. **Open fix-subtype items** (from step 4 listing).
-9. **Mark activity** (`mark_activity.last_seen_at` plus any
-   non-routine comments noted).
-
-10. **Bug-hunt queue top three** (from `bug_hunt_next`).
-11. **Unset-subtype items** (from step 4 triage).
-12. **Consequences.** If `origin/main` is ahead of the `seen` tag
-    (`git log --oneline seen..origin/main` is non-empty), run `consequences`
-    to review and react to the new commits.
+```console
+python ~/.local/bin/project_startup_marker.py bump SPEM
+```
 
 If nothing significant changed, say so in one sentence.
 

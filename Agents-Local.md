@@ -1657,15 +1657,6 @@ walkthrough <method-name> [args...]
 Run a named method step by step, pausing after each step for observation and learning. Arguments are forwarded to the inner method. See `~/.local/bin/method-walkthrough.md`.
 
 ```text
-repodocs
-```
-
-Read or re-read the repository's core instruction documents in full (the
-personas, `AGENTS-LOCAL`, `ARCH`, `CONTRIBUTING`, and the bug-definition file).
-A context refresh after compaction or drift; distinct from the universal
-`boot`. See `tests-local/method-repodocs.md`.
-
-```text
 plan-session
 ```
 
