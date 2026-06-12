@@ -6,7 +6,7 @@
 
 ## Summary
 
-- Refactor items: 9
+- Refactor items: 7
 - Investigation items: 0
 - Bugs filed: 0
 - Tooling bugs filed: 0
@@ -73,27 +73,7 @@ Low error proneness for a display component. The dominant risks are DOM lifecycl
 
 ## Refactor items
 
-### 1. `setInterval` used where `setTimeout` is semantically correct
-
-**Location:** Lines 48-52 in the current file; originally lines 48-52.
-
-The tooltip hide delay should fire once, not repeatedly.
-
-**Recommended fix:** Replace with `setTimeout` and change `intId` type to `ReturnType<typeof setTimeout>`.
-
-**Status:** Fixed in PR #212.
-
-### 2. `super.connectedCallback()` called twice
-
-**Location:** Historical; originally lines 12 and 24.
-
-The second call was redundant.
-
-**Recommended fix:** Remove the second call.
-
-**Status:** Fixed in PR #212.
-
-### 3. Bound event listeners cannot be removed
+### 1. Bound event listeners cannot be removed
 
 **Location:** Lines 27-33.
 
@@ -101,7 +81,7 @@ Listeners are added with `this.handleCanvasHover.bind(this)`, creating a new fun
 
 **Recommended fix:** Store the bound reference in a field (for example, `#boundHoverHandler`) so it can be removed in a future `disconnectedCallback()`.
 
-### 4. DOM elements recreated on every connection without guard
+### 2. DOM elements recreated on every connection without guard
 
 **Location:** Lines 12-26.
 
@@ -109,7 +89,7 @@ If the element is disconnected and reconnected, it appends a second set of spans
 
 **Recommended fix:** Guard with an early-return or check for existing children.
 
-### 5. Missing `disconnectedCallback`
+### 3. Missing `disconnectedCallback`
 
 **Location:** Not present — should override `MusicElement.disconnectedCallback()`.
 
@@ -121,7 +101,7 @@ No cleanup is performed when the element is removed from the DOM. Event listener
 2. Clear any pending timeout via `clearTimeout(this.intId)`.
 3. Optionally clear the output spans.
 
-### 6. Loose equality (`!=`) instead of strict (`!==`)
+### 4. Loose equality (`!=`) instead of strict (`!==`)
 
 **Location:** Line 43.
 
@@ -131,7 +111,7 @@ if (pos.part != "all") {
 
 **Recommended fix:** Use `!==` for type-safe comparison.
 
-### 7. `config.parts` access without bounds check
+### 5. `config.parts` access without bounds check
 
 **Location:** Line 44.
 
@@ -143,7 +123,7 @@ If `pos.part` is outside the array bounds, `textContent` is set to `"undefined"`
 
 **Recommended fix:** Add a bounds check or use a lookup with a fallback.
 
-### 8. Old-style `const self = this` closure
+### 6. Old-style `const self = this` closure
 
 **Location:** Lines 49-51.
 
@@ -162,7 +142,7 @@ this.intId = setTimeout(() => {
 }, 1500);
 ```
 
-### 9. Global canvas query attaches to every `music-canvas`
+### 7. Global canvas query attaches to every `music-canvas`
 
 **Location:** Line 27.
 
@@ -173,6 +153,11 @@ const canvi = document.querySelectorAll("music-canvas");
 The watcher listens for hover events on every `<music-canvas>` in the document. The application currently instantiates one canvas, but a second canvas would cause duplicate hover events on a single watcher.
 
 **Recommended fix:** Either pass the target canvas explicitly, listen only on the canvas associated with this watcher, or use event delegation from a known parent.
+
+## Resolved refactor items
+
+- `setInterval` used where `setTimeout` is semantically correct — fixed in PR #212.
+- `super.connectedCallback()` called twice — fixed in PR #212.
 
 ## Investigation items
 
