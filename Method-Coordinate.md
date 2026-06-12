@@ -149,7 +149,7 @@ From real coordination failures and wins:
   session-tailing tools truncate by default, and the operative bit — a caveat, a
   recommendation, the fourth point after the third — usually sits in the tail they
   drop. Following up on the truncated version is how a coordinator ships a half-right
-  decision. (The response you're acting on — not everything every agent has ever said.)
+  decision. (The response you're acting on — not everything every agent has ever said.) And when collecting a hand-back, never set your *own* cap: a small `--responses`/`--tail N`, or a `| tail`, drops the load-bearing tail — the conclusion you are about to act on — at the worst possible moment. Read the hand-back in full.
 - **Your value-add is interpretation against the goal, not relay or re-checking.**
   The human can read the agent's output too; what only the coordinator adds is
   reading it and saying how it moves what we are trying to achieve. Lead with that.

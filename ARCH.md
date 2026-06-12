@@ -265,7 +265,11 @@ The local tooling has two organising axes. **Functional groups** (vertical) foll
   Six agents operate across dedicated worktrees: **CLAUDE**
   (`spem-claude`), **KIMI** (`spem-kimi`), **COPILOT**
   (`spem-copilot`), **VERA** (`spem-vera`), **TELE**
-  (`spem-tele`), and **ZIMI** (`spem-zimi`). See `~/.local/share/agents/capabilities.json` for the
+  (`spem-tele`), and **ZIMI** (`spem-zimi`). A seventh lock identity,
+  **COORD**, is a CLAUDE instance that claims the lock under a distinct
+  name so a second CLAUDE cannot auto-evict the first; it has no
+  worktree, boot, handover, or capabilities beyond CLAUDE's, and
+  resolves to the claude session format. See `~/.local/share/agents/capabilities.json` for the
   per-agent capability matrix. Each worktree is isolated; each agent
   rests detached at `origin/main` between methods (boot repoints it). Coordination is via the
   workspace lock and the method files. TELE is already live
@@ -585,6 +589,7 @@ Both methods are built on two shared scripts:
   mapping, which is what lets `--agent KIMI` / `--agent ZIMI` resolve to
   distinct sessions; names are matched case-insensitively so `--agent kimi`
   is the KIMI identity, not a format-wide most-recent fallback.
+
 - Copilot: `%APPDATA%\Code\User\workspaceStorage\<workspace-hash>\GitHub.copilot-chat\transcripts\<uuid>.jsonl`.
   For the `spem-copilot` worktree the hash is `82d121a7285a832a3e25fa22306ef28b`
   (the pre-restructure multi-root `Spem.code-workspace` was

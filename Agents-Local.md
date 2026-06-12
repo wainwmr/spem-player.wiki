@@ -771,6 +771,7 @@ Agents must:
 - **Recognise it.** Never treat a `stop!`-held PR or ticket as ready,
   never mis-set its state, and never "tidy" it (for example, by moving
   it to Review or closing it).
+
 - **Never add or remove `stop!`.** Only a dispatch that explicitly
   instructs the agent to do so authorises this. Do not infer it from
   context or conversation.
@@ -822,7 +823,7 @@ The agent must not write "a separate ticket should cover X" or equivalent breadc
 When posting content where authorship may be unclear — GitHub issue or PR
 comments, ticket bodies, board notes, generated documents — sign at the end
 with a blank line followed by `- Kimi`, `- Claude`, `- Copilot`, `- Zimi`, `- Vera`, or `- Tele` (whichever
-agent you are).
+agent you are). COORD is a CLAUDE lock identity and signs as `- Claude`.
 
 Systematic enforcement points:
 
@@ -946,7 +947,8 @@ on, and stays the path for the **non-edit** shared mutations — a push to
 ### Agent placeholder
 
 `<AGENT>` is a literal placeholder throughout method files and command
-lines. Replace it with the running agent's identifier (e.g. `KIMI`). An
+lines. Replace it with the running agent's identifier (e.g. `KIMI`; use
+`COORD` when a CLAUDE instance is coordinating under that lock identity). An
 agent that does not know its own name must stop and ask before proceeding.
 
 ### Claim a lock
@@ -974,8 +976,13 @@ last release across all agents (the workspace-FREE-at-rest invariant
 check), and the agent's personal delta since its own last release
 (resume-point check).
 
-On timeout the claim removes its own queue entry. Report to the user
-and ask before retrying.
+On timeout the claim removes its own queue entry. **Re-claim and keep
+waiting — a peer holding the lock past one timeout window is normal
+multi-agent operation, not an incident.** Re-queue by default; the queue
+moves because holds are short by construction. Escalate to the user only
+on evidence the holder is genuinely dead (a crashed process), never on
+the mere fact of a timeout — "report and ask" is not "give up after one
+cycle".
 
 ### After an `err=True` on claim
 
@@ -1257,8 +1264,17 @@ nudge, not a force:
 
 Productivity is maximised by short holds. Most holds are seconds to a
 few minutes, much less than a typical work session. There is no
-auto-yield: the pressure line is the nudge to wrap up the current hold
-and release, or to run `pause-work` if the hold will run long.
+auto-yield: the pressure line is the nudge.
+
+**If a peer is queued and you are still reading, designing, or drafting,
+you are already hogging — release now.** A read or a draft needs no lock
+(do it lock-free; see `apply-shared` and § Workspace coordination).
+"Wrap up reasonably" is the failure mode that produced a 15-minute hold
+while a peer waited: there is nothing to wrap up, because you should not
+have held the lock to think. Release, finish the thinking lock-free, and
+re-claim only for the next sub-second write. Only a genuine mutation
+mid-flight (a push, a long `ci` run) is worth finishing or handing over
+with `pause-work`; never a read.
 
 **Automatic surfacing in helper scripts.** Agent-facing helper scripts
 (`gh_project_helper.py`, `workbench.py`, `sync_tools.py`,
@@ -1503,6 +1519,16 @@ work <issue-number>
 
 Start work on a ticket. See `tests-local/method-work.md`. After committing,
 hands to `publish`.
+
+```text
+metawork <item-number>
+```
+
+Implement a Workbench Meta item whose edits land in shared local tooling
+(`scripts/`, method files, `AGENTS-LOCAL`, `ARCH`, `~/.local/bin/`). The lock
+model is the inverse of `work`'s: read and draft lock-free, then write via
+`apply-shared` bursts (a short claim-late/release-early only for a push or board
+move). See `tests-local/method-metawork.md`.
 
 ```text
 pause work
@@ -1829,6 +1855,7 @@ The methods standardise common activities. Match the activity, not the wording:
 - About to create a board ticket → `ticket`
 - About to specify a ticket → `specify`
 - About to edit tracked source or create a branch → `work`
+- About to implement a Meta item or edit shared local tooling (`scripts/`, method files, `AGENTS-LOCAL`, `ARCH`) → `metawork`
 - About to open or update a PR → `publish`
 
 If the next action touches tracked source or mutates shared state and you cannot name the method, stop and ask.
@@ -1859,6 +1886,7 @@ for Windows-specific operations only when Bash cannot do the job.
 - `subprocess.run(..., text=True)` on Windows defaults to `cp1252`. Always pass
   an explicit `encoding=` parameter. See the user skill for the `utf-8` vs
   `utf-8-sig` mapping.
+
 - Do not pipe `update_wiki.py` or `sync_tools.py` through `tail` / `grep` /
   `head`, and do not background them: the pipe makes the shell (and the
   harness's exit code) see the filter's exit — `0` — not the script's, so a
