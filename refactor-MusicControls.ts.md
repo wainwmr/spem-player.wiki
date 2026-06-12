@@ -86,7 +86,7 @@ Import sites:
 2. `.bind(this)` listeners at lines 113, 117, 121, and 143 create new function references that cannot be removed without storing them. This is the same pattern found in `MusicCanvas.ts`.
 3. `self` variable at line 266 in `play()` is unnecessary — the inner `loop` function can be an arrow function.
 4. `var expectedBar`, `var expectedChoir`, `var expectedPart` at lines 5-7 in `controls.test.ts` should be `let`.
-5. No-op assertion at line 151 in `controls.test.ts`: `expect((event as CustomEvent).detail).not.toBeNull;` — missing `()`.
+5. No-op assertion at line 151 in `controls.test.ts`: `expect((event as CustomEvent).detail).not.toBeNull;` — missing `()`. **Fixed in [#541](https://github.com/wainwmr/spem-player/issues/541)** (same defect as refactor-controls.test.ts.md item 1).
 
 ## Refactor items
 
@@ -94,7 +94,7 @@ Import sites:
 2. Store bound listener references as private fields (or convert to arrow function properties) so they can be removed
 3. Replace `self` closure in `play()` with an arrow function
 4. Replace `var` with `let` in `controls.test.ts`
-5. Fix no-op assertion at line 151 in `controls.test.ts`
+5. Fix no-op assertion at line 151 in `controls.test.ts` — **Fixed in [#541](https://github.com/wainwmr/spem-player/issues/541)**
 
 6. `connectedCallback` reads `barCount` global before `MusicCanvas` init completes
 

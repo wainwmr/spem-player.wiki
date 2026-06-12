@@ -1,12 +1,12 @@
 - **Generated:** 2026-06-11 02:00 UTC
-- **Updated:** 2026-06-11
-- **Commit:** `8243cfd`
+- **Updated:** 2026-06-12
+- **Commit:** `2b675e6`
 - **Scope:** `lilypond/build/postprocessSvg.mjs`
-- **Target file hash:** `9ec3593e`
+- **Target file hash:** `d7d61918a0d243c56e98f669e464ced2ea41efe25f744138946860933f0159cc`
 
 ## Summary
 
-- Refactor items: 12
+- Refactor items: 14
 - Investigation items: 1
 - Bugs filed: 3
 - Tooling bugs filed: 1
@@ -32,9 +32,9 @@ Consumption path:
 
 ## Code character
 
-The script is procedural and concise (291 lines). It uses `@xmldom/xmldom` for SVG DOM manipulation and hand-rolled regex for LilyPond parsing. The code handles both module import and CLI execution via an `import.meta.url` guard.
+The script is procedural and concise (291 lines). It uses `@xmldom/xmldom` for SVG DOM manipulation and hand-rolled regex for LilyPond parsing. The code handles both module import and CLI execution via an exported `isMainModule(argv1, importMetaUrl)` guard (extracted in #555). The CLI parser now rejects unknown options and surplus positionals (exit 1), and `postprocessSvg.d.mts` declares `isMainModule`.
 
-Emotional indicators: none. The code is straightforward but contains fragility points around regex assumptions, hardcoded paths, DOM edge cases, and the broken entry point guard.
+Emotional indicators: none. The code is straightforward but contains fragility points around regex assumptions, hardcoded paths, and DOM edge cases. The entry-point guard (formerly broken) was fixed in #555.
 
 ## Markers and attack vectors
 
@@ -53,13 +53,12 @@ Attack vectors identified from static analysis:
 
 ## Test coverage
 
-Two Vitest test files: `lilypond/test/postprocessSvg.test.ts` (2 tests) and `lilypond/test/postprocessSvgDedup.test.ts` (8 tests).
+Three Vitest test files: `lilypond/test/postprocessSvg.test.ts` (2 tests), `lilypond/test/postprocessSvgDedup.test.ts` (8 tests), and `lilypond/test/postprocessSvg.cli.integration.test.ts` (12 tests, added by #555 — 5 in-process `isMainModule` unit tests including the relative-`argv1` #555 discriminator; 7 spawn tests: repro smoke, usage, bare/flag-valued `--spem`/`--words`, unknown option, surplus positional).
 
-Coverage: **84.24% statements, 66.23% branches, 87.5% functions, 84.32% lines**.
+Coverage: **84.24% statements, 66.23% branches, 87.5% functions, 84.32% lines** (pre-#555 figure; the `main()` CLI path is now reachable and covered).
 
 Untested branches:
 
-- `main()` CLI entry point (lines 263-286) — unreachable due to broken guard.
 - `wordsLyPath` default resolution when called with fewer than 3 arguments (line 174).
 - Missing or malformed input files.
 - OUP edition paths.
@@ -70,7 +69,7 @@ Untested branches:
 
 Categorisation:
 
-- Must: fix CLI entry point guard, missing-input error paths.
+- Must: ~~fix CLI entry point guard~~ (done in #555), missing-input error paths.
 - Should: namespace handling, XML declaration preservation, atomic file write.
 - Skip: integration tests requiring real LilyPond output.
 
@@ -84,14 +83,14 @@ No syntax errors. File encoding is UTF-8 with CRLF line terminators.
 
 New issues:
 
-- `new URL(process.argv[1], "file://")` produces incorrect URLs on Windows and with relative paths, making `main()` unreachable. Standard fix: `pathToFileURL(process.argv[1]).href`.
+- ~~`new URL(process.argv[1], "file://")` produces incorrect URLs on Windows and with relative paths, making `main()` unreachable.~~ **Fixed in [#555](https://github.com/wainwmr/spem-player/issues/555)** — replaced by the exported `isMainModule(argv1, importMetaUrl)` (ENOENT caught as not-main, other fs errors rethrown).
 - `DOMParser.parseFromString` does not throw on malformed input; returns a document with a `<parsererror>` element instead. The code does not check for this.
 - `XMLSerializer` may drop the XML declaration or alter formatting.
 
 ## Refactor items
 
-1. **Fix CLI entry point guard (line 289).**
-   Replace `new URL(process.argv[1], "file://")` with `pathToFileURL(process.argv[1])` so `main()` is reachable on Windows and with relative paths. Tracked as [#555](https://github.com/wainwmr/spem-player/issues/555).
+1. ~~**Fix CLI entry point guard (line 289).**
+   Replace `new URL(process.argv[1], "file://")` with `pathToFileURL(process.argv[1])` so `main()` is reachable on Windows and with relative paths.~~ **Fixed in [#555](https://github.com/wainwmr/spem-player/issues/555)** (merged 2b675e6): the guard was extracted as an exported `isMainModule(argv1, importMetaUrl)` — ENOENT caught as not-main, other errors rethrown — and the `main()` CLI path is now reachable and covered (see Test coverage).
 
 2. ~~**Remove shebang (line 1).**
    The `#!/usr/bin/env node` shebang causes Rolldown to fail when the file is imported as a module in tests. Fixed in PR [#360](https://github.com/wainwmr/spem-player/pull/360); shebang removed.~~
@@ -126,6 +125,12 @@ New issues:
 12. **Substring match for href detection (lines 209, 214).**
     `href.includes("spem words.ly")` and `href.includes("spem.ly:")` are substring checks that could match unintended hrefs. Use `endsWith` or a stricter regex for precise path matching.
 
+13. **`postprocessSvg.d.mts` type/JSDoc mismatch on `wordsLyPath` (Vera gate, #555).**
+    The declaration says `wordsLyPath?: string` while the JSDoc says `string | null`. Align the declaration with the documented nullable type.
+
+14. **`isMainModule` JSDoc slightly overclaims (Vera gate, #555).**
+    The "never crash the importer" clause is not strictly true — non-ENOENT fs errors rethrow by design. Reword to "ENOENT is treated as not-main; other fs errors propagate".
+
 ## Investigation items
 
 1. **Does `XMLSerializer` alter SVG formatting?**
@@ -147,7 +152,7 @@ New issues:
 - [#349](https://github.com/wainwmr/spem-player/issues/349) — (closed — completed) Restore deduplicate_paths test coverage missed by #336 build-to-JS port. Fixed in PR [#360](https://github.com/wainwmr/spem-player/pull/360).
 - [#355](https://github.com/wainwmr/spem-player/issues/355) — (closed — completed) postprocessSvg.mjs shebang breaks Vitest import. Fixed in PR [#360](https://github.com/wainwmr/spem-player/pull/360).
 - [#356](https://github.com/wainwmr/spem-player/issues/356): postprocessSvg.mjs crashes on malformed anchor href via unprotected decodeURIComponent (Todo)
-- [#555](https://github.com/wainwmr/spem-player/issues/555): postprocessSvg.mjs CLI entry point silently fails on Windows and relative paths (Todo)
+- [#555](https://github.com/wainwmr/spem-player/issues/555) — (closed — completed) postprocessSvg.mjs CLI entry point silently fails on Windows and relative paths (merged 2b675e6; refactor item 1). Vera cycle 1: 13 findings, 11 addressed (incl. `doc/CI.md` + `doc/TESTING.md` corrections shipped in the PR), 1 deferred to rrs (tsconfig include gap, buildScores guard ENOENT — both done pre-merge), 1 rejected; pass 2 clean. Original report: [#555 comment](https://github.com/wainwmr/spem-player/issues/555#issuecomment-4676979901); final synthesis: [#555 comment](https://github.com/wainwmr/spem-player/issues/555#issuecomment-4677059161).
 - Item [#135](https://github.com/wainwright1000/spem-tools/issues/135) — (closed — completed) Default words path in postprocessSvg.py contains a space — may break on some platforms. False positive: Python file ported to JS in PR #336; Node.js handles spaces correctly on all platforms.
 - Item [#136](https://github.com/wainwright1000/spem-tools/issues/136): needsRebuild ignores postprocessSvg.py changes (Todo)
 - Item [#137](https://github.com/wainwright1000/spem-tools/issues/137): needsRebuild may reuse stale SVG if a previous LilyPond run failed silently (Todo)

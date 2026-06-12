@@ -1,7 +1,8 @@
 # Refactor Report: CI/CD Workflows
 
 - **Generated:** 2026-06-08 13:09 UTC
-- **Commit:** 2f6aa2e
+- **Updated:** 2026-06-12
+- **Commit:** f72f115
 - **Scope:** `.github/workflows/*.yml`, `.github/dependabot.yml`, `.github/scripts/*.mjs`
 
 ## Group-level summary
@@ -26,7 +27,7 @@ The group comprises six workflow files, one Dependabot configuration, and one mo
 
 7. **`dependabot.yml`** — Dependabot configuration. Weekly npm updates (grouped) and monthly GitHub Actions updates.
 
-8. **`monitor-resources.mjs`** — Node.js script invoked by `monitor-resources.yml`. Queries Netlify and GitHub APIs, computes usage percentages, sends Telegram summary, opens a critical issue at 90% quota.
+8. **`monitor-resources.mjs`** — Node.js script invoked by `monitor-resources.yml`. Queries Netlify and GitHub APIs, computes usage percentages, sends Telegram summary, opens a critical issue at 90% quota. **Burn-rate status model landed in [#536](https://github.com/wainwmr/spem-player/issues/536)** (merged f72f115): `computeUsageStatus` does the minutes-to-percentage conversion once and projects from the unrounded percentage; `validatePeriod` guards the getters' alert path; `formatCriticalIssue` attributes the critical from `statusPct`; and `shouldSkipReport` combines the cross-service actual/projected maxima in one place. Two criticals from the Vera gate were fixed pre-merge; see the Vera reports on #536 for the full finding set. Follow-on: [#553](https://github.com/wainwmr/spem-player/issues/553) (day-one projection damping, open — carries a NaN-routes addendum from this gate).
 
 Entry points: All workflows are event-driven (GitHub Actions triggers). The monitoring script is invoked only by its workflow. No local developer calls these files directly.
 
@@ -75,6 +76,8 @@ Entry points: All workflows are event-driven (GitHub Actions triggers). The moni
 - [#318](https://github.com/wainwmr/spem-player/issues/318) — (closed — completed) LilyPond install in Netlify preview workflow (the caching optimisation that landed in `netlify-preview.yml`).
 - [#421](https://github.com/wainwmr/spem-player/issues/421) — (closed — completed) Score cache key computation and validation (the logic now duplicated in `ci.yml` and `netlify-preview.yml`).
 - [#558](https://github.com/wainwmr/spem-player/issues/558) — lilypond/test-only PRs trigger no workflow (`ci.yml` ignores `lilypond/**`; `lilypond.yml` paths omit `lilypond/test/**`), so the required `test` check never runs and the PR cannot merge. Includes the `doc/CI.md` § test job correction.
+- [#536](https://github.com/wainwmr/spem-player/issues/536) — (closed — completed) monitor-resources burn-rate projection status model (merged f72f115; see file-inventory item 8).
+- [#553](https://github.com/wainwmr/spem-player/issues/553) — (Todo) monitor-resources: damp early-period burn-rate projections (avoid day-one false CRITICAL) — follow-on from #536.
 
 ## Staleness note (2026-06-11)
 

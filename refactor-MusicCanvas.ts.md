@@ -1,12 +1,12 @@
 - **Generated:** 2026-05-23 23:07 UTC
-- **Updated:** 2026-06-11
-- **Commit:** 8243cfd
+- **Updated:** 2026-06-12
+- **Commit:** c1b8746
 - **Scope:** src/ts/MusicCanvas.ts
-- **Target file hash:** 7e99e2e3c5bcf9318064c2b1aac8bf97b15a33ac2b9c7438571bd4b7a3bf6029
+- **Target file hash:** a132b020e3f2e4d2fbe705cb9242b3c2be3df1fd0491712f9ea03a810a9d316f
 
 ## Summary
 
-- Refactor items: 12
+- Refactor items: 16
 - Investigation items: 0
 - Bugs filed: 3
 - Audited: 2026-06-11
@@ -144,7 +144,12 @@ Import sites:
     time with a 0.01s threshold instead of `requestAnimationFrame` timing.
     Probe `probe-musiccanvas-shoulddraw-throttle.cjs` confirmed: at 120Hz,
     60 of 120 frames are dropped. Filed as board ticket
-    [#554](https://github.com/wainwmr/spem-player/issues/554).
+    [#554](https://github.com/wainwmr/spem-player/issues/554). **Fixed in
+    [#554](https://github.com/wainwmr/spem-player/issues/554)** (merged
+    c1b8746): the throttle and `oldTimeStamp` are removed entirely; the play
+    loop is the playback renderer (drawing every rAF tick), `setBar` draws only
+    when not playing, and `connectedCallback` restarts the play loop on
+    reconnect during playback.
 
 12. `getMousePos` (line 626) and `getTouchPos` (line 676) now both use
     `this.barCount` for bar mapping (fixed since prior audit), but
@@ -229,6 +234,26 @@ Import sites:
     valid outputs), but the gaps leave the invariants unguarded against
     future refactors. Item
     [#296](https://github.com/wainwright1000/spem-tools/issues/296).
+
+13. **Make timing state `#`-private (Vera 554-04).** `playLoopId`/`shimmerLoopId`
+    and the `fpsFrameCount`/`fpsLastTime`/`fpsValue` trio are public mutable
+    timing state with only private consumers — the same pattern as the deleted
+    `oldTimeStamp`. Make them `#`-private.
+
+14. **Touch handlers draw unconditionally during playback (Vera 554-21).** The
+    touch handlers draw on every gesture even while the play loop is already
+    rendering every frame — a per-gesture duplicate of the redundant-draw class
+    that the `setBar` guard removed in #554.
+
+15. **Connectedness check after `connectedCallback`'s await (Vera 554-24).** Add
+    `if (!this.isConnected) return;` after the await so the detached-element loop
+    revival is fixed for the play **and** shimmer restart branches together.
+
+16. **Restart the shimmer loop on reconnect-while-playing (Vera 554-25, TDA
+    variant).** The shimmer loop is not restarted on reconnect while playing, so
+    reconnect-then-pause leaves no draw loop (cosmetic: false-relation breathing
+    freezes). Consider "connected implies shimmer loop live": drop `!playing`
+    from the start guard, since the callback is already playing-aware.
 
 ## Investigation items
 
@@ -345,7 +370,7 @@ Import sites:
 - **[#298](https://github.com/wainwmr/spem-player/issues/298)** — Centre
   playhead on current note. Fixed in PR [#342](https://github.com/wainwmr/spem-player/pull/342); `#drawBarHighlight` now draws the vertical playhead at `(bar + 0.5) * barWidth` rather than the leading edge.
 - **[#419](https://github.com/wainwmr/spem-player/issues/419)** — MusicCanvas playhead during intro bar: hide to match score or keep visible? *(Todo, question label, assigned to Mark for perceptual decision)*. Split from #413 / PR #416 (Vera-413 finding #298-04).
-- **[#554](https://github.com/wainwmr/spem-player/issues/554)** — `MusicCanvas #shouldDraw` drops 50% of frames on 120Hz displays *(Todo)*. Filed during bug hunt 2026-06-11.
+- **[#554](https://github.com/wainwmr/spem-player/issues/554)** — (closed — completed) `MusicCanvas #shouldDraw` drops 50% of frames on 120Hz displays. Filed during bug hunt 2026-06-11; merged c1b8746 (static finding 11). VERA-554 Final Synthesis (cycle 1) on the ticket: 3 passes, 26 findings, 1 critical / 8 important all resolved; four deferred findings added as refactor items 13–16.
 - **[#203](https://github.com/wainwmr/spem-player/issues/203)** —
   disconnectedCallback leaves canvas listeners and breaks reconnect *(closed)*.
   Fixed in PR [#485](https://github.com/wainwmr/spem-player/pull/485).

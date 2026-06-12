@@ -1,10 +1,10 @@
 # Refactor Report: src/test/darkmode.test.ts
 
 - **Generated:** 2026-06-10 22:33 UTC
-- **Updated:** 2026-06-10 22:33 UTC
-- **Commit:** 8243cfd
+- **Updated:** 2026-06-12
+- **Commit:** c1ba558
 - **Scope:** src/test/darkmode.test.ts
-- **Target file hash:** db07d06e17d59a97a675affe1f031c1b3344303f46c8320c16efcc68b814a3fb
+- **Target file hash:** 226909c03c37c876b528ca3e417c5d20c2eed78ddf09ca28d6e70b215e24c071
 
 ## Summary
 
@@ -52,7 +52,7 @@ Invoked by `pnpm test:unit` and the full `pnpm test` suite. The file is one of f
 
 ## Refactor items
 
-1. **Test ordering dependency** (lines 71–85). Test 3 assumes test 2 has left `document.body` in light mode. Running test 3 in isolation fails. Filed as Ticket [#542](https://github.com/wainwmr/spem-player/issues/542).
+1. **Test ordering dependency** (lines 71–85). Test 3 assumes test 2 has left `document.body` in light mode. Running test 3 in isolation fails. Filed as Ticket [#542](https://github.com/wainwmr/spem-player/issues/542). **Fixed in [#542](https://github.com/wainwmr/spem-player/issues/542)** (merged c1ba558): a `beforeEach` now resets the body class and icon state, with a loud-fail throw if the fixture drifts; test 3 is self-contained; and the default-dark test asserts a load-time captured value so the reset cannot make it vacuous (Vera 542-01).
 
 2. **Dead `matchMedia` mock** (lines 7–14). The mock is copied into `darkmode.test.ts`, `feedback.test.ts`, `keyboard.test.ts`, and `setbar.test.ts`, but `index.ts` does not consult `window.matchMedia`. Already documented in `tests-local/architecture-test.md`; remove from all four files or extract shared setup so the dead code is not propagated.
 
@@ -64,4 +64,4 @@ None identified.
 
 ## Already tracked
 
-- Ticket [#542](https://github.com/wainwmr/spem-player/issues/542) — test ordering dependency in darkmode.test.ts.
+- [#542](https://github.com/wainwmr/spem-player/issues/542) — (closed — completed) test ordering dependency in darkmode.test.ts (merged c1ba558).

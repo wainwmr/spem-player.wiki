@@ -1,8 +1,8 @@
 - **Generated:** 2026-05-18 23:23 UTC
-- **Updated:** 2026-06-11
-- **Commit:** e660300
+- **Updated:** 2026-06-12
+- **Commit:** b22d616
 - **Scope:** src/test/controls.test.ts
-- **Target file hash:** a658e5fd2060a72f04da3048df6880c837f8c532
+- **Target file hash:** dd5e6b57642bcca797a464c172313c6b879a78aeab0f89f2b2fab87087a40ada
 
 ## File-level summary
 
@@ -77,7 +77,7 @@ expect((event as CustomEvent).detail).not.toBeNull;
 
 Missing call parentheses `()`. The expression evaluates the function reference, which is always truthy, so the assertion never fails regardless of the `detail` value.
 
-**Recommended fix:** add parentheses: `expect(...).not.toBeNull()`.
+**Recommended fix:** add parentheses: `expect(...).not.toBeNull()`. **Fixed in [#541](https://github.com/wainwmr/spem-player/issues/541)** — parentheses added; the assertion now genuinely checks `detail`.
 
 ### 2. `waitForEvent` uses module-level mutable globals
 
@@ -159,6 +159,6 @@ The bar input `max` is set to `String(barCount)`. If `barCount` is 138 (as `lily
 
 - [#115](https://github.com/wainwmr/spem-player/issues/115) — (closed — completed) Extract duplicated `waitForEvent` test helper to `src/test/helpers.ts`. Fixed in PR [#343](https://github.com/wainwmr/spem-player/pull/343).
 - Item [#121](https://github.com/wainwright1000/spem-tools/issues/121) — (closed — completed) Bar input clamps to 137 but bar 139 is valid (Workbench).
-- [#541](https://github.com/wainwmr/spem-player/issues/541) — (Review) No-op `toBeNull` assertion in `handleAudioStarted` (refactor item 1 above; fix on `andrew/541-fix-tobeNull-assertion`).
+- [#541](https://github.com/wainwmr/spem-player/issues/541) — (closed — completed) No-op `toBeNull` assertion in `handleAudioStarted` (refactor item 1 above; fixed on `andrew/541-fix-tobeNull-assertion`, merged as b22d616).
 - [#544](https://github.com/wainwmr/spem-player/issues/544) — (Todo) eslint: no-op expect guard disabled for test files — the lint barrier whose absence let item 1 survive (Vera 541-01).
 - [#545](https://github.com/wainwmr/spem-player/issues/545) — (Todo) Falsy-zero guards in `handleChange` silently skip choir/part/bar assertions when the expected value is 0 (Vera 541-02; same silent-no-op family as #541).

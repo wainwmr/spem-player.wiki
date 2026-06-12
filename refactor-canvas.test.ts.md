@@ -1,10 +1,10 @@
 # refactor-canvas.test.ts.md
 
 - **Generated:** 2026-05-18 17:08 UTC
-- **Updated:** 2026-06-11
-- **Commit:** 2f6aa2e
+- **Updated:** 2026-06-12
+- **Commit:** 37ed5c3
 - **Scope:** src/test/canvas.test.ts
-- **Target file hash:** 21bebc216a8245f08e884d83802ab5fad1b7ecf572376e074b8ef7120b97e9f3
+- **Target file hash:** b15fba0289aa66cd59d70f1d670e7df3e0e4890cb5260088b9d9565e81993928
 
 ## Summary
 
@@ -32,7 +32,6 @@ No markers in the test file. The source file `MusicCanvas.ts` contains three map
 Attack vectors:
 
 - Global state mutation (`dict`, `ranges`) in test teardown/setup.
-- Fragile `setTimeout` dependency in `beforeAll`.
 - Missing coverage for `disconnectedCallback`, `play()`, `#shouldDraw`, and `#init` early return.
 - No narrow-viewport click/touch tests despite known bug #204.
 
@@ -56,7 +55,7 @@ Branch coverage gaps (Must/Should/Skip):
 
 ## Call frequency
 
-Test file is invoked by `npm test`, `npm run coverage`, and CI pipeline. The `beforeAll` hook calls `processLilypond` (a parser-heavy initialisation) and waits 500ms for the custom element's `connectedCallback` to complete. This makes it one of the slower test files (~3s isolated, ~4.7s with coverage). Event listener tests dispatch `click`, `mousemove`, `touchstart`, `touchmove`, and `touchend` events via jsdom.
+Test file is invoked by `npm test`, `npm run coverage`, and CI pipeline. The `beforeAll` hook calls `processLilypond` (a parser-heavy initialisation); the former 500ms `setTimeout` wait was removed in [#517](https://github.com/wainwmr/spem-player/issues/517), so the hook no longer blocks and the file is correspondingly faster. Event listener tests dispatch `click`, `mousemove`, `touchstart`, `touchmove`, and `touchend` events via jsdom.
 
 ## Static analysis findings
 
@@ -65,13 +64,13 @@ None. File parses cleanly.
 ## Refactor items
 
 1. canvas.test.ts:14 `var canvas` — uses `var` instead of `let`.
-2. canvas.test.ts:12 `await new Promise((r) => setTimeout(r, 500))` — arbitrary 500ms delay in `beforeAll`. Probe (2026-06-09) proved all 24 tests pass with 0ms delay; the wait is dead weight. Remove entirely or replace with a deterministic wait for `connectedCallback` completion if a microtask is still needed.
+2. canvas.test.ts:12 `await new Promise((r) => setTimeout(r, 500))` — arbitrary 500ms delay in `beforeAll`. Probe (2026-06-09) proved all 24 tests pass with 0ms delay; the wait is dead weight. **Fixed in [#517](https://github.com/wainwmr/spem-player/issues/517)** — the wait is removed. The replacement carries an invariant comment (Vera 517-01): the `innerHTML` upgrade is synchronous (`[CEReactions]`) and `#init` has no awaits, so no microtask wait is needed; a genuinely async `#init` would break this and require restoring a deterministic wait.
 3. canvas.test.ts:40-47 `dict.splice(0)` / `push(...savedDict)` — mutates global `dict`/`ranges` directly; relies on Vitest module isolation. Use a sandboxed element or mock instead.
 4. canvas.test.ts:122-128 `seek()` forward test — weak assertions (`>= 0`, `<= barCount`) do not verify the seek actually finds a section change. Assert the exact expected bar.
 5. canvas.test.ts:28 vs :30 — inconsistent assertion style (`toBeNull()` vs `not.toBe(null)`).
 6. Extract duplicated `getBoundingClientRect` mock (used 10 times) into a test helper.
 
-7. canvas.test.ts:21 `console.log(canvas?.innerHTML)` — leftover debug output in test. Remove.
+7. canvas.test.ts:21 `console.log(canvas?.innerHTML)` — leftover debug output in test. **Fixed in [#517](https://github.com/wainwmr/spem-player/issues/517)** — removed.
 
 8. canvas.test.ts:31-37 `draw() early returns when dict/ranges are empty` — test name is misleading. The comment correctly notes it exercises the `!this.canvas` guard (element not in DOM), not the `ranges.length === 0` guard. Rename the test or add a dedicated test that exercises the `ranges.length === 0` branch with a canvas present.
 

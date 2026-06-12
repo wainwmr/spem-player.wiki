@@ -1,8 +1,8 @@
 - **Generated:** 2026-06-10 09:40 UTC
-- **Updated:** 2026-06-10 09:40 UTC
-- **Commit:** c2b5e59
+- **Updated:** 2026-06-12
+- **Commit:** f5cdca7
 - **Scope:** lilypond/build/buildScores.mjs
-- **Target file hash:** 664e5fce8f2d16b2645467b5f7fb09d518b493b3088c9d54e5508842b4802d4f
+- **Target file hash:** 4228aed5e079ebd71f14442f5532425a367b25386dcc26c6d3616b68eae877fa
 
 ## Summary
 
@@ -35,7 +35,7 @@ Small, procedural Node.js script (255 lines, 8.4 KB). Six pure functions (`parse
 
 Unit tests (`lilypond/test/buildScores.test.ts`): 15.47% statements, 10.76% branches, 15% functions, 12.08% lines. Covers only `parseArgs` and `buildPattern`.
 
-Integration tests (`lilypond/test/buildScores.integration.test.ts`): 15 tests, 14 pass, 1 fails on Windows. Covers full build cycle, mtime caching, notation isolation, directory creation, version checking, error handling, and postprocessor mtime invalidation. Core logic (`maxLyMtimeFor`, `needsRebuild`, `checkLilypond`, `compareVersions`) is exercised only through integration tests, not unit tests.
+Integration tests (`lilypond/test/buildScores.integration.test.ts`): full build cycle, mtime caching, notation isolation, directory creation, version checking, error handling, and postprocessor mtime invalidation. The Windows-only failure (and a flaky timeout) were **fixed in [#539](https://github.com/wainwmr/spem-player/issues/539)** (merged 7fe3191 / PR #550); the suite is now green on both platforms — see finding 4. Core logic (`maxLyMtimeFor`, `needsRebuild`, `checkLilypond`, `compareVersions`) is exercised only through integration tests, not unit tests.
 
 Untested branches (unit perspective):
 
@@ -57,13 +57,15 @@ Invoked manually during development and automatically in CI when `lilypond/src/`
 
 3. **Unused parameter in checkLilypond** (line 92). The `version` parameter is passed but never referenced inside the function. The caller passes the score edition name (`"Hugh Keyte"` or `"OUP"`) where a LilyPond version string was probably intended. Currently harmless because the parameter is ignored.
 
-4. **Failing integration test on Windows** (line 616-680 of `buildScores.integration.test.ts`). The test creates a failing fake lilypond as a Unix shell script only; on Windows the PATH lookup falls through to the original `lilypond.bat`, which succeeds, causing the assertion `expect(result2.status).not.toBe(0)` to fail.
+4. **Failing integration test on Windows** (line 616-680 of `buildScores.integration.test.ts`). The test creates a failing fake lilypond as a Unix shell script only; on Windows the PATH lookup falls through to the original `lilypond.bat`, which succeeds, causing the assertion `expect(result2.status).not.toBe(0)` to fail. **Fixed in [#539](https://github.com/wainwmr/spem-player/issues/539)** (merged 7fe3191 / PR #550): the failure fake is single-sourced through `_fake_lilypond.js` for both platforms, the `chmod` rethrow is platform-guarded at both sites, stderr provenance is pinned, and all spawn-heavy tests (including OUP) run at a 60s timeout. Cross-references from the verification: [#548](https://github.com/wainwmr/spem-player/issues/548) (`test:lilypond` glob broken on Windows — still open) and [#549](https://github.com/wainwmr/spem-player/issues/549) (`checkLilypond` discards error evidence — fixed, see finding 6).
 
 5. **Entry-point guard can throw ENOENT at module scope** (line 249-250). `realpathSync(process.argv[1])` runs unguarded at module evaluation; any context that imports this module while `argv[1]` is truthy but not an existing path (preload via `--import`, embedders, wrappers rewriting argv) crashes the importer with an unhandled ENOENT. Same exposure was fixed in `postprocessSvg.mjs` by #555's exported `isMainModule()` (ENOENT caught as not-main, other errors rethrown); reuse it here rather than duplicating the pattern.
 
+6. **checkLilypond now surfaces error evidence** (probe/version path). **Fixed in [#549](https://github.com/wainwmr/spem-player/issues/549)** (merged f5cdca7): on probe failure `checkLilypond` now reports `error.message` plus a status/signal line, and echoes raw stdout when the version banner cannot be parsed — previously all failure evidence was discarded.
+
 ## 7. Refactor items
 
-None identified.
+1. **`error.stdout` not printed in the catch path** (Vera gate finding 549-08, deferred). Node appends only stderr to `error.message`, so a wrapper that emits its diagnostic on stdout produces no evidence beyond the status line. Cheap fix: print `error.stdout` when non-empty. Testing it honestly needs a dual-platform (`.bat` + `.sh`) stdout-emitting fail-fake. Refactor bucket — no ticket.
 
 ## 8. Investigation items
 
@@ -73,3 +75,6 @@ None identified.
 
 - [#519](https://github.com/wainwmr/spem-player/issues/519) — compareVersions fails on pre-release LilyPond versions. (Todo)
 - [#521](https://github.com/wainwmr/spem-player/issues/521) — (closed — duplicate) Partial SVG not cleaned up on LilyPond build failure. (Todo)
+- [#539](https://github.com/wainwmr/spem-player/issues/539) — (closed — completed) buildScores integration test: two Windows-only defects (merged 7fe3191 / PR #550; finding 4).
+- [#549](https://github.com/wainwmr/spem-player/issues/549) — (closed — completed) checkLilypond discards error evidence (merged f5cdca7; finding 6).
+- [#548](https://github.com/wainwmr/spem-player/issues/548) — (Todo) test:lilypond script finds no test files on Windows (unquoted glob) — found during #539 verification.

@@ -1,10 +1,10 @@
 # refactor-lily.test.ts.md
 
 - **Generated:** 2026-05-18 16:07 UTC
-- **Updated:** 2026-06-10 11:35
-- **Commit:** 1f6b30c
+- **Updated:** 2026-06-12
+- **Commit:** 32ea49e
 - **Scope:** src/test/lily.test.ts
-- **Target file hash:** 54121425dd1d7b6e42579bf91f5d820a0be35bc0a42a219e065af99c106ec9d0
+- **Target file hash:** 4fc0816c89736102146478dfbf4651064ba05f6670b768f8b19b905c7972eba6
 
 ## Summary
 
@@ -53,7 +53,7 @@ Untested branches (categorized):
 
 ## Static analysis findings
 
-1. Line 77: `for (var p = 0; p < 1; p++)` checks only part 0 of each choir. The comment says "5 parts" but the loop iterates once. Parts 1-4 are never verified.
+1. Line 77: `for (var p = 0; p < 1; p++)` checks only part 0 of each choir. The comment says "5 parts" but the loop iterates once. Parts 1-4 are never verified. **Fixed in [#537](https://github.com/wainwmr/spem-player/issues/537)** (merged 32ea49e; Vera 537-01, folded into the spem.test.ts fix as the same truncated-loop defect).
 2. Lines 37, 55, 76, 77: `var` used where `const` or `let` would suffice.
 3. `setupLilypondParser` test previously asserted `dict.length === 0` and `ranges.length === 0`. These module-level mutable globals have been removed from `lily.ts` (PRs #105/#106); the assertion was updated accordingly.
 4. `noteToPitchClass` accidentals tests cover C, E, and B only. D, F, G, and A with accidentals are untested.
@@ -62,7 +62,7 @@ Untested branches (categorized):
 
 ## Refactor items
 
-1. Fix `processLilypond` range verification loop: change `p < 1` to `p < config.parts.length` (or `p < 5`).
+1. Fix `processLilypond` range verification loop: change `p < 1` to `p < config.parts.length` (or `p < 5`). **Fixed in [#537](https://github.com/wainwmr/spem-player/issues/537)** (merged 32ea49e; Vera 537-01).
 2. Add `noteToPitchClass` tests for accidentals on D, F, G, and A.
 3. Add `noteToPitchClass` test for invalid/null note name (defensive path).
 4. Add `detectFalseRelations` test for note pitch-class change during consecutive false relations (cover lily.ts:123-124). *(Probe confirmed 2026-06-10: the branch behaves correctly — when pitch class changes mid-span, the old location is closed and a new one opened.)*
