@@ -132,6 +132,7 @@ Every file in the repository belongs to a group with a canonical refactor report
 
 ### Build Scripts and Grammar
 
+- [scripts/*.py](refactor-scripts) — local helper scripts
 - [apply_board_status.py](refactor-apply_board_status.py)
 - [buildScores.mjs](refactor-buildScores.mjs)
 - [ly-grammar.ohm](refactor-ly-grammar.ohm)
