@@ -1,16 +1,16 @@
 # Refactor Report — SVG Icons
 
-- **Generated:** 2026-05-04 09:18 UTC
-- **Updated:** 2026-05-22 02:28
-- **Commit:** `603e9e9`
-- **Scope:** `src/icons/*.svg`, `public/master-icon.svg`, `src/svg/*.svg`
+- **Generated:** 2026-06-12 09:09 UTC
+- **Updated:** 2026-06-12 09:09 UTC
+- **Commit:** `22085b1`
+- **Scope:** `src/icons/*.svg`, `public/master-icon.svg`
 
 ## Summary
 
-- Refactor items: 6
+- Refactor items: 7
 - Investigation items: 0
 - Bugs filed: 0
-- Audited: 2026-05-29
+- Audited: 2026-06-12
 
 ## Group-level summary
 
