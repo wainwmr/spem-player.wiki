@@ -1,12 +1,21 @@
-- **Generated:** 2026-05-18 20:23 UTC
-- **Updated:** 2026-05-25
-- **Commit:** 3007812
+- **Generated:** 2026-06-12 17:48 UTC
+- **Updated:** 2026-06-12 17:48 UTC
+- **Commit:** 50f6e77
 - **Scope:** src/ts/config.ts
-- **Target file hash:** (regenerate after merge)
+- **Target file hash:** bf7e1b1d9bacc80b06eb719ad74f37ee4031dfbd33371fe173687c42d6afe607
+
+## Summary
+
+- Refactor items: 6
+- Investigation items: 1
+- Bugs filed: 0
+- Audited: 2026-06-12
 
 ## File-level summary
 
-`src/ts/config.ts` is a static configuration module exporting a single default object. It defines parts, score types, audio/SVG prefixes, recording metadata, choir display names, intro bar beat counts, bar-to-time mapping arrays for both recordings (ALC and CotE), and (since PR [#357](https://github.com/wainwmr/spem-player/pull/357)) the canonical `choirHues: number[]` array — 8 HSL hue values (0–360) for the choir colour system, previously duplicated in `common.ts`'s `defaultColors.choir` and in the `--color-c1`...`--color-c8` SCSS custom properties.
+`src/ts/config.ts` is a static configuration module exporting a single default object. It defines parts, score types, audio/SVG prefixes, recording metadata, choir display names, intro bar beat counts, bar-to-time mapping arrays for both recordings (ALC and CotE), and the canonical `choirHues: number[]` array — 8 HSL hue values (0–360) for the choir colour system.
+
+The file also imports `package.json` to expose the package version at runtime (`version: pkg.version`).
 
 **Architecture:**
 
@@ -26,17 +35,17 @@ No markers, no console output, no commented-out code, no dead code.
 - **Mapped markers:** None.
 - **Unmapped markers:** None.
 - **Placeholder:** None.
-- **Array length desynchronisation:** `barno[v]` and `bartime[v]` must have equal length for every recording `v`. Attack vector: edit one array without updating the other and observe `getBarFromTime` boundary errors.
+- **Array length desynchronisation:** `barno[v]` and `bartime[v]` must have equal length for every recording `v`. Attack vector: edit one array without updating the other and observe `getBarFromTime` boundary errors. `common.ts` validates this at module load, but `config.ts` itself does not.
 - **Cross-array desynchronisation:** `recording_label[v]` and `intro_beats[v]` must exist for every recording `v`. Attack vector: add a recording to `recording` without updating `recording_label` or `intro_beats` and observe undefined behaviour in UI labels or beat calculations.
-- **Monotonicity violation:** `barno[v]` and `bartime[v]` must be strictly increasing for every recording `v`. Attack vector: introduce a non-monotonic value and observe incorrect interpolation in `getBarFromTime` or `getTimeFromBar`.
-- **Implicit choir count:** `config.choirs[0].length` is used as the canonical choir count throughout the app. Attack vector: remove a choir name from `choirs[0]` but not `choirs[1]` and observe inconsistent behaviour between ALC and CotE.
-- **Missing type safety:** The export has no explicit type. Attack vector: rename a property and observe that TypeScript does not flag downstream consumers until runtime.
+- **Monotonicity violation:** `barno[v]` and `bartime[v]` must be strictly increasing for every recording `v`. Attack vector: introduce a non-monotonic value and observe incorrect interpolation in `getBarFromTime()` or `getTimeFromBar()`.
+- **Implicit choir count:** `config.choirs[0].length` is used as the canonical choir count throughout the app. There is no explicit `choirCount` property, and the relationship between ALC names (`choirs[0]`) and CotE names (`choirs[1]`) is not documented in code.
+- **Missing type safety:** The export has no explicit type annotation. TypeScript infers the type, which means renaming or removing a property will not be caught at the module boundary.
 
 ## Test coverage
 
 - **File:** `src/test/config.test.ts`
-- **Status:** 2 tests pass.
-- **Coverage:** `100% (0/0)` under Vitest 4 + `@vitest/coverage-v8 ^4.1.7` — the module contains no countable executable statements (only a static `export default { ... }` object literal), so the tool correctly reports 100% of zero. Earlier Vitest / coverage-v8 versions displayed `0%` instead; the upgrade made the display self-explanatory.
+- **Status:** 3 tests pass.
+- **Coverage:** `0%` under Vitest 4 + `@vitest/coverage-v8` for `config.ts`. The module contains only a static `export default { ... }` object literal, which v8 does not count as executable statements. This is being investigated in Item [#476](https://github.com/wainwright1000/spem-tools/issues/476).
 
 **Must test:**
 
@@ -55,7 +64,7 @@ No markers, no console output, no commented-out code, no dead code.
 
 ## Call frequency
 
-- Imported at module load time by `common.ts`, `lily.ts`, `MusicCanvas.ts`, `MusicScore.ts`, `MusicControls.ts`, `MusicElement.ts`, and `index.ts`.
+- Imported at module load time by `common.ts`, `lily.ts`, `MusicCanvas.ts`, `MusicCanvasWatcher.ts`, `MusicElement.ts`, `url.ts`, `MusicControls.ts`, and `index.ts`.
 - `barno` and `bartime` are read on every `getBarFromTime()` / `getTimeFromBar()` call during playback (typically 60 Hz).
 - `choirs`, `parts`, `recording`, `recording_label`, and `intro_beats` are read during component initialisation and user interactions.
 
@@ -65,25 +74,27 @@ None. No lint errors, no TypeScript errors.
 
 ## Refactor items
 
-### 1. No runtime validation of array parity
+### 1. No runtime validation of array parity in `config.ts`
 
-**Location:** Lines 17–27.
+**Location:** Lines 27–37.
 
-The `barno` and `bartime` arrays are manually maintained. A mismatch between the two arrays for any recording causes silent boundary errors in `getBarFromTime()` and `getTimeFromBar()`.
+The `barno` and `bartime` arrays are manually maintained. A mismatch between the two arrays for any recording causes silent boundary errors in `getBarFromTime()` and `getTimeFromBar()`. `common.ts` currently validates the parity at module load, but the invariant belongs in the config module or in a dedicated build-time check.
 
-**Recommended fix:** add a runtime guard (or a build-time assertion) that verifies `barno[v].length === bartime[v].length` for every recording.
+**Recommended fix:** add a runtime guard (or a build-time assertion) in `config.ts` that verifies `barno[v].length === bartime[v].length` for every recording.
 
 ### 2. `choirs` array structure is implicit
 
-**Location:** Lines 12–15.
+**Location:** Lines 15–18.
 
 `config.choirs[0].length` is used as the canonical choir count throughout the app. There is no explicit `choirCount` property, and the relationship between ALC names (`choirs[0]`) and CotE names (`choirs[1]`) is not documented in code.
 
 **Recommended fix:** add an explicit `choirCount` property, or validate at module load time that `choirs[0].length === choirs[1].length`.
 
+**Tracked:** Ticket [#504](https://github.com/wainwmr/spem-player/issues/504) is in progress to add a length-parity assertion.
+
 ### 3. No explicit type annotation
 
-**Location:** Line 4.
+**Location:** Line 6.
 
 The export is an anonymous object. TypeScript infers the type, which means renaming or removing a property will not be caught at the module boundary.
 
@@ -91,7 +102,7 @@ The export is an anonymous object. TypeScript infers the type, which means renam
 
 ### 4. No validation of `recording_label` or `intro_beats` against `recording`
 
-**Location:** Lines 10–11 and line 16.
+**Location:** Lines 13–14 and line 26.
 
 `recording_label` and `intro_beats` must have the same length as `recording`. A mismatch causes undefined behaviour in UI labels (`recording_label`) or incorrect beat calculations (`intro_beats`).
 
@@ -99,7 +110,7 @@ The export is an anonymous object. TypeScript infers the type, which means renam
 
 ### 5. No validation that `barno` and `bartime` are monotonically increasing
 
-**Location:** Lines 17–27.
+**Location:** Lines 27–37.
 
 `getBarFromTime()` and `getTimeFromBar()` in `common.ts` assume `barno` and `bartime` are strictly increasing. Non-monotonic values would produce negative or inverted tempo calculations, yielding incorrect bar or time values.
 
@@ -107,7 +118,7 @@ The export is an anonymous object. TypeScript infers the type, which means renam
 
 ### 6. `intro_beats` values are undocumented magic numbers
 
-**Location:** Line 16.
+**Location:** Line 26.
 
 `intro_beats: [2, 4]` has no inline documentation explaining what the values represent, how they relate to the first interval in `bartime`, or why ALC and CotE differ.
 
@@ -115,54 +126,28 @@ The export is an anonymous object. TypeScript infers the type, which means renam
 
 ## Investigation items
 
-### I1. HDSQTIME hardcodes ALC tempo for all recordings
+### I1. v8 coverage reports 0% for `config.ts` despite active tests
 
-**Location:** `src/ts/common.ts`, lines 79–82 (consumes `config.ts`).
+**Location:** `src/ts/config.ts` / `src/test/config.test.ts`.
 
-`HDSQTIME` is calculated from `config.bartime[0]` and `config.barno[0]` only (ALC). It is used in `toNum()` for rounding across the entire application. If CotE has a different overall tempo, `HDSQTIME` may be incorrect for CotE calculations.
+Vitest with `@vitest/coverage-v8` reports 0% statement, branch, function, and line coverage for `config.ts`, even though `src/test/config.test.ts` has three passing tests that directly assert on config values. The module contains only a static `export default { ... }` object literal; v8 does not count this as executable code.
 
-**Evidence needed:** verify whether CotE's total time (540s for 139 bars) and ALC's total time (512s for 139 bars) produce the same hemidemisemiquaver duration. If not, `toNum()` rounding may accumulate errors during CotE playback.
+**Evidence gathered:**
 
-**Related Workbench item:** #47 (Does `HDSQTIME` correctly handle all rounding scenarios?).
+- `src/test/config.test.ts` has 3 passing tests that read `config.parts`, `config.scores`, `config.audio_prefix`, `config.svg_prefix`, `config.recording`, `config.recording_label`, `config.choirs`, `config.intro_beats`, `config.barno`, `config.bartime`, and `config.version`.
+- Running `pnpm exec vitest run src/test/config.test.ts --coverage` reports `config.ts` at 0% across all coverage dimensions.
+- The coverage report itself says "All files 100%" because `config.ts` contributes zero countable statements.
 
-**Resolved 2026-05-27:** Refactor. The values are different (ALC: 0.0576;
-CotE hypothetical: 0.0607, ~5% apart) but the user-observable behaviour
-is identical given the coarseness of fractional bar inputs. HDSQTIME is
-only used inside `toNum()`'s snap-up edge (per the #47 investigation);
-the snap-up band differs between the two epsilons by `[0.9393, 0.9424)`,
-a 0.003-wide window. Alt-arrow fine-step granularity is 0.0625, so the
-user cannot produce a fractional value that lands inside that 0.003
-window. For floating-point safety (e.g. `getBarFromTime` returning
-`4.99999996`), both epsilons are large enough. The fix
-(recording-specific epsilon) is already captured in
-`wiki/refactor-common.ts.md` Refactor item 4. Tracked as Item
-[#130](https://github.com/wainwright1000/spem-tools/issues/130).
+**Decision needed:** is this a tooling limitation to accept, a coverage configuration issue, or should the config be restructured so v8 counts it?
 
-### I2. CotE sparse tempo mapping may reduce interpolation precision
-
-**Location:** `src/ts/config.ts`, lines 19–20 and 26–27.
-
-CotE has only 4 tempo entries (`[0, 1, 138, 139]`) versus ALC's 14. `getBarFromTime()` and `getTimeFromBar()` do linear interpolation between consecutive points. With fewer points, interpolation intervals are larger, which may reduce precision for seeking to intermediate bars.
-
-**Evidence needed:** compare `getTimeFromBar(65, 0)` (ALC, exact match at 234.3s) with `getTimeFromBar(65, 1)` (CotE, interpolated between 3.9s and 534.2s). The test expects 251.631s for CotE bar 65. Verify whether this level of precision is acceptable for user-visible audio sync.
-
-**Resolved 2026-05-27:** False positive. CotE's 4 anchor points are a
-deliberate model of a constant-tempo recording — the inline comment on both
-`barno[1]` and `bartime[1]` in `config.ts` (lines 26/33) explicitly asserts
-"CotE has regular tempo throughout". Under that assumption, linear
-interpolation between bar 1 and bar 138 is **exact**; adding more anchor
-points would not change any result. ALC's 14 anchor points reflect real
-rubato in that performance (tempo changes at bars 65, 75, 78, 86, 94, 107,
-120, 121, 122, 137); CotE has no such changes by design. No CotE
-audio-sync drift bug has been filed. The test expectation `251.631s` for
-`getTimeFromBar(65, 1)` is mathematically what constant-tempo interpolation
-between `(1, 3.9)` and `(138, 534.2)` yields at bar 65. Tracked as Item
-[#119](https://github.com/wainwright1000/spem-tools/issues/119).
+**Tracked:** Item [#476](https://github.com/wainwright1000/spem-tools/issues/476).
 
 ## Already tracked
 
 - [#101](https://github.com/wainwmr/spem-player/issues/101) — (closed — completed) Centralise choir hues in config.ts. Fixed in PR [#357](https://github.com/wainwmr/spem-player/pull/357); introduced `choirHues: number[]` as the single source of truth. Vera gate ran and surfaced a shared-reference aliasing bug that was also fixed in the same PR (Vera 101-01, 101-14).
 - [#104](https://github.com/wainwmr/spem-player/issues/104) — (closed — completed) `getBarFromTime` / `getTimeFromBar` tempo calculation may fail at boundaries if `bartime`/`barno` arrays are out of sync.
 - [#176](https://github.com/wainwmr/spem-player/issues/176) — (closed — completed) `getBarFromTime` and `getTimeFromBar` return 0 at final boundary, breaking audio sync at end of piece.
-- Item [#130](https://github.com/wainwright1000/spem-tools/issues/130) — (closed — completed) HDSQTIME hardcodes ALC tempo calculation for all recordings
-- Item [#119](https://github.com/wainwright1000/spem-tools/issues/119) — (closed — completed) CotE sparse tempo mapping may reduce interpolation precision
+- [#504](https://github.com/wainwmr/spem-player/issues/504) — (In Progress) config.choirs: add length-parity assertion.
+- Item [#130](https://github.com/wainwright1000/spem-tools/issues/130) — (closed — completed) HDSQTIME hardcodes ALC tempo calculation for all recordings.
+- Item [#119](https://github.com/wainwright1000/spem-tools/issues/119) — (closed — completed) CotE sparse tempo mapping may reduce interpolation precision.
+- Item [#476](https://github.com/wainwright1000/spem-tools/issues/476) — (Todo) Investigate v8 coverage 0% for config.ts despite active tests.
