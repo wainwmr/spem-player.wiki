@@ -482,6 +482,18 @@ before compaction?" that does not depend on the user looking at the UI
 widget and pasting a percentage. The other defences exist to restore or
 preserve context; this defence lets the agent decide *when* to invoke them.
 
+### Hand-back extraction
+
+`~/.local/bin/handback.py` prints an agent's complete last hand-back: its
+final spoken response(s) in full, bounded by one hand-back rather than the
+whole session. It exists because the coordinator truncates hand-backs to save
+context and so loses the operative tail (a verdict, a closing question); this
+reads one response uncapped but stays cheap. It reuses the same session stores
+and format detection as `recover_extract.py` and `context.py`, the third
+member of that read-only session-log trio, and lives in `~/.local/bin/`
+because the stores are cross-project. The operational flags are in
+`AGENTS-LOCAL.md` § Scripts in `~/.local/bin`.
+
 ### Agent context telemetry (the coordinator's peer view)
 
 `~/.local/bin/agent_context_poll.py` ("Matt") extends the per-agent probe above

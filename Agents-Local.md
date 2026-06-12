@@ -325,6 +325,25 @@ in this repo.
 
 - **Tests**: `~/.local/bin/test_context.py` (26 pytest cases).
 
+#### `~/.local/bin/handback.py`
+
+Print an agent's complete last hand-back: only its final spoken response(s),
+in full, bounded by one hand-back rather than the whole session. It exists
+because the coordinator keeps truncating hand-backs to save context and so
+loses the operative tail (a verdict, a closing question); this reads one
+response, uncapped, but stays cheap. Sibling of `context.py` and
+`recover_extract.py`: same session stores, one focused job.
+
+- **When to run**: collecting a peer's hand-back during coordination, where
+  the capped session-tailing tools would drop the load-bearing tail.
+
+- **Flags**: `--agent <name>` (resolves the newest session for that identity,
+  Kimi-family to `~/.kimi` wire logs, others to the `spem-<agent>` Claude log)
+  or `--session <path>`; `--last N` prints the last N responses (default 1).
+  The log format (claude or kimi) is inferred from the agent or the path.
+
+- **Tests**: `~/.local/bin/test_handback.py` (14 pytest cases).
+
 #### `~/.local/bin/compaction_check.py`
 
 Compaction detection helper for Copilot sessions. Stores a session secret and

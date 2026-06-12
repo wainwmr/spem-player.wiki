@@ -181,6 +181,16 @@ From real coordination failures and wins:
   done" is *actually* done (an agent's "I closed it" is a claim — verify it). It is
   how you catch the half-finished before it rots (it caught #445 "reported closed but
   wasn't").
+- **One agent per dispatch, and the same label in both places.** Every dispatch
+  names the single agent you have chosen; never offer an "any of X or Y" choice.
+  The flexible ones get mis-routed, by the human and by you. Make the chat label
+  match the `dispatches.md` H2 header verbatim, so the human's copy and the
+  logged copy are unmistakably the same dispatch for the same agent.
+- **Dispatch the writing; do not do it yourself.** A coordinator should not write
+  scripts or substantial prose; it dispatches them. Your context is the binding
+  constraint on how long you can coordinate, and your best work comes late, when
+  your accumulated context is richest. Spend it on judgement, not on keystrokes a
+  fresh agent can supply, then verify what comes back.
 
 ## Close out
 
