@@ -1,12 +1,12 @@
 - **Generated:** 2026-05-18 02:03 UTC
-- **Updated:** 2026-06-10 12:18 UTC
-- **Commit:** c0ceb75
-- **Target file hash:** c61bea68b88a82c6dd59fb2283e45d17e52287c8a421f72c79c6c60f876f7c23
+- **Updated:** 2026-06-13
+- **Commit:** c29df49
+- **Target file hash:** 5a6f952db4396a75b82b027a0b7f6fbb86768594d41af899779a400d36df602d
 - **Scope:** eslint.config.js
 
 ## File-level summary
 
-`eslint.config.js` (69 lines, 1716 bytes) is the ESLint flat configuration for the Spem Player codebase. It composes four base configs (`@eslint/js` recommended, `typescript-eslint` recommended, `eslint-config-prettier`) with project-specific overrides for two file groups: application source (`src/**/*.ts`, `*.ts`) and unit tests (`src/**/*.test.ts`). A final config object defines ignores for generated artefacts, dependencies, and build scripts.
+`eslint.config.js` (69 lines, 1716 bytes) is the ESLint flat configuration for the Spem Player codebase. It composes four base configs (`@eslint/js` recommended, `typescript-eslint` recommended, `eslint-config-prettier`) with project-specific overrides for two file groups: application source (`src/**/*.ts`, `*.ts`) and unit tests (`src/**/*.test.ts`). A final config object honours `.gitignore` via `includeIgnoreFile` (imported from the bundled `eslint/config`, not a separate dependency), so the manual `ignores` array lists only the non-gitignored paths (`lilypond/build/` and `.dependency-cruiser.cjs`, both tracked; `tests-local/` and `probes/`, local-only via `.git/info/exclude`); the redundant `dist/`/`node_modules/`/`coverage/`/`.netlify/` and `*.ohm-bundle.*` entries were removed (#509).
 
 The file is consumed by `eslint . --max-warnings 0` (via `npm run lint`) and is invoked as step 2 of the production build pipeline (`npm run build`). It is also read by the VS Code ESLint extension for real-time diagnostics.
 
