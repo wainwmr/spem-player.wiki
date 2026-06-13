@@ -1,17 +1,17 @@
 # Refactor Report: packages/pwa/src/test/score.test.ts
 
-- **Generated:** 2026-06-13 11:32 UTC
-- **Updated:** 2026-06-13 11:32 UTC
-- **Commit:** bb06304
+- **Generated:** 2026-06-13 19:26 UTC
+- **Updated:** 2026-06-13 19:26 UTC
+- **Commit:** 5b25a8c
 - **Scope:** packages/pwa/src/test/score.test.ts
 - **Target file hash:** 65762f8dafba2b805a95d1f7891e602a56d8c74ba796ca125aac57bdda09d023
 
 ## Summary
 
-- Refactor items: 5
+- Refactor items: 2
 - Investigation items: 2
 - Bugs filed: 0
-- Tooling bugs filed: 0
+- Tooling bugs filed: 2
 - Audited: 2026-06-13
 
 ## 1. File-level summary
@@ -35,10 +35,11 @@ Mapped markers:
 - #320 (closed) — `scoreClicked` routes intro-region clicks to bar 0 and pins the boundary at `bars[1]`.
 - #298 (closed) — centre playhead on current note; mask rect width tracks indicator width.
 - #115 (closed) — extracted duplicated `waitForEvent` helper to `packages/pwa/src/test/helpers.ts`.
+- #391 (closed) — cancel stale score loads on rapid choir switching.
 
 Unmapped markers / attack vectors:
 
-- `handleScoreLoaded` guards skip falsy expected values, so bar 0 and choir 0 assertions are effectively no-ops.
+- `handleScoreLoaded` guards skip falsy expected values, so bar 0 and choir 0 assertions are effectively no-ops. Probe `probes/probe-score-handle-loaded-guard.cjs` confirms wrong values pass undetected.
 - `elem.scrollTo = vi.fn()` is duplicated in every test.
 - The #391 stale-load test mutates `MusicScore.testSvgLoader` without a `finally` cleanup.
 - The fixture loader masks invalid `score-type` handling.
@@ -77,25 +78,16 @@ No syntax errors. File encoding is UTF-8 with LF line terminators. ESLint ignore
 
 Logic issues:
 
-- `handleScoreLoaded` (line 42-57) uses `if (expectedBar)`, `if (expectedChoir)`, and `if (expectedPart)` guards. Because every current `waitForEvent` call passes `0, null, 0`, the bar and choir assertions are skipped. The helper also contains the placeholder comment `// ... your logic ...`.
-- `MusicScore.testSvgLoader` is replaced in the #391 stale-load test (line 700-739) but is only restored at the end of the test; an early assertion failure would leak the custom loader.
+- `handleScoreLoaded` (lines 41-57) uses `if (expectedBar)`, `if (expectedChoir)`, and `if (expectedPart)` guards. Because every current `waitForEvent` call passes `0, null, 0`, the bar and choir assertions are skipped.
+- `MusicScore.testSvgLoader` is replaced in the #391 stale-load test (lines 700-739) but is only restored at the end of the test; an early assertion failure would leak the custom loader.
 
 ## 7. Refactor items
 
-1. **`handleScoreLoaded` assertion guards are wrong and the helper contains a placeholder comment.**
-   The `if (expectedBar)` guard skips `0`, which is the only value currently passed. Use `expectedBar !== null` or pass an options object, and remove the `// ... your logic ...` comment. Also consider converting the module-level `expected*` globals to parameters or closures (see Item [#270](https://github.com/wainwright1000/spem-tools/issues/270)).
-
-2. **`elem.scrollTo = vi.fn()` is repeated in every test.**
+1. **`elem.scrollTo = vi.fn()` is repeated in every test.**
    Move the mock into `beforeEach` and remove the 25 individual assignments.
 
-3. **Test name typos.**
-   "highligt" (line 310) and "highlited" (line 338) should be "highlight" and "highlighted".
-
-4. **Stale-load test does not reliably reset `MusicScore.testSvgLoader`.**
-   Wrap the test body in `try`/`finally` so the original loader is restored even if an assertion fails.
-
-5. **"Changing score type to a bad one works" is misleading.**
-   The test sets `score-type="frog"` but the fixture falls back to `"modern"`. Rename to reflect that it tests fixture fallback, or rewrite it to exercise production invalid-value handling.
+2. **Cross-file pattern `scrollTo = vi.fn()` is not documented.**
+   The mock is required because jsdom does not implement `HTMLElement.scrollTo()`. The pattern is currently local to `score.test.ts`; if it spreads to other custom-element tests, document it in `tests-local/architecture-test.md` or extract a shared helper.
 
 ## 8. Investigation items
 
@@ -109,4 +101,6 @@ Logic issues:
 - [#298](https://github.com/wainwmr/spem-player/issues/298) — (closed — completed) Centre playhead on current note.
 - [#320](https://github.com/wainwmr/spem-player/issues/320) — (closed — completed) scoreClicked intro-region routing.
 - [#391](https://github.com/wainwmr/spem-player/issues/391) — (closed — completed) Cancel stale score loads on rapid choir switching.
+- [#608](https://github.com/wainwmr/spem-player/issues/608) — (Todo) `handleScoreLoaded` assertions skip falsy expected values.
+- [#609](https://github.com/wainwmr/spem-player/issues/609) — (Todo) Stale-loader test leaks `MusicScore.testSvgLoader` on assertion failure.
 - Item [#270](https://github.com/wainwright1000/spem-tools/issues/270) — Redesign `waitForEvent` to closure-based expectations.
