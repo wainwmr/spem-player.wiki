@@ -82,7 +82,7 @@ None. Prior investigations resolved:
 
 - [#321](https://github.com/wainwmr/spem-player/issues/321) — (closed — completed) Restore fraction denominator parsing. Fixed in PR [#346](https://github.com/wainwmr/spem-player/pull/346); two new tests added: `fraction multiplier parses with denominator (#321)` (the bug case, `a4*3/4 -> 0.75`) and `fraction multiplier parses without denominator (#321 regression)` (regression guard for the integer path).
 - [#178](https://github.com/wainwmr/spem-player/issues/178) — (closed — completed) `processLilypond()` accumulates duplicate entries in `dict` on repeated calls.
-- [#170](https://github.com/wainwmr/spem-player/issues/170) — (Todo) Protect against grammar/switch divergence in Duration parsing.
+- [#170](https://github.com/wainwmr/spem-player/issues/170) — (closed — completed) Protect against grammar/switch divergence in Duration parsing.
 - [#105](https://github.com/wainwmr/spem-player/issues/105) — (closed — completed) `dict` global in `lily.ts` has vague name and opaque nested-array type.
 - [#106](https://github.com/wainwmr/spem-player/issues/106) — (closed — completed) `ranges` triple-nested array in `lily.ts` lacks semantic type.
 - [#107](https://github.com/wainwmr/spem-player/issues/107) — (closed — completed) `processLilypond()` mutates global variables instead of returning parsed data.

@@ -74,9 +74,9 @@ In `processLilypond()` (src/ts/lily.ts:353-354), the activeNotes tracking loop u
 
 ## 8. Already tracked
 
-- [#170](https://github.com/wainwmr/spem-player/issues/170) — Protect against grammar/switch divergence in Duration parsing
-- [#519](https://github.com/wainwmr/spem-player/issues/519) — compareVersions fails on pre-release LilyPond versions
-- [#539](https://github.com/wainwmr/spem-player/issues/539) — buildScores integration test: two Windows-only defects
-- [#287](https://github.com/wainwmr/spem-player/issues/287) — git-track grammar bundle artefacts
-- Item [#408](https://github.com/wainwright1000/spem-tools/issues/408) — Investigate command injection risk in buildScores.mjs execSync
-- Item [#410](https://github.com/wainwright1000/spem-tools/issues/410) — Verify DEFAULT_SPEM_PATH cwd safety in postprocessSvg
+- [#170](https://github.com/wainwmr/spem-player/issues/170) — (closed — completed) Protect against grammar/switch divergence in Duration parsing
+- [#519](https://github.com/wainwmr/spem-player/issues/519) — (closed — not_planned) compareVersions fails on pre-release LilyPond versions
+- [#539](https://github.com/wainwmr/spem-player/issues/539) — (closed — completed) buildScores integration test: two Windows-only defects
+- [#287](https://github.com/wainwmr/spem-player/issues/287) — (closed — completed) git-track grammar bundle artefacts
+- Item [#408](https://github.com/wainwright1000/spem-tools/issues/408) — (Todo) Investigate command injection risk in buildScores.mjs execSync
+- Item [#410](https://github.com/wainwright1000/spem-tools/issues/410) — (Todo) Verify DEFAULT_SPEM_PATH cwd safety in postprocessSvg

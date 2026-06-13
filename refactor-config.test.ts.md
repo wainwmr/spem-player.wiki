@@ -130,5 +130,5 @@ Tracked as Item [#476](https://github.com/wainwright1000/spem-tools/issues/476).
 
 - [#104](https://github.com/wainwmr/spem-player/issues/104) — (closed — completed) `getBarFromTime` / `getTimeFromBar` tempo calculation may fail at boundaries if `bartime`/`barno` arrays are out of sync.
 - [#176](https://github.com/wainwmr/spem-player/issues/176) — (closed — completed) `getBarFromTime` and `getTimeFromBar` return 0 at final boundary, breaking audio sync at end of piece.
-- [#504](https://github.com/wainwmr/spem-player/issues/504) — (In Progress) config.choirs: add length-parity assertion.
+- [#504](https://github.com/wainwmr/spem-player/issues/504) — (closed — not_planned) config.choirs: add length-parity assertion.
 - Item [#123](https://github.com/wainwright1000/spem-tools/issues/123) — (closed — completed) v8 coverage reports 0% on plain object literal exports; superseded by Item [#476](https://github.com/wainwright1000/spem-tools/issues/476).

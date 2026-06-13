@@ -73,7 +73,7 @@ Invoked manually during development and automatically in CI when `lilypond/src/`
 
 ## 9. Already tracked
 
-- [#519](https://github.com/wainwmr/spem-player/issues/519) — compareVersions fails on pre-release LilyPond versions. (Todo)
+- [#519](https://github.com/wainwmr/spem-player/issues/519) — (closed — not_planned) compareVersions fails on pre-release LilyPond versions. (Todo)
 - [#521](https://github.com/wainwmr/spem-player/issues/521) — (closed — duplicate) Partial SVG not cleaned up on LilyPond build failure. (Todo)
 - [#539](https://github.com/wainwmr/spem-player/issues/539) — (closed — completed) buildScores integration test: two Windows-only defects (merged 7fe3191 / PR #550; finding 4).
 - [#549](https://github.com/wainwmr/spem-player/issues/549) — (closed — completed) checkLilypond discards error evidence (merged f5cdca7; finding 6).

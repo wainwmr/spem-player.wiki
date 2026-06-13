@@ -142,7 +142,7 @@ Item [#131](https://github.com/wainwright1000/spem-tools/issues/131).
 
 ## Already tracked
 
-- [#509](https://github.com/wainwmr/spem-player/issues/509) — (Todo) eslint.config.js: honour .gitignore via includeIgnoreFile
+- [#509](https://github.com/wainwmr/spem-player/issues/509) — (closed — completed) eslint.config.js: honour .gitignore via includeIgnoreFile
 - [#544](https://github.com/wainwmr/spem-player/issues/544) — (closed — not_planned) eslint: no-op expect guard disabled for test files. Closed as tech debt under #483 / Epic #481; captured in refactor item 4 above.
 
 - Kimi

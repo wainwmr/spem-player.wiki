@@ -176,5 +176,5 @@ The bar input `max` is set to `String(barCount)`. If `barCount` is 138 (as `lily
 - [#115](https://github.com/wainwmr/spem-player/issues/115) — (closed — completed) Extract duplicated `waitForEvent` test helper to `src/test/helpers.ts`. Fixed in PR [#343](https://github.com/wainwmr/spem-player/pull/343).
 - Item [#121](https://github.com/wainwright1000/spem-tools/issues/121) — (closed — completed) Bar input clamps to 137 but bar 139 is valid (Workbench).
 - [#541](https://github.com/wainwmr/spem-player/issues/541) — (closed — completed) No-op `toBeNull` assertion in `handleAudioStarted` (refactor item 1 above; fixed on `andrew/541-fix-tobeNull-assertion`, merged as b22d616).
-- [#544](https://github.com/wainwmr/spem-player/issues/544) — (Todo) eslint: no-op expect guard disabled for test files — the lint barrier whose absence let item 1 survive (Vera 541-01).
+- [#544](https://github.com/wainwmr/spem-player/issues/544) — (closed — not_planned) eslint: no-op expect guard disabled for test files — the lint barrier whose absence let item 1 survive (Vera 541-01).
 - [#545](https://github.com/wainwmr/spem-player/issues/545) — (closed — not_planned) Falsy-zero guards in `handleChange` silently skip choir/part/bar assertions when the expected value is 0. Closed as tech debt under #483 / Epic #481; captured in refactor item 10 above.
