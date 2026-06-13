@@ -897,8 +897,8 @@ describes that area.
 
 - `.github/scripts/*` → `doc/CI.md`
 - `.github/dependabot.yml` → `doc/CI.md`
-- `lilypond/build/*`, `lilypond/src/**` → `doc/BUILD.md` (the score/SVG build,
-  relocated from `build/` and `src/lilypond/` by #474; `build/` no longer exists)
+- `packages/scores/build/*`, `packages/scores/src/**` → `doc/BUILD.md` (the score/SVG
+  build, moved to `packages/scores/` by #604)
 
 - `package.json` scripts → `doc/BUILD.md` and/or `doc/TESTING.md` (per the
   script changed)
@@ -907,7 +907,7 @@ describes that area.
 - `packages/pwa/tsconfig.json`, `.nvmrc` → `doc/BUILD.md` and `doc/CI.md`
 - `netlify.toml` → `doc/BUILD.md`
 - `packages/pwa/src/ohmjs/*.ohm` → `doc/BUILD.md`
-- `packages/pwa/src/test/*`, `lilypond/test/*`, `packages/pwa/playwright.config.ts`, `packages/pwa/e2e/*` → `doc/TESTING.md`
+- `packages/pwa/src/test/*`, `packages/scores/test/*`, `packages/pwa/playwright.config.ts`, `packages/pwa/e2e/*` → `doc/TESTING.md`
 - `packages/pwa/eslint.config.js`, prettier config → `doc/CONTRIBUTING.md` (code style)
 - branching / PR / commit / component conventions → `doc/CONTRIBUTING.md`
 
@@ -1370,7 +1370,7 @@ lock first. Only `temp/` is a real per-worktree directory, isolated to you.
 Locations, ranked:
 
 - **Tracked source directories** (`packages/pwa/src/`, `packages/pwa/e2e/`,
-  `lilypond/`, `doc/`, `packages/pwa/public/`) — real TDD work and feature edits. Live on your feature
+  `packages/scores/`, `doc/`, `packages/pwa/public/`) — real TDD work and feature edits. Live on your feature
   branch; `pause-work` commits them before any handover. Use these on a
   feature branch.
 

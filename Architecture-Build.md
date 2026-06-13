@@ -21,7 +21,7 @@ Production deploys and PR previews are handled by Netlify's native GitHub integr
 
 ### LilyPond stage
 
-Triggered on push/PR when `lilypond/src/` or `lilypond/build/` changes.
+Triggered on push/PR when `packages/scores/src/` or `packages/scores/build/` changes.
 
 - Installs LilyPond
 - Runs `npm run test:lilypond`
@@ -29,7 +29,7 @@ Triggered on push/PR when `lilypond/src/` or `lilypond/build/` changes.
 - Commits regenerated SVGs to `packages/pwa/src/scores/` with `[skip ci]`
 - Requires `permissions: contents: write`
 
-The SVG commit then triggers the app stage because `src/lilypond/` is excluded from Netlify's `ignore` filter.
+The SVG commit then triggers the app stage because `packages/scores/src/` is excluded from Netlify's `ignore` filter.
 
 ### App stage
 
@@ -50,7 +50,7 @@ All CI automation lives in `.github/workflows/*.yml`, `.github/dependabot.yml`, 
 ```text
 push/PR to main ──→ ci.yml (test job)
                            │
-                           └── lilypond.yml (on changes to lilypond/)
+                           └── scores-ci.yml (on changes to packages/scores/)
 
 PR opened/synchronised ──→ Netlify native build + preview
 
@@ -66,15 +66,15 @@ The primary CI workflow. Triggered on push to `main`, pull requests to `main`, a
 
 **`test` job** — required status check for branch protection. Runs `npm run check` (lint, format, type check, unused, deps), `npm run build`, and `npm run test:unit`. Uploads the `dist/` folder as a build artifact (retention: 1 day). Reports phase durations against soft budgets (unit tests < 120s, total measured phases < 360s). A budget breach emits a workflow warning annotation but does **not** fail the job.
 
-**Score SVG cache:** `ci.yml` computes a cache key via `lilypond/build/scoreCacheKey.mjs` and restores `src/scores` from `actions/cache`. On an exact-key hit, LilyPond installation and score generation are skipped entirely (~570s saved). There is no `restore_keys` fallback: a partial match would restore stale SVGs.
+**Score SVG cache:** `ci.yml` computes a cache key via `packages/scores/build/scoreCacheKey.mjs` and restores `src/scores` from `actions/cache`. On an exact-key hit, LilyPond installation and score generation are skipped entirely (~570s saved). There is no `restore_keys` fallback: a partial match would restore stale SVGs.
 
 ### `e2e.yml`
 
 End-to-end test workflow. Triggered on daily cron (02:00 UTC) and manual `workflow_dispatch`. Installs Playwright browser binaries, runs `npm run build`, then `npm run e2e`. On failure, uploads the Playwright HTML report as an artifact (retention: 7 days). Intentionally excluded from the PR gate because Playwright tests are slow and can flake on infrastructure issues.
 
-### `lilypond.yml`
+### `scores-ci.yml`
 
-LilyPond SVG regeneration workflow. Triggered on push/PR when `lilypond/src/` or `lilypond/build/` changes. Installs LilyPond, runs `npm run test:lilypond`, then `npm run build:scores`, and commits updated SVGs to `packages/pwa/src/scores/` with `[skip ci]`. Requires `permissions: contents: write`.
+LilyPond SVG regeneration workflow. Triggered on push/PR when `packages/scores/src/` or `packages/scores/build/` changes. Installs LilyPond, runs `npm run test:lilypond`, then `npm run build:scores`, and commits updated SVGs to `packages/pwa/src/scores/` with `[skip ci]`. Requires `permissions: contents: write`.
 
 ### Dependabot and auto-merge
 
@@ -103,12 +103,12 @@ Netlify configuration (`netlify.toml`):
 - Publish directory: `dist`
 - Deploy on push to `main` (production) and on PR (preview)
 - `ignore` filter skips builds when only excluded paths changed
-- `src/lilypond/` is intentionally excluded from the ignore list — `.ly` changes trigger the LilyPond workflow, which commits updated SVGs, and the SVG commit then triggers Netlify
+- `packages/scores/src/` is intentionally excluded from the ignore list — `.ly` changes trigger the LilyPond workflow, which commits updated SVGs, and the SVG commit then triggers Netlify
 
 Live site: [www.spemplayer.net](https://www.spemplayer.net)
 
 ## Known fragility
 
 - **SVG cache exact-match only** — `ci.yml` has no `restore_keys` fallback for the SVG cache. A partial cache hit would use stale SVGs and fail silently.
-- **LilyPond workflow permissions** — `lilypond.yml` requires `contents: write`. If the token scope is reduced, the SVG commit fails and the app stage builds with stale scores.
+- **LilyPond workflow permissions** — `scores-ci.yml` requires `contents: write`. If the token scope is reduced, the SVG commit fails and the app stage builds with stale scores.
 - **Netlify ignore list maintenance** — the `ignore` filter in `netlify.toml` must stay in sync with the actual source tree. New top-level directories that do not affect the app build should be added to the ignore list.

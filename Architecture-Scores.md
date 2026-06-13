@@ -12,9 +12,9 @@ For runtime LilyPond **parsing** (`lily.ts`) and the Ohm grammar, see [Architect
 
 ### Source to SVG
 
-The scores start as LilyPond source files in `lilypond/src/Hugh Keyte/` (active) and `lilypond/src/OUP/` (present but unused by the UI). The active build script is:
+The scores start as LilyPond source files in `packages/scores/src/Hugh Keyte/` (active) and `packages/scores/src/OUP/` (present but unused by the UI). The active build script is:
 
-- `lilypond/build/buildScores.mjs` — invoked via `npm run build:scores`; loops over all `.ly` files matching the selected notation, runs `lilypond --svg`, then post-processes each SVG with `lilypond/build/postprocessSvg.mjs`.
+- `packages/scores/build/buildScores.mjs` — invoked via `npm run build:scores`; loops over all `.ly` files matching the selected notation, runs `lilypond --svg`, then post-processes each SVG with `packages/scores/build/postprocessSvg.mjs`.
 
 SVGs are written to `packages/pwa/src/scores/Hugh Keyte/{early,modern}/`.
 
@@ -27,7 +27,7 @@ npm run build:scores -- --notation early
 
 Omitting either run leaves the other notation variant stale. A single `--choir` flag can target one choir if needed.
 
-**Post-processing pipeline** (`lilypond/build/postprocessSvg.mjs`):
+**Post-processing pipeline** (`packages/scores/build/postprocessSvg.mjs`):
 
 1. Parse point-and-click anchor `href`s to determine voice part; add `data-part="N"` to child elements.
 2. Unwrap anchors (move children to parent, remove `<a>` element).
@@ -38,7 +38,7 @@ Omitting either run leaves the other notation variant stale. A single `--choir` 
 
 ### Key LilyPond settings
 
-`lilypond/src/Hugh Keyte/layout.ly`:
+`packages/scores/src/Hugh Keyte/layout.ly`:
 
 - `page-breaking = #ly:one-line-breaking` — forces the entire score onto one long horizontal line
 - `paper-height = 110\mm` — fixed height
@@ -66,7 +66,7 @@ This changes how note heads are rendered in the SVG. Instead of `<path>` or `<po
 
 ### SVG generation command
 
-From `lilypond/build/buildScores.mjs`:
+From `packages/scores/build/buildScores.mjs`:
 
 ```javascript
 execSync(`lilypond --svg -o "packages/pwa/src/scores/${version}/${notation}/" "${ly}"`)
@@ -144,7 +144,7 @@ choirs: [
 
 The ALC recording uses 8 named groups (I A, I B, etc.). The CotE recording uses numbered choirs 1–8. The SVG files are named after the ALC convention. Each SVG contains 5 parts: Soprano, Alto, Tenor, Baritone, Bass.
 
-In the LilyPond source (`lilypond/src/Hugh Keyte/modern/Choir I A.ly`), the voices are defined in top-to-bottom order:
+In the LilyPond source (`packages/scores/src/Hugh Keyte/modern/Choir I A.ly`), the voices are defined in top-to-bottom order:
 
 1. Soprano (`\clef "treble"`)
 2. Alto (`\clef "treble"`)
@@ -258,7 +258,7 @@ The wiggle is caused by small variations in LilyPond's SVG output between choir 
 
 ## Lyric Files
 
-Lyrics are stored separately from notes in `lilypond/src/Hugh Keyte/spem words.ly` (2,730 lines) and `lilypond/src/OUP/spem words.ly` (2,562 lines).
+Lyrics are stored separately from notes in `packages/scores/src/Hugh Keyte/spem words.ly` (2,730 lines) and `packages/scores/src/OUP/spem words.ly` (2,562 lines).
 
 ### Structure
 

@@ -86,9 +86,9 @@ The generated bundle files are gitignored. They must be built before tests or de
 npm run build:scores
 ```
 
-Runs `lilypond/build/buildScores.mjs` (Node.js), which iterates over all `Choir*.ly` files under `lilypond/src/Hugh Keyte/` and invokes LilyPond to generate SVG scores. Then runs `lilypond/build/postprocessSvg.mjs` (Node.js), which annotates parts and strips `height` and `width` attributes from each generated SVG.
+Runs `packages/scores/build/buildScores.mjs` (Node.js), which iterates over all `Choir*.ly` files under `packages/scores/src/Hugh Keyte/` and invokes LilyPond to generate SVG scores. Then runs `packages/scores/build/postprocessSvg.mjs` (Node.js), which annotates parts and strips `height` and `width` attributes from each generated SVG.
 
-**Bug-hunt note:** `lilypond/build/postprocessSvg.mjs` applies structural transformations to LilyPond-generated SVG; it is a candidate for separate bug-hunt analysis under the Tooling area.
+**Bug-hunt note:** `packages/scores/build/postprocessSvg.mjs` applies structural transformations to LilyPond-generated SVG; it is a candidate for separate bug-hunt analysis under the Tooling area.
 
 ## Entry (packages/pwa/index.html)
 
