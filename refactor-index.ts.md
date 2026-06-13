@@ -1,16 +1,18 @@
-- **Generated:** 2026-05-23 23:22 UTC
-- **Updated:** 2026-06-12 00:44 UTC
-- **Commit:** 22085b1
+# Refactor Report — index.ts
+
+- **Generated:** 2026-06-13 10:09 UTC
+- **Updated:** 2026-06-13 10:09 UTC
+- **Commit:** bb06304
 - **Scope:** index.ts
 - **Target file hash:** d36cd43c57eeb80b10c98d66c94bff2bb34023d75739f6f13e5d314632cf1908
 
 ## Summary
 
-- Refactor items: 7
+- Refactor items: 8
 - Investigation items: 0
 - Bugs filed: 0
 - Tooling bugs filed: 0
-- Audited: 2026-06-12
+- Audited: 2026-06-13
 
 ## 1. File-level summary
 
@@ -20,11 +22,11 @@ Consumption path: imported by Vite as the entry module. Executed once per page l
 
 ## 2. Code character
 
-- Mixed `var` and `let`/`const` (lines 74, 163-169 use `var`)
+- Mixed `var` and `let`/`const` (line 74 uses `var` for `current`)
 - Inline TODO/BUG comments (lines 84-92) serve as an informal backlog
 - Event listener wiring in `init()` is dense and linear
 - State mutations are direct (`current.choir = c`) rather than via a reducer or store
-- `exportedForTesting` only covers feedback functions; core state management is untestable
+- `exportedForTesting` only covers feedback functions; core state management remains untestable as a unit
 
 ## 3. Markers and attack vectors
 
@@ -32,17 +34,16 @@ Mapped markers (already on board):
 
 - Line 87: "[Violation] Forced reflow while executing JavaScript took 36ms" → [#92](https://github.com/wainwmr/spem-player/issues/92)
 - Line 88: "build: minimse SVGs using <use> and <defs> elements" → [#268](https://github.com/wainwmr/spem-player/issues/268)
-- Line 91: "highlight part on score?" → [#96](https://github.com/wainwmr/spem-player/issues/96)
-- Line 92: "Add lyrics to footer" → [#97](https://github.com/wainwmr/spem-player/issues/97)
+- Line 90: "highlight part on score?" → [#96](https://github.com/wainwmr/spem-player/issues/96)
+- Line 91: "Add lyrics to footer" → [#97](https://github.com/wainwmr/spem-player/issues/97)
 
 Unmapped markers:
 
-- Line 86: "BUG: can scroll up and down a tiny bit in score"
-- Line 93: "BUG: loop() never finishes after playing to the end of spem"
 - Line 84: "TODO: Change dark mode to moon/sun icons"
 - Line 85: "TODO: Better font/graphic for Spem Player title"
-- Line 89: "TODO: build: generate SVG from lilypond as part of build process"
-- Line 90: "TODO: CMD-B to type in bar number"
+- Line 86: "BUG: can scroll up and down a tiny bit in score"
+- Line 89: "TODO: CMD-B to type in bar number"
+- Line 92: "BUG: loop() never finishes after playing to the end of spem"
 
 Attack vectors from unmapped markers and code review:
 
@@ -54,9 +55,9 @@ Attack vectors from unmapped markers and code review:
 
 ## 4. Test coverage
 
-`main.test.ts` covers only DOM presence assertions (2 tests, many commented-out stubs). Core functions (`setChoir`, `setPart`, `setBar`, `parseURL`, `keyboardTapped`) are not exported and have no unit tests.
+`main.test.ts` covers only DOM presence assertions (2 tests). Vitest with v8 coverage reports `index.ts` at 81.6% statements, 74.3% branches, 73.8% functions, 84.28% lines (project overall: 87.11% statements / 74.73% branches). Core functions (`setChoir`, `setPart`, `setBar`, `parseURL`, `keyboardTapped`) are not exported and have no direct unit tests.
 
-Coverage run on `main.test.ts` reports 0% for `index.ts` (the file is not instrumented because it is not imported by the test suite).
+Uncovered regions include `handleCanvasClick` (lines 526-530) and the feedback message Enter-key handler (lines 611-612).
 
 - Must: export core state functions for unit testing.
 - Should: add tests for `parseURL` with valid and invalid parameters.
@@ -82,6 +83,7 @@ Coverage run on `main.test.ts` reports 0% for `index.ts` (the file is not instru
 - `keyboardTapped` line 259: IME composition guard uses deprecated `e.keyCode === 229`.
 - `keyboardTapped` lines 272-273: `isPlainScrollKey` does not exclude `e.altKey`, so `Alt+Space`, `Alt+ArrowUp`, and `Alt+ArrowDown` are swallowed as plain scroll keys.
 - `init` lines 547-661: registers global and element listeners but never removes them; test re-imports risk duplicate listeners.
+- Anti-pattern screen W07 flagged `SCROLL_KEYS` and `REPEAT_EXEMPT_KEYS` as case-sensitive Set membership; this is a false positive because `KeyboardEvent.code` values are case-sensitive per DOM spec.
 
 ## 7. Refactor items
 
@@ -113,6 +115,7 @@ Board tickets:
 - [#402](https://github.com/wainwmr/spem-player/issues/402) (Todo) — Regression: audio ended fix from #98 accidentally reverted by PR #175
 - [#417](https://github.com/wainwmr/spem-player/issues/417) (Todo) — Holding ArrowUp or ArrowDown only changes choir once
 - [#570](https://github.com/wainwmr/spem-player/issues/570) (Todo) — Canvas tap triggers duplicate state updates from touchstart + touchend
+- [#595](https://github.com/wainwmr/spem-player/issues/595) (Todo) — Board quality bar: tighten the bug definition and welcome some tech debt
 
 Workbench items:
 
