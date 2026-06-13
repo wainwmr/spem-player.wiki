@@ -200,6 +200,13 @@ From real coordination failures and wins:
   diagnosis, until it is fixed** — "built the gadget" is not "fixed the problem"
   (apply-shared shipped-then-unused until #455 adopted it as the shared-edit default; the lock cluster diagnosed 2026-06-11).
 
+- **Externalise a decision the moment it's agreed.** A design or plan settled in
+  conversation is perishable; it dies at the next compaction. Write it to its home doc
+  (a plan, ARCH, the method) *as* it is agreed, not "later". The #483/#484 taxonomy
+  redesign was agreed 2026-06-12, never written down, and was lost for two days until it
+  was dug back out of a session log. ARCH's "externalise perishable context now" names
+  the principle; this is its trigger.
+
 - **Stocktake periodically.** When a busy run feels slippy — and before you wrap —
   audit the open items against the session's follow-ons and check that every "said
   done" is *actually* done (an agent's "I closed it" is a claim — verify it). It is
