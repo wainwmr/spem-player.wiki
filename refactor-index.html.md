@@ -2,7 +2,7 @@
 - **Updated:** 2026-06-11 16:20 UTC
 - **Commit:** f72f115
 - **Target file hash:** b8955eb89a36226320f467c18a9ea2d93e530acbeb5d57d676d38d7868c4200c
-- **Scope:** index.html
+- **Scope:** packages/pwa/index.html
 
 ## Summary
 
@@ -13,7 +13,7 @@
 
 ## File-level summary
 
-`index.html` (191 lines, 9031 bytes) is the single-page application shell for Spem Player. It defines the document structure, loads stylesheets and module scripts, hosts custom element tags, and contains static content including the help panel, feedback modal, and Netlify form markup.
+`packages/pwa/index.html` (191 lines, 9031 bytes) is the single-page application shell for Spem Player. It defines the document structure, loads stylesheets and module scripts, hosts custom element tags, and contains static content including the help panel, feedback modal, and Netlify form markup.
 
 The file is consumed by Vite during `npm run dev` and `npm run build`. The `html-version` Vite plugin replaces `%VERSION%`, `%YEAR%`, and `%BRANCH%` placeholders at build time. It is never invoked at runtime as a standalone file; the built `dist/index.html` is served by Netlify.
 
@@ -36,13 +36,13 @@ No markers (TODO, HACK, BUG). Comments are minimal; one line of commented-out co
 
 ## Test coverage
 
-- **File:** No direct test file exists for `index.html`.
+- **File:** No direct test file exists for `packages/pwa/index.html`.
 - **Coverage:** N/A (HTML files are excluded from coverage reporting).
 - **Status:** The file is exercised implicitly by Playwright e2e tests and by manual browser testing. There is no automated test that validates HTML structure, meta tags, or script loading order.
 
 ## Call frequency
 
-- `index.html` is served on every page load by Netlify.
+- `packages/pwa/index.html` is served on every page load by Netlify.
 - It is parsed by browsers on every user visit.
 - External scripts (Google Fonts, Google Analytics, Cloudflare, Buy Me a Coffee) are fetched on every visit (subject to caching).
 - It is not invoked by the application JavaScript at runtime.

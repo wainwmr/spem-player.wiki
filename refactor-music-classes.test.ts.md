@@ -1,7 +1,7 @@
 - **Generated:** 2026-06-11 18:26 UTC
 - **Updated:** 2026-06-11 18:26 UTC
 - **Commit:** f72f115
-- **Scope:** src/test/music-classes.test.ts
+- **Scope:** packages/pwa/src/test/music-classes.test.ts
 - **Target file hash:** 76a4785a0fe5b7325c34ce70eb8d6ae52d77a1a57412cd9586ac9cc03de9465b
 
 ## Summary
@@ -14,7 +14,7 @@
 
 ## File-level summary
 
-`src/test/music-classes.test.ts` is a unit test file for `music-classes.ts`, which defines the domain model classes used by the LilyPond parser: `Duration`, `Note`, `Rest`, `BarLine`, and `Command`. The test verifies constructor behaviour and `toString()` formatting.
+`packages/pwa/src/test/music-classes.test.ts` is a unit test file for `music-classes.ts`, which defines the domain model classes used by the LilyPond parser: `Duration`, `Note`, `Rest`, `BarLine`, and `Command`. The test verifies constructor behaviour and `toString()` formatting.
 
 Consumption path: executed by Vitest as part of `npm test`.
 

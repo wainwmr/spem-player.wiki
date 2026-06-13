@@ -1,7 +1,7 @@
 - **Generated:** 2026-05-23 23:07 UTC
 - **Updated:** 2026-06-12
 - **Commit:** c1b8746
-- **Scope:** src/ts/MusicCanvas.ts
+- **Scope:** packages/pwa/src/ts/MusicCanvas.ts
 - **Target file hash:** a132b020e3f2e4d2fbe705cb9242b3c2be3df1fd0491712f9ea03a810a9d316f
 
 ## Summary
@@ -13,13 +13,13 @@
 
 ## File-level summary
 
-`src/ts/MusicCanvas.ts` is a custom element (`music-canvas`) that renders a
+`packages/pwa/src/ts/MusicCanvas.ts` is a custom element (`music-canvas`) that renders a
 Canvas 2D overview of all 8 choirs by 5 voice parts across 140 bars. It displays
 singing ranges as coloured rectangles, animates pulses during playback, and
 handles mouse, touch, and wheel input. It consumes `dict`, `ranges`, `barCount`,
 and `frLocations` produced by `lily.ts`.
 
-Consumption path: instantiated by `index.ts`, rendered in the DOM between
+Consumption path: instantiated by `packages/pwa/index.ts`, rendered in the DOM between
 `music-score` and `music-controls`.
 
 ## Code character
@@ -86,7 +86,7 @@ Ctrl/Cmd). `processLilypond()` is called inside `#init()`; following PR [#376](h
 
 Import sites:
 
-- `index.ts`: queries `music-canvas`, attaches event listeners, calls
+- `packages/pwa/index.ts`: queries `music-canvas`, attaches event listeners, calls
   `setChoir`/`setPart`/`setBar`
 - `lily.test.ts`, `canvas.test.ts`, `controls.test.ts`: import
   `processLilypond` to populate globals
@@ -220,7 +220,7 @@ Import sites:
 11. **Introduce `DerivedPosition` type for `#getMousePos` and `#getTouchPos`.**
     After #327 merges, both methods will return numeric `part` values (never `"all"`).
     Their return type is currently the wide `Position` with `part: "all" | number`.
-    Introduce `DerivedPosition = Position & { part: number }` in `src/ts/common.ts`
+    Introduce `DerivedPosition = Position & { part: number }` in `packages/pwa/src/ts/common.ts`
     and narrow both method return types. This makes "derived positions are never
     'all'" a compile-time invariant. Blocked on board ticket
     [#327](https://github.com/wainwmr/spem-player/issues/327) (parked branch
@@ -282,7 +282,7 @@ Import sites:
    is called while already playing (confirmed by probe: 4 iterations vs 2 for
    single call). However, the only production caller is `setPlaying()`, which is
    triggered by `attributeChangedCallback` when the `playing` attribute changes
-   to `"true"`. The attribute is set from `index.ts` `handleAudioPlaying()`,
+   to `"true"`. The attribute is set from `packages/pwa/index.ts` `handleAudioPlaying()`,
    which fires only when `MusicControls` dispatches `music-controls-playing` —
    and `MusicControls.play()` has its own `#isLooping` guard that prevents
    re-entry. So duplicate loops are not reachable through normal UI interaction.
@@ -301,7 +301,7 @@ Import sites:
      return values within the valid ranges (choir 0-7, part 0-4 or `"all"`,
      bar 0-139), so `toNum()` would produce identical results.
    - The callers (`#canvasClicked()`, `#touchStarted()`) immediately fire
-     `music-canvas-click` / `music-canvas-touchstart`, which `index.ts`
+     `music-canvas-click` / `music-canvas-touchstart`, which `packages/pwa/index.ts`
      handles by calling `setChoir()` / `setPart()` / `setBar()` on global
      state and updating the canvas attributes. The canvas
      `attributeChangedCallback` then runs the setters, re-syncing internal
@@ -310,7 +310,7 @@ Import sites:
      `#touchMoved` no longer calls `#moveToPosition` — the reasoning in
      this section applies to click and touchstart only.)
    - `music-controls-changed` (the event bypassed by `#moveToPosition()`) has
-     no subscribers on the canvas element; the only listener in `index.ts` is
+     no subscribers on the canvas element; the only listener in `packages/pwa/index.ts` is
      attached to `controls`.
    - For click, no `draw()` occurs between `#moveToPosition()` and the setter
      re-sync. For touchstart, `draw()` is called after `#moveToPosition()`
@@ -341,13 +341,13 @@ Import sites:
 
 6. **Vera-deferred defensive hardening cluster (re #388).**
    Six pre-existing concerns surfaced during the Vera gate on [#388](https://github.com/wainwmr/spem-player/issues/388):
-   - No global error handler in `index.ts` (Refactor).
+   - No global error handler in `packages/pwa/index.ts` (Refactor).
    - `fireEvent` swallows listener exceptions (Refactor).
    - `changedTouches[0]` is safe (False positive — W3C guarantees non-empty for these events; #388 fixed the `targetTouches[0]` path).
    - Division-by-zero in `#getMousePos`/`#getTouchPos` if canvas height collapses to `<= 2 * canvasPadding` (Refactor).
    - No multi-touch policy statement in `#touchStarted` (Refactor).
    - `preventDefault()` called before `#getTouchPos`, suppressing scroll even if the getter throws (Refactor).
-   **Resolved 2026-05-30:** Mixed. Four Refactor items, one False positive, all with no current user-visible impact. Best addressed in a coordinated session touching MusicCanvas + MusicElement + index.ts together. Item [#290](https://github.com/wainwright1000/spem-tools/issues/290).
+   **Resolved 2026-05-30:** Mixed. Four Refactor items, one False positive, all with no current user-visible impact. Best addressed in a coordinated session touching MusicCanvas + MusicElement + packages/pwa/index.ts together. Item [#290](https://github.com/wainwright1000/spem-tools/issues/290).
 
 7. Extend canvas touch coverage — boundary, padding, multi-touch (re #327).
    Item [#296](https://github.com/wainwright1000/spem-tools/issues/296).

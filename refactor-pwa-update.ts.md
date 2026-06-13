@@ -1,7 +1,7 @@
 - **Generated:** 2026-06-09 17:55 UTC
 - **Updated:** 2026-06-10
 - **Commit:** 4a9c2d6
-- **Scope:** src/ts/pwa-update.ts
+- **Scope:** packages/pwa/src/ts/pwa-update.ts
 - **Target file hash:** 07d8aa1fa2b0c7b5156382c3f732e75b6f3e3b8646f0a10d22984bbf56e53d00
 
 ## Summary
@@ -13,14 +13,14 @@
 
 ## File-level summary
 
-`src/ts/pwa-update.ts` (37 lines) implements the PWA update prompt toast.
+`packages/pwa/src/ts/pwa-update.ts` (37 lines) implements the PWA update prompt toast.
 It imports `registerSW` from `virtual:pwa-register` (vite-plugin-pwa) and
 displays a dismissible toast when a new service worker is available.
 
 **Architecture:**
 
-- Side-effect module imported by `index.ts`.
-- Uses `registerSW` with `registerType: "prompt"` (configured in `vite.config.ts`).
+- Side-effect module imported by `packages/pwa/index.ts`.
+- Uses `registerSW` with `registerType: "prompt"` (configured in `packages/pwa/vite.config.ts`).
 - `showUpdateToast()` creates a DOM element with Refresh and Dismiss buttons.
 - Refresh calls `updateSW(true)` to accept the update and reload the page.
 - Dismiss removes the toast from the DOM; the user will be re-prompted on next
@@ -28,13 +28,13 @@ displays a dismissible toast when a new service worker is available.
 
 **Consumption path:**
 
-- `index.ts` → `import "./src/ts/pwa-update"` (side-effect import, evaluated
+- `packages/pwa/index.ts` → `import "./src/ts/pwa-update"` (side-effect import, evaluated
   at module load time).
 - `registerSW` runs immediately; `onNeedRefresh` may fire asynchronously when
   the service worker check completes.
 
 **Test-time note:** the build-time-only `virtual:pwa-register` import is now
-globally stubbed in the shared Vitest setup (`src/test/setup.ts`, PR
+globally stubbed in the shared Vitest setup (`packages/pwa/src/test/setup.ts`, PR
 [#540](https://github.com/wainwmr/spem-player/pull/540) for ticket
 [#530](https://github.com/wainwmr/spem-player/issues/530)), so suites that
 transitively import this module no longer crash under Vitest on Windows.
@@ -49,9 +49,9 @@ Low error proneness. The dominant risk categories are:
   discoverable by keyboard users.
 - **Defensive coding gaps:** no null guard on `document.body`, no error
   handling for `updateSW` failure.
-- **Test coverage regression:** PR [#503](https://github.com/wainwmr/spem-player/pull/503) deleted `src/test/pwa.test.ts` (169
+- **Test coverage regression:** PR [#503](https://github.com/wainwmr/spem-player/pull/503) deleted `packages/pwa/src/test/pwa.test.ts` (169
   lines, 4 tests covering SW registration failure and unsupported browsers)
-  and added `src/test/pwa-update-toast.test.ts` (68 lines, 5 tests covering
+  and added `packages/pwa/src/test/pwa-update-toast.test.ts` (68 lines, 5 tests covering
   toast UI only). Graceful degradation paths are no longer tested at the
   application level.
 
@@ -74,7 +74,7 @@ Emotional indicators: none.
 
 ## Test coverage
 
-- **File:** `src/test/pwa-update-toast.test.ts`
+- **File:** `packages/pwa/src/test/pwa-update-toast.test.ts`
 - **Status:** 5 tests pass.
 - **Coverage:** toast display, refresh action, dismiss action, duplicate
   prevention, registerSW called.
@@ -141,9 +141,9 @@ after `updateSW`, or keep the toast until the page actually unloads.
 
 ### 3. Test coverage regression from PR #503
 
-**Location:** `src/test/pwa-update-toast.test.ts`.
+**Location:** `packages/pwa/src/test/pwa-update-toast.test.ts`.
 
-PR #503 deleted `src/test/pwa.test.ts` which tested:
+PR #503 deleted `packages/pwa/src/test/pwa.test.ts` which tested:
 
 - SW registration on load when supported.
 - Warning on registration failure.

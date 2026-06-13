@@ -1,7 +1,7 @@
 - **Generated:** 2026-06-13 10:45 UTC
 - **Updated:** 2026-06-13 10:45 UTC
 - **Commit:** bb06304
-- **Scope:** src/test/keyboard.test.ts
+- **Scope:** packages/pwa/src/test/keyboard.test.ts
 - **Target file hash:** 77db9c72f8ef1c4cc861b57a232a15c890d0557b732b364abb86dc0c4562da17
 
 ## Summary
@@ -13,7 +13,7 @@
 
 ## File-level summary
 
-`src/test/keyboard.test.ts` (552 lines) is an integration test that loads the full application (`index.ts`, `MusicCanvas`, `MusicScore`, `MusicControls`, `MusicCanvasWatcher`) and tests keyboard shortcut handling. It verifies that Space toggles play/pause when the document body is focused, that Space and certain digit/letter keys are suppressed when input-like elements are focused, scroll-key swallowing for iPad, modifier seek shortcuts, non-Latin keyboard layouts, and auto-repeat guards.
+`packages/pwa/src/test/keyboard.test.ts` (552 lines) is an integration test that loads the full application (`packages/pwa/index.ts`, `MusicCanvas`, `MusicScore`, `MusicControls`, `MusicCanvasWatcher`) and tests keyboard shortcut handling. It verifies that Space toggles play/pause when the document body is focused, that Space and certain digit/letter keys are suppressed when input-like elements are focused, scroll-key swallowing for iPad, modifier seek shortcuts, non-Latin keyboard layouts, and auto-repeat guards.
 
 ## Code character
 
@@ -26,21 +26,21 @@ No markers, no console output, no commented-out code.
 - **Mapped markers:** None.
 - **Unmapped markers:** None.
 - **Placeholder:** None.
-- **Keyboard shortcut coverage gap:** `keyboardTapped` in `index.ts` handles ~20 shortcuts; only a handful are tested (Space, Enter, ArrowLeft/Right, Alt+Arrow, Ctrl/Cmd+Arrow, Digit2, KeyD, and the implicit absence of action on input-like elements).
-- **Control-class blocking untested:** Elements with class `control` should block shortcuts (line 239 of `index.ts`), but the test only checks `HTMLInputElement`, `HTMLTextAreaElement`, and `HTMLSelectElement`.
+- **Keyboard shortcut coverage gap:** `keyboardTapped` in `packages/pwa/index.ts` handles ~20 shortcuts; only a handful are tested (Space, Enter, ArrowLeft/Right, Alt+Arrow, Ctrl/Cmd+Arrow, Digit2, KeyD, and the implicit absence of action on input-like elements).
+- **Control-class blocking untested:** Elements with class `control` should block shortcuts (line 239 of `packages/pwa/index.ts`), but the test only checks `HTMLInputElement`, `HTMLTextAreaElement`, and `HTMLSelectElement`.
 
 ## Test coverage
 
-- **File:** `src/test/keyboard.test.ts`
+- **File:** `packages/pwa/src/test/keyboard.test.ts`
 - **Status:** 48 tests pass.
 - **Execution time:** ~7.6 seconds (heavy integration setup).
 
-Coverage produced by running this test file in isolation (`pnpm exec vitest run --coverage src/test/keyboard.test.ts`):
+Coverage produced by running this test file in isolation (`pnpm exec vitest run --coverage packages/pwa/src/test/keyboard.test.ts`):
 
 ```text
 File                      Stmts   Branch  Funcs   Lines
 All files                 71.42%  56.38%  61.65%  73.72%
-index.ts                  56.52%  51.95%  33.33%  59.64%
+packages/pwa/index.ts                  56.52%  51.95%  33.33%  59.64%
 MusicCanvas.ts            78.59%  70.58%  70.00%  78.93%
 MusicCanvasWatcher.ts     56.66%   0.00%  50.00%  60.71%
 MusicControls.ts          78.46%  48.78%  70.58%  81.31%
@@ -92,7 +92,7 @@ No lint errors, no TypeScript errors.
 
 ### 1. Most keyboard shortcuts are untested at unit level
 
-**Location:** `index.ts`, lines 222–339.
+**Location:** `packages/pwa/index.ts`, lines 222–339.
 
 The `keyboardTapped` function handles approximately 20 distinct keyboard shortcuts. The test file exercises only Space, Enter, ArrowLeft/Right with modifiers, Digit2, and KeyD (in limited contexts). E2E tests cover Space, Enter, ArrowRight, and digit choir selection, but many shortcuts have no automated coverage at any level.
 
@@ -100,7 +100,7 @@ The `keyboardTapped` function handles approximately 20 distinct keyboard shortcu
 
 ### 2. `control` class blocking is not tested
 
-**Location:** `index.ts`, line 239.
+**Location:** `packages/pwa/index.ts`, line 239.
 
 `keyboardTapped` blocks shortcuts when the event target has class `control` or is an input-like element. The test verifies input/textarea/select but never checks a `control`-class element.
 
@@ -108,7 +108,7 @@ The `keyboardTapped` function handles approximately 20 distinct keyboard shortcu
 
 ### 3. Text composition guard is not tested
 
-**Location:** `index.ts`, lines 242–245.
+**Location:** `packages/pwa/index.ts`, lines 242–245.
 
 The function returns early when `e.isComposing` is true or `e.keyCode === 229`. This prevents interference with IME input for Chinese/Japanese/Korean characters. The test only covers `isComposing: true` on Space and does not exercise `keyCode === 229` or other shortcuts.
 
@@ -132,9 +132,9 @@ The test takes approximately 7.6 seconds to run 48 tests. The `beforeAll` import
 
 ### 6. Dead `matchMedia` mock copied across four test files
 
-**Location:** `beforeAll`, line 8; also present in `src/test/darkmode.test.ts`, `src/test/feedback.test.ts`, and `src/test/setbar.test.ts`.
+**Location:** `beforeAll`, line 8; also present in `packages/pwa/src/test/darkmode.test.ts`, `packages/pwa/src/test/feedback.test.ts`, and `packages/pwa/src/test/setbar.test.ts`.
 
-`window.matchMedia` is mocked in the shared setup block but is not referenced by `index.ts`, `MusicControls.ts`, or any other production source under test. The mock is dead code propagated by copy-paste. A probe confirmed zero production references.
+`window.matchMedia` is mocked in the shared setup block but is not referenced by `packages/pwa/index.ts`, `MusicControls.ts`, or any other production source under test. The mock is dead code propagated by copy-paste. A probe confirmed zero production references.
 
 **Recommended fix:** remove the `matchMedia` mock from the four test files, or extract the shared setup into a helper and keep only the mocks the production code actually needs.
 

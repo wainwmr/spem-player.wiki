@@ -25,9 +25,9 @@
 
 ## 1. File-level summary
 
-`src/ts/music-classes.ts` defines the domain model for musical elements parsed from LilyPond source. It exports six classes: `Duration`, `Component` (abstract base), `BarLine`, `Note`, `Rest`, and `Command`.
+`packages/pwa/src/ts/music-classes.ts` defines the domain model for musical elements parsed from LilyPond source. It exports six classes: `Duration`, `Component` (abstract base), `BarLine`, `Note`, `Rest`, and `Command`.
 
-**Consumption path:** Imported by `src/ts/lily.ts` (runtime Ohm.js parser), `src/test/lily.test.ts`, and `src/test/music-classes.test.ts`. Objects are instantiated by Ohm.js semantic actions during `processLilypond()`.
+**Consumption path:** Imported by `packages/pwa/src/ts/lily.ts` (runtime Ohm.js parser), `packages/pwa/src/test/lily.test.ts`, and `packages/pwa/src/test/music-classes.test.ts`. Objects are instantiated by Ohm.js semantic actions during `processLilypond()`.
 
 **File size:** 136 lines, 2963 bytes.
 
@@ -48,7 +48,7 @@ Attack vectors:
 
 ## 4. Test coverage
 
-Run 2026-05-19 with `npx vitest run --coverage src/test/music-classes.test.ts`:
+Run 2026-05-19 with `npx vitest run --coverage packages/pwa/src/test/music-classes.test.ts`:
 
 - Statements: 98.48%
 - Branches: 100%
@@ -162,7 +162,7 @@ An unknown duration string produces `sfths = 0`, which would break timing calcul
 
 **Verdict 2026-06-11:** reachability re-confirmed unreachable — dead thread. The Ohm grammar (`ly-grammar.ohm` line 51) restricts `duration` to exactly the nine values handled by the switch, so no real score input reaches the default case. The defensive default is only reachable from direct constructor calls or future grammar changes.
 
-**Fixed in #170 (2026-06-12):** the `default` case now throws `Unknown duration: ${this.duration}` instead of silently setting `sfths = 0`. Grammar/switch parity is now guarded at CI by `src/test/grammar-consistency.test.ts`, so a future grammar value with no switch arm fails the build rather than slipping through to the (previously silent) default.
+**Fixed in #170 (2026-06-12):** the `default` case now throws `Unknown duration: ${this.duration}` instead of silently setting `sfths = 0`. Grammar/switch parity is now guarded at CI by `packages/pwa/src/test/grammar-consistency.test.ts`, so a future grammar value with no switch arm fails the build rather than slipping through to the (previously silent) default.
 
 ### 7. `Duration` constructor parameter types are implicit
 

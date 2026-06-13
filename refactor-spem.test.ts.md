@@ -1,7 +1,7 @@
 - **Generated:** 2026-06-10 15:21 UTC
 - **Updated:** 2026-06-12
 - **Commit:** 32ea49e
-- **Scope:** src/test/spem.test.ts
+- **Scope:** packages/pwa/src/test/spem.test.ts
 - **Target file hash:** 775ae09556eaa8280e175e12289a3f71b262373b189a95a697c7588af022b101
 
 ## Summary

@@ -1,7 +1,7 @@
 - **Generated:** 2026-05-18 02:05 UTC
 - **Updated:** 2026-05-21 19:09 UTC
 - **Commit:** 6b9a5f9
-- **Scope:** src/test/main.test.ts
+- **Scope:** packages/pwa/src/test/main.test.ts
 - **Target file hash:** fac0a13898e02ea77ba2fde2cc604ff3f3b1ea294714c62bd9f41ec0f3844392
 
 ## Summary
@@ -13,7 +13,7 @@
 
 ## File-level summary
 
-`src/test/main.test.ts` is an integration-level Vitest test file that claims to exercise `index.ts` (the application bootstrap module). In practice it only instantiates three custom elements (`music-score`, `music-controls`, `music-canvas`) and runs shallow DOM queries. It does not import `index.ts`, test event wiring, or verify state propagation.
+`packages/pwa/src/test/main.test.ts` is an integration-level Vitest test file that claims to exercise `packages/pwa/index.ts` (the application bootstrap module). In practice it only instantiates three custom elements (`music-score`, `music-controls`, `music-canvas`) and runs shallow DOM queries. It does not import `packages/pwa/index.ts`, test event wiring, or verify state propagation.
 
 Consumption path: executed by Vitest as part of `npm test`.
 
@@ -51,7 +51,7 @@ When run in isolation:
 Must test:
 
 - Event wiring between score, controls, and canvas (currently untested)
-- Keyboard event handling in `index.ts`
+- Keyboard event handling in `packages/pwa/index.ts`
 - URL parameter parsing (`parseURL`)
 - State helper functions (`setChoir`, `setPart`, `setBar`)
 
@@ -67,11 +67,11 @@ Skip:
 
 ## Call frequency
 
-Run once per `npm test` invocation. Fast in isolation (~4.4s) but contributes to full-suite load. Imported by Vitest via the standard test discovery pattern (`src/test/*.test.ts`). The test file itself imports `MusicCanvas`, `MusicScore`, and `MusicControls` from `../ts/`.
+Run once per `npm test` invocation. Fast in isolation (~4.4s) but contributes to full-suite load. Imported by Vitest via the standard test discovery pattern (`packages/pwa/src/test/*.test.ts`). The test file itself imports `MusicCanvas`, `MusicScore`, and `MusicControls` from `../ts/`.
 
 ## Static analysis findings
 
-1. Misleading describe block — claims to test `index.js` but never imports `index.ts`
+1. Misleading describe block — claims to test `index.js` but never imports `packages/pwa/index.ts`
 2. Test 2 entirely commented out — "Selecting a bar in the score updates the bar in controls" has zero assertions
 3. `console.log(score?.innerHTML)` on line 38 (noisy test output)
 4. Uses `var` instead of `const`/`let` (lines 18–20)
@@ -81,7 +81,7 @@ Run once per `npm test` invocation. Fast in isolation (~4.4s) but contributes to
 
 ## Refactor items
 
-1. Rewrite describe block to reflect actual test scope, or import `index.ts` and test event wiring
+1. Rewrite describe block to reflect actual test scope, or import `packages/pwa/index.ts` and test event wiring
 2. Complete or delete test 2 — a test with no assertions gives false confidence
 3. Remove `console.log` from test output
 4. Replace `var` with `const` or `let`
@@ -96,5 +96,5 @@ None identified.
 ## Already tracked
 
 - [#314](https://github.com/wainwmr/spem-player/issues/314) — (closed — completed) Review test infrastructure: coverage gaps, Python/JS boundary, and shared helpers (Todo)
-- [#115](https://github.com/wainwmr/spem-player/issues/115) — (closed — completed) Extract duplicated waitForEvent test helper to `src/test/helpers.ts` (Todo)
+- [#115](https://github.com/wainwmr/spem-player/issues/115) — (closed — completed) Extract duplicated waitForEvent test helper to `packages/pwa/src/test/helpers.ts` (Todo)
 - Item [#90](https://github.com/wainwright1000/spem-tools/issues/90) — (closed — completed) Investigate `score.test.ts` timeout under full Vitest suite load (Spem, Todo)

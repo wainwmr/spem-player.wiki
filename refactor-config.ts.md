@@ -1,7 +1,7 @@
 - **Generated:** 2026-06-12 17:48 UTC
 - **Updated:** 2026-06-12 17:48 UTC
 - **Commit:** 50f6e77
-- **Scope:** src/ts/config.ts
+- **Scope:** packages/pwa/src/ts/config.ts
 - **Target file hash:** bf7e1b1d9bacc80b06eb719ad74f37ee4031dfbd33371fe173687c42d6afe607
 
 ## Summary
@@ -13,7 +13,7 @@
 
 ## File-level summary
 
-`src/ts/config.ts` is a static configuration module exporting a single default object. It defines parts, score types, audio/SVG prefixes, recording metadata, choir display names, intro bar beat counts, bar-to-time mapping arrays for both recordings (ALC and CotE), and the canonical `choirHues: number[]` array — 8 HSL hue values (0–360) for the choir colour system.
+`packages/pwa/src/ts/config.ts` is a static configuration module exporting a single default object. It defines parts, score types, audio/SVG prefixes, recording metadata, choir display names, intro bar beat counts, bar-to-time mapping arrays for both recordings (ALC and CotE), and the canonical `choirHues: number[]` array — 8 HSL hue values (0–360) for the choir colour system.
 
 The file also imports `package.json` to expose the package version at runtime (`version: pkg.version`).
 
@@ -43,7 +43,7 @@ No markers, no console output, no commented-out code, no dead code.
 
 ## Test coverage
 
-- **File:** `src/test/config.test.ts`
+- **File:** `packages/pwa/src/test/config.test.ts`
 - **Status:** 3 tests pass.
 - **Coverage:** `0%` under Vitest 4 + `@vitest/coverage-v8` for `config.ts`. The module contains only a static `export default { ... }` object literal, which v8 does not count as executable statements. This is being investigated in Item [#476](https://github.com/wainwright1000/spem-tools/issues/476).
 
@@ -64,7 +64,7 @@ No markers, no console output, no commented-out code, no dead code.
 
 ## Call frequency
 
-- Imported at module load time by `common.ts`, `lily.ts`, `MusicCanvas.ts`, `MusicCanvasWatcher.ts`, `MusicElement.ts`, `url.ts`, `MusicControls.ts`, and `index.ts`.
+- Imported at module load time by `common.ts`, `lily.ts`, `MusicCanvas.ts`, `MusicCanvasWatcher.ts`, `MusicElement.ts`, `url.ts`, `MusicControls.ts`, and `packages/pwa/index.ts`.
 - `barno` and `bartime` are read on every `getBarFromTime()` / `getTimeFromBar()` call during playback (typically 60 Hz).
 - `choirs`, `parts`, `recording`, `recording_label`, and `intro_beats` are read during component initialisation and user interactions.
 
@@ -128,14 +128,14 @@ The export is an anonymous object. TypeScript infers the type, which means renam
 
 ### I1. v8 coverage reports 0% for `config.ts` despite active tests
 
-**Location:** `src/ts/config.ts` / `src/test/config.test.ts`.
+**Location:** `packages/pwa/src/ts/config.ts` / `packages/pwa/src/test/config.test.ts`.
 
-Vitest with `@vitest/coverage-v8` reports 0% statement, branch, function, and line coverage for `config.ts`, even though `src/test/config.test.ts` has three passing tests that directly assert on config values. The module contains only a static `export default { ... }` object literal; v8 does not count this as executable code.
+Vitest with `@vitest/coverage-v8` reports 0% statement, branch, function, and line coverage for `config.ts`, even though `packages/pwa/src/test/config.test.ts` has three passing tests that directly assert on config values. The module contains only a static `export default { ... }` object literal; v8 does not count this as executable code.
 
 **Evidence gathered:**
 
-- `src/test/config.test.ts` has 3 passing tests that read `config.parts`, `config.scores`, `config.audio_prefix`, `config.svg_prefix`, `config.recording`, `config.recording_label`, `config.choirs`, `config.intro_beats`, `config.barno`, `config.bartime`, and `config.version`.
-- Running `pnpm exec vitest run src/test/config.test.ts --coverage` reports `config.ts` at 0% across all coverage dimensions.
+- `packages/pwa/src/test/config.test.ts` has 3 passing tests that read `config.parts`, `config.scores`, `config.audio_prefix`, `config.svg_prefix`, `config.recording`, `config.recording_label`, `config.choirs`, `config.intro_beats`, `config.barno`, `config.bartime`, and `config.version`.
+- Running `pnpm exec vitest run packages/pwa/src/test/config.test.ts --coverage` reports `config.ts` at 0% across all coverage dimensions.
 - The coverage report itself says "All files 100%" because `config.ts` contributes zero countable statements.
 
 **Decision needed:** is this a tooling limitation to accept, a coverage configuration issue, or should the config be restructured so v8 counts it?

@@ -2,7 +2,7 @@
 - **Updated:** 2026-05-25 12:45 UTC
 - **Commit:** 2bfcfdf
 - **Target file hash:** 59c8bc84599f2378639c515e6b12f7f33a8200e404a6a2ca785b536b4b5fe00e
-- **Scope:** src/test/helpers.test.ts
+- **Scope:** packages/pwa/src/test/helpers.test.ts
 
 ## Summary
 
@@ -13,7 +13,7 @@
 
 ## File-level summary
 
-`src/test/helpers.test.ts` (11 lines) is the direct unit test for `src/test/helpers.ts`. It contains a single test asserting that `waitForEvent` resolves when the target event fires with the handler's return value. Created by ticket [#115](https://github.com/wainwmr/spem-player/issues/115) (PR [#343](https://github.com/wainwmr/spem-player/pull/343)) at the same time as the helpers extraction.
+`packages/pwa/src/test/helpers.test.ts` (11 lines) is the direct unit test for `packages/pwa/src/test/helpers.ts`. It contains a single test asserting that `waitForEvent` resolves when the target event fires with the handler's return value. Created by ticket [#115](https://github.com/wainwmr/spem-player/issues/115) (PR [#343](https://github.com/wainwmr/spem-player/pull/343)) at the same time as the helpers extraction.
 
 ## Code character
 
@@ -55,5 +55,5 @@ None.
 
 ## Already tracked
 
-- [#115](https://github.com/wainwmr/spem-player/issues/115) — (closed — completed) fixed in PR [#343](https://github.com/wainwmr/spem-player/pull/343). Extract duplicated `waitForEvent` test helper to `src/test/helpers.ts`.
+- [#115](https://github.com/wainwmr/spem-player/issues/115) — (closed — completed) fixed in PR [#343](https://github.com/wainwmr/spem-player/pull/343). Extract duplicated `waitForEvent` test helper to `packages/pwa/src/test/helpers.ts`.
 - Item [#270](https://github.com/wainwright1000/spem-tools/issues/270) — (closed — completed)) related: the race highlighted above is the same issue.

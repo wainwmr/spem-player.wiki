@@ -1,7 +1,7 @@
 - **Generated:** 2026-06-12 09:32 UTC
 - **Updated:** 2026-06-12 09:32 UTC
 - **Commit:** 75a9071
-- **Scope:** src/test/config.test.ts
+- **Scope:** packages/pwa/src/test/config.test.ts
 - **Target file hash:** d90c9399c977614bbe6f43a8013c5163898c699a37d54545669d01f872e64f36
 
 ## Summary
@@ -14,7 +14,7 @@
 
 ## File-level summary
 
-`src/test/config.test.ts` (36 lines) is the unit test suite for `src/ts/config.ts`. It verifies that the static configuration object exports the expected data structures: voice parts, score types, path prefixes, recording metadata, choir display names, intro bar beat counts, bar-to-time mapping arrays, and a semver-shaped version string.
+`packages/pwa/src/test/config.test.ts` (36 lines) is the unit test suite for `packages/pwa/src/ts/config.ts`. It verifies that the static configuration object exports the expected data structures: voice parts, score types, path prefixes, recording metadata, choir display names, intro bar beat counts, bar-to-time mapping arrays, and a semver-shaped version string.
 
 The file is consumed by `npm run test` (Vitest). It imports `config` as the default export from `../ts/config` and makes structural assertions against the object literal.
 
@@ -37,7 +37,7 @@ No markers, no console output, no commented-out code.
 
 ## Test coverage
 
-- **File:** `src/test/config.test.ts`
+- **File:** `packages/pwa/src/test/config.test.ts`
 - **Status:** 3 tests pass.
 - **Coverage of config.ts:** `0%` under Vitest 4 + `@vitest/coverage-v8 ^4.1.8` — the module contains no countable executable statements (only a static object literal), but v8 reports 0% rather than `100% (0/0)`. See Investigation item I1.
 
@@ -60,7 +60,7 @@ No markers, no console output, no commented-out code.
 ## Call frequency
 
 - Executed once per `npm run test` or `npm run coverage` invocation.
-- `config.ts` is imported at module load by `common.ts`, `lily.ts`, `MusicCanvas.ts`, `MusicScore.ts`, `MusicControls.ts`, `MusicElement.ts`, and `index.ts`.
+- `config.ts` is imported at module load by `common.ts`, `lily.ts`, `MusicCanvas.ts`, `MusicScore.ts`, `MusicControls.ts`, `MusicElement.ts`, and `packages/pwa/index.ts`.
 
 ## Static analysis findings
 
@@ -120,7 +120,7 @@ The test asserts `config.version` matches `/^\d+\.\d+\.\d+/` but does not compar
 
 ### I1. v8 coverage reports 0% for `config.ts` despite active tests
 
-**Location:** `src/ts/config.ts` (module load).
+**Location:** `packages/pwa/src/ts/config.ts` (module load).
 
 Vitest with v8 coverage reports 0% for `config.ts` even though `config.test.ts` imports and reads from it. A previous refactor report claimed this was resolved on 2026-05-27 and that the tool reported `100% (0/0)`, but the symptom now reproduces under the same Vitest 4 + coverage-v8 versions. The conditions that cause 0% versus `100% (0/0)` are unclear.
 

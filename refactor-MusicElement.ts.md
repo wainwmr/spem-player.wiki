@@ -1,7 +1,7 @@
 - **Generated:** 2026-05-19 20:03 UTC
 - **Updated:** 2026-06-11 09:37 UTC
 - **Commit:** 8243cfd
-- **Scope:** src/ts/MusicElement.ts
+- **Scope:** packages/pwa/src/ts/MusicElement.ts
 - **Target file hash:** e07f6502aadd32bd2c9ddc5c44fb5b8b3e172bba
 
 ## Summary
@@ -13,7 +13,7 @@
 
 ## File-level summary
 
-`src/ts/MusicElement.ts` (111 lines) is the abstract base class for all
+`packages/pwa/src/ts/MusicElement.ts` (111 lines) is the abstract base class for all
 music-related custom elements. It holds shared state (`recording`, `choir`,
 `voicePart`, `bar`, `playing`), handles attribute changes via
 `attributeChangedCallback`, and dispatches custom events with position detail.
@@ -35,7 +35,7 @@ music-related custom elements. It holds shared state (`recording`, `choir`,
 
 **Consumption path:** Imported by `MusicScore.ts`, `MusicCanvas.ts`,
 `MusicControls.ts`, and `MusicCanvasWatcher.ts`. Tested by
-`src/test/musicelement.test.ts`.
+`packages/pwa/src/test/musicelement.test.ts`.
 
 ## Code character
 
@@ -81,7 +81,7 @@ No markers, no console output, no dead code.
 
 ## Test coverage
 
-- **File:** `src/test/musicelement.test.ts`
+- **File:** `packages/pwa/src/test/musicelement.test.ts`
 - **Status:** 4 tests pass.
 - **Coverage (2026-05-19):** Statements 33.33%, Branches 23.52%, Functions
   46.15%, Lines 31.42%.
@@ -288,7 +288,7 @@ dead unless the configuration changes. See `refactor-common.ts.md` Refactor item
 
 Every setter calls `fireEvent("music-controls-changed")`. Rapid consecutive
 attribute changes (e.g., keyboard-held arrow keys, rapid choir switching) fire
-dozens of events per second. `index.ts` listens for these events and updates
+dozens of events per second. `packages/pwa/index.ts` listens for these events and updates
 other components on every frame.
 
 **What would confirm this:** instrument `fireEvent()` with a counter during a
@@ -297,10 +297,10 @@ stress test and measure events per second.
 **Resolved 2026-05-27:** Refactor — a single ArrowDown press triggers 3
 `music-controls-changed` events (controls, score, canvas). At keyboard repeat
 rate (~30 Hz) this produces ~90 events/second. `handleControlChange` in
-`index.ts` is invoked for each event, and `MusicScore.setChoir()` calls
+`packages/pwa/index.ts` is invoked for each event, and `MusicScore.setChoir()` calls
 `await #loadScore()` without cancellation. The overlapping async calls can
 interleave and corrupt the score DOM state. Debouncing keyboard events in
-`index.ts` or adding cancellation to `MusicScore.#loadScore()` would prevent
+`packages/pwa/index.ts` or adding cancellation to `MusicScore.#loadScore()` would prevent
 the storm. The race condition symptom is tracked by Item [#62](https://github.com/wainwright1000/spem-tools/issues/62).
 
 ## Already tracked

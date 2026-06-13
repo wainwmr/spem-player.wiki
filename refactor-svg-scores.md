@@ -1,8 +1,8 @@
 - **Generated:** 2026-05-10 09:18 local time
 - **Updated:** 2026-06-13 09:15 local time
 - **Commit:** `e363b75`
-- **Scope:** All score SVGs in `src/scores/Hugh Keyte/` (Hugh Keyte edition, early and modern notation)
-- **Status note (2026-06-13):** After #461 the repository now commits only the 16 active Hugh Keyte SVGs. The OUP SVGs have been removed from `src/scores/`; the OUP LilyPond source remains in `lilypond/src/OUP/` but is not built by default.
+- **Scope:** All score SVGs in `packages/pwa/src/scores/Hugh Keyte/` (Hugh Keyte edition, early and modern notation)
+- **Status note (2026-06-13):** After #461 the repository now commits only the 16 active Hugh Keyte SVGs. The OUP SVGs have been removed from `packages/pwa/src/scores/`; the OUP LilyPond source remains in `lilypond/src/OUP/` but is not built by default.
 
 ## Summary
 
@@ -21,12 +21,12 @@ Two structural observations are worth tracking: the generated SVGs use CRLF line
 
 ## File inventory
 
-**Hugh Keyte edition (`src/scores/Hugh Keyte/`)**
+**Hugh Keyte edition (`packages/pwa/src/scores/Hugh Keyte/`)**
 
 - `early/Choir I A.svg` through `early/Choir IV B.svg` (8 files, ~646 KB to ~880 KB, UTF-8, CRLF, last modified 2026-06-03)
 - `modern/Choir I A.svg` through `modern/Choir IV B.svg` (8 files, ~787 KB to ~1 028 KB, UTF-8, CRLF, last modified 2026-06-03)
 
-**OUP edition (`src/scores/OUP/`)**
+**OUP edition (`packages/pwa/src/scores/OUP/`)**
 
 - No SVG files are committed. The source remains in `lilypond/src/OUP/` but is not built by the default `npm run build:scores` command.
 
@@ -80,7 +80,7 @@ Sample root element:
    `file` reports the committed SVGs as `with CRLF line terminators`. The post-processor or build script should emit LF to avoid cross-platform git churn.
 
 3. **Add `svg-scores` row to `wiki/Architecture.md`.**
-   The Architecture.md Pages table has no row for `src/scores/*.svg`. The bug-hunt treatment had to be inferred from this stale refactor report.
+   The Architecture.md Pages table has no row for `packages/pwa/src/scores/*.svg`. The bug-hunt treatment had to be inferred from this stale refactor report.
 
 4. **Verify post-processing on all files.**
    `buildScores.mjs` invokes `postprocessSvg.mjs` on every generated file. The committed Hugh Keyte SVGs pass structural checks. Re-verify after any LilyPond or post-processor change. Tracked by [#300](https://github.com/wainwmr/spem-player/issues/300) (closed — not_planned).

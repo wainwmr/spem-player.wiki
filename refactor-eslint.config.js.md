@@ -2,11 +2,11 @@
 - **Updated:** 2026-06-13
 - **Commit:** c29df49
 - **Target file hash:** 5a6f952db4396a75b82b027a0b7f6fbb86768594d41af899779a400d36df602d
-- **Scope:** eslint.config.js
+- **Scope:** packages/pwa/eslint.config.js
 
 ## File-level summary
 
-`eslint.config.js` (69 lines, 1716 bytes) is the ESLint flat configuration for the Spem Player codebase. It composes four base configs (`@eslint/js` recommended, `typescript-eslint` recommended, `eslint-config-prettier`) with project-specific overrides for two file groups: application source (`src/**/*.ts`, `*.ts`) and unit tests (`src/**/*.test.ts`). A final config object honours `.gitignore` via `includeIgnoreFile` (imported from the bundled `eslint/config`, not a separate dependency), so the manual `ignores` array lists only the non-gitignored paths (`lilypond/build/` and `.dependency-cruiser.cjs`, both tracked; `tests-local/` and `probes/`, local-only via `.git/info/exclude`); the redundant `dist/`/`node_modules/`/`coverage/`/`.netlify/` and `*.ohm-bundle.*` entries were removed (#509).
+`packages/pwa/eslint.config.js` (69 lines, 1716 bytes) is the ESLint flat configuration for the Spem Player codebase. It composes four base configs (`@eslint/js` recommended, `typescript-eslint` recommended, `eslint-config-prettier`) with project-specific overrides for two file groups: application source (`src/**/*.ts`, `*.ts`) and unit tests (`src/**/*.test.ts`). A final config object honours `.gitignore` via `includeIgnoreFile` (imported from the bundled `eslint/config`, not a separate dependency), so the manual `ignores` array lists only the non-gitignored paths (`lilypond/build/` and `.dependency-cruiser.cjs`, both tracked; `tests-local/` and `probes/`, local-only via `.git/info/exclude`); the redundant `dist/`/`node_modules/`/`coverage/`/`.netlify/` and `*.ohm-bundle.*` entries were removed (#509).
 
 The file is consumed by `eslint . --max-warnings 0` (via `npm run lint`) and is invoked as step 2 of the production build pipeline (`npm run build`). It is also read by the VS Code ESLint extension for real-time diagnostics.
 
@@ -24,18 +24,18 @@ No markers (TODO, HACK, BUG). Comments acknowledge technical debt explicitly ("c
 
 - **Mapped:** None.
 - **Unmapped:** None.
-- **Pattern gap:** `files: ['src/**/*.ts', '*.ts']` only matches root-level `.ts` files outside `src/`. Files in `e2e/` and other subdirectories receive the default recommended rules without the project's custom relaxations. Attack vector: add `var` or `any` to an e2e test and watch `npm run lint` fail while equivalent src code passes.
+- **Pattern gap:** `files: ['src/**/*.ts', '*.ts']` only matches root-level `.ts` files outside `src/`. Files in `packages/pwa/e2e/` and other subdirectories receive the default recommended rules without the project's custom relaxations. Attack vector: add `var` or `any` to an e2e test and watch `npm run lint` fail while equivalent src code passes.
 - **Performance attack vector:** `parserOptions: { project: true }` forces the TypeScript compiler to build a program for every linted file, even though no rules consume type information. This adds overhead to every developer lint run and CI build.
 
 ## Test coverage
 
-- **File:** No direct test file exists for `eslint.config.js`.
+- **File:** No direct test file exists for `packages/pwa/eslint.config.js`.
 - **Coverage:** N/A (configuration files are excluded from coverage reporting).
 - **Status:** The config is validated implicitly by `npm run lint` passing and by `eslint --print-config` probes. There is no automated test that asserts rule values for specific file paths.
 
 ## Call frequency
 
-- `eslint.config.js` is read by the ESLint engine on every `npm run lint` invocation.
+- `packages/pwa/eslint.config.js` is read by the ESLint engine on every `npm run lint` invocation.
 - It is invoked on every CI build via `npm run build`.
 - It is read by the VS Code ESLint extension on every file open and edit.
 - It is never invoked at application runtime.
@@ -44,10 +44,10 @@ No markers (TODO, HACK, BUG). Comments acknowledge technical debt explicitly ("c
 
 ### 1. Inconsistent rule application across file locations
 
-The config object at lines 10-35 applies custom rule overrides only to `src/**/*.ts` and `*.ts`. Files in `e2e/` match the global recommended configs but not this overrides block. Probe result:
+The config object at lines 10-35 applies custom rule overrides only to `src/**/*.ts` and `*.ts`. Files in `packages/pwa/e2e/` match the global recommended configs but not this overrides block. Probe result:
 
-- `src/ts/common.ts`: `no-var: [0]` (off)
-- `e2e/smoke.spec.ts`: `no-var: [2]` (error)
+- `packages/pwa/src/ts/common.ts`: `no-var: [0]` (off)
+- `packages/pwa/e2e/smoke.spec.ts`: `no-var: [2]` (error)
 
 The same inconsistency affects `@typescript-eslint/no-explicit-any`, `@typescript-eslint/no-this-alias`, and `@typescript-eslint/no-unused-vars`.
 
@@ -65,7 +65,7 @@ The same inconsistency affects `@typescript-eslint/no-explicit-any`, `@typescrip
 
 **Location:** Lines 11, 23-35.
 
-Either expand `files` to cover `e2e/**/*.ts` and any other TypeScript directories, or add an explicit `e2e/` config object that applies the same relaxations. Current pattern:
+Either expand `files` to cover `packages/pwa/e2e/**/*.ts` and any other TypeScript directories, or add an explicit `packages/pwa/e2e/` config object that applies the same relaxations. Current pattern:
 
 ```javascript
 files: ['src/**/*.ts', '*.ts'],
@@ -74,7 +74,7 @@ files: ['src/**/*.ts', '*.ts'],
 Consider:
 
 ```javascript
-files: ['src/**/*.ts', 'e2e/**/*.ts', '*.ts'],
+files: ['src/**/*.ts', 'packages/pwa/e2e/**/*.ts', '*.ts'],
 ```
 
 Or, if e2e files are intentionally stricter, document the rationale in a comment.
@@ -107,7 +107,7 @@ If type-aware rules are not planned, remove `parserOptions.project` to eliminate
 }
 ```
 
-Turning this rule off for test files removes the lint barrier that would catch no-op `expect(...).not.toBeNull` expressions (without call parentheses) and similar unused-expression mistakes. The no-op assertion in `src/test/controls.test.ts` survived because the test-file override disables the rule that would have flagged it.
+Turning this rule off for test files removes the lint barrier that would catch no-op `expect(...).not.toBeNull` expressions (without call parentheses) and similar unused-expression mistakes. The no-op assertion in `packages/pwa/src/test/controls.test.ts` survived because the test-file override disables the rule that would have flagged it.
 
 **Recommended fix:** keep the rule on in test files, or use `allowTaggedTemplates` / `enforceForJSX` options if specific patterns need exemption. A targeted override is preferable to disabling the whole rule.
 
@@ -140,7 +140,7 @@ Both files are lint-clean. The exclusion is functionally unnecessary.
 
 ## Already tracked
 
-- [#509](https://github.com/wainwmr/spem-player/issues/509) — (closed — completed) eslint.config.js: honour .gitignore via includeIgnoreFile
+- [#509](https://github.com/wainwmr/spem-player/issues/509) — (closed — completed) packages/pwa/eslint.config.js: honour .gitignore via includeIgnoreFile
 - [#544](https://github.com/wainwmr/spem-player/issues/544) — (closed — not_planned) eslint: no-op expect guard disabled for test files. Closed as tech debt under #483 / Epic #481; captured in refactor item 4 above.
 
 - Kimi

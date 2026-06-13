@@ -2,7 +2,7 @@
 - **Updated:** 2026-06-12 16:52
 - **Commit:** `50f6e77`
 - **Target file hash:** 7a308b73e0bc8bccaff06e22047b3241badab76eb58ee008dd2d698717bc2e34
-- **Scope:** src/ts/MusicCanvasWatcher.ts
+- **Scope:** packages/pwa/src/ts/MusicCanvasWatcher.ts
 
 ## Summary
 
@@ -14,7 +14,7 @@
 
 ## File-level summary
 
-`src/ts/MusicCanvasWatcher.ts` (54 lines) implements the `music-canvas-watcher` custom element: a footer status line that displays the hovered choir, part, and bar when the user interacts with the canvas. It listens for `music-canvas-hover` events and updates three internal `<span>` elements, showing the watcher with a 1.5-second auto-hide delay.
+`packages/pwa/src/ts/MusicCanvasWatcher.ts` (54 lines) implements the `music-canvas-watcher` custom element: a footer status line that displays the hovered choir, part, and bar when the user interacts with the canvas. It listens for `music-canvas-hover` events and updates three internal `<span>` elements, showing the watcher with a 1.5-second auto-hide delay.
 
 **Architecture:**
 
@@ -40,7 +40,7 @@ Low error proneness for a display component. The dominant risks are DOM lifecycl
 
 ## Test coverage
 
-- **File:** `src/test/canvaswatcher.test.ts`
+- **File:** `packages/pwa/src/test/canvaswatcher.test.ts`
 - **Status:** 7 tests pass; ~2.2s runtime.
 - **Coverage:** Statements 96.66%, Branches 88.88%, Functions 100%, Lines 100%.
 - **Uncovered lines:** 39 (null guard branch).

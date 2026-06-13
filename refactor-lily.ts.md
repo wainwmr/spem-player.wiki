@@ -14,7 +14,7 @@
 - **Generated:** 2026-06-13 16:10 UTC
 - **Updated:** 2026-06-13 16:10 UTC
 - **Commit:** 5fdc463
-- **Scope:** src/ts/lily.ts
+- **Scope:** packages/pwa/src/ts/lily.ts
 - **Target file hash:** 02541b177b142488bf81ee6b15ab4144e6fb5068b6c21f7fd0318eaffd6c4439
 
 ## Summary
@@ -26,7 +26,7 @@
 
 ## 1. File-level summary
 
-`src/ts/lily.ts` is the LilyPond parser module. It uses Ohm.js grammar semantics to parse `spem.ly` into data structures returned by `processLilypond()`: `dict` (sparse array of notes by position), `ranges` (singing sections per choir/part), `barCount` (total bars), and `frLocations` (false-relation hotspot locations). `scores` (raw AST per choir/part) remains a module-level variable. It also provides `noteToPitchClass()`, `detectFalseRelations()`, and a `romanise()` helper.
+`packages/pwa/src/ts/lily.ts` is the LilyPond parser module. It uses Ohm.js grammar semantics to parse `spem.ly` into data structures returned by `processLilypond()`: `dict` (sparse array of notes by position), `ranges` (singing sections per choir/part), `barCount` (total bars), and `frLocations` (false-relation hotspot locations). `scores` (raw AST per choir/part) remains a module-level variable. It also provides `noteToPitchClass()`, `detectFalseRelations()`, and a `romanise()` helper.
 
 **Consumption path:** Imported by `MusicCanvas.ts` (calls `processLilypond()` in `#init()` and destructures result), `MusicControls.ts` (imports `barCount` global — backward-compat export, see HACK comment in source), `lily.test.ts`, `canvas.test.ts`, `controls.test.ts`, and `spem.test.ts`.
 
@@ -58,7 +58,7 @@
 
 ## 4. Test coverage
 
-Run 2026-06-13 with `npx vitest run --coverage src/test/lily.test.ts`:
+Run 2026-06-13 with `npx vitest run --coverage packages/pwa/src/test/lily.test.ts`:
 
 - `lily.ts`: 98.82% statements, 87.83% branch, 100% functions, 98.7% lines
 - Uncovered lines: 123-124 (`detectFalseRelations` edge case where note name changes but accidental does not)

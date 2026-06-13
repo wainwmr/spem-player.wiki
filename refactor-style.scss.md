@@ -1,9 +1,9 @@
-# Refactor Report: `src/scss/style.scss`
+# Refactor Report: `packages/pwa/src/scss/style.scss`
 
 - **Generated:** 2026-06-11 21:28 UTC
 - **Updated:** 2026-06-11 21:28 UTC
 - **Commit:** `f72f115`
-- **Scope:** `src/scss/style.scss`
+- **Scope:** `packages/pwa/src/scss/style.scss`
 - **Target file hash:** `014f72ae14e8e79631d77d2e9650502edf608159e8d9c067d9ad1d86291aaabb`
 
 ## Summary
@@ -15,9 +15,9 @@
 
 ## File-level summary
 
-`src/scss/style.scss` is the sole SCSS source file. It is imported by `index.ts` and compiled by Vite at build and dev time. It defines CSS custom properties for the dark/light theme, layout for custom elements (`music-score`, `music-canvas`, `music-controls`, `music-canvas-watcher`), header and help panel styling, spinner animations, the feedback modal, the star-rating widget, and the PWA update toast. No other SCSS or CSS source files exist.
+`packages/pwa/src/scss/style.scss` is the sole SCSS source file. It is imported by `packages/pwa/index.ts` and compiled by Vite at build and dev time. It defines CSS custom properties for the dark/light theme, layout for custom elements (`music-score`, `music-canvas`, `music-controls`, `music-canvas-watcher`), header and help panel styling, spinner animations, the feedback modal, the star-rating widget, and the PWA update toast. No other SCSS or CSS source files exist.
 
-Consumption path: imported by `index.ts`; Vite processes it into the bundled CSS.
+Consumption path: imported by `packages/pwa/index.ts`; Vite processes it into the bundled CSS.
 
 ## Code character
 
@@ -34,7 +34,7 @@ Consumption path: imported by `index.ts`; Vite processes it into the bundled CSS
 - **BUG** (lines 225, 652, 693): Three selectors use `color: var(--color-background)` as a foreground colour. In light mode `--color-background` is white, making text invisible against light-blue backgrounds. Filed as [#569](https://github.com/wainwmr/spem-player/issues/569).
 - **DEAD CODE** (lines 272, 283): `music-score` declares `height: 50%` then overrides it with `height: 350px`.
 - **DEAD CODE** (lines 425-444): Large commented-out `.button` block.
-- **UNUSED CLASS** (line 51 in `index.html`): `<header class="header">` — `.header` is not targeted in the SCSS.
+- **UNUSED CLASS** (line 51 in `packages/pwa/index.html`): `<header class="header">` — `.header` is not targeted in the SCSS.
 
 ## Test coverage
 
@@ -54,7 +54,7 @@ Skip:
 
 The SCSS is compiled once per `npm run build` invocation and once when the Vite dev server starts. In production, the compiled CSS is loaded once per page load. No runtime recompilation occurs.
 
-Import path: `index.ts` imports `./src/scss/style.scss`, which triggers Vite's Sass compilation. The compiled CSS is injected into the DOM as a `<style>` block. Event handlers in `MusicControls.ts` and `MusicCanvas.ts` may trigger class changes that invoke CSS transitions defined in this file.
+Import path: `packages/pwa/index.ts` imports `./src/scss/style.scss`, which triggers Vite's Sass compilation. The compiled CSS is injected into the DOM as a `<style>` block. Event handlers in `MusicControls.ts` and `MusicCanvas.ts` may trigger class changes that invoke CSS transitions defined in this file.
 
 ## Static analysis findings
 
@@ -74,7 +74,7 @@ All fail WCAG AA (4.5:1 for normal text, 3:1 for large text/UI components).
 
 3. **Remove stale `// BUG` comment.** Line 358 references [#99](https://github.com/wainwmr/spem-player/issues/99), closed as "Can't reproduce". The comment is misleading.
 
-4. **Remove redundant `class="header"`.** The `<header>` element in `index.html` has `class="header"` but the SCSS uses the element selector `header`. Remove the unused class.
+4. **Remove redundant `class="header"`.** The `<header>` element in `packages/pwa/index.html` has `class="header"` but the SCSS uses the element selector `header`. Remove the unused class.
 
 5. **Remove commented-out `.button` block.** Lines 425-444 contain a large block of commented-out CSS for an old play/pause button design. Delete it.
 

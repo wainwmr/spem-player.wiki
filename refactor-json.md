@@ -3,7 +3,7 @@
 - **Generated:** 2026-05-10 09:18 local time
 - **Updated:** 2026-06-11 17:01 local time
 - **Commit:** f72f115
-- **Scope:** public/spem.json, .postcssrc.json, tsconfig.json, package.json, pnpm-lock.yaml, knip.json, .markdownlint.json
+- **Scope:** packages/pwa/public/spem.json, .postcssrc.json, packages/pwa/tsconfig.json, package.json, pnpm-lock.yaml, packages/pwa/knip.json, .markdownlint.json
 
 ## Summary
 
@@ -18,11 +18,11 @@ The repository contains seven JSON configuration files in two categories.
 
 **Application configuration** (5 files). These control build, type checking, runtime behaviour, and tool configuration:
 
-- `public/spem.json` — runtime config served by Vite; dead data, never consumed by application
+- `packages/pwa/public/spem.json` — runtime config served by Vite; dead data, never consumed by application
 - `.postcssrc.json` — PostCSS plugin configuration
-- `tsconfig.json` — TypeScript compiler options
+- `packages/pwa/tsconfig.json` — TypeScript compiler options
 - `package.json` — dependency manifest and pnpm scripts
-- `knip.json` — Knip unused-code detection configuration
+- `packages/pwa/knip.json` — Knip unused-code detection configuration
 
 **Tooling configuration** (2 files). These support linting and formatting:
 
@@ -32,13 +32,13 @@ The repository contains seven JSON configuration files in two categories.
 
 - `pnpm-lock.yaml` — pnpm dependency lockfile (package-lock.json removed during pnpm migration)
 
-**Key relationship.** `public/spem.json` duplicates hardcoded configuration in `src/ts/config.ts` but is never imported or fetched by the application. It is dead data. The previous hunt also tracked `scripts/board_baseline.json`, `scripts/marker_registry.json`, and four UTF-16 data dumps in `temp/` and `probes/`; these files no longer exist in the tree.
+**Key relationship.** `packages/pwa/public/spem.json` duplicates hardcoded configuration in `packages/pwa/src/ts/config.ts` but is never imported or fetched by the application. It is dead data. The previous hunt also tracked `scripts/board_baseline.json`, `scripts/marker_registry.json`, and four UTF-16 data dumps in `temp/` and `probes/`; these files no longer exist in the tree.
 
 ## File inventory
 
 ### Application configuration
 
-- `public/spem.json`
+- `packages/pwa/public/spem.json`
   - Size: 240 bytes
   - Encoding: UTF-8 (no BOM)
   - Last modified: 2026-04-29
@@ -52,7 +52,7 @@ The repository contains seven JSON configuration files in two categories.
   - Consumption path: Read by Vite during build
   - Git tracked: yes (last commit a624e38)
 
-- `tsconfig.json`
+- `packages/pwa/tsconfig.json`
   - Size: 705 bytes
   - Encoding: UTF-8 (no BOM)
   - Last modified: 2026-05-03
@@ -63,10 +63,10 @@ The repository contains seven JSON configuration files in two categories.
   - Size: 2337 bytes
   - Encoding: UTF-8 (no BOM)
   - Last modified: 2026-05-16
-  - Consumption path: Consumed by pnpm, Vite (`vite.config.ts` reads it for version injection)
+  - Consumption path: Consumed by pnpm, Vite (`packages/pwa/vite.config.ts` reads it for version injection)
   - Git tracked: yes (last commit db79b26)
 
-- `knip.json`
+- `packages/pwa/knip.json`
   - Size: 220 bytes
   - Encoding: UTF-8 (no BOM)
   - Last modified: 2026-05-16
@@ -90,15 +90,15 @@ The repository contains seven JSON configuration files in two categories.
 
 ## Static errors
 
-### tsconfig.json excludes the main entry point
+### packages/pwa/tsconfig.json excludes the main entry point
 
-`tsconfig.json` includes `"src"`, `"vite.config.ts"`, and `"playwright.config.ts"`. It does not include `index.ts` at the project root. Running `tsc --noEmit` therefore skips type checking the application's main entry point. Unfixed since prior audit.
+`packages/pwa/tsconfig.json` includes `"src"`, `"packages/pwa/vite.config.ts"`, and `"packages/pwa/playwright.config.ts"`. It does not include `packages/pwa/index.ts` at the project root. Running `tsc --noEmit` therefore skips type checking the application's main entry point. Unfixed since prior audit.
 
 ## Cross-file inconsistencies
 
 ### spem.json duplicates config.ts but is never consumed
 
-`public/spem.json` and `src/ts/config.ts` define identical values for `parts`, `scores`, `audio_prefix`, and `svg_prefix`. However, no TypeScript source file imports or fetches `spem.json`. The application uses the hardcoded `src/ts/config.ts` module instead. The JSON file is served into the void. Confirmed dead by prior investigation (Item #53).
+`packages/pwa/public/spem.json` and `packages/pwa/src/ts/config.ts` define identical values for `parts`, `scores`, `audio_prefix`, and `svg_prefix`. However, no TypeScript source file imports or fetches `spem.json`. The application uses the hardcoded `packages/pwa/src/ts/config.ts` module instead. The JSON file is served into the void. Confirmed dead by prior investigation (Item #53).
 
 ### @types/jest remains in devDependencies despite Vitest usage
 
@@ -110,14 +110,14 @@ The script `"ci": "pnpm run check && pnpm run build && pnpm run test:unit"` coll
 
 ## Refactor items
 
-### 1. Add index.ts to tsconfig.json include
+### 1. Add packages/pwa/index.ts to packages/pwa/tsconfig.json include
 
-**File:** `tsconfig.json`
+**File:** `packages/pwa/tsconfig.json`
 
-Change `"include": ["src", "vite.config.ts", "playwright.config.ts"]` to include the root entry point:
+Change `"include": ["src", "packages/pwa/vite.config.ts", "packages/pwa/playwright.config.ts"]` to include the root entry point:
 
 ```json
-"include": ["src", "index.ts", "vite.config.ts", "playwright.config.ts"]
+"include": ["src", "packages/pwa/index.ts", "packages/pwa/vite.config.ts", "packages/pwa/playwright.config.ts"]
 ```
 
 Or change `"src"` to `"."` and exclude `node_modules` and `dist`.
@@ -130,9 +130,9 @@ Delete the `@types/jest` line from `devDependencies` and run `pnpm install` to u
 
 ### 3. Delete or repurpose spem.json
 
-**File:** `public/spem.json`
+**File:** `packages/pwa/public/spem.json`
 
-The file is genuinely unused. If there is a future plan to make the app configurable without rebuild, replace the hardcoded `src/ts/config.ts` with a dynamic `fetch("/spem.json")` and keep the JSON file as the single source of truth. Otherwise delete it.
+The file is genuinely unused. If there is a future plan to make the app configurable without rebuild, replace the hardcoded `packages/pwa/src/ts/config.ts` with a dynamic `fetch("/spem.json")` and keep the JSON file as the single source of truth. Otherwise delete it.
 
 ### 4. Rename or restructure package.json "ci" script to avoid pnpm builtin collision
 

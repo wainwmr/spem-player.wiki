@@ -1,9 +1,9 @@
-# Refactor Report — index.ts
+# Refactor Report — packages/pwa/index.ts
 
 - **Generated:** 2026-06-13 10:09 UTC
 - **Updated:** 2026-06-13 10:09 UTC
 - **Commit:** bb06304
-- **Scope:** index.ts
+- **Scope:** packages/pwa/index.ts
 - **Target file hash:** d36cd43c57eeb80b10c98d66c94bff2bb34023d75739f6f13e5d314632cf1908
 
 ## Summary
@@ -16,7 +16,7 @@
 
 ## 1. File-level summary
 
-`index.ts` is the application entry point, state manager, and event wiring layer. It bootstraps the five custom elements (`music-canvas`, `music-canvas-watcher`, `music-controls`, `music-score`), reads URL parameters via `src/ts/url.ts`, attaches global event listeners (keyboard, resize, splitter drag, feedback form), and mediates state changes between components via `setChoir()`, `setPart()`, `setBar()`, and `setRecording()`.
+`packages/pwa/index.ts` is the application entry point, state manager, and event wiring layer. It bootstraps the five custom elements (`music-canvas`, `music-canvas-watcher`, `music-controls`, `music-score`), reads URL parameters via `packages/pwa/src/ts/url.ts`, attaches global event listeners (keyboard, resize, splitter drag, feedback form), and mediates state changes between components via `setChoir()`, `setPart()`, `setBar()`, and `setRecording()`.
 
 Consumption path: imported by Vite as the entry module. Executed once per page load. Not imported by other source files.
 
@@ -55,7 +55,7 @@ Attack vectors from unmapped markers and code review:
 
 ## 4. Test coverage
 
-`main.test.ts` covers only DOM presence assertions (2 tests). Vitest with v8 coverage reports `index.ts` at 81.6% statements, 74.3% branches, 73.8% functions, 84.28% lines (project overall: 87.11% statements / 74.73% branches). Core functions (`setChoir`, `setPart`, `setBar`, `parseURL`, `keyboardTapped`) are not exported and have no direct unit tests.
+`main.test.ts` covers only DOM presence assertions (2 tests). Vitest with v8 coverage reports `packages/pwa/index.ts` at 81.6% statements, 74.3% branches, 73.8% functions, 84.28% lines (project overall: 87.11% statements / 74.73% branches). Core functions (`setChoir`, `setPart`, `setBar`, `parseURL`, `keyboardTapped`) are not exported and have no direct unit tests.
 
 Uncovered regions include `handleCanvasClick` (lines 526-530) and the feedback message Enter-key handler (lines 611-612).
 
@@ -78,7 +78,7 @@ Uncovered regions include `handleCanvasClick` (lines 526-530) and the feedback m
 - `handleControlChange` line 196-200: no validation of `pos.choir`, `pos.part`, `pos.bar` before calling setters.
 - `setRecording` line 508-514: does not propagate recording change to `music-score` or `music-canvas`. Root cause of Ticket [#237](https://github.com/wainwmr/spem-player/issues/237).
 - `handleCanvasClick` line 525-531: bound to both touchstart and touchend, causing duplicate state updates. Tracked in Ticket [#570](https://github.com/wainwmr/spem-player/issues/570).
-- `parseURL` line 172-190: relies on `parsed.dark` boolean from `src/ts/url.ts`; the dark-mode defaulting logic lives in `index.ts`, not the parser.
+- `parseURL` line 172-190: relies on `parsed.dark` boolean from `packages/pwa/src/ts/url.ts`; the dark-mode defaulting logic lives in `packages/pwa/index.ts`, not the parser.
 - `keyboardTapped` line 250: `classes.includes("control")` only matches lowercase; HTML5 class names are case-insensitive.
 - `keyboardTapped` line 259: IME composition guard uses deprecated `e.keyCode === 229`.
 - `keyboardTapped` lines 272-273: `isPlainScrollKey` does not exclude `e.altKey`, so `Alt+Space`, `Alt+ArrowUp`, and `Alt+ArrowDown` are swallowed as plain scroll keys.
@@ -119,7 +119,7 @@ Board tickets:
 
 Workbench items:
 
-- Item [#182](https://github.com/wainwright1000/spem-tools/issues/182) — (closed — completed) setRecording does not propagate to score or canvas; the wiring gap in `index.ts` remains and is tracked as Ticket [#237](https://github.com/wainwmr/spem-player/issues/237).
+- Item [#182](https://github.com/wainwright1000/spem-tools/issues/182) — (closed — completed) setRecording does not propagate to score or canvas; the wiring gap in `packages/pwa/index.ts` remains and is tracked as Ticket [#237](https://github.com/wainwmr/spem-player/issues/237).
 - Item [#183](https://github.com/wainwright1000/spem-tools/issues/183) — (closed — completed) loop() never finishes after playing to end
-- Item [#213](https://github.com/wainwright1000/spem-tools/issues/213) — (closed — completed) URL parameter split on '=' truncates values containing '='. Fixed in `src/ts/url.ts`.
+- Item [#213](https://github.com/wainwright1000/spem-tools/issues/213) — (closed — completed) URL parameter split on '=' truncates values containing '='. Fixed in `packages/pwa/src/ts/url.ts`.
 - Item [#360](https://github.com/wainwright1000/spem-tools/issues/360) — (closed — completed) Alt-modifier handling asymmetry in `keyboardTapped`.

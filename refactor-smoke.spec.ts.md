@@ -1,7 +1,7 @@
 - **Generated:** 2026-06-13 08:27 UTC
 - **Updated:** 2026-06-13 08:27 UTC
 - **Commit:** e363b75
-- **Scope:** e2e/smoke.spec.ts
+- **Scope:** packages/pwa/e2e/smoke.spec.ts
 - **Target file hash:** 10a754a7a83f127671da4a358529097d759e449b5c8b673fd70e32169534a27e
 
 ## Summary
@@ -13,7 +13,7 @@
 
 ## File-level summary
 
-`e2e/smoke.spec.ts` (138 lines) contains nine Playwright end-to-end smoke tests verifying basic application functionality: page load with custom elements, dark mode toggle, help panel open/close, help panel header overlap, URL parameter initialisation, keyboard digit selection, bar input validation, bar input clamping, and initial scroll landing on a target bar.
+`packages/pwa/e2e/smoke.spec.ts` (138 lines) contains nine Playwright end-to-end smoke tests verifying basic application functionality: page load with custom elements, dark mode toggle, help panel open/close, help panel header overlap, URL parameter initialisation, keyboard digit selection, bar input validation, bar input clamping, and initial scroll landing on a target bar.
 
 The file is consumed by `pnpm run e2e` (`playwright test`), which runs against a preview server started automatically by the Playwright configuration.
 
@@ -34,11 +34,11 @@ No markers, no console output, no commented-out code, no dead code.
 - **Keyboard test is minimal:** Only digit "4" is tested. Attack vector: break handling for digits 1–3 or 5–8 and observe the smoke test still passes.
 - **URL params test is shallow:** Only tests `/?choir=3&part=2&bar=10`. Attack vector: break handling for `part=all`, `bar=0`, `bar=139`, or `recording=1` and observe the smoke test still passes.
 - **Initial scroll test has a weak assertion:** The test named "initial scroll lands on the target bar" only asserts `scrollLeft > 0`, not that the score is scrolled to bar 40. Attack vector: scroll to any non-zero position and observe the test passes.
-- **Dark mode initial-state assumption is valid:** The app defaults to dark mode (`src/ts/url.ts` line 23), so the test expectation that the body starts without `light-theme` is correct.
+- **Dark mode initial-state assumption is valid:** The app defaults to dark mode (`packages/pwa/src/ts/url.ts` line 23), so the test expectation that the body starts without `light-theme` is correct.
 
 ## Test coverage
 
-- **File:** `e2e/smoke.spec.ts` itself.
+- **File:** `packages/pwa/e2e/smoke.spec.ts` itself.
 - **Status:** 9 tests pass when run against a working build on Chromium.
 - **Coverage:** N/A (e2e tests are excluded from Vitest coverage reporting).
 
@@ -48,7 +48,7 @@ No markers, no console output, no commented-out code, no dead code.
 - `page.goto("/")` — called at the start of every test to load the application.
 - `page.keyboard.press` — called in the keyboard digit test to simulate user input.
 - `page.locator(...).click` — called in the dark mode and help panel tests to simulate user interaction.
-- All tests run against the local preview server (`http://localhost:4173` plus the worktree offset) configured in `playwright.config.ts`.
+- All tests run against the local preview server (`http://localhost:4173` plus the worktree offset) configured in `packages/pwa/playwright.config.ts`.
 
 ## Static analysis findings
 

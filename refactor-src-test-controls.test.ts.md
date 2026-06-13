@@ -1,4 +1,4 @@
-# Refactor Report: src/test/controls.test.ts
+# Refactor Report: packages/pwa/src/test/controls.test.ts
 
 **Generated:** 2026-06-10
 **Scanned by:** KIMI

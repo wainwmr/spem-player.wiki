@@ -1,7 +1,7 @@
 - **Generated:** 2026-06-12 17:12 UTC
 - **Updated:** 2026-06-12 17:12
 - **Commit:** `50f6e77`
-- **Scope:** src/ts/MusicScore.ts
+- **Scope:** packages/pwa/src/ts/MusicScore.ts
 - **Target file hash:** 8063863e64db594ad63e0ed68883b289fc306afd1900ad7f11994ec18fd5a6e4
 
 ## Summary
@@ -14,13 +14,13 @@
 
 ## File-level summary
 
-`src/ts/MusicScore.ts` (531 lines) implements the `music-score` custom element:
+`packages/pwa/src/ts/MusicScore.ts` (531 lines) implements the `music-score` custom element:
 SVG sheet music display, bar detection, per-part highlighting, auto-scroll during
 playback, and click-to-seek.
 
 **Architecture:**
 
-- Extends `MusicElement` (`src/ts/MusicElement.ts`), inheriting attribute-change
+- Extends `MusicElement` (`packages/pwa/src/ts/MusicElement.ts`), inheriting attribute-change
   propagation and custom event dispatch.
 - Loads SVG scores dynamically via `import()` with `?raw` suffix (Vite handles
   these as string imports).
@@ -54,10 +54,10 @@ playback, and click-to-seek.
 - `svg: SVGGraphicsElement | null` — reference to the loaded SVG root.
 - `svgWidth`, `svgHeight` — extracted from SVG `viewBox` attribute.
 
-**Consumption path:** Registered as `<music-score>` in `index.html`. Managed by
-`index.ts`, which sets attributes (`choir`, `part`, `bar`, `playing`,
+**Consumption path:** Registered as `<music-score>` in `packages/pwa/index.html`. Managed by
+`packages/pwa/index.ts`, which sets attributes (`choir`, `part`, `bar`, `playing`,
 `score-type`) and listens for `music-score-loaded` and `music-score-click`
-events. Tested by `src/test/score.test.ts`.
+events. Tested by `packages/pwa/src/test/score.test.ts`.
 
 ## Code character
 
@@ -105,7 +105,7 @@ no dead code. One detailed comment block explaining the SVG parsing strategy
 
 ## Test coverage
 
-- **File:** `src/test/score.test.ts`
+- **File:** `packages/pwa/src/test/score.test.ts`
 - **Status:** 25 tests pass (individual run). All-bars test passes under full
   Vitest suite load (ticket #307 closed).
 - **Coverage (2026-06-12):** Statements 88.12%, Branches 66.03%, Functions
@@ -141,7 +141,7 @@ no dead code. One detailed comment block explaining the SVG parsing strategy
 - `connectedCallback()` — once per element instantiation.
 - `attributeChangedCallback()` — on every attribute change (choir, part, bar,
   playing, score-type).
-- `setChoir()` — triggered by user selection or URL params via `index.ts`.
+- `setChoir()` — triggered by user selection or URL params via `packages/pwa/index.ts`.
 - `setBar()` — triggered by user input, keyboard navigation, or audio sync via
   `MusicControls.ts`.
 - `setPlaying()` — triggered by play/pause via `MusicControls.ts`.
@@ -293,7 +293,7 @@ are silently corrected to the default. No error is logged, no event is fired,
 and the caller has no signal that the requested type was rejected.
 
 **Recommended fix:** log a `console.warn` when falling back, or reject the
-invalid value without reloading. Consider firing an event so `index.ts` can
+invalid value without reloading. Consider firing an event so `packages/pwa/index.ts` can
 surface the error to the user.
 
 ### 10. `viewBox` parsing fails on double spaces and tabs

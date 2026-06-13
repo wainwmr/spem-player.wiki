@@ -1,12 +1,12 @@
 - **Generated:** 2026-05-18 23:23 UTC
 - **Updated:** 2026-06-12
 - **Commit:** b22d616
-- **Scope:** src/test/controls.test.ts
+- **Scope:** packages/pwa/src/test/controls.test.ts
 - **Target file hash:** dd5e6b57642bcca797a464c172313c6b879a78aeab0f89f2b2fab87087a40ada
 
 ## File-level summary
 
-`src/test/controls.test.ts` (563 lines) tests the `MusicControls` custom element. It covers DOM construction, play/pause lifecycle, choir/part/bar changes, keyboard input validation, rAF loop deduplication, and autoplay rejection handling. The file is consumed by `npm run test` (Vitest, jsdom environment).
+`packages/pwa/src/test/controls.test.ts` (563 lines) tests the `MusicControls` custom element. It covers DOM construction, play/pause lifecycle, choir/part/bar changes, keyboard input validation, rAF loop deduplication, and autoplay rejection handling. The file is consumed by `npm run test` (Vitest, jsdom environment).
 
 ## Code character
 
@@ -25,7 +25,7 @@ No markers, no console output, no commented-out code.
 
 ## Test coverage
 
-- **File:** `src/test/controls.test.ts`
+- **File:** `packages/pwa/src/test/controls.test.ts`
 - **Status:** 20 tests pass.
 - **Coverage of MusicControls.ts:** 94.05% statements, 77.5% branch, 93.33% functions, 97.7% lines.
 
@@ -59,7 +59,7 @@ No markers, no console output, no commented-out code.
 ## Call frequency
 
 - Executed once per `npm run test` or `npm run coverage` invocation.
-- `MusicControls.ts` is imported by `index.ts` and instantiated once per page load.
+- `MusicControls.ts` is imported by `packages/pwa/index.ts` and instantiated once per page load.
 
 ## Static analysis findings
 
@@ -91,9 +91,9 @@ Missing call parentheses `()`. The expression evaluates the function reference, 
 
 **Location:** Lines 37–40.
 
-This utility is defined locally in the test file. `waitForEvent` was extracted to `src/test/helpers.ts` in e660300; `matchesWildcard` remains local.
+This utility is defined locally in the test file. `waitForEvent` was extracted to `packages/pwa/src/test/helpers.ts` in e660300; `matchesWildcard` remains local.
 
-**Recommended fix:** extract to `src/test/helpers.ts` alongside `waitForEvent`.
+**Recommended fix:** extract to `packages/pwa/src/test/helpers.ts` alongside `waitForEvent`.
 
 ### 4. `getMP3filename` test uses wildcard matching
 
@@ -137,7 +137,7 @@ The test covers choir, part, and bar dropdown changes but not recording selectio
 
 ### 9. Event-helper tidy-ups (Vera gate finding 541-03, cycle 1)
 
-**Location:** `handleAudioStarted` (~line 146), `handleChange` (~line 247), `src/test/helpers.ts` `waitForEvent`.
+**Location:** `handleAudioStarted` (~line 146), `handleChange` (~line 247), `packages/pwa/src/test/helpers.ts` `waitForEvent`.
 
 Pre-existing, none load-bearing: (a) the `new Promise((resolve, reject) => { try ... })` executor inside the `async` helpers is redundant — an async function that throws already returns a rejected promise; copy-paste residue from the linked the-koi.com article. (b) `// ... your logic ...` tutorial boilerplate appears twice, and one comment marker is doubled (`// //`). (c) `waitForEvent` hangs on a never-fired event until the Vitest timeout, producing a generic timeout rather than a failure naming the missing event. (d) `handleAudioStarted` could assert `detail.position` is defined for a marginally stronger contract check (the sibling `handleChange` already covers the `fireEvent` contract).
 
@@ -173,7 +173,7 @@ The bar input `max` is set to `String(barCount)`. If `barCount` is 138 (as `lily
 
 ## Already tracked
 
-- [#115](https://github.com/wainwmr/spem-player/issues/115) — (closed — completed) Extract duplicated `waitForEvent` test helper to `src/test/helpers.ts`. Fixed in PR [#343](https://github.com/wainwmr/spem-player/pull/343).
+- [#115](https://github.com/wainwmr/spem-player/issues/115) — (closed — completed) Extract duplicated `waitForEvent` test helper to `packages/pwa/src/test/helpers.ts`. Fixed in PR [#343](https://github.com/wainwmr/spem-player/pull/343).
 - Item [#121](https://github.com/wainwright1000/spem-tools/issues/121) — (closed — completed) Bar input clamps to 137 but bar 139 is valid (Workbench).
 - [#541](https://github.com/wainwmr/spem-player/issues/541) — (closed — completed) No-op `toBeNull` assertion in `handleAudioStarted` (refactor item 1 above; fixed on `andrew/541-fix-tobeNull-assertion`, merged as b22d616).
 - [#544](https://github.com/wainwmr/spem-player/issues/544) — (closed — not_planned) eslint: no-op expect guard disabled for test files — the lint barrier whose absence let item 1 survive (Vera 541-01).

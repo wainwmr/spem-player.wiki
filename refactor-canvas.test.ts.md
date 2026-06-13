@@ -3,7 +3,7 @@
 - **Generated:** 2026-06-13 11:35 UTC
 - **Updated:** 2026-06-13 11:35 UTC
 - **Commit:** bb06304
-- **Scope:** src/test/canvas.test.ts
+- **Scope:** packages/pwa/src/test/canvas.test.ts
 - **Target file hash:** b15fba0289aa66cd59d70f1d670e7df3e0e4890cb5260088b9d9565e81993928
 
 ## Summary
@@ -16,7 +16,7 @@
 
 ## File-level summary
 
-`src/test/canvas.test.ts` contains Vitest unit tests for `src/ts/MusicCanvas.ts`, the Canvas 2D overview custom element. It tests DOM lifecycle, `draw()` rendering, playback state, `seek()` navigation, mouse/touch event handling, and false-relation shimmer initialisation. The test file is 1,224 lines with 36 tests. Consumed via `npm test`, `npm run test:unit`, `npm run coverage`, and CI.
+`packages/pwa/src/test/canvas.test.ts` contains Vitest unit tests for `packages/pwa/src/ts/MusicCanvas.ts`, the Canvas 2D overview custom element. It tests DOM lifecycle, `draw()` rendering, playback state, `seek()` navigation, mouse/touch event handling, and false-relation shimmer initialisation. The test file is 1,224 lines with 36 tests. Consumed via `npm test`, `npm run test:unit`, `npm run coverage`, and CI.
 
 ## Code character
 
@@ -35,7 +35,7 @@ Attack vectors:
 
 ## Test coverage
 
-Coverage from isolated run (`npx vitest run --coverage src/test/canvas.test.ts`):
+Coverage from isolated run (`npx vitest run --coverage packages/pwa/src/test/canvas.test.ts`):
 
 - `MusicCanvas.ts`: 96.61% statements, 82.35% branch, 92.5% functions, 97.62% lines.
 - Uncovered: `setChoir`/`setPart` (lines 148-155), `#preventVerticalScroll` (lines 136-140), and the `play()` loop stop branch (line 314).

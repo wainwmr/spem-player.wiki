@@ -1,7 +1,7 @@
 - **Generated:** 2026-06-11 00:22 UTC
 - **Updated:** 2026-06-11 00:22 UTC
 - **Commit:** 8243cfd
-- **Scope:** src/ts/lily.ts, src/ohmjs/ly-grammar.ohm, lilypond/build/buildScores.mjs, lilypond/build/postprocessSvg.mjs
+- **Scope:** packages/pwa/src/ts/lily.ts, packages/pwa/src/ohmjs/ly-grammar.ohm, lilypond/build/buildScores.mjs, lilypond/build/postprocessSvg.mjs
 
 ## Summary
 
@@ -16,14 +16,14 @@ The Lilypond group covers runtime parsing of LilyPond source (`lily.ts`, `ly-gra
 
 ## 2. File inventory
 
-### src/ts/lily.ts
+### packages/pwa/src/ts/lily.ts
 
 - Purpose: Runtime Ohm.js parser for LilyPond source; builds note and range data structures.
 - Encoding: UTF-8
-- Consumption: Imported by `index.ts` (initialisation), `MusicCanvas.ts` (rendering), `MusicControls.ts` (barCount), and test files.
+- Consumption: Imported by `packages/pwa/index.ts` (initialisation), `MusicCanvas.ts` (rendering), `MusicControls.ts` (barCount), and test files.
 - Last modified: 2026-06-10 (commit f047669e)
 
-### src/ohmjs/ly-grammar.ohm
+### packages/pwa/src/ohmjs/ly-grammar.ohm
 
 - Purpose: Ohm grammar definition for the LilyPond subset used by Spem.
 - Encoding: UTF-8
@@ -70,7 +70,7 @@ None identified.
 
 Item [#420](https://github.com/wainwright1000/spem-tools/issues/420) — Investigate activeNotes quantization edge case in lily.ts detectFalseRelations
 
-In `processLilypond()` (src/ts/lily.ts:353-354), the activeNotes tracking loop uses `Math.ceil(noteStart / step)` to compute the first 1/16-bar position to register a note. If a note starts slightly after a 1/16 boundary (e.g. due to a tuplet), the interval between the note onset and the next 1/16 boundary is skipped. This could cause `detectFalseRelations()` to miss false relations that exist only in that skipped interval.
+In `processLilypond()` (packages/pwa/src/ts/lily.ts:353-354), the activeNotes tracking loop uses `Math.ceil(noteStart / step)` to compute the first 1/16-bar position to register a note. If a note starts slightly after a 1/16 boundary (e.g. due to a tuplet), the interval between the note onset and the next 1/16 boundary is skipped. This could cause `detectFalseRelations()` to miss false relations that exist only in that skipped interval.
 
 ## 8. Already tracked
 

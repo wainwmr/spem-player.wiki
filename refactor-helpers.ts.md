@@ -2,7 +2,7 @@
 - **Updated:** 2026-05-25 12:45 UTC
 - **Commit:** 2bfcfdf
 - **Target file hash:** 4912644532864e6495afaa99a28a20dab65125c55dbc5b997e55fedd4c61ddee
-- **Scope:** src/test/helpers.ts
+- **Scope:** packages/pwa/src/test/helpers.ts
 
 ## Summary
 
@@ -13,7 +13,7 @@
 
 ## File-level summary
 
-`src/test/helpers.ts` (35 lines) is the canonical home for shared Vitest infrastructure. It exports `waitForEvent` (a Promise-based event-wait helper used by `controls.test.ts` and `score.test.ts`) plus three module-level `expectedBar`, `expectedChoir`, `expectedPart` variables that callers set as side-effects of calling `waitForEvent` and read inside the event handler. The file was created by ticket [#115](https://github.com/wainwmr/spem-player/issues/115) (PR [#343](https://github.com/wainwmr/spem-player/pull/343)) to consolidate two duplicated copies that previously lived in the two consuming test files.
+`packages/pwa/src/test/helpers.ts` (35 lines) is the canonical home for shared Vitest infrastructure. It exports `waitForEvent` (a Promise-based event-wait helper used by `controls.test.ts` and `score.test.ts`) plus three module-level `expectedBar`, `expectedChoir`, `expectedPart` variables that callers set as side-effects of calling `waitForEvent` and read inside the event handler. The file was created by ticket [#115](https://github.com/wainwmr/spem-player/issues/115) (PR [#343](https://github.com/wainwmr/spem-player/pull/343)) to consolidate two duplicated copies that previously lived in the two consuming test files.
 
 ## Code character
 
@@ -35,7 +35,7 @@ No TODO, HACK, or BUG markers in the file.
 
 ## Test coverage
 
-- **File:** `src/test/helpers.test.ts` — 1 unit test for `waitForEvent` (event-fires-and-resolves path).
+- **File:** `packages/pwa/src/test/helpers.test.ts` — 1 unit test for `waitForEvent` (event-fires-and-resolves path).
 - **Indirect coverage:** Every call from `controls.test.ts` and `score.test.ts` exercises `waitForEvent` (19+ call sites in `score.test.ts` alone), so the happy path is heavily exercised.
 - **Gap:** No direct test for rejection-on-handler-throw, removeEventListener cleanup, or the three module-level vars' behaviour under concurrent calls.
 
@@ -43,7 +43,7 @@ No TODO, HACK, or BUG markers in the file.
 
 - `waitForEvent` is imported by `controls.test.ts` and `score.test.ts`. Combined call count is roughly 30+ per Vitest run.
 - The `expectedBar/Choir/Part` exports are read by the consuming files' own event handlers, not by `helpers.ts` itself.
-- No production code imports this file (it lives under `src/test/`).
+- No production code imports this file (it lives under `packages/pwa/src/test/`).
 
 ## Refactor items
 
@@ -77,5 +77,5 @@ None — both refactor items have clear root causes; no open questions.
 
 ## Already tracked
 
-- [#115](https://github.com/wainwmr/spem-player/issues/115) — (closed — completed) fixed in PR [#343](https://github.com/wainwmr/spem-player/pull/343). Extract duplicated `waitForEvent` test helper to `src/test/helpers.ts`.
+- [#115](https://github.com/wainwmr/spem-player/issues/115) — (closed — completed) fixed in PR [#343](https://github.com/wainwmr/spem-player/pull/343). Extract duplicated `waitForEvent` test helper to `packages/pwa/src/test/helpers.ts`.
 - Item [#270](https://github.com/wainwright1000/spem-tools/issues/270) — (closed — completed)) `expectedBar/Choir/Part` module-level vars are fragile. Open; not resolved by #115 (vars still exist, just moved here).

@@ -4,7 +4,7 @@
 - **Scope:** lilypond/test/postprocessSvg.test.ts
 - **Target file hash:** 08e9de3db33342fc3f6caa73645f600a2a6973e06e3b15fcd8a085f8ec145810
 
-> **Note:** This report supersedes `wiki/refactor-postprocessSvg.test.ts.md`, which documented the Python/execSync version at `src/test/postprocessSvg.test.ts`. The file was ported to JavaScript and moved to `lilypond/test/postprocessSvg.test.ts` in PR #474.
+> **Note:** This report supersedes `wiki/refactor-postprocessSvg.test.ts.md`, which documented the Python/execSync version at `packages/pwa/src/test/postprocessSvg.test.ts`. The file was ported to JavaScript and moved to `lilypond/test/postprocessSvg.test.ts` in PR #474.
 
 ## Summary
 

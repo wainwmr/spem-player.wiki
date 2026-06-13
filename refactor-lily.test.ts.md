@@ -3,7 +3,7 @@
 - **Generated:** 2026-05-18 16:07 UTC
 - **Updated:** 2026-06-12
 - **Commit:** 32ea49e
-- **Scope:** src/test/lily.test.ts
+- **Scope:** packages/pwa/src/test/lily.test.ts
 - **Target file hash:** 4fc0816c89736102146478dfbf4651064ba05f6670b768f8b19b905c7972eba6
 
 ## Summary
@@ -15,7 +15,7 @@
 
 ## File-level summary
 
-`src/test/lily.test.ts` contains Vitest unit tests for `src/ts/lily.ts`, the LilyPond parser module. It tests `romanise`, Ohm grammar matching, `setupLilypondParser`, `processLilypond`, `noteToPitchClass`, and `detectFalseRelations`. The test file is 227 lines with 16 tests. Consumed via `npm test`, `npm run coverage`, and CI.
+`packages/pwa/src/test/lily.test.ts` contains Vitest unit tests for `packages/pwa/src/ts/lily.ts`, the LilyPond parser module. It tests `romanise`, Ohm grammar matching, `setupLilypondParser`, `processLilypond`, `noteToPitchClass`, and `detectFalseRelations`. The test file is 227 lines with 16 tests. Consumed via `npm test`, `npm run coverage`, and CI.
 
 ## Code character
 
@@ -31,7 +31,7 @@ Attack vectors: module-level mutable state (`barCount`, `scores`) shared across 
 
 ## Test coverage
 
-Coverage for `lily.ts` (via `npx vitest run --coverage src/test/lily.test.ts`):
+Coverage for `lily.ts` (via `npx vitest run --coverage packages/pwa/src/test/lily.test.ts`):
 
 - Statements: 98.82%
 - Branch: 87.83%

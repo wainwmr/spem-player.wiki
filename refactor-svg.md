@@ -3,7 +3,7 @@
 - **Generated:** 2026-06-12 09:09 UTC
 - **Updated:** 2026-06-12 09:09 UTC
 - **Commit:** `22085b1`
-- **Scope:** `src/icons/*.svg`, `public/master-icon.svg`
+- **Scope:** `packages/pwa/src/icons/*.svg`, `packages/pwa/public/master-icon.svg`
 
 ## Summary
 
@@ -14,12 +14,12 @@
 
 ## Group-level summary
 
-The application uses seven SVG icon files in `src/icons/` that are consumed by the UI.
-`index.ts` injects four toggle icons (`darkswitch`, `recordingswitch`, `scoreswitch`,
+The application uses seven SVG icon files in `packages/pwa/src/icons/` that are consumed by the UI.
+`packages/pwa/index.ts` injects four toggle icons (`darkswitch`, `recordingswitch`, `scoreswitch`,
 `feedback`) into DOM elements. `MusicControls.ts` injects three playback icons
 (`play`, `pause`, `loading`) into `#playpausebutton`.
 
-`public/master-icon.svg` is referenced in `index.html` as the header logo.
+`packages/pwa/public/master-icon.svg` is referenced in `packages/pwa/index.html` as the header logo.
 The `src/svg/` directory previously contained unused files (`bits.svg`,
 `spem.svg`) which have since been removed.
 
@@ -30,14 +30,14 @@ for theme adaptability.
 
 ## File inventory
 
-### Active icons (`src/icons/`)
+### Active icons (`packages/pwa/src/icons/`)
 
 - `darkswitch.svg` (864 bytes, UTF-8, last modified 2026-04-30) — Injected into
-  `#darkswitch` by `index.ts`. Two stroke-based paths (`moon-icon`, `sun-icon`).
+  `#darkswitch` by `packages/pwa/index.ts`. Two stroke-based paths (`moon-icon`, `sun-icon`).
   `sun-icon` uses `display="none"` and is toggled by JavaScript.
 
 - `feedback.svg` (374 bytes, UTF-8, last modified 2026-05-19) — Injected into
-  `#feedback-icon` by `index.ts`. Stroke-based speech-bubble outline.
+  `#feedback-icon` by `packages/pwa/index.ts`. Stroke-based speech-bubble outline.
 
 - `loading.svg` (276 bytes, UTF-8, last modified 2026-04-29) — Imported by
   `MusicControls.ts`. Circle with `class="path"` for CSS animation.
@@ -49,16 +49,16 @@ for theme adaptability.
   `MusicControls.ts`. Single right-pointing triangle.
 
 - `recordingswitch.svg` (2 352 bytes, UTF-8, last modified 2026-04-30) — Injected
-  into `#recordingswitch` by `index.ts`. Complex path with excessive coordinate
+  into `#recordingswitch` by `packages/pwa/index.ts`. Complex path with excessive coordinate
   precision.
 
 - `scoreswitch.svg` (813 bytes, UTF-8, last modified 2026-04-30) — Injected into
-  `#scoreswitch` by `index.ts`. Single filled path.
+  `#scoreswitch` by `packages/pwa/index.ts`. Single filled path.
 
-### Active asset (`public/`)
+### Active asset (`packages/pwa/public/`)
 
 - `master-icon.svg` (1 241 bytes, UTF-8, last modified 2026-04-29) — Referenced in
-  `index.html` as `<img src="master-icon.svg" class="logo">`.
+  `packages/pwa/index.html` as `<img src="master-icon.svg" class="logo">`.
 
 ### Removed assets (`src/svg/` — deleted in PR #213)
 

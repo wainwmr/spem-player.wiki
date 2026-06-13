@@ -1,7 +1,7 @@
 - **Generated:** 2026-06-10 14:25 UTC
 - **Updated:** 2026-06-10 14:25 UTC
 - **Commit:** c0ceb75
-- **Scope:** src/test/common.test.ts
+- **Scope:** packages/pwa/src/test/common.test.ts
 - **Target file hash:** c1471d84b4c0b50527654330b7a80b5d2e159deec6400256b7ba0c38cc8487d8
 
 > **Note:** This report supersedes the 2026-05-18 version. The test file has grown from 126 lines / 8 tests to 324 lines / 23 tests since the last audit.
@@ -15,7 +15,7 @@
 
 ## File-level summary
 
-`src/test/common.test.ts` (324 lines, 11.9 KB) tests `src/ts/common.ts`, which exports audio-sync helpers (`getBarFromTime`, `getTimeFromBar`), numeric utilities (`toNum`, `toRecordingIndex`), and theme access (`colors`). These functions sit on the hot path between `MusicControls` and the audio element.
+`packages/pwa/src/test/common.test.ts` (324 lines, 11.9 KB) tests `packages/pwa/src/ts/common.ts`, which exports audio-sync helpers (`getBarFromTime`, `getTimeFromBar`), numeric utilities (`toNum`, `toRecordingIndex`), and theme access (`colors`). These functions sit on the hot path between `MusicControls` and the audio element.
 
 ## Code character
 
@@ -31,7 +31,7 @@ No markers, no console output, no commented-out code, no dead code.
 
 ## Test coverage
 
-- **File:** `src/test/common.test.ts`
+- **File:** `packages/pwa/src/test/common.test.ts`
 - **Status:** 23 tests pass.
 - **Coverage of `common.ts`:** 91.66% statements, 95.23% branch, 100% functions, 89.18% lines.
 
@@ -71,7 +71,7 @@ None.
 
 ### 1. No round-trip test for `getBarFromTime` / `getTimeFromBar`
 
-**Location:** `src/test/common.test.ts`.
+**Location:** `packages/pwa/src/test/common.test.ts`.
 
 The two functions are inverses (up to floating-point error) for interior points, but no test verifies this. An asymmetric bug in one function would not be caught by the boundary-sweep tests, which only assert against the pre-computed `config.bartime` / `config.barno` tables.
 
@@ -79,7 +79,7 @@ The two functions are inverses (up to floating-point error) for interior points,
 
 ### 2. No interior interpolation test for `getTimeFromBar`
 
-**Location:** `src/test/common.test.ts`.
+**Location:** `packages/pwa/src/test/common.test.ts`.
 
 `getBarFromTime` has a dedicated interpolation test (midpoint between internal boundaries). `getTimeFromBar` has boundary-sweep tests but no equivalent midpoint test. A regression in the inverse tempo formula would only be caught by the round-trip test (refactor item 1) or by explicit boundary assertions.
 
@@ -87,7 +87,7 @@ The two functions are inverses (up to floating-point error) for interior points,
 
 ### 3. `toNum` integer floor is offset by `HDSQTIME`
 
-**Location:** `src/ts/common.ts`, lines 113-121.
+**Location:** `packages/pwa/src/ts/common.ts`, lines 113-121.
 
 `toNum` with `integer=true` computes `Math.floor(nums + HDSQTIME)`. `HDSQTIME` is derived from the ALC recording tempo (~0.0575 s). This shifts the floor boundary for all callers:
 

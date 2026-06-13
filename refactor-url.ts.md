@@ -25,7 +25,7 @@
 
 ## 1. File-level summary
 
-`src/ts/url.ts` parses the page's URL query string into a `ParsedURL` (recording, choir, part, bar, dark, early). Its single exported function, `parseURLSearch`, is the seam between an untrusted URL and the application's initial state. This report was created post-merge for [#241](https://github.com/wainwmr/spem-player/issues/241), which had no prior refactor report.
+`packages/pwa/src/ts/url.ts` parses the page's URL query string into a `ParsedURL` (recording, choir, part, bar, dark, early). Its single exported function, `parseURLSearch`, is the seam between an untrusted URL and the application's initial state. This report was created post-merge for [#241](https://github.com/wainwmr/spem-player/issues/241), which had no prior refactor report.
 
 ## 2. Code character
 
@@ -39,7 +39,7 @@ A small, pure, synchronous function of about fifty lines, with no DOM access and
 
 ## 4. Test coverage
 
-`src/test/url.test.ts` covers `parseURLSearch`, and was extended in #241 to assert the recording-keyed default initial bar (`1 - intro_beats[r] / 4`) and the explicit `?bar=` override (including `?bar=0`). The input-validation edge cases in the refactor items below are not yet covered.
+`packages/pwa/src/test/url.test.ts` covers `parseURLSearch`, and was extended in #241 to assert the recording-keyed default initial bar (`1 - intro_beats[r] / 4`) and the explicit `?bar=` override (including `?bar=0`). The input-validation edge cases in the refactor items below are not yet covered.
 
 ## 5. Call frequency
 

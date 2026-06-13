@@ -1,7 +1,7 @@
 - **Generated:** 2026-05-18 03:50 UTC
 - **Updated:** 2026-06-11 13:21
 - **Commit:** afbf226
-- **Scope:** src/ts/MusicControls.ts
+- **Scope:** packages/pwa/src/ts/MusicControls.ts
 - **Target file hash:** 96567da0e8a2daebacf05f606b02df45a5d0b03d4fe3ba431110cd171a34eb6b
 
 ## Summary
@@ -13,7 +13,7 @@
 
 ## File-level summary
 
-`src/ts/MusicControls.ts` is a custom element (`music-controls`) that manages audio playback, choir/part/bar selection, and play/pause UI. It wraps an HTML5 Audio element, renders dropdowns and a number input, and fires custom events when state changes. It runs a `requestAnimationFrame` loop during playback to sync the bar position with audio time.
+`packages/pwa/src/ts/MusicControls.ts` is a custom element (`music-controls`) that manages audio playback, choir/part/bar selection, and play/pause UI. It wraps an HTML5 Audio element, renders dropdowns and a number input, and fires custom events when state changes. It runs a `requestAnimationFrame` loop during playback to sync the bar position with audio time.
 
 **Fixed in [#398](https://github.com/wainwmr/spem-player/issues/398)** (PR
 [#512](https://github.com/wainwmr/spem-player/pull/512)): the choir dropdown
@@ -30,7 +30,7 @@ an oval. Coverage: a 1→0 switch-back unit test in `controls.test.ts` and an e2
 guard (button stays circular across the recording toggle) in
 `playback-toggle.spec.ts`.
 
-Consumption path: instantiated by `index.ts`, rendered in the DOM footer.
+Consumption path: instantiated by `packages/pwa/index.ts`, rendered in the DOM footer.
 
 ## Code character
 
@@ -77,7 +77,7 @@ Skip:
 
 Import sites:
 
-- `index.ts`: queries `music-controls`, attaches event listeners, calls `setChoir`/`setPart`/`setBar`/`setRecording`
+- `packages/pwa/index.ts`: queries `music-controls`, attaches event listeners, calls `setChoir`/`setPart`/`setBar`/`setRecording`
 - `controls.test.ts`: imports `MusicControls` directly for unit testing
 
 ## Static analysis findings
@@ -112,7 +112,7 @@ Import sites:
 
 `MusicControls.setBar()` does not clamp `intbar` to the valid range before assigning it to `this.bar` and calling `getTimeFromBar()`. A value of 140 or 141 reaches `getTimeFromBar()`, which returns 0, silently resetting the audio to the start. The bar input shows the invalid value.
 
-However, all user-facing entry points clamp before reaching the component: `index.ts setBar()` wraps 140+ to 0 (fixed in Ticket #177); `#handleControlsChanged()` clamps input to `[0, barCount-1]` (fixed in Ticket #184); and the bar input keydown handler rejects non-digit keys. The out-of-range path is only reachable via direct programmatic calls bypassing `index.ts`.
+However, all user-facing entry points clamp before reaching the component: `packages/pwa/index.ts setBar()` wraps 140+ to 0 (fixed in Ticket #177); `#handleControlsChanged()` clamps input to `[0, barCount-1]` (fixed in Ticket #184); and the bar input keydown handler rejects non-digit keys. The out-of-range path is only reachable via direct programmatic calls bypassing `packages/pwa/index.ts`.
 
 **Related:** Item #125 (same class of problem: programmatic `setBar()` paths lack validation that user-facing paths already have).
 
@@ -120,7 +120,7 @@ However, all user-facing entry points clamp before reaching the component: `inde
 
 **Status:** deferred — needs browser verification.
 
-The play/pause button is a `<div>` with `tabindex="0"` and no explicit keyboard handler. When focused, Enter/Space is swallowed by `index.ts` (class `control` guard) but `<div>` elements do not have standardized keyboard activation behavior. Needs verification in Chromium, Firefox, and WebKit.
+The play/pause button is a `<div>` with `tabindex="0"` and no explicit keyboard handler. When focused, Enter/Space is swallowed by `packages/pwa/index.ts` (class `control` guard) but `<div>` elements do not have standardized keyboard activation behavior. Needs verification in Chromium, Firefox, and WebKit.
 
 Item [#446](https://github.com/wainwright1000/spem-tools/issues/446) — MusicControls: verify keyboard activation of play/pause div across browsers.
 

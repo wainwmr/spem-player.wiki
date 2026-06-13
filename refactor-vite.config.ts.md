@@ -2,7 +2,7 @@
 - **Updated:** 2026-06-10
 - **Commit:** a0f2516
 - **Target file hash:** b683bd6906a0d2d795ab2ed2587adbf2cf0701718660bad30a628279dc4ddd56
-- **Scope:** vite.config.ts
+- **Scope:** packages/pwa/vite.config.ts
 
 ## Summary
 
@@ -13,7 +13,7 @@
 
 ## File-level summary
 
-`vite.config.ts` (153 lines) is the Vite build configuration. It exports a single `defineConfig` object with five concerns: asset inclusion (`.ohm`, `.ly` files), Vitest test configuration (jsdom environment, coverage exclusions, timeouts, and worker caps), development and preview server ports, three custom Vite plugins (`commonjs` transform for the Ohm grammar bundle, `html-version` injector, `manifest-version` patcher), and the PWA/service-worker configuration via `vite-plugin-pwa`.
+`packages/pwa/vite.config.ts` (153 lines) is the Vite build configuration. It exports a single `defineConfig` object with five concerns: asset inclusion (`.ohm`, `.ly` files), Vitest test configuration (jsdom environment, coverage exclusions, timeouts, and worker caps), development and preview server ports, three custom Vite plugins (`commonjs` transform for the Ohm grammar bundle, `html-version` injector, `manifest-version` patcher), and the PWA/service-worker configuration via `vite-plugin-pwa`.
 
 **Note:** PR #489 (commit 7e6c331) added `.github/**` to the Vitest `exclude` array so that `node:test`-style `.mjs` test files in `.github/scripts/` are not picked up by `npm run test:unit`.
 
@@ -39,15 +39,15 @@ No markers (TODO, HACK, BUG). No console output. No commented-out code.
 
 ## Test coverage
 
-- **File:** No direct test file exists for `vite.config.ts`.
+- **File:** No direct test file exists for `packages/pwa/vite.config.ts`.
 - **Coverage:** N/A (configuration files are excluded from coverage reporting).
 - **Status:** The config is exercised implicitly on every `npm run dev`, `npm run build`, and `npm run test` invocation.
 - **Gap:** Zero automated test coverage for the `html-version` plugin logic, branch detection, or error handling paths.
 
 ## Call frequency
 
-- `vite.config.ts` is imported by the Vite CLI on every dev server start (`npm run dev`) and every production build (`npm run build`).
-- The `commonjs` plugin is invoked during module resolution for `src/ohmjs/ly-grammar.ohm-bundle.js` only.
+- `packages/pwa/vite.config.ts` is imported by the Vite CLI on every dev server start (`npm run dev`) and every production build (`npm run build`).
+- The `commonjs` plugin is invoked during module resolution for `packages/pwa/src/ohmjs/ly-grammar.ohm-bundle.js` only.
 - The `transformIndexHtml` plugin runs on every HTML request in dev mode and once during the production build.
 - The `defineConfig` object is also imported by Vitest on every test run.
 
@@ -89,7 +89,7 @@ branch && branch !== "main"
 
 **Location:** Lines 57-66.
 
-The coverage exclude list includes `**/test/**`, which excludes the entire `src/test/` directory. If any test utilities or helpers in `src/test/` are imported by application code, their coverage is hidden. Verify whether `src/test/` contains only test files or also shared helpers.
+The coverage exclude list includes `**/test/**`, which excludes the entire `packages/pwa/src/test/` directory. If any test utilities or helpers in `packages/pwa/src/test/` are imported by application code, their coverage is hidden. Verify whether `packages/pwa/src/test/` contains only test files or also shared helpers.
 
 ### 4. Stale comment references non-existent npm script
 
@@ -127,7 +127,7 @@ The regex `/data-branch="%BRANCH%"/g` requires double quotes and no whitespace a
 
 Use `new Date().getUTCFullYear()` to avoid year-boundary timezone issues.
 
-### 8. No automated tests for vite.config.ts
+### 8. No automated tests for packages/pwa/vite.config.ts
 
 **Location:** Entire file.
 
@@ -170,7 +170,7 @@ Commit `5789502` added `maxWorkers: 4` and `testTimeout: 10000` to fix DOM-heavy
 }
 ```
 
-`readFileSync` throws if `dist/site.webmanifest` is missing or unreadable. While Vite normally copies `public/site.webmanifest` before `writeBundle` runs, an interrupted build, deleted source file, or custom pipeline would crash the build with an unhandled exception. Add a try/catch with a descriptive warning so the failure mode is explicit rather than a stack trace.
+`readFileSync` throws if `dist/site.webmanifest` is missing or unreadable. While Vite normally copies `packages/pwa/public/site.webmanifest` before `writeBundle` runs, an interrupted build, deleted source file, or custom pipeline would crash the build with an unhandled exception. Add a try/catch with a descriptive warning so the failure mode is explicit rather than a stack trace.
 
 ### 12. `manifest-version` plugin hardcodes the output directory
 

@@ -3,7 +3,7 @@
 - **Generated:** 2026-05-16 22:05 UTC
 - **Updated:** 2026-06-10
 - **Commit:** a0f2516
-- **Scope:** playwright.config.ts
+- **Scope:** packages/pwa/playwright.config.ts
 - **Target file hash:** SHA256 = e6c1f8689a348d537337290ad4865e2b7f3c3f381a9c5f1471360318e2327629
 
 ## Summary
@@ -15,7 +15,7 @@
 
 ## File-level summary
 
-`playwright.config.ts` (32 lines) configures Playwright for end-to-end testing.
+`packages/pwa/playwright.config.ts` (32 lines) configures Playwright for end-to-end testing.
 It runs tests from the `./e2e` directory against Chromium, Firefox, and WebKit
 projects, with a local preview server started automatically.
 
@@ -41,7 +41,7 @@ No markers, no console output, no commented-out code, no dead code.
 
 ## Test coverage
 
-- **File:** No direct test file exists for `playwright.config.ts`.
+- **File:** No direct test file exists for `packages/pwa/playwright.config.ts`.
 - **Coverage:** N/A (configuration files are excluded from coverage reporting).
 - **Status:** The config is exercised implicitly on every `npm run test:e2e`
   invocation.
@@ -59,7 +59,7 @@ application source code.
 2. `trace: "on-first-retry"` only captures traces when a test fails and is
    retried. First-failure debugging requires manual reproduction.
 
-3. `tsconfig.json` also has CRLF line terminators, suggesting a broader
+3. `packages/pwa/tsconfig.json` also has CRLF line terminators, suggesting a broader
    line-ending normalisation gap.
 
 ## Refactor items
@@ -89,11 +89,11 @@ config.
 
 **Location:** Throughout (all 32 lines).
 
-`playwright.config.ts` uses CRLF line endings. Other TypeScript source files
-in the project use LF. Confirmed via probe: `playwright.config.ts` has CRLF;
-`vite.config.ts` is LF clean.
+`packages/pwa/playwright.config.ts` uses CRLF line endings. Other TypeScript source files
+in the project use LF. Confirmed via probe: `packages/pwa/playwright.config.ts` has CRLF;
+`packages/pwa/vite.config.ts` is LF clean.
 
-**Recommended fix:** normalize to LF. Run `git add --renormalize playwright.config.ts` or use the `delint` command.
+**Recommended fix:** normalize to LF. Run `git add --renormalize packages/pwa/playwright.config.ts` or use the `delint` command.
 
 **Status:** Resolved 2026-05-25. File now has LF line endings.
 
@@ -147,7 +147,7 @@ failed tests, or `trace: "on"` in CI.
 
 ### 7. Audio mock duplicated in playback-toggle.spec.ts
 
-**Location:** `e2e/playback-toggle.spec.ts`, lines 8–13 and 35–40.
+**Location:** `packages/pwa/e2e/playback-toggle.spec.ts`, lines 8–13 and 35–40.
 
 The same `HTMLAudioElement.prototype.play` mock is duplicated in two tests.
 
@@ -165,9 +165,9 @@ If a developer accidentally commits a test with `.only`, Playwright will run onl
 
 No active investigations.
 
-### A. CRLF line terminators in tsconfig.json
+### A. CRLF line terminators in packages/pwa/tsconfig.json
 
-**Status:** Resolved 2026-06-10. `tsconfig.json` now has LF line endings. No broader normalisation gap detected.
+**Status:** Resolved 2026-06-10. `packages/pwa/tsconfig.json` now has LF line endings. No broader normalisation gap detected.
 
 Item #71.
 

@@ -1,9 +1,9 @@
-# Refactor Report: src/test/score.test.ts
+# Refactor Report: packages/pwa/src/test/score.test.ts
 
 - **Generated:** 2026-06-13 11:32 UTC
 - **Updated:** 2026-06-13 11:32 UTC
 - **Commit:** bb06304
-- **Scope:** src/test/score.test.ts
+- **Scope:** packages/pwa/src/test/score.test.ts
 - **Target file hash:** 65762f8dafba2b805a95d1f7891e602a56d8c74ba796ca125aac57bdda09d023
 
 ## Summary
@@ -16,11 +16,11 @@
 
 ## 1. File-level summary
 
-`src/test/score.test.ts` contains Vitest unit tests for the `MusicScore` custom element. It verifies score loading, bar highlighting, score-type switching, click-to-seek, clef overlay creation, and part dimming.
+`packages/pwa/src/test/score.test.ts` contains Vitest unit tests for the `MusicScore` custom element. It verifies score loading, bar highlighting, score-type switching, click-to-seek, clef overlay creation, and part dimming.
 
 Consumption path:
 
-- `pnpm run test:unit` → Vitest discovers `src/test/*.test.ts`
+- `pnpm run test:unit` → Vitest discovers `packages/pwa/src/test/*.test.ts`
 - `pnpm run coverage` → includes this file in the coverage report
 
 ## 2. Code character
@@ -34,7 +34,7 @@ Mapped markers:
 - #307 (closed) — `score.test.ts` all-bars test times out under full Vitest suite load.
 - #320 (closed) — `scoreClicked` routes intro-region clicks to bar 0 and pins the boundary at `bars[1]`.
 - #298 (closed) — centre playhead on current note; mask rect width tracks indicator width.
-- #115 (closed) — extracted duplicated `waitForEvent` helper to `src/test/helpers.ts`.
+- #115 (closed) — extracted duplicated `waitForEvent` helper to `packages/pwa/src/test/helpers.ts`.
 
 Unmapped markers / attack vectors:
 
@@ -48,7 +48,7 @@ Unmapped markers / attack vectors:
 
 This file is itself a test file. It exercises `MusicScore.ts` but does not achieve full coverage of that module.
 
-Coverage from `pnpm exec vitest run --coverage src/test/score.test.ts` (2026-06-13):
+Coverage from `pnpm exec vitest run --coverage packages/pwa/src/test/score.test.ts` (2026-06-13):
 
 - `MusicScore.ts`: 88.12% statements, 66.03% branches, 89.28% functions, 90.29% lines.
 - `MusicElement.ts`: 80.55% statements, 70.58% branches.
@@ -104,7 +104,7 @@ Logic issues:
 
 ## 9. Already tracked
 
-- [#115](https://github.com/wainwmr/spem-player/issues/115) — (closed — completed) Extract duplicated `waitForEvent` test helper to `src/test/helpers.ts`. Fixed in PR [#343](https://github.com/wainwmr/spem-player/pull/343).
+- [#115](https://github.com/wainwmr/spem-player/issues/115) — (closed — completed) Extract duplicated `waitForEvent` test helper to `packages/pwa/src/test/helpers.ts`. Fixed in PR [#343](https://github.com/wainwmr/spem-player/pull/343).
 - [#307](https://github.com/wainwmr/spem-player/issues/307) — (closed — completed) score.test.ts all-bars test times out under full Vitest suite load.
 - [#298](https://github.com/wainwmr/spem-player/issues/298) — (closed — completed) Centre playhead on current note.
 - [#320](https://github.com/wainwmr/spem-player/issues/320) — (closed — completed) scoreClicked intro-region routing.

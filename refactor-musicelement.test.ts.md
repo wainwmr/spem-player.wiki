@@ -1,12 +1,12 @@
 - **Generated:** 2026-05-19 07:22 UTC
 - **Updated:** 2026-05-19 07:22 UTC
 - **Commit:** c0b846e
-- **Scope:** src/test/musicelement.test.ts
+- **Scope:** packages/pwa/src/test/musicelement.test.ts
 - **Target file hash:** 5bb3842d7c7af588a53b260b3c25454c505ff6d3160203c8510b94b5ec8ba55b
 
 ## File-level summary
 
-`src/test/musicelement.test.ts` (39 lines) tests the `MusicElement` base class. It verifies that `adoptedCallback` is callable, that `attributeChangedCallback` handles unknown attributes and duplicate values, and that `define()` catches duplicate custom element registration.
+`packages/pwa/src/test/musicelement.test.ts` (39 lines) tests the `MusicElement` base class. It verifies that `adoptedCallback` is callable, that `attributeChangedCallback` handles unknown attributes and duplicate values, and that `define()` catches duplicate custom element registration.
 
 ## Code character
 
@@ -24,7 +24,7 @@ No markers, no console output, no commented-out code.
 
 ## Test coverage
 
-- **File:** `src/test/musicelement.test.ts`
+- **File:** `packages/pwa/src/test/musicelement.test.ts`
 - **Status:** 4 tests pass.
 - **Coverage of MusicElement.ts:** 33.33% statements, 23.52% branch, 46.15% functions, 31.42% lines.
 
@@ -111,7 +111,7 @@ This trivial getter is untested.
 
 ### I1. Is "bad attribute logs warning" documenting intended or actual behaviour?
 
-**Location:** `src/test/musicelement.test.ts`, line 17; `src/ts/MusicElement.ts`, line 48–49.
+**Location:** `packages/pwa/src/test/musicelement.test.ts`, line 17; `packages/pwa/src/ts/MusicElement.ts`, line 48–49.
 
 The test name describes logging that does not exist in the source. Either the logging was never implemented, or the test name was copied from a different project. The test itself does not assert logging, so the mismatch went unnoticed.
 
@@ -121,5 +121,5 @@ The test name describes logging that does not exist in the source. Either the lo
 
 ## Already tracked
 
-- [#115](https://github.com/wainwmr/spem-player/issues/115) — (closed — completed) Extract duplicated waitForEvent test helper to `src/test/helpers.ts`.
+- [#115](https://github.com/wainwmr/spem-player/issues/115) — (closed — completed) Extract duplicated waitForEvent test helper to `packages/pwa/src/test/helpers.ts`.
 - Item [#134](https://github.com/wainwright1000/spem-tools/issues/134) — (closed — completed) Is 'bad attribute logs warning' test documenting intended or actual behaviour?

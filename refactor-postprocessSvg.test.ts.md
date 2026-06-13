@@ -1,14 +1,14 @@
 - **Generated:** 2026-05-19 08:06 UTC
 - **Updated:** 2026-05-19 08:06 UTC
 - **Commit:** c0b846e
-- **Scope:** src/test/postprocessSvg.test.ts
+- **Scope:** packages/pwa/src/test/postprocessSvg.test.ts
 - **Target file hash:** 43ac6faeb467ed6bfbb3e565c74e864511cf3b9401d06164c819eda6a47a5c67
 
 > **Note:** The test originally invoked `build/postprocessSvg.py` via `execSync`. The script was ported to JavaScript in PR #336 and is now imported as `build/postprocessSvg.mjs`. This report retains historical findings about the Python version where relevant.
 
 ## File-level summary
 
-`src/test/postprocessSvg.test.ts` (100 lines) tests `build/postprocessSvg.mjs`, a Node.js module that post-processes LilyPond-generated SVGs. It verifies that anchor tags are removed, `data-part` attributes are added, and `height`/`width` are stripped from the root SVG element. The test imports the module directly and calls `postprocessSvg()` with a temporary copy of a Hugh Keyte score.
+`packages/pwa/src/test/postprocessSvg.test.ts` (100 lines) tests `build/postprocessSvg.mjs`, a Node.js module that post-processes LilyPond-generated SVGs. It verifies that anchor tags are removed, `data-part` attributes are added, and `height`/`width` are stripped from the root SVG element. The test imports the module directly and calls `postprocessSvg()` with a temporary copy of a Hugh Keyte score.
 
 ## Code character
 
@@ -27,7 +27,7 @@ No markers, no console output, no commented-out code.
 
 ## Test coverage
 
-- **File:** `src/test/postprocessSvg.test.ts`
+- **File:** `packages/pwa/src/test/postprocessSvg.test.ts`
 - **Status:** 1 test passes.
 - **Coverage of postprocessSvg.py:** 0% (statements, branches, functions, lines). The script runs as an external Python process via `execSync`; v8 does not instrument Python code.
 

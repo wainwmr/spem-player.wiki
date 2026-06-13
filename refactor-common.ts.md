@@ -14,7 +14,7 @@
 
 ## File-level summary
 
-`src/ts/common.ts` (243 lines) is a utility module providing shared types,
+`packages/pwa/src/ts/common.ts` (243 lines) is a utility module providing shared types,
 constants, and helper functions used across the application. It defines the
 central `State` interface, `Position`, `Colors`, and `Config` types, plus three
 runtime functions: `colors()` (reads CSS custom properties for theming),
@@ -59,7 +59,7 @@ expects 8 hues. Attack vector: force `colors()` to return defaults and read
 
 ## Test coverage
 
-- **File:** `src/test/common.test.ts`
+- **File:** `packages/pwa/src/test/common.test.ts`
 - **Status:** 8 tests pass.
 - **Coverage:** Statements 91.66%, Branches 95.23%, Functions 100%, Lines 89.18%.
 - **Uncovered:** Lines 140, 152, 204, 242 (error-throw paths guarded by
@@ -92,7 +92,7 @@ visual bar position with audio time.
 specific bar.
 - `HDSQTIME` — Referenced directly by `toNum()` for flooring.
 - Type exports (`State`, `Position`, `Colors`) — Imported by almost every module
-in `src/ts/`.
+in `packages/pwa/src/ts/`.
 
 ## Refactor items
 
@@ -141,7 +141,7 @@ only when within ~0.058 below it, and floors otherwise. This is **not**
 equivalent to `Math.round()` (which flips at 0.5); a substitution would change
 behaviour for any input with fractional component in `[0.058, 0.5)`. Confirmed
 real-world effect: arrow-key stepping after alt-arrow fine-step
-(`index.ts:320,327`) takes `floor(current.bar) + 1`; substitution with
+(`packages/pwa/index.ts:320,327`) takes `floor(current.bar) + 1`; substitution with
 `Math.round` would skip a bar at `current.bar = N + 0.5`. The current
 behaviour is intentional.
 
@@ -208,7 +208,7 @@ not match the actual runtime config shape (which includes `recording`,
 
 **Status:** unresolved — type still present. Confirmed 2026-05-28: no source
 file imports or uses the `Config` type. It should be removed. Related:
-`public/spem.json` is also dead data (see
+`packages/pwa/public/spem.json` is also dead data (see
 Item [#161](https://github.com/wainwright1000/spem-tools/issues/161) and
 refactor-json.md item B). The type remains in code (lines 53–60) as of
 2026-06-10.
@@ -235,7 +235,7 @@ gate; the runtime hazard is pre-existing.
 ### 12. `defaultColors` fallback path tested in jsdom may not match the production fallback
 
 **Location:** Lines 50-55, exercised by the fallback test at
-`src/test/common.test.ts:137-148`.
+`packages/pwa/src/test/common.test.ts:137-148`.
 
 The test simulates the fallback by calling `removeProperty` on
 `document.body.style`. Under jsdom this makes `getComputedStyle(...)
@@ -310,12 +310,12 @@ done as a single typing pass.
 ### 18. `toNum` rounding-semantic regression test missing
 
 Surfaced by investigation of Item [#47](https://github.com/wainwright1000/spem-tools/issues/47).
-The test suite (`src/test/common.test.ts`) covers integer inputs and the
+The test suite (`packages/pwa/src/test/common.test.ts`) covers integer inputs and the
 upper-boundary snap-up edge (`toNum("10.999999958333332", true) === 11`) but
 does not exercise the divergence range where `Math.floor(x + HDSQTIME)` differs
 from `Math.round(x)` (fractional component in `[0.058, 0.5)`). A future
 maintainer who substitutes `Math.round()` would not see a test failure, even
-though arrow-key stepping after alt-arrow fine-step (`index.ts:320,327`) would
+though arrow-key stepping after alt-arrow fine-step (`packages/pwa/index.ts:320,327`) would
 break at `current.bar = N + 0.5`.
 
 **Recommended fix:** add assertions to lock in the floor-not-round semantics,
@@ -345,7 +345,7 @@ the same results, the hack can be removed.
 **Resolved 2026-05-27:** Refactor. `Math.floor(x + HDSQTIME)` and `Math.round(x)`
 are not equivalent; they diverge for fractional inputs in `[N + 0.058, N + 0.5)`
 (probe at `probes/hdsqtime-rounding.cjs`). The current behaviour is intentional —
-arrow-key stepping after alt-arrow fine-step (`index.ts:320,327`) relies on
+arrow-key stepping after alt-arrow fine-step (`packages/pwa/index.ts:320,327`) relies on
 `floor(current.bar) + 1`; substitution with `Math.round` would skip a bar at
 `current.bar = N + 0.5`. The hack cannot be removed. Refactor item 4 updated;
 regression test gap captured as Refactor item 18. No board ticket filed.
@@ -393,7 +393,7 @@ propagate into `this.bar` and are carried by the `music-controls-changed` event.
 
 **Outcome:** The negative value is handled safely downstream.
 `MusicScore.scrollSmooth()` calls `toNum(this.bar, true, this.bars.length)` which
-clamps to 0. `index.ts setBar()` wraps negative values to 139 (end of piece).
+clamps to 0. `packages/pwa/index.ts setBar()` wraps negative values to 139 (end of piece).
 No component crashes on negative input.
 
 The wrap-around behaviour (`b < 0` → `b = 139`) is a separate bug tracked as

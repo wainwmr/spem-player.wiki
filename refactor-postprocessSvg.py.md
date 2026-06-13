@@ -49,7 +49,7 @@ Attack vectors identified from static analysis:
 
 ## 4. Test coverage
 
-One Vitest integration test: `src/test/postprocessSvg.test.ts`.
+One Vitest integration test: `packages/pwa/src/test/postprocessSvg.test.ts`.
 
 Coverage: low. The single test exercises the happy path only (anchor removal, data-part injection, dimension stripping). It does not cover:
 

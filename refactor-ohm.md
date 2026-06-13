@@ -1,6 +1,6 @@
 - **Generated:** 2026-05-10 09:18 local time
 - **Commit:** `9b6bc37`
-- **Scope:** `src/ohmjs/ly-grammar.ohm`, `src/ohmjs/ly-grammar.ohm-bundle.js`, `src/ohmjs/ly-grammar.ohm-bundle.d.ts`
+- **Scope:** `packages/pwa/src/ohmjs/ly-grammar.ohm`, `packages/pwa/src/ohmjs/ly-grammar.ohm-bundle.js`, `packages/pwa/src/ohmjs/ly-grammar.ohm-bundle.d.ts`
 
 ## Summary
 
@@ -13,13 +13,13 @@
 
 The application uses an Ohm.js grammar to parse a subset of LilyPond syntax from `Hugh Keyte/spem.ly`. The grammar source (`ly-grammar.ohm`) is compiled into a JavaScript bundle (`ly-grammar.ohm-bundle.js`) with accompanying TypeScript declarations (`ly-grammar.ohm-bundle.d.ts`). All three files are tightly coupled: the bundle is generated from the grammar, and the declarations describe the bundle's semantic action interface.
 
-The bundle and declarations are untracked generated artefacts (since PR #313, commit `e0f0835`). They are listed in `.gitignore` (`src/ohmjs/ly-grammar.ohm-bundle.*`) and regenerated from `ly-grammar.ohm` by `npm run build:ohm`. The `prebuild` and `check` package.json scripts both invoke `build:ohm`, so CI and local builds always see a freshly regenerated bundle.
+The bundle and declarations are untracked generated artefacts (since PR #313, commit `e0f0835`). They are listed in `.gitignore` (`packages/pwa/src/ohmjs/ly-grammar.ohm-bundle.*`) and regenerated from `ly-grammar.ohm` by `npm run build:ohm`. The `prebuild` and `check` package.json scripts both invoke `build:ohm`, so CI and local builds always see a freshly regenerated bundle.
 
 ## File inventory
 
-- `src/ohmjs/ly-grammar.ohm` (1 475 bytes, UTF-8, last modified 2026-04-29 16:59) — Grammar source. Defines a subset of LilyPond syntax: versions, includes, relative clauses, notes, rests, barlines, bar checks, commands, comments, durations, accidentals, octaves, and slurs.
-- `src/ohmjs/ly-grammar.ohm-bundle.js` — Generated JavaScript bundle. Produced by `npm run build:ohm` (wraps `npx ohm generateBundles --withTypes src/ohmjs/ly-grammar.ohm`). Untracked; ignored via `.gitignore`.
-- `src/ohmjs/ly-grammar.ohm-bundle.d.ts` — Generated TypeScript declarations. Untracked; ignored via `.gitignore`.
+- `packages/pwa/src/ohmjs/ly-grammar.ohm` (1 475 bytes, UTF-8, last modified 2026-04-29 16:59) — Grammar source. Defines a subset of LilyPond syntax: versions, includes, relative clauses, notes, rests, barlines, bar checks, commands, comments, durations, accidentals, octaves, and slurs.
+- `packages/pwa/src/ohmjs/ly-grammar.ohm-bundle.js` — Generated JavaScript bundle. Produced by `npm run build:ohm` (wraps `npx ohm generateBundles --withTypes packages/pwa/src/ohmjs/ly-grammar.ohm`). Untracked; ignored via `.gitignore`.
+- `packages/pwa/src/ohmjs/ly-grammar.ohm-bundle.d.ts` — Generated TypeScript declarations. Untracked; ignored via `.gitignore`.
 
 ## Grammar syntax and validity
 
@@ -39,7 +39,7 @@ The grammar uses the `#(...)` lexification operator in `fraction = #(digit+ ("/"
 
 **Tracking:** The bundle and `.d.ts` are not tracked by git (since PR [#313](https://github.com/wainwmr/spem-player/pull/313)). They are listed in `.gitignore` and regenerated from `ly-grammar.ohm`. No `--skip-worktree` flag is involved.
 
-**Parseability:** The bundle is imported and used successfully by `src/ts/lily.ts` in production. No runtime parse errors have been reported for the current `spem.ly` content.
+**Parseability:** The bundle is imported and used successfully by `packages/pwa/src/ts/lily.ts` in production. No runtime parse errors have been reported for the current `spem.ly` content.
 
 ## Grammar coverage
 
@@ -65,7 +65,7 @@ The grammar supports every LilyPond construct used in `Hugh Keyte/spem.ly`:
 
 ## Semantic action alignment
 
-The semantic actions in `src/ts/lily.ts` align with the grammar rules:
+The semantic actions in `packages/pwa/src/ts/lily.ts` align with the grammar rules:
 
 - `Version` - `Version(_, _2, _v, _3) {}` - Ignored (OK)
 - `Include` - `Include(_, _2, _filename, _3) {}` - Ignored (OK)
@@ -89,7 +89,7 @@ No orphaned semantic actions were found. All actions correspond to existing gram
 
 1. **Document the denominator hack.** The `fraction` action explicitly ignores the denominator with a `HACK` comment. If `spem.ly` ever contains a dotted duration with a true fractional multiplier (e.g., `*3/2`), the parser will silently truncate it to the numerator. Consider adding a warning or assertion if a denominator is present.
 
-2. **Add grammar regression test.** A simple test that runs `lyGrammar.match(spem)` and asserts success would catch accidental grammar breakages early. This could be added to `src/test/lily.test.ts` or similar.
+2. **Add grammar regression test.** A simple test that runs `lyGrammar.match(spem)` and asserts success would catch accidental grammar breakages early. This could be added to `packages/pwa/src/test/lily.test.ts` or similar.
 
 ## Investigation items
 

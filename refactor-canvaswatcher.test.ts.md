@@ -3,7 +3,7 @@
 - **Generated:** 2026-06-12 09:51 UTC
 - **Updated:** 2026-06-12 09:51 UTC
 - **Commit:** 75a9071
-- **Scope:** src/test/canvaswatcher.test.ts, src/ts/MusicCanvasWatcher.ts
+- **Scope:** packages/pwa/src/test/canvaswatcher.test.ts, packages/pwa/src/ts/MusicCanvasWatcher.ts
 - **Target file hash:** 6d1305f185b7052319749c2e8a78a858546a4b86cb252684b0d9b2381a1c74e8
 
 ## Summary
@@ -19,7 +19,7 @@
 
 `canvaswatcher.test.ts` (137 lines) is the Vitest unit test file for `MusicCanvasWatcher`. It tests connection, hover display, hide-after-timeout, and timeout-clearing behaviour. It runs in jsdom.
 
-Consumption path: `index.ts` imports and defines the element. The test file imports it directly for unit testing. Vitest discovers and executes the suite via `pnpm test` / `npm test`.
+Consumption path: `packages/pwa/index.ts` imports and defines the element. The test file imports it directly for unit testing. Vitest discovers and executes the suite via `pnpm test` / `npm test`.
 
 ## Code character
 
@@ -62,7 +62,7 @@ Categorisation:
 
 ## Call frequency
 
-`handleCanvasHover` is an event listener that fires on every `music-canvas-hover` event dispatched by `music-canvas` mousemove handlers. It is a hot path during user interaction; every hover over the canvas updates the DOM three times (choir, part, bar) plus schedules a `setTimeout`. The element is imported by `index.ts` and defined once at application startup.
+`handleCanvasHover` is an event listener that fires on every `music-canvas-hover` event dispatched by `music-canvas` mousemove handlers. It is a hot path during user interaction; every hover over the canvas updates the DOM three times (choir, part, bar) plus schedules a `setTimeout`. The element is imported by `packages/pwa/index.ts` and defined once at application startup.
 
 ## Static analysis findings
 

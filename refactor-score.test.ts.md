@@ -3,16 +3,16 @@
 - **Generated:** 2026-05-18 02:50 UTC
 - **Updated:** 2026-05-25
 - **Commit:** 2bfcfdf
-- **Scope:** src/test/score.test.ts
+- **Scope:** packages/pwa/src/test/score.test.ts
 - **Target file hash:** cbcbced88b9e47a76b18982f4eab004fd1d9b25c
 
 ## 1. File-level summary
 
-`src/test/score.test.ts` contains Vitest unit tests for the `MusicScore` custom element. It verifies score loading, bar highlighting, score type switching, click handling, clef overlay creation, and part dimming.
+`packages/pwa/src/test/score.test.ts` contains Vitest unit tests for the `MusicScore` custom element. It verifies score loading, bar highlighting, score type switching, click handling, clef overlay creation, and part dimming.
 
 Consumption path:
 
-- `npm test` → Vitest discovers `src/test/*.test.ts`
+- `npm test` → Vitest discovers `packages/pwa/src/test/*.test.ts`
 - `npm run coverage` → includes this file in coverage report
 
 ## 2. Code character
@@ -25,7 +25,7 @@ Emotional indicators: none.
 
 Mapped markers:
 
-- `HACK` (line 21): duplicated `waitForEvent` helper — fixed in PR [#343](https://github.com/wainwmr/spem-player/pull/343); the helper now lives in `src/test/helpers.ts`
+- `HACK` (line 21): duplicated `waitForEvent` helper — fixed in PR [#343](https://github.com/wainwmr/spem-player/pull/343); the helper now lives in `packages/pwa/src/test/helpers.ts`
 
 Unmapped markers: none.
 
@@ -90,11 +90,11 @@ Logic error in `handleScoreLoaded` (line 75): `expect(d.position.choir).toBe(exp
    In isolation the all-bars test takes ~7s. With the full suite it exceeds 20s. Is this CPU contention, jsdom accumulation, or Vitest concurrency behaviour?
    Tracked as [#307](https://github.com/wainwmr/spem-player/issues/307) and Item [#211](https://github.com/wainwright1000/spem-tools/issues/211).
 
-   **Resolved 2026-05-21:** Confirmed worker-contention issue. `vite.config.ts` previously had `maxWorkers: 4` and `testTimeout: 10000` (added in commit `5789502` to fix [#215](https://github.com/wainwmr/spem-player/issues/215)), but these were accidentally reverted in commit `451ee0e` (PR #175). With 8 logical cores and no cap, Vitest spawns 8 fork workers; DOM-heavy tests starve each other. Full-suite run shows the test timing out at 20 000 ms after 21 191 ms. Isolation run shows the same test passing in ~32 s. Restoring `maxWorkers: 4` and `testTimeout: 10000` is the minimal fix. Ticket [#307](https://github.com/wainwmr/spem-player/issues/307) also recommends splitting the 8-choir loop into separate `it()` blocks for granular timeouts.
+   **Resolved 2026-05-21:** Confirmed worker-contention issue. `packages/pwa/vite.config.ts` previously had `maxWorkers: 4` and `testTimeout: 10000` (added in commit `5789502` to fix [#215](https://github.com/wainwmr/spem-player/issues/215)), but these were accidentally reverted in commit `451ee0e` (PR #175). With 8 logical cores and no cap, Vitest spawns 8 fork workers; DOM-heavy tests starve each other. Full-suite run shows the test timing out at 20 000 ms after 21 191 ms. Isolation run shows the same test passing in ~32 s. Restoring `maxWorkers: 4` and `testTimeout: 10000` is the minimal fix. Ticket [#307](https://github.com/wainwmr/spem-player/issues/307) also recommends splitting the 8-choir loop into separate `it()` blocks for granular timeouts.
 
 ## 9. Already tracked
 
-- [#115](https://github.com/wainwmr/spem-player/issues/115) — (closed — completed) Extract duplicated `waitForEvent` test helper to `src/test/helpers.ts`. Fixed in PR [#343](https://github.com/wainwmr/spem-player/pull/343).
+- [#115](https://github.com/wainwmr/spem-player/issues/115) — (closed — completed) Extract duplicated `waitForEvent` test helper to `packages/pwa/src/test/helpers.ts`. Fixed in PR [#343](https://github.com/wainwmr/spem-player/pull/343).
 - [#307](https://github.com/wainwmr/spem-player/issues/307) — (closed — completed) score.test.ts all-bars test times out under full Vitest suite load. Root cause (`maxWorkers`/`testTimeout` revert) addressed by PR [#345](https://github.com/wainwmr/spem-player/pull/345); revisit to confirm closability.
 - [#298](https://github.com/wainwmr/spem-player/issues/298) — (closed — completed) Centre playhead on current note. Fixed in PR [#342](https://github.com/wainwmr/spem-player/pull/342). Two new tests added: `clef overlay does not contain highlight elements` extended to assert `#hPosMask` is absent; `mask rect width matches highlightPosition width` asserts the cut-out tracks the indicator width across all loaded scores.
 - Item [#90](https://github.com/wainwright1000/spem-tools/issues/90) — (closed — completed) Investigate score.test.ts timeout under full Vitest suite load
