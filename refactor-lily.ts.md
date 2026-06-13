@@ -11,18 +11,18 @@
 
 </div>
 
-- **Generated:** 2026-05-19 20:42 UTC
-- **Updated:** 2026-06-13
-- **Commit:** 8243cfd
+- **Generated:** 2026-06-13 16:10 UTC
+- **Updated:** 2026-06-13 16:10 UTC
+- **Commit:** 5fdc463
 - **Scope:** src/ts/lily.ts
-- **Target file hash:** a442193a0a4b64e18e8126fb13698c1763a3ac91e18a089bceece860ef487c5f
+- **Target file hash:** 02541b177b142488bf81ee6b15ab4144e6fb5068b6c21f7fd0318eaffd6c4439
 
 ## Summary
 
-- Refactor items: 19
-- Investigation items: 4
+- Refactor items: 20
+- Investigation items: 5
 - Bugs filed: 0
-- Audited: 2026-06-11
+- Audited: 2026-06-13
 
 ## 1. File-level summary
 
@@ -58,7 +58,7 @@
 
 ## 4. Test coverage
 
-Run 2026-06-11 with `npx vitest run --coverage src/test/lily.test.ts`:
+Run 2026-06-13 with `npx vitest run --coverage src/test/lily.test.ts`:
 
 - `lily.ts`: 98.82% statements, 87.83% branch, 100% functions, 98.7% lines
 - Uncovered lines: 123-124 (`detectFalseRelations` edge case where note name changes but accidental does not)
@@ -161,8 +161,13 @@ New tests added 2026-05-22 (PR #107):
    Probe confirmed: parsing `c1 d2` then `e` on the same semantics object causes the second note to inherit duration `2`. The actual `spem.ly` source does not trigger this because every `RelativeClause` block starts with an explicit duration, but the parser has hidden mutable state that could silently mis-parse if the source is edited or if custom snippets are used in tests.
    **Resolved 2026-05-27:** Refactor. Reset `lastNote` and `lastDuration` to `undefined` at the top of each `RelativeClause` semantic action. Item [#55](https://github.com/wainwright1000/spem-tools/issues/55).
 
+5. **activeNotes quantization edge case in `detectFalseRelations`.**
+   `processLilypond` quantizes note positions to 1/16-bar steps (`step = 0.0625`) when populating `activeNotes`. Notes shorter than one step, or notes whose start/end fall between step boundaries, may be represented inaccurately. Verify whether this affects false-relation detection for the actual score.
+   Item [#420](https://github.com/wainwright1000/spem-tools/issues/420) — (open — Todo) Investigate activeNotes quantization edge case in lily.ts detectFalseRelations.
+
 ## 9. Already tracked
 
+- [#568](https://github.com/wainwmr/spem-player/issues/568) — (open — Todo) Courtesy accidentals are silently dropped during LilyPond parsing
 - [#321](https://github.com/wainwmr/spem-player/issues/321) — (closed — completed) Restore fraction denominator parsing. Fixed in PR [#346](https://github.com/wainwmr/spem-player/pull/346); two regression tests added.
 - [#105](https://github.com/wainwmr/spem-player/issues/105) - (closed — completed) `dict` global in `lily.ts` has vague name and opaque nested-array type (Todo)
 - [#106](https://github.com/wainwmr/spem-player/issues/106) - (closed — completed) `ranges` triple-nested array in `lily.ts` lacks semantic type (Todo)
