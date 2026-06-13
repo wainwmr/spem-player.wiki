@@ -39,7 +39,7 @@ categories are:
 - **Mutable globals dependency:** `handleScoreLoaded` relies on `expectedBar`,
   `expectedChoir`, `expectedPart` module-level variables set by `waitForEvent`.
   Concurrent or overlapping event handlers would race on these globals (known
-  issue, Workbench Item #270).
+  issue, Item [#270](https://github.com/wainwright1000/spem-tools/issues/270)).
 - **Fixture masking:** `makeFixtureSvg` silently falls back to `"modern"` for
   unknown score types, so the test for invalid score types does not exercise
   production error handling.

@@ -301,7 +301,7 @@ rate (~30 Hz) this produces ~90 events/second. `handleControlChange` in
 `await #loadScore()` without cancellation. The overlapping async calls can
 interleave and corrupt the score DOM state. Debouncing keyboard events in
 `index.ts` or adding cancellation to `MusicScore.#loadScore()` would prevent
-the storm. The race condition symptom is tracked by Workbench item #62.
+the storm. The race condition symptom is tracked by Item [#62](https://github.com/wainwright1000/spem-tools/issues/62).
 
 ## Already tracked
 
