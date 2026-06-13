@@ -1,15 +1,15 @@
 - **Generated:** 2026-05-23 23:07 UTC
-- **Updated:** 2026-06-12
-- **Commit:** c1b8746
+- **Updated:** 2026-06-13 22:46
+- **Commit:** 73dbee2
 - **Scope:** packages/pwa/src/ts/MusicCanvas.ts
 - **Target file hash:** a132b020e3f2e4d2fbe705cb9242b3c2be3df1fd0491712f9ea03a810a9d316f
 
 ## Summary
 
-- Refactor items: 16
+- Refactor items: 17
 - Investigation items: 0
 - Bugs filed: 3
-- Audited: 2026-06-11
+- Audited: 2026-06-13
 
 ## File-level summary
 
@@ -54,8 +54,8 @@ Attack vectors:
 
 When run in isolation:
 
-- `MusicCanvas.ts`: 94.49% statements, 78.43% branch, 87.8% funcs, 95.9% lines
-- Uncovered lines: 131-149, 155, 291-296
+- `MusicCanvas.ts`: 96.61% statements, 82.35% branch, 92.5% funcs, 97.62% lines
+- Uncovered lines: 136-155, 314
 
 Must test:
 
@@ -254,6 +254,17 @@ Import sites:
     reconnect-then-pause leaves no draw loop (cosmetic: false-relation breathing
     freezes). Consider "connected implies shimmer loop live": drop `!playing`
     from the start guard, since the callback is already playing-aware.
+
+17. **Scale Y padding consistently in canvas coordinate helpers.** `#getMousePos`
+    (lines 620-622) and `#getTouchPos` (lines 669-672) clamp the Y coordinate
+    using the unscaled internal `this.canvasPadding` (5 px) for both lower and
+    upper bounds, while the X coordinate uses `cssPadding`, which is scaled to
+    CSS pixels via `this.canvasPadding * (rect.width / this.canvas.width)`. The
+    choir/part derivation then divides by `rect.height - 2 * this.canvasPadding`,
+    so the clamp and the scale are using different padding units. On narrow
+    viewports this can shift the effective drawable height by several CSS pixels.
+    Align Y with X: compute `cssPaddingY = this.canvasPadding * (rect.height /
+    this.canvas.height)` and use it for both clamp bounds and the denominator.
 
 ## Investigation items
 
