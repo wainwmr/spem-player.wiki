@@ -869,8 +869,8 @@ The agent must not write "a separate ticket should cover X" or equivalent breadc
 
 When posting content where authorship may be unclear — GitHub issue or PR
 comments, ticket bodies, board notes, generated documents — sign at the end
-with a blank line followed by `- Kimi`, `- Claude`, `- Copilot`, `- Zimi`, `- Vera`, or `- Tele` (whichever
-agent you are). COORD is a CLAUDE lock identity and signs as `- Claude`.
+with a blank line followed by `- Kimi`, `- Claude`, `- Copilot`, `- Zimi`, `- Vera`, `- Tele`, or `- Sauron` (whichever
+agent you are).
 
 Systematic enforcement points:
 
@@ -1004,8 +1004,8 @@ on, and stays the path for the **non-edit** shared mutations — a push to
 ### Agent placeholder
 
 `<AGENT>` is a literal placeholder throughout method files and command
-lines. Replace it with the running agent's identifier (e.g. `KIMI`; use
-`COORD` when a CLAUDE instance is coordinating under that lock identity). An
+lines. Replace it with the running agent's identifier (e.g. `KIMI`; the
+coordinator is `SAURON`, claiming the lock as itself from its own worktree). An
 agent that does not know its own name must stop and ask before proceeding.
 
 ### Claim a lock

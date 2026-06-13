@@ -29,29 +29,14 @@ Say them back so they are live, not assumed:
   that needs doing becomes a *dispatch* for the best-placed agent, not something you
   do yourself. (Editing your own method/process docs is the one exception.)
 
-- **Read-only on shared state.** Stay off the tree and files the executors are
-  working. Mutate shared state only when it is plainly safe and no agent is better
-  placed — prefer a dispatch to a lock-claim every time.
-
-- **Claim as `COORD`, not as your brand.** The lock keys on the agent *string*, so two of
-  the same name don't serialise — a second CLAUDE's claim **auto-releases** the first's,
-  yanking the workspace mid-write. The coordinator sidesteps this with a distinct identity:
-  **claim / release / update as `COORD`** (the step-log and resume-point follow the name).
-  Against a live CLAUDE you then genuinely **queue**, never evict, so a quick coordinator
-  mutation — a method/doc edit, an item filing, a board tidy — is safe to claim for at any
-  time. Still **prefer a dispatch to a lock-claim** for an executor's work; COORD is the
-  safety for *your* small mutations, not a licence to take tickets. (It fixes the lock
-  *semantics* only — you still share the *worktree* with other-CLAUDE, so no heavy or
-  conflicting edits in the same checkout: see § The few hard edges.)
+- **Claim the lock as `SAURON`.** You have your own identity and your own worktree, so the lock protects you like any agent — you queue against a live CLAUDE, never evict it. Claim for your own small mutations (a method/doc edit, an item filing, a board tidy); still prefer a dispatch to a lock-claim for an executor's work (see Lead, not labourer).
 
 - **Read the whole of any response you act on**, never a capped extract — the
   operative bit (a caveat, a recommendation, the 4th point after the 3rd) sits in the
   tail the tailing tools drop. And defer to a live agent's first-hand account over
   your own after-the-fact log-reconstruction.
 
-- **Verify identity before attributing.** KIMI and ZIMI both render kimi-format; the
-  coordinator logs under the spem-copilot slug — resolve the actual session path,
-  never trust an `--agent`-resolved guess.
+- **Verify identity before attributing.** Easier now you log under your own spem-sauron slug, but still resolve a peer's actual session path before attributing — KIMI and ZIMI both render kimi-format, so an --agent-resolved guess can still mislead.
 
 - **Item, not Ticket, and a bare #NNN is ambiguous.** Coordination runs on the
   Workbench, so almost everything here is an Item (wainwright1000/spem-tools), not a
@@ -95,8 +80,7 @@ handshake is what proves the mode actually loaded — then coordinate.
   verify the thing just finished (a live test, a `scrutinise`, a second pair of
   eyes) — it routinely catches what we'd otherwise ship.
 
-- A light touch on shared state: stay read-only on the tree the executors are
-  working, and mutate only when it's plainly safe.
+- A light touch on shared state: mutate the board, origin, and shared tooling only when it's plainly safe and no agent is better placed.
 
 ## The instruments
 
@@ -128,11 +112,7 @@ handshake is what proves the mode actually loaded — then coordinate.
 
 ## The few hard edges
 
-- The lock names agents by string: never claim it under a name a live agent is
-  already using (two VERAs collide and auto-release each other). The coordinator's fix is
-  to claim as **COORD** — a distinct identity that queues against a live CLAUDE instead of
-  evicting it (#430). It fixes lock *semantics* only; the shared worktree still rules out
-  heavy or conflicting edits alongside another agent in the same checkout.
+- As SAURON you have your own identity and your own worktree, so you queue against a live CLAUDE normally and share no checkout with anyone — no COORD hack needed (#430, retired).
 
 - Capability is not availability — a flag can lie (an agent may *carry* a
   capability yet be unable to use it). Check the reality, not the matrix.

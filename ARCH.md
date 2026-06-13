@@ -264,14 +264,16 @@ keep it local. See § PR parking lifecycle.
 The local tooling has two organising axes. **Functional groups** (vertical) follow the stages of work: Session, Ticket Workflow, Inspection, Tooling. **Ecosystems** (horizontal) are cross-cutting concerns that several methods and scripts consume. The functional groups appear as sections below (Startup, Workflow Methods, Bug Hunt System). The horizontal ecosystems are listed here and detailed in the sections that follow. A piece of code is typically interested in one vertical group and one or more horizontal ecosystems; the mapping is thematic, not strict.
 
 - **Agents** — the roster of automated workers that operate this repo.
-  Six agents operate across dedicated worktrees: **CLAUDE**
+  Seven agents operate across dedicated worktrees: **CLAUDE**
   (`spem-claude`), **KIMI** (`spem-kimi`), **COPILOT**
   (`spem-copilot`), **VERA** (`spem-vera`), **TELE**
-  (`spem-tele`), and **ZIMI** (`spem-zimi`). A seventh lock identity,
-  **COORD**, is a CLAUDE instance that claims the lock under a distinct
-  name so a second CLAUDE cannot auto-evict the first; it has no
-  worktree, boot, handover, or capabilities beyond CLAUDE's, and
-  resolves to the claude session format. See `~/.local/share/agents/capabilities.json` for the
+  (`spem-tele`), **ZIMI** (`spem-zimi`), and **SAURON**
+  (`spem-sauron`). SAURON is the coordinator — a full agent with its
+  own worktree, boot, handover, and capabilities (`is_coordinator` in
+  the matrix, resolving to the claude session format); it claims the
+  lock as itself and queues against a live CLAUDE rather than evicting
+  it. (The former COORD lock-identity hack, a CLAUDE claiming under a
+  distinct string from a shared worktree, is retired, #430.) See `~/.local/share/agents/capabilities.json` for the
   per-agent capability matrix. Each worktree is isolated; each agent
   rests detached at `origin/main` between methods (boot repoints it). Coordination is via the
   workspace lock and the method files. TELE is already live
@@ -729,10 +731,10 @@ roles and documented in the sections cross-referenced below; this section is the
 coordinator's index to them, plus the few that are coordinator-specific. See
 `tests-local/method-coordinate.md` for how they are used.
 
-- **COORD lock identity** — a CLAUDE instance coordinating claims the workspace
-  lock as `COORD`, a distinct string so a second CLAUDE cannot auto-evict the
-  first; it queues against a live CLAUDE rather than evicting it. See § Locking
-  Mechanism and § Ecosystems.
+- **SAURON, the coordinator agent** — SAURON runs from its own worktree
+  (`spem-sauron`) and claims the workspace lock as itself, queuing against a
+  live CLAUDE rather than evicting it. (The former COORD lock-identity hack is
+  retired, #430.) See § Locking Mechanism and § Ecosystems.
 - **Dispatch ledger** — `temp/dispatches.md`: the per-session log of hermetic
   prompts issued to agents, H2 blocks with the newest at the bottom, one agent
   per dispatch. The coordinator writes a dispatch and relays it; the human
