@@ -13,7 +13,7 @@ The group comprises six workflow files, one Dependabot configuration, and one mo
 
 ## File inventory
 
-1. **`ci.yml`** — The primary CI workflow. Triggered on push to `main`, pull requests to `main`, and nightly cron (00:00 UTC). Contains the `test` job (lint, build, unit tests, duration budget reporting, artifact upload) and the `integration` job (path-filtered integration tests).
+1. **`ci.yml`** — The primary CI workflow. Triggered on push to `main`, pull requests to `main`, and nightly cron (00:00 UTC). Contains the `test` job (lint, build, unit tests, duration budget reporting, artifact upload) plus a `test-noop` sibling for the paths `ci.yml` ignores (#558). The separate `integration` job described in earlier versions was removed by #463/#474; lilypond integration tests now run in `lilypond.yml`.
 
 2. **`e2e.yml`** — End-to-end test workflow. Triggered on daily cron (02:00 UTC) and manual `workflow_dispatch`. Installs Playwright browsers, builds, runs `npm run e2e`, uploads report on failure.
 
@@ -48,7 +48,7 @@ Entry points: All workflows are event-driven (GitHub Actions triggers). The moni
 
 - Hardcoded LilyPond version `lilypond-2.26.0` appears in `ci.yml` (line 73 PATH export) and `netlify-preview.yml` (line 65 GITHUB_PATH append). The authoritative version lives in `build/install-lilypond.sh` as `LILYPOND_VERSION`.
 
-- Timeout coverage is uneven: `ci.yml` integration job has `timeout-minutes: 15`; the `test` job, `e2e.yml`, `netlify-preview.yml`, `deploy-production.yml`, and `monitor-resources.yml` have no explicit timeout.
+- Timeout coverage is uneven: the `test` job, `e2e.yml`, and `monitor-resources.yml` have no explicit timeout. (The separate `integration` job, `netlify-preview.yml`, and `deploy-production.yml` referenced earlier were removed by #463/#474/#533.)
 
 - `monitor-resources.mjs` hardcodes a GitHub Actions limit of `2000` minutes (line 77). If the plan changes, the percentage calculation becomes silently wrong.
 

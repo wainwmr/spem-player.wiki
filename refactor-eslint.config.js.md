@@ -117,7 +117,7 @@ Turning this rule off for test files removes the lint barrier that would catch n
 
 ### A. Build scripts excluded from linting
 
-`ignores` at line 45-54 includes `build/`, excluding `buildScores.mjs` from all lint coverage. This was added intentionally in commit 4c507ee ("fix: Add build/ to eslint ignores, clean up buildScores.mjs"). Given recent build-script tickets (#300-#303), the rationale may be stale. Re-evaluate whether `buildScores.mjs` should be linted after those tickets resolve.
+`ignores` (lines 68-73, after #509) includes `lilypond/build/`, excluding `buildScores.mjs` (relocated there by #474) from all lint coverage. This was added intentionally in commit 4c507ee ("fix: Add build/ to eslint ignores, clean up buildScores.mjs"). Given recent build-script tickets (#300-#303), the rationale may be stale. Re-evaluate whether `buildScores.mjs` should be linted after those tickets resolve.
 
 **Resolved 2026-05-27:** Refactor. Rationale is stale. Tickets #301, #302, #303 have all closed; PR #336 rewrote the Python build scripts as
 JavaScript; `buildScores.mjs` and `postprocessSvg.mjs` have both gone
@@ -129,9 +129,7 @@ $ npx eslint --no-warn-ignored build/buildScores.mjs build/postprocessSvg.mjs
 ```
 
 Both files are lint-clean. The exclusion is functionally unnecessary.
-Fix: remove `'build/'` from the `ignores` array at line 50 of
-`eslint.config.js`. One-line change with no collateral cleanup. Tracked as
-Item [#131](https://github.com/wainwright1000/spem-tools/issues/131).
+**Update 2026-06-13 (#509):** #509 rewrote the `ignores` array to honour `.gitignore` via `includeIgnoreFile`, listing only the non-gitignored paths (`lilypond/build/`, `tests-local/`, `probes/`, `.dependency-cruiser.cjs`). The relocated `lilypond/build/` (tracked) is intentionally retained, so `buildScores.mjs` stays excluded. Item [#131](https://github.com/wainwright1000/spem-tools/issues/131) is **closed** — the exclusion stands as the settled decision, not a pending fix; the line and path references above predate #474/#509.
 
 ## Summary
 
