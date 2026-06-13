@@ -12,10 +12,10 @@
 </div>
 
 - **Generated:** 2026-06-13 16:10 UTC
-- **Updated:** 2026-06-13 16:10 UTC
-- **Commit:** 5fdc463
+- **Updated:** 2026-06-13 22:10 UTC
+- **Commit:** 73dbee2
 - **Scope:** packages/pwa/src/ts/lily.ts
-- **Target file hash:** 02541b177b142488bf81ee6b15ab4144e6fb5068b6c21f7fd0318eaffd6c4439
+- **Target file hash:** ab4989d38de33507594dce0515e45565378f073c88375dbe7a9f1a23584ca792
 
 ## Summary
 
@@ -58,7 +58,7 @@
 
 ## 4. Test coverage
 
-Run 2026-06-13 with `npx vitest run --coverage packages/pwa/src/test/lily.test.ts`:
+Run 2026-06-13 with `cd packages/pwa && npx vitest run --coverage src/test/lily.test.ts`:
 
 - `lily.ts`: 98.82% statements, 87.83% branch, 100% functions, 98.7% lines
 - Uncovered lines: 123-124 (`detectFalseRelations` edge case where note name changes but accidental does not)
@@ -112,9 +112,9 @@ New tests added 2026-05-22 (PR #107):
    - Line 331: `from != undefined`
 4. `for...in` loop line 57 over `lookup` object keys. While safe for this plain object, `Object.entries` would be clearer.
 5. HACK comment line 237 documents that fraction denominators are ignored. Commit `05e3d0b` fixed this but the fix was reverted in `451ee0e` (PR #175). The current `main` has the broken code.
-6. Parse failure (line 270-272) logs to `console.error` but does not throw or return early. Execution continues to `semantics(result).parse()` on line 274.
-7. `repeatedNote` hardcodes octave to `""` instead of `lastNote.octave` (line 204).
-8. `noteToPitchClass` silently returns 0 for unknown notename via `?? 0` (line 76).
+6. Parse failure (lines 310-313) throws an error; the stale comment about `console.error` is outdated.
+7. `repeatedNote` hardcodes octave to `""` instead of `lastNote.octave` (line 205).
+8. `noteToPitchClass` silently returns 0 for unknown notename via `?? 0` (line 74).
 9. Magic number `0.0625` (1/16 bar) appears in lines 130, 142, 293, 311 without a named constant.
 
 ## 7. Refactor items
@@ -129,14 +129,14 @@ New tests added 2026-05-22 (PR #107):
 8. `noteToPitchClass` should throw or warn on unknown notename instead of silently returning 0 (line 76)
 9. Extract magic number `0.0625` to a named constant (lines 130, 142, 293, 311)
 10. ~~`console.error` on parse failure should be replaced with thrown error (line 271)~~ — fixed in PR #107
-11. Wrap `semantics(result).parse()` in a try-catch that re-throws with "Lilypond semantic parse failed" to distinguish semantic evaluation failure from grammar match failure (line 284)
+11. Wrap `semantics(result).parse()` in a try-catch that re-throws with "Lilypond semantic parse failed" to distinguish semantic evaluation failure from grammar match failure (line 315).
 12. Introduce named aliases for `Dictionary[][]` and `Range[][][]` in `LilypondData` to express choir/part indexing semantics (blocked on #105 and #106)
 13. `MusicCanvas.connectedCallback()` does not catch the throw from `processLilypond()`; a parse failure produces an unhandled promise rejection and a frozen loading spinner with no user feedback. Needs a try-catch with a user-visible error state on the canvas. **Resolved 2026-05-30:** Refactor. Reclassified from Bug — parse failure is not reachable under normal user interaction (static well-formed source). Theoretical symptom only; no user can trigger it. Retained as a defensive improvement.
-14. `scores[key]` is not guarded before iteration in `processLilypond()` (line ~301); a missing voice key (e.g. from a variable name change in `spem.ly`) produces a context-free `TypeError` with no indication of which key was absent.
+14. `scores[key]` is not guarded before iteration in `processLilypond()` (line 329); a missing voice key (e.g. from a variable name change in `spem.ly`) produces a context-free `TypeError` with no indication of which key was absent.
 15. `MusicCanvas` stores `dict`, `ranges`, `barCount`, and `frLocations` as four separate instance fields, but they are invariantly populated together from a single `processLilypond()` call. Collapsing them into a single `lilyData: LilypondData | null = null` field would make the uninitialised state explicit and prevent partial population.
 16. `draw() early returns` test in `canvas.test.ts` exercises the `!this.canvas` guard (element not in DOM) rather than the `ranges.length === 0` guard it names. The `ranges.length` guard is untested; fixing requires either DOM attachment with a drawing context or guard restructuring.
 
-17. `barCount` global is mutated before `detectFalseRelations` returns. At `lily.ts:384` the global `barCount` is written before `detectFalseRelations(activeNotes)` is called on line 385. If `detectFalseRelations` ever throws, the global reflects the current parse but `processLilypond()` will not return, leaving `MusicCanvas` instance fields stale while `MusicControls` (reading the global) sees the new value. Currently latent — `detectFalseRelations` does not throw today. Fix: move `barCount = localBarCount` to immediately before `return`.
+17. `barCount` global is mutated before `detectFalseRelations` returns. At `lily.ts:386` the global `barCount` is written before `detectFalseRelations(activeNotes)` is called on line 387. If `detectFalseRelations` ever throws, the global reflects the current parse but `processLilypond()` will not return, leaving `MusicCanvas` instance fields stale while `MusicControls` (reading the global) sees the new value. Currently latent — `detectFalseRelations` does not throw today. Fix: move `barCount = localBarCount` to immediately before `return`.
 18. `detectFalseRelations` branch at lines 123-124 (note name changes but accidental stays same) is reachable but uncovered by tests. Probe confirmed the branch executes correctly; the gap is test coverage only. Add a Vitest case that covers this branch.
 
 19. Extend ranges immutability one collection level: `readonly ranges: ReadonlyMap<string, readonly Range[]>` on `LilypondData` (and the matching `MusicCanvas.ranges` field). #551 compiler-enforces the Range leaf fields; the Map and array levels remain convention-only. The documented deep-readonly blocker (canvas.test.ts mutating to exercise seek()'s defensive path) applies only to `notesByQuant`; `ranges` is never structurally mutated (the builder's local mutable Map remains assignable to the readonly view). Would also make mutable-alias annotations like the one removed from MusicCanvas.ts in #551's gate a compile error. From Vera 551-06 (2026-06-11); update the lily.ts immutability comment if taken.
