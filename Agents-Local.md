@@ -144,6 +144,13 @@ matching `wiki/refactor-*.md` Summary block; diffs against the coordinator's
 last-checked state in `~/.local/share/agents/bughunt-check-state.json`; and
 prints only un-triaged completed hunts, newest first. Default run is read-only.
 
+Enhancement #497 adds open-vs-historical discrimination and a `>>> LOOK HERE <<<`
+signal. The report parser separates open tickets/items (actionable) from
+closed/historical ones, and emits `>>> LOOK HERE <<<` when a hunt needs
+coordinator attention: `bugs_filed > 0`, investigations with no open Workbench
+item, or drift between `bughunt-stats.json`, the list reason, and the report
+Summary block.
+
 - **When to run**: When the coordinator wants to see what hunts have completed
   since the last check, without waiting for an agent hand-back.
 
@@ -151,7 +158,8 @@ prints only un-triaged completed hunts, newest first. Default run is read-only.
   drop off the next run.
 
 - **Not a daemon**: this tool is intentionally on-demand. See #463 for the
-  background-task lifecycle hazard.
+  background-task lifecycle hazard. See #492 for the original digest and #497
+  for the enhancement.
 
 ### Report
 
@@ -942,6 +950,16 @@ releases — a sub-second hold that cannot span files (Item #401). A moved or
 ambiguous anchor aborts with nothing written, so a peer's concurrent edit is
 never silently clobbered: re-read and retry. See § Scripts
 (`op.py apply-shared`) and `scripts/apply_shared.py`.
+
+**Anchors must match the live bytes**, so authoring drift is a miss. Two traps
+recur: non-ASCII characters (em-dashes, ellipses) mangled when the edits file is
+written through a non-UTF-8 path, and backslash-bearing content (regex
+backreferences, Windows paths) corrupted in the round-trip. Author with
+`json.dump(..., ensure_ascii=False)` to UTF-8, never a shell heredoc or a cp1252
+tool; prefer ASCII anchors and regex-free replacements. The tool now tolerates LF
+anchors against a CRLF file (it normalises newlines for the match and keeps the
+file's endings), and on a genuine miss it reports a near-miss diagnostic
+(line-ending, encoding, or the divergence point) instead of a bare 'not found'.
 
 The manual claim/release described below is the mechanism apply-shared is built
 on, and stays the path for the **non-edit** shared mutations — a push to

@@ -110,7 +110,10 @@ handshake is what proves the mode actually loaded — then coordinate.
 - **Background watchers** — when you can't watch live, a small script that surfaces
   the event that matters (a spawn, a stall, a finish). Prefer on-demand tools over
   daemons: `scripts/bughunt_check.py` lets you triage Kimi/Zimi bug-hunt outputs
-  without waiting, with no persistent process. See #463 for the daemon hazard.
+  without waiting, with no persistent process. It now discriminates open tickets
+  and items from historical ones, and raises a `>>> LOOK HERE <<<` signal when a
+  completed hunt still has open bugs, un-actioned investigations, or drift
+  between the list, stats, and refactor report. See #492 and #497.
 
 - **Hermetic dispatch** — write each task so it stands on its own; the human
   relays it across to the chosen agent.
