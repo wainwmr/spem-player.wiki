@@ -1,17 +1,19 @@
+# Refactor Report — `packages/pwa/src/test/common.test.ts`
+
 - **Generated:** 2026-06-10 14:25 UTC
-- **Updated:** 2026-06-10 14:25 UTC
-- **Commit:** c0ceb75
+- **Updated:** 2026-06-13 23:17 UTC
+- **Commit:** 73dbee2
 - **Scope:** packages/pwa/src/test/common.test.ts
 - **Target file hash:** c1471d84b4c0b50527654330b7a80b5d2e159deec6400256b7ba0c38cc8487d8
 
-> **Note:** This report supersedes the 2026-05-18 version. The test file has grown from 126 lines / 8 tests to 324 lines / 23 tests since the last audit.
+> **Note:** This report supersedes the 2026-06-10 version. The test file content is unchanged since the last audit; only the repository HEAD has moved.
 
 ## Summary
 
 - Refactor items: 3
 - Investigation items: 0
-- Bugs filed: 0
-- Audited: 2026-06-10
+- Bugs filed: TBD
+- Audited: 2026-06-13
 
 ## File-level summary
 
