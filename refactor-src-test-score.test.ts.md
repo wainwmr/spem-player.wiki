@@ -1,160 +1,112 @@
-- **Generated:** 2026-06-10 09:45 UTC
-- **Updated:** 2026-06-10
-- **Commit:** 456b032
+# Refactor Report: src/test/score.test.ts
+
+- **Generated:** 2026-06-13 11:32 UTC
+- **Updated:** 2026-06-13 11:32 UTC
+- **Commit:** bb06304
 - **Scope:** src/test/score.test.ts
-- **Target file hash:** 05636ced26a8e359c89e162c7b6cde4bafe63d12c2919c0de787e8e5ced1cdcd
+- **Target file hash:** 65762f8dafba2b805a95d1f7891e602a56d8c74ba796ca125aac57bdda09d023
 
 ## Summary
 
-- Refactor items: 2
+- Refactor items: 5
 - Investigation items: 2
 - Bugs filed: 0
-- Tooling bugs filed: 1
-- Audited: 2026-06-10
+- Tooling bugs filed: 0
+- Audited: 2026-06-13
 
-## File-level summary
+## 1. File-level summary
 
-`src/test/score.test.ts` (691 lines, 19.8 KB) tests the `music-score` custom element
-(`MusicScore.ts`). It covers DOM lifecycle, SVG loading, bar highlighting,
-score-type switching, click-to-seek, clef overlay, and part dimming.
+`src/test/score.test.ts` contains Vitest unit tests for the `MusicScore` custom element. It verifies score loading, bar highlighting, score-type switching, click-to-seek, clef overlay creation, and part dimming.
 
-**Architecture:**
+Consumption path:
 
-- Vitest unit test with jsdom environment.
-- Uses `MusicScore.define("music-score")` in `beforeAll`.
-- Uses `waitForEvent` helper from `src/test/helpers.ts` to await custom events.
-- Uses `globalThis.__SPEM_TEST_SVG_LOADER` (installed by `src/test/setup.ts`) to
-  load fixture SVGs instead of real LilyPond-generated files.
-- `handleScoreLoaded` is a local helper that asserts against module-level mutable
-  globals (`expectedBar`, `expectedChoir`, `expectedPart`) set by `waitForEvent`.
+- `pnpm run test:unit` → Vitest discovers `src/test/*.test.ts`
+- `pnpm run coverage` → includes this file in the coverage report
 
-**Consumption path:** Run via `npm run test:unit` or `npx vitest run src/test/score.test.ts`.
+## 2. Code character
 
-## Code character
+The file is 740 lines with 25 test cases. Each test follows a repetitive pattern: create a `music-score` element, mock `scrollTo`, await the `music-score-loaded` event via `waitForEvent`, then assert on DOM state. The helper `handleScoreLoaded` is shared across all event waits but relies on module-level mutable globals set by `waitForEvent`.
 
-Low error proneness but moderate maintenance friction. The dominant risk
-categories are:
+## 3. Markers and attack vectors
 
-- **Repetitive setup:** `elem.scrollTo = vi.fn()` is duplicated in every test.
-- **Mutable globals dependency:** `handleScoreLoaded` relies on `expectedBar`,
-  `expectedChoir`, `expectedPart` module-level variables set by `waitForEvent`.
-  Concurrent or overlapping event handlers would race on these globals (known
-  issue, Item [#270](https://github.com/wainwright1000/spem-tools/issues/270)).
-- **Fixture masking:** `makeFixtureSvg` silently falls back to `"modern"` for
-  unknown score types, so the test for invalid score types does not exercise
-  production error handling.
+Mapped markers:
 
-## Markers and attack vectors
+- #307 (closed) — `score.test.ts` all-bars test times out under full Vitest suite load.
+- #320 (closed) — `scoreClicked` routes intro-region clicks to bar 0 and pins the boundary at `bars[1]`.
+- #298 (closed) — centre playhead on current note; mask rect width tracks indicator width.
+- #115 (closed) — extracted duplicated `waitForEvent` helper to `src/test/helpers.ts`.
 
-- **Mapped markers:** #307 (closed, timeout under full suite load).
-- **Unmapped markers:** None new.
-- **Defensive gap:** no test for `getBars()` when `tspan` lacks `parentElement`
-  or `parentElement.parentElement` (MusicScore.ts:502--503, uncovered branch).
-- **Defensive gap:** no test for `#updatePartHighlight()` when `clusters.length`
-  !== 5 (MusicScore.ts:422--425, uncovered branch).
-- **Defensive gap:** no test for `#updatePartHighlight()` when `!cluster`
-  (MusicScore.ts:431--433, uncovered branch).
+Unmapped markers / attack vectors:
 
-## Test coverage
+- `handleScoreLoaded` guards skip falsy expected values, so bar 0 and choir 0 assertions are effectively no-ops.
+- `elem.scrollTo = vi.fn()` is duplicated in every test.
+- The #391 stale-load test mutates `MusicScore.testSvgLoader` without a `finally` cleanup.
+- The fixture loader masks invalid `score-type` handling.
+- Three defensive branches in `MusicScore.ts` are uncovered by this test file.
 
-- **File:** `src/test/score.test.ts`
-- **Status:** 24 tests pass (individual run). All-bars test times out under full
-  Vitest suite load.
-- **Coverage (2026-06-10):** MusicScore.ts statements 87.95%, branches 65.38%,
-  functions 89.28%, lines 90.15%.
-- **Uncovered MusicScore.ts lines:** 425 (clusters.length !== 5 early return),
-  432--433 (!cluster early return), 503 (tspan missing grandparent).
+## 4. Test coverage
 
-**Must test:**
+This file is itself a test file. It exercises `MusicScore.ts` but does not achieve full coverage of that module.
 
-- `getBars()` with malformed SVG where `tspan` has no `parentElement`.
-- `#updatePartHighlight()` when `clusters.length !== 5` or `!cluster`.
+Coverage from `pnpm exec vitest run --coverage src/test/score.test.ts` (2026-06-13):
 
-**Should test:**
+- `MusicScore.ts`: 88.12% statements, 66.03% branches, 89.28% functions, 90.29% lines.
+- `MusicElement.ts`: 80.55% statements, 70.58% branches.
+- `common.ts`: 29.16% statements.
+- `config.ts`: 0% statements (plain object-literal export not instrumented by v8).
 
-- `setScoreType()` with an invalid score type under production import path
-  (not fixture fallback).
-- Rapid consecutive `setChoir()` calls (race condition, ticket #391).
+Untested `MusicScore.ts` branches:
 
-**Skip:**
+- Line 435-438: `clusters.length !== 5` in `#updatePartHighlight()`.
+- Line 444-447: `!cluster` in `#updatePartHighlight()`.
+- Line 515-516: missing `tspan` grandparent in `getBars()`.
 
-- `DOMPoint` polyfill removal — jsdom does not yet provide native DOMPoint
-  (probe `probe-dompoint.cjs` confirmed).
+**Must test:** the three uncovered defensive branches above.
 
-## Call frequency
+**Should test:** invalid `score-type` handling via the production import path, not the fixture fallback.
 
-N/A — test file, not production code.
+**Skip:** DOMPoint polyfill remains required because jsdom does not provide native DOMPoint.
 
-## Static analysis findings
+## 5. Call frequency
 
-None identified beyond the items in Refactor and Investigation sections below.
+This file is invoked by Vitest when running `pnpm run test:unit` or `pnpm run coverage`. The `music-score-loaded` event handler (`handleScoreLoaded`) is registered once per test by `waitForEvent`, and `waitForEvent` is called from 25 test cases. No production code calls this test file.
 
-## Refactor items
+## 6. Static analysis findings
 
-### 1. Duplicated `scrollTo` mock in every test
+No syntax errors. File encoding is UTF-8 with LF line terminators. ESLint ignores test files.
 
-**Location:** Every `it()` block (24 occurrences across the suite).
+Logic issues:
 
-Each test repeats `elem.scrollTo = vi.fn()` because jsdom does not implement
-`HTMLElement.scrollTo()`. The `beforeEach` block only sets `innerHTML`;
-it does not install the mock.
+- `handleScoreLoaded` (line 42-57) uses `if (expectedBar)`, `if (expectedChoir)`, and `if (expectedPart)` guards. Because every current `waitForEvent` call passes `0, null, 0`, the bar and choir assertions are skipped. The helper also contains the placeholder comment `// ... your logic ...`.
+- `MusicScore.testSvgLoader` is replaced in the #391 stale-load test (line 700-739) but is only restored at the end of the test; an early assertion failure would leak the custom loader.
 
-**Recommended fix:** add `elem.scrollTo = vi.fn()` to `beforeEach` and remove
-individual assignments.
+## 7. Refactor items
 
-### 2. `handleScoreLoaded` contains a placeholder comment
+1. **`handleScoreLoaded` assertion guards are wrong and the helper contains a placeholder comment.**
+   The `if (expectedBar)` guard skips `0`, which is the only value currently passed. Use `expectedBar !== null` or pass an options object, and remove the `// ... your logic ...` comment. Also consider converting the module-level `expected*` globals to parameters or closures (see Item [#270](https://github.com/wainwright1000/spem-tools/issues/270)).
 
-**Location:** Lines 40--41.
+2. **`elem.scrollTo = vi.fn()` is repeated in every test.**
+   Move the mock into `beforeEach` and remove the 25 individual assignments.
 
-```typescript
-const handleScoreLoaded = async (event: Event) => {
-  // ... your logic ...
-  return new Promise((resolve, reject) => {
-```
+3. **Test name typos.**
+   "highligt" (line 310) and "highlited" (line 338) should be "highlight" and "highlighted".
 
-The `// ... your logic ...` comment is a template remnant.
+4. **Stale-load test does not reliably reset `MusicScore.testSvgLoader`.**
+   Wrap the test body in `try`/`finally` so the original loader is restored even if an assertion fails.
 
-**Recommended fix:** remove the comment or replace with a brief description
-("assert event detail against expected globals").
+5. **"Changing score type to a bad one works" is misleading.**
+   The test sets `score-type="frog"` but the fixture falls back to `"modern"`. Rename to reflect that it tests fixture fallback, or rewrite it to exercise production invalid-value handling.
 
-## Investigation items
+## 8. Investigation items
 
-### A. Test fixture masks invalid score-type behaviour
+- Item [#493](https://github.com/wainwright1000/spem-tools/issues/493) — Investigate fixtureScore fallback masking invalid score-type handling.
+- Item [#494](https://github.com/wainwright1000/spem-tools/issues/494) — Investigate uncovered MusicScore.ts defensive branches in score.test.ts.
 
-**Status:** unprocessed.
+## 9. Already tracked
 
-`fixtureScore.ts:27--34` falls back to `"modern"` for any unknown score type.
-The test `"Changing score type to a bad one works"` passes because the fixture
-returns a valid SVG; in production `#loadSvg()` would catch the import error,
-return null, and leave the old SVG in the DOM.
-
-**What would confirm this:** run the test against the real `import()` path
-(temporarily bypass `__SPEM_TEST_SVG_LOADER`) and observe that the event does
-not fire and the old SVG remains.
-
-### B. Uncovered defensive branches in MusicScore.ts
-
-**Status:** unprocessed.
-
-Three defensive branches in MusicScore.ts are uncovered by `score.test.ts`:
-
-1. `clusters.length !== 5` (line 422--425) — triggered by SVGs with fewer or
-   more than 5 staves (e.g., OUP scores or corrupted files).
-2. `!cluster` (line 431--433) — triggered by an invalid `partIndex`.
-3. `!tspan.parentElement || !tspan.parentElement.parentElement` (line 502--503)
-   — triggered by malformed SVG where `tspan` is not nested inside `g > text`.
-
-**What would confirm this:** construct SVG fixtures that trigger each branch
-and verify MusicScore handles them gracefully (no throw, highlight hidden,
-bars array incomplete but not crashing).
-
-## Already tracked
-
-- **[#307](https://github.com/wainwmr/spem-player/issues/307)** —
-  `score.test.ts` all-bars test times out under full Vitest suite load.
-  *(Closed; workaround insufficient.)*
-- **[#529](https://github.com/wainwmr/spem-player/issues/529)** —
-  `test: score all-bars test times out under full Vitest suite load`.
-  *(Todo, tooling bug)*
-- Item [#270](https://github.com/wainwright1000/spem-tools/issues/270) — (closed — completed)
-  (open) Redesign `waitForEvent` to closure-based expectations.
+- [#115](https://github.com/wainwmr/spem-player/issues/115) — (closed — completed) Extract duplicated `waitForEvent` test helper to `src/test/helpers.ts`. Fixed in PR [#343](https://github.com/wainwmr/spem-player/pull/343).
+- [#307](https://github.com/wainwmr/spem-player/issues/307) — (closed — completed) score.test.ts all-bars test times out under full Vitest suite load.
+- [#298](https://github.com/wainwmr/spem-player/issues/298) — (closed — completed) Centre playhead on current note.
+- [#320](https://github.com/wainwmr/spem-player/issues/320) — (closed — completed) scoreClicked intro-region routing.
+- [#391](https://github.com/wainwmr/spem-player/issues/391) — (closed — completed) Cancel stale score loads on rapid choir switching.
+- Item [#270](https://github.com/wainwright1000/spem-tools/issues/270) — Redesign `waitForEvent` to closure-based expectations.
