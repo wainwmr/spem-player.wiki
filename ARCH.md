@@ -209,6 +209,8 @@ site: one paginated `board` query kills the incomplete-first-page class
 operation is deterministic, recurring, and fails as a repeated class, not a
 one-off. Never oppify `git` (the escape valve).
 
+**Wrapper fidelity.** An `op.py` subcommand that wraps a script which also has its own CLI must delegate to that script's canonical entry (call its `main`, or subprocess it), never re-assemble the script's internals; otherwise the wrapper and the direct CLI silently drift. The `bughunt validate` wrapper missed `arch_groups` that way (#432) and is now pinned by a wrapper-vs-direct contract test. Sweep 2026-06-13 found it the only offender: `perseus` and `apply_shared` have no CLI (op.py is the sole interface), `rerank` is subprocessed, and `boot_data` calls its own `main`, so no class remains.
+
 ### Context is the scarce resource
 
 An agent full of *relevant* context is at its most capable; an agent near its
