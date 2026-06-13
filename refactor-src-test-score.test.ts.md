@@ -8,10 +8,10 @@
 
 ## Summary
 
-- Refactor items: 2
+- Refactor items: 4
 - Investigation items: 2
 - Bugs filed: 0
-- Tooling bugs filed: 2
+- Tooling bugs filed: 0
 - Audited: 2026-06-13
 
 ## 1. File-level summary
@@ -89,6 +89,12 @@ Logic issues:
 2. **Cross-file pattern `scrollTo = vi.fn()` is not documented.**
    The mock is required because jsdom does not implement `HTMLElement.scrollTo()`. The pattern is currently local to `score.test.ts`; if it spreads to other custom-element tests, document it in `tests-local/architecture-test.md` or extract a shared helper.
 
+3. **`handleScoreLoaded` assertions skip falsy expected values (re-triaged from [#608](https://github.com/wainwmr/spem-player/issues/608)).**
+   Lines 41-57 guard with `if (expectedChoir)` / `if (expectedBar)`, so a `0` expectation is silently skipped and choir/bar 0 go unverified. The suite passes (25/25), so this is weak coverage, not a broken test — a refactor under [#595](https://github.com/wainwmr/spem-player/issues/595), not a board ticket. Fix: guard on `!== null` and drop the placeholder comment at line 42.
+
+4. **Stale-loader test leaks `MusicScore.testSvgLoader` on assertion failure (re-triaged from [#609](https://github.com/wainwmr/spem-player/issues/609)).**
+   Lines 693-739 restore the static loader only at the end of the test body; an assertion failure before line 738 would leak the custom loader to later tests. No assertion fails today, so this is latent fragility, not a broken test — a refactor under [#595](https://github.com/wainwmr/spem-player/issues/595). Fix: wrap the body in `try`/`finally`.
+
 ## 8. Investigation items
 
 - Item [#493](https://github.com/wainwright1000/spem-tools/issues/493) — Investigate fixtureScore fallback masking invalid score-type handling.
@@ -101,6 +107,6 @@ Logic issues:
 - [#298](https://github.com/wainwmr/spem-player/issues/298) — (closed — completed) Centre playhead on current note.
 - [#320](https://github.com/wainwmr/spem-player/issues/320) — (closed — completed) scoreClicked intro-region routing.
 - [#391](https://github.com/wainwmr/spem-player/issues/391) — (closed — completed) Cancel stale score loads on rapid choir switching.
-- [#608](https://github.com/wainwmr/spem-player/issues/608) — (Todo) `handleScoreLoaded` assertions skip falsy expected values.
-- [#609](https://github.com/wainwmr/spem-player/issues/609) — (Todo) Stale-loader test leaks `MusicScore.testSvgLoader` on assertion failure.
+- [#608](https://github.com/wainwmr/spem-player/issues/608) — (closed — not_planned) `handleScoreLoaded` assertions skip falsy expected values. Re-triaged to refactor under §595 (weak test, passes now); see § 7.
+- [#609](https://github.com/wainwmr/spem-player/issues/609) — (closed — not_planned) Stale-loader test leaks `MusicScore.testSvgLoader` on assertion failure. Re-triaged to refactor under §595 (latent, passes now); see § 7.
 - Item [#270](https://github.com/wainwright1000/spem-tools/issues/270) — Redesign `waitForEvent` to closure-based expectations.
