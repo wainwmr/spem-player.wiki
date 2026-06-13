@@ -148,18 +148,23 @@ New tests added 2026-05-22 (PR #107):
 1. **Does `semantics(result).parse()` on a failed Ohm.js match throw or produce garbage?**
    The code logs parse failure on line 271 but continues to call `semantics(result).parse()` on line 274. Ohm.js documentation says semantics require a successful match. Verify whether this throws an exception or produces undefined behavior.
    **Resolved 2026-05-29:** False positive. The current code checks `result.failed()` and throws before reaching `semantics(result).parse()`. A probe confirmed that calling `semantics(match).parse()` on a failed Ohm.js match throws a `TypeError` ('cannot apply Semantics to [match failed]') rather than producing garbage. All call sites in the codebase are properly guarded.
+   Item [#502](https://github.com/wainwright1000/spem-tools/issues/502) — (open — Todo) Investigate semantics(result).parse() behavior on failed Ohm.js match in lily.ts.
 
 2. **Are there fraction denominators in the LilyPond source being silently ignored?**
    The `fraction` semantic action ignored the denominator (`return parseInt(a.sourceString)`). Fixed in PR [#346](https://github.com/wainwmr/spem-player/pull/346) for ticket [#321](https://github.com/wainwmr/spem-player/issues/321): the action now correctly handles fractional multipliers (parses `a4*3/4` as 0.75). No fractions with denominators were found in the current LilyPond source, so the latent bug was pre-emptive.
    **Resolved 2026-05-29:** False positive. The fix in PR #346 is in place — the `fraction` action divides numerator by denominator. A source-wide search confirmed no `*N/M` duration multipliers exist in the current `.ly` files; only integer multipliers (e.g., `R\breve*14`) are present. All 16 `lily.test.ts` cases pass.
+   Item [#503](https://github.com/wainwright1000/spem-tools/issues/503) — (open — Todo) Investigate fraction denominator handling in lily.ts LilyPond parser.
 
 3. **Fraction fix regression: commit `05e3d0b` was reverted in `451ee0e`**
    The fix for fraction denominator parsing (commit `05e3d0b`) was accidentally reverted when PR #175 was merged. Re-applied in PR [#346](https://github.com/wainwmr/spem-player/pull/346); regression guard added to `refactor-lily.test.ts.md`.
    - Item [#185](https://github.com/wainwright1000/spem-tools/issues/185) - (closed — completed) Fraction denominator fix (05e3d0b) was reverted in PR #175 (Spem, Todo)
 
+   Item [#504](https://github.com/wainwright1000/spem-tools/issues/504) — (open — Todo) Verify fraction denominator fix regression guard in lily.ts.
+
 4. **`lastNote` and `lastDuration` closure state leaks across parses on the reused semantics object.**
    Probe confirmed: parsing `c1 d2` then `e` on the same semantics object causes the second note to inherit duration `2`. The actual `spem.ly` source does not trigger this because every `RelativeClause` block starts with an explicit duration, but the parser has hidden mutable state that could silently mis-parse if the source is edited or if custom snippets are used in tests.
    **Resolved 2026-05-27:** Refactor. Reset `lastNote` and `lastDuration` to `undefined` at the top of each `RelativeClause` semantic action. Item [#55](https://github.com/wainwright1000/spem-tools/issues/55).
+   Item [#505](https://github.com/wainwright1000/spem-tools/issues/505) — (open — Todo) Investigate lastNote and lastDuration closure state in lily.ts.
 
 5. **activeNotes quantization edge case in `detectFalseRelations`.**
    `processLilypond` quantizes note positions to 1/16-bar steps (`step = 0.0625`) when populating `activeNotes`. Notes shorter than one step, or notes whose start/end fall between step boundaries, may be represented inaccurately. Verify whether this affects false-relation detection for the actual score.
@@ -182,3 +187,8 @@ New tests added 2026-05-22 (PR #107):
 - Item [#138](https://github.com/wainwright1000/spem-tools/issues/138) - (closed — completed) `barCount` uses `Math.floor(barCount) - 1` in `processLilypond` — the `-1` subtraction was removed in board ticket [#315](https://github.com/wainwmr/spem-player/issues/315) (Spem, Todo)
 - Item [#139](https://github.com/wainwright1000/spem-tools/issues/139) - (closed — completed) `processLilypond` takes ~2.3s in full Vitest suite vs 0.7s isolated (Spem, Todo)
 - Item [#230](https://github.com/wainwright1000/spem-tools/issues/230) — (closed — completed) Post-#107: surface parse errors to user + complete barCount migration. Two findings filed as board tickets [#414](https://github.com/wainwmr/spem-player/issues/414) and [#415](https://github.com/wainwmr/spem-player/issues/415); one refactor item retained.
+- Item [#420](https://github.com/wainwright1000/spem-tools/issues/420) — (open — Todo) Investigate activeNotes quantization edge case in lily.ts detectFalseRelations.
+- Item [#502](https://github.com/wainwright1000/spem-tools/issues/502) — (open — Todo) Investigate semantics(result).parse() behavior on failed Ohm.js match in lily.ts.
+- Item [#503](https://github.com/wainwright1000/spem-tools/issues/503) — (open — Todo) Investigate fraction denominator handling in lily.ts LilyPond parser.
+- Item [#504](https://github.com/wainwright1000/spem-tools/issues/504) — (open — Todo) Verify fraction denominator fix regression guard in lily.ts.
+- Item [#505](https://github.com/wainwright1000/spem-tools/issues/505) — (open — Todo) Investigate lastNote and lastDuration closure state in lily.ts.
