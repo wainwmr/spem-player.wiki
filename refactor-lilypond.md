@@ -1,7 +1,7 @@
 - **Generated:** 2026-06-11 00:22 UTC
 - **Updated:** 2026-06-11 00:22 UTC
 - **Commit:** 8243cfd
-- **Scope:** packages/pwa/src/ts/lily.ts, packages/pwa/src/ohmjs/ly-grammar.ohm, lilypond/build/buildScores.mjs, lilypond/build/postprocessSvg.mjs
+- **Scope:** packages/pwa/src/ts/lily.ts, packages/pwa/src/ohmjs/ly-grammar.ohm, packages/scores/build/buildScores.mjs, packages/scores/build/postprocessSvg.mjs
 
 ## Summary
 
@@ -30,14 +30,14 @@ The Lilypond group covers runtime parsing of LilyPond source (`lily.ts`, `ly-gra
 - Consumption: Compiled to `ly-grammar.ohm-bundle.js` via `npm run build:ohm`; consumed by `lily.ts`.
 - Last modified: 2024 (commit b82f9a5)
 
-### lilypond/build/buildScores.mjs
+### packages/scores/build/buildScores.mjs
 
 - Purpose: CLI build script that invokes LilyPond to generate SVGs and runs post-processing.
 - Encoding: UTF-8
-- Consumption: Run manually or via CI (`lilypond.yml`).
+- Consumption: Run manually or via CI (`scores-ci.yml`).
 - Last modified: 2026-06-10 (commit 8641cda)
 
-### lilypond/build/postprocessSvg.mjs
+### packages/scores/build/postprocessSvg.mjs
 
 - Purpose: Post-processes LilyPond-generated SVGs: adds `data-part` attributes, strips height/width, deduplicates paths.
 - Encoding: UTF-8

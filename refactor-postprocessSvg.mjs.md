@@ -1,7 +1,7 @@
 - **Generated:** 2026-06-13 14:15 UTC
 - **Updated:** 2026-06-13 14:15 UTC
 - **Commit:** `5fdc463`
-- **Scope:** `lilypond/build/postprocessSvg.mjs`
+- **Scope:** `packages/scores/build/postprocessSvg.mjs`
 - **Target file hash:** `92f409f000b39ff8d7c0ad8fb68055701b062b5a4be562df3268e6620744553f`
 
 ## Summary
@@ -14,7 +14,7 @@
 
 ## File-level summary
 
-`lilypond/build/postprocessSvg.mjs` is a Node.js build script that post-processes LilyPond-generated SVG scores. It was ported from Python to JavaScript in PR #336 and moved into the `lilypond/` directory in PR #474. It is invoked by `lilypond/build/buildScores.mjs` after each SVG generation and can also be run standalone.
+`packages/scores/build/postprocessSvg.mjs` is a Node.js build script that post-processes LilyPond-generated SVG scores. It was ported from Python to JavaScript in PR #336 and moved into the `lilypond/` directory in PR #474. It is invoked by `packages/scores/build/buildScores.mjs` after each SVG generation and can also be run standalone.
 
 The script:
 
@@ -27,8 +27,8 @@ The script:
 
 Consumption path:
 
-- `lilypond/build/buildScores.mjs` → `import { postprocessSvg } from "./postprocessSvg.mjs"` (module import)
-- Manual invocation: `node lilypond/build/postprocessSvg.mjs <svg-file> [--spem <path>] [--words <path>]`
+- `packages/scores/build/buildScores.mjs` → `import { postprocessSvg } from "./postprocessSvg.mjs"` (module import)
+- Manual invocation: `node packages/scores/build/postprocessSvg.mjs <svg-file> [--spem <path>] [--words <path>]`
 
 ## Code character
 
@@ -55,7 +55,7 @@ Attack vectors identified from static analysis:
 
 ## Test coverage
 
-Three Vitest test files: `lilypond/test/postprocessSvg.test.ts` (2 tests), `lilypond/test/postprocessSvgDedup.test.ts` (8 tests), and `lilypond/test/postprocessSvg.cli.integration.test.ts` (12 tests — 5 in-process `isMainModule` unit tests including the relative-`argv1` #555 discriminator; 7 spawn tests: repro smoke, usage, bare/flag-valued `--spem`/`--words`, unknown option, surplus positional).
+Three Vitest test files: `packages/scores/test/postprocessSvg.test.ts` (2 tests), `packages/scores/test/postprocessSvgDedup.test.ts` (8 tests), and `packages/scores/test/postprocessSvg.cli.integration.test.ts` (12 tests — 5 in-process `isMainModule` unit tests including the relative-`argv1` #555 discriminator; 7 spawn tests: repro smoke, usage, bare/flag-valued `--spem`/`--words`, unknown option, surplus positional).
 
 Coverage: **79.39% statements, 62.06% branches, 88.88% functions, 79.19% lines**.
 
@@ -111,7 +111,7 @@ New issues:
    Performs O(n) scan of `partMap` for every anchor tag. For scores with thousands of elements this is inefficient. Since `partMap` is sorted by start line, binary search would reduce to O(log n).
 
 7. **Hardcoded default path (line 19).**
-   `DEFAULT_SPEM_PATH = "lilypond/src/Hugh Keyte/spem.ly"` assumes the script is run from the repository root. If invoked from another directory, the default is wrong. Also, the regex patterns (`notePattern`, `wordsPattern`) only match Hugh Keyte variable naming (`notesIA...`, `wordsIA...`), so OUP editions are silently unsupported. Tracked as [#300](https://github.com/wainwmr/spem-player/issues/300) (closed).
+   `DEFAULT_SPEM_PATH = "packages/scores/src/Hugh Keyte/spem.ly"` assumes the script is run from the repository root. If invoked from another directory, the default is wrong. Also, the regex patterns (`notePattern`, `wordsPattern`) only match Hugh Keyte variable naming (`notesIA...`, `wordsIA...`), so OUP editions are silently unsupported. Tracked as [#300](https://github.com/wainwmr/spem-player/issues/300) (closed).
 
 8. **No parse error handling (line 187).**
    `DOMParser.parseFromString` returns a document even on parse failure, potentially containing a `<parsererror>` element. The code should verify that the root element is an `<svg>` before proceeding.
@@ -149,7 +149,7 @@ New issues:
 ## Investigation items
 
 1. **Verify `DEFAULT_SPEM_PATH` cwd safety.**
-   The default `spem.ly` path is relative (`lilypond/src/Hugh Keyte/spem.ly`). When `postprocessSvg` is imported and called without arguments, or invoked from a directory other than the repository root, the relative path resolves against the current working directory and may fail or read the wrong file. Confirm whether `buildScores.mjs` and the CLI entry point always run from the repository root, or whether the default should be resolved from `import.meta.url`.
+   The default `spem.ly` path is relative (`packages/scores/src/Hugh Keyte/spem.ly`). When `postprocessSvg` is imported and called without arguments, or invoked from a directory other than the repository root, the relative path resolves against the current working directory and may fail or read the wrong file. Confirm whether `buildScores.mjs` and the CLI entry point always run from the repository root, or whether the default should be resolved from `import.meta.url`.
    **Tracked:** Item [#410](https://github.com/wainwright1000/spem-tools/issues/410)
 
 ## Already tracked

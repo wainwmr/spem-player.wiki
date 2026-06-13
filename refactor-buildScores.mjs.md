@@ -1,7 +1,7 @@
 - **Generated:** 2026-06-10 09:40 UTC
 - **Updated:** 2026-06-12
 - **Commit:** f5cdca7
-- **Scope:** lilypond/build/buildScores.mjs
+- **Scope:** packages/scores/build/buildScores.mjs
 - **Target file hash:** 4228aed5e079ebd71f14442f5532425a367b25386dcc26c6d3616b68eae877fa
 
 ## Summary
@@ -13,13 +13,13 @@
 
 ## 1. File-level summary
 
-`lilypond/build/buildScores.mjs` is the LilyPond-to-SVG build script. It loops over `.ly` source files, invokes `lilypond --svg`, and post-processes each output via `lilypond/build/postprocessSvg.mjs`. It supports selective builds by `--notation`, `--version`, and `--choir`. Rebuild decisions are mtime-based: an SVG is rebuilt when the max mtime of its `.ly` dependencies or the postprocessor script exceeds the SVG's mtime.
+`packages/scores/build/buildScores.mjs` is the LilyPond-to-SVG build script. It loops over `.ly` source files, invokes `lilypond --svg`, and post-processes each output via `packages/scores/build/postprocessSvg.mjs`. It supports selective builds by `--notation`, `--version`, and `--choir`. Rebuild decisions are mtime-based: an SVG is rebuilt when the max mtime of its `.ly` dependencies or the postprocessor script exceeds the SVG's mtime.
 
 Consumption paths:
 
 - `npm run build:scores` (local development)
 - `.github/workflows/lilypond.yml` (CI)
-- Vitest integration tests (`lilypond/test/buildScores.integration.test.ts`)
+- Vitest integration tests (`packages/scores/test/buildScores.integration.test.ts`)
 
 ## 2. Code character
 
@@ -33,9 +33,9 @@ Small, procedural Node.js script (255 lines, 8.4 KB). Six pure functions (`parse
 
 ## 4. Test coverage
 
-Unit tests (`lilypond/test/buildScores.test.ts`): 15.47% statements, 10.76% branches, 15% functions, 12.08% lines. Covers only `parseArgs` and `buildPattern`.
+Unit tests (`packages/scores/test/buildScores.test.ts`): 15.47% statements, 10.76% branches, 15% functions, 12.08% lines. Covers only `parseArgs` and `buildPattern`.
 
-Integration tests (`lilypond/test/buildScores.integration.test.ts`): full build cycle, mtime caching, notation isolation, directory creation, version checking, error handling, and postprocessor mtime invalidation. The Windows-only failure (and a flaky timeout) were **fixed in [#539](https://github.com/wainwmr/spem-player/issues/539)** (merged 7fe3191 / PR #550); the suite is now green on both platforms — see finding 4. Core logic (`maxLyMtimeFor`, `needsRebuild`, `checkLilypond`, `compareVersions`) is exercised only through integration tests, not unit tests.
+Integration tests (`packages/scores/test/buildScores.integration.test.ts`): full build cycle, mtime caching, notation isolation, directory creation, version checking, error handling, and postprocessor mtime invalidation. The Windows-only failure (and a flaky timeout) were **fixed in [#539](https://github.com/wainwmr/spem-player/issues/539)** (merged 7fe3191 / PR #550); the suite is now green on both platforms — see finding 4. Core logic (`maxLyMtimeFor`, `needsRebuild`, `checkLilypond`, `compareVersions`) is exercised only through integration tests, not unit tests.
 
 Untested branches (unit perspective):
 
@@ -47,7 +47,7 @@ Untested branches (unit perspective):
 
 ## 5. Call frequency
 
-Invoked manually during development and automatically in CI when `lilypond/src/` or `lilypond/build/` changes. Not a hot path at runtime.
+Invoked manually during development and automatically in CI when `packages/scores/src/` or `packages/scores/build/` changes. Not a hot path at runtime.
 
 ## 6. Static analysis findings
 

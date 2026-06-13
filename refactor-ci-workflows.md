@@ -13,7 +13,7 @@ The group comprises six workflow files, one Dependabot configuration, and one mo
 
 ## File inventory
 
-1. **`ci.yml`** — The primary CI workflow. Triggered on push to `main`, pull requests to `main`, and nightly cron (00:00 UTC). Contains the `test` job (lint, build, unit tests, duration budget reporting, artifact upload) plus a `test-noop` sibling for the paths `ci.yml` ignores (#558). The separate `integration` job described in earlier versions was removed by #463/#474; lilypond integration tests now run in `lilypond.yml`.
+1. **`ci.yml`** — The primary CI workflow. Triggered on push to `main`, pull requests to `main`, and nightly cron (00:00 UTC). Contains the `test` job (lint, build, unit tests, duration budget reporting, artifact upload) plus a `test-noop` sibling for the paths `ci.yml` ignores (#558). The separate `integration` job described in earlier versions was removed by #463/#474; lilypond integration tests now run in `scores-ci.yml`.
 
 2. **`e2e.yml`** — End-to-end test workflow. Triggered on daily cron (02:00 UTC) and manual `workflow_dispatch`. Installs Playwright browsers, builds, runs `npm run e2e`, uploads report on failure.
 
@@ -75,7 +75,7 @@ Entry points: All workflows are event-driven (GitHub Actions triggers). The moni
 - [#302](https://github.com/wainwmr/spem-player/issues/302) — (closed — completed) buildScores.mjs hardcodes `python3`; related CI concern because the same PATH construction pattern is used in workflows.
 - [#318](https://github.com/wainwmr/spem-player/issues/318) — (closed — completed) LilyPond install in Netlify preview workflow (the caching optimisation that landed in `netlify-preview.yml`).
 - [#421](https://github.com/wainwmr/spem-player/issues/421) — (closed — completed) Score cache key computation and validation (the logic now duplicated in `ci.yml` and `netlify-preview.yml`).
-- [#558](https://github.com/wainwmr/spem-player/issues/558) — (closed — completed) lilypond/test-only PRs trigger no workflow (`ci.yml` ignores `lilypond/**`; `lilypond.yml` paths omit `lilypond/test/**`), so the required `test` check never runs and the PR cannot merge. Includes the `doc/CI.md` § test job correction. (Shipped as a no-op test sibling added to `ci.yml` in 7d9dd76; the more elaborate paths-mirror test floated during the gate was on the unmerged branch / PR #572 and did not land.)
+- [#558](https://github.com/wainwmr/spem-player/issues/558) — (closed — completed) lilypond/test-only PRs trigger no workflow (`ci.yml` ignores `packages/scores/**`; `scores-ci.yml` paths omit `packages/scores/test/**`), so the required `test` check never runs and the PR cannot merge. Includes the `doc/CI.md` § test job correction. (Shipped as a no-op test sibling added to `ci.yml` in 7d9dd76; the more elaborate paths-mirror test floated during the gate was on the unmerged branch / PR #572 and did not land.)
 - [#536](https://github.com/wainwmr/spem-player/issues/536) — (closed — completed) monitor-resources burn-rate projection status model (merged f72f115; see file-inventory item 8).
 - [#553](https://github.com/wainwmr/spem-player/issues/553) — (Todo) monitor-resources: damp early-period burn-rate projections (avoid day-one false CRITICAL) — follow-on from #536.
 
@@ -84,5 +84,5 @@ Entry points: All workflows are event-driven (GitHub Actions triggers). The moni
 This report predates #463 and #474 and no longer matches reality: the
 `integration` job, `deploy-production.yml`, and `netlify-preview.yml` no
 longer exist (production deploys and PR previews are Netlify-native, #533);
-`test:lilypond` runs in `lilypond.yml`, not `ci.yml`. Treat the descriptions
+`test:lilypond` runs in `scores-ci.yml`, not `ci.yml`. Treat the descriptions
 above as historical until the next `.github/workflows` hunt rewrites them.

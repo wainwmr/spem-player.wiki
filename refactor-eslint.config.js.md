@@ -6,7 +6,7 @@
 
 ## File-level summary
 
-`packages/pwa/eslint.config.js` (69 lines, 1716 bytes) is the ESLint flat configuration for the Spem Player codebase. It composes four base configs (`@eslint/js` recommended, `typescript-eslint` recommended, `eslint-config-prettier`) with project-specific overrides for two file groups: application source (`src/**/*.ts`, `*.ts`) and unit tests (`src/**/*.test.ts`). A final config object honours `.gitignore` via `includeIgnoreFile` (imported from the bundled `eslint/config`, not a separate dependency), so the manual `ignores` array lists only the non-gitignored paths (`lilypond/build/` and `.dependency-cruiser.cjs`, both tracked; `tests-local/` and `probes/`, local-only via `.git/info/exclude`); the redundant `dist/`/`node_modules/`/`coverage/`/`.netlify/` and `*.ohm-bundle.*` entries were removed (#509).
+`packages/pwa/eslint.config.js` (69 lines, 1716 bytes) is the ESLint flat configuration for the Spem Player codebase. It composes four base configs (`@eslint/js` recommended, `typescript-eslint` recommended, `eslint-config-prettier`) with project-specific overrides for two file groups: application source (`src/**/*.ts`, `*.ts`) and unit tests (`src/**/*.test.ts`). A final config object honours `.gitignore` via `includeIgnoreFile` (imported from the bundled `eslint/config`, not a separate dependency), so the manual `ignores` array lists only the non-gitignored paths (`packages/scores/build/` and `.dependency-cruiser.cjs`, both tracked; `tests-local/` and `probes/`, local-only via `.git/info/exclude`); the redundant `dist/`/`node_modules/`/`coverage/`/`.netlify/` and `*.ohm-bundle.*` entries were removed (#509).
 
 The file is consumed by `eslint . --max-warnings 0` (via `npm run lint`) and is invoked as step 2 of the production build pipeline (`npm run build`). It is also read by the VS Code ESLint extension for real-time diagnostics.
 
@@ -117,7 +117,7 @@ Turning this rule off for test files removes the lint barrier that would catch n
 
 ### A. Build scripts excluded from linting
 
-`ignores` (lines 68-73, after #509) includes `lilypond/build/`, excluding `buildScores.mjs` (relocated there by #474) from all lint coverage. This was added intentionally in commit 4c507ee ("fix: Add build/ to eslint ignores, clean up buildScores.mjs"). Given recent build-script tickets (#300-#303), the rationale may be stale. Re-evaluate whether `buildScores.mjs` should be linted after those tickets resolve.
+`ignores` (lines 68-73, after #509) includes `packages/scores/build/`, excluding `buildScores.mjs` (relocated there by #474) from all lint coverage. This was added intentionally in commit 4c507ee ("fix: Add build/ to eslint ignores, clean up buildScores.mjs"). Given recent build-script tickets (#300-#303), the rationale may be stale. Re-evaluate whether `buildScores.mjs` should be linted after those tickets resolve.
 
 **Resolved 2026-05-27:** Refactor. Rationale is stale. Tickets #301, #302, #303 have all closed; PR #336 rewrote the Python build scripts as
 JavaScript; `buildScores.mjs` and `postprocessSvg.mjs` have both gone
@@ -129,7 +129,7 @@ $ npx eslint --no-warn-ignored build/buildScores.mjs build/postprocessSvg.mjs
 ```
 
 Both files are lint-clean. The exclusion is functionally unnecessary.
-**Update 2026-06-13 (#509):** #509 rewrote the `ignores` array to honour `.gitignore` via `includeIgnoreFile`, listing only the non-gitignored paths (`lilypond/build/`, `tests-local/`, `probes/`, `.dependency-cruiser.cjs`). The relocated `lilypond/build/` (tracked) is intentionally retained, so `buildScores.mjs` stays excluded. Item [#131](https://github.com/wainwright1000/spem-tools/issues/131) is **closed** — the exclusion stands as the settled decision, not a pending fix; the line and path references above predate #474/#509.
+**Update 2026-06-13 (#509):** #509 rewrote the `ignores` array to honour `.gitignore` via `includeIgnoreFile`, listing only the non-gitignored paths (`packages/scores/build/`, `tests-local/`, `probes/`, `.dependency-cruiser.cjs`). The relocated `packages/scores/build/` (tracked) is intentionally retained, so `buildScores.mjs` stays excluded. Item [#131](https://github.com/wainwright1000/spem-tools/issues/131) is **closed** — the exclusion stands as the settled decision, not a pending fix; the line and path references above predate #474/#509.
 
 ## Summary
 

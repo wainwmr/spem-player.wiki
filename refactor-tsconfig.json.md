@@ -53,10 +53,10 @@ Read on every CI build (`npm run typecheck`), every ESLint run (`npm run lint`),
    - `sourceMap` being ignored is currently harmless because `noEmit: true` means TypeScript does not emit files (including source maps) anyway. Vite generates its own source maps during the build.
    - **Fix:** Move both properties inside `compilerOptions`.
 
-2. **`lilypond/test/**` and `lilypond/build/**` are type-checked by nothing** (line with `include`)
-   - `include` covers only `src`, `packages/pwa/vite.config.ts`, and `packages/pwa/playwright.config.ts`, so `tsc --noEmit` never sees the four `lilypond/test/*.ts` files; vitest transpiles them with esbuild (no checking) and eslint is non-type-aware there.
+2. **`packages/scores/test/**` and `packages/scores/build/**` are type-checked by nothing** (line with `include`)
+   - `include` covers only `src`, `packages/pwa/vite.config.ts`, and `packages/pwa/playwright.config.ts`, so `tsc --noEmit` never sees the four `packages/scores/test/*.ts` files; vitest transpiles them with esbuild (no checking) and eslint is non-type-aware there.
    - Found during the #555 Vera gate (2026-06-11), which added a fifth unchecked file.
-   - **Fix:** add `lilypond` to `include`; expect collateral: `err.code` narrowing in catch clauses (`useUnknownInCatchVariables` under `strict`) and the `import { Document }` → `import type` nit in `lilypond/build/postprocessSvg.d.mts`.
+   - **Fix:** add `lilypond` to `include`; expect collateral: `err.code` narrowing in catch clauses (`useUnknownInCatchVariables` under `strict`) and the `import { Document }` → `import type` nit in `packages/scores/build/postprocessSvg.d.mts`.
 
 ## Investigation items
 

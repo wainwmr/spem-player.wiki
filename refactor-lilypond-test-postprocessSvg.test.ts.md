@@ -1,10 +1,10 @@
 - **Generated:** 2026-06-10 13:00 UTC
 - **Updated:** 2026-06-10 13:00 UTC
 - **Commit:** c0ceb75
-- **Scope:** lilypond/test/postprocessSvg.test.ts
+- **Scope:** packages/scores/test/postprocessSvg.test.ts
 - **Target file hash:** 08e9de3db33342fc3f6caa73645f600a2a6973e06e3b15fcd8a085f8ec145810
 
-> **Note:** This report supersedes `wiki/refactor-postprocessSvg.test.ts.md`, which documented the Python/execSync version at `packages/pwa/src/test/postprocessSvg.test.ts`. The file was ported to JavaScript and moved to `lilypond/test/postprocessSvg.test.ts` in PR #474.
+> **Note:** This report supersedes `wiki/refactor-postprocessSvg.test.ts.md`, which documented the Python/execSync version at `packages/pwa/src/test/postprocessSvg.test.ts`. The file was ported to JavaScript and moved to `packages/scores/test/postprocessSvg.test.ts` in PR #474.
 
 ## Summary
 
@@ -15,7 +15,7 @@
 
 ## File-level summary
 
-`lilypond/test/postprocessSvg.test.ts` (145 lines, 5.3 KB) tests `lilypond/build/postprocessSvg.mjs`, a Node.js module that post-processes LilyPond-generated SVGs. It verifies anchor tag removal, `data-part` attribute injection, height/width stripping, and malformed href handling. The module is imported directly so v8 coverage instruments it.
+`packages/scores/test/postprocessSvg.test.ts` (145 lines, 5.3 KB) tests `packages/scores/build/postprocessSvg.mjs`, a Node.js module that post-processes LilyPond-generated SVGs. It verifies anchor tag removal, `data-part` attribute injection, height/width stripping, and malformed href handling. The module is imported directly so v8 coverage instruments it.
 
 ## Code character
 
@@ -33,7 +33,7 @@ No markers, no console output, no commented-out code.
 
 ## Test coverage
 
-- **File:** `lilypond/test/postprocessSvg.test.ts`
+- **File:** `packages/scores/test/postprocessSvg.test.ts`
 - **Status:** 2 tests pass.
 
 Coverage of `postprocessSvg.mjs` is partial:
@@ -68,7 +68,7 @@ Coverage of `postprocessSvg.mjs` is partial:
 - Test file executed once per `npm run test` or `npm run coverage` invocation.
 - `postprocessSvg.mjs` is imported and called by `buildScores.mjs` after LilyPond generates each SVG.
 - Called once per SVG file: 8 choirs x 5 parts x 2 notations (modern/early) x 2 editions (Hugh Keyte/OUP) = up to 160 invocations per full build.
-- The script is also callable manually via `node lilypond/build/postprocessSvg.mjs <svg-file> [--spem <path>] [--words <path>]`.
+- The script is also callable manually via `node packages/scores/build/postprocessSvg.mjs <svg-file> [--spem <path>] [--words <path>]`.
 
 ## Static analysis findings
 
@@ -78,7 +78,7 @@ None.
 
 ### 1. `deduplicatePaths` is completely untested
 
-**Location:** `lilypond/build/postprocessSvg.mjs`, lines 95-161.
+**Location:** `packages/scores/build/postprocessSvg.mjs`, lines 95-161.
 
 The test SVGs contain unique paths, so `deduplicatePaths` never triggers. A regression in deduplication logic (for example, incorrect `use` transform copying or `defs` insertion) would not be caught.
 
@@ -97,7 +97,7 @@ The duplicate-`defs` edge case is benign in the current pipeline (LilyPond SVGs 
 
 ### 2. Test coverage is thin
 
-**Location:** `lilypond/test/postprocessSvg.test.ts`, lines 6-145.
+**Location:** `packages/scores/test/postprocessSvg.test.ts`, lines 6-145.
 
 Two tests cover the success case and one malformed-href edge case. There is no coverage for missing files, empty SVGs, SVGs without anchor tags, or default path resolution.
 
@@ -109,7 +109,7 @@ Two tests cover the success case and one malformed-href edge case. There is no c
 
 ### 3. Excessive test timeout
 
-**Location:** `lilypond/test/postprocessSvg.test.ts`, line 97.
+**Location:** `packages/scores/test/postprocessSvg.test.ts`, line 97.
 
 The happy-path test specifies a 15000 ms timeout. Local runs complete in ~50 ms. The timeout was bumped historically for CI slowness but is now excessive and masks genuine hangs.
 
@@ -119,9 +119,9 @@ The happy-path test specifies a 15000 ms timeout. Local runs complete in ~50 ms.
 
 ### I1. `DEFAULT_SPEM_PATH` is relative to process cwd
 
-**Location:** `lilypond/build/postprocessSvg.mjs`, line 18.
+**Location:** `packages/scores/build/postprocessSvg.mjs`, line 18.
 
-`DEFAULT_SPEM_PATH` is `"lilypond/src/Hugh Keyte/spem.ly"`. `buildScores.mjs` calls `postprocessSvg(svg)` with one argument, so the default is used. If `buildScores.mjs` is invoked from a directory other than the project root, the relative path resolves incorrectly.
+`DEFAULT_SPEM_PATH` is `"packages/scores/src/Hugh Keyte/spem.ly"`. `buildScores.mjs` calls `postprocessSvg(svg)` with one argument, so the default is used. If `buildScores.mjs` is invoked from a directory other than the project root, the relative path resolves incorrectly.
 
 Item [#410](https://github.com/wainwright1000/spem-tools/issues/410) — Verify DEFAULT_SPEM_PATH cwd safety in postprocessSvg.
 
