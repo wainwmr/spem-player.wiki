@@ -15,6 +15,7 @@ Agents should read the relevant architecture page before specifying or working o
 - Lily - [Scores and SVG Rendering](Architecture-Scores) - `lilypond/src/**/*.ly` - group-lilypond
 - Ohm - [Lily (Runtime Parsing and Grammar)](Architecture-Lily) - `src/ohmjs/ly-grammar.ohm` - per-file
 - Score - [Scores and SVG Rendering](Architecture-Scores) - `MusicScore.ts`, `MusicElement.ts`, `index.ts` - per-file
+- Score - [Scores and SVG Rendering](Architecture-Scores) - `src/scores/Hugh Keyte/**/*.svg` - group-svg-scores
 - SCSS - [UI](Architecture-UI) - `src/scss/style.scss` - per-file
 - SVG - [UI](Architecture-UI) - `src/icons/*.svg` - group-svg
 - Test - [Test](Architecture-Test) - `src/test/*.test.ts`, `e2e/*.spec.ts` - per-file
