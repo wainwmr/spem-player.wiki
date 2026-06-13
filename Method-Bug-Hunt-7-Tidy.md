@@ -158,6 +158,18 @@ d. Verify the stats entry exists and matches what you intended:
    Check that `last_hunt` is today and the counts match the HANDOVER Findings
    block. If they do not match, re-run step 5c before proceeding.
 
+e. Refresh this target's list reason from the stats you just wrote, so the
+   list does not lie until the next rerank (#496). The `reason` field is
+   otherwise only rebuilt by `rerank_bughunt`; this regenerates it now via
+   the same `build_reason` logic:
+
+   ```console
+   python scripts/op.py --agent <AGENT> bughunt refresh-reason <target>
+   ```
+
+   `validate_bughunt_list`'s coherence check (#498) warns when a reason's
+   date or counts disagree with `last_run`/stats, so this keeps it quiet.
+
 End-of-step checkpoint (lockless, after release and verification):
 
 ```console
