@@ -37,21 +37,22 @@ No markers, no console output, no commented-out code.
 
 Coverage produced by running this test file in isolation (`pnpm exec vitest run --coverage src/test/keyboard.test.ts`):
 
-| File | % Stmts | % Branch | % Funcs | % Lines |
-|---|---|---|---|---|
-| All files | 71.42 | 56.38 | 61.65 | 73.72 |
-| `index.ts` | 56.52 | 51.95 | 33.33 | 59.64 |
-| `MusicCanvas.ts` | 78.59 | 70.58 | 70.00 | 78.93 |
-| `MusicCanvasWatcher.ts` | 56.66 | 0.00 | 50.00 | 60.71 |
-| `MusicControls.ts` | 78.46 | 48.78 | 70.58 | 81.31 |
-| `MusicElement.ts` | 97.22 | 88.23 | 84.61 | 97.14 |
-| `MusicScore.ts` | 78.41 | 57.54 | 71.42 | 80.59 |
-| `common.ts` | 56.25 | 59.52 | 80.00 | 59.45 |
-| `config.ts` | 0.00 | 0.00 | 0.00 | 0.00 |
-| `lily.ts` | 82.94 | 68.91 | 88.00 | 84.51 |
-| `music-classes.ts` | 52.30 | 47.22 | 41.66 | 57.62 |
-| `pwa-update.ts` | 7.40 | 0.00 | 0.00 | 7.69 |
-| `url.ts` | 58.82 | 33.33 | 100.00 | 65.51 |
+```text
+File                      Stmts   Branch  Funcs   Lines
+All files                 71.42%  56.38%  61.65%  73.72%
+index.ts                  56.52%  51.95%  33.33%  59.64%
+MusicCanvas.ts            78.59%  70.58%  70.00%  78.93%
+MusicCanvasWatcher.ts     56.66%   0.00%  50.00%  60.71%
+MusicControls.ts          78.46%  48.78%  70.58%  81.31%
+MusicElement.ts           97.22%  88.23%  84.61%  97.14%
+MusicScore.ts             78.41%  57.54%  71.42%  80.59%
+common.ts                 56.25%  59.52%  80.00%  59.45%
+config.ts                  0.00%   0.00%   0.00%   0.00%
+lily.ts                   82.94%  68.91%  88.00%  84.51%
+music-classes.ts          52.30%  47.22%  41.66%  57.62%
+pwa-update.ts              7.40%   0.00%   0.00%   7.69%
+url.ts                    58.82%  33.33% 100.00%  65.51%
+```
 
 `config.ts` shows 0% because v8 coverage does not instrument plain object-literal exports; this is a known instrumentation limitation, not a test gap.
 
