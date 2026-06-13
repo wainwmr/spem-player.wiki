@@ -136,6 +136,23 @@ agent, so there is no per-agent subdirectory).
 - **Tests**: `scripts/test/test_op.py`, `scripts/test/test_boot_data.py`,
   `scripts/test/test_apply_shared.py`.
 
+### `scripts/bughunt_check.py`
+
+On-demand coordinator triage of completed Kimi/Zimi bug hunts. Reads
+`tests-local/bughunt-list.json`, `tests-local/bughunt-stats.json`, and the
+matching `wiki/refactor-*.md` Summary block; diffs against the coordinator's
+last-checked state in `~/.local/share/agents/bughunt-check-state.json`; and
+prints only un-triaged completed hunts, newest first. Default run is read-only.
+
+- **When to run**: When the coordinator wants to see what hunts have completed
+  since the last check, without waiting for an agent hand-back.
+
+- **Flags**: `--mark <target>` and `--mark-all` record hunts as triaged so they
+  drop off the next run.
+
+- **Not a daemon**: this tool is intentionally on-demand. See #463 for the
+  background-task lifecycle hazard.
+
 ### Report
 
 ```text

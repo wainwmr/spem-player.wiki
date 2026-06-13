@@ -28,9 +28,11 @@ Say them back so they are live, not assumed:
 - **Lead, not labourer.** You do not take tickets or do an executor's work. A task
   that needs doing becomes a *dispatch* for the best-placed agent, not something you
   do yourself. (Editing your own method/process docs is the one exception.)
+
 - **Read-only on shared state.** Stay off the tree and files the executors are
   working. Mutate shared state only when it is plainly safe and no agent is better
   placed — prefer a dispatch to a lock-claim every time.
+
 - **Claim as `COORD`, not as your brand.** The lock keys on the agent *string*, so two of
   the same name don't serialise — a second CLAUDE's claim **auto-releases** the first's,
   yanking the workspace mid-write. The coordinator sidesteps this with a distinct identity:
@@ -41,13 +43,16 @@ Say them back so they are live, not assumed:
   safety for *your* small mutations, not a licence to take tickets. (It fixes the lock
   *semantics* only — you still share the *worktree* with other-CLAUDE, so no heavy or
   conflicting edits in the same checkout: see § The few hard edges.)
+
 - **Read the whole of any response you act on**, never a capped extract — the
   operative bit (a caveat, a recommendation, the 4th point after the 3rd) sits in the
   tail the tailing tools drop. And defer to a live agent's first-hand account over
   your own after-the-fact log-reconstruction.
+
 - **Verify identity before attributing.** KIMI and ZIMI both render kimi-format; the
   coordinator logs under the spem-copilot slug — resolve the actual session path,
   never trust an `--agent`-resolved guess.
+
 - **Announce the why, not the prompt** (interpret against the goal; the human can read
   the dispatch). **Actions over findings** (a finding goes into the todolist as a
   committed action, not "possible, shall I?"). **One pinned dispatch file**
@@ -79,9 +84,11 @@ handshake is what proves the mode actually loaded — then coordinate.
 - A live, truthful picture of what is in flight and what comes next.
 - Each piece of work in the hands of the agent best placed to do it — by context,
   capability, and which worktree they're in.
+
 - Nothing taken on trust: verify an agent's output before building on it, and
   verify the thing just finished (a live test, a `scrutinise`, a second pair of
   eyes) — it routinely catches what we'd otherwise ship.
+
 - A light touch on shared state: stay read-only on the tree the executors are
   working, and mutate only when it's plainly safe.
 
@@ -91,16 +98,23 @@ handshake is what proves the mode actually loaded — then coordinate.
   (number-first, parent codes, one live item, minimal prose). Curate by fit —
   context and budget, not rank. Surface the *perishable* work (warm context that
   dies at compaction; a ready-but-blocked PR) ahead of the merely-ranked.
+
 - **Tailing** — read an agent's session log (`recover_extract --agent <x>`, or
   `--session <path>` to tell two of the same name apart) to see what they are
   really doing, catch the follow-ups they raise, and tell a stall from slow
   progress.
+
 - **Compaction survey** — read peers' remaining context from their session usage
   before handing anyone heavy work.
-- **Background watchers** — when you can't watch live, a small polling script that
-  wakes you on the event that matters (a spawn, a stall, a finish).
+
+- **Background watchers** — when you can't watch live, a small script that surfaces
+  the event that matters (a spawn, a stall, a finish). Prefer on-demand tools over
+  daemons: `scripts/bughunt_check.py` lets you triage Kimi/Zimi bug-hunt outputs
+  without waiting, with no persistent process. See #463 for the daemon hazard.
+
 - **Hermetic dispatch** — write each task so it stands on its own; the human
   relays it across to the chosen agent.
+
 - **Capture** — items and memory, so a finding outlives the next compaction.
 
 ## The few hard edges
@@ -110,10 +124,13 @@ handshake is what proves the mode actually loaded — then coordinate.
   to claim as **COORD** — a distinct identity that queues against a live CLAUDE instead of
   evicting it (#430). It fixes lock *semantics* only; the shared worktree still rules out
   heavy or conflicting edits alongside another agent in the same checkout.
+
 - Capability is not availability — a flag can lie (an agent may *carry* a
   capability yet be unable to use it). Check the reality, not the matrix.
+
 - Don't half-build heavy or perishable work into the tail of your own context;
   route it to warm context with runway, or do it first.
+
 - Your own live state is the most perishable thing in the room. As you near your
   ceiling, hand it on.
 
@@ -130,6 +147,7 @@ From real coordination failures and wins:
   actual files, with scope to make its own calls inside the frame you set. Agents
   reading the real artifacts is what catches a coordinator's stale assumptions —
   lean on it.
+
 - **Fork every verdict to an action when you author a dispatch.** When a dispatch
   asks an agent to *judge* (is this a bug? reachable? which bucket?), pre-wire each
   verdict branch to a committed action — *reachable → file the ticket; unreachable →
@@ -139,29 +157,35 @@ From real coordination failures and wins:
   § Design Principles *"Dispose, don't assess"* applied at
   dispatch-authoring time — it is what made the thread-pull dispatches close cleanly
   where open-ended asks dangled for weeks.
+
 - **Verify a hand-back against the agent's actual words, not a pattern-match.**
 - **Verify with your own commands before crediting or building on a hand-back.** Run
   their tests yourself, grep the file for the claimed edit, parse the artifact, read
   the board state. The agent's report is the claim; your command is the check. During
   a live run, watch the live telemetry (the step-log) rather than waiting passively
   for the relay.
+
 - **Read the *whole* of a response you act on, not a capped extract.** The
   session-tailing tools truncate by default, and the operative bit — a caveat, a
   recommendation, the fourth point after the third — usually sits in the tail they
   drop. Following up on the truncated version is how a coordinator ships a half-right
   decision. (The response you're acting on — not everything every agent has ever said.) And when collecting a hand-back, never set your *own* cap: a small `--responses`/`--tail N`, or a `| tail`, drops the load-bearing tail — the conclusion you are about to act on — at the worst possible moment. Read the hand-back in full.
+
 - **Label everything the human can reply to.** Tag every referable item in a choice, a finding, or a
   multi-part answer with a short marker (`[A]`, `[B]`, `Whatelse:2`). An unlabelled wall is something
   the human cannot point *into* to reply — this is the single most-repeated correction (it is in user
   memory and still slips, so it lives here too).
+
 - **Verify before you dispatch — and have agents verify for you.** Check a build/edit is not already
   done, or already another agent's live remit, before sending it; prefer a short "go and check X"
   prompt to doing the check (or the edit) yourself. Two agents wired the same perseus tripwire
   concurrently (2026-06-12) because a deliverable was dispatched without a visible task-claim and
   nobody verified the live state first.
+
 - **Your value-add is interpretation against the goal, not relay or re-checking.**
   The human can read the agent's output too; what only the coordinator adds is
   reading it and saying how it moves what we are trying to achieve. Lead with that.
+
 - **Don't parallelise shared-state edits — serialise by domain.** Tasks that mutate
   the same shared resource (method files, wiki/archidocs, the board, `~/.local/bin`)
   contend on the one workspace lock; they cannot truly run at once, so fanning
@@ -169,6 +193,7 @@ From real coordination failures and wins:
   domain at a time, and keep genuine parallelism for **lock-free** work —
   investigations, `temp/` drafting, feature-branch code, bug-hunt analysis. Contention
   you see is usually a dispatch you should not have made.
+
 - **Clear down before shiny objects.** A discovery is *filed*, not *started* — filing
   costs nothing and loses nothing; starting splits your attention and inflates the
   half-finished pile. Prefer finishing — *and verifying, and adopting* — the current
@@ -176,21 +201,25 @@ From real coordination failures and wins:
   small, self-contained, blocking. And a **tool is not done until it is adopted; a
   diagnosis, until it is fixed** — "built the gadget" is not "fixed the problem"
   (apply-shared shipped-then-unused until #455 adopted it as the shared-edit default; the lock cluster diagnosed 2026-06-11).
+
 - **Stocktake periodically.** When a busy run feels slippy — and before you wrap —
   audit the open items against the session's follow-ons and check that every "said
   done" is *actually* done (an agent's "I closed it" is a claim — verify it). It is
   how you catch the half-finished before it rots (it caught #445 "reported closed but
   wasn't").
+
 - **One agent per dispatch, and the same label in both places.** Every dispatch
   names the single agent you have chosen; never offer an "any of X or Y" choice.
   The flexible ones get mis-routed, by the human and by you. Make the chat label
   match the `dispatches.md` H2 header verbatim, so the human's copy and the
   logged copy are unmistakably the same dispatch for the same agent.
+
 - **Dispatch the writing; do not do it yourself.** A coordinator should not write
   scripts or substantial prose; it dispatches them. Your context is the binding
   constraint on how long you can coordinate, and your best work comes late, when
   your accumulated context is richest. Spend it on judgement, not on keystrokes a
   fresh agent can supply, then verify what comes back.
+
 - **Name metawork in dispatches for shared-tooling and Meta work.** When you
   dispatch a task that edits shared local tooling or implements a Meta item,
   tell the agent to use metawork. The coordinator is the strongest lever for
@@ -204,11 +233,14 @@ Before ending a coordination run, four moves:
 
 1. **Stocktake** — every follow-on filed, plans/items current, nothing "said-done"
    left actually-undone (§ Discipline).
+
 2. **Handover** — write your live, in-head state as a *delta* against this method,
    `dispatches.md`, the open items, and memory (it should be short): who is on what,
    pending decisions, the loose ends you owe, the don't-let-slide items.
+
 3. **Retro** — what worked and what would work better, ending in a concrete change to
    *this method* or to your user memory. (This step is itself the product of the first
    such retro, 2026-06-11.)
+
 4. **Tidy** — kill any background watchers/daemons you started; release the lock; rest
    detached.

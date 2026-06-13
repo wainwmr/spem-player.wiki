@@ -720,6 +720,31 @@ end-of-session context, but should no longer replicate the work list or the
 resumption point — those now live in the Workbench and the work-stack file.
 Integrating that into the handover, bye, and boot methods is outstanding.
 
+## Coordinator tooling
+
+The instruments a `coordinate` session runs on. Most are shared with other
+roles and documented in the sections cross-referenced below; this section is the
+coordinator's index to them, plus the few that are coordinator-specific. See
+`tests-local/method-coordinate.md` for how they are used.
+
+- **COORD lock identity** — a CLAUDE instance coordinating claims the workspace
+  lock as `COORD`, a distinct string so a second CLAUDE cannot auto-evict the
+  first; it queues against a live CLAUDE rather than evicting it. See § Locking
+  Mechanism and § Ecosystems.
+- **Dispatch ledger** — `temp/dispatches.md`: the per-session log of hermetic
+  prompts issued to agents, H2 blocks with the newest at the bottom, one agent
+  per dispatch. The coordinator writes a dispatch and relays it; the human
+  copies it to the chosen agent.
+- **Peer read instruments** — `recover_extract.py` (tail a peer's session),
+  `handback.py` (a peer's full last hand-back, uncapped) and `context.py` (a
+  peer's context headroom). See § Session continuity.
+- **Context telemetry** — `agent_context_poll.py` ("Matt") snapshots every
+  agent's context headroom for the coordinator. See § Session continuity.
+- **bughunt_check.py** (in progress) — an on-demand digest of Kimi/Zimi
+  bug-hunt outputs the coordinator has not yet triaged, with a last-checked
+  state file so several completed hunts can be processed in one pass without
+  waiting. To be documented here once built and tested.
+
 ## Wiki
 
 The wiki is a separate git repository at `wiki/`, cloned from `wainwright1000/spem-player.wiki`. It is not a subdirectory of the main repo; it is a sibling directory that happens to live inside the project tree.
