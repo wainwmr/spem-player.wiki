@@ -9,7 +9,8 @@
 - Refactor items: 1
 - Investigation items: 1
 - Bugs filed: 2
-- Audited: 2026-06-13
+- Audited: 2026-06-10
+
 ## 1. File-level summary
 
 `packages/scores/build/buildScores.mjs` is the LilyPond-to-SVG build script. It loops over `.ly` source files, invokes `lilypond --svg`, and post-processes each output via `packages/scores/build/postprocessSvg.mjs`. It supports selective builds by `--notation`, `--version`, and `--choir`. Rebuild decisions are mtime-based: an SVG is rebuilt when the max mtime of its `.ly` dependencies or the postprocessor script exceeds the SVG's mtime.

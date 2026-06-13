@@ -11,7 +11,8 @@
 - Refactor items: 3
 - Investigation items: 1
 - Bugs filed: 0
-- Audited: 2026-06-13
+- Audited: 2026-06-10
+
 ## File-level summary
 
 `packages/scores/test/postprocessSvg.test.ts` (145 lines, 5.3 KB) tests `packages/scores/build/postprocessSvg.mjs`, a Node.js module that post-processes LilyPond-generated SVGs. It verifies anchor tag removal, `data-part` attribute injection, height/width stripping, and malformed href handling. The module is imported directly so v8 coverage instruments it.

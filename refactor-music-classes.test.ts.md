@@ -10,7 +10,8 @@
 - Investigation items: 1
 - Bugs filed: 0
 - Tooling bugs filed: 0
-- Audited: 2026-06-13
+- Audited: 2026-06-11
+
 ## File-level summary
 
 `packages/pwa/src/test/music-classes.test.ts` is a unit test file for `music-classes.ts`, which defines the domain model classes used by the LilyPond parser: `Duration`, `Note`, `Rest`, `BarLine`, and `Command`. The test verifies constructor behaviour and `toString()` formatting.

@@ -13,6 +13,7 @@
 - Bugs filed: 1
 - Tooling bugs filed: 0
 - Audited: 2026-06-13
+
 ## File-level summary
 
 `packages/pwa/src/test/canvas.test.ts` contains Vitest unit tests for `packages/pwa/src/ts/MusicCanvas.ts`, the Canvas 2D overview custom element. It tests DOM lifecycle, `draw()` rendering, playback state, `seek()` navigation, mouse/touch event handling, and false-relation shimmer initialisation. The test file is 1,224 lines with 36 tests. Consumed via `npm test`, `npm run test:unit`, `npm run coverage`, and CI.

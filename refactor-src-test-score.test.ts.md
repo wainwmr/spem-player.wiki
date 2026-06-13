@@ -13,6 +13,7 @@
 - Bugs filed: 0
 - Tooling bugs filed: 0
 - Audited: 2026-06-13
+
 ## 1. File-level summary
 
 `packages/pwa/src/test/score.test.ts` contains Vitest unit tests for the `MusicScore` custom element. It verifies score loading, bar highlighting, score-type switching, click-to-seek, clef overlay creation, and part dimming.

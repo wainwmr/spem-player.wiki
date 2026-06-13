@@ -10,7 +10,8 @@
 - Investigation items: 1
 - Bugs filed: 0
 - Tooling bugs filed: 0
-- Audited: 2026-06-13
+- Audited: 2026-06-12
+
 ## File-level summary
 
 `packages/pwa/src/test/config.test.ts` (36 lines) is the unit test suite for `packages/pwa/src/ts/config.ts`. It verifies that the static configuration object exports the expected data structures: voice parts, score types, path prefixes, recording metadata, choir display names, intro bar beat counts, bar-to-time mapping arrays, and a semver-shaped version string.

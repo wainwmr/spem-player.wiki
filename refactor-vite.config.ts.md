@@ -9,7 +9,8 @@
 - Refactor items: 12
 - Investigation items: 3
 - Bugs filed: 0
-- Audited: 2026-06-13
+- Audited: 2026-05-24
+
 ## File-level summary
 
 `packages/pwa/vite.config.ts` (153 lines) is the Vite build configuration. It exports a single `defineConfig` object with five concerns: asset inclusion (`.ohm`, `.ly` files), Vitest test configuration (jsdom environment, coverage exclusions, timeouts, and worker caps), development and preview server ports, three custom Vite plugins (`commonjs` transform for the Ohm grammar bundle, `html-version` injector, `manifest-version` patcher), and the PWA/service-worker configuration via `vite-plugin-pwa`.

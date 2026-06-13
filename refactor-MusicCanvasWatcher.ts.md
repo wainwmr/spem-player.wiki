@@ -10,7 +10,8 @@
 - Investigation items: 0
 - Bugs filed: 0
 - Tooling bugs filed: 0
-- Audited: 2026-06-13
+- Audited: 2026-06-12
+
 ## File-level summary
 
 `packages/pwa/src/ts/MusicCanvasWatcher.ts` (54 lines) implements the `music-canvas-watcher` custom element: a footer status line that displays the hovered choir, part, and bar when the user interacts with the canvas. It listens for `music-canvas-hover` events and updates three internal `<span>` elements, showing the watcher with a 1.5-second auto-hide delay.

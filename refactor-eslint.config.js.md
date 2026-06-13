@@ -136,7 +136,8 @@ Both files are lint-clean. The exclusion is functionally unnecessary.
 - Refactor items: 4
 - Investigation items: 1
 - Bugs filed: 0
-- Audited: 2026-06-13
+- Audited: 2026-05-18
+
 ## Already tracked
 
 - [#509](https://github.com/wainwmr/spem-player/issues/509) — (closed — completed) packages/pwa/eslint.config.js: honour .gitignore via includeIgnoreFile

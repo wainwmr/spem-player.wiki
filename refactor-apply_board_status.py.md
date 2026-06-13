@@ -11,7 +11,8 @@
 - Refactor items: 6
 - Investigation items: 0
 - Bugs filed: N/A
-- Audited: 2026-06-13
+- Audited: 2026-05-18
+
 ## 1. File-level summary
 
 `apply_board_status.py` is a local-only Python CLI tool that appends current board ticket status to the "Already tracked" sections of wiki refactor reports. It scans `wiki/refactor-*.md` for ticket links, queries the live GitHub Project board and issue state, and inserts status annotations (for example, `(Todo)`, `(Review)`, `closed — not_planned`) after each link.

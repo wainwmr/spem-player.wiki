@@ -10,6 +10,7 @@
 - Bugs filed: 0
 - Tooling bugs filed: 0
 - Audited: 2026-06-13
+
 ## 1. Group-level summary
 
 The Lilypond group covers runtime parsing of LilyPond source (`lily.ts`, `ly-grammar.ohm`) and the build-time SVG pipeline (`buildScores.mjs`, `postprocessSvg.mjs`, plus the `.ly` score sources). The runtime parser converts `spem.ly` into `notesByQuant`, `ranges`, and `frLocations` consumed by `MusicCanvas.ts`. The build scripts generate SVG scores from the same source using the system LilyPond binary.

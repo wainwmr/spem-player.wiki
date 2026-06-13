@@ -10,7 +10,8 @@
 - Refactor items: 4
 - Investigation items: 0
 - Bugs filed: 0
-- Audited: 2026-06-13
+- Audited: 2026-05-10
+
 ## Group-level summary
 
 The repository contains seven JSON configuration files in two categories.

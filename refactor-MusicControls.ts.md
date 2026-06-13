@@ -9,7 +9,8 @@
 - Refactor items: 6
 - Investigation items: 3
 - Bugs filed: 0
-- Audited: 2026-06-13
+- Audited: 2026-05-18
+
 ## File-level summary
 
 `packages/pwa/src/ts/MusicControls.ts` is a custom element (`music-controls`) that manages audio playback, choir/part/bar selection, and play/pause UI. It wraps an HTML5 Audio element, renders dropdowns and a number input, and fires custom events when state changes. It runs a `requestAnimationFrame` loop during playback to sync the bar position with audio time.

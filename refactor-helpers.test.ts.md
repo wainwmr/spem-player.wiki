@@ -9,7 +9,8 @@
 - Refactor items: 1
 - Investigation items: 0
 - Bugs filed: 0
-- Audited: 2026-06-13
+- Audited: 2026-05-25
+
 ## File-level summary
 
 `packages/pwa/src/test/helpers.test.ts` (11 lines) is the direct unit test for `packages/pwa/src/test/helpers.ts`. It contains a single test asserting that `waitForEvent` resolves when the target event fires with the handler's return value. Created by ticket [#115](https://github.com/wainwmr/spem-player/issues/115) (PR [#343](https://github.com/wainwmr/spem-player/pull/343)) at the same time as the helpers extraction.

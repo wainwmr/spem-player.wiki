@@ -9,7 +9,8 @@
 - Refactor items: 7
 - Investigation items: 0
 - Bugs filed: 0
-- Audited: 2026-06-13
+- Audited: 2026-05-18
+
 ## File-level summary
 
 `packages/pwa/src/test/main.test.ts` is an integration-level Vitest test file that claims to exercise `packages/pwa/index.ts` (the application bootstrap module). In practice it only instantiates three custom elements (`music-score`, `music-controls`, `music-canvas`) and runs shallow DOM queries. It does not import `packages/pwa/index.ts`, test event wiring, or verify state propagation.

@@ -13,7 +13,8 @@
 - Refactor items: 3
 - Investigation items: 0
 - Bugs filed: 0
-- Audited: 2026-06-13
+- Audited: 2026-06-10
+
 ## File-level summary
 
 `packages/pwa/src/test/common.test.ts` (324 lines, 11.9 KB) tests `packages/pwa/src/ts/common.ts`, which exports audio-sync helpers (`getBarFromTime`, `getTimeFromBar`), numeric utilities (`toNum`, `toRecordingIndex`), and theme access (`colors`). These functions sit on the hot path between `MusicControls` and the audio element.

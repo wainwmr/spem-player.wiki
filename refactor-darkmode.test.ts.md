@@ -11,7 +11,8 @@
 - Refactor items: 3
 - Investigation items: 0
 - Bugs filed: 1
-- Audited: 2026-06-13
+- Audited: 2026-06-10
+
 ## File-level summary
 
 Vitest integration test for dark/light mode toggling. Four tests exercise the default theme, click toggling on `#darkswitch`, and icon visibility updates. The suite imports custom elements and `packages/pwa/index.ts` inside a `beforeAll` block that constructs a DOM fixture and installs window/media mocks.

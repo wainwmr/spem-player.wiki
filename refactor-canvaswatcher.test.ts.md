@@ -11,7 +11,8 @@
 - Refactor items: 7
 - Investigation items: 1
 - Bugs filed: 0
-- Audited: 2026-06-13
+- Audited: 2026-06-12
+
 ## File-level summary
 
 `MusicCanvasWatcher.ts` (54 lines) is a custom element that displays hover state (choir, part, bar) in a footer status line. It listens for `music-canvas-hover` events dispatched by `music-canvas` elements and updates three internal `<span>` elements. It auto-hides after 1500 ms via `setTimeout`.

@@ -9,7 +9,8 @@
 - Refactor items: 5
 - Investigation items: 1
 - Bugs filed: 0
-- Audited: 2026-06-13
+- Audited: 2026-05-10
+
 ## Group-level summary
 
 The repository contains 16 generated score SVGs for the active Hugh Keyte edition, split evenly between early (mensural) and modern notation variants (8 choirs × 2 notations). All 16 files are tracked in git and are loaded by `MusicScore.ts` at runtime. The older OUP edition SVGs were removed from git by #461; the OUP LilyPond source tree still exists but is not consumed by the application or the default build.

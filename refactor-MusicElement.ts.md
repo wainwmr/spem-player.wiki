@@ -9,7 +9,8 @@
 - Refactor items: 8
 - Investigation items: 4
 - Bugs filed: 0
-- Audited: 2026-06-13
+- Audited: 2026-05-19
+
 ## File-level summary
 
 `packages/pwa/src/ts/MusicElement.ts` (111 lines) is the abstract base class for all
