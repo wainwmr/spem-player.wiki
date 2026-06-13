@@ -95,7 +95,12 @@ handshake is what proves the mode actually loaded — then coordinate.
   progress.
 
 - **Compaction survey** — read peers' remaining context from their session usage
-  before handing anyone heavy work.
+  before handing anyone heavy work. But don't wind agents down early: quality
+  rises as context fills, so let an agent run toward its trigger. A compaction
+  is low-risk — the agent carries on (quality may dip), `recover` restores
+  context, and you can tail it (`handback.py`, `recover_extract`) for what it
+  actually saved, then restart it with a *delta* prompt that asks only for the
+  remainder. A NEAR flag is runway, not lost work.
 
 - **Background watchers** — when you can't watch live, a small script that surfaces
   the event that matters (a spawn, a stall, a finish). Prefer on-demand tools over
@@ -122,6 +127,10 @@ handshake is what proves the mode actually loaded — then coordinate.
 
 - Your own live state is the most perishable thing in the room. As you near your
   ceiling, hand it on.
+
+- Don't wind a *peer* down early. A NEAR or compaction flag is runway, not lost
+  work: let it fill (quality rises), and if it compacts, tail it and restart
+  with a delta prompt for the remainder (see § Compaction survey).
 
 Everything else is yours to improvise. Read the room, pick the move, keep it
 moving.

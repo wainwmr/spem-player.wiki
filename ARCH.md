@@ -516,10 +516,13 @@ resolution and writes a snapshot the coordinator reads cheaply (Item #440).
   (UTC ISO).
 
 - **Headroom-to-trigger, not raw %** — the actionable number is closeness to
-  compaction. A real trigger is known only for **Kimi** (computed from
-  `~/.kimi/config.toml`); the Claude family has no reliable trigger (it was a
-  source of phantom headroom), so `trigger`/`headroom` read `—` and
-  `tokens`/`window`/`free` are the figures to watch. Copilot is not probed yet.
+  compaction. The triggers are known: **Kimi/Zimi** compact at ~81% of the
+  window; the **Claude family** at ~100% (the window itself). And fill
+  *improves* quality, so headroom is runway to be used, not a deadline to fear
+  — do not wind an agent down early. (Matt's stored per-agent trigger figures
+  are still being calibrated against these: it under-reads Kimi's ~81% and
+  shows `—` for the Claude family, tracked under Item #440. Copilot is not
+  probed yet.)
 
 - **Reading it (the trap):** newest is `agents[<NAME>][0]`; its time field is
   `timestamp`; `last_poll` is UTC. Reading `[-1]`, the wrong field, or comparing
