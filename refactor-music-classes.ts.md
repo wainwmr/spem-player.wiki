@@ -12,7 +12,7 @@
 </div>
 
 - **Generated:** 2026-06-11 18:24 UTC
-- **Updated:** 2026-06-11 18:24 UTC
+- **Updated:** 2026-06-13
 - **Commit:** `f72f115`
 - **Target file hash:** 224e7dba83cff62c3be12d5094152a12f8423913b35ce2f8c0c1cdf7448a3ef9
 
@@ -87,6 +87,8 @@ Use strict equality (`!==`). The `dotted` parameter has a default of `""`, so th
 
 **Verdict 2026-06-11:** dead thread. `dotted` is always a string from the grammar and `multiplier` is always a number, so no real input makes `!=` differ from `!==`.
 
+**Refactor (surfaced again at the #170 Vera gate, out of scope for #170):** beyond the equality style, the `!= undefined` guards are themselves dead, because both `dotted` and `multiplier` are defaulted and are never `undefined` on any real call. The conditions therefore reduce to `this.dotted.length > 0` and `multiplier !== 1`; drop the redundant `!= undefined` conjuncts.
+
 ### 2. Loose equality in `Duration.toString`
 
 **Location:** Line 57.
@@ -112,6 +114,7 @@ if (this.slur != undefined) str += this.slur;
 **Verdict 2026-06-11:** reachable coercion difference, but currently correct — refactor, not a bug. On real LilyPond input `accidental`, `octave`, and `slur` are `null` when absent (`lily.ts` assigns `null` for empty matches), and `null != undefined` is `false`, so the current code correctly skips `null`. Changing to `!== undefined` would silently append `"null"` to the output.
 
 Refactor to an explicit, intentional guard that cannot be broken by a mechanical `===` pass. Options:
+
 - `if (this.accidental != null) ...` (keeps the current null-skip behaviour explicit), or
 - a non-empty-string check such as `if (this.accidental) ...` if the empty-string case should also be skipped.
 
@@ -159,6 +162,8 @@ An unknown duration string produces `sfths = 0`, which would break timing calcul
 
 **Verdict 2026-06-11:** reachability re-confirmed unreachable — dead thread. The Ohm grammar (`ly-grammar.ohm` line 51) restricts `duration` to exactly the nine values handled by the switch, so no real score input reaches the default case. The defensive default is only reachable from direct constructor calls or future grammar changes.
 
+**Fixed in #170 (2026-06-12):** the `default` case now throws `Unknown duration: ${this.duration}` instead of silently setting `sfths = 0`. Grammar/switch parity is now guarded at CI by `src/test/grammar-consistency.test.ts`, so a future grammar value with no switch arm fails the build rather than slipping through to the (previously silent) default.
+
 ### 7. `Duration` constructor parameter types are implicit
 
 **Location:** Line 10.
@@ -193,7 +198,7 @@ The `Duration` switch covers `\longa`, `\breve`, `1`, `2`, `4`, `8`, `16`, `32`,
 
 - The Ohm grammar (`ly-grammar.ohm` line 51) restricts `duration` to exactly the 9 values handled by the switch: `("\\longa" | "\\breve" | "64" | "32" | "16" | "8" | "4" | "2" | "1") "."*`.
 - The LilyPond source (`spem.ly` and included files) was searched for `\maxima`, `128`, and other potential duration values. No unhandled durations were found.
-- The default case (`sfths = 0`) is unreachable through normal parsing but is not safe: a note with `sfths = 0` would not advance the bar position in `lily.ts`, silently corrupting timing for all subsequent notes in the bar. The default case should throw an error instead of silently defaulting to zero.
+- The default case (`sfths = 0`) is unreachable through normal parsing but is not safe: a note with `sfths = 0` would not advance the bar position in `lily.ts`, silently corrupting timing for all subsequent notes in the bar. The default case should throw an error instead of silently defaulting to zero. **Implemented in #170 (2026-06-12): the default case now throws.**
 
 ## 9. Already tracked
 

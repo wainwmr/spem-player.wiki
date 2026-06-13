@@ -12,14 +12,14 @@
 </div>
 
 - **Generated:** 2026-05-19 20:42 UTC
-- **Updated:** 2026-06-11
+- **Updated:** 2026-06-13
 - **Commit:** 8243cfd
 - **Scope:** src/ts/lily.ts
 - **Target file hash:** a442193a0a4b64e18e8126fb13698c1763a3ac91e18a089bceece860ef487c5f
 
 ## Summary
 
-- Refactor items: 18
+- Refactor items: 19
 - Investigation items: 4
 - Bugs filed: 0
 - Audited: 2026-06-11
@@ -140,6 +140,8 @@ New tests added 2026-05-22 (PR #107):
 18. `detectFalseRelations` branch at lines 123-124 (note name changes but accidental stays same) is reachable but uncovered by tests. Probe confirmed the branch executes correctly; the gap is test coverage only. Add a Vitest case that covers this branch.
 
 19. Extend ranges immutability one collection level: `readonly ranges: ReadonlyMap<string, readonly Range[]>` on `LilypondData` (and the matching `MusicCanvas.ranges` field). #551 compiler-enforces the Range leaf fields; the Map and array levels remain convention-only. The documented deep-readonly blocker (canvas.test.ts mutating to exercise seek()'s defensive path) applies only to `notesByQuant`; `ranges` is never structurally mutated (the builder's local mutable Map remains assignable to the readonly view). Would also make mutable-alias annotations like the one removed from MusicCanvas.ts in #551's gate a compile error. From Vera 551-06 (2026-06-11); update the lily.ts immutability comment if taken.
+
+20. `getDuration` undefined-on-first-note branch is untested. When a note omits its duration before any `lastDuration` has been set (a `RelativeClause` whose first note carries no explicit duration), `getDuration` returns `undefined` and yields a `Note` with an `undefined` duration. The real `spem.ly` source always opens each block with an explicit duration, so the branch is latent, but it is uncovered by tests. Add a test that drives a leading durationless note and asserts the intended behaviour (throw, or inherit a defined default). Surfaced at the #170 Vera gate (around `lily.ts` lines 172-179), out of scope for #170.
 
 ## 8. Investigation items
 
