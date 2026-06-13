@@ -1432,10 +1432,10 @@ taking over needs to know what to do:
 - **`coverage/`, `.vitest-cache/`** — ignore; tooling regenerates on
   next run.
 
-- **`packages/pwa/src/ohmjs/ly-grammar.ohm-bundle.{js,d.ts}`** — untracked
-  (`.gitignore`d), regenerated from `ly-grammar.ohm` by
-  `pnpm build:ohm`. Both `prebuild` and `check` invoke it, so CI
-  sees a fresh bundle.
+- **`packages/pwa/src/ohmjs/ly-grammar.ohm-bundle.{js,d.ts}`** — tracked, but
+  build-regenerated from `ly-grammar.ohm` by `pnpm build:ohm`. Both `prebuild`
+  and `check` invoke it, so CI sees a fresh bundle; rebuild it after a handover
+  if `ly-grammar.ohm` or the toolchain changed.
 
 - **Running processes** — survive a handover on their old state. Do
   not assume they belong to you; check the port before starting your
