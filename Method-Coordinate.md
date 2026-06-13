@@ -236,6 +236,15 @@ From real coordination failures and wins:
   is likelier to reuse it, or to absorb its discipline (lock-free draft,
   apply-shared write) into how it works.
 
+- **An investigation that reveals a tracked-source fix forks to a ticket, not a
+  PR.** When a dispatched investigation confirms a fix is needed in git-tracked
+  source (src/, configs, .github/), the disposition is "file a board ticket and
+  route to work/publish", never "fix it and open a PR". A fix sent straight to a
+  PR skips the ticket flow and the publish gates (consequences, Vera,
+  doc-review). The Workbench item is the investigation's home; the fix's home is
+  a board ticket. (Coordinator slip, 2026-06-13: a #491 probe dispatch said "fix
+  then PR" for a vite.config.ts change, retrofitted as #603 / PR #602.)
+
 ## Close out
 
 Before ending a coordination run, four moves:
