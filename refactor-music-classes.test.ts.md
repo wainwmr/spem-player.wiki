@@ -85,7 +85,7 @@ Run once per `npm test` invocation. Very fast (~14ms). Imported by Vitest via st
 
 ## Investigation items
 
-1. Should `Component` be abstract? It has no useful default behaviour — `toString()` is overridden by every subclass and `duration` is always provided by subclasses. Making it abstract would prevent accidental instantiation and remove the placeholder `toString()`.
+1. Should `Component` be abstract? It has no useful default behaviour — `toString()` is overridden by every subclass and `duration` is always provided by subclasses. Making it abstract would prevent accidental instantiation and remove the placeholder `toString()`. Tracked as Item [#512](https://github.com/wainwright1000/spem-tools/issues/512).
 
 ## Already tracked
 

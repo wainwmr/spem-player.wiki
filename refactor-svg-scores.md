@@ -1,7 +1,7 @@
 - **Generated:** 2026-05-10 09:18 local time
 - **Updated:** 2026-06-13 09:15 local time
 - **Commit:** `e363b75`
-- **Scope:** All score SVGs in `packages/pwa/src/scores/Hugh Keyte/` (Hugh Keyte edition, early and modern notation)
+- **Scope:** packages/pwa/src/scores/Hugh Keyte/**/*.svg
 - **Status note (2026-06-13):** After #461 the repository now commits only the 16 active Hugh Keyte SVGs. The OUP SVGs have been removed from `packages/pwa/src/scores/`; the OUP LilyPond source remains in `packages/scores/src/OUP/` but is not built by default.
 
 ## Summary
