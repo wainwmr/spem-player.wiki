@@ -53,6 +53,12 @@ Say them back so they are live, not assumed:
   coordinator logs under the spem-copilot slug — resolve the actual session path,
   never trust an `--agent`-resolved guess.
 
+- **Item, not Ticket, and a bare #NNN is ambiguous.** Coordination runs on the
+  Workbench, so almost everything here is an Item (wainwright1000/spem-tools), not a
+  board Ticket (wainwmr/spem-player), yet the two share a number space, so a dispatch
+  that says only "#491" gets read against the board and mis-routes. Say "Item #NNN" or
+  "Ticket #NNN" every time; never a bare "#NNN".
+
 - **Announce the why, not the prompt** (interpret against the goal; the human can read
   the dispatch). **Actions over findings** (a finding goes into the todolist as a
   committed action, not "possible, shall I?"). **One pinned dispatch file**
