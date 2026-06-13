@@ -8,7 +8,7 @@ Agents should read the relevant architecture page before specifying or working o
 
 - Audio - [Audio and Playback Controls](Architecture-Controls) - `MusicControls.ts` - per-file
 - Build/Deploy - [Build and Deploy](Architecture-Build) - `.github/workflows/*.yml`, `netlify.toml`, `lilypond/build/*` - group-ci
-- Canvas - [Canvas Overview](Architecture-Canvas) - `MusicCanvas.ts`, `MusicElement.ts`, `index.ts` - per-file
+- Canvas - [Canvas Overview](Architecture-Canvas) - `MusicCanvas.ts`, `MusicCanvasWatcher.ts`, `MusicElement.ts`, `index.ts` - per-file
 - Config - [Config](Architecture-Config) - `public/spem.json`, `public/site.webmanifest`, `src/ts/common.ts`, `src/ts/config.ts`, `package.json` - per-file
 - Controls - [Audio and Playback Controls](Architecture-Controls) - `MusicControls.ts`, `MusicElement.ts`, `index.ts` - per-file
 - Lily - [Lily (Runtime Parsing and Grammar)](Architecture-Lily) - `src/ts/lily.ts`, `src/ts/music-classes.ts` - per-file
@@ -20,7 +20,7 @@ Agents should read the relevant architecture page before specifying or working o
 - SVG - [UI](Architecture-UI) - `src/icons/*.svg` - group-svg
 - Test - [Test](Architecture-Test) - `src/test/*.test.ts`, `e2e/*.spec.ts` - per-file
 - Tooling - [Tooling](Architecture-Tooling) - `vite.config.ts`, `playwright.config.ts`, `tsconfig.json`, `eslint.config.js`, `index.html`, `package.json`, `.nvmrc` - per-file
-- UI - [UI](Architecture-UI) - `index.html`, `src/scss/style.scss`, `src/icons/*.svg` - per-file
+- UI - [UI](Architecture-UI) - `index.html`, `src/scss/style.scss`, `src/icons/*.svg`, `src/ts/pwa-update.ts` - per-file
 
 ### Bug hunt treatment values
 

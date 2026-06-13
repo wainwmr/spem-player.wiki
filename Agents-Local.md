@@ -1039,19 +1039,16 @@ from). When you do hold the lock, the call also rewrites the lock record's
 step-log and runs the T18 gate, which reads your current step from that log —
 that is what makes T18 work lockless.
 
-**Rollout in progress.** The end-of-step form is the doctrine
-(`t18-lock-principles.md` P4) and the target for every T18 method, but
-conversion is phased. **`work`, `redo-pr`, `publish`, `publish-merge`,
-`publish-park`, `publish-queue`, `sub-vera-gate`, `rebase-parked`,
-`rebase-pr`, `create-copilot`, `revise-user-skill`, `consequences`,
-`branch-tidy`, `bug-hunt-6-report`, `bug-hunt-7-tidy`, and `boot` are
-converted** (end-of-step). Still to convert: **`bye`** (next), and the
-lockless `bug-hunt` children (`1-start` … `5-ticket` — see
-`tests-local/plan-bughunt-t18.md`); each needs its steps restructured into
-parser-clean `###` headings first (a numbered list or `####` sub-steps do not
-parse), so until then they run without the gate (fail-open per P11b).
-**Follow whichever form the method file you are running actually uses; do not
-retrofit one onto the other mid-run.**
+**Rollout complete (Item #342, closed 2026-06-10).** Record a checkpoint at
+the **end of every numbered step, including the last** (`t18-lock-principles.md`
+P4): `update --from-step "<n-1>" --to-step "<n>"`, with the re-init form
+(`--step "1 ..."`, no `--from-step`) on the first checkpoint of a run or when
+re-entering a loop. Every long-lock method #342 covered is now converted to this
+end-of-step form, including `boot`, `bye`, and all seven `bug-hunt` children
+(`1-start` to `7-tidy`). The earlier mixed regime, and its "fail-open until
+converted" caveat for the bug-hunt children, no longer applies; an authored
+method's `## Steps` must still use parser-clean `### N. Title` headings (a
+numbered list or `####` sub-steps do not parse) for the gate to read it.
 
 `--from-step` is the step-transition assertion (see below). Pass the step you
 just completed. On the **first** checkpoint of a run there is no prior step:

@@ -56,6 +56,16 @@ python ~/.local/bin/changelog_check.py check --bump
 
 Include any new entries in the step 5 briefing.
 
+### 1b. Refactor-report audit
+
+Run `audit-refactor-reports` (see `tests-local/method-audit-refactor-reports.md`):
+it validates every refactor report against the template, refreshes each report's
+`## Summary` block, and updates `bughunt-stats.json`. It is light when nothing has
+changed, because validation and counting are read-only and it commits only when a
+summary or a stat actually moves. Note any meaningful change in the counts in the
+step 5 briefing. Wiring it here gives the audit a cadence, so it no longer relies
+on being run by hand.
+
 ### 2. Read project documentation
 
 - `doc/CONTRIBUTING.md` — contribution guidelines, git strategy, PR
