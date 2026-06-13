@@ -10,7 +10,6 @@
 - Investigation items: 0
 - Bugs filed: 0
 - Audited: 2026-06-13
-
 ## File-level summary
 
 `packages/pwa/e2e/smoke.spec.ts` (138 lines) contains nine Playwright end-to-end smoke tests verifying basic application functionality: page load with custom elements, dark mode toggle, help panel open/close, help panel header overlap, URL parameter initialisation, keyboard digit selection, bar input validation, bar input clamping, and initial scroll landing on a target bar.

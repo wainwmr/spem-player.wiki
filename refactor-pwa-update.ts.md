@@ -9,8 +9,7 @@
 - Refactor items: 3
 - Investigation items: 0
 - Bugs filed: 1
-- Audited: 2026-06-09
-
+- Audited: 2026-06-13
 ## File-level summary
 
 `packages/pwa/src/ts/pwa-update.ts` (37 lines) implements the PWA update prompt toast.

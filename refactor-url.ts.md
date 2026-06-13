@@ -22,7 +22,6 @@
 - Investigation items: 0
 - Bugs filed: 0
 - Audited: 2026-06-13
-
 ## 1. File-level summary
 
 `packages/pwa/src/ts/url.ts` parses the page's URL query string into a `ParsedURL` (recording, choir, part, bar, dark, early). Its single exported function, `parseURLSearch`, is the seam between an untrusted URL and the application's initial state. This report was created post-merge for [#241](https://github.com/wainwmr/spem-player/issues/241), which had no prior refactor report.

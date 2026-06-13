@@ -8,11 +8,10 @@
 
 ## Summary
 
-- Refactor items: 1
+- Refactor items: 2
 - Investigation items: 0
 - Bugs filed: 0
-- Audited: 2026-06-11
-
+- Audited: 2026-06-13
 ## File-level summary
 
 TypeScript compiler configuration for the Spem Player project. Defines compilation target (ES2020), module system (ESNext with bundler resolution), strict type-checking rules, and included file paths. Consumed by `tsc --noEmit` (CI typecheck), `typescript-eslint` (via `project: true` in packages/pwa/eslint.config.js), and the VS Code TypeScript language server.

@@ -12,7 +12,6 @@
 - Investigation items: 0
 - Bugs filed: 0
 - Audited: 2026-06-13
-
 ## File-level summary
 
 `packages/pwa/src/test/lily.test.ts` contains Vitest unit tests for `packages/pwa/src/ts/lily.ts`, the LilyPond parser module. It tests `romanise`, Ohm grammar matching, `setupLilypondParser`, `processLilypond`, `noteToPitchClass`, and `detectFalseRelations`. The test file is 227 lines with 16 tests. Consumed via `npm test`, `npm run coverage`, and CI.

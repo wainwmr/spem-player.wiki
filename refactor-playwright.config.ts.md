@@ -9,10 +9,9 @@
 ## Summary
 
 - Refactor items: 8
-- Investigation items: 0
+- Investigation items: 2
 - Bugs filed: 0
-- Audited: 2026-06-10
-
+- Audited: 2026-06-13
 ## File-level summary
 
 `packages/pwa/playwright.config.ts` (32 lines) configures Playwright for end-to-end testing.

@@ -13,7 +13,6 @@
 - Bugs filed: 0
 - Tooling bugs filed: 0
 - Audited: 2026-06-13
-
 ## 1. File-level summary
 
 `packages/pwa/index.ts` is the application entry point, state manager, and event wiring layer. It bootstraps the five custom elements (`music-canvas`, `music-canvas-watcher`, `music-controls`, `music-score`), reads URL parameters via `packages/pwa/src/ts/url.ts`, attaches global event listeners (keyboard, resize, splitter drag, feedback form), and mediates state changes between components via `setChoir()`, `setPart()`, `setBar()`, and `setRecording()`.

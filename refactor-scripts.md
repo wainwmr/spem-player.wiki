@@ -11,8 +11,7 @@
 - Investigation items: 0
 - Bugs filed: 0
 - Tooling bugs filed: 0
-- Audited: 2026-06-12
-
+- Audited: 2026-06-13
 ## Group-level summary
 
 `scripts/*.py` contains local-only helper scripts that support the Spem agent

@@ -7,10 +7,9 @@
 ## Summary
 
 - Refactor items: 17
-- Investigation items: 0
+- Investigation items: 7
 - Bugs filed: 3
 - Audited: 2026-06-13
-
 ## File-level summary
 
 `packages/pwa/src/ts/MusicCanvas.ts` is a custom element (`music-canvas`) that renders a

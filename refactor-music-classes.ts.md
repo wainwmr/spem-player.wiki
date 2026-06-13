@@ -19,10 +19,9 @@
 ## Summary
 
 - Refactor items: 7
-- Investigation items: 0
+- Investigation items: 2
 - Bugs filed: 0
-- Audited: 2026-06-11
-
+- Audited: 2026-06-13
 ## 1. File-level summary
 
 `packages/pwa/src/ts/music-classes.ts` defines the domain model for musical elements parsed from LilyPond source. It exports six classes: `Duration`, `Component` (abstract base), `BarLine`, `Note`, `Rest`, and `Command`.

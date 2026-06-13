@@ -9,8 +9,7 @@
 - Refactor items: 6
 - Investigation items: 1
 - Bugs filed: 0
-- Audited: 2026-06-12
-
+- Audited: 2026-06-13
 ## File-level summary
 
 `packages/pwa/src/ts/config.ts` is a static configuration module exporting a single default object. It defines parts, score types, audio/SVG prefixes, recording metadata, choir display names, intro bar beat counts, bar-to-time mapping arrays for both recordings (ALC and CotE), and the canonical `choirHues: number[]` array — 8 HSL hue values (0–360) for the choir colour system.

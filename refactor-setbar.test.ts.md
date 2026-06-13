@@ -11,8 +11,7 @@
 - Refactor items: 7
 - Investigation items: 0
 - Bugs filed: 0
-- Audited: 2026-06-11
-
+- Audited: 2026-06-13
 ## File-level summary
 
 `packages/pwa/src/test/setbar.test.ts` contains integration-level Vitest tests for bar boundary wrapping in the Spem Player application. It tests that dispatching a `music-controls-changed` event with out-of-range bar values (140, 141, -1) results in wrapped values (0, 0, 139) on `music-controls`, `music-score`, and `music-canvas` elements. The file is 121 lines with 3 tests. Consumed via `npm test`, `npm run coverage`, and CI.

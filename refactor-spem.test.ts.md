@@ -10,8 +10,7 @@
 - Investigation items: 0
 - Bugs filed: 0
 - Tooling bugs filed: 1
-- Audited: 2026-06-10
-
+- Audited: 2026-06-13
 ## File-level summary
 
 `spem.test.ts` (81 lines) is a musical-verification test for Tallis's *Spem in alium*. It calls `processLilypond()` from `lily.ts` and checks structural facts about the parsed score: 8 choirs of 5 parts, universal rests at specific bars, and the "respice" entry at bar 122.

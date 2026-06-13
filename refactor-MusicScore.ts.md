@@ -10,8 +10,7 @@
 - Investigation items: 0
 - Bugs filed: 0
 - Tooling bugs filed: 0
-- Audited: 2026-06-12
-
+- Audited: 2026-06-13
 ## File-level summary
 
 `packages/pwa/src/ts/MusicScore.ts` (531 lines) implements the `music-score` custom element:

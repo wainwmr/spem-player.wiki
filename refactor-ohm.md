@@ -7,8 +7,7 @@
 - Refactor items: 2
 - Investigation items: 2
 - Bugs filed: 0
-- Audited: 2026-05-20
-
+- Audited: 2026-06-13
 ## Group-level summary
 
 The application uses an Ohm.js grammar to parse a subset of LilyPond syntax from `Hugh Keyte/spem.ly`. The grammar source (`ly-grammar.ohm`) is compiled into a JavaScript bundle (`ly-grammar.ohm-bundle.js`) with accompanying TypeScript declarations (`ly-grammar.ohm-bundle.d.ts`). All three files are tightly coupled: the bundle is generated from the grammar, and the declarations describe the bundle's semantic action interface.

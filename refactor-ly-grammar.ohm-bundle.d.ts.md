@@ -2,6 +2,12 @@
 - **Commit:** 9b6bc37
 - **Target file hash:** 1ce466085534997bd6e9e58222af230ac69df0d6
 
+## Summary
+
+- Refactor items: 1
+- Investigation items: 0
+- Bugs filed: N/A
+- Audited: 2026-06-13
 ## File-level summary
 
 `packages/pwa/src/ohmjs/ly-grammar.ohm-bundle.d.ts` (68 lines) is an auto-generated TypeScript declaration file produced by `ohm generateBundles` from `ly-grammar.ohm`. It defines the `LilypondActionDict`, `LilypondSemantics`, and `LilypondGrammar` interfaces used by `lily.ts`.

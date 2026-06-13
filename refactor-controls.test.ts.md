@@ -4,6 +4,12 @@
 - **Scope:** packages/pwa/src/test/controls.test.ts
 - **Target file hash:** dd5e6b57642bcca797a464c172313c6b879a78aeab0f89f2b2fab87087a40ada
 
+## Summary
+
+- Refactor items: 10
+- Investigation items: 1
+- Bugs filed: N/A
+- Audited: 2026-06-13
 ## File-level summary
 
 `packages/pwa/src/test/controls.test.ts` (563 lines) tests the `MusicControls` custom element. It covers DOM construction, play/pause lifecycle, choir/part/bar changes, keyboard input validation, rAF loop deduplication, and autoplay rejection handling. The file is consumed by `npm run test` (Vitest, jsdom environment).

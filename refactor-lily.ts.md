@@ -24,7 +24,6 @@
 - Bugs filed: 0
 - Tooling bugs filed: 0
 - Audited: 2026-06-13
-
 ## 1. File-level summary
 
 `packages/pwa/src/ts/lily.ts` is the LilyPond parser module. It uses Ohm.js grammar semantics to parse `spem.ly` into data structures returned by `processLilypond()`: `dict` (sparse array of notes by position), `ranges` (singing sections per choir/part), `barCount` (total bars), and `frLocations` (false-relation hotspot locations). `scores` (raw AST per choir/part) remains a module-level variable. It also provides `noteToPitchClass()`, `detectFalseRelations()`, and a `romanise()` helper.

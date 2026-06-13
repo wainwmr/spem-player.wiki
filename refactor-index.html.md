@@ -9,8 +9,7 @@
 - Refactor items: 6
 - Investigation items: 0
 - Bugs filed: 0
-- Audited: 2026-06-11
-
+- Audited: 2026-06-13
 ## File-level summary
 
 `packages/pwa/index.html` (191 lines, 9031 bytes) is the single-page application shell for Spem Player. It defines the document structure, loads stylesheets and module scripts, hosts custom element tags, and contains static content including the help panel, feedback modal, and Netlify form markup.

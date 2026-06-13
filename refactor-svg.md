@@ -7,11 +7,10 @@
 
 ## Summary
 
-- Refactor items: 7
-- Investigation items: 0
+- Refactor items: 8
+- Investigation items: 1
 - Bugs filed: 0
-- Audited: 2026-06-12
-
+- Audited: 2026-06-13
 ## Group-level summary
 
 The application uses seven SVG icon files in `packages/pwa/src/icons/` that are consumed by the UI.

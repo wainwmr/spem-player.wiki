@@ -11,8 +11,7 @@
 - Refactor items: 5
 - Investigation items: 0
 - Bugs filed: 1
-- Audited: 2026-06-11
-
+- Audited: 2026-06-13
 ## File-level summary
 
 `packages/pwa/src/scss/style.scss` is the sole SCSS source file. It is imported by `packages/pwa/index.ts` and compiled by Vite at build and dev time. It defines CSS custom properties for the dark/light theme, layout for custom elements (`music-score`, `music-canvas`, `music-controls`, `music-canvas-watcher`), header and help panel styling, spinner animations, the feedback modal, the star-rating widget, and the PWA update toast. No other SCSS or CSS source files exist.

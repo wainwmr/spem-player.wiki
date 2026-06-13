@@ -19,12 +19,11 @@
 
 ## Summary
 
-- Refactor items: 7
+- Refactor items: 8
 - Investigation items: 0
 - Bugs filed: 1
 - Tooling bugs filed: 0
-- Audited: 2026-06-11
-
+- Audited: 2026-06-13
 ## 1. File-level summary
 
 Ohm.js grammar definition for the LilyPond subset used by Spem. Defines lexical and syntactic rules for notes, rests, bar checks, commands, expressions, and file structure. Consumed at build time by `npm run build:ohm` to generate `ly-grammar.ohm-bundle.{js,d.ts}`, then imported by `packages/pwa/src/ts/lily.ts` at runtime.

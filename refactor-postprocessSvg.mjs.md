@@ -6,12 +6,11 @@
 
 ## Summary
 
-- Refactor items: 16
+- Refactor items: 18
 - Investigation items: 1
 - Bugs filed: 0
 - Tooling bugs filed: 0
 - Audited: 2026-06-13
-
 ## File-level summary
 
 `packages/scores/build/postprocessSvg.mjs` is a Node.js build script that post-processes LilyPond-generated SVG scores. It was ported from Python to JavaScript in PR #336 and moved into the `lilypond/` directory in PR #474. It is invoked by `packages/scores/build/buildScores.mjs` after each SVG generation and can also be run standalone.

@@ -7,11 +7,10 @@
 
 ## Summary
 
-- Refactor items: 10
+- Refactor items: 18
 - Investigation items: 4
 - Bugs filed: 0
-- Audited: 2026-06-10
-
+- Audited: 2026-06-13
 ## File-level summary
 
 `packages/pwa/src/ts/common.ts` (243 lines) is a utility module providing shared types,

@@ -9,8 +9,7 @@
 - Refactor items: 2
 - Investigation items: 0
 - Bugs filed: 0
-- Audited: 2026-05-25
-
+- Audited: 2026-06-13
 ## File-level summary
 
 `packages/pwa/src/test/helpers.ts` (35 lines) is the canonical home for shared Vitest infrastructure. It exports `waitForEvent` (a Promise-based event-wait helper used by `controls.test.ts` and `score.test.ts`) plus three module-level `expectedBar`, `expectedChoir`, `expectedPart` variables that callers set as side-effects of calling `waitForEvent` and read inside the event handler. The file was created by ticket [#115](https://github.com/wainwmr/spem-player/issues/115) (PR [#343](https://github.com/wainwmr/spem-player/pull/343)) to consolidate two duplicated copies that previously lived in the two consuming test files.

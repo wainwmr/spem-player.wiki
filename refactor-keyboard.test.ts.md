@@ -11,7 +11,6 @@
 - Bugs filed: 0
 - Tooling bugs filed: 0
 - Audited: 2026-06-13
-
 ## File-level summary
 
 `packages/pwa/src/test/keyboard.test.ts` (552 lines) is an integration test that loads the full application (`packages/pwa/index.ts`, `MusicCanvas`, `MusicScore`, `MusicControls`, `MusicCanvasWatcher`) and tests keyboard shortcut handling. It verifies that Space toggles play/pause when the document body is focused, that Space and certain digit/letter keys are suppressed when input-like elements are focused, scroll-key swallowing for iPad, modifier seek shortcuts, non-Latin keyboard layouts, and auto-repeat guards.
