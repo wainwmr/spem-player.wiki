@@ -519,9 +519,10 @@ resolution and writes a snapshot the coordinator reads cheaply (Item #440).
   compaction. The triggers are known: **Kimi/Zimi** compact at ~81% of the
   window; the **Claude family** at ~100% (the window itself). And fill
   *improves* quality, so headroom is runway to be used, not a deadline to fear
-  — do not wind an agent down early. (Matt's stored per-agent trigger figures
-  are still being calibrated against these: it under-reads Kimi's ~81% and
-  shows `—` for the Claude family, tracked under Item #440. Copilot is not
+  — do not wind an agent down early. (Matt now computes these directly: the Kimi/Zimi trigger is
+  `max_context - reserved` (~81% of the window) and the Claude-family
+  trigger is the window itself (~100%), with NEAR firing once headroom is
+  within ~2% of the window of the trigger (Item #440). Copilot is not
   probed yet.)
 
 - **Reading it (the trap):** newest is `agents[<NAME>][0]`; its time field is
