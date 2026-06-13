@@ -8,19 +8,19 @@ Agents should read the relevant architecture page before specifying or working o
 
 - Audio - [Audio and Playback Controls](Architecture-Controls) - `MusicControls.ts` - per-file
 - Build/Deploy - [Build and Deploy](Architecture-Build) - `.github/workflows/*.yml`, `netlify.toml`, `lilypond/build/*` - group-ci
-- Canvas - [Canvas Overview](Architecture-Canvas) - `MusicCanvas.ts`, `MusicCanvasWatcher.ts`, `MusicElement.ts`, `index.ts` - per-file
-- Config - [Config](Architecture-Config) - `public/spem.json`, `public/site.webmanifest`, `src/ts/common.ts`, `src/ts/config.ts`, `package.json` - per-file
-- Controls - [Audio and Playback Controls](Architecture-Controls) - `MusicControls.ts`, `MusicElement.ts`, `index.ts` - per-file
-- Lily - [Lily (Runtime Parsing and Grammar)](Architecture-Lily) - `src/ts/lily.ts`, `src/ts/music-classes.ts` - per-file
+- Canvas - [Canvas Overview](Architecture-Canvas) - `MusicCanvas.ts`, `MusicCanvasWatcher.ts`, `MusicElement.ts`, `packages/pwa/index.ts` - per-file
+- Config - [Config](Architecture-Config) - `packages/pwa/public/spem.json`, `packages/pwa/public/site.webmanifest`, `packages/pwa/src/ts/common.ts`, `packages/pwa/src/ts/config.ts`, `package.json` - per-file
+- Controls - [Audio and Playback Controls](Architecture-Controls) - `MusicControls.ts`, `MusicElement.ts`, `packages/pwa/index.ts` - per-file
+- Lily - [Lily (Runtime Parsing and Grammar)](Architecture-Lily) - `packages/pwa/src/ts/lily.ts`, `packages/pwa/src/ts/music-classes.ts` - per-file
 - Lily - [Scores and SVG Rendering](Architecture-Scores) - `lilypond/src/**/*.ly` - group-lilypond
-- Ohm - [Lily (Runtime Parsing and Grammar)](Architecture-Lily) - `src/ohmjs/ly-grammar.ohm` - per-file
-- Score - [Scores and SVG Rendering](Architecture-Scores) - `MusicScore.ts`, `MusicElement.ts`, `index.ts` - per-file
-- Score - [Scores and SVG Rendering](Architecture-Scores) - `src/scores/Hugh Keyte/**/*.svg` - group-svg-scores
-- SCSS - [UI](Architecture-UI) - `src/scss/style.scss` - per-file
-- SVG - [UI](Architecture-UI) - `src/icons/*.svg` - group-svg
-- Test - [Test](Architecture-Test) - `src/test/*.test.ts`, `e2e/*.spec.ts` - per-file
-- Tooling - [Tooling](Architecture-Tooling) - `vite.config.ts`, `playwright.config.ts`, `tsconfig.json`, `eslint.config.js`, `index.html`, `package.json`, `.nvmrc` - per-file
-- UI - [UI](Architecture-UI) - `index.html`, `src/scss/style.scss`, `src/icons/*.svg`, `src/ts/pwa-update.ts` - per-file
+- Ohm - [Lily (Runtime Parsing and Grammar)](Architecture-Lily) - `packages/pwa/src/ohmjs/ly-grammar.ohm` - per-file
+- Score - [Scores and SVG Rendering](Architecture-Scores) - `MusicScore.ts`, `MusicElement.ts`, `packages/pwa/index.ts` - per-file
+- Score - [Scores and SVG Rendering](Architecture-Scores) - `packages/pwa/src/scores/Hugh Keyte/**/*.svg` - group-svg-scores
+- SCSS - [UI](Architecture-UI) - `packages/pwa/src/scss/style.scss` - per-file
+- SVG - [UI](Architecture-UI) - `packages/pwa/src/icons/*.svg` - group-svg
+- Test - [Test](Architecture-Test) - `packages/pwa/src/test/*.test.ts`, `packages/pwa/e2e/*.spec.ts` - per-file
+- Tooling - [Tooling](Architecture-Tooling) - `packages/pwa/vite.config.ts`, `packages/pwa/playwright.config.ts`, `packages/pwa/tsconfig.json`, `packages/pwa/eslint.config.js`, `packages/pwa/index.html`, `package.json`, `.nvmrc` - per-file
+- UI - [UI](Architecture-UI) - `packages/pwa/index.html`, `packages/pwa/src/scss/style.scss`, `packages/pwa/src/icons/*.svg`, `packages/pwa/src/ts/pwa-update.ts` - per-file
 
 ### Bug hunt treatment values
 
@@ -33,8 +33,8 @@ Agents should read the relevant architecture page before specifying or working o
 
 ### Exclusions (do not bug-hunt)
 
-- Generated artefacts: `src/ohmjs/ly-grammar.ohm-bundle.js`, `src/ohmjs/ly-grammar.ohm-bundle.d.ts`
-- Binary content: `public/audio/**/*.mp3`, `*.png`, `*.ico`
+- Generated artefacts: `packages/pwa/src/ohmjs/ly-grammar.ohm-bundle.js`, `packages/pwa/src/ohmjs/ly-grammar.ohm-bundle.d.ts`
+- Binary content: `packages/pwa/public/audio/**/*.mp3`, `*.png`, `*.ico`
 - `package-lock.json`
 - Local-only directories: `.claude/`, `.mcp/`, `temp/`, `probes/`, `wiki/`
 

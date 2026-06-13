@@ -12,7 +12,7 @@ For development tooling (Vite, ESLint, TypeScript, test configuration), see [Arc
 
 Since PR #474 the project uses a **two-stage build**:
 
-1. **LilyPond stage** — a slow, stable workflow (`.github/workflows/lilypond.yml`) that regenerates SVG scores from LilyPond source and commits them to `src/scores/`.
+1. **LilyPond stage** — a slow, stable workflow (`.github/workflows/lilypond.yml`) that regenerates SVG scores from LilyPond source and commits them to `packages/pwa/src/scores/`.
 2. **App stage** — a fast Netlify-native build (`npm run build`) that bundles the application without running LilyPond, because SVGs are already committed.
 
 Production deploys and PR previews are handled by Netlify's native GitHub integration. No GitHub Actions deploy workflow exists.
@@ -26,7 +26,7 @@ Triggered on push/PR when `lilypond/src/` or `lilypond/build/` changes.
 - Installs LilyPond
 - Runs `npm run test:lilypond`
 - Runs `npm run build:scores`
-- Commits regenerated SVGs to `src/scores/` with `[skip ci]`
+- Commits regenerated SVGs to `packages/pwa/src/scores/` with `[skip ci]`
 - Requires `permissions: contents: write`
 
 The SVG commit then triggers the app stage because `src/lilypond/` is excluded from Netlify's `ignore` filter.
@@ -74,7 +74,7 @@ End-to-end test workflow. Triggered on daily cron (02:00 UTC) and manual `workfl
 
 ### `lilypond.yml`
 
-LilyPond SVG regeneration workflow. Triggered on push/PR when `lilypond/src/` or `lilypond/build/` changes. Installs LilyPond, runs `npm run test:lilypond`, then `npm run build:scores`, and commits updated SVGs to `src/scores/` with `[skip ci]`. Requires `permissions: contents: write`.
+LilyPond SVG regeneration workflow. Triggered on push/PR when `lilypond/src/` or `lilypond/build/` changes. Installs LilyPond, runs `npm run test:lilypond`, then `npm run build:scores`, and commits updated SVGs to `packages/pwa/src/scores/` with `[skip ci]`. Requires `permissions: contents: write`.
 
 ### Dependabot and auto-merge
 

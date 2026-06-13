@@ -247,7 +247,7 @@ From real coordination failures and wins:
 
 ## Close out
 
-Before ending a coordination run, four moves:
+Before ending a coordination run, five moves:
 
 1. **Stocktake** — every follow-on filed, plans/items current, nothing "said-done"
    left actually-undone (§ Discipline).
@@ -262,3 +262,11 @@ Before ending a coordination run, four moves:
 
 4. **Tidy** — kill any background watchers/daemons you started; release the lock; rest
    detached.
+
+5. **Accomplishments summary** (for the human, not the next agent) — a high-level "what we
+   accomplished" report drawn from across *all* of the day's sessions, not just the current one.
+   Lead with **BAU** (board, tickets, PRs, often light), then **bug hunt** (findings, what the hunt
+   system itself needed fixed, the re-rank, the archidoc/link refresh), then one section per other
+   major area worked. Bulleted: a short bold lead plus one grounded specific (ticket, area, concrete
+   change), pitched to a capable reader outside the agent ecosystem (translate the jargon), each
+   detail tied to why it matters. Mid-altitude: more than a headline, less than file-and-line.

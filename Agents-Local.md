@@ -433,8 +433,11 @@ each session.
 
 #### Conventions
 
-- Use `.cjs` extension. The project has `"type": "module"` in `package.json`,
-  so `.js` files are treated as ESM and `require()` is unavailable.
+- Use the `.cjs` extension, and **never** `.test.ts`/`.spec.ts`. `.cjs` because
+  `package.json` is `"type": "module"`, so `.js` files are ESM and `require()`
+  is unavailable; not a Vitest test extension because Vitest's repo-wide default
+  collects those and then fails module resolution on the junctioned `probes/`
+  (a stray `probes/*.test.ts` broke `test:unit`; #603/#491).
 
 - One probe per attack vector. Do not bundle multiple checks.
 - Use jsdom where DOM is needed (already in `node_modules` from Vitest).
@@ -554,7 +557,7 @@ Use the linked form for all new document writing.
 ### Build Prerequisites
 
 After a fresh clone, run `pnpm build:ohm` before `pnpm test` or `pnpm dev`.
-This generates `src/ohmjs/ly-grammar.ohm-bundle.{js,d.ts}` from the Ohm grammar
+This generates `packages/pwa/src/ohmjs/ly-grammar.ohm-bundle.{js,d.ts}` from the Ohm grammar
 source.
 
 ### Staying current
@@ -900,12 +903,12 @@ describes that area.
 - `package.json` scripts → `doc/BUILD.md` and/or `doc/TESTING.md` (per the
   script changed)
 
-- `vite.config.ts` → `doc/BUILD.md` (build) and `doc/TESTING.md` (test config)
-- `tsconfig.json`, `.nvmrc` → `doc/BUILD.md` and `doc/CI.md`
+- `packages/pwa/vite.config.ts` → `doc/BUILD.md` (build) and `doc/TESTING.md` (test config)
+- `packages/pwa/tsconfig.json`, `.nvmrc` → `doc/BUILD.md` and `doc/CI.md`
 - `netlify.toml` → `doc/BUILD.md`
-- `src/ohmjs/*.ohm` → `doc/BUILD.md`
-- `src/test/*`, `lilypond/test/*`, `playwright.config.ts`, `e2e/*` → `doc/TESTING.md`
-- `eslint.config.js`, prettier config → `doc/CONTRIBUTING.md` (code style)
+- `packages/pwa/src/ohmjs/*.ohm` → `doc/BUILD.md`
+- `packages/pwa/src/test/*`, `lilypond/test/*`, `packages/pwa/playwright.config.ts`, `packages/pwa/e2e/*` → `doc/TESTING.md`
+- `packages/pwa/eslint.config.js`, prettier config → `doc/CONTRIBUTING.md` (code style)
 - branching / PR / commit / component conventions → `doc/CONTRIBUTING.md`
 
 Repo docs ship in the same PR as the code (same repository). This is distinct
@@ -1366,8 +1369,8 @@ lock first. Only `temp/` is a real per-worktree directory, isolated to you.
 
 Locations, ranked:
 
-- **Tracked source directories** (`src/`, `e2e/`, `build/`, `doc/`,
-  `public/`) — real TDD work and feature edits. Live on your feature
+- **Tracked source directories** (`packages/pwa/src/`, `packages/pwa/e2e/`,
+  `lilypond/`, `doc/`, `packages/pwa/public/`) — real TDD work and feature edits. Live on your feature
   branch; `pause-work` commits them before any handover. Use these on a
   feature branch.
 
@@ -1429,7 +1432,7 @@ taking over needs to know what to do:
 - **`coverage/`, `.vitest-cache/`** — ignore; tooling regenerates on
   next run.
 
-- **`src/ohmjs/ly-grammar.ohm-bundle.{js,d.ts}`** — untracked
+- **`packages/pwa/src/ohmjs/ly-grammar.ohm-bundle.{js,d.ts}`** — untracked
   (`.gitignore`d), regenerated from `ly-grammar.ohm` by
   `pnpm build:ohm`. Both `prebuild` and `check` invoke it, so CI
   sees a fresh bundle.
@@ -1931,7 +1934,7 @@ see the user skill.
 for Windows-specific operations only when Bash cannot do the job.
 
 - Use forward slashes in paths: `c:/Users/Andrew/...` not `c:\Users\Andrew\...`.
-- Paths with spaces must be quoted: `"src/scores/Hugh Keyte/modern"`.
+- Paths with spaces must be quoted: `"packages/pwa/src/scores/Hugh Keyte/modern"`.
 - `~` is not expanded in Git Bash arguments; use absolute paths or `$USERPROFILE`.
 - `findstr` fails on UTF-8 BOM files. Filter with Python instead.
 - `subprocess.run(..., text=True)` on Windows defaults to `cp1252`. Always pass

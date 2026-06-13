@@ -10,7 +10,7 @@ This page documents the `music-canvas` custom element and the Canvas 2D overview
 
 `MusicCanvas.ts` renders a single Canvas 2D overview showing all 8 choirs by 5 voice parts across 140 bars. The canvas displays singing ranges as coloured rectangles and animates pulses during playback. It handles mouse, touch, and wheel input for navigation.
 
-The canvas is a custom element extending `MusicElement`. It is instantiated once per page load (`<music-canvas>` in `index.html`).
+The canvas is a custom element extending `MusicElement`. It is instantiated once per page load (`<music-canvas>` in `packages/pwa/index.html`).
 
 For state management, event flow, keyboard input, and URL parameter handling, see [Architecture-Controls](Architecture-Controls).
 
@@ -79,7 +79,7 @@ During playback, a vertical line advances across the canvas at the current bar p
 
 ### Wheel events
 
-Wheel events scroll the score horizontally. The canvas listens for `wheel` events and dispatches `music-canvas-scroll` to `index.ts`, which updates the bar position.
+Wheel events scroll the score horizontally. The canvas listens for `wheel` events and dispatches `music-canvas-scroll` to `packages/pwa/index.ts`, which updates the bar position.
 
 ### seek()
 
@@ -96,7 +96,7 @@ The same `.bind(this)` leak exists in `MusicCanvasWatcher.ts` (no `disconnectedC
 ## Performance Notes
 
 - `draw()` renders on every `requestAnimationFrame` tick during playback. The wall-clock throttle (`secondsPassed < 0.01`) was removed by [#554](https://github.com/wainwmr/spem-player/issues/554) because it dropped frames on high-refresh displays.
-- `setBar` skips its direct draw while playing — the play loop already renders every frame, and the controls loop drives `setBar` at the same rate. `setChoir`/`setPart` stay unconditional, rate-limited by `index.ts`'s current-state guard. `connectedCallback` restarts the play loop when playing with no loop (the reconnect path).
+- `setBar` skips its direct draw while playing — the play loop already renders every frame, and the controls loop drives `setBar` at the same rate. `setChoir`/`setPart` stay unconditional, rate-limited by `packages/pwa/index.ts`'s current-state guard. `connectedCallback` restarts the play loop when playing with no loop (the reconnect path).
 - `processLilypond()` runs inside `#init()`. Multiple canvas instances would trigger it multiple times, but because each call builds fresh Maps, stale data is overwritten rather than accumulated. See [#178](https://github.com/wainwmr/spem-player/issues/178).
 
 ## Implications for Features

@@ -16,7 +16,7 @@ The scores start as LilyPond source files in `lilypond/src/Hugh Keyte/` (active)
 
 - `lilypond/build/buildScores.mjs` — invoked via `npm run build:scores`; loops over all `.ly` files matching the selected notation, runs `lilypond --svg`, then post-processes each SVG with `lilypond/build/postprocessSvg.mjs`.
 
-SVGs are written to `src/scores/Hugh Keyte/{early,modern}/`.
+SVGs are written to `packages/pwa/src/scores/Hugh Keyte/{early,modern}/`.
 
 **Two-run requirement:** `npm run build:scores` defaults to `--notation modern`. To regenerate all 16 active Hugh Keyte SVGs, two runs are required:
 
@@ -69,14 +69,14 @@ This changes how note heads are rendered in the SVG. Instead of `<path>` or `<po
 From `lilypond/build/buildScores.mjs`:
 
 ```javascript
-execSync(`lilypond --svg -o "src/scores/${version}/${notation}/" "${ly}"`)
+execSync(`lilypond --svg -o "packages/pwa/src/scores/${version}/${notation}/" "${ly}"`)
 ```
 
 No custom SVG options are passed. LilyPond uses its default SVG backend, which produces the flat, identifier-free output described below.
 
 ### Build context
 
-The LilyPond-to-SVG generation above runs as the **LilyPond stage** of the project's two-stage build, and the 16 SVGs under `src/scores/` are committed to git (reversing #318, which had made them generated-on-demand artifacts). See [Architecture-Build](Architecture-Build) for the two-stage build, CI, and deploy workflow.
+The LilyPond-to-SVG generation above runs as the **LilyPond stage** of the project's two-stage build, and the 16 SVGs under `packages/pwa/src/scores/` are committed to git (reversing #318, which had made them generated-on-demand artifacts). See [Architecture-Build](Architecture-Build) for the two-stage build, CI, and deploy workflow.
 
 ## SVG Structure
 
@@ -85,7 +85,7 @@ The LilyPond-to-SVG generation above runs as the **LilyPond stage** of the proje
 Active SVGs (Hugh Keyte, modern notation):
 
 ```text
-src/scores/Hugh Keyte/modern/
+packages/pwa/src/scores/Hugh Keyte/modern/
   Choir I A.svg
   Choir I B.svg
   Choir II A.svg
@@ -133,7 +133,7 @@ The viewBox height of a typical SVG is ~62.6 units. The 5 staves are stacked ver
 
 ### Choir naming and part mapping
 
-Config (`src/ts/config.ts`):
+Config (`packages/pwa/src/ts/config.ts`):
 
 ```typescript
 choirs: [

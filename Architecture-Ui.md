@@ -4,17 +4,17 @@
 - **Updated:** 2026-06-09
 - **Commit:** c2b5e59
 
-This page documents the user-interface shell, theming system, and inline SVG icons. It is the canonical reference for any ticket touching `index.html`, `src/scss/style.scss`, or `src/icons/`.
+This page documents the user-interface shell, theming system, and inline SVG icons. It is the canonical reference for any ticket touching `packages/pwa/index.html`, `packages/pwa/src/scss/style.scss`, or `packages/pwa/src/icons/`.
 
 ## Overview
 
-The UI is a single-page application hosted in `index.html`. Four autonomous custom elements (`music-score`, `music-canvas`, `music-controls`, `music-canvas-watcher`) render the main content. All styling lives in one SCSS file (`style.scss`). Icons are inline SVGs loaded as strings via Vite's `?raw` suffix.
+The UI is a single-page application hosted in `packages/pwa/index.html`. Four autonomous custom elements (`music-score`, `music-canvas`, `music-controls`, `music-canvas-watcher`) render the main content. All styling lives in one SCSS file (`style.scss`). Icons are inline SVGs loaded as strings via Vite's `?raw` suffix.
 
 ## Files in scope
 
-- `index.html` — SPA shell, custom element host tags, static content (help panel, feedback modal), external scripts (fonts, analytics).
-- `src/scss/style.scss` — single-file stylesheet, CSS custom properties for theming, layout for all components.
-- `src/icons/*.svg` — inline SVG icons: darkswitch, feedback, help, loading, pause, play, recordingswitch, scoreswitch.
+- `packages/pwa/index.html` — SPA shell, custom element host tags, static content (help panel, feedback modal), external scripts (fonts, analytics).
+- `packages/pwa/src/scss/style.scss` — single-file stylesheet, CSS custom properties for theming, layout for all components.
+- `packages/pwa/src/icons/*.svg` — inline SVG icons: darkswitch, feedback, help, loading, pause, play, recordingswitch, scoreswitch.
 
 ## Theming
 
@@ -38,11 +38,11 @@ Font: `Alegreya` for modern notation, `Macondo Swash Caps` for early notation (s
 
 ### Dark/light toggle
 
-`toggleDark()` in `index.ts` toggles the `light-theme` class on `document.body`, calls `colors(true)` to reload the palette, and redraws the canvas. Moon/sun SVG icons are toggled via `display` attributes.
+`toggleDark()` in `packages/pwa/index.ts` toggles the `light-theme` class on `document.body`, calls `colors(true)` to reload the palette, and redraws the canvas. Moon/sun SVG icons are toggled via `display` attributes.
 
 ## SVG Icons
 
-Icons live in `src/icons/` as plain SVG files. They are imported as raw strings:
+Icons live in `packages/pwa/src/icons/` as plain SVG files. They are imported as raw strings:
 
 ```typescript
 import darkswitchSvg from "../icons/darkswitch.svg?raw";
@@ -75,12 +75,12 @@ This allows dynamic injection into the DOM. All icons use `currentColor` for fil
 
 ## Progressive Web App
 
-The app is a PWA via `vite-plugin-pwa` (Workbox-based). The plugin is configured in `vite.config.ts` with `manifest: false` because the manifest is maintained manually in `public/site.webmanifest`.
+The app is a PWA via `vite-plugin-pwa` (Workbox-based). The plugin is configured in `packages/pwa/vite.config.ts` with `manifest: false` because the manifest is maintained manually in `packages/pwa/public/site.webmanifest`.
 
 ### PWA files in scope
 
-- `public/site.webmanifest` — static manifest: app name, icons, theme colours, `display: standalone`.
-- `src/ts/pwa-update.ts` — update-toast logic. Imports `registerSW` from `virtual:pwa-register` and shows a DOM toast when Workbox reports an available update.
+- `packages/pwa/public/site.webmanifest` — static manifest: app name, icons, theme colours, `display: standalone`.
+- `packages/pwa/src/ts/pwa-update.ts` — update-toast logic. Imports `registerSW` from `virtual:pwa-register` and shows a DOM toast when Workbox reports an available update.
 
 ### Update toast behaviour
 
@@ -95,7 +95,7 @@ The toast is injected directly into `document.body`. It is not a custom element 
 ### Build implications
 
 - `vite-plugin-pwa` generates the service worker and precache manifest at build time.
-- The `manifest-version` custom plugin (in `vite.config.ts`) injects the current version string into `dist/site.webmanifest` after the PWA plugin has copied the static manifest.
+- The `manifest-version` custom plugin (in `packages/pwa/vite.config.ts`) injects the current version string into `dist/site.webmanifest` after the PWA plugin has copied the static manifest.
 - `globPatterns` in the Workbox config precache `js,css,html,svg,png,ico,json,webmanifest` files.
 
 ## Known fragility

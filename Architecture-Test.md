@@ -4,7 +4,7 @@
 - **Updated:** 2026-06-10
 - **Commit:** 8243cfd
 
-This page documents the test architecture — unit tests via Vitest, end-to-end tests via Playwright, and shared dependencies. It is the canonical reference for any ticket touching `src/test/`, `e2e/`, or the test configuration.
+This page documents the test architecture — unit tests via Vitest, end-to-end tests via Playwright, and shared dependencies. It is the canonical reference for any ticket touching `packages/pwa/src/test/`, `packages/pwa/e2e/`, or the test configuration.
 
 ## Overview
 
@@ -12,10 +12,10 @@ Unit tests run in Vitest with jsdom. E2E tests run in Playwright with Chromium, 
 
 ## Files in scope
 
-- `src/test/*.test.ts` (excluding `src/test/integration/`) — Vitest unit tests (jsdom environment). Run via `npm run test:unit`.
-- `src/test/integration/*.test.ts` — Subprocess-heavy Vitest integration tests (e.g. the `buildScores` pipeline). Run via `npm run test:integration`. Gated in CI by `dorny/paths-filter` on pull requests; see `doc/CI.md` § integration job for the canonical path list.
-- `e2e/*.spec.ts` — Playwright end-to-end tests (real browser).
-- See `Architecture-Tooling` for test configuration details (vite.config.ts, playwright.config.ts).
+- `packages/pwa/src/test/*.test.ts` (excluding `packages/pwa/src/test/integration/`) — Vitest unit tests (jsdom environment). Run via `npm run test:unit`.
+- `packages/pwa/src/test/integration/*.test.ts` — Subprocess-heavy Vitest integration tests (e.g. the `buildScores` pipeline). Run via `npm run test:integration`. Gated in CI by `dorny/paths-filter` on pull requests; see `doc/CI.md` § integration job for the canonical path list.
+- `packages/pwa/e2e/*.spec.ts` — Playwright end-to-end tests (real browser).
+- See `Architecture-Tooling` for test configuration details (packages/pwa/vite.config.ts, packages/pwa/playwright.config.ts).
 
 ## Test pyramid
 
@@ -36,21 +36,21 @@ jsdom limitations matter for custom-element tests. `music-canvas` requires the `
 
 ## Shared test helpers
 
-`src/test/helpers.ts` is the canonical home for shared Vitest infrastructure. Introduced by PR [#343](https://github.com/wainwmr/spem-player/pull/343) (ticket [#115](https://github.com/wainwmr/spem-player/issues/115)) to consolidate two duplicated copies that previously lived in `controls.test.ts` and `score.test.ts`. Exports:
+`packages/pwa/src/test/helpers.ts` is the canonical home for shared Vitest infrastructure. Introduced by PR [#343](https://github.com/wainwmr/spem-player/pull/343) (ticket [#115](https://github.com/wainwmr/spem-player/issues/115)) to consolidate two duplicated copies that previously lived in `controls.test.ts` and `score.test.ts`. Exports:
 
 - `waitForEvent(element, eventName, handler, c?, p?, b?)` — Promise-based event-wait helper used by ~30 call sites across `controls.test.ts` and `score.test.ts`. Resolves with the handler's return value, removes the listener on resolve/reject.
 - `expectedBar`, `expectedChoir`, `expectedPart` — module-level vars set as a side-effect of every `waitForEvent` call and read by callers' event handlers.
 
 The mutable-globals pattern is fragile (two overlapping `waitForEvent` calls race on the `expected*` vars) but matches the pre-extraction behaviour. Item [#270](https://github.com/wainwright1000/spem-tools/issues/270) tracks the redesign to closure-based expectations; the extraction by itself does not fix it.
 
-`src/test/helpers.test.ts` provides a single direct test of the happy path. The branch coverage for `waitForEvent` is almost entirely indirect, via the consuming test files.
+`packages/pwa/src/test/helpers.test.ts` provides a single direct test of the happy path. The branch coverage for `waitForEvent` is almost entirely indirect, via the consuming test files.
 
-## Shared Vitest setup (`src/test/setup.ts`)
+## Shared Vitest setup (`packages/pwa/src/test/setup.ts`)
 
-`src/test/setup.ts` runs before every Vitest suite (wired via the test config) and installs two pieces of global test infrastructure:
+`packages/pwa/src/test/setup.ts` runs before every Vitest suite (wired via the test config) and installs two pieces of global test infrastructure:
 
-- `globalThis.__SPEM_TEST_SVG_LOADER` — fixture SVG loader consulted by `MusicScore.#loadSvg()` as a fallback after the `MusicScore.testSvgLoader` static. Installed as a global rather than the static because `vi.resetModules()` re-imports would lose a static property; the global survives. Typed by the ambient `declare global` in `src/ts/common.ts`.
-- A global `vi.mock("virtual:pwa-register", ...)` stub (PR [#540](https://github.com/wainwmr/spem-player/pull/540), ticket [#530](https://github.com/wainwmr/spem-player/issues/530)). `virtual:pwa-register` is supplied by vite-plugin-pwa at build time only; without the stub, any suite that transitively imports `index.ts` (which imports `pwa-update.ts`) fails at import under Vitest on Windows, where Node rejects the unresolved virtual id. The stub returns a no-op `registerSW`.
+- `globalThis.__SPEM_TEST_SVG_LOADER` — fixture SVG loader consulted by `MusicScore.#loadSvg()` as a fallback after the `MusicScore.testSvgLoader` static. Installed as a global rather than the static because `vi.resetModules()` re-imports would lose a static property; the global survives. Typed by the ambient `declare global` in `packages/pwa/src/ts/common.ts`.
+- A global `vi.mock("virtual:pwa-register", ...)` stub (PR [#540](https://github.com/wainwmr/spem-player/pull/540), ticket [#530](https://github.com/wainwmr/spem-player/issues/530)). `virtual:pwa-register` is supplied by vite-plugin-pwa at build time only; without the stub, any suite that transitively imports `packages/pwa/index.ts` (which imports `pwa-update.ts`) fails at import under Vitest on Windows, where Node rejects the unresolved virtual id. The stub returns a no-op `registerSW`.
 
 Per-file overrides take precedence: `pwa-update-toast.test.ts` hoists its own `vi.mock("virtual:pwa-register", ...)` where it needs access to the registration callbacks. New suites needing different behaviour from a setup-level mock should follow that pattern rather than editing the shared setup.
 
@@ -86,7 +86,7 @@ Implication: tests of modules with mutable globals are silently dependent on Vit
 Parser-intensive tests slow down ~3× under full suite load compared to isolation:
 
 - `lily.test.ts` / `processLilypond`: ~0.7s isolated, ~2.3s full suite.
-- `score.test.ts` / all-bars SVG load: ~7s isolated, ~20s full suite before the fix (ticket #307). **Resolved** by PR #345 (2026-05-24, commit `ecbfa12`), which restored `maxWorkers: 4` and `testTimeout: 10000` in `vite.config.ts`. Current full-suite run: ~700 ms.
+- `score.test.ts` / all-bars SVG load: ~7s isolated, ~20s full suite before the fix (ticket #307). **Resolved** by PR #345 (2026-05-24, commit `ecbfa12`), which restored `maxWorkers: 4` and `testTimeout: 10000` in `packages/pwa/vite.config.ts`. Current full-suite run: ~700 ms.
 
 The slowdown is CPU contention from parallel test file initialisation, not a code defect.
 
@@ -106,6 +106,6 @@ E2E tests require a production build (`npm run build`). Running against a stale 
 
 ### Shared test setup drift
 
-Four integration test files (`darkmode.test.ts`, `feedback.test.ts`, `keyboard.test.ts`, `setbar.test.ts`) share near-identical `beforeAll` blocks: DOM fixture construction, `matchMedia` mock, `requestAnimationFrame` mock, `HTMLMediaElement` prototype mocks, and custom element imports. The `matchMedia` mock is dead code — `index.ts` does not use it — propagated by copy-paste across all four files.
+Four integration test files (`darkmode.test.ts`, `feedback.test.ts`, `keyboard.test.ts`, `setbar.test.ts`) share near-identical `beforeAll` blocks: DOM fixture construction, `matchMedia` mock, `requestAnimationFrame` mock, `HTMLMediaElement` prototype mocks, and custom element imports. The `matchMedia` mock is dead code — `packages/pwa/index.ts` does not use it — propagated by copy-paste across all four files.
 
 Implication: duplicated setup is a maintenance liability. Changes to the app bootstrap (new DOM elements, changed mock requirements) must be updated in four places. Extracting shared setup into a helper would reduce drift and surface unnecessary mocks.

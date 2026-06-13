@@ -10,7 +10,7 @@ This page documents the `music-controls` custom element, the HTML5 Audio playbac
 
 `MusicControls.ts` implements the `music-controls` custom element: audio playback control, play/pause/loading icons, and input widgets for choir, part, and bar selection. It manages an HTML5 `Audio` element and synchronises playback position with the global bar state via `getBarFromTime` and `getTimeFromBar`.
 
-The controls are a custom element extending `MusicElement`. They are instantiated once per page load (`<music-controls>` in `index.html`).
+The controls are a custom element extending `MusicElement`. They are instantiated once per page load (`<music-controls>` in `packages/pwa/index.html`).
 
 ## HTML5 Audio Lifecycle
 
@@ -97,7 +97,7 @@ bartime:[0, 3.9, 534.2, 540]
 
 An `<input type="number">` displays the current bar. It accepts direct text entry. Validation was added in PR #210: non-numeric input is clamped to the valid range 0–139.
 
-**Keyboard interaction:** when the bar input is focused, digit keys (1–8) are intercepted as choir shortcuts by `index.ts`. This causes typing "2" in the bar input to also switch to choir I-B. The fix is to ensure the input element has the `control` class so `index.ts` ignores keypresses inside it. See [#182](https://github.com/wainwmr/spem-player/issues/182).
+**Keyboard interaction:** when the bar input is focused, digit keys (1–8) are intercepted as choir shortcuts by `packages/pwa/index.ts`. This causes typing "2" in the bar input to also switch to choir I-B. The fix is to ensure the input element has the `control` class so `packages/pwa/index.ts` ignores keypresses inside it. See [#182](https://github.com/wainwmr/spem-player/issues/182).
 
 ### Choir and part selects
 
@@ -115,7 +115,7 @@ Toggles between ALC and CotE recordings. This changes the audio file, the choir 
 
 ### State Interface
 
-Defined in `src/ts/common.ts`:
+Defined in `packages/pwa/src/ts/common.ts`:
 
 ```typescript
 type State = {
@@ -129,22 +129,22 @@ type State = {
 };
 ```
 
-The canonical `current: State` object lives in `index.ts` and is initialised to `{ recording: 0, viewmode: "dark", period: "modern", choir: 0, part: "all", bar: 0, status: "paused" }`.
+The canonical `current: State` object lives in `packages/pwa/index.ts` and is initialised to `{ recording: 0, viewmode: "dark", period: "modern", choir: 0, part: "all", bar: 0, status: "paused" }`.
 
 ### Event Flow
 
 `MusicControls` is both a consumer and a producer of global state:
 
-- **Consumer:** `setChoir()`, `setPart()`, `setBar()`, `setRecording()` are called by `index.ts` in response to user input or URL parameters.
-- **Producer:** the rAF loop calls `fireEvent("music-controls-changed")` on every frame, which `index.ts` listens for to update `music-score` and `music-canvas`.
+- **Consumer:** `setChoir()`, `setPart()`, `setBar()`, `setRecording()` are called by `packages/pwa/index.ts` in response to user input or URL parameters.
+- **Producer:** the rAF loop calls `fireEvent("music-controls-changed")` on every frame, which `packages/pwa/index.ts` listens for to update `music-score` and `music-canvas`.
 
-This creates a circular flow: user action → `index.ts` → `MusicControls.set*()` → `play()` → rAF loop → `music-controls-changed` → `index.ts` → updates other components.
+This creates a circular flow: user action → `packages/pwa/index.ts` → `MusicControls.set*()` → `play()` → rAF loop → `music-controls-changed` → `packages/pwa/index.ts` → updates other components.
 
 The `set*()` functions include early-return guards (`if (current.choir == c) return;`) to prevent infinite loops.
 
 ### MusicElement Base Class
 
-All five custom elements extend `MusicElement` (`src/ts/MusicElement.ts`), which extends `HTMLElement`.
+All five custom elements extend `MusicElement` (`packages/pwa/src/ts/MusicElement.ts`), which extends `HTMLElement`.
 
 **Observed attributes:** `recording`, `choir`, `part`, `bar`, `playing`.
 
@@ -165,7 +165,7 @@ All five custom elements extend `MusicElement` (`src/ts/MusicElement.ts`), which
 
 ## Keyboard Input
 
-`keyboardTapped()` in `index.ts` handles all `keydown` events on `document`.
+`keyboardTapped()` in `packages/pwa/index.ts` handles all `keydown` events on `document`.
 
 **Guard conditions:** events are ignored when `e.target` has class `control` (inputs, selects), or during IME composition (`e.isComposing` or `e.keyCode === 229`).
 

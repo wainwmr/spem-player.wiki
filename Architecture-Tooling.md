@@ -4,7 +4,7 @@
 - **Updated:** 2026-06-09
 - **Commit:** c2b5e59
 
-This page documents the Vite build pipeline, Ohm.js grammar bundling, version injection, test configuration, and CI/CD setup. It is the canonical reference for any ticket touching `vite.config.ts`, the build scripts, or CI workflows.
+This page documents the Vite build pipeline, Ohm.js grammar bundling, version injection, test configuration, and CI/CD setup. It is the canonical reference for any ticket touching `packages/pwa/vite.config.ts`, the build scripts, or CI workflows.
 
 ## Overview
 
@@ -12,13 +12,13 @@ The project uses Vite 7 as both the development server and the production bundle
 
 ## Vite Configuration
 
-File: `vite.config.ts`
+File: `packages/pwa/vite.config.ts`
 
 ### Vitest test settings
 
 - `globals: true` — test globals (`describe`, `it`, `expect`) are available without import
 - `environment: "jsdom"` — DOM simulation for component tests
-- `exclude: ["e2e/**", "node_modules/**"]` — e2e tests run via Playwright, not Vitest
+- `exclude: ["packages/pwa/e2e/**", "node_modules/**"]` — e2e tests run via Playwright, not Vitest
 - Coverage excludes SVG, SCSS, LilyPond, grammar bundle, and test files
 
 ### Asset handling
@@ -29,7 +29,7 @@ File: `vite.config.ts`
 
 #### vite-plugin-commonjs
 
-The Ohm.js CLI generates `src/ohmjs/ly-grammar.ohm-bundle.js` as a CommonJS module. `vite-plugin-commonjs` converts it to ES modules during the build. The plugin is filtered to only process this file:
+The Ohm.js CLI generates `packages/pwa/src/ohmjs/ly-grammar.ohm-bundle.js` as a CommonJS module. `vite-plugin-commonjs` converts it to ES modules during the build. The plugin is filtered to only process this file:
 
 ```typescript
 commonjs({
@@ -41,7 +41,7 @@ commonjs({
 
 #### html-version
 
-Replaces placeholders in `index.html` at build time:
+Replaces placeholders in `packages/pwa/index.html` at build time:
 
 - `%VERSION%` → `package.json` version (with branch suffix on non-main branches)
 - `%YEAR%` → current year
@@ -67,7 +67,7 @@ npm run build
 
 Runs in sequence:
 
-1. `npm run build:ohm` — regenerates `ly-grammar.ohm-bundle.js` from `src/ohmjs/ly-grammar.ohm` (via `prebuild`)
+1. `npm run build:ohm` — regenerates `ly-grammar.ohm-bundle.js` from `packages/pwa/src/ohmjs/ly-grammar.ohm` (via `prebuild`)
 2. `vite build` — bundles to `dist/`
 
 ### Ohm grammar bundle
@@ -90,9 +90,9 @@ Runs `lilypond/build/buildScores.mjs` (Node.js), which iterates over all `Choir*
 
 **Bug-hunt note:** `lilypond/build/postprocessSvg.mjs` applies structural transformations to LilyPond-generated SVG; it is a candidate for separate bug-hunt analysis under the Tooling area.
 
-## Entry (index.html)
+## Entry (packages/pwa/index.html)
 
-File: `index.html`
+File: `packages/pwa/index.html`
 
 The single-page application shell. Defines the document structure, loads module scripts, hosts custom element tags, and contains static content (help panel, feedback modal, Netlify form).
 
@@ -111,13 +111,13 @@ These tags are not void elements in HTML5 and should have explicit closing tags 
 
 Module scripts load in dependency order:
 
-1. `src/ts/common.ts` — shared types and utilities
-2. `src/ts/music-classes.ts` — domain models
-3. `src/ts/lily.ts` — Ohm.js grammar and LilyPond parsing
-4. `src/ts/MusicCanvas.ts` — deferred
-5. `src/ts/MusicControls.ts` — deferred
-6. `src/ts/MusicScore.ts` — deferred
-7. `index.ts` — application bootstrap, deferred
+1. `packages/pwa/src/ts/common.ts` — shared types and utilities
+2. `packages/pwa/src/ts/music-classes.ts` — domain models
+3. `packages/pwa/src/ts/lily.ts` — Ohm.js grammar and LilyPond parsing
+4. `packages/pwa/src/ts/MusicCanvas.ts` — deferred
+5. `packages/pwa/src/ts/MusicControls.ts` — deferred
+6. `packages/pwa/src/ts/MusicScore.ts` — deferred
+7. `packages/pwa/index.ts` — application bootstrap, deferred
 
 The first three scripts have no `defer` attribute, but `type="module"` implies defer by default. The explicit `defer` on scripts 4–7 is redundant but harmless.
 
@@ -168,8 +168,8 @@ npm run test:watch          # watch mode
 npm run test:coverage       # single run with coverage
 ```
 
-Unit tests live anywhere under `src/test/` except `src/test/integration/`.
-Integration tests live in `src/test/integration/` and typically spawn
+Unit tests live anywhere under `packages/pwa/src/test/` except `packages/pwa/src/test/integration/`.
+Integration tests live in `packages/pwa/src/test/integration/` and typically spawn
 subprocesses (LilyPond, the build pipeline). See `doc/TESTING.md` for
 the canonical layout and `doc/CI.md` for the path-filter that gates
 the integration job on PRs.
@@ -190,7 +190,7 @@ For CI/CD workflows, deployment, and the two-stage build architecture, see [Arch
 
 ### New assets
 
-If a feature requires importing a new file type (for example, a new grammar or data format), add the extension to `assetsInclude` in `vite.config.ts`.
+If a feature requires importing a new file type (for example, a new grammar or data format), add the extension to `assetsInclude` in `packages/pwa/vite.config.ts`.
 
 ### New environment variables
 
@@ -198,4 +198,4 @@ The build reads `process.env.BRANCH` before falling back to `git branch --show-c
 
 ### Grammar changes
 
-Modifying `src/ohmjs/ly-grammar.ohm` requires running `npm run build:ohm` before tests or deployment. The grammar is only a subset of LilyPond syntax; extending it may require careful testing against the `spem.ly` source structure.
+Modifying `packages/pwa/src/ohmjs/ly-grammar.ohm` requires running `npm run build:ohm` before tests or deployment. The grammar is only a subset of LilyPond syntax; extending it may require careful testing against the `spem.ly` source structure.
