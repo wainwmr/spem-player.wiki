@@ -1,8 +1,8 @@
 # refactor-lily.test.ts.md
 
 - **Generated:** 2026-05-18 16:07 UTC
-- **Updated:** 2026-06-12
-- **Commit:** 32ea49e
+- **Updated:** 2026-06-13 20:21
+- **Commit:** 5b25a8c
 - **Scope:** packages/pwa/src/test/lily.test.ts
 - **Target file hash:** 4fc0816c89736102146478dfbf4651064ba05f6670b768f8b19b905c7972eba6
 
@@ -10,8 +10,8 @@
 
 - Refactor items: 8
 - Investigation items: 0
-- Bugs filed: 0
-- Audited: 2026-06-10
+- Bugs filed: TBD
+- Audited: 2026-06-13
 
 ## File-level summary
 
@@ -19,7 +19,7 @@
 
 ## Code character
 
-Compact and focused. Mixes `const`, `let`, and `var` inconsistently. Test names are descriptive. The `processLilypond` test has an incorrect loop bound that silently skips 80% of the data it claims to verify. Two tests use the newer result-object API while one older test still couples to the module-level `barCount` global.
+Compact and focused. Mixes `const`, `let`, and `var` inconsistently. Test names are descriptive. The `processLilypond` range loop was previously truncated (`p < 1`) but is now fixed; one older test still couples to the module-level `barCount` global while newer tests use the result-object API.
 
 ## Markers and attack vectors
 
