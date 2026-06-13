@@ -1,14 +1,14 @@
-- **Generated:** 2026-06-13 10:45 UTC
-- **Updated:** 2026-06-13 10:45 UTC
-- **Commit:** bb06304
+- **Generated:** 2026-06-13 19:25 UTC
+- **Updated:** 2026-06-13 19:25 UTC
+- **Commit:** 5b25a8c
 - **Scope:** packages/pwa/src/test/keyboard.test.ts
 - **Target file hash:** 77db9c72f8ef1c4cc861b57a232a15c890d0557b732b364abb86dc0c4562da17
 
 ## Summary
 
-- Refactor items: 6
+- Refactor items: 7
 - Investigation items: 0
-- Bugs filed: 0
+- Bugs filed: TBD
 - Audited: 2026-06-13
 
 ## File-level summary
@@ -27,13 +27,13 @@ No markers, no console output, no commented-out code.
 - **Unmapped markers:** None.
 - **Placeholder:** None.
 - **Keyboard shortcut coverage gap:** `keyboardTapped` in `packages/pwa/index.ts` handles ~20 shortcuts; only a handful are tested (Space, Enter, ArrowLeft/Right, Alt+Arrow, Ctrl/Cmd+Arrow, Digit2, KeyD, and the implicit absence of action on input-like elements).
-- **Control-class blocking untested:** Elements with class `control` should block shortcuts (line 239 of `packages/pwa/index.ts`), but the test only checks `HTMLInputElement`, `HTMLTextAreaElement`, and `HTMLSelectElement`.
+- **Control-class blocking untested:** Elements with class `control` should block shortcuts (line 255 of `packages/pwa/index.ts`), but the test only checks `HTMLInputElement`, `HTMLTextAreaElement`, and `HTMLSelectElement`.
 
 ## Test coverage
 
 - **File:** `packages/pwa/src/test/keyboard.test.ts`
 - **Status:** 48 tests pass.
-- **Execution time:** ~7.6 seconds (heavy integration setup).
+- **Execution time:** ~7.1–7.6 seconds (heavy integration setup).
 
 Coverage produced by running this test file in isolation (`pnpm exec vitest run --coverage packages/pwa/src/test/keyboard.test.ts`):
 
@@ -100,7 +100,7 @@ The `keyboardTapped` function handles approximately 20 distinct keyboard shortcu
 
 ### 2. `control` class blocking is not tested
 
-**Location:** `packages/pwa/index.ts`, line 239.
+**Location:** `packages/pwa/index.ts`, line 255.
 
 `keyboardTapped` blocks shortcuts when the event target has class `control` or is an input-like element. The test verifies input/textarea/select but never checks a `control`-class element.
 
@@ -108,19 +108,21 @@ The `keyboardTapped` function handles approximately 20 distinct keyboard shortcu
 
 ### 3. Text composition guard is not tested
 
-**Location:** `packages/pwa/index.ts`, lines 242–245.
+**Location:** `packages/pwa/index.ts`, lines 259–261.
 
 The function returns early when `e.isComposing` is true or `e.keyCode === 229`. This prevents interference with IME input for Chinese/Japanese/Korean characters. The test only covers `isComposing: true` on Space and does not exercise `keyCode === 229` or other shortcuts.
 
 **Recommended fix:** add tests that dispatch `keydown` events with `isComposing: true` for shortcuts other than Space, and a `keyCode: 229` case, verifying no state change occurs.
 
-### 4. Slow test execution
+### 4. Slow test execution and global state-leak risk
 
 **Location:** `beforeAll`, lines 5–57.
 
-The test takes approximately 7.6 seconds to run 48 tests. The `beforeAll` imports the entire application, parses SVGs, and initialises custom elements. This is an order of magnitude slower than typical unit tests.
+The test takes approximately 7.1–7.6 seconds to run 48 tests. The `beforeAll` imports the entire application, parses SVGs, and initialises custom elements. This is an order of magnitude slower than typical unit tests.
 
-**Recommended fix:** consider splitting keyboard shortcut tests into pure unit tests that mock `keyboardTapped`'s dependencies (`controls`, `canvas`, `setChoir`, `setPart`, etc.) rather than booting the full app.
+Because the whole suite shares one `beforeAll`, mutable state changes in one test (choir, part, playing, dark mode) can leak to later tests. Tests currently set explicit starting state, but the single shared setup remains a fragility point.
+
+**Recommended fix:** consider splitting keyboard shortcut tests into pure unit tests that mock `keyboardTapped`'s dependencies (`controls`, `canvas`, `setChoir`, `setPart`, etc.) rather than booting the full app, or reset global state between tests.
 
 ### 5. Magic number cleanup delay
 
@@ -137,6 +139,14 @@ The test takes approximately 7.6 seconds to run 48 tests. The `beforeAll` import
 `window.matchMedia` is mocked in the shared setup block but is not referenced by `packages/pwa/index.ts`, `MusicControls.ts`, or any other production source under test. The mock is dead code propagated by copy-paste. A probe confirmed zero production references.
 
 **Recommended fix:** remove the `matchMedia` mock from the four test files, or extract the shared setup into a helper and keep only the mocks the production code actually needs.
+
+### 7. Misleading top-level describe block
+
+**Location:** `packages/pwa/src/test/keyboard.test.ts`, line 4.
+
+The top-level `describe("Space bar play/pause", ...)` encloses 48 tests covering Space, Enter, scroll-key swallowing, modifier seek shortcuts, non-Latin part shortcuts, and auto-repeat handling. The name no longer reflects the file's scope.
+
+**Recommended fix:** rename the top-level describe to something accurate (e.g. `describe("keyboard shortcuts", ...)`) or split the file into focused suites.
 
 ## Investigation items
 
