@@ -267,6 +267,11 @@ two-sentence cost/benefit that cites the principle invoked from
 
 If the section does not exist, create it at the end of the report.
 
+For a **user-facing** accepted Defect you file nothing to Mark's board here:
+the accept only writes the tag in place. The audit housekeeper's guard (a)
+mirror (`method-audit-refactor-reports.md` step 4d) is what later surfaces
+accepted user-facing defects to Mark's sight.
+
 Commit + push the wiki change in the same step the caller commits its own
 artifacts.
 

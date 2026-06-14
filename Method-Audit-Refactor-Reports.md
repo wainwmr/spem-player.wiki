@@ -112,6 +112,42 @@ list.
 
    Do not modify any other part of the report.
 
+   <!-- BEGIN guard_mark_visibility (Item #519, Epic #481) -->
+
+   4d. Mirror accepted user-facing defects to Mark (guard (a)). The accepted
+   Defects regenerated into the Known index (4b) must stay auditable by Mark,
+   so `scripts/accepted_defects_mirror.py` mirrors every Defect tagged both
+   `user-facing` and `accepted` into Mark's sight. Scope is user-facing only;
+   internal accepts never reach his board.
+
+   Run it **plan-only** as part of the audit (no flag): it reports how many
+   accepts would mirror and writes nothing, so it is safe on every audit and
+   never touches Mark's board.
+
+   ```console
+   python scripts/accepted_defects_mirror.py
+   ```
+
+   When the plan shows accepts owed, perform the outward write
+   **deliberately, under the workspace lock**. It mutates two shared
+   resources (Mark's board and the script's dedup state); the lock plus the
+   dedup state keep it idempotent even if two agents' audits collide.
+
+   ```console
+   python ~/.local/bin/lock.py claim <AGENT> <branch> --method audit-refactor-reports --step "4d Mirror to Mark"
+   python scripts/accepted_defects_mirror.py --apply
+   python ~/.local/bin/lock.py release
+   ```
+
+   The mechanism is flag-switchable in the script's `guard_mark_visibility`
+   block: default **a2** (one rolling issue on `wainwmr/spem-player`,
+   lazy-created on the first accept and closed `not planned` so it sits in
+   Mark's closed-issue history with a working Reopen, appended thereafter);
+   **a1** writes a wiki digest instead; **off** disables it. Drop the guard
+   by deleting this block, the script, and its test.
+
+   <!-- END guard_mark_visibility -->
+
 5. Update `tests-local/bughunt-stats.json`.
 
    Keyed by **target name** (e.g. `"build/buildScores.mjs"`) — the same key the
