@@ -1,7 +1,7 @@
 # Architecture — Tooling
 
 - **Generated:** 2026-05-11 19:30 UTC
-- **Updated:** 2026-06-09
+- **Updated:** 2026-06-14
 - **Commit:** c2b5e59
 
 This page documents the Vite build pipeline, Ohm.js grammar bundling, version injection, test configuration, and CI/CD setup. It is the canonical reference for any ticket touching `packages/pwa/vite.config.ts`, the build scripts, or CI workflows.
@@ -48,6 +48,47 @@ Replaces placeholders in `packages/pwa/index.html` at build time:
 - `data-branch="%BRANCH%"` → branch name attribute (removed on `main`)
 
 The branch name is detected from `process.env.BRANCH` or by running `git branch --show-current`. On non-main branches the version string becomes `version-branch` (for example, `2.3.0-fix-123`).
+
+### Module resolution
+
+The `@lilypond` alias resolves `packages/pwa/src/ts/lily.ts` imports to `packages/scores/src/Hugh Keyte` at build time. It was introduced in #610 to replace a tracked symlink that checks out as a plain text file on Windows when `core.symlinks` is false.
+
+```typescript
+resolve: {
+  alias: {
+    "@lilypond": resolve(__dirname, "../scores/src/Hugh Keyte"),
+  },
+},
+```
+
+Because the target directory name contains a space, the resolved path may need quoting or URL-encoding in any context that treats it as a raw string. The dev server is configured to serve files from outside the PWA package:
+
+```typescript
+server: {
+  fs: {
+    allow: ["..", "../.."],
+  },
+},
+```
+
+### Dev/preview ports
+
+Dev and preview ports are imported from `./worktree-ports.ts` so parallel worktrees do not collide. The offset is resolved from `SPEM_PORT_OFFSET` first, then from a `.worktree-offset` file. `playwright.config.ts` imports the same `PREVIEW_PORT` so the e2e harness polls the correct preview server.
+
+```typescript
+import { DEV_PORT, PREVIEW_PORT } from "./worktree-ports.ts";
+
+server: {
+  port: DEV_PORT,
+  strictPort: false,
+},
+preview: {
+  port: PREVIEW_PORT,
+  strictPort: true,
+},
+```
+
+Dev tolerates port collisions and auto-increments; preview hard-fails because Playwright expects the exact configured port.
 
 ## Build Pipeline
 

@@ -81,15 +81,19 @@ python ~/.local/bin/lock.py update <AGENT> --method publish --step "1 Detect mod
 
 - Verify the feature branch is current with `origin/main`. Check
   `git rev-list --count HEAD..origin/main`:
+
   - **Zero** — branch is current; proceed.
   - **Non-zero, clean rebase available** (test with `git rebase origin/main`,
     no conflicts) — re-rebase silently before proceeding. This is the common
     case when `origin/main` moved during `redo-pr` step 6 or while waiting
     for a Vera gate. No user prompt needed.
+
   - **Non-zero, rebase conflicts** — abort the rebase, report which files
     conflicted, and ask the user. Manual resolution required.
+
 - Other mismatches (dirty tree, branch not for ticket `NNN`): report and
   ask the user. Do not proceed on a guess.
+
 - A ticket exists for the change. The branch name `andrew/NNN-...` requires a
   ticket number; if none exists, run `ticket` first.
 
@@ -127,9 +131,11 @@ Skip Vera only when:
 
 - The change is a pure docs / comment / formatting edit (no
   executable code touched).
+
 - The change is a single-line value tweak — e.g. a config constant or
   CSS variable — with no logic change, no new dependency, no new
   exported surface.
+
 - The change is a mechanical rename refactor handled by the IDE or
   `git mv`, with no semantic edits.
 
@@ -172,8 +178,10 @@ lock at step 12 before chaining here, so claim fresh:
 2. Commit any pending workspace changes on the feature branch.
 3. Set the `Vera` label if not already on the ticket:
    `gh issue edit <NNN> --repo wainwmr/spem-player --add-label "Vera"`
+
 4. `git push --force-with-lease origin <branch>` — push so the capable
    agent can fetch.
+
 5. `git checkout --detach origin/main` — preserve the lock-FREE-at-rest invariant.
 6. `python ~/.local/bin/lock.py release`
 7. Report: "Vera invoke for #<NNN>; not Vera-capable on `<AGENT>`. Ticket
@@ -253,12 +261,15 @@ and idempotent** — it must not re-bump on a `redo-pr` re-run:
 1. Compare the branch's `package.json` version with `origin/main`'s. If they
    already differ, a previous publish bumped it — do nothing; go to **Confirm
    the tip**.
+
 2. Otherwise read the change type from the branch commits
    (`git log origin/main..<branch> --oneline`):
+
    - any `feat:` commit → bump the **minor** version (2.5.0 → 2.6.0)
    - else any `fix:` commit → bump the **patch** version (2.5.0 → 2.5.1)
    - only internal commits (`build:` / `ci:` / `docs:` / `refactor:` / `test:`)
      → no bump; go to **Confirm the tip**.
+
 3. Edit `package.json` and commit it on its own: `chore: bump version to X.Y.Z`.
    The fix is already committed by `work` / `redo-pr`; this is a separate,
    reviewable commit — do not amend the existing one.
@@ -300,7 +311,34 @@ The gate uses `git merge-tree --write-tree`, a true three-way merge
 performed in memory. No working-tree mutation, no trial branches, no
 lock claim needed.
 
-#### Procedure
+#### WIP-limit check (work mode only)
+
+The Review column has a **soft WIP limit**, and parking enforces it. Mark merges
+PRs singly: the first is CI-green so he just approves it, but every later PR must
+be rebased and re-run through CI before it can merge — slow, tolerable at two in
+Review, too slow at three or more. Read the limit from `board_baseline.json`
+(Mark's live column pill, captured by `board_maintenance.py`'s Playwright
+`fetch_limits`):
+
+```console
+python -c "import json; print(json.load(open('scripts/board_baseline.json')).get('limits', {}).get('Review', ''))"
+```
+
+An empty result means no Review limit is set — skip the WIP trigger entirely.
+
+The **count** is the number of open Review PRs (open PRs to `origin/main`
+awaiting review), full stop. **Count heads only:** every open Review PR counts,
+whether or not it merges cleanly into `origin/main`. Do not skip stale PRs.
+
+In work mode, if the limit is set and the count is already ≥ the limit, route
+immediately to `method-publish-park.md` with reason
+`Review WIP limit reached (<count> >= <limit>)`. Do not run the conflict-gate
+trial merges below; their result would be discarded when parking. This trigger
+fires **only in work mode** — a new PR entering Review. In redo-pr mode the PR is
+already in Review and already counted, so the limit must never block it; do not
+apply the count check in redo-pr mode.
+
+#### Conflict-gate procedure
 
 1. **List open Review PRs.** Get board items with status Review
    (`python scripts/board_check.py`), then for each ticket number find
@@ -327,16 +365,7 @@ lock claim needed.
       Semantic conflicts (e.g. one branch changes an interface, another
       changes the only caller) are out of scope.
 
-   c. **PR_R freshness check.** If PR_R does not merge cleanly into
-      `origin/main`, PR_R itself is stale — skip this iteration.
-
-      ```bash
-      git merge-tree --write-tree origin/main "refs/tmp/r-<R_num>" >/dev/null
-      ```
-
-      Exit non-zero: stale; skip.
-
-   d. **Conflict check.** Three-way merge with `origin/main` as base,
+   c. **Conflict check.** Three-way merge with `origin/main` as base,
       candidate and PR_R as sides:
 
       ```bash
@@ -355,7 +384,7 @@ lock claim needed.
       not available; record the conflicting PR number and proceed to
       step 7's decision below.
 
-   e. Clean up the temp ref: `git update-ref -d "refs/tmp/r-<R_num>"`.
+   d. Clean up the temp ref: `git update-ref -d "refs/tmp/r-<R_num>"`.
 
 4. **No conflicts after all Review PRs are checked.** The workspace is
    still at its detached rest point from step 6 (no checkout in this step); proceed to
@@ -369,36 +398,12 @@ ref unconditionally.
 
 #### Decision: route to merge or park
 
-The Review column has a **soft WIP limit**, and parking enforces it. Mark merges
-PRs singly: the first is CI-green so he just approves it, but every later PR must
-be rebased and re-run through CI before it can merge — slow, tolerable at two in
-Review, too slow at three or more. Read the limit from `board_baseline.json`
-(Mark's live column pill, captured by `board_maintenance.py`'s Playwright
-`fetch_limits`):
-
-```console
-python -c "import json; print(json.load(open('scripts/board_baseline.json')).get('limits', {}).get('Review', ''))"
-```
-
-An empty result means no Review limit is set — skip the WIP trigger entirely. The
-**count** is the number of open Review PRs the procedure above trial-merged (open
-PRs to `origin/main` awaiting review), NOT the board column (which lags).
-
-After the procedure above completes, route in this order:
-
 - **Conflict found** with PR_R → `method-publish-merge.md`'s sibling
   `method-publish-park.md`: push to fork, set the `pr park` label, file the park
   item naming the conflict, run the closing steps.
-- **No conflict, but in WORK mode the open-Review-PR count is already ≥ the
-  Review limit** → `method-publish-park.md` as well, parking on the soft WIP
-  limit rather than a conflict (file the park item with reason
-  `Review WIP limit reached (<count> >= <limit>)`). This trigger fires **only in
-  work mode** — a new PR entering Review. In redo-pr mode the PR is already in
-  Review and already counted, so the limit must never block it; do not apply the
-  count check in redo-pr mode.
-- **No conflict, and the count is below the limit (or no limit is set)** →
-  `method-publish-merge.md`: open/update the PR, verify it, move the board item
-  to Review, run the closing steps.
+
+- **No conflict** → `method-publish-merge.md`: open/update the PR, verify it,
+  move the board item to Review, run the closing steps.
 
 Record step 7 complete before chaining to the child method:
 
