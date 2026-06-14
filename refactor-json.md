@@ -90,9 +90,10 @@ The repository contains seven JSON configuration files in two categories.
 
 ## Static errors
 
-### packages/pwa/tsconfig.json excludes the main entry point
-
-`packages/pwa/tsconfig.json` includes `"src"`, `"packages/pwa/vite.config.ts"`, and `"packages/pwa/playwright.config.ts"`. It does not include `packages/pwa/index.ts` at the project root. Running `tsc --noEmit` therefore skips type checking the application's main entry point. Unfixed since prior audit.
+- `packages/pwa/tsconfig.json` excludes the main entry point. It includes `"src"`,
+  `"packages/pwa/vite.config.ts"`, and `"packages/pwa/playwright.config.ts"`, but
+  not `packages/pwa/index.ts`. Running `tsc --noEmit` therefore skips type checking
+  the application's main entry point. Unfixed since prior audit.
 
 ## Cross-file inconsistencies
 
