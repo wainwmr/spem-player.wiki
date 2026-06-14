@@ -323,11 +323,10 @@ python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "11 Reconci
 
 ### 13. Coordinator launch note
 
-Gate this step on the coordinator capability. Use the pinned key `is_coordinator`
-(underscore):
+Gate this step on the coordinator capability. Use the pinned key `is-coordinator`:
 
 ```console
-python ~/.local/bin/capability.py <AGENT> is_coordinator
+python ~/.local/bin/capability.py <AGENT> is-coordinator
 ```
 
 Exit non-zero (or no matrix): skip silently — then record the checkpoint as usual.

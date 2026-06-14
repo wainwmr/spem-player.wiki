@@ -269,7 +269,7 @@ The local tooling has two organising axes. **Functional groups** (vertical) foll
   (`spem-copilot`), **VERA** (`spem-vera`), **TELE**
   (`spem-tele`), **ZIMI** (`spem-zimi`), and **SAURON**
   (`spem-sauron`). SAURON is the coordinator — a full agent with its
-  own worktree, boot, handover, and capabilities (`is_coordinator` in
+  own worktree, boot, handover, and capabilities (`is-coordinator` in
   the matrix, resolving to the claude session format); it claims the
   lock as itself and queues against a live CLAUDE rather than evicting
   it. (The former COORD lock-identity hack, a CLAUDE claiming under a
@@ -1369,6 +1369,29 @@ a single `rebase-parked` invocation typically clears most of the park.
 
 - `method-fixnow.md` — in-line triage for local-only process gaps (called
   from scrutinise, work, redo-pr, vera-gate, recover)
+
+---
+
+## Potentially controversial decisions (PCD self-report)
+
+Agents surface their own material judgement calls (PCDs) in the handback of
+seven decision-rich methods: `work`, `metawork`, `redo-pr`, `publish` (via
+`publish-merge` / `publish-park`), `specify`, `bug-hunt-4-classify`, and
+`investigate`. The canonical definition, the scope-to-own-method and
+anti-padding rules, and the reading norm live in `AGENTS-LOCAL.md §
+Potentially controversial decisions`.
+
+Two deliberate design choices shape it:
+
+- **No enforced consumer.** The report is not gated on anything reading it; the
+  safety net is the *reading norm* — a thin or empty PCD block on substantial
+  work is a skip-signal, not an all-clear. `method-audit.md` is the
+  opportunistic consumer: it grades a run's PCDs against what it independently
+  finds, which is what keeps the self-report honest rather than ritual.
+- **Bounded by intent.** Scope is held at the seven; session-level reflection
+  stays in `review-session-errors`; a calibration bar is deliberately omitted
+  unless agents miscalibrate (flagging everything, or nothing) — added then, not
+  pre-emptively.
 
 ---
 
