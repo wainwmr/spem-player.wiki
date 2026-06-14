@@ -121,10 +121,11 @@ If no existing tracker captures the finding, classify on the spot using the
 - **Bug** — reproducible user-facing failure, reachability passed → outcome (2)
   **New board ticket**, `Type=bug`.
 
-- **Tooling bug** — current breakage in build, tests, CI → outcome (2)
-  **New board ticket**, `Type=tooling bug, Area=Tooling`.
+- **Tooling bug** — a build / test / CI step **broken now** (not a latent
+  weakness that still passes) → outcome (2) **New board ticket**,
+  `Type=tooling bug, Area=Tooling`.
 
-- **Refactor** — code-quality issue with no user-visible impact, or reachability
+- **Refactor** — code-quality issue with no user-facing impact, or reachability
   failed → outcome (1) **Modify rr**. Add a new Refactor item.
 
 - **False positive** — not a problem on closer inspection, or reachability

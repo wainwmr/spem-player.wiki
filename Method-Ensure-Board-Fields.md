@@ -24,8 +24,8 @@ field is separate metadata; this step sets and verifies the actual field.
    Use these heuristics:
 
    - **Type**
-     - `bug` — user-visible defect: crash, incorrect behaviour, performance problem
-     - `tooling bug` — defect in repo-tracked build scripts, test harness, CI, or dev tooling; not user-visible
+     - `bug` — user-facing defect, broken now: crash, incorrect behaviour, performance problem
+     - `tooling bug` — defect in repo-tracked build scripts, test harness, CI, or dev tooling, broken now; not user-facing
      - `feature` — new capability, user-facing enhancement
      - `tech debt` — structural or maintenance improvement; works but suboptimal. Not a bug, not a tooling bug
 
@@ -61,7 +61,7 @@ field is separate metadata; this step sets and verifies the actual field.
 5. Apply values.
 
    ```console
-   python scripts/populate_board_fields.py <issue-number> --type <bug|feature|tech debt> --area <area> --difficulty <XS|S|M|L>
+   python scripts/populate_board_fields.py <issue-number> --type <bug|tooling bug|feature|tech debt> --area <area> --difficulty <XS|S|M|L>
    ```
 
    Only pass flags for fields that are actually missing. The script leaves already-populated fields unchanged.

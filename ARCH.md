@@ -1381,9 +1381,10 @@ source file (or homogeneous file group) is periodically deep-scanned for bugs,
 tooling breakages, refactoring opportunities, and suspicious patterns requiring
 investigation. Findings are classified into five buckets per
 `method-bug-hunt-4-classify.md` (Bug, Tooling Bug, Refactor, Investigation,
-False Positive). The organising axis is defect vs not-a-defect: Bug and
-Tooling bug are defects (board tickets with Type `bug` and `tooling bug`
-respectively); Refactor is structural improvement (not a defect). Tickets
+False Positive). A finding is classified by the two-question test in
+`AGENTS-LOCAL.md` § Bug definition (canonical): real + broken + user-facing -> Bug;
+real + broken + not user-facing -> Tooling bug (both board tickets); real but not
+broken -> Tech debt / Refactor (not a defect). Tickets
 are created for bugs and tooling bugs; Workbench
 items (type=Spem) are created for investigations and later resolved via
 `method-investigate.md`. Refactor items and false positives are recorded in
@@ -1451,9 +1452,10 @@ The bug hunt method has seven submethods which run sequentially:
 
 - **Classify** — sorts findings into the five buckets (defined in
   `method-bug-hunt-4-classify.md`): Bug, Tooling Bug, Refactor,
-  Investigation, False Positive. The defect axis: Bug (Type `bug`) and
-  Tooling bug (Type `tooling bug`, Area `Tooling`) are defects; Refactor
-  is structural improvement, not a defect. Bob consulted on borderline cases.
+  Investigation, False Positive. A finding is a **Bug** (real + broken +
+  user-facing) or a **Tooling bug** (real + broken + not user-facing, Area
+  `Tooling`) per `AGENTS-LOCAL.md` § Bug definition; real but not broken is
+  **Refactor / tech debt**, not a defect. Bob consulted on borderline cases.
 
 - **Ticket** — creates GitHub issues for confirmed bugs (Type `bug`) and
   tooling bugs (Type `tooling bug`, Area `Tooling`); creates Workbench items

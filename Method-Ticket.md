@@ -1,5 +1,5 @@
 ```text
-ticket <title> [--type bug|feature|tech debt] [--area <area>] [--body <text>|--body-file <path>]
+ticket <title> [--type bug|tooling bug|feature|tech debt] [--area <area>] [--body <text>|--body-file <path>]
 ```
 
 Create a new ticket on the Spem Player GitHub Project board.

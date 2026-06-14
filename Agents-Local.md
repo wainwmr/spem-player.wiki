@@ -652,19 +652,37 @@ size assessment.
 
 ### Bug definition
 
-The organising axis is **defect vs not-a-defect**.
+Two questions decide a finding's bucket (canonical wording:
+`tests-local/spec-bug-tightening-rr-redesign.md` Part A).
 
-A **bug** is a **user-visible defect**: a reproducible failure that a user can
-encounter during normal use of the application. The symptom is observable
-without reading source code.
+1. **Is it real?** If not, it is a **false positive**. Stop.
+2. If real: **is it broken, or merely imperfect?** **Broken** = it produces a
+   detectably wrong result under a condition realistically reachable *now*
+   ("detectably" = perceptible at all, by anyone — a developer reading a log
+   counts; "realistically reachable now" excludes developer-only error, corrupted
+   builds, and theoretical states). Anything real that fails this is merely
+   **imperfect**.
 
-A **tooling bug** is a **repo-tooling defect**: a reproducible failure in
-repo-tracked build scripts, test harnesses, CI configuration, or development
-tooling. It is not user-visible, but it is a defect nevertheless. Tooling bugs
-are board tickets with Type `tooling bug` and Area `Tooling`.
+Then route:
 
-If a finding does not meet either definition, it is not a defect. Classify it
-as refactor, investigation, or false positive instead. See
+- Real + broken + **user-facing** → a **bug**.
+- Real + broken + **not user-facing** → a **tooling bug** (Type `tooling bug`,
+  Area `Tooling`).
+- Real + **not broken** → **tech debt** / refactor: refactor-report-only by
+  default, ticketed on its own only when it qualifies under one of the three
+  #484 categories (Performance / Simplify / Maintainable).
+
+**Two axes, two words — do not collapse them.** *Detectable* is the broken test
+(perceptible at all, by anyone); *user-facing* is who perceives it (a user of the
+application). Use **"user-facing"**, never "user-visible" — sound that should
+play but does not is user-facing though nothing is visible. Documentation is an
+artifact that can be broken too: wrong, misleading, or out-of-date docs that lead
+a realistic reader to a wrong result are a defect (a bug for user docs, a tooling
+bug for contributor/CI docs); sparse-but-not-wrong docs are Maintainable tech
+debt.
+
+If a finding is real but not broken it is not a defect — it is tech debt (or, if
+not even imperfect, a false positive). See
 `tests-local/method-bug-hunt-4-classify.md` for the 5-bucket taxonomy.
 
 **Local process gaps** (broken method files, stale local scripts, agent-
@@ -716,7 +734,7 @@ Spem fix creates a tracking placeholder that can never be actioned directly
 infrastructure failures) are NOT tooling bugs. They are handled by `fixnow`
 or Workbench Meta items, never the board.
 
-Repository code-quality findings with no current user-visible impact are
+Repository code-quality findings with no current user-facing impact are
 Refactors; their canonical home is the refactor report's "Refactor items"
 section. Do not file a Workbench item for these.
 
@@ -1543,7 +1561,7 @@ These are natural-language instructions you give to the agent. Detailed
 procedures live in `tests-local/method-*.md` and are referenced below.
 
 ```text
-ticket <title> [--type bug|feature|tech debt] [--area <area>] [--body <text>|--body-file <path>]
+ticket <title> [--type bug|tooling bug|feature|tech debt] [--area <area>] [--body <text>|--body-file <path>]
 ```
 
 Create a new ticket on the board. See `tests-local/method-ticket.md`.

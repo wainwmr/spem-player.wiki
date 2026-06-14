@@ -295,9 +295,11 @@ For each finding with status `open`, one at a time, labelled NNN-NN:
    rubber-stamp. He does not accept Vera's classification at face value.
    For each finding Bob considers, explicitly:
 
-   - **Real defect, or defensive nit?** A real defect is a bug per the
-     project's definition: an observable failure during normal use. A
-     defensive nit is a class-of-bug worry with no current manifestation.
+   - **Real defect, or defensive nit?** A real defect is a **bug or tooling
+     bug** per the project's definition: a detectably wrong result, broken now
+     and realistically reachable (user-facing → bug; developer-/CI-facing →
+     tooling bug). A defensive nit is a class-of-bug worry with no current
+     manifestation.
      File defensive nits as a Workbench item or refactor report entry;
      do not fix them here.
 
