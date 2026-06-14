@@ -26,10 +26,16 @@ list.
       - Per-file: header contains "Target file hash".
       - Group: header has "Scope:" but no "Target file hash".
 
-   b. Count refactor items: read the "Refactor items" section. Count numbered
-      items (`1.`, `2.`, ...) or `###` subheadings. "None identified." = 0.
+   b. Count classification entries: read each classification section
+      ("Defects", "Tech Debt", "Investigations", "False Positives") and count
+      numbered items (`1.`, `2.`, ...) or `###` subheadings. "None identified."
+      = 0. For Defects, also note how many carry `user-facing` vs `internal`.
+      ("Tech Debt" was "Refactor items"; "Investigations" was "Investigation
+      items".)
 
-   c. Count investigation items: same method for "Investigation items" section.
+   c. Note each entry's disposition tag (`open`, `fixed #NNN`, `accepted:`,
+      `resolved`): these drive the Known index (step 4b) and the roll to the
+      Resolved tail (step 4c).
 
    d. Note the `Generated` date from the header (used as `last_hunt` in stats).
 
@@ -52,34 +58,57 @@ list.
      (linked or plain-text, including legacy `Workbench #N` from
      pre-2026-05 reports) appears anywhere in the report.
 
-   - `STALE STATUS` — a ticket in "Already tracked" is listed as Todo or In
-     Progress but the board shows it Done or closed. Spot-check a sample; do not
-     query every ticket.
+   - `MISSING TAG` — a classification entry (Defects, Tech Debt, Investigations,
+     False Positives) carries no backtick-wrapped disposition tag.
+
+   - `STALE STATUS` — an entry tagged `open #NNN` or `fixed #NNN` disagrees with
+     the board: `open #NNN` but the ticket is Done/closed (should be `fixed`), or
+     `fixed #NNN` but the ticket is still open. Spot-check a sample; do not query
+     every ticket.
 
    - `SUMMARY PRESENT` — `## Summary` already exists; note it and update rather
      than insert.
 
    Record each finding as one line: `<report-filename> | <issue-type> | <detail>`
 
-4. Insert or update `## Summary` block.
+4. Reconcile `## Summary`, regenerate the Known index, and roll resolved
+   entries to the tail. These three are the housekeeper's sanctioned
+   maintenance — the only place entries are relocated or indexes regenerated.
+   Hand-edits elsewhere only add or retag an entry in place (never move, never
+   delete).
 
-   Position: immediately after the header bullet list (the block ending with
-   `Target file hash:` or `Scope:`), before the first numbered section.
-
-   If `## Summary` already exists: update the counts and `Audited` date in place.
-   Otherwise insert:
+   4a. Summary block. Position: immediately after the header bullet list (the
+   block ending with `Target file hash:` or `Scope:`), before the first numbered
+   section. If `## Summary` already exists, update the counts and `Audited` date
+   in place; otherwise insert:
 
    ```markdown
    ## Summary
 
-   - Refactor items: N
-   - Investigation items: N
+   - Defects: N (user-facing: N, internal: N)
+   - Tech Debt: N
+   - Investigations: N
+   - False Positives: N
+   - Dispositions: open N, fixed N, accepted N, resolved N
    - Bugs filed: N/A
    - Audited: YYYY-MM-DD
    ```
 
    `Bugs filed` is always `N/A` in this method — it is only populated by
    `method-bug-hunt-7-tidy.md` from HANDOVER Findings data.
+
+   4b. Known / Yeah-We-Know index. Regenerate the `## Known / Yeah-We-Know`
+   section as a fresh index of every Defect tagged `accepted`: one line per
+   accepted Defect, quoting its text and its `accepted: <reason>`. This is a
+   generated view — overwrite it wholesale from the current `accepted` tags;
+   never hand-curate it. If no Defect is accepted, write "None identified."
+
+   4c. Roll resolved entries to the tail. Move every classification entry tagged
+   `fixed #NNN` or `resolved` from its section to the `## Resolved` history tail,
+   preserving its full text and tag. This is the one sanctioned relocation: it
+   keeps the live classification sections legible without losing history
+   (never-delete). Entries tagged `open`, `open #NNN`, or `accepted:` stay in
+   place.
 
    Do not modify any other part of the report.
 
@@ -99,6 +128,10 @@ list.
      "report_type": "per-file"
    }
    ```
+
+   `refactor_items` is the **Tech Debt** count and `investigation_items` the
+   **Investigations** count: the stats keys keep their old names so
+   `rerank_bughunt.py` is unaffected; only the report section names changed.
 
    Preserve existing entries for reports not processed in this run.
    Preserve existing `bugs_filed` values if they are not null (set by tidy).

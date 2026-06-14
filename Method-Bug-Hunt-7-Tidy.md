@@ -102,10 +102,12 @@ a. Open `wiki/refactor-<target>.md`. Locate the `## Summary` block
    ```text
    ## Summary
 
-   - Refactor items: N
-   - Investigation items: N
+   - Defects: N (user-facing: N, internal: N)
+   - Tech Debt: N
+   - Investigations: N
+   - False Positives: N
+   - Dispositions: open N, fixed N, accepted N, resolved N
    - Bugs filed: N
-   - Tooling bugs filed: N
    - Audited: YYYY-MM-DD
    ```
 
