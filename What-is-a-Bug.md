@@ -1,0 +1,155 @@
+# What is a Bug
+
+Despite the name, this page classifies **every** candidate finding, not only
+bugs. The name is just the question it answers most often. A **candidate** is
+anything surfaced by a bug hunt, Vera gate, `work`, `redo-pr`, or `scrutinise`,
+and the page answers: **what is this finding, and where does it live?**
+
+It is **classification only**. *What a finding is* is decided by written rules
+with no process. *Where it is in its lifecycle* (open, closed, investigation) is
+**disposition**, a separate orthogonal layer, deferred (see below).
+
+This supersedes the Part A / Part B framing of the bug-tightening spec
+(`spec-bug-tightening-rr-redesign.md`); that split was scaffolding. The rules
+themselves are unchanged in substance and remain ratified in
+`doc/CONTRIBUTING.md § Principles`.
+
+## The diagram
+
+![What is a Bug](What-is-a-Bug.png)
+
+A candidate flows through the questions to exactly one of six terminal buckets.
+Diagram source (Mermaid); edit it and re-render to update the PNG:
+
+```mermaid
+flowchart TD
+    C([candidate]) --> Q1{Q1: real?}
+    Q1 -->|No| FP[RR: False Positive]
+    Q1 -->|Yes| Q2{Q2: broken?}
+    Q2 -->|No| ITD([informally: refactor / smell]) --> Q5{Q5: performance?}
+    Q2 -->|Yes| ID([informally: defects]) --> Q3{Q3: is it worth it?}
+    Q3 -->|No| Q8{Q8: data loss?}
+    Q3 -->|Yes| IB([informally: bugs]) --> Q4{Q4: user-facing?}
+    Q4 -->|Yes| BUG[Ticket: Bug]
+    Q4 -->|No| TB[Ticket: Tooling Bug]
+    Q5 -->|Yes| TD[Ticket: Tech Debt]
+    Q5 -->|No| Q6{Q6: simplification?}
+    Q6 -->|Yes| TD
+    Q6 -->|No| Q7{Q7: maintenance?}
+    Q7 -->|Yes| TD
+    Q7 -->|No| IRR[RR: Tech Debt]
+    Q8 -->|Yes| IB
+    Q8 -->|No| Q9{Q9: security?}
+    Q9 -->|Yes| IB
+    Q9 -->|No| Q10{Q10: crash on a common path?}
+    Q10 -->|Yes| IB
+    Q10 -->|No| YWK[RR: YeahWeKnow]
+```
+
+## The six buckets
+
+Three are **Tickets** (GitHub issues on Mark's board); three are **RR
+categories** (sections of a `wiki/refactor-*.md` report). **Tech Debt** is the
+hinge: one category with two homes.
+
+- **Ticket: Bug** — real, broken, worth fixing (or floored), and user-facing.
+- **Ticket: Tooling Bug** — real, broken, worth fixing (or floored), not
+  user-facing (build / CI / dev tooling).
+- **Ticket: Tech Debt** — real, not broken, and it qualifies under at least one
+  of Performance / Simplify / Maintainable (Q5–Q7).
+- **RR: Tech Debt** — real, not broken, and it qualifies under none of Q5–Q7.
+  Refactor-report-only; it rides along with adjacent real work.
+- **RR: YeahWeKnow** — real, broken, not worth fixing, and not a floor defect. A
+  **known defect we ship**. Listed in the RR; that listing is its visibility.
+- **RR: False Positive** — not real. Recorded so it is not re-flagged.
+
+## The ten questions
+
+Each is a written rule, not a process. The ratified criteria live in
+`doc/CONTRIBUTING.md § Principles`; the glosses below are operational.
+
+- **Q1 real?** Is the finding a true statement about the system as it stands? If
+  not, it is a **False Positive**. Stop.
+- **Q2 broken?** Does it produce a **detectably wrong result on a path
+  realistically reachable now**? "Detectably" = perceptible at all, by anyone (a
+  developer reading a log counts). "Reachable now" excludes developer-only error,
+  corrupted builds, and theoretical states (the reachability gate). For a
+  **security** finding, "reachable" includes reach by an attacker, not just
+  normal use. No means real but not broken: **refactor / smell** (the tech-debt
+  branch). Yes means it is a **defect**.
+- **Q3 is it worth it?** Weigh the **fix's cost** (new abstraction,
+  infrastructure, complexity, ongoing maintenance, `gh`/Netlify fees, expensive
+  rebuilds) against the **harm** (likelihood times severity), applying the
+  ratified principles with no human round-trip. Yes means fix it (it is a
+  **bug**). No heads for YeahWeKnow, **subject to the harm-floor** (Q8–Q10).
+- **Q4 user-facing?** Does a **user of the application** perceive the wrong
+  result? Includes user-facing docs, sound, and the like, not only visible UI;
+  contributor / CI / build-facing does not. Yes means **Bug**. No means **Tooling
+  Bug**.
+
+### The tech-debt qualifier (Q5–Q7, the #484 test)
+
+A not-broken finding earns a **board ticket** only if it qualifies under at least
+one of these; otherwise it is RR-only.
+
+- **Q5 performance?** A **discernible** benefit to responsiveness, build/CI time
+  or cost, or bundle size, where you can name the specific waste removed (a
+  redundant build, an O(n squared) where O(n) suffices, repeated recomputation).
+  Not a win you would need a benchmark to believe.
+- **Q6 simplification?** A **countable** net reduction in production-code
+  complexity: fewer lines, branches, abstractions, or indirection; dead code or a
+  redundant layer removed; or fewer distinct or special cases. Not "feels
+  cleaner".
+- **Q7 maintenance?** A **specific** future change made safer, or a specific way
+  to use the code wrongly removed (a compiler-enforced invariant; a fragile
+  structure made robust). Two named cases count: replacing misleading or verbose
+  comments with clear ones, and pinning a currently-unverified behaviour with a
+  fast test shown to fail if that behaviour breaks.
+
+### The harm-floor (Q8–Q10)
+
+A safety override on Q3. A defect that is any of these is **never** a YeahWeKnow,
+regardless of fix cost; it rejoins the must-fix path and is classified by Q4.
+There is no escalation step: if it hits the floor, it is a bug and we fix it.
+
+- **Q8 data loss?** Would the user lose work or state that cannot be recovered?
+- **Q9 security?** An exposure, injection, auth/credential, or privacy defect?
+- **Q10 crash on a common path?** An unhandled failure on an action a typical
+  user performs in normal use: reachable **and** on a mainstream flow, not an edge
+  or developer-only path.
+
+## Terms
+
+- **Candidate** — a finding entering classification (from a bug hunt, Vera gate,
+  `work`, `redo-pr`, or `scrutinise`).
+- **RR** — refactor report (`wiki/refactor-*.md`): the per-file or per-group
+  record. Home of False Positives, YeahWeKnows, and non-ticketed Tech Debt.
+- **Ticket** — a GitHub issue on Mark's board. Home of Bug, Tooling Bug, and
+  qualifying Tech Debt.
+- **Informal labels** (`defects`, `bugs`, `refactor / smell`) — colloquial names
+  for *intermediate* states on the path, not buckets. `defects` = real + broken;
+  `bugs` = defects we will fix; `refactor / smell` = real + not broken.
+
+## Classification vs disposition (and where Investigation went)
+
+This page is **classification**: what a finding is, fixed by rule. A finding's
+**disposition** is its lifecycle state (open, closed, and so on) and is a
+separate layer, **not covered here**.
+
+**Investigation is not a bucket.** It is the "classification pending" state, used
+when you cannot yet answer Q1 or Q2 without more evidence. It belongs to the
+disposition layer and resolves into one of the six terminal buckets once the
+evidence is in.
+
+## Still to wire (not part of this page)
+
+- The downstream sweep so these rules read identically everywhere:
+  `doc/CONTRIBUTING.md § Principles`, `AGENTS-LOCAL.md § Bug definition` and
+  `§ Finding dispositions`, `method-bug-hunt-4-classify`, `method-isitabug`, and
+  the RR template in `method-bug-hunt-6-report`.
+- Retiring the v1 "accepted-defect" machinery: under this model YeahWeKnow is a
+  plain RR category (a section), so the `accepted`-tag generated index and the
+  `accepted_defects_mirror.py` mirror are no longer the mechanism. Visibility is
+  "it is in the RR".
+- The disposition layer itself (open / closed / investigation), designed
+  separately.
