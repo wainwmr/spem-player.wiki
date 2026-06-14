@@ -320,3 +320,24 @@ python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "10 Session
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "11 Reconcile handover" --to-step "12 Report"
 ```
+
+### 13. Coordinator launch note
+
+Gate this step on the coordinator capability. Use the pinned key `is_coordinator`
+(underscore):
+
+```console
+python ~/.local/bin/capability.py <AGENT> is_coordinator
+```
+
+Exit non-zero (or no matrix): skip silently — then record the checkpoint as usual.
+
+Exit 0: you are the coordinator. Remember: the session-opening sequence concludes
+with `tests-local/method-coordinate.md` § **Startup**, run **after** this boot
+method completes. If `project-startup` was requested in the same prompt, run
+project-startup first, then run § Startup. Set this intent now; do not run §
+Startup until boot has finished.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "12 Report" --to-step "13 Coordinator launch note"
+```

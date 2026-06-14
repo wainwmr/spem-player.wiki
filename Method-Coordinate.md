@@ -10,12 +10,15 @@ This method is deliberately thin. The role lives on judgement, and a script woul
 only blunt it. What follows is the shape of the job and the instruments to do it
 with — the moves are yours.
 
-## Start here — run this first, then report
+## Startup
 
 Run this on **every entry into the coordinator role** — a fresh `coordinate`, a
 session resumed after compaction or a restart, or picking the role back up after a
-detour. The step-4 report is the visible handshake: if the user has not seen the
-rule-delta recital this session, this section has not run, whatever you remember.
+detour. This is the orientation run on entering the role; the rest of this file is
+the method body consulted while coordinating. Boot normally reaches this section
+as its tail; running `coordinate` manually re-runs it. The step-4 report is the
+visible handshake: if the user has not seen the rule-delta recital this session,
+this section has not run, whatever you remember.
 
 Coordinating is a different mode from executing, and the differences slip the moment
 you stop re-loading them. So `coordinate` opens by re-loading the mode, the live
