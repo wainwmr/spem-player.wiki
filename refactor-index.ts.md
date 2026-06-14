@@ -1,7 +1,7 @@
 # Refactor Report — packages/pwa/index.ts
 
 - **Generated:** 2026-06-13 10:09 UTC
-- **Updated:** 2026-06-13 10:09 UTC
+- **Updated:** 2026-06-14 20:10 UTC
 - **Commit:** bb06304
 - **Scope:** packages/pwa/index.ts
 - **Target file hash:** d36cd43c57eeb80b10c98d66c94bff2bb34023d75739f6f13e5d314632cf1908
@@ -9,10 +9,10 @@
 ## Summary
 
 - Defects: 0
-- Tech Debt: 8
+- Tech Debt: 9
 - Investigations: 0
 - False Positives: 0
-- Dispositions: open 8, fixed 0, accepted 0, resolved 0
+- Dispositions: open 9, fixed 0, accepted 0, resolved 0
 - Bugs filed: 0
 - Audited: 2026-06-13
 
@@ -49,7 +49,7 @@ Unmapped markers:
 
 Attack vectors from unmapped markers and code review:
 
-- `music-canvas-touchstart` and `music-canvas-touchend` both bind to `handleCanvasClick`, causing duplicate state updates on every tap (Ticket [#570](https://github.com/wainwmr/spem-player/issues/570)).
+- `music-canvas-touchstart` and `music-canvas-touchend` both bind to `handleCanvasClick`, so a tap routes through it twice. The second commit is fully absorbed by downstream idempotency guards (no user-facing effect), so this is a redundant binding rather than a defect — see Tech Debt item 9. (Was Ticket [#570](https://github.com/wainwmr/spem-player/issues/570), closed not planned under the tightened bug definition.)
 - `setBar(NaN)` propagates NaN through state because clamping checks return false for NaN (Ticket [#235](https://github.com/wainwmr/spem-player/issues/235)).
 - `setChoir(NaN)` propagates NaN because `Math.min(Math.max(0, NaN), 7)` returns NaN (Ticket [#235](https://github.com/wainwmr/spem-player/issues/235)).
 - `handleControlChange` passes unvalidated `pos.choir/part/bar` to the setters, allowing malformed custom events to corrupt state.
@@ -79,7 +79,7 @@ Uncovered regions include `handleCanvasClick` (lines 526-530) and the feedback m
 - `setChoir` line 116-120: `Math.min(Math.max(0, NaN), 7)` returns NaN, so `current.choir` becomes NaN. Tracked in Ticket [#235](https://github.com/wainwmr/spem-player/issues/235).
 - `handleControlChange` line 196-200: no validation of `pos.choir`, `pos.part`, `pos.bar` before calling setters.
 - `setRecording` line 508-514: does not propagate recording change to `music-score` or `music-canvas`. Root cause of Ticket [#237](https://github.com/wainwmr/spem-player/issues/237).
-- `handleCanvasClick` line 525-531: bound to both touchstart and touchend, causing duplicate state updates. Tracked in Ticket [#570](https://github.com/wainwmr/spem-player/issues/570).
+- `handleCanvasClick` line 525-531: bound to both touchstart and touchend. The duplicate commit is idempotently absorbed (`setChoir`/`setPart` early-return at `index.ts:117`/`136`; the base `attributeChangedCallback` `oldValue == newValue` guard at `MusicElement.ts:36`; `MusicControls.setBar`'s `intbar === this.bar` guard at `MusicControls.ts:325`), and both events carry the identical position (`touchend` does not recompute), so there is no user-facing effect. Redundant binding, not a defect — Tech Debt item 9. (Ticket [#570](https://github.com/wainwmr/spem-player/issues/570) closed not planned.)
 - `parseURL` line 172-190: relies on `parsed.dark` boolean from `packages/pwa/src/ts/url.ts`; the dark-mode defaulting logic lives in `packages/pwa/index.ts`, not the parser.
 - `keyboardTapped` line 250: `classes.includes("control")` only matches lowercase; HTML5 class names are case-insensitive.
 - `keyboardTapped` line 259: IME composition guard uses deprecated `e.keyCode === 229`.
@@ -101,6 +101,7 @@ None identified.
 6. Remove the deprecated `e.keyCode === 229` IME fallback and rely on `e.isComposing`. `open`
 7. Consolidate modifier handling so `Alt` only modifies arrow-left/right seek; `Alt+Space`, `Alt+ArrowUp`, and `Alt+ArrowDown` should not be swallowed. `open`
 8. Remove or teardown global listeners registered in `init()` so test re-imports do not stack duplicate handlers. `open`
+9. Remove the redundant canvas tap binding: `handleCanvasClick` is bound to both `music-canvas-touchstart` and `music-canvas-touchend` (`index.ts:580-586`), so a tap routes through it twice. The second pass is fully absorbed by downstream idempotency guards, so there is no user-facing defect; keep the touchstart commit (immediate press feedback) and drop the touchend route. Simplify: removes one binding and the "fires twice" confusion. Pin with a test asserting one commit per tap. Was Ticket [#570](https://github.com/wainwmr/spem-player/issues/570), closed not planned (not a bug under the tightened definition). `open`
 
 ## 8. Investigations
 
