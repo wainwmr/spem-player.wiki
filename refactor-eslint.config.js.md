@@ -1,73 +1,71 @@
-- **Generated:** 2026-05-18 02:03 UTC
-- **Updated:** 2026-06-13
-- **Commit:** c29df49
-- **Target file hash:** 5a6f952db4396a75b82b027a0b7f6fbb86768594d41af899779a400d36df602d
+- **Generated:** 2026-06-14 08:06 UTC
+- **Updated:** 2026-06-14 08:06 UTC
+- **Commit:** dba3164
+- **Target file hash:** 8ee0c7809ff2525da833524a0cd8cc2ac62434ba6d20f475c15dc6e36f2718d5
 - **Scope:** packages/pwa/eslint.config.js
 
 ## Summary
 
-- Defects: 0
-- Tech Debt: 4
-- Investigations: 1
-- False Positives: 0
-- Dispositions: open 5, fixed 0, accepted 0, resolved 0
-- Bugs filed: 0
-- Audited: 2026-05-18
+- Defects: 0 (user-facing: 0, internal: 0)
+- Tech Debt: 5
+- Investigations: 2
+- False Positives: 1
+- Dispositions: open 6, fixed 0, accepted 0, resolved 2
+- Bugs filed: TBD
+- Audited: 2026-06-14
 
 ## File-level summary
 
-`packages/pwa/eslint.config.js` (69 lines, 1716 bytes) is the ESLint flat configuration for the Spem Player codebase. It composes four base configs (`@eslint/js` recommended, `typescript-eslint` recommended, `eslint-config-prettier`) with project-specific overrides for two file groups: application source (`src/**/*.ts`, `*.ts`) and unit tests (`src/**/*.test.ts`). A final config object honours `.gitignore` via `includeIgnoreFile` (imported from the bundled `eslint/config`, not a separate dependency), so the manual `ignores` array lists only the non-gitignored paths (`packages/scores/build/` and `.dependency-cruiser.cjs`, both tracked; `tests-local/` and `probes/`, local-only via `.git/info/exclude`); the redundant `dist/`/`node_modules/`/`coverage/`/`.netlify/` and `*.ohm-bundle.*` entries were removed (#509).
+`packages/pwa/eslint.config.js` (73 lines, 2230 bytes) is the ESLint flat configuration for the Spem Player PWA. It composes the base configs (`@eslint/js` recommended, `typescript-eslint` recommended, `eslint-config-prettier`) with project-specific overrides for application source (`src/**/*.ts`, `*.ts`), unit tests (`src/**/*.test.ts`), and a block targeting monitor/scripts `.mjs` files. A final config object honours `.gitignore` via `includeIgnoreFile` (imported from the bundled `eslint/config`), so the manual `ignores` array lists only the non-gitignored paths (`tests-local/`, `probes/`, `.dependency-cruiser.cjs`).
 
-The file is consumed by `eslint . --max-warnings 0` (via `npm run lint`) and is invoked as step 2 of the production build pipeline (`npm run build`). It is also read by the VS Code ESLint extension for real-time diagnostics.
+The file moved to `packages/pwa/` in the workspace restructure (#599/#601) and is consumed by `eslint . --max-warnings 0` (via the package's `check:lint` script) run **from `packages/pwa`**, and by the VS Code ESLint extension. No root, CI, or workspace-wide lint invocation was found, so `eslint .` only ever traverses `packages/pwa`.
 
 ## Code character
 
-Low complexity but high change frequency. The dominant risks are:
+Low complexity, high change frequency (14 commits over its life; recent activity from #509 and the #599/#601 workspace restructure). The restructure shifted every line and added a monitor/scripts override block whose globs no longer resolve (see Tech Debt 5). Dominant risks:
 
-- **Pattern fragility:** The `files` array uses narrow glob patterns that do not cover all TypeScript files in the project, creating an implicit two-tier lint regime.
-- **Performance waste:** `parserOptions: { project: true }` enables type-aware parsing, yet no type-aware rules are configured.
-- **Version drift:** `ecmaVersion: 'latest'` tracks the newest ECMAScript version automatically, making lint behaviour unstable across ESLint upgrades.
+- **Pattern fragility:** the `files` arrays use narrow globs that do not cover all TypeScript files, creating an implicit two-tier lint regime.
+- **Dead post-restructure config:** the monitor/scripts override block targets paths that do not exist relative to the new location and are out of `eslint .` scope.
+- **Version drift:** `ecmaVersion: 'latest'` (twice) tracks the newest ECMAScript version automatically.
 
-No markers (TODO, HACK, BUG). Comments acknowledge technical debt explicitly ("codebase predates these conventions").
+No markers (TODO, HACK, BUG). Comments acknowledge technical debt explicitly.
 
 ## Markers and attack vectors
 
 - **Mapped:** None.
 - **Unmapped:** None.
-- **Pattern gap:** `files: ['src/**/*.ts', '*.ts']` only matches root-level `.ts` files outside `src/`. Files in `packages/pwa/e2e/` and other subdirectories receive the default recommended rules without the project's custom relaxations. Attack vector: add `var` or `any` to an e2e test and watch `npm run lint` fail while equivalent src code passes.
-- **Performance attack vector:** `parserOptions: { project: true }` forces the TypeScript compiler to build a program for every linted file, even though no rules consume type information. This adds overhead to every developer lint run and CI build.
+- **Pattern gap:** `files: ['src/**/*.ts', '*.ts']` (line 19) only matches root-level and `src/` `.ts` files. Files in `packages/pwa/e2e/` receive the default recommended rules without the project's relaxations.
+- **Dead-glob attack vector:** the monitor/scripts block (lines 52-62) targets `../packages/monitor/*.mjs` and `../scripts/*.mjs`, which resolve to nonexistent paths from `packages/pwa/` and are unreachable by `eslint .` run there — so monitor's `.mjs` files are linted by nothing (see Investigation B / Item #521).
 
 ## Test coverage
 
-- **File:** No direct test file exists for `packages/pwa/eslint.config.js`.
-- **Coverage:** N/A (configuration files are excluded from coverage reporting).
-- **Status:** The config is validated implicitly by `npm run lint` passing and by `eslint --print-config` probes. There is no automated test that asserts rule values for specific file paths.
+- **File:** No direct test file (configuration files are excluded from coverage reporting).
+- **Coverage:** N/A.
+- **Status:** validated implicitly by `eslint .` passing.
 
 ## Call frequency
 
-- `packages/pwa/eslint.config.js` is read by the ESLint engine on every `npm run lint` invocation.
-- It is invoked on every CI build via `npm run build`.
-- It is read by the VS Code ESLint extension on every file open and edit.
-- It is never invoked at application runtime.
+- Read by the ESLint engine on every `check:lint` / `fix:lint` invocation, run from `packages/pwa`.
+- Read by the VS Code ESLint extension on every file open and edit.
+- Never invoked at application runtime.
 
 ## Static analysis findings
 
 ### 1. Inconsistent rule application across file locations
 
-The config object at lines 10-35 applies custom rule overrides only to `src/**/*.ts` and `*.ts`. Files in `packages/pwa/e2e/` match the global recommended configs but not this overrides block. Probe result:
-
-- `packages/pwa/src/ts/common.ts`: `no-var: [0]` (off)
-- `packages/pwa/e2e/smoke.spec.ts`: `no-var: [2]` (error)
-
-The same inconsistency affects `@typescript-eslint/no-explicit-any`, `@typescript-eslint/no-this-alias`, and `@typescript-eslint/no-unused-vars`.
+The src override block (lines 19-44) applies custom rules only to `src/**/*.ts` and `*.ts`. Files in `packages/pwa/e2e/` match the global recommended configs but not this block, so `no-var`, `@typescript-eslint/no-explicit-any`, `no-this-alias`, and `no-unused-vars` apply inconsistently.
 
 ### 2. Unnecessary type-aware parsing
 
-`parserOptions: { project: true }` at line 20 enables type-aware parsing. However, the config uses `typescript-eslint.configs.recommended` (type-unaware) and enables no type-aware rules manually. The performance cost is incurred with no benefit.
+`parserOptions: { project: true }` (lines 27-29) enables type-aware parsing, but the config uses the type-unaware recommended set and enables no type-aware rules. The performance cost is incurred with no benefit.
 
 ### 3. Unstable ECMAScript target
 
-`ecmaVersion: 'latest'` at line 13 defers the ECMAScript version to the installed ESLint version. An ESLint upgrade could change parser behaviour or introduce new recommended rules without any code change in this repository.
+`ecmaVersion: 'latest'` appears twice (line 21, src block; line 55, monitor/scripts block). It defers the ECMAScript version to the installed ESLint, making parser behaviour unstable across upgrades.
+
+### 4. Dead monitor/scripts override block
+
+The override block at lines 52-62 (`files: ['../packages/monitor/*.mjs', '../scripts/*.mjs']`) sets node globals + `fetch` for those files, but the globs resolve to `packages/packages/monitor` and `packages/scripts` (neither exists; real locations are `../monitor` and repo-root `scripts`), and `eslint .` from `packages/pwa` cannot reach a sibling/parent package regardless. The block never applies.
 
 ## Defects
 
@@ -77,39 +75,25 @@ None identified.
 
 ### 1. Unify rule overrides across all TypeScript files `open`
 
-**Location:** Lines 11, 23-35.
+**Location:** Lines 19, 31-43.
 
-Either expand `files` to cover `packages/pwa/e2e/**/*.ts` and any other TypeScript directories, or add an explicit `packages/pwa/e2e/` config object that applies the same relaxations. Current pattern:
-
-```javascript
-files: ['src/**/*.ts', '*.ts'],
-```
-
-Consider:
-
-```javascript
-files: ['src/**/*.ts', 'packages/pwa/e2e/**/*.ts', '*.ts'],
-```
-
-Or, if e2e files are intentionally stricter, document the rationale in a comment.
+Either expand `files` to cover `packages/pwa/e2e/**/*.ts`, or add an explicit `e2e/` config object applying the same relaxations. If e2e files are intentionally stricter, document the rationale.
 
 ### 2. Remove or justify `parserOptions: { project: true }` `open`
 
-**Location:** Lines 19-21.
+**Location:** Lines 27-29.
 
-If type-aware rules are not planned, remove `parserOptions.project` to eliminate the TypeScript program overhead. If type-aware rules are desired, add them (for example, `recommendedTypeChecked`) and verify the performance impact.
+If type-aware rules are not planned, remove `parserOptions.project` to eliminate the TypeScript program overhead. If they are desired, add them (for example `recommendedTypeChecked`) and verify the performance impact.
 
 ### 3. Pin `ecmaVersion` to a fixed version `open`
 
-**Location:** Lines 13 and 47.
+**Location:** Lines 21 and 55.
 
-`ecmaVersion: 'latest'` appears in both the TypeScript config block (line 13) and the `.mjs` config block (line 47). Replace both with `'2022'` or `'2023'` to make lint behaviour predictable across ESLint updates. Update the value intentionally when the project adopts new language features.
-
-*(Updated 2026-06-10: second occurrence at line 47 identified during re-audit.)*
+`ecmaVersion: 'latest'` appears in both the src block (line 21) and the monitor/scripts block (line 55). Replace both with `'2022'`/`'2023'` to make lint behaviour predictable across ESLint updates.
 
 ### 4. `@typescript-eslint/no-unused-expressions` is disabled for test files `open`
 
-**Location:** Lines 46–51.
+**Location:** Line 48.
 
 ```javascript
 {
@@ -121,29 +105,29 @@ If type-aware rules are not planned, remove `parserOptions.project` to eliminate
 }
 ```
 
-Turning this rule off for test files removes the lint barrier that would catch no-op `expect(...).not.toBeNull` expressions (without call parentheses) and similar unused-expression mistakes. The no-op assertion in `packages/pwa/src/test/controls.test.ts` survived because the test-file override disables the rule that would have flagged it.
+Turning this rule off for test files removes the barrier that would catch no-op `expect(...).not.toBeNull` expressions (without call parentheses). Ticket [#544](https://github.com/wainwmr/spem-player/issues/544) was closed as tech debt under the bug-tightening cleanup ([#483](https://github.com/wainwmr/spem-player/issues/483) / Epic [#481](https://github.com/wainwmr/spem-player/issues/481)); the finding is captured here. Prefer keeping the rule on in test files with a targeted exemption over disabling it wholesale.
 
-**Recommended fix:** keep the rule on in test files, or use `allowTaggedTemplates` / `enforceForJSX` options if specific patterns need exemption. A targeted override is preferable to disabling the whole rule.
+### 5. Remove the dead monitor/scripts override block `open`
 
-**Tracked:** Ticket [#544](https://github.com/wainwmr/spem-player/issues/544) was closed as tech debt under the bug-tightening cleanup ([#483](https://github.com/wainwmr/spem-player/issues/483) / Epic [#481](https://github.com/wainwmr/spem-player/issues/481)); the finding is captured in this refactor item.
+**Location:** Lines 52-62.
+
+The block can never apply (wrong globs after the #599/#601 restructure, and out of `eslint .`-from-`packages/pwa` scope). Remove it. If monitor/scripts `.mjs` should be linted, that belongs in their own package config, not here — tracked separately as Investigation B / Item #521.
 
 ## Investigations
 
-### A. Build scripts excluded from linting `open`
+### A. Build scripts excluded from linting `resolved`
 
-`ignores` (lines 68-73, after #509) includes `packages/scores/build/`, excluding `buildScores.mjs` (relocated there by #474) from all lint coverage. This was added intentionally in commit 4c507ee ("fix: Add build/ to eslint ignores, clean up buildScores.mjs"). Given recent build-script tickets (#300-#303), the rationale may be stale. Re-evaluate whether `buildScores.mjs` should be linted after those tickets resolve.
+`ignores` includes `packages/scores/build/`, excluding `buildScores.mjs` from lint coverage. **Resolved 2026-06-13 (#509):** the `ignores` array was rewritten to honour `.gitignore` via `includeIgnoreFile`; the tracked `packages/scores/build/` is intentionally retained. Item [#131](https://github.com/wainwright1000/spem-tools/issues/131) is closed — the exclusion stands as the settled decision.
 
-**Resolved 2026-05-27:** Refactor. Rationale is stale. Tickets #301, #302, #303 have all closed; PR #336 rewrote the Python build scripts as
-JavaScript; `buildScores.mjs` and `postprocessSvg.mjs` have both gone
-through Vera gates. Force-linting confirms:
+### B. monitor package .mjs unlinted after the workspace restructure `open`
 
-```console
-$ npx eslint --no-warn-ignored build/buildScores.mjs build/postprocessSvg.mjs
-(exit 0; 0 errors, 0 warnings)
-```
+Item [#521](https://github.com/wainwright1000/spem-tools/issues/521) — monitor package .mjs unlinted after workspace restructure (#599/#601). After the restructure, `packages/monitor`'s four `.mjs` files have no lint config that reaches them (monitor has no config of its own; this file's override block targeting them is dead — see Tech Debt 5). Gather evidence (force-lint under a node env) and decide where monitor/scripts lint config should live.
 
-Both files are lint-clean. The exclusion is functionally unnecessary.
-**Update 2026-06-13 (#509):** #509 rewrote the `ignores` array to honour `.gitignore` via `includeIgnoreFile`, listing only the non-gitignored paths (`packages/scores/build/`, `tests-local/`, `probes/`, `.dependency-cruiser.cjs`). The relocated `packages/scores/build/` (tracked) is intentionally retained, so `buildScores.mjs` stays excluded. Item [#131](https://github.com/wainwright1000/spem-tools/issues/131) is **closed** — the exclusion stands as the settled decision, not a pending fix; the line and path references above predate #474/#509.
+## False Positives
+
+### A. W04 anti-pattern hit on `fileURLToPath` `resolved`
+
+The Windows anti-pattern screen flags `fileURLToPath(new URL('../../.gitignore', import.meta.url))` (lines 8, 10) under W04 (`fileURLToPath`/`file://` without drive-letter handling). This is a false positive: `fileURLToPath` is precisely the drive-letter-safe conversion — using it (rather than `.pathname` or string-slicing the `file://` URL) is the correct Windows pattern. The screen is deliberately mechanical; review clears it.
 
 ## Known / Yeah-We-Know
 
@@ -154,7 +138,5 @@ Regenerated by `audit-refactor-reports`.
 ### Previously tracked
 
 - [#509](https://github.com/wainwmr/spem-player/issues/509) — (closed — completed) packages/pwa/eslint.config.js: honour .gitignore via includeIgnoreFile
-- [#544](https://github.com/wainwmr/spem-player/issues/544) — (closed — not_planned) eslint: no-op expect guard disabled for test files. Closed as tech debt under #483 / Epic #481; captured in refactor item 4 above.
-
-- Kimi
+- [#544](https://github.com/wainwmr/spem-player/issues/544) — (closed — not_planned) eslint: no-op expect guard disabled for test files. Closed as tech debt under #483 / Epic #481; captured in Tech Debt 4 above.
 - Item [#131](https://github.com/wainwright1000/spem-tools/issues/131) — (closed — completed) Build scripts in build/ are excluded from ESLint
