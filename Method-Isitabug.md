@@ -118,12 +118,11 @@ reachability.
 If no existing tracker captures the finding, classify on the spot using the
 5-bucket taxonomy from `method-bug-hunt-4-classify.md`:
 
-- **Bug** — reproducible user-facing failure, reachability passed → outcome (2)
-  **New board ticket**, `Type=bug`.
+- **Bug** — reproducible user-facing failure, reachability passed → tentative
+  **Bug**; proceed to Step 7.
 
 - **Tooling bug** — a build / test / CI step **broken now** (not a latent
-  weakness that still passes) → outcome (2) **New board ticket**,
-  `Type=tooling bug, Area=Tooling`.
+  weakness that still passes) → tentative **Tooling bug**; proceed to Step 7.
 
 - **Refactor** — code-quality issue with no user-facing impact, or reachability
   failed → outcome (1) **Modify rr**. Add a new Refactor item.
@@ -133,20 +132,75 @@ If no existing tracker captures the finding, classify on the spot using the
 
 - **Genuinely uncertain after one pass** → outcome (5) **Defer**.
 
-Step 6 is where the evidence budget bites. If a one-pass read does not yield
-a confident classification, defer — do not guess. Defer is the fuzzy third
-prong, and it is itself a committed action: it files the deferred-decision item
-in 7.5 (with mandatory fields, refused if empty), it does not leave the finding
-open.
+Step 6 is where the evidence budget bites; Step 7 is where fix cost is weighed
+against harm. If a one-pass read does not yield a confident classification,
+defer — do not guess. Defer is the fuzzy third prong, and it is itself a
+committed action: it files the deferred-decision item in 8.5 (with mandatory
+fields, refused if empty), it does not leave the finding open.
 
-### Step 7: Execute the outcome
+### Step 7: Worth-it gate (Bug and Tooling bug only)
 
-#### 7.1 Modify rr
+Only findings classified as **Bug** or **Tooling bug** in Step 6 reach this
+gate. Refactors, False positives, and Defer outcomes skip it.
+
+Apply the fix-worthiness principles in `doc/CONTRIBUTING.md § Principles`.
+Weigh the cost of the fix (new abstraction, infrastructure, complexity,
+ongoing maintenance, build-minute impact, risk of forcing expensive rebuilds)
+against the harm of the bug (likelihood × severity). The `accepted:` reason
+must cite the principle that makes the cost disproportionate.
+
+<!-- BEGIN guard_defer_unclear_accept -->
+
+**Guard (b) — direct-accept only when the disproportion is obvious without
+designing the fix**
+
+- Direct-accept (`accepted: <reason>`) only when the harm is clearly low **and**
+  the fix cost is obviously disproportionate on its face, with no need to
+  design the fix.
+
+- If deciding worth-it requires scoping or designing the fix to know its cost,
+  do **not** accept it here. File it as a Bug or Tooling bug ticket and let
+  `specify` make the worth-it call once the fix cost is known.
+
+<!-- END guard_defer_unclear_accept -->
+
+#### Harm-floor — never accepted
+
+Regardless of fix cost, do **not** tag `accepted` if the defect involves:
+
+- data loss
+- security
+- crash on a common user path
+
+A harm-floor defect that looks expensive to fix is escalated to Andrew: file it
+as a Bug or Tooling bug ticket and flag it for Andrew's decision. This
+escalation is the one deliberate human touchpoint in the gate; all other
+worth-it verdicts are applied by the agent without a human round-trip.
+
+#### Worth-it verdicts
+
+- **Fix it** → proceed to Step 8 and execute as a **New board ticket** (8.2).
+- **Accept it** → execute as **Accept as known defect** (8.6): write the
+  finding into the `## Known / Yeah-We-Know` section of the rr with the tag
+  `accepted: <reason>`. The classification stays Bug or Tooling bug; only the
+  disposition changes.
+
+Example `accepted:` reason:
+
+```text
+accepted: The failure only surfaces on a legacy import path used once per
+release; the fix would introduce a new abstraction across the score parser.
+C3 — cost disproportionate to harm.
+```
+
+### Step 8: Execute the outcome
+
+#### 8.1 Modify rr
 
 Write directly to `wiki/refactor-<target>.md`.
 
 - New Refactor item — numbered list entry, file + line, short imperative
-description, optional fix sketch. Number as `max(existing) + 1`.
+  description, optional fix sketch. Number as `max(existing) + 1`.
 
 - False positive — brief annotation so future scans do not re-flag.
 - Refinement — edit in place; append `(Updated YYYY-MM-DD: …)` if substantial.
@@ -155,7 +209,7 @@ description, optional fix sketch. Number as `max(existing) + 1`.
 Commit + push the wiki change in the same step the caller commits its own
 artifacts. No separate `isitabug` commit.
 
-#### 7.2 New board ticket
+#### 8.2 New board ticket
 
 File via `python scripts/ticket.py "<title>" --type tooling bug --body <body>`.
 Use the `Specification-Template-XS-S` or `Specification-Template-M-L` template.
@@ -166,20 +220,20 @@ Commit + push the rr update in the same step.
 
 Return the ticket number in the outcome line.
 
-#### 7.3 Comment on existing ticket
+#### 8.3 Comment on existing ticket
 
 Add a comment via `gh issue comment <N> --repo wainwmr/spem-player --body-file
 <path>`. The comment adds new evidence, not restatement. Sign as the agent.
 
 No rr modification needed.
 
-#### 7.4 Nothing-matched
+#### 8.4 Nothing-matched
 
 Return the pointer to the existing tracker. No modifications.
 
 Optionally close a stale Workbench item that should have been resolved already.
 
-#### 7.5 Defer
+#### 8.5 Defer
 
 File a deferred-decision Workbench item with these mandatory body fields:
 
@@ -203,6 +257,19 @@ Subtype routing:
 Both are resolved later by `investigate`, which calls `isitabug` with
 additional evidence.
 
+#### 8.6 Accept as known defect
+
+Write the accepted finding into the `## Known / Yeah-We-Know` section of
+`wiki/refactor-<target>.md`. Keep the original classification (Bug or Tooling
+bug) visible and append the `accepted: <reason>` tag. The reason is a one-to-
+two-sentence cost/benefit that cites the principle invoked from
+`doc/CONTRIBUTING.md § Principles`.
+
+If the section does not exist, create it at the end of the report.
+
+Commit + push the wiki change in the same step the caller commits its own
+artifacts.
+
 ## Return to caller
 
 End every call with one line:
@@ -218,5 +285,6 @@ Examples:
 - `isitabug(src/ts/MusicScore.ts:136): new-ticket — filed #412`
 - `isitabug(src/ts/MusicCanvas.ts:574): comment-existing — added evidence to #316`
 - `isitabug(src/ts/MusicCanvas.ts:574): defer — filed WB #NNN (Spem/check)`
+- `isitabug(src/ts/MusicScore.ts:136): accept-known — tagged accepted:<reason> in rr Known section`
 
 The caller records this line as the finding's Resolution.

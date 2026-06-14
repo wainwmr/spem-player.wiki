@@ -30,9 +30,12 @@ For each finding from the analyse step:
    not call `isitabug`.
 
 2. Call `isitabug` with the finding's target file, summary, and analysis
-   pointer.
+   pointer. For findings classified as Bug or Tooling bug, `isitabug` runs the
+   worth-it gate (`method-isitabug.md` Step 7). The gate either keeps the
+   `new-ticket` outcome or replaces it with `accept-known`
+   (`accepted: <reason>` in the rr's `Known / Yeah-We-Know` section).
 
-3. Record the outcome line (`isitabug(<target>): <outcome> — <pointer>`).
+3. Record the final outcome line (`isitabug(<target>): <outcome> — <pointer>`).
 
 **Every finding reaches an outcome line — none is left as a bare verdict.** The
 soft buckets are where threads dangle: a Refactor routes to the rr, an
@@ -56,6 +59,7 @@ Count by outcome for the HANDOVER Findings block:
 
 - **Bugs** — `new-ticket` with `Type=bug`
 - **Tooling bugs** — `new-ticket` with `Type=tooling bug, Area=Tooling`
+- **Accepted defects** — `accept-known` (`accepted: <reason>` in rr Known section)
 - **Refactor items** — `modify-rr` (Refactor section)
 - **Investigations** — `defer` (`subtype=check`)
 - **False positives** — discarded in step 1, or `modify-rr` (False
