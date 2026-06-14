@@ -11,7 +11,7 @@
 - Investigations: 2
 - False Positives: 1
 - Dispositions: open 6, fixed 0, accepted 0, resolved 2
-- Bugs filed: TBD
+- Bugs filed: 0
 - Audited: 2026-06-14
 
 ## File-level summary
