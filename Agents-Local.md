@@ -1406,6 +1406,14 @@ Locations, ranked:
 Rule of thumb: **scratch goes in `temp/`** (per-worktree, no lock); the shared
 tooling dirs are one copy for every agent — claim the lock to edit them.
 
+#### Commit your own bulk wiki edits before yielding
+
+After a multi-file or bulk wiki edit (a migration, a batch report change),
+commit and push it under your own workspace lock before releasing. Never
+leave a bulk wiki change uncommitted on the shared tree: a peer's
+`update_wiki` run can sweep it into an unrelated commit, or its
+rebase-on-push can choke on the dirty tree (#520).
+
 #### Only one-shot commands inside `work` and `redo-pr`
 
 Long-running processes are invisible to the lock. They keep running
@@ -1733,6 +1741,17 @@ Audit a method file or helper script (and its ecosystem) for bugs,
 inconsistencies, gaps, tone drift, and stale documentation. Fix immediate
 issues; file the rest. The target is a steer, not a scope limit; cluster
 discovery expands it. See `tests-local/method-scrutinise.md`.
+
+```text
+audit <agent> <ticket | item | named-run>
+```
+
+Review how an agent performed on a run by reading its session, then report
+what it did well and where the system (method, process, tooling) let it down.
+The auditor must be a different agent from the one audited; the audit is
+read-only, and findings are routed (`fixnow` / `ticket` / Workbench).
+Counterpart to `scrutinise` (which audits a file or tool). See
+`tests-local/method-audit.md`.
 
 ```text
 audit-refactor-reports
