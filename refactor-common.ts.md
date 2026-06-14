@@ -7,8 +7,11 @@
 
 ## Summary
 
-- Refactor items: 18
-- Investigation items: 4
+- Defects: 0
+- Tech Debt: 18
+- Investigations: 4
+- False Positives: 0
+- Dispositions: open 22, fixed 0, accepted 0, resolved 0
 - Bugs filed: 0
 - Audited: 2026-05-10
 
@@ -94,9 +97,13 @@ specific bar.
 - Type exports (`State`, `Position`, `Colors`) — Imported by almost every module
 in `packages/pwa/src/ts/`.
 
-## Refactor items
+## Defects
 
-### 1. `toNum()` uses truthy check on `max`
+None identified.
+
+## Tech Debt
+
+### 1. `toNum()` uses truthy check on `max` `open`
 
 **Status:** unresolved — fix never applied. Tracked as Item [#157](https://github.com/wainwright1000/spem-tools/issues/157).
 
@@ -111,7 +118,7 @@ merged; line 119 still carries the original truthy check (last changed
 production configuration. Downgraded from Bug candidate to Refactor; thread is
 dead unless the configuration changes.
 
-### 2. `toNum()` does not validate negative `max`
+### 2. `toNum()` does not validate negative `max` `open`
 
 **Location:** Line 90.
 
@@ -119,7 +126,7 @@ If `max` is negative, `Math.min(Math.max(0, nums), negative)` returns the
 negative value, which is nonsensical for a clamp upper bound. Add `max >= 0`
 validation or clamp `max` itself to `0`.
 
-### 3. `toNum()` silently returns `NaN` for invalid strings
+### 3. `toNum()` silently returns `NaN` for invalid strings `open`
 
 **Location:** Line 89.
 
@@ -127,7 +134,7 @@ validation or clamp `max` itself to `0`.
 returns `NaN`. Callers receive `NaN` with no feedback. Consider adding an
 explicit check and throwing a `RangeError` for non-numeric input.
 
-### 4. `HDSQTIME` rounding hack is undocumented and ALC-hardcoded
+### 4. `HDSQTIME` rounding hack is undocumented and ALC-hardcoded `open`
 
 **Location:** Lines 79-82.
 
@@ -151,7 +158,7 @@ recording's tempo (see also Item [#130](https://github.com/wainwright1000/spem-t
 on the ALC-hardcoding angle). The "replace with Math.round" option is closed
 by the investigation of Item [#47](https://github.com/wainwright1000/spem-tools/issues/47).
 
-### 5. `colors()` default colours contain trailing semicolons
+### 5. `colors()` default colours contain trailing semicolons `open`
 
 **Location:** Lines 45-50.
 
@@ -161,7 +168,7 @@ is inconsistent. Canvas `fillStyle` and SVG `style.fill` may tolerate the
 semicolon, but it is technically invalid as a colour value. Remove the
 semicolons to match the loaded-colour format.
 
-### 6. `colors()` default colours incomplete
+### 6. `colors()` default colours incomplete `open`
 
 **Location:** Lines 45-50.
 
@@ -169,7 +176,7 @@ The default `choir` array has only one hue (`[360]`), but the app expects 8. If
 CSS custom properties are missing (e.g. in tests or early page load),
 `colors().choir[c]` returns `undefined` for `c > 0`.
 
-### 7. `colors()` reads a fixed number of hues
+### 7. `colors()` reads a fixed number of hues `open`
 
 **Location:** Lines 64-73.
 
@@ -177,7 +184,7 @@ The function manually reads 8 CSS custom properties (`--color-c1` through
 `--color-c8`). This is brittle if the number of choirs changes. Use a loop based
 on `config.choirs`.
 
-### 8. `getBarFromTime` / `getTimeFromBar` access out-of-bounds array index — RESOLVED
+### 8. `getBarFromTime` / `getTimeFromBar` access out-of-bounds array index — RESOLVED `open`
 
 **Location:** Lines 96 and 111.
 
@@ -185,7 +192,7 @@ on `config.choirs`.
 
 Cross-references: ticket [#368](https://github.com/wainwmr/spem-player/issues/368) (NaN semantics follow-up) and [#369](https://github.com/wainwmr/spem-player/issues/369) (type narrowing follow-up) carry the remaining design questions surfaced during the Vera gate on #104. Items 15–17 below are the deferred follow-ups from the same Vera cycle.
 
-### 9. `colors()` uses `var` instead of `let`
+### 9. `colors()` uses `var` instead of `let` `open`
 
 **Location:** Lines 51 and 55.
 
@@ -197,7 +204,7 @@ var style = getComputedStyle(document.body);
 The rest of the project uses `let` and `const`. These should be updated for
 consistency.
 
-### 10. `Config` type is unused and incorrect
+### 10. `Config` type is unused and incorrect `open`
 
 **Location:** Lines 35-42.
 
@@ -216,7 +223,7 @@ refactor-json.md item B). The type remains in code (lines 53–60) as of
 **Recommended fix:** remove the unused type, or update it to match the actual
 `config.ts` export shape.
 
-### 11. `colors()` silently produces `NaN` for missing CSS hue properties
+### 11. `colors()` silently produces `NaN` for missing CSS hue properties `open`
 
 **Location:** Lines 64-77 (the live CSS-present branch).
 
@@ -232,7 +239,7 @@ substitute the matching `config.choirHues[i]` value, or `logError` and return
 `defaultColors` for the whole call. Surfaced by Vera 101-03 during the #101
 gate; the runtime hazard is pre-existing.
 
-### 12. `defaultColors` fallback path tested in jsdom may not match the production fallback
+### 12. `defaultColors` fallback path tested in jsdom may not match the production fallback `open`
 
 **Location:** Lines 50-55, exercised by the fallback test at
 `packages/pwa/src/test/common.test.ts:137-148`.
@@ -249,7 +256,7 @@ inherit values from `<html>` or a partially-loaded sheet, so the production
 the realistic partial-load case (`--color-background` present but `--color-cN`
 missing) so at least the partial-CSS path is covered. Surfaced by Vera 101-05.
 
-### 13. `Colors.choir` should be `readonly number[]` (or a fixed-length tuple)
+### 13. `Colors.choir` should be `readonly number[]` (or a fixed-length tuple) `open`
 
 **Location:** Line 32.
 
@@ -260,7 +267,7 @@ number, number, number, number, number, number, number]`) would additionally
 let TypeScript check the 8-element literal in the CSS-present branch
 (lines 68-77). Surfaced by Vera 101-08.
 
-### 14. `Colors.choir` field comment under-specifies the contract
+### 14. `Colors.choir` field comment under-specifies the contract `open`
 
 **Location:** Line 32.
 
@@ -274,7 +281,7 @@ type itself does not communicate them.
 `// HSL hue (0-360) per choir; index matches choirs[*].`. Surfaced by Vera
 101-13.
 
-### 15. Empty `bartime[v]` / `barno[v]` arrays propagate `undefined`
+### 15. Empty `bartime[v]` / `barno[v]` arrays propagate `undefined` `open`
 
 The module-load length-check (added in #104) only verifies that the two
 arrays have equal length. Equal lengths of zero pass. `getBarFromTime`
@@ -284,7 +291,7 @@ unconditionally, both yielding `undefined`, and the post-#104 trailing
 the module-load guard to require length `>= 2` (the tempo formula needs
 at least two anchor points). Surfaced by Vera 104-08.
 
-### 16. Invalid `v` parameter throws opaque `TypeError` far from caller
+### 16. Invalid `v` parameter throws opaque `TypeError` far from caller `open`
 
 `config.bartime[v]` returns `undefined` for any `v` outside `0..1`; the
 subsequent `.length` read throws `TypeError: Cannot read properties of
@@ -295,7 +302,7 @@ The right fix is to narrow `v: number` to `v: 0 | 1` (tracked as Vera
 which makes the failure mode unrepresentable. Surfaced by Vera 104-09;
 duplicates 104-10 at the type-system level.
 
-### 17. Missing `TempoMap` pair type
+### 17. Missing `TempoMap` pair type `open`
 
 `config.bartime[v]` and `config.barno[v]` always travel together, have a
 same-length invariant enforced at module load, and are indexed in
@@ -307,7 +314,7 @@ into `config` by index. The module-load `throw` is a runtime patch over
 a structural weakness. Surfaced by Vera 104-11; pairs with 104-10 if
 done as a single typing pass.
 
-### 18. `toNum` rounding-semantic regression test missing
+### 18. `toNum` rounding-semantic regression test missing `open`
 
 Surfaced by investigation of Item [#47](https://github.com/wainwright1000/spem-tools/issues/47).
 The test suite (`packages/pwa/src/test/common.test.ts`) covers integer inputs and the
@@ -329,9 +336,9 @@ expect(toNum(0.057, true)).toBe(0);
 expect(toNum(0.943, true)).toBe(1);
 ```
 
-## Investigation items
+## Investigations
 
-### A. Does `HDSQTIME` correctly handle all rounding scenarios?
+### A. Does `HDSQTIME` correctly handle all rounding scenarios? `open`
 
 **Investigation document:**
 `scripts/investigations/common.ts-does-hdsqtime-correctly-handle-all-rounding-scenarios.md`
@@ -350,7 +357,7 @@ arrow-key stepping after alt-arrow fine-step (`packages/pwa/index.ts:320,327`) r
 `current.bar = N + 0.5`. The hack cannot be removed. Refactor item 4 updated;
 regression test gap captured as Refactor item 18. No board ticket filed.
 
-### B. What happens when `config.choirs` changes?
+### B. What happens when `config.choirs` changes? `open`
 
 **Investigation document:**
 `scripts/investigations/common.ts-what-happens-when-configchoirs-changes.md`
@@ -366,7 +373,7 @@ ever expected to vary.
 `config.choirs` is not expected to vary. The hardcoding in `colors()` matches
 the fixed reality.
 
-### C. Are `bartime` and `barno` arrays guaranteed to be the same length?
+### C. Are `bartime` and `barno` arrays guaranteed to be the same length? `open`
 
 **Investigation document:**
 `scripts/investigations/common.ts-are-bartime-and-barno-arrays-guaranteed-to-be-the-same-lengt.md`
@@ -383,7 +390,7 @@ check at `common.ts:110` that throws if `bartime[v].length !== config.barno[v].l
 The app fails fast at import time on mismatched arrays. The related zero-length
 edge case is tracked as Refactor item 15 above.
 
-### D. `toNum()` without max allows negative bar values to propagate
+### D. `toNum()` without max allows negative bar values to propagate `open`
 
 **Workbench item:** [#125](https://github.com/wainwright1000/spem-tools/issues/125)
 (status: resolved — not a distinct bug)
@@ -403,7 +410,13 @@ underflow enabled by missing clamping in `MusicElement.ts` — but the user-visi
 symptom is the same wrap-around. Fix belongs in #61 or by adding a default
 `max` guard to `toNum()`.
 
-## Already tracked
+## Known / Yeah-We-Know
+
+Regenerated by `audit-refactor-reports`.
+
+## Resolved
+
+### Previously tracked
 
 - **[#176](https://github.com/wainwmr/spem-player/issues/176)** — `getBarFromTime`
 and `getTimeFromBar` return `0` at final boundary, breaking audio sync at end of

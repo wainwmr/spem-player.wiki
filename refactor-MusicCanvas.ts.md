@@ -6,8 +6,11 @@
 
 ## Summary
 
-- Refactor items: 17
-- Investigation items: 7
+- Defects: 0
+- Tech Debt: 17
+- Investigations: 7
+- False Positives: 0
+- Dispositions: open 24, fixed 0, accepted 0, resolved 0
 - Bugs filed: 3
 - Audited: 2026-05-23
 
@@ -172,34 +175,38 @@ Import sites:
     (line 577) computes a numeric part index. Mobile users cannot select
     individual parts via the canvas.
 
-## Refactor items
+## Defects
 
-1. Add duplicate-loop guard to `play()` (mirror `MusicControls.ts` `#isLooping`
+None identified.
+
+## Tech Debt
+
+1. Add duplicate-loop guard to `play()` (mirror `MusicControls.ts` `#isLooping` `open`
    pattern)
 
-2. Store bound listener references so `disconnectedCallback` can remove them
+2. Store bound listener references so `disconnectedCallback` can remove them `open`
    (or use arrow function properties like `#preventVerticalScroll`)
 
-3. Remove `console.log` from `canvas.test.ts`
+3. Remove `console.log` from `canvas.test.ts` `open`
 
-4. Replace `var canvas` with `let canvas` in `canvas.test.ts`
+4. Replace `var canvas` with `let canvas` in `canvas.test.ts` `open`
 
-5. Replace `self` closure in `play()` with an arrow function
+5. Replace `self` closure in `play()` with an arrow function `open`
 
-6. `#moveToPosition()` should call typed setters instead of direct assignment
+6. `#moveToPosition()` should call typed setters instead of direct assignment `open`
    to ensure validation and consistent event dispatch
 
-7. `#calculateCanvasSize()` (line 243) and `#drawSelectionHighlight()` (line
+7. `#calculateCanvasSize()` (line 243) and `#drawSelectionHighlight()` (line `open`
    424) should use `this.barCount` instead of the hardcoded literal `140`
 
-8. `config.choirs[0]` appears 6 times in this file (lines 214, 245, 346, 441,
+8. `config.choirs[0]` appears 6 times in this file (lines 214, 245, 346, 441, `open`
    619, 669);
    evaluate whether all should use `config.choirs[this.recording]` instead
 
-9. `draw()` should use instance `this.ranges` and `this.dict` instead of
+9. `draw()` should use instance `this.ranges` and `this.dict` instead of `open`
    global `ranges` and `dict` for consistency
 
-10. **Make disconnect/reconnect symmetric.** Surfaced by investigation of Item
+10. **Make disconnect/reconnect symmetric.** Surfaced by investigation of Item `open`
     [#128](https://github.com/wainwright1000/spem-tools/issues/128). On
     reconnect, `disconnectedCallback` has removed the `wheel` listener and
     cancelled the shimmer loop, but `#init()`'s early return at line 134
@@ -217,7 +224,7 @@ Import sites:
     listener references) — both have to be solved together to make
     disconnect actually clean.
 
-11. **Introduce `DerivedPosition` type for `#getMousePos` and `#getTouchPos`.**
+11. **Introduce `DerivedPosition` type for `#getMousePos` and `#getTouchPos`.** `open`
     After #327 merges, both methods will return numeric `part` values (never `"all"`).
     Their return type is currently the wide `Position` with `part: "all" | number`.
     Introduce `DerivedPosition = Position & { part: number }` in `packages/pwa/src/ts/common.ts`
@@ -227,7 +234,7 @@ Import sites:
     `andrew/327-touch-part-selection`). Item
     [#295](https://github.com/wainwright1000/spem-tools/issues/295).
 
-12. Add boundary and padding tests for `#getTouchPos` in `canvas.test.ts`.
+12. Add boundary and padding tests for `#getTouchPos` in `canvas.test.ts`. `open`
     Upper-edge clamp (`clientY >= height`), top-padding region
     (`clientY < canvasPadding`), and multi-touch (`changedTouches` with 2+
     entries) are untested. The production math is correct (clamping ensures
@@ -235,27 +242,27 @@ Import sites:
     future refactors. Item
     [#296](https://github.com/wainwright1000/spem-tools/issues/296).
 
-13. **Make timing state `#`-private (Vera 554-04).** `playLoopId`/`shimmerLoopId`
+13. **Make timing state `#`-private (Vera 554-04).** `playLoopId`/`shimmerLoopId` `open`
     and the `fpsFrameCount`/`fpsLastTime`/`fpsValue` trio are public mutable
     timing state with only private consumers — the same pattern as the deleted
     `oldTimeStamp`. Make them `#`-private.
 
-14. **Touch handlers draw unconditionally during playback (Vera 554-21).** The
+14. **Touch handlers draw unconditionally during playback (Vera 554-21).** The `open`
     touch handlers draw on every gesture even while the play loop is already
     rendering every frame — a per-gesture duplicate of the redundant-draw class
     that the `setBar` guard removed in #554.
 
-15. **Connectedness check after `connectedCallback`'s await (Vera 554-24).** Add
+15. **Connectedness check after `connectedCallback`'s await (Vera 554-24).** Add `open`
     `if (!this.isConnected) return;` after the await so the detached-element loop
     revival is fixed for the play **and** shimmer restart branches together.
 
-16. **Restart the shimmer loop on reconnect-while-playing (Vera 554-25, TDA
+16. **Restart the shimmer loop on reconnect-while-playing (Vera 554-25, TDA `open`
     variant).** The shimmer loop is not restarted on reconnect while playing, so
     reconnect-then-pause leaves no draw loop (cosmetic: false-relation breathing
     freezes). Consider "connected implies shimmer loop live": drop `!playing`
     from the start guard, since the callback is already playing-aware.
 
-17. **Scale Y padding consistently in canvas coordinate helpers.** `#getMousePos`
+17. **Scale Y padding consistently in canvas coordinate helpers.** `#getMousePos` `open`
     (lines 620-622) and `#getTouchPos` (lines 669-672) clamp the Y coordinate
     using the unscaled internal `this.canvasPadding` (5 px) for both lower and
     upper bounds, while the X coordinate uses `cssPadding`, which is scaled to
@@ -266,9 +273,9 @@ Import sites:
     Align Y with X: compute `cssPaddingY = this.canvasPadding * (rect.height /
     this.canvas.height)` and use it for both clamp bounds and the denominator.
 
-## Investigation items
+## Investigations
 
-1. Is the `#init()` early return (`if (this.canvas != null) return;`) the root
+1. Is the `#init()` early return (`if (this.canvas != null) return;`) the root `open`
    cause of Item #128 async reconnect race? If the element is reconnected
    after disconnection, the old canvas and stale listeners may still be
    present.
@@ -286,7 +293,7 @@ Import sites:
    `<music-canvas>`. Fix captured as Refactor item 11. Tracked as Item
    [#128](https://github.com/wainwright1000/spem-tools/issues/128).
 
-2. Why does `MusicControls.ts` have `#isLooping` guard but `MusicCanvas.ts`
+2. Why does `MusicControls.ts` have `#isLooping` guard but `MusicCanvas.ts` `open`
    `play()` does not? Is this an oversight or intentional?
 
    **Resolved 2026-05-28:** Refactor. Duplicate loops are possible when `play()`
@@ -300,7 +307,7 @@ Import sites:
    A guard should still be added for defensive consistency. Tracked as board
    ticket [#245](https://github.com/wainwmr/spem-player/issues/245).
 
-3. Does `#moveToPosition()` cause observable state desync? Direct assignment
+3. Does `#moveToPosition()` cause observable state desync? Direct assignment `open`
    skips `toNum` clamping and event dispatch, but the values from
    `#getMousePos()` / `#getTouchPos()` are already clamped to the drawable
    area.
@@ -333,14 +340,14 @@ Import sites:
      (<=10px tall or ~0px wide), which was investigated separately in
    Item [#142](https://github.com/wainwright1000/spem-tools/issues/142).
 
-4. `seek()` uses `notesByQuant` (sparse, integer-bar only) instead of
+4. `seek()` uses `notesByQuant` (sparse, integer-bar only) instead of `open`
    `ranges` for finding section boundaries. The `ranges` Map is the correct
    data source for this operation, per Architecture-Canvas. Notes starting at
    fractional bar positions are missed because `notesByQuant` is keyed to
    integer quant positions only. **Unresolved:** still uses `notesByQuant`
    as of commit 8243cfd.
 
-5. `getTouchPos` accesses `e.targetTouches[0]` without checking `length`.
+5. `getTouchPos` accesses `e.targetTouches[0]` without checking `length`. `open`
    If a touch is cancelled or interrupted, this throws a TypeError.
    Confirmed by probe `probe-musiccanvas-empty-touches.cjs`.
 
@@ -350,7 +357,7 @@ Import sites:
    2026-05-30): `changedTouches[0]` replaces `targetTouches[0]`, which the
    W3C spec guarantees is non-empty in a `touchend` handler.
 
-6. **Vera-deferred defensive hardening cluster (re #388).**
+6. **Vera-deferred defensive hardening cluster (re #388).** `open`
    Six pre-existing concerns surfaced during the Vera gate on [#388](https://github.com/wainwmr/spem-player/issues/388):
    - No global error handler in `packages/pwa/index.ts` (Refactor).
    - `fireEvent` swallows listener exceptions (Refactor).
@@ -360,7 +367,7 @@ Import sites:
    - `preventDefault()` called before `#getTouchPos`, suppressing scroll even if the getter throws (Refactor).
    **Resolved 2026-05-30:** Mixed. Four Refactor items, one False positive, all with no current user-visible impact. Best addressed in a coordinated session touching MusicCanvas + MusicElement + packages/pwa/index.ts together. Item [#290](https://github.com/wainwright1000/spem-tools/issues/290).
 
-7. Extend canvas touch coverage — boundary, padding, multi-touch (re #327).
+7. Extend canvas touch coverage — boundary, padding, multi-touch (re #327). `open`
    Item [#296](https://github.com/wainwright1000/spem-tools/issues/296).
 
    **Resolved 2026-05-30:** Refactor. Three test gaps are real:
@@ -376,7 +383,13 @@ Import sites:
    and has not been rebased since #388/#406 merged; it must be rebased
    before publish to preserve the `changedTouches[0]` fix.
 
-## Already tracked
+## Known / Yeah-We-Know
+
+Regenerated by `audit-refactor-reports`.
+
+## Resolved
+
+### Previously tracked
 
 - **[#298](https://github.com/wainwmr/spem-player/issues/298)** — Centre
   playhead on current note. Fixed in PR [#342](https://github.com/wainwmr/spem-player/pull/342); `#drawBarHighlight` now draws the vertical playhead at `(bar + 0.5) * barWidth` rather than the leading edge.

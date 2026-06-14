@@ -6,8 +6,11 @@
 
 ## Summary
 
-- Refactor items: 10
-- Investigation items: 1
+- Defects: 0
+- Tech Debt: 10
+- Investigations: 1
+- False Positives: 0
+- Dispositions: open 11, fixed 0, accepted 0, resolved 0
 - Bugs filed: 1
 - Audited: 2026-05-18
 
@@ -72,9 +75,13 @@ No markers, no console output, no commented-out code.
 
 None. No lint errors, no TypeScript errors.
 
-## Refactor items
+## Defects
 
-### 1. No-op assertion in `handleAudioStarted`
+None identified.
+
+## Tech Debt
+
+### 1. No-op assertion in `handleAudioStarted` `open`
 
 **Location:** Line 123.
 
@@ -86,7 +93,7 @@ Missing call parentheses `()`. The expression evaluates the function reference, 
 
 **Recommended fix:** add parentheses: `expect(...).not.toBeNull()`. **Fixed in [#541](https://github.com/wainwmr/spem-player/issues/541)** — parentheses added; the assertion now genuinely checks `detail`.
 
-### 2. `waitForEvent` uses module-level mutable globals
+### 2. `waitForEvent` uses module-level mutable globals `open`
 
 **Location:** Lines 5–8 and 11–35.
 
@@ -94,7 +101,7 @@ Missing call parentheses `()`. The expression evaluates the function reference, 
 
 **Recommended fix:** pass expected values through closure or return a structured object from `waitForEvent`, eliminating the globals.
 
-### 3. `matchesWildcard` should live in shared helpers
+### 3. `matchesWildcard` should live in shared helpers `open`
 
 **Location:** Lines 37–40.
 
@@ -102,7 +109,7 @@ This utility is defined locally in the test file. `waitForEvent` was extracted t
 
 **Recommended fix:** extract to `packages/pwa/src/test/helpers.ts` alongside `waitForEvent`.
 
-### 4. `getMP3filename` test uses wildcard matching
+### 4. `getMP3filename` test uses wildcard matching `open`
 
 **Location:** Lines 315–325.
 
@@ -110,7 +117,7 @@ The test asserts `/audio/*/default.mp3` and `/audio/*/Choir 3-Bass.mp3` using `m
 
 **Recommended fix:** assert the exact expected string using `config.audio_prefix` and `config.recording` values.
 
-### 5. Missing `max` attribute assertion on bar input
+### 5. Missing `max` attribute assertion on bar input `open`
 
 **Location:** Line 98.
 
@@ -118,7 +125,7 @@ The test checks `min="0"` but never checks `max`. The actual `max` is set from `
 
 **Recommended fix:** add an assertion for the `max` attribute value.
 
-### 6. No test for `setRecording()`
+### 6. No test for `setRecording()` `open`
 
 **Location:** `MusicControls.ts`, lines 290–294.
 
@@ -126,7 +133,7 @@ Changing the recording attribute is untested. This method seeks the audio to the
 
 **Recommended fix:** add a test that sets `recording`, verifies the audio source changes, and checks that playback continues.
 
-### 7. No test for `barinput.value` update during playback
+### 7. No test for `barinput.value` update during playback `open`
 
 **Location:** `MusicControls.ts`, line 257.
 
@@ -134,7 +141,7 @@ During the rAF loop, if the current bar differs from the input field value, the 
 
 **Recommended fix:** in the rAF test, set `barinput.value` to a different bar before running the captured callback, then assert it updates.
 
-### 8. No test for recording dropdown UI changes
+### 8. No test for recording dropdown UI changes `open`
 
 **Location:** General.
 
@@ -142,7 +149,7 @@ The test covers choir, part, and bar dropdown changes but not recording selectio
 
 **Recommended fix:** add a test that changes the recording select and verifies the `music-controls-changed` event fires with the correct recording.
 
-### 9. Event-helper tidy-ups (Vera gate finding 541-03, cycle 1)
+### 9. Event-helper tidy-ups (Vera gate finding 541-03, cycle 1) `open`
 
 **Location:** `handleAudioStarted` (~line 146), `handleChange` (~line 247), `packages/pwa/src/test/helpers.ts` `waitForEvent`.
 
@@ -150,7 +157,7 @@ Pre-existing, none load-bearing: (a) the `new Promise((resolve, reject) => { try
 
 **Recommended fix:** (a), (b) and (d) are largely subsumed by item 2's closure-based redesign (Item [#270](https://github.com/wainwright1000/spem-tools/issues/270)); fold (c) in if that redesign lands. No tickets — Refactor bucket.
 
-### 10. Falsy-zero guards in `handleChange` skip assertions when the expected value is 0
+### 10. Falsy-zero guards in `handleChange` skip assertions when the expected value is 0 `open`
 
 **Location:** Lines 254–256.
 
@@ -166,9 +173,9 @@ The `if` guards treat `0` as falsy, so assertions for `choir === 0`, `part === 0
 
 **Tracked:** Ticket [#545](https://github.com/wainwmr/spem-player/issues/545) was closed as tech debt under the bug-tightening cleanup ([#483](https://github.com/wainwmr/spem-player/issues/483) / Epic [#481](https://github.com/wainwmr/spem-player/issues/481)); the finding is captured in this refactor item.
 
-## Investigation items
+## Investigations
 
-### I1. Bar input `max` attribute may reflect barCount off-by-one
+### I1. Bar input `max` attribute may reflect barCount off-by-one `open`
 
 **Location:** `MusicControls.ts`, line 110.
 
@@ -178,7 +185,13 @@ The bar input `max` is set to `String(barCount)`. If `barCount` is 138 (as `lily
 
 **Related Workbench item:** #121 (Bar input clamps to 137 but bar 139 is valid).
 
-## Already tracked
+## Known / Yeah-We-Know
+
+Regenerated by `audit-refactor-reports`.
+
+## Resolved
+
+### Previously tracked
 
 - [#115](https://github.com/wainwmr/spem-player/issues/115) — (closed — completed) Extract duplicated `waitForEvent` test helper to `packages/pwa/src/test/helpers.ts`. Fixed in PR [#343](https://github.com/wainwmr/spem-player/pull/343).
 - Item [#121](https://github.com/wainwright1000/spem-tools/issues/121) — (closed — completed) Bar input clamps to 137 but bar 139 is valid (Workbench).

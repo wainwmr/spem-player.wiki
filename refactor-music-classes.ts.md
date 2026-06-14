@@ -18,8 +18,11 @@
 
 ## Summary
 
-- Refactor items: 7
-- Investigation items: 2
+- Defects: 0
+- Tech Debt: 7
+- Investigations: 2
+- False Positives: 0
+- Dispositions: open 9, fixed 0, accepted 0, resolved 0
 - Bugs filed: 0
 - Audited: 2026-06-11
 
@@ -72,9 +75,13 @@ Uncovered: line 68 (`Component.toString()` returning `"huh"`).
 
 No TypeScript errors (`tsc --noEmit` clean). ESLint clean.
 
-## 7. Refactor items
+## Defects
 
-### 1. Loose equality in `Duration` constructor
+None identified.
+
+## 7. Tech Debt
+
+### 1. Loose equality in `Duration` constructor `open`
 
 **Location:** Lines 46 and 49.
 
@@ -89,7 +96,7 @@ Use strict equality (`!==`). The `dotted` parameter has a default of `""`, so th
 
 **Refactor (surfaced again at the #170 Vera gate, out of scope for #170):** beyond the equality style, the `!= undefined` guards are themselves dead, because both `dotted` and `multiplier` are defaulted and are never `undefined` on any real call. The conditions therefore reduce to `this.dotted.length > 0` and `multiplier !== 1`; drop the redundant `!= undefined` conjuncts.
 
-### 2. Loose equality in `Duration.toString`
+### 2. Loose equality in `Duration.toString` `open`
 
 **Location:** Line 57.
 
@@ -101,7 +108,7 @@ Use strict equality (`!== 1`).
 
 **Verdict 2026-06-11:** dead thread. `this.multiplier` is always a number in production, so `!= 1` and `!== 1` are equivalent on reachable input.
 
-### 3. Loose equality in `Note.toString`
+### 3. Loose equality in `Note.toString` `open`
 
 **Location:** Lines 105, 106, 108.
 
@@ -120,7 +127,7 @@ Refactor to an explicit, intentional guard that cannot be broken by a mechanical
 
 This path is cold (`toString` is used only in tests and debug output) and the null case is not covered by tests, so the guard must be self-documenting.
 
-### 4. Redundant `duration` assignment in `Note` and `Rest`
+### 4. Redundant `duration` assignment in `Note` and `Rest` `open`
 
 **Location:** Lines 98 and 118.
 
@@ -136,7 +143,7 @@ this.duration = duration;  // redundant
 
 Remove the redundant assignments.
 
-### 5. `Component.toString()` placeholder
+### 5. `Component.toString()` placeholder `open`
 
 **Location:** Lines 67--69.
 
@@ -148,7 +155,7 @@ toString() {
 
 The base class returns an unhelpful placeholder. Consider making `toString` abstract or returning the class name. This line is uncovered by tests.
 
-### 6. `Duration` default case silently accepts invalid durations
+### 6. `Duration` default case silently accepts invalid durations `open`
 
 **Location:** Lines 42--44.
 
@@ -164,7 +171,7 @@ An unknown duration string produces `sfths = 0`, which would break timing calcul
 
 **Fixed in #170 (2026-06-12):** the `default` case now throws `Unknown duration: ${this.duration}` instead of silently setting `sfths = 0`. Grammar/switch parity is now guarded at CI by `packages/pwa/src/test/grammar-consistency.test.ts`, so a future grammar value with no switch arm fails the build rather than slipping through to the (previously silent) default.
 
-### 7. `Duration` constructor parameter types are implicit
+### 7. `Duration` constructor parameter types are implicit `open`
 
 **Location:** Line 10.
 
@@ -174,9 +181,9 @@ constructor(duration = "", dotted = "", multiplier = 1) {
 
 Parameters are implicitly typed. Add explicit types: `constructor(duration: string = "", dotted: string = "", multiplier: number = 1)`.
 
-## 8. Investigation items
+## 8. Investigations
 
-### 1. Triple-dot duration accuracy
+### 1. Triple-dot duration accuracy `open`
 
 The dotted duration formula `this.sfths * (2 - 0.5 ** this.dotted.length)` was fixed for double-dot in [#229](https://github.com/wainwmr/spem-player/issues/229). Verify correctness for triple dots and beyond. Does the LilyPond source contain any triple-dotted notes?
 
@@ -190,7 +197,7 @@ All results are exact in IEEE 754 binary floating point because `0.5^n` is alway
 
 Probe confirmed: no rounding error across any base duration or dot count, and accumulation across a full bar is exact. The LilyPond source (`spem.ly`) contains no triple-dotted notes — only single dots (`\breve.`).
 
-### 2. Duration switch coverage
+### 2. Duration switch coverage `open`
 
 The `Duration` switch covers `\longa`, `\breve`, `1`, `2`, `4`, `8`, `16`, `32`, `64`. Are there other duration values in the LilyPond source that are not handled? If so, they would silently produce `sfths = 0`.
 
@@ -200,7 +207,13 @@ The `Duration` switch covers `\longa`, `\breve`, `1`, `2`, `4`, `8`, `16`, `32`,
 - The LilyPond source (`spem.ly` and included files) was searched for `\maxima`, `128`, and other potential duration values. No unhandled durations were found.
 - The default case (`sfths = 0`) is unreachable through normal parsing but is not safe: a note with `sfths = 0` would not advance the bar position in `lily.ts`, silently corrupting timing for all subsequent notes in the bar. The default case should throw an error instead of silently defaulting to zero. **Implemented in #170 (2026-06-12): the default case now throws.**
 
-## 9. Already tracked
+## Known / Yeah-We-Know
+
+Regenerated by `audit-refactor-reports`.
+
+## Resolved
+
+### Previously tracked
 
 - [#229](https://github.com/wainwmr/spem-player/issues/229) — (closed — completed) fixed double-dot duration formula.
 - [#105](https://github.com/wainwmr/spem-player/issues/105) — (closed — completed) `dict` global in `lily.ts` has vague name (related consumption path).

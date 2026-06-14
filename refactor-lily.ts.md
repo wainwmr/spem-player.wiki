@@ -19,10 +19,12 @@
 
 ## Summary
 
-- Refactor items: 20
-- Investigation items: 5
+- Defects: 0
+- Tech Debt: 20
+- Investigations: 5
+- False Positives: 0
+- Dispositions: open 25, fixed 0, accepted 0, resolved 0
 - Bugs filed: 0
-- Tooling bugs filed: 0
 - Audited: 2026-06-13
 
 ## 1. File-level summary
@@ -118,60 +120,70 @@ New tests added 2026-05-22 (PR #107):
 8. `noteToPitchClass` silently returns 0 for unknown notename via `?? 0` (line 74).
 9. Magic number `0.0625` (1/16 bar) appears in lines 130, 142, 293, 311 without a named constant.
 
-## 7. Refactor items
+## Defects
 
-1. Replace `var` with `let`/`const` throughout
-2. Fix typo "muic" to "music" in comment (line 31)
-3. Replace all loose equality (`== undefined`, `!= undefined`, `!= null`) with strict equality
-4. Replace `for...in` with `Object.entries` in `romanise()`
-5. Re-apply the fraction-denominator fix from commit `05e3d0b` (reverted in `451ee0e`); add a test
-6. ~~Parse failure should throw or return early instead of logging and continuing (lines 270-274)~~ — fixed in PR #107
-7. `repeatedNote` should use `lastNote.octave` instead of hardcoded `""` (line 204)
-8. `noteToPitchClass` should throw or warn on unknown notename instead of silently returning 0 (line 76)
-9. Extract magic number `0.0625` to a named constant (lines 130, 142, 293, 311)
-10. ~~`console.error` on parse failure should be replaced with thrown error (line 271)~~ — fixed in PR #107
-11. Wrap `semantics(result).parse()` in a try-catch that re-throws with "Lilypond semantic parse failed" to distinguish semantic evaluation failure from grammar match failure (line 315).
-12. Introduce named aliases for `Dictionary[][]` and `Range[][][]` in `LilypondData` to express choir/part indexing semantics (blocked on #105 and #106)
-13. `MusicCanvas.connectedCallback()` does not catch the throw from `processLilypond()`; a parse failure produces an unhandled promise rejection and a frozen loading spinner with no user feedback. Needs a try-catch with a user-visible error state on the canvas. **Resolved 2026-05-30:** Refactor. Reclassified from Bug — parse failure is not reachable under normal user interaction (static well-formed source). Theoretical symptom only; no user can trigger it. Retained as a defensive improvement.
-14. `scores[key]` is not guarded before iteration in `processLilypond()` (line 329); a missing voice key (e.g. from a variable name change in `spem.ly`) produces a context-free `TypeError` with no indication of which key was absent.
-15. `MusicCanvas` stores `dict`, `ranges`, `barCount`, and `frLocations` as four separate instance fields, but they are invariantly populated together from a single `processLilypond()` call. Collapsing them into a single `lilyData: LilypondData | null = null` field would make the uninitialised state explicit and prevent partial population.
-16. `draw() early returns` test in `canvas.test.ts` exercises the `!this.canvas` guard (element not in DOM) rather than the `ranges.length === 0` guard it names. The `ranges.length` guard is untested; fixing requires either DOM attachment with a drawing context or guard restructuring.
+None identified.
 
-17. `barCount` global is mutated before `detectFalseRelations` returns. At `lily.ts:386` the global `barCount` is written before `detectFalseRelations(activeNotes)` is called on line 387. If `detectFalseRelations` ever throws, the global reflects the current parse but `processLilypond()` will not return, leaving `MusicCanvas` instance fields stale while `MusicControls` (reading the global) sees the new value. Currently latent — `detectFalseRelations` does not throw today. Fix: move `barCount = localBarCount` to immediately before `return`.
-18. `detectFalseRelations` branch at lines 123-124 (note name changes but accidental stays same) is reachable but uncovered by tests. Probe confirmed the branch executes correctly; the gap is test coverage only. Add a Vitest case that covers this branch.
+## 7. Tech Debt
 
-19. Extend ranges immutability one collection level: `readonly ranges: ReadonlyMap<string, readonly Range[]>` on `LilypondData` (and the matching `MusicCanvas.ranges` field). #551 compiler-enforces the Range leaf fields; the Map and array levels remain convention-only. The documented deep-readonly blocker (canvas.test.ts mutating to exercise seek()'s defensive path) applies only to `notesByQuant`; `ranges` is never structurally mutated (the builder's local mutable Map remains assignable to the readonly view). Would also make mutable-alias annotations like the one removed from MusicCanvas.ts in #551's gate a compile error. From Vera 551-06 (2026-06-11); update the lily.ts immutability comment if taken.
+1. Replace `var` with `let`/`const` throughout `open`
+2. Fix typo "muic" to "music" in comment (line 31) `open`
+3. Replace all loose equality (`== undefined`, `!= undefined`, `!= null`) with strict equality `open`
+4. Replace `for...in` with `Object.entries` in `romanise()` `open`
+5. Re-apply the fraction-denominator fix from commit `05e3d0b` (reverted in `451ee0e`); add a test `open`
+6. ~~Parse failure should throw or return early instead of logging and continuing (lines 270-274)~~ — fixed in PR #107 `open`
+7. `repeatedNote` should use `lastNote.octave` instead of hardcoded `""` (line 204) `open`
+8. `noteToPitchClass` should throw or warn on unknown notename instead of silently returning 0 (line 76) `open`
+9. Extract magic number `0.0625` to a named constant (lines 130, 142, 293, 311) `open`
+10. ~~`console.error` on parse failure should be replaced with thrown error (line 271)~~ — fixed in PR #107 `open`
+11. Wrap `semantics(result).parse()` in a try-catch that re-throws with "Lilypond semantic parse failed" to distinguish semantic evaluation failure from grammar match failure (line 315). `open`
+12. Introduce named aliases for `Dictionary[][]` and `Range[][][]` in `LilypondData` to express choir/part indexing semantics (blocked on #105 and #106) `open`
+13. `MusicCanvas.connectedCallback()` does not catch the throw from `processLilypond()`; a parse failure produces an unhandled promise rejection and a frozen loading spinner with no user feedback. Needs a try-catch with a user-visible error state on the canvas. **Resolved 2026-05-30:** Refactor. Reclassified from Bug — parse failure is not reachable under normal user interaction (static well-formed source). Theoretical symptom only; no user can trigger it. Retained as a defensive improvement. `open`
+14. `scores[key]` is not guarded before iteration in `processLilypond()` (line 329); a missing voice key (e.g. from a variable name change in `spem.ly`) produces a context-free `TypeError` with no indication of which key was absent. `open`
+15. `MusicCanvas` stores `dict`, `ranges`, `barCount`, and `frLocations` as four separate instance fields, but they are invariantly populated together from a single `processLilypond()` call. Collapsing them into a single `lilyData: LilypondData | null = null` field would make the uninitialised state explicit and prevent partial population. `open`
+16. `draw() early returns` test in `canvas.test.ts` exercises the `!this.canvas` guard (element not in DOM) rather than the `ranges.length === 0` guard it names. The `ranges.length` guard is untested; fixing requires either DOM attachment with a drawing context or guard restructuring. `open`
 
-20. `getDuration` undefined-on-first-note branch is untested. When a note omits its duration before any `lastDuration` has been set (a `RelativeClause` whose first note carries no explicit duration), `getDuration` returns `undefined` and yields a `Note` with an `undefined` duration. The real `spem.ly` source always opens each block with an explicit duration, so the branch is latent, but it is uncovered by tests. Add a test that drives a leading durationless note and asserts the intended behaviour (throw, or inherit a defined default). Surfaced at the #170 Vera gate (around `lily.ts` lines 172-179), out of scope for #170.
+17. `barCount` global is mutated before `detectFalseRelations` returns. At `lily.ts:386` the global `barCount` is written before `detectFalseRelations(activeNotes)` is called on line 387. If `detectFalseRelations` ever throws, the global reflects the current parse but `processLilypond()` will not return, leaving `MusicCanvas` instance fields stale while `MusicControls` (reading the global) sees the new value. Currently latent — `detectFalseRelations` does not throw today. Fix: move `barCount = localBarCount` to immediately before `return`. `open`
+18. `detectFalseRelations` branch at lines 123-124 (note name changes but accidental stays same) is reachable but uncovered by tests. Probe confirmed the branch executes correctly; the gap is test coverage only. Add a Vitest case that covers this branch. `open`
 
-## 8. Investigation items
+19. Extend ranges immutability one collection level: `readonly ranges: ReadonlyMap<string, readonly Range[]>` on `LilypondData` (and the matching `MusicCanvas.ranges` field). #551 compiler-enforces the Range leaf fields; the Map and array levels remain convention-only. The documented deep-readonly blocker (canvas.test.ts mutating to exercise seek()'s defensive path) applies only to `notesByQuant`; `ranges` is never structurally mutated (the builder's local mutable Map remains assignable to the readonly view). Would also make mutable-alias annotations like the one removed from MusicCanvas.ts in #551's gate a compile error. From Vera 551-06 (2026-06-11); update the lily.ts immutability comment if taken. `open`
 
-1. **Does `semantics(result).parse()` on a failed Ohm.js match throw or produce garbage?**
+20. `getDuration` undefined-on-first-note branch is untested. When a note omits its duration before any `lastDuration` has been set (a `RelativeClause` whose first note carries no explicit duration), `getDuration` returns `undefined` and yields a `Note` with an `undefined` duration. The real `spem.ly` source always opens each block with an explicit duration, so the branch is latent, but it is uncovered by tests. Add a test that drives a leading durationless note and asserts the intended behaviour (throw, or inherit a defined default). Surfaced at the #170 Vera gate (around `lily.ts` lines 172-179), out of scope for #170. `open`
+
+## 8. Investigations
+
+1. **Does `semantics(result).parse()` on a failed Ohm.js match throw or produce garbage?** `open`
    The code logs parse failure on line 271 but continues to call `semantics(result).parse()` on line 274. Ohm.js documentation says semantics require a successful match. Verify whether this throws an exception or produces undefined behavior.
    **Resolved 2026-05-29:** False positive. The current code checks `result.failed()` and throws before reaching `semantics(result).parse()`. A probe confirmed that calling `semantics(match).parse()` on a failed Ohm.js match throws a `TypeError` ('cannot apply Semantics to [match failed]') rather than producing garbage. All call sites in the codebase are properly guarded.
    Item [#502](https://github.com/wainwright1000/spem-tools/issues/502) — (open — Todo) Investigate semantics(result).parse() behavior on failed Ohm.js match in lily.ts.
 
-2. **Are there fraction denominators in the LilyPond source being silently ignored?**
+2. **Are there fraction denominators in the LilyPond source being silently ignored?** `open`
    The `fraction` semantic action ignored the denominator (`return parseInt(a.sourceString)`). Fixed in PR [#346](https://github.com/wainwmr/spem-player/pull/346) for ticket [#321](https://github.com/wainwmr/spem-player/issues/321): the action now correctly handles fractional multipliers (parses `a4*3/4` as 0.75). No fractions with denominators were found in the current LilyPond source, so the latent bug was pre-emptive.
    **Resolved 2026-05-29:** False positive. The fix in PR #346 is in place — the `fraction` action divides numerator by denominator. A source-wide search confirmed no `*N/M` duration multipliers exist in the current `.ly` files; only integer multipliers (e.g., `R\breve*14`) are present. All 16 `lily.test.ts` cases pass.
    Item [#503](https://github.com/wainwright1000/spem-tools/issues/503) — (open — Todo) Investigate fraction denominator handling in lily.ts LilyPond parser.
 
-3. **Fraction fix regression: commit `05e3d0b` was reverted in `451ee0e`**
+3. **Fraction fix regression: commit `05e3d0b` was reverted in `451ee0e`** `open`
    The fix for fraction denominator parsing (commit `05e3d0b`) was accidentally reverted when PR #175 was merged. Re-applied in PR [#346](https://github.com/wainwmr/spem-player/pull/346); regression guard added to `refactor-lily.test.ts.md`.
    - Item [#185](https://github.com/wainwright1000/spem-tools/issues/185) - (closed — completed) Fraction denominator fix (05e3d0b) was reverted in PR #175 (Spem, Todo)
 
    Item [#504](https://github.com/wainwright1000/spem-tools/issues/504) — (open — Todo) Verify fraction denominator fix regression guard in lily.ts.
 
-4. **`lastNote` and `lastDuration` closure state leaks across parses on the reused semantics object.**
+4. **`lastNote` and `lastDuration` closure state leaks across parses on the reused semantics object.** `open`
    Probe confirmed: parsing `c1 d2` then `e` on the same semantics object causes the second note to inherit duration `2`. The actual `spem.ly` source does not trigger this because every `RelativeClause` block starts with an explicit duration, but the parser has hidden mutable state that could silently mis-parse if the source is edited or if custom snippets are used in tests.
    **Resolved 2026-05-27:** Refactor. Reset `lastNote` and `lastDuration` to `undefined` at the top of each `RelativeClause` semantic action. Item [#55](https://github.com/wainwright1000/spem-tools/issues/55).
    Item [#505](https://github.com/wainwright1000/spem-tools/issues/505) — (open — Todo) Investigate lastNote and lastDuration closure state in lily.ts.
 
-5. **activeNotes quantization edge case in `detectFalseRelations`.**
+5. **activeNotes quantization edge case in `detectFalseRelations`.** `open`
    `processLilypond` quantizes note positions to 1/16-bar steps (`step = 0.0625`) when populating `activeNotes`. Notes shorter than one step, or notes whose start/end fall between step boundaries, may be represented inaccurately. Verify whether this affects false-relation detection for the actual score.
    Item [#420](https://github.com/wainwright1000/spem-tools/issues/420) — (open — Todo) Investigate activeNotes quantization edge case in lily.ts detectFalseRelations.
 
-## 9. Already tracked
+## Known / Yeah-We-Know
+
+Regenerated by `audit-refactor-reports`.
+
+## Resolved
+
+### Previously tracked
 
 - [#568](https://github.com/wainwmr/spem-player/issues/568) — (open — Todo) Courtesy accidentals are silently dropped during LilyPond parsing
 - [#321](https://github.com/wainwmr/spem-player/issues/321) — (closed — completed) Restore fraction denominator parsing. Fixed in PR [#346](https://github.com/wainwmr/spem-player/pull/346); two regression tests added.

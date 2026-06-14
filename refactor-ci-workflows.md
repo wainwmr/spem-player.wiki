@@ -7,8 +7,11 @@
 
 ## Summary
 
-- Refactor items: 6
-- Investigation items: 1
+- Defects: 0
+- Tech Debt: 6
+- Investigations: 1
+- False Positives: 0
+- Dispositions: open 7, fixed 0, accepted 0, resolved 0
 - Bugs filed: N/A
 - Audited: 2026-06-08
 
@@ -59,32 +62,27 @@ Entry points: All workflows are event-driven (GitHub Actions triggers). The moni
 
 - `monitor-resources.mjs` hardcodes a GitHub Actions limit of `2000` minutes (line 77). If the plan changes, the percentage calculation becomes silently wrong.
 
-## Refactor items
+## Defects
 
-1. **Standardise `actions/checkout` and `actions/setup-node` versions across all workflows.** Pin to the latest stable version (currently `v6`) in every workflow. The drift between v4 and v6 creates inconsistent behaviour and makes bulk security updates harder.
+None identified.
 
-2. **Extract the score cache key computation into a reusable composite action or script.** The identical bash block in `ci.yml` and `netlify-preview.yml` should live in one place. A composite action under `.github/actions/score-cache/` would eliminate the duplication and reduce the risk of the two workflows diverging on cache logic.
+## Tech Debt
 
-3. **Parameterise the LilyPond version in CI workflows.** Read `LILYPOND_VERSION` from `build/install-lilypond.sh` or a dedicated `.lilypond-version` file instead of hardcoding `lilypond-2.26.0` in `ci.yml` and `netlify-preview.yml`. This ensures a version bump in the install script automatically propagates to CI.
+1. **Standardise `actions/checkout` and `actions/setup-node` versions across all workflows.** Pin to the latest stable version (currently `v6`) in every workflow. The drift between v4 and v6 creates inconsistent behaviour and makes bulk security updates harder. `open`
 
-4. **Add `timeout-minutes` to all workflows.** Set conservative timeouts: `test` job ~10 min, `e2e.yml` ~30 min, `netlify-preview.yml` ~10 min, `deploy-production.yml` ~10 min, `monitor-resources.yml` ~5 min. Prevents runaway jobs from consuming quota.
+2. **Extract the score cache key computation into a reusable composite action or script.** The identical bash block in `ci.yml` and `netlify-preview.yml` should live in one place. A composite action under `.github/actions/score-cache/` would eliminate the duplication and reduce the risk of the two workflows diverging on cache logic. `open`
 
-5. **`monitor-resources.mjs` should query the actual GitHub plan limit instead of hardcoding 2000.** Use the repository or billing API to discover the current limit. At minimum, document the hardcoded assumption and validate it periodically.
+3. **Parameterise the LilyPond version in CI workflows.** Read `LILYPOND_VERSION` from `build/install-lilypond.sh` or a dedicated `.lilypond-version` file instead of hardcoding `lilypond-2.26.0` in `ci.yml` and `netlify-preview.yml`. This ensures a version bump in the install script automatically propagates to CI. `open`
 
-6. **`deploy-production.yml` should verify the downloaded artifact before deploying.** Add a sanity check (for example, `test -f dist/index.html`) after `actions/download-artifact` to fail fast if the artifact is missing or corrupted, rather than deploying an empty directory to production.
+4. **Add `timeout-minutes` to all workflows.** Set conservative timeouts: `test` job ~10 min, `e2e.yml` ~30 min, `netlify-preview.yml` ~10 min, `deploy-production.yml` ~10 min, `monitor-resources.yml` ~5 min. Prevents runaway jobs from consuming quota. `open`
 
-## Investigation items
+5. **`monitor-resources.mjs` should query the actual GitHub plan limit instead of hardcoding 2000.** Use the repository or billing API to discover the current limit. At minimum, document the hardcoded assumption and validate it periodically. `open`
 
-1. **Does `netlify-preview.yml` handle fork PRs safely?** The workflow has `pull-requests: write` permission and posts comments. Fork PRs may not have access to repository secrets (`NETLIFY_AUTH_TOKEN`). Verify whether the workflow fails gracefully or requires `pull_request_target`.
+6. **`deploy-production.yml` should verify the downloaded artifact before deploying.** Add a sanity check (for example, `test -f dist/index.html`) after `actions/download-artifact` to fail fast if the artifact is missing or corrupted, rather than deploying an empty directory to production. `open`
 
-## Already tracked
+## Investigations
 
-- [#302](https://github.com/wainwmr/spem-player/issues/302) — (closed — completed) buildScores.mjs hardcodes `python3`; related CI concern because the same PATH construction pattern is used in workflows.
-- [#318](https://github.com/wainwmr/spem-player/issues/318) — (closed — completed) LilyPond install in Netlify preview workflow (the caching optimisation that landed in `netlify-preview.yml`).
-- [#421](https://github.com/wainwmr/spem-player/issues/421) — (closed — completed) Score cache key computation and validation (the logic now duplicated in `ci.yml` and `netlify-preview.yml`).
-- [#558](https://github.com/wainwmr/spem-player/issues/558) — (closed — completed) lilypond/test-only PRs trigger no workflow (`ci.yml` ignores `packages/scores/**`; `scores-ci.yml` paths omit `packages/scores/test/**`), so the required `test` check never runs and the PR cannot merge. Includes the `doc/CI.md` § test job correction. (Shipped as a no-op test sibling added to `ci.yml` in 7d9dd76; the more elaborate paths-mirror test floated during the gate was on the unmerged branch / PR #572 and did not land.)
-- [#536](https://github.com/wainwmr/spem-player/issues/536) — (closed — completed) monitor-resources burn-rate projection status model (merged f72f115; see file-inventory item 8).
-- [#553](https://github.com/wainwmr/spem-player/issues/553) — (Todo) monitor-resources: damp early-period burn-rate projections (avoid day-one false CRITICAL) — follow-on from #536.
+1. **Does `netlify-preview.yml` handle fork PRs safely?** The workflow has `pull-requests: write` permission and posts comments. Fork PRs may not have access to repository secrets (`NETLIFY_AUTH_TOKEN`). Verify whether the workflow fails gracefully or requires `pull_request_target`. `open`
 
 ## Staleness note (2026-06-11)
 
@@ -93,3 +91,18 @@ This report predates #463 and #474 and no longer matches reality: the
 longer exist (production deploys and PR previews are Netlify-native, #533);
 `test:lilypond` runs in `scores-ci.yml`, not `ci.yml`. Treat the descriptions
 above as historical until the next `.github/workflows` hunt rewrites them.
+
+## Known / Yeah-We-Know
+
+Regenerated by `audit-refactor-reports`.
+
+## Resolved
+
+### Previously tracked
+
+- [#302](https://github.com/wainwmr/spem-player/issues/302) — (closed — completed) buildScores.mjs hardcodes `python3`; related CI concern because the same PATH construction pattern is used in workflows.
+- [#318](https://github.com/wainwmr/spem-player/issues/318) — (closed — completed) LilyPond install in Netlify preview workflow (the caching optimisation that landed in `netlify-preview.yml`).
+- [#421](https://github.com/wainwmr/spem-player/issues/421) — (closed — completed) Score cache key computation and validation (the logic now duplicated in `ci.yml` and `netlify-preview.yml`).
+- [#558](https://github.com/wainwmr/spem-player/issues/558) — (closed — completed) lilypond/test-only PRs trigger no workflow (`ci.yml` ignores `packages/scores/**`; `scores-ci.yml` paths omit `packages/scores/test/**`), so the required `test` check never runs and the PR cannot merge. Includes the `doc/CI.md` § test job correction. (Shipped as a no-op test sibling added to `ci.yml` in 7d9dd76; the more elaborate paths-mirror test floated during the gate was on the unmerged branch / PR #572 and did not land.)
+- [#536](https://github.com/wainwmr/spem-player/issues/536) — (closed — completed) monitor-resources burn-rate projection status model (merged f72f115; see file-inventory item 8).
+- [#553](https://github.com/wainwmr/spem-player/issues/553) — (Todo) monitor-resources: damp early-period burn-rate projections (avoid day-one false CRITICAL) — follow-on from #536.
