@@ -356,4 +356,6 @@ Vera-capable agent. Your branch and commits are safe in the shared ref store; a
 Vera-capable agent publishes later via `resume NNN` -> `publish` (expect a
 rebase if time has passed). Hand back with: the branch name and commit(s), the
 gate result (`pnpm run ci` green), and the line "ticket NNN awaits publish by a
-Vera-capable agent". The ticket stays In Progress.
+Vera-capable agent". Set the `to publish` label so the hand-off is visible on the
+board: `gh issue edit <NNN> --add-label "to publish" --repo wainwmr/spem-player`
+(item-scoped — no lock). The ticket stays In Progress.

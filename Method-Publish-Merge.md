@@ -52,7 +52,8 @@ python ~/.local/bin/lock.py update <AGENT> --method publish-merge --step "8a Pus
 
 #### 8b. Open or update the PR
 
-If the ticket carries a `pr park` label from an earlier deferral, remove it.
+If the ticket carries a `pr park` or `to publish` label from an earlier deferral
+(a park, or a non-Vera `work` hand-off), remove it.
 
 Work mode: `gh pr create`, source `wainwmr/spem-player:<branch>`, target
 `main`. The body includes `Fixes #NNN`, so the PR links to the board item and
