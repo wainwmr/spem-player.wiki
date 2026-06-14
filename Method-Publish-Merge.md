@@ -52,9 +52,6 @@ python ~/.local/bin/lock.py update <AGENT> --method publish-merge --step "8a Pus
 
 #### 8b. Open or update the PR
 
-If the ticket carries a `pr park` or `to publish` label from an earlier deferral
-(a park, or a non-Vera-capable `publish` hand-off), remove it.
-
 Work mode: `gh pr create`, source `wainwmr/spem-player:<branch>`, target
 `main`. The body includes `Fixes #NNN`, so the PR links to the board item and
 closes the ticket on merge.
@@ -80,7 +77,21 @@ python ~/.local/bin/lock.py update <AGENT> --method publish-merge --from-step "8
 ### 10. Move the board item
 
 Set the ticket's Status from In Progress to Review. The board move is
-item-scoped — no lock (per `work` step 7's precedent).
+item-scoped (no lock, per `work` step 7's precedent).
+
+Then clear any deferral the ticket carried, now the PR is open. Both actions
+below were previously split across steps and easy to skip, so do them here as
+one explicit block:
+
+- **Remove the deferral label** if present: `pr park` (from a park) or `to
+  publish` (from a non-Vera-capable `work` hand-off).
+  `gh issue edit <NNN> --repo wainwmr/spem-player --remove-label "pr park" --remove-label "to publish"`
+  (drop whichever flag's label is absent if `gh` objects).
+- **Close the park Workbench item** if the ticket was parked (had `pr park`):
+  find the `PR ready: <branch> (#NNN)` item and run
+  `python scripts/workbench.py close <ITEM-NNN>`. Its job is done now the ticket
+  is in Review, the same close `publish-queue` step 8 does for a swept park.
+  Skip if there is none.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method publish-merge --from-step "9 Verify the PR" --to-step "10 Move the board item"
