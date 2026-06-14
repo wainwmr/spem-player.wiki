@@ -34,7 +34,14 @@ it should not be ticketed as a bug or tooling bug.
 b. **Early duplicate scan.** Check the board for the same symptom before
 drafting.
 
-c. **Draft specification** using the 11-section template:
+c. **Coherent-unit bundling gate.** Qualifying under `doc/CONTRIBUTING.md §
+Principles` is per finding, but filing is per coherent unit of work. Before
+drafting specifications, group confirmed findings in the same file/area that
+share a root cause and fix shape into one ticket, not several. De-duplicate
+against open tickets and Workbench items first. See ARCH § Design Principles
+— "Qualify per finding, file per coherent unit".
+
+d. **Draft specification** using the 11-section template:
 
 1. Title (≤ 12 words, verb-first) — for a **bug**, the user-facing symptom; for a
    **tooling bug**, the developer-perceptible breakage (broken build / test / CI)
@@ -51,7 +58,7 @@ c. **Draft specification** using the 11-section template:
 10. Risk and scope (what else might this touch?)
 11. Notes (Mark's context, related tickets, open questions)
 
-d. **Bob review.**
+e. **Bob review.**
 
 High risk (full alternating-turns dialogue):
 
@@ -67,21 +74,21 @@ Low risk (abbreviated):
 - "Is the acceptance criterion something I can verify?"
 - If all yes: proceed. Otherwise: revise.
 
-e. **Late duplicate scan.** Re-check after specification is complete.
+f. **Late duplicate scan.** Re-check after specification is complete.
 
-f. If duplicate: post spec as comment on existing ticket. Stop for this bug.
+g. If duplicate: post spec as comment on existing ticket. Stop for this bug.
 
-g. If related: note the dependency. Proceed.
+h. If related: note the dependency. Proceed.
 
-h. If new: create ticket via `method-ticket.md`.
+i. If new: create ticket via `method-ticket.md`.
 
-i. Move ticket to Specified.
+j. Move ticket to Specified.
 
-j. Delete any specification test code from the working tree.
+k. Delete any specification test code from the working tree.
 
 This step's terminal artifacts are load-bearing. Do not record the checkpoint
 until every confirmed bug has reached a terminal disposition — a new ticket
-created and moved to Specified (h, i), a duplicate comment posted (f), or a
+created and moved to Specified (i, j), a duplicate comment posted (g), or a
 one-line recorded reason for not ticketing (a) — and the created ticket
 numbers are captured for the step 2 HANDOVER write. A bug silently dropped
 here never becomes a ticket.
