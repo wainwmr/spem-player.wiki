@@ -1,16 +1,16 @@
 - **Generated:** 2026-05-24 13:50 UTC
-- **Updated:** 2026-06-14 13:35 UTC
-- **Commit:** dba3164
+- **Updated:** 2026-06-14 15:44 UTC
+- **Commit:** 73dbee2
 - **Scope:** packages/pwa/vite.config.ts
 - **Target file hash:** c5215d06f724475459ee691ef299272491dc5c63d99983df926316e48b3d1898
 
 ## Summary
 
 - Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 11
+- Tech Debt: 13
 - Investigations: 0
 - False Positives: 1
-- Dispositions: open 11, fixed 0, accepted 0, resolved 1
+- Dispositions: open 13, fixed 0, accepted 0, resolved 1
 - Bugs filed: 0
 - Audited: 2026-06-14
 
@@ -149,6 +149,18 @@ None identified.
     ```
 
     The alias points to a directory whose name contains a space. Vite and Node resolve this correctly in practice, but it is a latent fragility if the path is ever used in a context that does not URL-encode or quote spaces.
+
+12. Architecture-Tooling.md does not document the `@lilypond` alias `open`
+
+    **Location:** `tests-local/architecture-tooling.md` § Vite Configuration.
+
+    The `@lilypond` resolve alias was introduced in #610 to replace a Windows-breaking tracked symlink. The architecture page that owns `packages/pwa/vite.config.ts` does not describe the alias, its rationale, or the `fs.allow` setting that supports serving files from the sibling `@spem/scores` package. Add a subsection covering the alias, the path-with-space consideration, and the dev-server `fs.allow` configuration.
+
+13. Architecture-Tooling.md does not document the `worktree-ports.ts` setup `open`
+
+    **Location:** `tests-local/architecture-tooling.md` § Vite Configuration.
+
+    Dev/preview ports are sourced from `./worktree-ports.ts` so parallel worktrees do not collide. The architecture page does not mention this mechanism or its relationship to `playwright.config.ts`. Add a subsection describing the port setup and the SPEM_PORT_OFFSET / `.worktree-offset` resolution paths.
 
 ## 9. Investigations
 
