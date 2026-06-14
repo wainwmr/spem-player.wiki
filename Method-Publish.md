@@ -328,7 +328,8 @@ An empty result means no Review limit is set — skip the WIP trigger entirely.
 
 The **count** is the number of open Review PRs (open PRs to `origin/main`
 awaiting review), full stop. **Count heads only:** every open Review PR counts,
-whether or not it merges cleanly into `origin/main`. Do not skip stale PRs.
+whether or not it merges cleanly into `origin/main`. Do not skip stale PRs when
+counting.
 
 In work mode, if the limit is set and the count is already ≥ the limit, route
 immediately to `method-publish-park.md` with reason
@@ -365,7 +366,16 @@ apply the count check in redo-pr mode.
       Semantic conflicts (e.g. one branch changes an interface, another
       changes the only caller) are out of scope.
 
-   c. **Conflict check.** Three-way merge with `origin/main` as base,
+   c. **PR_R freshness check.** If PR_R does not merge cleanly into
+      `origin/main`, PR_R itself is stale — skip this iteration.
+
+      ```bash
+      git merge-tree --write-tree origin/main "refs/tmp/r-<R_num>" >/dev/null
+      ```
+
+      Exit non-zero: stale; skip.
+
+   d. **Conflict check.** Three-way merge with `origin/main` as base,
       candidate and PR_R as sides:
 
       ```bash
@@ -384,7 +394,7 @@ apply the count check in redo-pr mode.
       not available; record the conflicting PR number and proceed to
       step 7's decision below.
 
-   d. Clean up the temp ref: `git update-ref -d "refs/tmp/r-<R_num>"`.
+   e. Clean up the temp ref: `git update-ref -d "refs/tmp/r-<R_num>"`.
 
 4. **No conflicts after all Review PRs are checked.** The workspace is
    still at its detached rest point from step 6 (no checkout in this step); proceed to
