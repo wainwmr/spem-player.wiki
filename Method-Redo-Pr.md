@@ -210,6 +210,11 @@ python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "6d Revi
 
 ### 7. Call publish
 
+**Report PCDs.** Include a *Potentially controversial decisions* block for your
+rework calls (which of Mark's points you accepted, pushed back on, or
+reinterpreted) — see AGENTS-LOCAL § Potentially controversial decisions. Scope it
+to redo-pr's decisions; `publish` reports its own.
+
 If you came through step 6 (the normal path), checkpoint step 7 complete (the
 skip-to-7 branch already recorded it with the re-init form at step 3):
 

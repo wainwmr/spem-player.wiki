@@ -99,6 +99,11 @@ Restores the detached rest point before the retrospective.
 
 ### 12. Retrospective
 
+**Report PCDs.** In your handback, include a *Potentially controversial
+decisions* block for publish's own calls (the Vera decision, conflict-gate
+routing, UI sign-off, doc-update scoping) — see AGENTS-LOCAL § Potentially
+controversial decisions.
+
 Bob reviews the session for process gaps: was anything a one-off glitch or a
 repeatable gap; does any finding warrant retooling a script, method, or skill.
 Create a Meta Workbench item only if retooling is genuinely needed; the goal

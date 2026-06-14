@@ -329,6 +329,11 @@ python ~/.local/bin/lock.py update <AGENT> --method work --from-step "13 Repoint
 
 ### 15. Publish hand-off (capability-gated)
 
+**Report PCDs.** In your hand-off or stop report, include a *Potentially
+controversial decisions* block for the calls made during this work — scope it to
+work's own decisions (`publish` reports its own). See AGENTS-LOCAL §
+Potentially controversial decisions.
+
 Record the final checkpoint:
 
 ```console

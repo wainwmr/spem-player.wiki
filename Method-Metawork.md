@@ -140,6 +140,10 @@ python ~/.local/bin/lock.py update <AGENT> --method metawork --from-step "6 Deli
 
 ### 8. Close the item
 
+**Report PCDs.** In your delivery report, include a *Potentially controversial
+decisions* block for this implementation's calls (see AGENTS-LOCAL §
+Potentially controversial decisions).
+
 Update the item with what was delivered and close it
 (`python scripts/workbench.py close <NNN>`) when the work is complete; the goal
 is zero open items. If the work spawned follow-ups, file them and cross-

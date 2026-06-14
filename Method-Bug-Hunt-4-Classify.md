@@ -71,7 +71,10 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-4-classify --from-s
 
 ### 3. Update HANDOVER
 
-Fill in counts and note any surprises.
+Fill in counts and note any surprises. **Report PCDs:** add a
+*Potentially controversial decisions* block for borderline classification calls
+(bug vs tech debt vs false positive) where a competent agent could reasonably
+have differed — see AGENTS-LOCAL § Potentially controversial decisions.
 
 Update Submethod timings: Classify timestamp.
 

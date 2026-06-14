@@ -33,7 +33,11 @@ Check the session had activity worth reviewing:
 
 ### Step 2: Collect errors
 
-Run the audit against your own agent's session logs. The script supports
+First review the session's own **PCDs** — the Potentially controversial decisions
+blocks from your handbacks (AGENTS-LOCAL § PCDs); a thin block on substantial
+work is itself a flag worth a second look. Then run the audit against your own
+agent's session logs (`--strict --session <path>` scopes it to one run and
+trusts only real errors). The script supports
 Kimi (`~/.kimi/sessions/`), Claude (`~/.claude/projects/`), and Copilot
 (`%APPDATA%/Code/User/workspaceStorage/.../GitHub.copilot-chat/transcripts/`):
 

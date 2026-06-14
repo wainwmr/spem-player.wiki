@@ -277,6 +277,11 @@ If no, record "No architecture update needed" and proceed.
 
 ### Step 11: Post-mortem and item capture
 
+**Report PCDs.** In your handback, include a *Potentially controversial
+decisions* block for the specification calls you made (scope, test-plan choices,
+ambiguities resolved by judgement) — see AGENTS-LOCAL § Potentially controversial
+decisions.
+
 After the specification is posted and the label is applied, review the session for process gaps before deciding whether any item is needed.
 
 #### 11a. Consult Bob

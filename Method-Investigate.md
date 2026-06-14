@@ -169,7 +169,9 @@ in a code commit.
 
 10. **Update HANDOVER.** Note the investigation item number, the `isitabug`
     outcome line, and whether a board ticket or refactor report update was
-    produced.
+    produced. **Report PCDs:** add a *Potentially controversial decisions* block
+    for the reclassification call where it was a genuine judgement (see
+    AGENTS-LOCAL § Potentially controversial decisions).
 
 ## Output Format
 

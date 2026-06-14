@@ -883,6 +883,29 @@ When an agent discovers a related finding during specification, investigation, o
 
 The agent must not write "a separate ticket should cover X" or equivalent breadcrumb constructions. A sentence is not an action. If the agent cannot decide the disposition, it must ask the user explicitly; silence is not consent.
 
+### Potentially controversial decisions (PCDs)
+
+When a method asks you to report PCDs, add a short **Potentially controversial
+decisions** block to your handback. A PCD is a decision you made during the work
+where a competent agent could reasonably have chosen differently and the choice
+materially affects the result — a judgement call on approach or scope, a shortcut
+taken, or an ambiguity you resolved yourself. List each with a one-line why.
+
+The slot exists to give you a place to voice unease you would otherwise swallow:
+a quiet doubt about an approach, a corner cut under time pressure, a spec gap
+filled by guesswork. Surface it here even if you proceeded anyway.
+
+Two rules keep the block honest. **Scope it to that method's own decisions** —
+when methods chain (`work` → `publish`, `redo-pr` → `publish`), do not restate a
+prior method's PCDs. And **report only material calls** — "None" is a valid
+answer; do not pad the slot with trivia to make it look thorough.
+
+**Reading norm.** A thin or empty PCD block on a non-trivial change is itself a
+signal, not an all-clear: read it as "corners may have been cut here, look
+harder", the same way an agent emerging from boot with implausibly full context
+invites a second look. (An L ticket leaving the Vera gate reporting "PCDs: none"
+is the canonical tell.)
+
 ### Signing AI-generated content
 
 When posting content where authorship may be unclear — GitHub issue or PR
