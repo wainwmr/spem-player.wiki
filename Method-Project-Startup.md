@@ -56,15 +56,30 @@ python ~/.local/bin/changelog_check.py check --bump
 
 Include any new entries in the step 5 briefing.
 
-### 1b. Refactor-report audit
+### 1b. Refactor-report audit (staleness-gated)
 
-Run `audit-refactor-reports` (see `tests-local/method-audit-refactor-reports.md`):
-it validates every refactor report against the template, refreshes each report's
-`## Summary` block, and updates `bughunt-stats.json`. It is light when nothing has
-changed, because validation and counting are read-only and it commits only when a
-summary or a stat actually moves. Note any meaningful change in the counts in the
-step 5 briefing. Wiring it here gives the audit a cadence, so it no longer relies
-on being run by hand.
+Run the staleness-gated incremental validation (Layer 2 of the ad-hoc-edit
+validation defence, Item #518):
+
+```console
+python scripts/refactor_audit_staleness.py
+```
+
+It hashes each `wiki/refactor-*.md`, compares against the hash stored under
+that report's filename in `tests-local/refactor-report-hashes.json`, and
+**re-validates only the reports whose content changed** since their last
+validation (a missing hash counts as changed, so the first run validates all
+reports and sets the baseline). This is the cheap backstop that catches any
+ad-hoc rr edit (an `isitabug` Modify-rr write, an `apply-shared` note, a hand
+annotation) within one boot, with no fragile wiki git-hook. Report the line it
+prints ("N stale, M re-validated, K failed"); a failure means a report needs
+fixing.
+
+This boot pass is validation only. The full, LLM-driven `audit-refactor-reports`
+(Summary reconcile, Known-index regeneration, roll-to-history, count refresh) is
+the heavier pass; run it periodically or when the staleness scan flags changes
+that need a full re-audit, not every boot. Note any validation failure or
+meaningful count change in the step 5 briefing.
 
 ### 2. Read project documentation
 

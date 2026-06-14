@@ -206,6 +206,17 @@ Write directly to `wiki/refactor-<target>.md`.
 - Refinement — edit in place; append `(Updated YYYY-MM-DD: …)` if substantial.
 - Resolved entry — annotate `*(Fixed in [#NNN](url).)*`.
 
+Before committing, validate the report you just wrote. This is Layer 1 of
+the ad-hoc-edit validation defence (Item #518): the Modify-rr write is the
+common ad-hoc path, so validating here catches a malformed entry at write
+time.
+
+```console
+python scripts/validate_refactor_report.py wiki/refactor-<target>.md
+```
+
+Fix any validation failure before committing.
+
 Commit + push the wiki change in the same step the caller commits its own
 artifacts. No separate `isitabug` commit.
 

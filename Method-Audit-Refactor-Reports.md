@@ -201,3 +201,17 @@ list.
    - Total reports processed; count with `## Summary` added vs. updated.
    - `bughunt-stats.json`: new entries vs. updated.
    - Flat findings list from step 3, grouped by issue type.
+
+## Staleness-gated incremental audit (Layer 2, Item #518)
+
+The full audit above is the heavy, periodic pass. The cheap per-boot backstop
+is `scripts/refactor_audit_staleness.py`, wired into
+`method-project-startup.md` step 1b. It hashes each `wiki/refactor-*.md`,
+compares against `tests-local/refactor-report-hashes.json` (keyed by report
+filename), and re-validates only the reports whose content changed since their
+last validation, reusing `validate_refactor_report.py`. A report's baseline
+hash is refreshed only when it passes, so a failing report keeps re-flagging
+until fixed. This closes the ad-hoc-edit validation gap (an `isitabug`
+Modify-rr write, an `apply-shared` note, a hand annotation) without a fragile
+wiki git-hook, complementing the write-time check in `method-isitabug.md`
+step 8.1 (Layer 1).
