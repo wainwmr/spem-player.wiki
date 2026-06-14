@@ -10,7 +10,7 @@
 - Tech Debt: 11
 - Investigations: 0
 - False Positives: 0
-- Dispositions: open 10, fixed 0, accepted 1, resolved 0
+- Dispositions: open 11, fixed 0, accepted 0, resolved 0
 - Bugs filed: 0
 - Audited: 2026-06-12
 
@@ -326,7 +326,7 @@ so this is a defensive gap.
 confirms the current `split(" ")` approach returns width `0` for double-spaced
 input.
 
-### 11. `#loadSvg()` error path is not user-reachable `accepted: unreachable today — recording is pinned to 0 (not observed) and #237's wiring is declined; the proposed fixes both fail worth-it (#573 duplicates ~13MB of identical, label-less SVGs and cannot show CotE labels; #575's defensive surfacing is unjustified). Both closed not planned.`
+### 11. `#loadSvg()` error path is not user-reachable `open`
 
 **Location:** Lines 207--217.
 
@@ -355,7 +355,7 @@ no user-visible wrong result today. If the `try/catch` were ever triggered
 (e.g., by a corrupted build), the score element would stay in its previous
 state or remain empty, with only a `console.error` message.
 
-**Verdict:** refactor, not bug — accepted (won't-do). Both #575 (defensive
+**Verdict:** refactor, not bug; declined as standalone work. Both #575 (defensive
 error surfacing) and #573 (generate CotE-named SVGs) are closed not planned
 under #483 / Epic #481. If CotE-distinct score display is ever revived
 (reopening #237), remap the CotE choir index to the identical ALC filename at
