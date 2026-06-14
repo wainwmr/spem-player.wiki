@@ -1,17 +1,17 @@
 - **Generated:** 2026-06-14 08:06 UTC
-- **Updated:** 2026-06-14 08:06 UTC
+- **Updated:** 2026-06-14 08:27 UTC
 - **Commit:** dba3164
 - **Target file hash:** 8ee0c7809ff2525da833524a0cd8cc2ac62434ba6d20f475c15dc6e36f2718d5
 - **Scope:** packages/pwa/eslint.config.js
 
 ## Summary
 
-- Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 5
-- Investigations: 2
+- Defects: 1 (user-facing: 0, internal: 1)
+- Tech Debt: 4
+- Investigations: 1
 - False Positives: 1
-- Dispositions: open 6, fixed 0, accepted 0, resolved 2
-- Bugs filed: 0
+- Dispositions: open 5, fixed 0, accepted 0, resolved 2
+- Bugs filed: 1
 - Audited: 2026-06-14
 
 ## File-level summary
@@ -69,7 +69,11 @@ The override block at lines 52-62 (`files: ['../packages/monitor/*.mjs', '../scr
 
 ## Defects
 
-None identified.
+### 1. monitor package .mjs files are unlinted after the workspace restructure `internal` `open #616`
+
+**Location:** `packages/pwa/eslint.config.js` lines 52-62; `packages/monitor/*.mjs`.
+
+The override block targets `../packages/monitor/*.mjs` and `../scripts/*.mjs`, which resolve to nonexistent paths from `packages/pwa/` and are unreachable by `eslint .` run there. `packages/monitor` has no eslint config of its own, so its `.mjs` files are unlintable (ESLint errors "couldn't find an eslint.config file"). A quality gate that covered them before #599/#601 was silently lost. Fix: remove the dead block and give monitor its own (or a root/workspace) lint config. Confirmed broken (force-lint errors out), so this is a tooling bug, not tech debt. Supersedes Item #521.
 
 ## Tech Debt
 
@@ -107,21 +111,11 @@ If type-aware rules are not planned, remove `parserOptions.project` to eliminate
 
 Turning this rule off for test files removes the barrier that would catch no-op `expect(...).not.toBeNull` expressions (without call parentheses). Ticket [#544](https://github.com/wainwmr/spem-player/issues/544) was closed as tech debt under the bug-tightening cleanup ([#483](https://github.com/wainwmr/spem-player/issues/483) / Epic [#481](https://github.com/wainwmr/spem-player/issues/481)); the finding is captured here. Prefer keeping the rule on in test files with a targeted exemption over disabling it wholesale.
 
-### 5. Remove the dead monitor/scripts override block `open`
-
-**Location:** Lines 52-62.
-
-The block can never apply (wrong globs after the #599/#601 restructure, and out of `eslint .`-from-`packages/pwa` scope). Remove it. If monitor/scripts `.mjs` should be linted, that belongs in their own package config, not here — tracked separately as Investigation B / Item #521.
-
 ## Investigations
 
 ### A. Build scripts excluded from linting `resolved`
 
 `ignores` includes `packages/scores/build/`, excluding `buildScores.mjs` from lint coverage. **Resolved 2026-06-13 (#509):** the `ignores` array was rewritten to honour `.gitignore` via `includeIgnoreFile`; the tracked `packages/scores/build/` is intentionally retained. Item [#131](https://github.com/wainwright1000/spem-tools/issues/131) is closed — the exclusion stands as the settled decision.
-
-### B. monitor package .mjs unlinted after the workspace restructure `open`
-
-Item [#521](https://github.com/wainwright1000/spem-tools/issues/521) — monitor package .mjs unlinted after workspace restructure (#599/#601). After the restructure, `packages/monitor`'s four `.mjs` files have no lint config that reaches them (monitor has no config of its own; this file's override block targeting them is dead — see Tech Debt 5). Gather evidence (force-lint under a node env) and decide where monitor/scripts lint config should live.
 
 ## False Positives
 
