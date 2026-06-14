@@ -1338,12 +1338,15 @@ Three signals capture the parked state:
 - The Workbench item — durable park record naming the blocking PR.
 - Fork-only branch — work preserved without exposing to Mark.
 
-#### Unparking trigger
+#### Unparking cue
 
-Parking is not on a timer. The unparking trigger is **Mark merging PRs in
-the Review queue**. Project-startup's `boot-data` gather reports new merges
-to main since the agent was last here; when the park is non-empty and the
-report shows recent merges, that is the cue to run `rebase-parked`.
+Parking is not on a timer, and unparking is **manual, never automatic**. Mark
+merging PRs in the Review queue is a **cue**, not a trigger: project-startup's
+`boot-data` gather reports new merges to main since the agent was last here,
+and when the park is non-empty and recent merges show, that is the cue for the
+human to run `rebase-parked` and then re-`publish` the affected branches. A
+growing park is expected — nothing auto-unparks; the human sees the cue and
+actions it.
 
 `rebase-parked` rebases each parked branch onto current `origin/main`. If
 the conflicting upstream PR has merged, the rebase pulls its changes into

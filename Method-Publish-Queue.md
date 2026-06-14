@@ -6,8 +6,10 @@ publish-queue [--dry-run]
 
 Plan a publication sweep across the entire park: compute file footprints
 and a conflict graph for every parked branch, suggest an order, then
-loop `publish` over the queue. After successful PRs are open, reorder
-Mark's Review column so the top item is what we recommend he merge first.
+loop `publish` over the queue. Each branch ends in one of two successful
+outcomes — a PR opened, or a re-park; both are fine. After the opened PRs
+land, reorder Mark's Review column so the top item is what we recommend he
+merge first.
 
 The conflict gate inside `publish` is the real safety check. The
 planner's order is a starting suggestion; the agent may rearrange it.
@@ -112,12 +114,13 @@ python ~/.local/bin/lock.py update <AGENT> --step "6 Publish <branch>" --from-st
 (On the first iteration `<prev>` is `"6 Publish loop"`. On subsequent
 iterations it is the previous iteration's step label.)
 
-Invoke `tests-local/method-publish.md` against the branch. Record the
-outcome:
+Invoke `tests-local/method-publish.md` against the branch. Both outcomes are
+successful ends — record which:
 
-- **PR opened:** add to the success list.
-- **Parked (conflict gate tripped):** record the conflict and continue
-  with the next branch. Do not abort the sweep.
+- **PR opened:** add to the opened list.
+- **Parked (conflict gate tripped, or WIP limit):** record the reason and
+  continue with the next branch — a normal outcome, not a failure. Do not
+  abort the sweep.
 
 Update the JSON log file with each outcome.
 

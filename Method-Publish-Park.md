@@ -49,7 +49,7 @@ re-run it.
 
 - Add the `pr park` label to the candidate's ticket:
   `gh issue edit <NNN> --add-label "pr park" --repo wainwmr/spem-player`.
-- If a non-Vera `work` hand-off left a `to publish` label, remove it (the item
+- If a non-Vera-capable `publish` hand-off left a `to publish` label, remove it (the item
   is parked now, not awaiting publish):
   `gh issue edit <NNN> --remove-label "to publish" --repo wainwmr/spem-player`.
 - Create a Workbench item (subtype=pr) naming the park reason — either

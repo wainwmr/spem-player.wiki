@@ -2,7 +2,10 @@
 work <issue-number>
 ```
 
-Work a ticket: take it from Todo to an open PR, test-first.
+Work a ticket test-first: take it from Todo through a tested, committed
+change, ready to hand to `publish`. `publish` decides the terminal outcome —
+a PR opened, the branch parked, or a hand-off to a Vera-capable agent — and
+all are valid ends.
 
 Steering principles: one coherent change per commit (a commit is a single
 thought expressible in one sentence); TDD by default — write the failing test
@@ -327,11 +330,11 @@ do not manufacture suggestions.
 python ~/.local/bin/lock.py update <AGENT> --method work --from-step "13 Repoint to rest" --to-step "14 Bug-hunt opportunity"
 ```
 
-### 15. Publish hand-off (capability-gated)
+### 15. Publish hand-off
 
-**Report PCDs.** In your hand-off or stop report, include a *Potentially
-controversial decisions* block for the calls made during this work — scope it to
-work's own decisions (`publish` reports its own). See AGENTS-LOCAL §
+**Report PCDs.** In your hand-off report, include a *Potentially
+controversial decisions* block for the calls made during this work — scope it
+to work's own decisions (`publish` reports its own). See AGENTS-LOCAL §
 Potentially controversial decisions.
 
 Record the final checkpoint:
@@ -340,22 +343,16 @@ Record the final checkpoint:
 python ~/.local/bin/lock.py update <AGENT> --method work --from-step "14 Bug-hunt opportunity" --to-step "15 Publish hand-off"
 ```
 
-Then check whether you can run the publish gate:
+Then hand to `method-publish.md`, **regardless of your Vera capability**.
+`publish` owns the Vera decision and the capability hand-off: it opens the PR,
+runs the Vera gate if the decision warrants it, prepares the documentation
+updates, and moves the board item to Review. Every agent runs publish's Vera
+decision; none skips it.
 
-```console
-python ~/.local/bin/capability.py <AGENT> has-vera
-```
-
-**Exit 0** (Vera-capable): hand to `method-publish.md` as before. `publish`
-opens the PR, runs the Vera gate if warranted, prepares the documentation
-updates, moves the board item to Review, and repoints to rest.
-
-**Exit non-zero (or no matrix): STOP. Work ends here.** Do not run publish, do
-not push, do not open a PR — publish contains the Vera gate, which needs a
-Vera-capable agent. Your branch and commits are safe in the shared ref store; a
-Vera-capable agent publishes later via `resume NNN` -> `publish` (expect a
-rebase if time has passed). Hand back with: the branch name and commit(s), the
-gate result (`pnpm run ci` green), and the line "ticket NNN awaits publish by a
-Vera-capable agent". Set the `to publish` label so the hand-off is visible on the
-board: `gh issue edit <NNN> --add-label "to publish" --repo wainwmr/spem-player`
-(item-scoped — no lock). The ticket stays In Progress.
+If you are not Vera-capable and the decision warrants the gate, `publish`
+step 3 makes a clean hand-off — it sets the `Vera` and `to publish` labels,
+pushes the branch, and leaves the ticket In Progress for a Vera-capable agent
+to take via `resume <NNN>` -> `publish`. That is a normal terminal outcome,
+not a failure: your branch and commits are safe, and the decision has been
+made. If the decision does not warrant the gate, `publish` completes the PR
+itself — Vera capability is needed only to run the gate, not to publish.

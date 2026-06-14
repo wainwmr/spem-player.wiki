@@ -79,8 +79,10 @@ python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "0
 
 ### 2. Identify parked branches
 
-Run `python scripts/branch_tidy.py` (dry run) and collect the branches listed
-under **Parked**. These are the candidates for this session.
+Run `python scripts/branch_tidy.py` and collect the branches listed
+under **Parked**. These are the candidates for this session. (This is **not** a
+dry run: `branch_tidy.py` auto-deletes branches whose PR has merged and flags
+anomalies by default, which is intended; pass `--dry-run` only for a preview.)
 
 For each parked branch, run:
 
@@ -177,10 +179,11 @@ Claim the workspace for the shared-state mutation:
 python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method rebase-parked --step "3d Push <branch>" --interval 1 --timeout 290
 ```
 
-Then push:
+Then push (to **fork** — parked branches live on fork, never origin; see
+ARCH § Origin carries live PRs):
 
 ```console
-git push --force-with-lease origin <branch>
+git push --force-with-lease fork <branch>
 ```
 
 Release immediately after the push:
@@ -197,8 +200,9 @@ before retrying.
 python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "3c Squash <branch>" --to-step "3d Push <branch>"
 ```
 
-(If squash was skipped in 3c, use `--from-step "3b Rebase <branch>"`
-instead.)
+(If squash was skipped in 3c, use the re-init form `--step "3d Push <branch>"`
+instead: `--to-step` refuses the 3b->3d jump because the skipped 3c is not
+adjacent.)
 
 #### 3e. Repoint to detached origin/main and yield
 
@@ -262,8 +266,9 @@ For each branch that aborted with conflicts during step 3, in order:
    incompatibility, two equally plausible readings), surface it
    briefly and wait for direction.
 5. Finish: `git diff --check`, `git rebase --continue` per hunk, then
-   `git push --force-with-lease origin <branch>`. Repoint to detached
-   `origin/main` and yield as in step 3e.
+   `git push --force-with-lease fork <branch>` (fork, not origin — parked
+   branches live on fork). Repoint to detached `origin/main` and yield as in
+   step 3e.
 
 A branch left unresolved stays on its old base; note it in the step 6
 report.
@@ -306,7 +311,8 @@ Report to the user:
 python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "5 Resolve conflicts" --to-step "6 Report"
 ```
 
-If step 5 did not run, use `--from-step "4 Confirm at rest"` instead.
+If step 5 did not run, use the re-init form `--step "6 Report"` instead:
+`--to-step` refuses the 4->6 jump because the skipped step 5 is not adjacent.
 
 ## Error handling
 
@@ -315,8 +321,8 @@ If step 5 did not run, use `--from-step "4 Confirm at rest"` instead.
 - **Rebase conflict:** Abort the rebase, note the branch, continue to the
   next. Never leave the repo mid-rebase.
 - **Push fails (`--force-with-lease` rejected):** Do not retry blindly.
-  Run `git fetch origin` and inspect what changed on the remote branch
+  Run `git fetch fork` and inspect what changed on the remote branch
   before deciding whether to push.
-- **Branch not found locally:** It may exist only on origin (pushed by
-  another agent). Run `git checkout -t origin/<branch>` to track it, then
+- **Branch not found locally:** It may exist only on fork (pushed by
+  another agent). Run `git checkout -t fork/<branch>` to track it, then
   proceed.

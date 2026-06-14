@@ -2,14 +2,16 @@
 publish <branch-name>
 ```
 
-Open or update the pull request for a feature branch, and carry it through the
-Vera gate, the documentation prep, and the Review queue gate. Run from the
-feature branch.
+Carry a feature branch to one of its two terminal outcomes — a pull request
+opened to Mark, or the branch parked on fork — through the Vera gate, the
+documentation prep, and the conflict/Review-queue gate. Both are successful
+ends; the conflict gate (step 7) routes between them. Run from the feature
+branch.
 
 `publish` may be called from `method-work.md` or `method-redo-pr.md`, or
 directly by the user. It owns both the Vera decision and the Vera gate.
 
-`publish` itself claims the workspace lock only at the Vera-deferred bail in
+`publish` itself claims the workspace lock only at the Vera-deferred hand-off in
 step 3, around the commit / push / label / checkout sequence. The Vera gate
 (step 3, capable path) and the child methods (`publish-merge`, `publish-park`)
 manage their own claims. Every claim records the method and step, so the lock
@@ -29,7 +31,7 @@ form** (`--step "1 Detect mode"`, no `--from-step`/`--to-step`), which skips the
 adjacency check. If you try to advance past a step you never recorded, the gate
 is FATAL (exit 3/4): stop and reconcile, do not plough on. **On failure, do not
 checkpoint** — fix and re-run the still-unrecorded step. The sole lock window is
-the step-3 Vera-deferred bail (commit / push / label / checkout), which then
+the step-3 Vera-deferred hand-off (commit / push / label / checkout), which then
 exits the method without checkpointing.
 
 At step 7 the method splits in two. The conflict gate's outcome routes to
@@ -123,7 +125,7 @@ change is unbounded.
 
 A non-Vera-capable agent must not use the skip-conditions below to
 self-exempt. If you are not capable, set the `Vera` label and proceed to
-the capability check below, which will bail. The skip-conditions are for
+the capability check below, which will hand off. The skip-conditions are for
 the Vera-capable gate-runner to assess, not for a non-capable agent to
 bypass.
 
@@ -164,29 +166,35 @@ Exit 0 (capable): run the Vera gate (`method-sub-vera-gate.md`). The gate
 runs the toolkit, works through the findings, commits fixes to the branch,
 and manages its own lock claims.
 
-Exit 1 (not capable): mandatory bail. This agent cannot complete
-`publish`. Perform the tidy bail immediately. Perceived triviality is
-never grounds to skip the bail — the skip-conditions above are for the
-Vera-capable gate-runner to assess, not for a non-capable agent to
-self-exempt.
+Exit 1 (not capable): hand off cleanly here. Every agent runs the Vera
+**decision** above — that is never skipped — but running the **gate** needs a
+Vera-capable agent. The hand-off is a normal terminal outcome, not a failure
+or a dead-end: the decision is made, the branch is preserved, and a capable
+agent takes the gate. Perceived triviality is never grounds to skip the
+hand-off — the skip-conditions above are for the Vera-capable gate-runner to
+assess, not for a non-capable agent to self-exempt.
 
-The bail mutates the workspace (commit, push, checkout) and the board
-(label). All of those require the lock. The `work` method releases its
-lock at step 12 before chaining here, so claim fresh:
+The hand-off mutates the workspace (commit, push, checkout) and the board
+(labels), which require the lock. `work` holds no lock (it is lockless), so
+claim fresh:
 
 1. `python ~/.local/bin/lock.py claim <AGENT> <branch> --method publish --step "3 Vera deferred"`
 2. Commit any pending workspace changes on the feature branch.
 3. Set the `Vera` label if not already on the ticket:
    `gh issue edit <NNN> --repo wainwmr/spem-player --add-label "Vera"`
 
-4. `git push --force-with-lease origin <branch>` — push so the capable
+4. Set the `to publish` label so the hand-off is visible on the board:
+   `gh issue edit <NNN> --repo wainwmr/spem-player --add-label "to publish"`
+
+5. `git push --force-with-lease origin <branch>` — push so the capable
    agent can fetch.
 
-5. `git checkout --detach origin/main` — preserve the lock-FREE-at-rest invariant.
-6. `python ~/.local/bin/lock.py release`
-7. Report: "Vera invoke for #<NNN>; not Vera-capable on `<AGENT>`. Ticket
-   stays In Progress with the Vera label set. Resume with `publish <NNN>`
-   on a Vera-capable agent."
+6. `git checkout --detach origin/main` — preserve the lock-FREE-at-rest invariant.
+7. `python ~/.local/bin/lock.py release`
+8. Report: "Vera decision made for #<NNN> (gate warranted); not Vera-capable
+   on `<AGENT>`, so the gate is handed off. Ticket stays In Progress with the
+   `Vera` and `to publish` labels set. A Vera-capable agent takes it via
+   `resume <NNN>` -> `publish`."
 
 Chained invocation under a caller-held lock (for example, a future
 `publish-queue` loop holding the lock across the queue) is handled by
@@ -204,8 +212,8 @@ If the gate ran, run the bug-hunt-opportunity assessment while the gate's code
 work is still warm: an honest context-temperature read, and up to three
 suggested targets if the context is worth exploiting now.
 
-Checkpoint step 3 on every path that does not bail (the not-capable bail above
-exits the method without advancing):
+Checkpoint step 3 on every path that does not hand off (the not-capable
+hand-off above exits the method without advancing):
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "2 Verify entry state" --to-step "3 Vera"
@@ -303,9 +311,11 @@ python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "5 Prepa
 
 ### 7. Conflict gate
 
-Mark's constraint is merge difficulty, not queue depth. Park only when the
-candidate would conflict with an open PR already in Review; otherwise
-proceed regardless of queue length.
+Two triggers park a candidate, and they coexist: a **conflict** with an open
+PR already in Review (merge difficulty — the gate below), or, in work mode,
+the **Review WIP limit** already reached (queue depth — the check below).
+Absent both, proceed to a PR regardless of queue length. Parking is an equal
+terminal outcome, not a fallback — see `method-publish-park.md`.
 
 The gate uses `git merge-tree --write-tree`, a true three-way merge
 performed in memory. No working-tree mutation, no trial branches, no
@@ -430,3 +440,13 @@ or ask. The lock is FREE and the workspace is at its detached rest point at this
 `Fixes #NNN` auto-closes the ticket on merge. Branch cleanup is handled by
 `branch-tidy`. The post-merge documentation update prepared in step 5 is
 applied by the project-startup Workbench review once the ticket is closed.
+
+## After parking
+
+A parked branch is a finished, preserved outcome, equal to an open PR: the
+branch is safe on fork, the ticket carries `pr park`, and the Workbench item
+records the blocking PR or WIP limit. Unparking is **manual and never
+automatic** — when Mark merges from the Review queue, project-startup surfaces
+it as a **cue** to run `rebase-parked` and then re-`publish` the affected
+branches. A growing park is expected; the human sees the cue and actions it.
+Nothing auto-unparks.
