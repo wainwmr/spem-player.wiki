@@ -130,13 +130,14 @@ in a code commit.
    classification-pending.
 
    ```text
-   **Resolved YYYY-MM-DD:** <bucket>. Q<n> (<question>) <Yes/No>: <one-line why>. <action>.
+   **Resolved YYYY-MM-DD:** <bucket>. Question <n> (<question>): <Yes or No>. <one-line why>. <action>.
    ```
 
-   For example: `**Resolved 2026-06-16:** RR: False Positive. Q1 (real?) No:
-   the 0/0 coverage is a real observation but the implied gap is not. modify-rr,
-   no ticket.` Tying each resolution to the canonical classifier keeps
-   investigation outcomes consistent with `bug-hunt-4-classify`.
+   For example: `**Resolved 2026-06-16:** False Positive. Question 1 (is the
+   finding real?): No. The 0/0 coverage is a real observation but the implied
+   gap is not. Disposition: modify the refactor report, no ticket.` Tying each
+   resolution to the canonical classifier keeps investigation outcomes
+   consistent with `bug-hunt-4-classify`.
 
    - The Workbench back-link in "Already tracked" stays as-is. If for any
      reason it is in plain-text form (`Workbench #NNN`), convert it to the
@@ -192,7 +193,7 @@ in a code commit.
 When reporting completion, say:
 
 ```text
-Investigation <N> resolved: <bucket> (Q<n> <question> <Yes/No>). <isitabug outcome line>
+Investigation <N> resolved: <bucket> (Question <n>, <question>: <Yes or No>). <isitabug outcome line>
 <One sentence summary.>
 <If new-ticket: Board ticket #NNN filed.>
 <If modify-rr: Added to / updated refactor-<filename>.md.>
