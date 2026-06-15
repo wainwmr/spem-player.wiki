@@ -1,120 +1,71 @@
-<!-- markdownlint-disable MD041 -->
+# Refactor Report — packages/pwa/playwright.config.ts
 
-- **Generated:** 2026-05-16 22:05 UTC
-- **Updated:** 2026-06-10
-- **Commit:** a0f2516
+- **Generated:** 2026-06-15 23:46 UTC
+- **Updated:** 2026-06-15 23:46 UTC
+- **Commit:** 96cfce4
 - **Scope:** packages/pwa/playwright.config.ts
-- **Target file hash:** SHA256 = e6c1f8689a348d537337290ad4865e2b7f3c3f381a9c5f1471360318e2327629
+- **Target file hash:** e6c1f8689a348d537337290ad4865e2b7f3c3f381a9c5f1471360318e2327629
 
 ## Summary
 
-- Defects: 0
-- Tech Debt: 8
-- Investigations: 2
+- Defects: 0 (user-facing: 0, internal: 0)
+- Tech Debt: 5
+- Investigations: 0
 - False Positives: 0
-- Dispositions: open 10, fixed 0, accepted 0, resolved 0
+- Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-05-16
+- Audited: 2026-06-15
 
-## File-level summary
+## 1. File-level summary
 
-`packages/pwa/playwright.config.ts` (32 lines) configures Playwright for end-to-end testing.
-It runs tests from the `./e2e` directory against Chromium, Firefox, and WebKit
-projects, with a local preview server started automatically.
+`packages/pwa/playwright.config.ts` (41 lines) configures Playwright for end-to-end testing. It runs tests from the `./e2e` directory against Chromium, Firefox, and WebKit projects, with a local preview server started automatically.
 
-Consumption path: `npm run test:e2e` → `playwright test` → this config →
-`npm run preview` starts on port 4173 → tests run against three browser
-projects. Also invoked by `npm run ci` (build + unit tests + e2e) and
-`npm run test:e2e:ui` (interactive UI mode).
+Consumption path: `pnpm run e2e` / `pnpm run test:e2e` → `playwright test` → this config → `npm run preview` starts on `PREVIEW_PORT` → tests run against three browser projects. Also invoked by CI workflows and `pnpm run test:e2e:ui` (interactive UI mode).
 
-## Code character
+## 2. Code character
 
-Very low error proneness. The file contains only configuration values with no
-logic, branching, or side effects beyond the single `process.env.CI` ternary.
+Very low error proneness. The file contains only configuration values with one `process.env.CI` ternary and no branching or side effects beyond the implicit web server spawn.
 
 No markers, no console output, no commented-out code, no dead code.
 
-## Markers and attack vectors
+## 3. Markers and attack vectors
 
 - **Mapped markers:** None.
 - **Unmapped markers:** None.
 - **Placeholder:** None.
-- **Hardcoded baseURL:** `http://localhost:4173` is fixed. Attack vector: run
-  the preview server on a different port and observe test connection failures.
+- **Hardcoded behaviour:** `github` reporter, serial execution, trace-on-retry, and missing `forbidOnly` are all config choices with clear trade-offs.
 
-## Test coverage
+## 4. Test coverage
 
 - **File:** No direct test file exists for `packages/pwa/playwright.config.ts`.
 - **Coverage:** N/A (configuration files are excluded from coverage reporting).
-- **Status:** The config is exercised implicitly on every `npm run test:e2e`
-  invocation.
+- **Status:** The config is exercised implicitly on every `pnpm run e2e` invocation.
 
-## Call frequency
+## 5. Call frequency
 
-Imported by the Playwright CLI on every e2e test run. Not imported by
-application source code.
+Imported by the Playwright CLI on every e2e test run. Not imported by application source code.
 
-## Static analysis findings
+## 6. Static analysis findings
 
-1. `workers: 1` and `fullyParallel: false` force serial execution across all
-   test files and browser projects. This significantly slows e2e runs.
+1. `workers: 1` and `fullyParallel: false` force serial execution across all test files and browser projects. This significantly slows e2e runs.
+2. `trace: "on-first-retry"` only captures traces when a test fails and is retried. First-failure debugging requires manual reproduction.
+3. `webServer.command` uses `npm run preview` inside a pnpm workspace. While `npm` is available, this is inconsistent with the rest of the toolchain.
 
-2. `trace: "on-first-retry"` only captures traces when a test fails and is
-   retried. First-failure debugging requires manual reproduction.
-
-3. `packages/pwa/tsconfig.json` also has CRLF line terminators, suggesting a broader
-   line-ending normalisation gap.
-
-## Defects
+## 7. Defects
 
 None identified.
 
-## Tech Debt
+## 8. Tech Debt
 
-### 1. Cross-browser coverage `open`
+### 1. `github` reporter active in all environments
 
-**Location:** Lines 15–28.
-
-The `projects` array contains Desktop Chrome, Desktop Firefox, and Desktop
-Safari. Cross-browser regressions are now caught.
-
-**Status:** Resolved — fixed in PR #197.
-
-### 2. Hardcoded server port `open`
-
-**Location:** Lines 12, 29–40.
-
-`baseURL` and `webServer.port` both hardcode `4173`. If the preview server is
-configured to use a different port, both must change in lockstep.
-
-**Recommended fix:** derive the port from an environment variable or shared
-config.
-
-**Status:** Resolved 2026-05-25 in PR #774. Both now use `PREVIEW_PORT` imported from `worktree-ports.ts`.
-
-### 3. CRLF line terminators `open`
-
-**Location:** Throughout (all 32 lines).
-
-`packages/pwa/playwright.config.ts` uses CRLF line endings. Other TypeScript source files
-in the project use LF. Confirmed via probe: `packages/pwa/playwright.config.ts` has CRLF;
-`packages/pwa/vite.config.ts` is LF clean.
-
-**Recommended fix:** normalize to LF. Run `git add --renormalize packages/pwa/playwright.config.ts` or use the `delint` command.
-
-**Status:** Resolved 2026-05-25. File now has LF line endings.
-
-### 4. `github` reporter active in all environments `open`
-
-**Location:** Line 8.
+**Location:** Line 10.
 
 ```typescript
 reporter: [["html"], ["github"]],
 ```
 
-The `github` reporter outputs GitHub Actions annotation syntax to stdout. It
-is only meaningful in CI; locally it adds `[github]` prefix output that serves
-no purpose.
+The `github` reporter outputs GitHub Actions annotation syntax to stdout. It is only meaningful in CI; locally it adds `[github]` prefix output that serves no purpose.
 
 **Recommended fix:** make it CI-conditional:
 
@@ -122,45 +73,32 @@ no purpose.
 reporter: process.env.CI ? [["html"], ["github"]] : [["html"]],
 ```
 
-### 5. Serial execution slows e2e tests `open`
+### 2. Serial execution slows e2e tests
 
-**Location:** Lines 5–6.
+**Location:** Lines 7–8.
 
 ```typescript
 fullyParallel: false,
 workers: 1,
 ```
 
-All e2e tests run serially, one worker, no parallelism across browser projects.
-With 3 browser projects and multiple test files, this is a significant slowdown.
+All e2e tests run serially, one worker, no parallelism across browser projects. With 3 browser projects and multiple test files, this is a significant slowdown.
 
-**Recommended fix:** evaluate whether `fullyParallel: true` and `workers: undefined`
-(or a higher number) can be used safely. Some tests may need to be marked with
-`test.describe.configure({ mode: "serial" })` if they share mutable state.
+**Recommended fix:** evaluate whether `fullyParallel: true` and `workers: undefined` (or a higher number) can be used safely. Some tests may need to be marked with `test.describe.configure({ mode: "serial" })` if they share mutable state.
 
-### 6. Trace capture only on retry `open`
+### 3. Trace capture only on retry
 
-**Location:** Line 11.
+**Location:** Line 13.
 
 ```typescript
 trace: "on-first-retry",
 ```
 
-Traces are only captured when a test fails and is retried. First-time failures
-produce no trace, making local debugging harder.
+Traces are only captured when a test fails and is retried. First-time failures produce no trace, making local debugging harder.
 
-**Recommended fix:** use `trace: "retain-on-failure"` to keep traces for all
-failed tests, or `trace: "on"` in CI.
+**Recommended fix:** use `trace: "retain-on-failure"` to keep traces for all failed tests, or `trace: "on"` in CI.
 
-### 7. Audio mock duplicated in playback-toggle.spec.ts `open`
-
-**Location:** `packages/pwa/e2e/playback-toggle.spec.ts`, lines 8–13 and 35–40.
-
-The same `HTMLAudioElement.prototype.play` mock is duplicated in two tests.
-
-**Recommended fix:** extract to a shared `beforeEach` hook or a test helper.
-
-### 8. No `forbidOnly` guard for CI `open`
+### 4. No `forbidOnly` guard for CI
 
 **Location:** Entire file (missing configuration).
 
@@ -168,29 +106,38 @@ If a developer accidentally commits a test with `.only`, Playwright will run onl
 
 **Recommended fix:** add `forbidOnly: !!process.env.CI` to the config object.
 
-## Investigations
+### 5. `webServer.command` uses `npm` in a pnpm workspace
 
-No active investigations.
+**Location:** Line 30.
 
-### A. CRLF line terminators in packages/pwa/tsconfig.json `open`
+```typescript
+command: "npm run preview",
+```
 
-**Status:** Resolved 2026-06-10. `packages/pwa/tsconfig.json` now has LF line endings. No broader normalisation gap detected.
+The project uses pnpm workspaces, but the Playwright web server command invokes `npm run preview`. This works on most machines but is inconsistent with the package manager used everywhere else and may mask pnpm-specific behaviour.
 
-Item #71.
+**Recommended fix:** change to `pnpm run preview`.
 
-### B. Why does tsc fail to resolve @playwright/test? `open`
+## 9. Investigations
 
-**Status:** Resolved 2026-06-10. `npx tsc --noEmit` passes with no playwright-related errors.
+None identified.
 
-Item #52.
+## 10. False Positives
 
-## Known / Yeah-We-Know
+None identified.
 
-Regenerated by `audit-refactor-reports`.
+## 11. Known / Yeah-We-Know
 
-## Resolved
+None identified.
+
+## 12. Resolved
 
 ### Previously tracked
 
-- [#238](https://github.com/wainwmr/spem-player/issues/238) — (closed — completed) Closed in this refactor round. `outputDir` now set to `./playwright-output`.
-- [#239](https://github.com/wainwmr/spem-player/issues/239) — (closed — completed) `reuseExistingServer` causes e2e tests to pass against stale build when preview server is already running.
+- [#197](https://github.com/wainwmr/spem-player/issues/197) — (closed — completed) Extend e2e tests to Firefox and WebKit.
+- [#238](https://github.com/wainwmr/spem-player/issues/238) — (closed — completed) `outputDir` set to `./playwright-output`.
+- [#239](https://github.com/wainwmr/spem-player/issues/239) — (closed — completed) `reuseExistingServer` set to `false` to prevent e2e tests passing against a stale build when a preview server is already running.
+- (resolved 2026-05-25) Hardcoded preview port replaced by `PREVIEW_PORT` imported from `worktree-ports.ts` (PR #774).
+- (resolved 2026-05-25) CRLF line terminators normalised to LF.
+- (resolved 2026-06-10) `packages/pwa/tsconfig.json` CRLF line terminators normalised to LF (Investigation A).
+- (resolved 2026-06-10) TypeScript resolves `@playwright/test` without errors (Investigation B).
