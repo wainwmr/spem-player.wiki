@@ -296,9 +296,21 @@ synchronously and wait until it is free (default timeout ~5 minutes, 290s). Befo
 waiting, note the holder's `method` and `step` fields to gauge the likely wait. If
 the timeout expires, ask the user.
 
+Stage only what this hunt changed — the refactor report, plus `Home.md` if step 6
+updated it — never `git add -A`. The wiki repo is shared, so `-A` sweeps in any
+other unstaged change (a prior session's edit, another agent's in-flight page).
+Then run the commit guard before committing.
+
 ```console
-cd wiki && git add -A && git commit -m "bug-hunt: update refactor-<name>.md" && git push
+cd wiki
+git add refactor-<name>.md          # plus Home.md if step 6 updated it
+git diff --cached --name-only        # commit guard: ONLY the files you intended?
+git commit -m "bug-hunt: update refactor-<name>.md"
+git push
 ```
+
+If `git diff --cached --name-only` lists anything beyond the files you staged,
+stop and investigate the unexpected change rather than committing it.
 
 ```console
 python ~/.local/bin/lock.py release

@@ -217,7 +217,7 @@ fixes are not pushed until publish-merge (after the gate), so `gh pr diff` refle
 the stale PR head and the gate would review the wrong code. The ref-based form is
 correct whether the workspace is at its detached rest point or the branch.
 
-Reviewers must also never create worktrees, run installs, or delete `node_modules` — ref-based reads only. Under pnpm, `node_modules` contains junctions and links into the shared global store, and a recursive delete can follow them out of the worktree (pnpm #10707); the gate has no need to touch dependency trees at all.
+Reviewers must also **write no files to disk — return prose only**, and never create worktrees, run installs, or delete `node_modules`; ref-based reads only. Under pnpm, `node_modules` contains junctions and links into the shared global store, and a recursive delete can follow them out of the worktree (pnpm #10707); the gate has no need to touch dependency trees at all.
 
 Collect each reviewer as it returns, and apply the **15-minute batch cap**
 (`AGENTS-LOCAL.md` § Cap parallel subagent batches): `TaskStop` any reviewer still
@@ -501,7 +501,19 @@ The cycle's `chore: add Vera ...` commits, the per-finding synthesis-update
 commits, and the `chore: Vera gate passed` commit exist only to carry the
 transient `VERA-NNN*.md` files across compaction. The files are gone by now, so
 those commits are pure noise that would otherwise reach Mark's PR. Collapse the
-branch so it carries only its real work:
+branch so it carries only its real work.
+
+First, sweep for stray untracked files. A reviewer can leave debris in the
+worktree (a dumped source copy, a scratch file): it never enters a commit, but
+the post-squash CI fails on it late (`knip`/`check`). The gate removed its own
+`VERA-NNN*.md` files at step 7, so any untracked file here is stray.
+
+```console
+git status --porcelain --untracked-files=all
+```
+
+Remove the stray files before squashing. If a listed file looks like real work
+rather than reviewer debris, stop and investigate rather than deleting it.
 
 ```console
 git checkout <branch>
