@@ -11,7 +11,7 @@
 - Investigations: 7
 - False Positives: 1
 - Known / Yeah-We-Know: 0
-- Bugs filed: TBD
+- Bugs filed: 0
 - Audited: 2026-06-15
 
 ## File-level summary
