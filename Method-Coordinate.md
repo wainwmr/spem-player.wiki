@@ -244,6 +244,10 @@ From real coordination failures and wins:
   a board ticket. (Coordinator slip, 2026-06-13: a #491 probe dispatch said "fix
   then PR" for a vite.config.ts change, retrofitted as #603 / PR #602.)
 
+- **Weigh a gated ticket's context cost before taking it; decide the seam at entry, not at the wall.** A full Vera gate (Area UI/Canvas/Controls/Audio) costs ~100k+ tokens: five reviewers times passes, plus the ORIGINAL/synthesis/squash ceremony. Before taking or accepting such a ticket, weigh it against your own remaining context; if you cannot finish cleanly, **dispatch the whole ticket to a fresh Vera-capable executor from the start** rather than running pass 1 and handing off mid-gate. The wall hand-off is the messy seam: artifacts uncommitted, the receiver re-runs or recomposes. This is not "never take a gated ticket" (the user may direct it); it is decide do-vs-dispatch once, at entry. (#598, 2026-06-15: taken at 76%, pass 1 run, handed to VERA at ~88% on a clean handover, but a seam a start-of-task call would have avoided.)
+
+- **Never edit a relayed dispatch in place; append a delta.** The `dispatches.md` entry is the contract the agent received. Editing it after it has gone out desyncs sent-from-received, and the change silently vanishes (nothing dropped, it just lived only in your copy). Append a correction block, or confirm it has not gone out before editing. (2026-06-15: a ZIMI dispatch's `is_coordinator` -> `is-coordinator` rename was lost this way.)
+
 ## Close out
 
 Before ending a coordination run, five moves:
