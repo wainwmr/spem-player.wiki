@@ -273,6 +273,20 @@ None identified.
     Align Y with X: compute `cssPaddingY = this.canvasPadding * (rect.height /
     this.canvas.height)` and use it for both clamp bounds and the denominator.
 
+18. **`seek()` with no target in the chosen direction teleports to the piece `open`
+    end/start.** When a choir has no further section boundary ahead — or is
+    silent for the whole piece — `seek()` returns `barCount` (forward) or `0`
+    (backward) rather than staying at the current bar, moving the cursor to a
+    point that is not itself a section boundary. Pre-existing: the prior
+    integer-scan `seek()` also ran to the bound and returned it. Classified
+    real-but-not-broken: normal section-to-section navigation is correct, the
+    no-target case is an edge, and "no next section → go to the end" is a
+    defensible deterministic behaviour with no stated stay-put contract (no data
+    loss, crash, or security). If a stay-put contract is later wanted, the fix is
+    small (forward: `return next === undefined ? pos.bar : Math.min(...)`, and
+    the mirror backward) and the existing clamp tests stay green. Surfaced by the
+    #598 Vera gate (silent-failure-hunter, finding 598-01).
+
 ## Investigations
 
 1. Is the `#init()` early return (`if (this.canvas != null) return;`) the root `open`
