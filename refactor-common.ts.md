@@ -1,19 +1,19 @@
 # Refactor Report — common.ts
 
-- **Generated:** 2026-05-10 09:18 UTC
-- **Updated:** 2026-06-11 09:37 UTC
-- **Commit:** 8243cfd
-- **Target file hash:** 170c5ce2f2c040a6
+- **Generated:** 2026-06-15 18:50 UTC
+- **Updated:** 2026-06-15 18:50 UTC
+- **Commit:** 96cfce4
+- **Target file hash:** 170c5ce2f2c040a67a601ef01e7291f5e15e53d9e3586ae0fde911aa09555860
 
 ## Summary
 
-- Defects: 0
-- Tech Debt: 18
-- Investigations: 4
+- Defects: 0 (user-facing: 0, internal: 0)
+- Tech Debt: 19
+- Investigations: 0
 - False Positives: 0
-- Dispositions: open 22, fixed 0, accepted 0, resolved 0
+- Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-05-10
+- Audited: 2026-06-15
 
 ## File-level summary
 
@@ -53,17 +53,15 @@ no commented-out code.
 - **Mapped: Line 79 HACK** — "needs to be time of a 64th note" — mapped to
 [#102](https://github.com/wainwmr/spem-player/issues/102).
 - **Item #130** — HDSQTIME hardcodes ALC tempo calculation for all recordings.
-- **Unmapped:** None.
-- **Placeholder:** `defaultColors.choir` contains `[360]` (line 49) but the app
-expects 8 hues. Attack vector: force `colors()` to return defaults and read
-`choir[c]` for `c > 0`.
+- **Unmapped:** `colors()` returns the cached `loadedColors` object directly (line 79),
+  so a caller can mutate shared state. Tracked as Refactor item 19.
 - `toNum()` clamps with `if (max)` (truthy check), which skips clamping when `max = 0`.
   Tracked as Refactor item 1 below; fix never applied.
 
 ## Test coverage
 
 - **File:** `packages/pwa/src/test/common.test.ts`
-- **Status:** 8 tests pass.
+- **Status:** 23 tests pass.
 - **Coverage:** Statements 91.66%, Branches 95.23%, Functions 100%, Lines 89.18%.
 - **Uncovered:** Lines 140, 152, 204, 242 (error-throw paths guarded by
   module-load validation and input clamping). Line 57 (CSS fallback path when
@@ -335,6 +333,21 @@ expect(toNum(0.5, true)).toBe(0);
 expect(toNum(0.057, true)).toBe(0);
 expect(toNum(0.943, true)).toBe(1);
 ```
+
+### 19. `colors()` returns the mutable cached `loadedColors` object `open`
+
+**Location:** Lines 79-105.
+
+`colors()` returns the module-level `loadedColors` object directly on subsequent
+Calls (line 79). A caller that mutates the returned object (for example
+`colors().choir.push(0)` or `colors().background = "red"`) corrupts the cache for
+every future caller. The fallback branch already defends against this by
+returning `{ ...defaultColors, choir: [...defaultColors.choir] }`, but the
+CSS-present branch stores and returns a single shared object.
+
+**Recommended fix:** return a shallow copy from the cached branch as well, e.g.
+`return { ...loadedColors, choir: [...loadedColors.choir] };`, or freeze the
+cached object with `Object.freeze` after construction.
 
 ## Investigations
 
