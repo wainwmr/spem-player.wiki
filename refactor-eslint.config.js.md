@@ -1,6 +1,6 @@
 - **Generated:** 2026-06-14 08:06 UTC
-- **Updated:** 2026-06-14 08:27 UTC
-- **Commit:** dba3164
+- **Updated:** 2026-06-15
+- **Commit:** 96cfce4
 - **Target file hash:** 8ee0c7809ff2525da833524a0cd8cc2ac62434ba6d20f475c15dc6e36f2718d5
 - **Scope:** packages/pwa/eslint.config.js
 
@@ -10,7 +10,7 @@
 - Tech Debt: 4
 - Investigations: 1
 - False Positives: 1
-- Dispositions: open 5, fixed 0, accepted 0, resolved 2
+- Dispositions: open 2, fixed 1, accepted 0, resolved 4
 - Bugs filed: 1
 - Audited: 2026-06-14
 
@@ -22,11 +22,11 @@ The file moved to `packages/pwa/` in the workspace restructure (#599/#601) and i
 
 ## Code character
 
-Low complexity, high change frequency (14 commits over its life; recent activity from #509 and the #599/#601 workspace restructure). The restructure shifted every line and added a monitor/scripts override block whose globs no longer resolve (see Tech Debt 5). Dominant risks:
+Low complexity, high change frequency. The #599/#601 restructure shifted every line and had added a dead monitor/scripts override block; #616 removed it (monitor now has its own config) and #621 removed the unused type-aware parsing. Remaining risks:
 
 - **Pattern fragility:** the `files` arrays use narrow globs that do not cover all TypeScript files, creating an implicit two-tier lint regime.
-- **Dead post-restructure config:** the monitor/scripts override block targets paths that do not exist relative to the new location and are out of `eslint .` scope.
-- **Version drift:** `ecmaVersion: 'latest'` (twice) tracks the newest ECMAScript version automatically.
+- **Resolved (#616 / #621):** the dead override block and the unused type-aware parsing are gone.
+- **Version drift:** `ecmaVersion: 'latest'` tracks the newest ECMAScript version automatically (Tech Debt 3).
 
 No markers (TODO, HACK, BUG). Comments acknowledge technical debt explicitly.
 
@@ -35,7 +35,7 @@ No markers (TODO, HACK, BUG). Comments acknowledge technical debt explicitly.
 - **Mapped:** None.
 - **Unmapped:** None.
 - **Pattern gap:** `files: ['src/**/*.ts', '*.ts']` (line 19) only matches root-level and `src/` `.ts` files. Files in `packages/pwa/e2e/` receive the default recommended rules without the project's relaxations.
-- **Dead-glob attack vector:** the monitor/scripts block (lines 52-62) targets `../packages/monitor/*.mjs` and `../scripts/*.mjs`, which resolve to nonexistent paths from `packages/pwa/` and are unreachable by `eslint .` run there — so monitor's `.mjs` files are linted by nothing (see Investigation B / Item #521).
+- **Dead-glob attack vector — fixed in [#616](https://github.com/wainwmr/spem-player/issues/616):** the dead monitor/scripts override block was removed and `packages/monitor` now has its own ESLint config, so its `.mjs` files are linted again.
 
 ## Test coverage
 
@@ -51,39 +51,39 @@ No markers (TODO, HACK, BUG). Comments acknowledge technical debt explicitly.
 
 ## Static analysis findings
 
-### 1. Inconsistent rule application across file locations
+### 1. Inconsistent rule application across file locations — documented in [#621](https://github.com/wainwmr/spem-player/issues/621)
 
-The src override block (lines 19-44) applies custom rules only to `src/**/*.ts` and `*.ts`. Files in `packages/pwa/e2e/` match the global recommended configs but not this block, so `no-var`, `@typescript-eslint/no-explicit-any`, `no-this-alias`, and `no-unused-vars` apply inconsistently.
+The src override block (lines 19-44) applies custom rules only to `src/**/*.ts` and `*.ts`. Files in `packages/pwa/e2e/` match the global recommended configs but not this block. #621 resolved this as *documented, not collapsed*: the divergence (legacy-src relaxations vs clean new e2e) is recorded in an in-config comment rather than unified.
 
-### 2. Unnecessary type-aware parsing
+### 2. Unnecessary type-aware parsing — fixed in [#621](https://github.com/wainwmr/spem-player/issues/621)
 
-`parserOptions: { project: true }` (lines 27-29) enables type-aware parsing, but the config uses the type-unaware recommended set and enables no type-aware rules. The performance cost is incurred with no benefit.
+`parserOptions.project` was removed in #621 (no type-aware rule consumed it), eliminating the TypeScript-program overhead; an in-config comment now records it is intentionally omitted.
 
 ### 3. Unstable ECMAScript target
 
 `ecmaVersion: 'latest'` appears twice (line 21, src block; line 55, monitor/scripts block). It defers the ECMAScript version to the installed ESLint, making parser behaviour unstable across upgrades.
 
-### 4. Dead monitor/scripts override block
+### 4. Dead monitor/scripts override block — fixed in [#616](https://github.com/wainwmr/spem-player/issues/616)
 
 The override block at lines 52-62 (`files: ['../packages/monitor/*.mjs', '../scripts/*.mjs']`) sets node globals + `fetch` for those files, but the globs resolve to `packages/packages/monitor` and `packages/scripts` (neither exists; real locations are `../monitor` and repo-root `scripts`), and `eslint .` from `packages/pwa` cannot reach a sibling/parent package regardless. The block never applies.
 
 ## Defects
 
-### 1. monitor package .mjs files are unlinted after the workspace restructure `internal` `open #616`
+### 1. monitor package .mjs files are unlinted after the workspace restructure `internal` `fixed #616`
 
 **Location:** `packages/pwa/eslint.config.js` lines 52-62; `packages/monitor/*.mjs`.
 
-The override block targets `../packages/monitor/*.mjs` and `../scripts/*.mjs`, which resolve to nonexistent paths from `packages/pwa/` and are unreachable by `eslint .` run there. `packages/monitor` has no eslint config of its own, so its `.mjs` files are unlintable (ESLint errors "couldn't find an eslint.config file"). A quality gate that covered them before #599/#601 was silently lost. Fix: remove the dead block and give monitor its own (or a root/workspace) lint config. Confirmed broken (force-lint errors out), so this is a tooling bug, not tech debt. Supersedes Item #521.
+The override block targets `../packages/monitor/*.mjs` and `../scripts/*.mjs`, which resolve to nonexistent paths from `packages/pwa/` and are unreachable by `eslint .` run there. `packages/monitor` has no eslint config of its own, so its `.mjs` files are unlintable (ESLint errors "couldn't find an eslint.config file"). A quality gate that covered them before #599/#601 was silently lost. **Fixed in [#616](https://github.com/wainwmr/spem-player/issues/616):** the dead override block was removed and `packages/monitor` now has its own ESLint config (`packages/monitor/eslint.config.js`), invoked via `pnpm --filter @spem/monitor lint` and wired into `pnpm run check`. Supersedes Item #521.
 
 ## Tech Debt
 
-### 1. Unify rule overrides across all TypeScript files `open`
+### 1. Unify rule overrides across all TypeScript files `resolved #621`
 
 **Location:** Lines 19, 31-43.
 
 Either expand `files` to cover `packages/pwa/e2e/**/*.ts`, or add an explicit `e2e/` config object applying the same relaxations. If e2e files are intentionally stricter, document the rationale.
 
-### 2. Remove or justify `parserOptions: { project: true }` `open`
+### 2. Remove or justify `parserOptions: { project: true }` `resolved #621`
 
 **Location:** Lines 27-29.
 
@@ -93,9 +93,9 @@ If type-aware rules are not planned, remove `parserOptions.project` to eliminate
 
 **Location:** Lines 21 and 55.
 
-`ecmaVersion: 'latest'` appears in both the src block (line 21) and the monitor/scripts block (line 55). Replace both with `'2022'`/`'2023'` to make lint behaviour predictable across ESLint updates.
+`ecmaVersion: 'latest'` defers the ECMAScript target to the installed ESLint, unstable across upgrades. Replace with `'2022'`/`'2023'`. (The monitor/scripts occurrence went away with that block in #616.)
 
-### 4. `@typescript-eslint/no-unused-expressions` is disabled for test files `open`
+### 4. `@typescript-eslint/no-unused-expressions` is disabled for test files `open` (tracked: [#625](https://github.com/wainwmr/spem-player/issues/625))
 
 **Location:** Line 48.
 
@@ -109,7 +109,7 @@ If type-aware rules are not planned, remove `parserOptions.project` to eliminate
 }
 ```
 
-Turning this rule off for test files removes the barrier that would catch no-op `expect(...).not.toBeNull` expressions (without call parentheses). Ticket [#544](https://github.com/wainwmr/spem-player/issues/544) was closed as tech debt under the bug-tightening cleanup ([#483](https://github.com/wainwmr/spem-player/issues/483) / Epic [#481](https://github.com/wainwmr/spem-player/issues/481)); the finding is captured here. Prefer keeping the rule on in test files with a targeted exemption over disabling it wholesale.
+Turning this rule off for test files removes the barrier that would catch no-op `expect(...).not.toBeNull` expressions (without call parentheses). Ticket [#544](https://github.com/wainwmr/spem-player/issues/544) was closed as tech debt under the bug-tightening cleanup ([#483](https://github.com/wainwmr/spem-player/issues/483) / Epic [#481](https://github.com/wainwmr/spem-player/issues/481)); the finding is captured here. Prefer keeping the rule on in test files with a targeted exemption over disabling it wholesale. Split out as a Mark-facing proposal in Ticket [#625](https://github.com/wainwmr/spem-player/issues/625) (needs sign-off).
 
 ## Investigations
 
