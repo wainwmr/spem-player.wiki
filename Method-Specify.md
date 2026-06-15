@@ -2,6 +2,21 @@
 specify <issue-number-or-title>
 ```
 
+## End-of-step checkpoints (T18)
+
+`specify` is a T18 method but holds **no workspace lock**. It reads through
+Perseus and edits the ticket, its board fields, and its labels (all
+item-scoped), never the shared local tree, so every numbered step ends with
+a lockless checkpoint:
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "<n-1 Title>" --to-step "<n Title>"
+```
+
+The first checkpoint uses the re-init form (`--step "1 Verify ticket"`, no
+`--from-step`). Any genuinely shared-state work is delegated to a sub-method
+(`ensure-board-fields`, `sub-update-architecture`) that handles its own lock.
+
 ## Meta-instruction
 
 Follow these instructions step by step. Do not proceed to the next step until the current step is fully completed.
@@ -51,11 +66,11 @@ Get the current date from the system: `[System.DateTime]::Now.ToString("yyyy-MM-
 - Working tree clean: yes / no
 ```
 
-## Process
+## Steps
 
 Assess and specify a ticket.
 
-### Step 1: Verify the ticket exists
+### 1. Verify the ticket exists
 
 Read the ticket and the board through Perseus. Raw `gh` reads are flaky and have hit 401s, so all reads go through the gateway:
 
@@ -104,7 +119,11 @@ specification for it — its children are specified individually. For a direct
 `specify <NNN>`, stop and report. For `specify all`, skip the epic parent and
 continue to the next ticket.
 
-### Step 2: Determine spec vs re-spec
+```console
+python ~/.local/bin/lock.py update <AGENT> --method specify --step "1 Verify ticket"
+```
+
+### 2. Determine spec vs re-spec
 
 **Warning:** A specification can live in the issue body, not just in comments or labels. Do not assume a ticket lacks a specification just because the `specified` label is absent. Read the body. If it contains Description, Recommended fix, Test plan, or Notes sections with technical detail, it is already specified.
 
@@ -117,7 +136,11 @@ Before deciding, quote the first three sections of the issue body. If any sectio
 
 > **Form-created issues:** A ticket created via a GitHub issue form may contain Description, Steps to Reproduce, Expected result, and Actual result in its body. This is creation-level detail, not a full specification. Treat it as **specification** unless Recommended fix, Test plan, or Notes with technical detail are also present.
 
-### Step 3: Read prior investigation and source code
+```console
+python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "1 Verify ticket" --to-step "2 Spec vs re-spec"
+```
+
+### 3. Read prior investigation and source code
 
 - For every file the ticket touches, consult [File Mappings](File-Mappings) to find the group's refactor report, then read that report first. The refactor report is the canonical prior investigation. Do not re-discover what is already documented.
 - After reading refactor reports, check `wiki/Architecture.md` for architecture pages relevant to the ticket's Area. If an architecture page exists for the Area, read it before proceeding with source code analysis. Architecture pages contain cross-cutting knowledge that refactor reports do not cover.
@@ -126,11 +149,19 @@ Before deciding, quote the first three sections of the issue body. If any sectio
   - For **Tooling or Test areas**: understand the build pipeline, CI setup, existing tool configuration, and any relevant external tool documentation. Deep application logic is usually not required.
   - **Working tree freshness (temporary).** The resting working tree does not fast-forward. Before relying on content read from it, verify currency with `git diff origin/main -- <file>` or read directly from `origin/main` via `git show origin/main:<file>`.
 
-### Step 4: Late duplicate scan
+```console
+python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "2 Spec vs re-spec" --to-step "3 Read investigation"
+```
+
+### 4. Late duplicate scan
 
 With the technical detail now available, search open board items again. If the root cause, function, and fix are identical to an existing ticket, report the duplicate to the user. Draft the specification and post it as a comment on the original ticket, then recommend closing the current ticket as a duplicate. Stop. If highly related but distinct, note the relationship in Dependencies and proceed.
 
-### Step 5: Evaluate ticket claims against source code
+```console
+python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "3 Read investigation" --to-step "4 Duplicate scan"
+```
+
+### 5. Evaluate ticket claims against source code
 
 Compare the ticket's description, claimed line numbers, and recommended fix against the actual source code:
 
@@ -158,11 +189,19 @@ poor title quality exist, correct them in the specification. Do not propagate
 inaccuracies. For a poor title, update the issue title via `gh issue edit`
 before writing the specification.
 
-### Step 6: Ensure board fields are populated
+```console
+python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "4 Duplicate scan" --to-step "5 Evaluate claims"
+```
+
+### 6. Ensure board fields are populated
 
 Run `method-ensure-board-fields.md` for the ticket. If Type, Area, or Difficulty are missing, infer them from the context gathered in steps 1-5 and set them before proceeding.
 
-### Step 7: Consult Bob
+```console
+python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "5 Evaluate claims" --to-step "6 Board fields"
+```
+
+### 7. Consult Bob
 
 The agent plays both roles. Bob's assessment is internal: the agent evaluates the ticket against Bob's criteria, records the resulting concrete actions in the handover, and presents them to the user as a decision. No user input is sought at this step.
 
@@ -190,6 +229,10 @@ The agent verifies that every topic Bob advised on has a corresponding concrete 
 
 The user must never be asked to answer Bob's questions.
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "6 Board fields" --to-step "7 Consult Bob"
+```
+
 ### Verification gate before writing specification
 
 Before writing the specification (Step 8), verify:
@@ -202,7 +245,7 @@ Before writing the specification (Step 8), verify:
 
 If any are missing, return to the missing step. Do not write the specification until the analysis is solid.
 
-### Step 8: Write the specification
+### 8. Write the specification
 
 Use the template matched to the ticket's type and Difficulty:
 
@@ -247,7 +290,11 @@ cause, revised scope, withdrawn recommendations, and updated test plan. Quote
 brief excerpts from the old specification where context is needed. Do not
 repost unchanged sections.
 
-### Step 9: Apply the `specified` label
+```console
+python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "7 Consult Bob" --to-step "8 Write spec"
+```
+
+### 9. Apply the `specified` label
 
 Run `gh issue edit <number> --add-label specified`.
 
@@ -264,7 +311,11 @@ invoked on a ticket whose work has already begun (e.g. a ticket that was
 worked without a spec, or a spec being revised mid-PR after Mark's
 feedback).
 
-### Step 10: Architecture knowledge capture
+```console
+python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "8 Write spec" --to-step "9 Apply label"
+```
+
+### 10. Architecture knowledge capture
 
 Review the specification for cross-cutting architectural knowledge:
 
@@ -275,7 +326,11 @@ Only invoke `method-sub-update-architecture.md` for knowledge that describes the
 
 If no, record "No architecture update needed" and proceed.
 
-### Step 11: Post-mortem and item capture
+```console
+python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "9 Apply label" --to-step "10 Architecture capture"
+```
+
+### 11. Post-mortem and item capture
 
 **Report PCDs.** In your handback, include a *Potentially controversial
 decisions* block for the specification calls you made (scope, test-plan choices,
@@ -284,7 +339,7 @@ decisions.
 
 After the specification is posted and the label is applied, review the session for process gaps before deciding whether any item is needed.
 
-#### 11a. Consult Bob
+#### Consult Bob
 
 The agent plays both roles.
 
@@ -300,7 +355,7 @@ The agent translates Bob's recommendations into concrete actions:
 - One-off glitches → record in the handover document only; no persistent item.
 - Repeatable process gaps or method gaps → create a Workbench item via `python scripts/workbench.py add "<title>" --type Meta --source method-specify`.
 
-#### 11b. Decision gate
+#### Decision gate
 
 Create a Workbench item **only** if the session reveals a tool, script, or method that needs retooling. An item is a todo, not a historical record. The goal is zero open items.
 
@@ -311,7 +366,7 @@ If a persistent item is needed:
 1. Run `python scripts/workbench.py add "<title>" --type Meta --source method-specify --body <body>`. See `tests-local/method-item.md` for the procedure.
 2. Also write session continuity notes to the handover document.
 
-#### 11c. Session continuity notes
+#### Session continuity notes
 
 Write to the handover document:
 
@@ -326,7 +381,11 @@ Write to the handover document:
 
 Include enough detail to survive compaction. Link the lesson to the ticket number so future `work` or `bug-hunt` sessions can trace the context.
 
-### Step 12: Tidy
+```console
+python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "10 Architecture capture" --to-step "11 Post-mortem"
+```
+
+### 12. Tidy
 
 1. Delete all temporary files created during specification (draft specs in `temp/`, working data dumps, scratch scripts).
 2. Verify `git status --short` shows no unexpected changes. Specify does not modify source code; any changes indicate an error.
@@ -336,12 +395,21 @@ Include enough detail to survive compaction. Link the lesson to the ticket numbe
 ### Tidy
 - Temp files deleted: yes / no
 - Working tree clean: yes / no
+```
 
 If the ticket is assigned to Mark, still assess and specify it unless Mark has explicitly asked you not to. Do not claim it or move it to In Progress.
 
-### Step 13: Close the Loop
+```console
+python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "11 Post-mortem" --to-step "12 Tidy"
+```
+
+### 13. Close the Loop
 
 Before declaring the session complete, scan the specification for implicit actions — any additional work, risk, or dependency not covered by the Recommended fix or Test plan. Resolve each into Folded, Filed, or Rejected before ending the session. Record the resolution in the ticket body or a comment. If none are found, record "Close the Loop: none" in the ticket body or a comment.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "12 Tidy" --to-step "13 Close the loop"
+```
 
 ## Specification Quality Feedback Loop
 
