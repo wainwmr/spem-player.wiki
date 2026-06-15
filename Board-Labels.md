@@ -32,8 +32,8 @@ dependency-update PRs, not part of our workflow.)
 
 ## The proposed model: three orthogonal label families
 
-Each card reads as **one progress state + one trust state + any flags**. A
-regular bedrock makes exceptions legible.
+Each card reads as **one progress state + two trust states (Vera, UI) + any flags**.
+A regular bedrock makes exceptions legible.
 
 - **Spine — `WSx`** (exactly one; the lifecycle, numbered):
   - `WS0` raw ticket (Todo, not specified)
@@ -45,16 +45,20 @@ regular bedrock makes exceptions legible.
   - The spine is a **script-computed projection of the real world** (column,
     branch, open PR, close reason) and is deliberately redundant with the column,
     so a `WS2` sitting in the Review column visibly stands out as misplaced.
-- **Trust — Vera** (exactly one, from specify on): `vera...` (gate owed, not yet
-  run — not trustworthy), `vera skip` (deliberately not gated), `vera done`
-  (gated and passed).
+- **Trust — two enums** (each exactly one, from specify on; orthogonal):
+  - **Vera** (code-review gate): `vera...` (gate owed, not yet run — not
+    trustworthy), `vera skip` (deliberately not gated), `vera done` (gated and passed).
+  - **UI** (human visual sign-off): `UI...` (sign-off owed — not trustworthy for an
+    unattended publish), `UI skip` (no user-visible change), `UI done` (a human
+    signed off the rendered result).
 - **Flags** (zero or more, orthogonal): `ready` (work complete, handed off),
   `parked` (ready but held off the Review queue), `rework!` (Mark bounced it, our
   court), plus the unchanged `stop!`, `question`, `expensive`, `needs-triage`.
 
-The cross-checks that catch the old bugs: `parked` requires `vera done`/`vera skip`
-(so "parked before gating" is flagged — that was #598), and an open PR (`WS3`)
-cannot carry `vera...` (a PR can't be open with a gate owed).
+The cross-checks that catch the old bugs: `parked` requires **both** trust axes
+settled (`vera done`/`vera skip` and `UI done`/`UI skip`), so "parked before gating"
+is flagged (that was #598), and an open PR (`WS3`) cannot carry `vera...` or `UI...`
+(a PR can't be open with a gate or a sign-off still owed).
 
 ## Key decisions, and why
 
@@ -73,7 +77,14 @@ cannot carry `vera...` (a PR can't be open with a gate owed).
   "do not gate this" (e.g. the PR that fixes a broken Vera). Once we have decided
   `vera skip` and not reverted it, publish trusts that decision.
 - **`rework!` resets `vera done` -> `vera...`.** A reworked diff is new code and
-  must be re-gated; a deliberate `vera skip` is left alone.
+  must be re-gated; a deliberate `vera skip` is left alone. It resets `UI done` ->
+  `UI...` the same way (a reworked diff may change what the user sees).
+- **A second trust axis, `UI`, mirrors Vera so parked tickets can auto-unpark
+  unattended.** The publish UI sign-off is the one human step left in an automated
+  re-publish; encoding it as a label (`UI...` owed / `UI done` / `UI skip`) lets the
+  unattended run know whether a sign-off is still owed. `parked` requires UI settled,
+  so a parked ticket is sign-off-clear by construction — auto-unpark never silently
+  skips a needed human check.
 - **`parked` and `rework!` are flags, not spine states.** Parking may never
   happen for a given ticket; folding it into the numbered spine would imply a
   normal 1->2->3 step that isn't one. Keeping the spine purely linear is what
