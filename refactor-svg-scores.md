@@ -1,18 +1,17 @@
-- **Generated:** 2026-05-10 09:18 local time
-- **Updated:** 2026-06-13 09:15 local time
-- **Commit:** `e363b75`
+- **Generated:** 2026-06-15 23:08 local time
+- **Updated:** 2026-06-15 23:08 local time
+- **Commit:** `96cfce4`
 - **Scope:** packages/pwa/src/scores/Hugh Keyte/**/*.svg
-- **Status note (2026-06-13):** After #461 the repository now commits only the 16 active Hugh Keyte SVGs. The OUP SVGs have been removed from `packages/pwa/src/scores/`; the OUP LilyPond source remains in `packages/scores/src/OUP/` but is not built by default.
 
 ## Summary
 
-- Defects: 0
-- Tech Debt: 5
-- Investigations: 1
+- Defects: 0 (user-facing: 0, internal: 0)
+- Tech Debt: 2
+- Investigations: 0
 - False Positives: 0
-- Dispositions: open 6, fixed 0, accepted 0, resolved 0
-- Bugs filed: 0
-- Audited: 2026-05-10
+- Known / Yeah-We-Know: 0
+- Bugs filed: TBD
+- Audited: 2026-06-15
 
 ## Group-level summary
 
@@ -20,14 +19,14 @@ The repository contains 16 generated score SVGs for the active Hugh Keyte editio
 
 All 16 committed SVGs are well-formed UTF-8 XML without BOM. They have been post-processed: root `height` and `width` attributes are absent, `viewBox` is present, and `data-part` attributes identify the five voice parts. `<use href="#id">` references from path deduplication (PR #284) all resolve.
 
-Two structural observations are worth tracking: the generated SVGs use CRLF line terminators on Windows, and the SVG numeric bar labels run 2–138 rather than the full 0–139 range implied by `State.bar`. The latter has been filed as a deferred investigation.
+Two structural observations are worth tracking: the generated SVGs use CRLF line terminators on Windows, and the SVG numeric bar labels run 2–138 rather than the full 0–139 range implied by `State.bar`. The latter has been filed as a deferred investigation and is now resolved (see Resolved section).
 
 ## File inventory
 
 **Hugh Keyte edition (`packages/pwa/src/scores/Hugh Keyte/`)**
 
-- `early/Choir I A.svg` through `early/Choir IV B.svg` (8 files, ~646 KB to ~880 KB, UTF-8, CRLF, last modified 2026-06-03)
-- `modern/Choir I A.svg` through `modern/Choir IV B.svg` (8 files, ~787 KB to ~1 028 KB, UTF-8, CRLF, last modified 2026-06-03)
+- `early/Choir I A.svg` through `early/Choir IV B.svg` (8 files, ~644 KB to ~856 KB, UTF-8, CRLF, last modified 2026-06-03)
+- `modern/Choir I A.svg` through `modern/Choir IV B.svg` (8 files, ~786 KB to ~1 024 KB, UTF-8, CRLF, last modified 2026-06-03)
 
 **OUP edition (`packages/pwa/src/scores/OUP/`)**
 
@@ -37,7 +36,7 @@ Consumption path: `MusicScore.ts` invokes `import(`../scores/Hugh Keyte/${scoreT
 
 ## Completeness and freshness
 
-All 16 expected Hugh Keyte files are present. OUP SVGs are absent by design after #461. CotE-named SVGs (`Choir 1.svg` ... `Choir 8.svg`) are missing; this is already tracked by [#573](https://github.com/wainwmr/spem-player/issues/573).
+All 16 expected Hugh Keyte files are present. OUP SVGs are absent by design after #461. CotE-named SVGs (`Choir 1.svg` ... `Choir 8.svg`) are missing; this is already tracked by [#573](https://github.com/wainwmr/spem-player/issues/573) (closed — not_planned).
 
 Hugh Keyte SVGs were regenerated on 2026-06-03 when they were re-committed to git (#461).
 
@@ -59,7 +58,7 @@ Sample root element:
 
 `MusicScore.getBars()` extracts bar positions by parsing `translate` attributes on `<g>` elements that contain numeric `<tspan>` text. Inspection confirms numeric `<tspan>` elements exist and are distributed across all files.
 
-**Observation:** The numeric bar labels in the SVG run 2–138 (137 unique values). Bar labels `1` and `139` are not present. `MusicScore.getBars()` builds the `bars` array by unshifting `0` and pushing `svgWidth`, so the array has 139 entries. `State.bar` allows 0–139. Whether this causes an off-by-one or off-by-two mapping between user-facing bar numbers and SVG positions is under investigation (see Investigation items).
+**Observation:** The numeric bar labels in the SVG run 2–138 (137 unique values). Bar labels `1` and `139` are not present. `MusicScore.getBars()` builds the `bars` array by unshifting `0` and pushing `svgWidth`, so the array has 139 entries. `State.bar` allows 0–139. Whether this causes an off-by-one or off-by-two mapping between user-facing bar numbers and SVG positions was investigated and resolved (see Resolved section).
 
 ## Static errors
 
@@ -70,9 +69,15 @@ Sample root element:
 ## Cross-file inconsistencies
 
 - **Line endings:** All generated SVGs use CRLF line terminators. This is a Windows build artefact that may cause git churn if `.gitattributes` normalisation slips.
-- **ViewBox height:** Early notation files have `viewBox` height 60.4621; modern notation files have height 63.1651. This is expected given the different layout settings.
+- **ViewBox height:** Early notation files have `viewBox` height ~60.46; modern notation files have height ~63.17. This is expected given the different layout settings.
 - **Naming convention:** Hugh Keyte uses Roman numerals with part letters (`Choir I A.svg`); the app expects these names for the ALC recording. CotE names (`Choir 1.svg` ... `Choir 8.svg`) do not exist.
 - **Edition divergence:** Only Hugh Keyte SVGs are committed. OUP source files exist but are not built or loaded.
+
+## SVG-specific observations
+
+- The files are generated artefacts; runtime code treats them as opaque SVG strings.
+- Because the SVG DOM is replaced on every choir change, any runtime feature that annotates the SVG must re-apply annotations inside `#loadScore()`.
+- No element `id`s or `class` attributes are present in the source SVGs; the only semantic metadata is the post-processor's `data-part` attribute.
 
 ## Defects
 
@@ -80,29 +85,23 @@ None identified.
 
 ## Tech Debt
 
-1. **Remove or document unused OUP LilyPond source.** `open`
-   OUP SVGs were removed from git by #461, but `packages/scores/src/OUP/` remains. It is not built by default and is never loaded by the application. Either remove the source tree or document that it is a legacy edition. Tracked by [#193](https://github.com/wainwmr/spem-player/issues/193) (closed — not_planned).
-
-2. **Normalise generated SVG line endings to LF.** `open`
+1. **Normalise generated SVG line endings to LF.**
    `file` reports the committed SVGs as `with CRLF line terminators`. The post-processor or build script should emit LF to avoid cross-platform git churn.
 
-3. **Add `svg-scores` row to `wiki/Architecture.md`.** `open`
-   The Architecture.md Pages table has no row for `packages/pwa/src/scores/*.svg`. The bug-hunt treatment had to be inferred from this stale refactor report.
-
-4. **Verify post-processing on all files.** `open`
-   `buildScores.mjs` invokes `postprocessSvg.mjs` on every generated file. The committed Hugh Keyte SVGs pass structural checks. Re-verify after any LilyPond or post-processor change. Tracked by [#300](https://github.com/wainwmr/spem-player/issues/300) (closed — not_planned).
-
-5. **Add SVG generation timestamp.** `open`
+2. **Add SVG generation timestamp.**
    `needsRebuild()` in `buildScores.mjs` uses `.ly` vs `.svg` mtime comparison to determine freshness. This only works for files that are actually rebuilt; adding a generation timestamp to the SVG would make freshness visible without inspecting mtime.
 
 ## Investigations
 
-1. **Bar numbering gap in `MusicScore.getBars()`.** `open`
-   SVG numeric `<tspan>` labels run 2–138, while `State.bar` allows 0–139. `MusicScore.getBars()` builds the `bars` array from these labels plus `0` and `svgWidth`. Determine whether the missing labels 1 and 139 cause visible misalignment of the highlight/playhead, or whether the indexing is intentionally offset. Item [#488](https://github.com/wainwright1000/spem-tools/issues/488).
+None identified.
+
+## False Positives
+
+None identified.
 
 ## Known / Yeah-We-Know
 
-Regenerated by `audit-refactor-reports`.
+None identified.
 
 ## Resolved
 
@@ -114,3 +113,4 @@ Regenerated by `audit-refactor-reports`.
 - [#318](https://github.com/wainwmr/spem-player/issues/318) — (closed — completed) build: remove generated SVGs from git tracking (prerequisites first)
 - [#573](https://github.com/wainwmr/spem-player/issues/573) — (closed — not_planned) Generate CotE-named score SVGs so the score shows CotE choir labels
 - Item [#488](https://github.com/wainwright1000/spem-tools/issues/488) — (closed — completed) Bar numbering gap: SVG labels 2-138 vs State.bar 0-139
+- **Add `svg-scores` row to `wiki/Architecture.md`.** Resolved 2026-06-15: `wiki/Architecture.md` now contains the row `packages/pwa/src/scores/Hugh Keyte/**/*.svg` → `group-svg-scores`.
