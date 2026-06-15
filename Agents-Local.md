@@ -290,6 +290,9 @@ camelCase-normalised, cached per scope in `tests-local/perseus-cache-*.json`
   `gh pr list --limit` directly. Call `perseus.board_items()` /
   `workbench_items()` / `prs(repo, state=...)`, or the CLI:
   `op.py --agent <AGENT> perseus board-items|workbench-items|issues|prs|issue`.
+  The repo-scoped subcommands (`issues`, `issue`, `prs`) take `--repo owner/repo`
+  (and `issue` a positional number); `board-items`/`workbench-items` are pinned to
+  their projects. Run `op.py perseus <sub> --help` for each subcommand's flags.
 
 - **Invalidation is automatic**: every `gh project` mutation
   (item-edit/-add/-archive) self-clears the affected scope's cache at the

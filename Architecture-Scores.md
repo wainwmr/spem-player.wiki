@@ -1,8 +1,8 @@
 # Architecture — Scores and SVG Rendering
 
 - **Generated:** 2026-05-11 01:30 UTC
-- **Updated:** 2026-06-10
-- **Commit:** c2b5e59
+- **Updated:** 2026-06-15
+- **Commit:** 96cfce4
 
 This page documents how the Spem Player generates, loads, and renders musical scores — the LilyPond-to-SVG build, the SVG file structure, and `MusicScore.ts` rendering. It is the canonical reference for any ticket touching `MusicScore.ts`, the SVG scores, or the score-generation pipeline.
 
@@ -14,7 +14,7 @@ For runtime LilyPond **parsing** (`lily.ts`) and the Ohm grammar, see [Architect
 
 The scores start as LilyPond source files in `packages/scores/src/Hugh Keyte/` (active) and `packages/scores/src/OUP/` (present but unused by the UI). The active build script is:
 
-- `packages/scores/build/buildScores.mjs` — invoked via `npm run build:scores`; loops over all `.ly` files matching the selected notation, runs `lilypond --svg`, then post-processes each SVG with `packages/scores/build/postprocessSvg.mjs`.
+- `packages/scores/build/buildScores.mjs` — invoked via `npm run build:scores`; loops over all `.ly` files matching the selected notation, runs `lilypond --svg` via `execFileSync` (no shell), then post-processes each SVG with `packages/scores/build/postprocessSvg.mjs`.
 
 SVGs are written to `packages/pwa/src/scores/Hugh Keyte/{early,modern}/`.
 
@@ -69,7 +69,8 @@ This changes how note heads are rendered in the SVG. Instead of `<path>` or `<po
 From `packages/scores/build/buildScores.mjs`:
 
 ```javascript
-execSync(`lilypond --svg -o "packages/pwa/src/scores/${version}/${notation}/" "${ly}"`)
+execFileSync(bin, [...prefix, "--svg", "-o", `${outDir}/`, ly])
+// bin/prefix come from LILYPOND_CMD ([binary, ...prefixArgs], default ["lilypond"]); no shell.
 ```
 
 No custom SVG options are passed. LilyPond uses its default SVG backend, which produces the flat, identifier-free output described below.

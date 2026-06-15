@@ -57,7 +57,7 @@ Before running `fix_markdown.py`, scan the file for:
 
 1. Run `prettier --write <file>`.
 2. Run `eslint --fix <file>`.
-3. If the file is in `src/ts/`, run `npx tsc --noEmit` to catch type errors.
+3. If the file is a TypeScript source under `packages/pwa/src/`, run `npx tsc --noEmit` to catch type errors.
 4. Run `get_all_diagnostics`.
 
 ## Python

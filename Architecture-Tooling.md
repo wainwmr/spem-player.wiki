@@ -1,8 +1,8 @@
 # Architecture — Tooling
 
 - **Generated:** 2026-05-11 19:30 UTC
-- **Updated:** 2026-06-14
-- **Commit:** c2b5e59
+- **Updated:** 2026-06-15
+- **Commit:** 96cfce4
 
 This page documents the Vite build pipeline, Ohm.js grammar bundling, version injection, test configuration, and CI/CD setup. It is the canonical reference for any ticket touching `packages/pwa/vite.config.ts`, the build scripts, or CI workflows.
 
@@ -130,6 +130,10 @@ npm run build:scores
 Runs `packages/scores/build/buildScores.mjs` (Node.js), which iterates over all `Choir*.ly` files under `packages/scores/src/Hugh Keyte/` and invokes LilyPond to generate SVG scores. Then runs `packages/scores/build/postprocessSvg.mjs` (Node.js), which annotates parts and strips `height` and `width` attributes from each generated SVG.
 
 **Bug-hunt note:** `packages/scores/build/postprocessSvg.mjs` applies structural transformations to LilyPond-generated SVG; it is a candidate for separate bug-hunt analysis under the Tooling area.
+
+### Linting
+
+ESLint runs per workspace package, not repo-wide. `packages/pwa` has its own flat config (`packages/pwa/eslint.config.js`), and since [#616](https://github.com/wainwmr/spem-player/issues/616) `packages/monitor` carries a separate config for its Node `.mjs` files (`packages/monitor/eslint.config.js`), invoked via `pnpm --filter @spem/monitor lint` and wired into `pnpm run check`.
 
 ## Entry (packages/pwa/index.html)
 
