@@ -13,6 +13,7 @@ Welcome to the Spem Player wiki. This is a collection of documentation, guides, 
 - [User Preferences and Commands](user) — customisation, commands, session management
 - [Kimi Limitations](Kimi-Limitations) — known constraints and avoidances
 - [Local Tooling Architecture](ARCH) — system-level descriptions of tools, workflows, and coordination mechanisms
+- [What is a Bug](What-is-a-Bug) — the finding classifier: real / broken / worth-it / user-facing, the six buckets, classification vs disposition
 
 ## Commands
 

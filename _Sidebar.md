@@ -22,6 +22,7 @@
 
 **Bug Hunt**
 
+- [What is a Bug?](What-is-a-Bug)
 - [Entry](Method-Bug-Hunt)
 - [1: Start](Method-Bug-Hunt-1-Start)
 - [2: Survey](Method-Bug-Hunt-2-Survey)
