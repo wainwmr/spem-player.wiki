@@ -1356,13 +1356,16 @@ Three signals capture the parked state:
 
 #### Unparking cue
 
-Parking is not on a timer, and unparking is **manual, never automatic**. Mark
+Parking is not on a timer, and unparking has two modes. **Automatic** when the park-sweep is
+enabled (`~/.tele-sweep-on`; see § Background components and Item #444):
+Argus detects Review dropping below the WIP limit and TELE unparks the
+oldest candidate, one PR at a time, until the queue is full. **Manual**
+otherwise (and the default when the sweep is off): Mark
 merging PRs in the Review queue is a **cue**, not a trigger: project-startup's
 `boot-data` gather reports new merges to main since the agent was last here,
 and when the park is non-empty and recent merges show, that is the cue for the
 human to run `rebase-parked` and then re-`publish` the affected branches. A
-growing park is expected — nothing auto-unparks; the human sees the cue and
-actions it.
+growing park is expected — the human sees the cue and actions it.
 
 `rebase-parked` rebases each parked branch onto current `origin/main`. If
 the conflicting upstream PR has merged, the rebase pulls its changes into
@@ -1902,19 +1905,24 @@ linked section.
 
 ### Autonomous park-sweep (Argus + TELE loop)
 
-- **What:** Argus (`sweep_detect.py`, a 60s Task Scheduler job) raises a
-  flag when Review is below its WIP limit with a parked candidate; TELE's
-  `/loop` reads the flag and runs the sweep (rebase one parked ticket,
-  publish, notify Mark). See Item #444.
-- **On / off:** the single switch is the presence of `~/.tele-sweep-on`.
-  Argus's task wrapper runs the detector only if the sentinel exists,
-  TELE's loop exits when it is removed, and nothing sweeps without it
-  (fail-safe off).
+Live (Item #444). Argus (`scripts/sweep_detect.py`) raises a flag when
+Review is below its WIP limit with a parked candidate; TELE's `/loop`
+reads the flag and runs the sweep (rebase one parked ticket, publish,
+notify Mark), filling Review to the limit one PR at a time.
+
+- **Pieces:** the scheduled task `spem-argus-sweep` runs every minute via a
+  windowless launcher (`scripts/argus_launch.vbs`, run by `wscript`, so no
+  console flashes) calling the sentinel-gated wrapper
+  (`scripts/argus_tick.cmd`). Flag: `~/.local/share/agents/sweep-due.json`;
+  heartbeat: `~/.local/share/agents/sweep-heartbeat`. The task is
+  "Interactive only" (it needs the logged-on user's PATH for `gh`).
+- **On / off:** the single switch is the presence of `~/.tele-sweep-on`
+  (fail-safe off). The wrapper runs the detector only if it exists; TELE's
+  loop exits when it is removed; nothing sweeps without it.
 - **Lifecycle:** the sentinel persists across restarts, but the `/loop` is
   session-bound, so after a TELE restart it must be re-armed (boot-arm
-  auto-resume is deferred to Item #444). The loop touches a heartbeat
-  timestamp so "sentinel on + heartbeat stale" is a detectable
-  loop-died signal.
+  auto-resume is deferred to Item #444). The heartbeat lets "sentinel on
+  but heartbeat stale" be spotted as a dropped loop.
 
 ## Maintaining this document
 

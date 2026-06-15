@@ -1,7 +1,7 @@
 # Architecture — Audio and Playback Controls
 
 - **Generated:** 2026-05-11 HH:MM UTC
-- **Updated:** 2026-06-10
+- **Updated:** 2026-06-16
 - **Commit:** afbf226
 
 This page documents the `music-controls` custom element, the HTML5 Audio playback system, and the bar-to-time synchronisation mechanism. It is the canonical reference for any ticket touching `MusicControls.ts`, audio playback, input widgets, or the bar/time mapping.
@@ -162,6 +162,12 @@ All five custom elements extend `MusicElement` (`packages/pwa/src/ts/MusicElemen
 ```
 
 **Registration:** each subclass calls `static define(tag)`, which wraps `window.customElements.define()` in a `try/catch` that silently ignores re-definition errors.
+
+### Async lifecycle callbacks
+
+`MusicElement` declares `connectedCallback()` and `attributeChangedCallback()` as `async` even though the base implementations contain no `await`. Four of the five custom elements (`MusicScore.ts`, `MusicCanvasWatcher.ts`, `MusicControls.ts`, and the base `MusicElement.ts` itself) share this pattern; only `MusicCanvas.ts` actually awaits inside `connectedCallback()`.
+
+Because the browser does not await these callbacks, the returned promises are fire-and-forget. The `async` keyword is therefore misleading: it suggests asynchronous work will complete before the element is considered ready, but no such guarantee exists. Any subclass that needs to perform async setup must manage its own readiness state and cancellation, as `MusicCanvas.ts` does with `#init()`.
 
 ## Keyboard Input
 

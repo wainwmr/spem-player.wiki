@@ -1544,6 +1544,14 @@ should surface the relevant rule if the user is about to violate it.
    `VERA-NNN.md` (the session checklist) is deleted when the gate
    passes.
 
+5. **The autonomous park-sweep may be unparking.** When enabled
+   (`~/.tele-sweep-on`; Argus + TELE, see `tests-local/ARCH.md`
+   § Background components), TELE auto-unparks and publishes parked
+   tickets oldest-first. Before manually parking, unparking, or publishing
+   a parked ticket, turn it off (`rm ~/.tele-sweep-on`) to take manual
+   control; the workspace lock and the oldest-first + skip-already-has-PR
+   logic handle the common races, but the switch is the clean way.
+
 ## Wording changes to agent-instruction files require Clive
 
 Before proposing a wording change to a method file
