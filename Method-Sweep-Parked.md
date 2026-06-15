@@ -131,3 +131,42 @@ python ~/.local/bin/lock.py update <AGENT> --method sweep-parked --from-step "4 
 
 - **`publish` parks the branch again:** normal; the branch will be reconsidered
   on the next drain-to-zero event.
+
+## Enabling autonomous mode (TELE loop)
+
+`sweep-parked` can run unattended: a 60s Task Scheduler job (Argus,
+`scripts/sweep_detect.py`, via `scripts/argus_tick.cmd`) raises the flag, and
+TELE polls it. It is **off by default**, gated by one switch: the presence of
+`~/.tele-sweep-on` (fail-safe off; see `tests-local/ARCH.md` § Background
+components).
+
+**Turn on** (create the switch, then arm TELE's loop):
+
+```console
+touch ~/.tele-sweep-on
+```
+
+Then, in TELE, start the loop (one pasteable instruction):
+
+```text
+/loop 60s If ~/.tele-sweep-on is gone, stop the loop. Otherwise touch
+~/.local/share/agents/sweep-heartbeat, then read
+~/.local/share/agents/sweep-due.json: if "due" is false do nothing; if true,
+run the sweep-parked method repeatedly until it bails (Review at its WIP limit
+or nothing parked), and after each PR opens post a one-line
+"new PR for review #NNN" to the Telegram group.
+```
+
+**Turn off:**
+
+```console
+rm ~/.tele-sweep-on
+```
+
+Argus stops detecting and TELE's loop exits within one tick; TELE keeps
+answering Telegram.
+
+**Restart note:** the `/loop` is session-bound and does not survive a TELE
+restart, so re-arm it after a restart (auto-resume on boot is deferred to
+Item #444). The heartbeat file lets "switch on but heartbeat stale" be spotted
+as a dropped loop.

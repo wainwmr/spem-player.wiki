@@ -122,7 +122,21 @@ in a code commit.
    ```
 
    Update the matching **Investigation item** in the rr with a **Resolution**
-   line: `**Resolved YYYY-MM-DD:** <outcome line>.`
+   line phrased in `what-is-a-bug` terms. Classification (which of the six
+   buckets) and disposition (the action taken) are separate layers, so record
+   both: the decisive question and the terminal bucket it lands in, then the
+   action. A resolved investigation lands in one of the six buckets; an
+   **Inconclusive** one names the missing evidence instead and stays
+   classification-pending.
+
+   ```text
+   **Resolved YYYY-MM-DD:** <bucket>. Q<n> (<question>) <Yes/No>: <one-line why>. <action>.
+   ```
+
+   For example: `**Resolved 2026-06-16:** RR: False Positive. Q1 (real?) No:
+   the 0/0 coverage is a real observation but the implied gap is not. modify-rr,
+   no ticket.` Tying each resolution to the canonical classifier keeps
+   investigation outcomes consistent with `bug-hunt-4-classify`.
 
    - The Workbench back-link in "Already tracked" stays as-is. If for any
      reason it is in plain-text form (`Workbench #NNN`), convert it to the
@@ -178,7 +192,7 @@ in a code commit.
 When reporting completion, say:
 
 ```text
-Investigation <N> resolved: <isitabug outcome line>
+Investigation <N> resolved: <bucket> (Q<n> <question> <Yes/No>). <isitabug outcome line>
 <One sentence summary.>
 <If new-ticket: Board ticket #NNN filed.>
 <If modify-rr: Added to / updated refactor-<filename>.md.>

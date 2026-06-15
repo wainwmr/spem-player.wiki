@@ -1853,6 +1853,69 @@ stays in the scripts.
 
 ---
 
+## Background components: control & lifecycle
+
+Long-running or always-on components, with the one thing the detailed sections
+above tend to omit: how to turn it on and off, and what happens at startup and
+shutdown. Each entry is the control surface only; the mechanism lives in the
+linked section.
+
+### Matt: context telemetry poller (`agent_context_poll.py`)
+
+- **What:** the coordinator's daemon sampling every agent's context headroom
+  (see § Session continuity).
+- **On:** the coordinator launches it as a background task (`--interval N`).
+- **Off / lifecycle:** no clean stop command; find it by command line (it writes
+  no pid file) and kill it. It survives compaction and is **not** self-managed,
+  so it must be stopped explicitly at session end, or it lingers into the next
+  session. A left-over poller from a closed VS Code window is the recurring
+  symptom.
+
+### `UserPromptSubmit` digest hook
+
+- **What:** a user-level `~/.claude/settings.json` hook that injects the bug-hunt
+  digest into **every** Claude-family agent on **every** turn (~14KB; cost
+  tracked in Workbench Item #526).
+- **On / off:** present or absent in the `hooks` block of
+  `~/.claude/settings.json`. It is user-level, so it applies to all worktrees at
+  once; per-worktree `.claude/settings.json` files add none.
+- **Lifecycle:** always-on while configured, no per-session arming. Disabling is
+  a settings edit, effective on the next turn.
+
+### Usage widget (`spem-usage-widget` VS Code extension)
+
+- **What:** the status-bar quota display polling `usage_limits.py` (see § Usage
+  monitoring).
+- **On / off:** VS Code extension enable/disable; `spemUsage.*` settings.
+- **Lifecycle:** activates `onStartupFinished`, dies with the window. Read-only,
+  no shared state.
+
+### TELE and its supervisor (`start-tele.ps1`)
+
+- **What:** the always-on agent owning the Telegram channel, run by a restart
+  supervisor (see § Telegram channel).
+- **On:** run `start-tele.ps1` (or its Startup-folder shortcut).
+- **Off:** `/exit` inside TELE, or create `~/.tele-stop` and let it exit; either
+  stops the supervisor. A crash auto-restarts after 3s.
+- **Lifecycle:** `~/.tele-stop` is the deliberate full stop. A `/loop` TELE runs
+  is session-bound and does **not** survive a restart.
+
+### Autonomous park-sweep (Argus + TELE loop)
+
+- **What:** Argus (`sweep_detect.py`, a 60s Task Scheduler job) raises a
+  flag when Review is below its WIP limit with a parked candidate; TELE's
+  `/loop` reads the flag and runs the sweep (rebase one parked ticket,
+  publish, notify Mark). See Item #444.
+- **On / off:** the single switch is the presence of `~/.tele-sweep-on`.
+  Argus's task wrapper runs the detector only if the sentinel exists,
+  TELE's loop exits when it is removed, and nothing sweeps without it
+  (fail-safe off).
+- **Lifecycle:** the sentinel persists across restarts, but the `/loop` is
+  session-bound, so after a TELE restart it must be re-armed (boot-arm
+  auto-resume is deferred to Item #444). The loop touches a heartbeat
+  timestamp so "sentinel on + heartbeat stale" is a detectable
+  loop-died signal.
+
 ## Maintaining this document
 
 **What belongs here:** system-level descriptions of local tools, workflows, data formats, and coordination mechanisms. If a concept spans multiple method files or scripts, it gets a section here.
