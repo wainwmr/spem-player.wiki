@@ -74,9 +74,11 @@ Exit codes:
 - `0` with `"action": "rebased"` — the branch is current; proceed to step 4.
 - `0` with `"action": "bail"` — no candidate or Review not empty; release the
   lock and bail.
+
 - `1` with `"action": "stopped"` — the rebase conflicted; the script has
   already added the `stop!` label. Release the lock, report the ticket, and
   bail.
+
 - `2` with `"action": "error"` — an unexpected problem. Release the lock,
   report, and ask.
 
@@ -123,7 +125,9 @@ python ~/.local/bin/lock.py update <AGENT> --method sweep-parked --from-step "4 
 - **Dirty workspace or not at rest at step 1:** stop and ask.
 - **Script exits 2:** release the lock and report the underlying error; do not
   add `stop!` yourself.
+
 - **Rebase conflict:** the script adds `stop!` and exits 1. Treat this as a
   resolved outcome, not a method failure.
+
 - **`publish` parks the branch again:** normal; the branch will be reconsidered
   on the next drain-to-zero event.
