@@ -10,7 +10,7 @@
 - Tech Debt: 6
 - Investigations: 1
 - False Positives: 0
-- Dispositions: open 7, fixed 0, accepted 0, resolved 0
+- Dispositions: open 6, fixed 0, accepted 0, resolved 1
 - Bugs filed: 0
 - Audited: 2026-06-12
 
@@ -41,7 +41,7 @@ No markers, no console output, no commented-out code.
 
 - **File:** `packages/pwa/src/test/config.test.ts`
 - **Status:** 3 tests pass.
-- **Coverage of config.ts:** `0%` under Vitest 4 + `@vitest/coverage-v8 ^4.1.8` — the module contains no countable executable statements (only a static object literal), but v8 reports 0% rather than `100% (0/0)`. See Investigation item I1.
+- **Coverage of config.ts:** Not shown in the text-reporter table. The module is an object-literal-only export with no countable executable statements, so `@vitest/coverage-v8 4.1.8` records empty statement/function/branch maps for it; the text reporter omits zero-entity files (hence "absent", not `0%`), while the JSON reporter lists it with empty maps. Expected v8 behaviour, not a coverage gap — see Investigation item I1 (resolved).
 
 **Must test:**
 
@@ -124,13 +124,15 @@ The test asserts `config.version` matches `/^\d+\.\d+\.\d+/` but does not compar
 
 ## Investigations
 
-### I1. v8 coverage reports 0% for `config.ts` despite active tests `open`
+### I1. v8 coverage reports 0% for `config.ts` despite active tests `resolved`
 
 **Location:** `packages/pwa/src/ts/config.ts` (module load).
 
 Vitest with v8 coverage reports 0% for `config.ts` even though `config.test.ts` imports and reads from it. A previous refactor report claimed this was resolved on 2026-05-27 and that the tool reported `100% (0/0)`, but the symptom now reproduces under the same Vitest 4 + coverage-v8 versions. The conditions that cause 0% versus `100% (0/0)` are unclear.
 
 Tracked as Item [#476](https://github.com/wainwright1000/spem-tools/issues/476).
+
+**Resolved 2026-06-16 (Item #476):** Expected v8 behaviour. `config.ts` is an object-literal-only module (one `import`, one `export default { literal }`, no functions, branches, or executable statements). Under `@vitest/coverage-v8 4.1.8` the `coverage-final.json` entry for the file has empty `statementMap`, `fnMap`, and `branchMap` (0 entities, `s: {}`) — confirmed directly. With nothing to count, the **text reporter omits the file** (so it is absent from the table, which earlier renderings rounded to `0%`), while the **JSON reporter still lists it** with empty maps; the historical `100% (0/0)` was an older reporter rendering the same 0/0 fact. This is not a regression in our code, not a configuration issue, and not a coverage gap: a data-only module has no executable lines to cover, and `config.ts`'s correctness is verified by `config.test.ts`'s `toEqual` data assertions, the appropriate check. No code or config change warranted.
 
 ## Known / Yeah-We-Know
 
