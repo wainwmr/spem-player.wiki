@@ -54,10 +54,11 @@ hinge: one category with two homes.
 - **Ticket: Bug** — real, broken, worth fixing (or floored), and user-facing.
 - **Ticket: Tooling Bug** — real, broken, worth fixing (or floored), not
   user-facing (build / CI / dev tooling).
-- **Ticket: Tech Debt** — real, not broken, and it qualifies under at least one
-  of Performance / Simplify / Maintainable (Q5–Q7).
-- **RR: Tech Debt** — real, not broken, and it qualifies under none of Q5–Q7.
-  Refactor-report-only; it rides along with adjacent real work.
+- **Ticket: Tech Debt** (shorthand **Ticketable-TD**) — real, not broken, and it
+  qualifies under at least one of Performance / Simplify / Maintainable (Q5–Q7)
+  → board ticket.
+- **RR: Tech Debt** (shorthand **RR-TD**) — real, not broken, and it qualifies
+  under none of Q5–Q7. Refactor-report-only; it rides along with adjacent real work.
 - **RR: YeahWeKnow** — real, broken, not worth fixing, and not a floor defect. A
   **known defect we ship**. Listed in the RR; that listing is its visibility.
 - **RR: False Positive** — not real. Recorded so it is not re-flagged.
