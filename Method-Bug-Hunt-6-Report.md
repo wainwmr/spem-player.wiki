@@ -188,6 +188,13 @@ stored on the line (ARCH § State lives in the world):
 Do not add the old `open` / `fixed` / `accepted:` / `resolved` tags to a new
 entry; they are retired (see `tests-local/what-is-a-bug.md`).
 
+**Converting a legacy report (strangler-fig).** When you update an existing
+report, convert the entries you touch: strip any legacy
+`open` / `fixed` / `accepted:` / `resolved` tag, replace a bare `#NNN` with the
+linked `[#NNN](url)` form, and if the report still carries a generated Known
+index, rewrite that section as the hand-written bucket. Convert only what you
+touch; the full sweep of every report is the fruit bush (#524), not this hunt.
+
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-6-report --from-step "1 Workbench items" --to-step "2 Write report"
 ```
