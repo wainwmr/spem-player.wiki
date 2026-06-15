@@ -16,10 +16,7 @@ themselves are unchanged in substance and remain ratified in
 
 ## The diagram
 
-![What is a Bug](What-is-a-Bug.png)
-
-A candidate flows through the questions to exactly one of six terminal buckets.
-Diagram source (Mermaid); edit it and re-render to update the PNG:
+A candidate flows through the questions to exactly one of six terminal buckets:
 
 ```mermaid
 flowchart TD
@@ -45,6 +42,8 @@ flowchart TD
     Q10 -->|Yes| IB
     Q10 -->|No| YWK[RR: YeahWeKnow]
 ```
+
+A [PNG export](What-is-a-Bug.png) is committed alongside, for use outside the wiki.
 
 ## The six buckets
 
