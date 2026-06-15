@@ -1110,11 +1110,10 @@ Control).
   with end-of-step checkpoints — see `AGENTS-LOCAL.md` § Step checkpoints.)
 
 - **Yield between interactive rounds.** Methods with user-driven loops
-  (rebase-parked per branch, create-copilot per section,
-  revise-user-skill per section) release the lock immediately before
-  pausing for user input and reclaim before the next round. The reclaim
-  costs a few seconds; the alternative would block peers for the full
-  duration of the walkthrough.
+  (create-copilot per section, revise-user-skill per section) release the
+  lock immediately before pausing for user input and reclaim before the next
+  round. The reclaim costs a few seconds; the alternative would block peers for
+  the full duration of the walkthrough.
 
 ### Rules enforced by convention (not code)
 

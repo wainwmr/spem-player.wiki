@@ -24,18 +24,21 @@ python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "<
 Run entry and loop re-entry use the re-init form (`--step "<n Title>"`, no
 `--from-step`/`--to-step`).
 
-**Two-call rule for shared-state steps.** The push in step 3d and the
-conflict-resolution pushes in step 5 touch shared state (origin refs). These
-steps make **two** calls: a **claim at the step's start** (wrapping the shared
-mutation), and the **checkpoint at the step's end**. Check the claim's exit code
-before mutating.
+**Claim only around each push.** Step 3 pushes each branch to fork, the one
+shared-state touch. Claim the lock immediately before each `git push` and
+release immediately after; never hold it across the local work (checkout,
+rebase, conflict resolution, squash, repoint) or across a wait for the user.
+Check the claim's exit code before pushing. Step 3 records a single end-of-step
+checkpoint once the whole branch loop has run.
 
-**On failure, do not checkpoint.** If a step fails part-way (rebase conflict,
-push rejected), do **not** run its checkpoint. Fix and re-run, or skip to the
-next branch and revisit in step 5.
+**On failure, do not checkpoint.** If a branch fails part-way (a conflict you
+cannot resolve, a rejected push), leave it on its old base, note it for the
+step 4 report, and move to the next branch. Do not record step 3's checkpoint
+until the loop completes.
 
-**Lockless local steps.** Fetch, branch inspection, checkout, rebase, squash,
-and repointing to the detached rest point are local work in your isolated worktree and need no lock.
+**Lockless local steps.** Fetch, branch inspection, checkout, rebase, conflict
+resolution, squash, and repointing to the detached rest point are local work in
+your isolated worktree and need no lock.
 
 ## Steps
 
@@ -106,220 +109,98 @@ decision is visible after the fact.
 python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "1 Fetch and repoint" --to-step "2 Identify parked branches"
 ```
 
-### 3. For each parked branch (in order)
+### 3. Process each parked branch
 
-Repeat this step for each branch. Record the outcome in the handover
-document as you go.
+Loop over the parked branches from step 2, in order. Each branch runs the same
+cycle whether it rebases cleanly or conflicts, so there is no separate conflict
+pass. Record each branch's outcome in the handover document as you go.
+Everything here is local worktree work except the push, which holds the lock for
+its moment only.
 
-#### 3a. Checkout
+For each branch, in order:
 
-```console
-git checkout <branch>
-```
+1. **Checkout** with `git checkout <branch>`.
+2. **Rebase** with `git rebase origin/main`. Rebase before squashing, so the
+   squash captures only the branch's own work, not upstream history.
+3. **Resolve conflicts inline if the rebase stops** (lock-free: do not hold the
+   lock while reading, reasoning, or waiting for the user). Read both sides of
+   each conflicting hunk, what the parked branch intended (its commit and diff)
+   versus what `origin/main` now has. If a sensible resolution is obvious,
+   including a semantic one, apply it and show both sides and your edit so the
+   user can spot-check; the user prefers a recommendation already applied to a
+   puzzle to solve, so bias toward action. Only if the conflict is genuinely
+   ambiguous (a semantic incompatibility, or two equally plausible readings)
+   surface it briefly and wait for direction; no lock is held during that wait.
+   Finish with `git diff --check` and `git rebase --continue` per hunk. If the
+   conflict is genuinely unresolvable, run `git rebase --abort`, leave the branch
+   on its old base, note it for step 4, and move to the next branch; never leave
+   the repo mid-rebase.
+4. **Squash if step 2 flagged this branch as a squash candidate**, with
+   `git reset --soft origin/main` then one `git commit -m "<agreed message>"`.
+   Because the rebase already replayed onto `origin/main`, the soft-reset
+   captures only the branch's own changes. Use the project's conventional-commit
+   format (`feat:`, `fix:`, `docs:`, `build:`, and so on).
+5. **Push** to fork under a momentary lock claim (commands below).
+6. **Repoint and move on** with `git checkout --detach origin/main`, then take
+   the next branch. If a peer is queued and branches remain, the queue-pressure
+   line is your cue to `pause-work` between branches.
 
-```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "2 Identify parked branches" --to-step "3a Checkout <branch>"
-```
-
-On subsequent branches, use the re-init form:
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --step "3a Checkout <branch>"
-```
-
-#### 3b. Rebase
-
-```console
-git rebase origin/main
-```
-
-Rebase **before** squashing. If the branch is significantly behind
-`origin/main`, `git reset --soft origin/main` on the un-rebased branch
-captures the diff between current `main` and the old branch state,
-which includes reversals of every upstream change merged since the
-branch diverged. A clean rebase first guarantees the squash captures
-only the branch's own work.
-
-If the rebase exits non-zero:
-
-- Note the conflict in the handover document.
-- Run `git rebase --abort` to restore the branch to its pre-rebase state.
-- Skip the squash step and proceed to step 3e. Do not leave the repo
-  in a mid-rebase state.
-- The branch will be revisited in step 5 (walkthrough resolution).
+The push (item 5 above) is the only shared-state action, so it is the only point that
+claims the lock (claim, push to fork, release):
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "3a Checkout <branch>" --to-step "3b Rebase <branch>"
-```
-
-#### 3c. Squash (if a squash candidate in Step 2)
-
-```console
-git reset --soft origin/main
-git commit -m "<agreed commit message>"
-```
-
-Use `git reset --soft origin/main` rather than interactive rebase — it
-collapses all branch commits into a single staged change and creates
-one clean commit. Because step 3b already rebased the branch onto
-`origin/main`, the soft-reset captures only the branch's own changes,
-not upstream history. The commit message should follow the
-conventional commit format used by the project (`feat:`, `fix:`,
-`docs:`, `build:`, etc.).
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "3b Rebase <branch>" --to-step "3c Squash <branch>"
-```
-
-#### 3d. Push
-
-Claim the workspace for the shared-state mutation:
-
-```console
-python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method rebase-parked --step "3d Push <branch>" --interval 1 --timeout 290
-```
-
-Then push (to **fork** — parked branches live on fork, never origin; see
-ARCH § Origin carries live PRs):
-
-```console
+python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method rebase-parked --step "3 Process branches" --interval 1 --timeout 290
 git push --force-with-lease fork <branch>
-```
-
-Release immediately after the push:
-
-```console
 python ~/.local/bin/lock.py release
 ```
 
-`--force-with-lease` refuses if the remote branch has been updated since
-your last fetch, preventing silent overwrites. If it fails, investigate
-before retrying.
+Push to **fork**, never origin: parked branches live on fork (ARCH § Origin
+carries live PRs). `--force-with-lease` refuses if the remote moved since your
+last fetch; if it does, run `git fetch fork` and inspect before retrying rather
+than forcing blindly.
+
+Record step 3's checkpoint once, after the loop has run for every branch (this
+holds even when step 2 found no parked branches, because the step still
+completes):
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "3c Squash <branch>" --to-step "3d Push <branch>"
+python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "2 Identify parked branches" --to-step "3 Process branches"
 ```
 
-(If squash was skipped in 3c, use the re-init form `--step "3d Push <branch>"`
-instead: `--to-step` refuses the 3b->3d jump because the skipped 3c is not
-adjacent.)
+### 4. Confirm at rest and report
 
-#### 3e. Repoint to detached origin/main and yield
+Confirm you are detached at `origin/main` (`git rev-parse --abbrev-ref HEAD`
+prints `HEAD`). Step 3 repoints after each branch, so this should already hold;
+if it does not, run `git checkout --detach origin/main`.
 
-```console
-git checkout --detach origin/main
-```
-
-If the rebase in 3b failed, use the re-init form (3b was never recorded):
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --step "3e Next branch"
-```
-
-Otherwise:
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "3d Push <branch>" --to-step "3e Next branch"
-```
-
-If a queued peer is waiting and the remaining branches will take a while,
-the queue-pressure line is your cue to `pause-work`. Then proceed to the
-next branch.
-
-### 4. Confirm at rest
-
-Verify you are detached at `origin/main` (`git rev-parse --abbrev-ref HEAD` prints `HEAD`). Step 3e repoints to
-detached `origin/main` after each branch, so this should always be true. If not, run
-`git checkout --detach origin/main`.
-
-If step 3 ran (branches were found):
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "3e Next branch" --to-step "4 Confirm at rest"
-```
-
-If no branches were found (step 3 did not run):
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --step "4 Confirm at rest"
-```
-
-### 5. Conflict-resolution walkthrough (only if step 3 saw conflicts)
-
-Claim the workspace once for the entire conflict-resolution cluster:
-
-```console
-python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method rebase-parked --step "5 Resolve conflicts" --interval 1 --timeout 290
-```
-
-For each branch that aborted with conflicts during step 3, in order:
-
-1. Restart the rebase:
-   `git checkout <branch>; git rebase origin/main`.
-2. Read both sides of each conflicting hunk — what the parked branch
-   intended (commit + diff) versus what `origin/main` now has.
-3. **If a sensible resolution is obvious — including semantic ones —
-   apply it and report**: show both sides and the edit you made so the
-   user can spot-check. The user prefers a recommendation already
-   applied to a puzzle to solve. Bias toward action.
-4. **Only if the conflict is genuinely ambiguous** (semantic
-   incompatibility, two equally plausible readings), surface it
-   briefly and wait for direction.
-5. Finish: `git diff --check`, `git rebase --continue` per hunk, then
-   `git push --force-with-lease fork <branch>` (fork, not origin — parked
-   branches live on fork). Repoint to detached `origin/main` and yield as in
-   step 3e.
-
-A branch left unresolved stays on its old base; note it in the step 6
-report.
-
-After all conflict branches are handled, release the workspace:
-
-```console
-python ~/.local/bin/lock.py release
-```
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "3e Next branch" --to-step "5 Resolve conflicts"
-```
-
-### 6. Report
-
-Summarise in the handover document:
+Summarise in the handover document and report to the user, as a list rather than
+a table:
 
 ```markdown
 ## rebase-parked — YYYY-MM-DD HH:MM
 
-| Branch | Squashed | Rebased | Conflicts | Resolved |
-|--------|----------|---------|-----------|----------|
-| andrew/297-help-icon | yes | yes | none | — |
-| andrew/298-centre-playhead | no | yes | none | — |
+- andrew/297-help-icon: squashed, then rebased clean.
+- andrew/298-centre-playhead: rebased clean.
+- andrew/3xx-...: conflict resolved inline (<one-line summary of the edit>).
+- andrew/3yy-...: conflict left unresolved (<file>); stays on its old base.
 ```
 
-Report to the user:
-
-- Which branches were rebased cleanly.
-- Which were squashed before rebasing.
-- Which had conflicts and how each was handled (resolved in step 5
-  with a one-line summary of the edit, or left for later with the
-  conflicting file noted).
-- Whether any branch was already up-to-date (no commits behind
-  `origin/main` after rebase — rare but possible if the branch was
-  rebased recently).
+Cover which branches rebased cleanly, which were squashed first, which hit
+conflicts and how each was handled (resolved inline with a one-line summary, or
+left for later with the file noted), and whether any branch was already
+up-to-date.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "5 Resolve conflicts" --to-step "6 Report"
+python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "3 Process branches" --to-step "4 Confirm at rest and report"
 ```
-
-If step 5 did not run, use the re-init form `--step "6 Report"` instead:
-`--to-step` refuses the 4->6 jump because the skipped step 5 is not adjacent.
 
 ## Error handling
 
 - **Dirty working tree at Step 0:** Stop. Do not stash automatically. Ask
   the user.
-- **Rebase conflict:** Abort the rebase, note the branch, continue to the
-  next. Never leave the repo mid-rebase.
+- **Rebase conflict:** resolve it inline in step 3 (lock-free). Only if it is
+  genuinely unresolvable, abort, leave the branch on its old base, note it, and
+  continue to the next. Never leave the repo mid-rebase.
 - **Push fails (`--force-with-lease` rejected):** Do not retry blindly.
   Run `git fetch fork` and inspect what changed on the remote branch
   before deciding whether to push.
