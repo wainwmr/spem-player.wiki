@@ -8,6 +8,23 @@ briefing from the artifact.
 
 <!-- markdownlint-disable MD007 MD029 -->
 
+## End-of-step checkpoints (T18)
+
+`project-startup` is a T18 method but holds **no workspace lock of its
+own**; its checkpoints are lockless. Any shared-state work a step performs
+(a `publish`, a wiki doc update, the `--update-status` / `--rerank`
+pre-steps) is claimed by the script or sub-method that performs it. Every
+numbered step ends with a lockless checkpoint:
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method project-startup --from-step "<n-1 Title>" --to-step "<n Title>"
+```
+
+The first checkpoint uses the re-init form (`--step "1 Gather"`, no
+`--from-step`). Steps 3 and 6 are no-ops when step 1 used `--pytest`, but a
+no-op still completes and records its checkpoint, so the chain stays
+adjacent.
+
 ## Steps
 
 ### 1. Gather
@@ -43,12 +60,12 @@ set (`--update-status` and `--rerank` mutate; `--sync` is read-only):
 - `--pytest` runs both pytest suites (`scripts/test/` and
   `~/.local/bin/`) synchronously after the gather and merges results
   into the artifact's `pytest` key. Cross-agent: every agent uses the
-  same invocation. When used, steps 3 and 6 below are no-ops.
+  same invocation. When used, steps 3 and 6 below are no-ops (each still records its checkpoint).
 
 Any mutating pre-step that fails aborts before the gather runs. If you
 omit the flags the gather is purely read-only, as before.
 
-### 1a. Changelog check
+#### Changelog check
 
 ```console
 python ~/.local/bin/changelog_check.py check --bump
@@ -56,7 +73,7 @@ python ~/.local/bin/changelog_check.py check --bump
 
 Include any new entries in the step 5 briefing.
 
-### 1b. Refactor-report audit (staleness-gated)
+#### Refactor-report audit (staleness-gated)
 
 Run the staleness-gated incremental validation (Layer 2 of the ad-hoc-edit
 validation defence, Item #518):
@@ -81,6 +98,10 @@ the heavier pass; run it periodically or when the staleness scan flags changes
 that need a full re-audit, not every boot. Note any validation failure or
 meaningful count change in the step 5 briefing.
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method project-startup --step "1 Gather"
+```
+
 ### 2. Read project documentation
 
 - `doc/CONTRIBUTING.md` — contribution guidelines, git strategy, PR
@@ -97,12 +118,15 @@ coaches, these two steward this repo's docs):
 - `~/.kimi/skills/arch-coach/SKILL.md` — Archie, steward of `tests-local/ARCH.md`.
 - `~/.kimi/skills/agents-coach/SKILL.md` — Aggie, steward of `AGENTS-LOCAL.md`.
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method project-startup --from-step "1 Gather" --to-step "2 Read docs"
+```
+
 ### 3. Start pytest tasks in background
 
-**Skip this step if step 1 was invoked with `--pytest`** — the results
-are already in the artifact under the `pytest` key.
-
-Otherwise, launch two background tasks:
+**If step 1 was invoked with `--pytest`, this step is a no-op** -- the
+results are already in the artifact under the `pytest` key; record its
+checkpoint and proceed. Otherwise, launch two background tasks:Otherwise, launch two background tasks:
 
 - `cd scripts; python -m pytest -q` — covers `scripts/test/`.
 - `python -m pytest "C:/Users/Andrew/.local/bin/" -q` — covers
@@ -116,6 +140,10 @@ Report: "Script tests running in background (2 suites)."
 Prefer `--pytest` on step 1 where available: it runs both suites
 synchronously, is identical across agents, and makes this step and
 step 6 no-ops.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method project-startup --from-step "2 Read docs" --to-step "3 Start pytest"
+```
 
 ### 4. Workbench triage
 
@@ -145,6 +173,10 @@ Sub-step (a) is mandatory if any PR-subtype items exist; (b)–(e)
 are list-and-decide; the user may want to act in this session or
 defer.
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method project-startup --from-step "3 Start pytest" --to-step "4 Workbench triage"
+```
+
 ### 5. Synthesise briefing
 
 Read the JSON artifact and produce an unscripted briefing for the
@@ -173,13 +205,16 @@ python ~/.local/bin/project_startup_marker.py bump SPEM
 
 If nothing significant changed, say so in one sentence.
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method project-startup --from-step "4 Workbench triage" --to-step "5 Synthesise briefing"
+```
+
 ### 6. Wait for pytest results
 
-**Skip this step if step 1 was invoked with `--pytest`** — the
-artifact's `pytest` key already holds `{returncode, passed, failed,
-skipped, ...}` per suite. Surface the same summary directly.
-
-Otherwise (background tasks from step 3):
+**If step 1 was invoked with `--pytest`**, the artifact's `pytest` key
+already holds `{returncode, passed, failed, skipped, ...}` per suite;
+surface that summary directly, then record this step's checkpoint.
+Otherwise (background tasks from step 3):Otherwise (background tasks from step 3):
 
 - Use `TaskOutput` with each task ID from step 3.
 - If still running, wait until completion.
@@ -187,3 +222,7 @@ Otherwise (background tasks from step 3):
   failing test names and ask whether to investigate.
 
 - If all passed, report: "All N script tests passed (M + K)."
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method project-startup --from-step "5 Synthesise briefing" --to-step "6 Wait pytest"
+```
