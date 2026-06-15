@@ -1,6 +1,6 @@
 <!-- authoritative: true -->
 <!-- canonical_source: wiki -->
-<!-- last_reviewed: 2026-06-13 -->
+<!-- last_reviewed: 2026-06-15 -->
 
 > [!CAUTION]
 > **Authoritative source.** This refactor report is maintained in the wiki. The agent reads this page directly. Edits here affect how the agent investigates and specifies tickets.
@@ -12,19 +12,19 @@
 </div>
 
 - **Generated:** 2026-06-13 09:50 UTC
-- **Updated:** 2026-06-13
-- **Commit:** `75a9071`
+- **Updated:** 2026-06-15
+- **Commit:** `96cfce4`
 - **Target file hash:** 555074541b93f29a5c74b5a6d1ddc2a31df462ffdc91d117889944c8316b4983
 
 ## Summary
 
 - Defects: 0
-- Tech Debt: 3
+- Tech Debt: 1
 - Investigations: 0
-- False Positives: 0
-- Dispositions: open 3, fixed 0, accepted 0, resolved 0
+- False Positives: 2
+- Dispositions: open 1, fixed 0, accepted 0, resolved 0
 - Bugs filed: 0
-- Audited: 2026-06-13
+- Audited: 2026-06-15
 
 ## 1. File-level summary
 
@@ -38,7 +38,7 @@ A small, pure, synchronous function of about fifty lines, with no DOM access and
 
 - The entire query string is user-controlled, so every branch parses untrusted input, and the validation each parameter receives is uneven (the source of the refactor items below).
 - `recording` coerces silently: any value other than `"alc"` is treated as CotE.
-- `choir` and `bar` accept out-of-range numbers with no bounds check.
+- `choir` and `bar` are passed through without an in-parser bounds check, but their consumers (`setChoir`/`setBar`) clamp them, so no out-of-range value reaches indexing (see False Positives).
 
 ## 4. Test coverage
 
@@ -54,15 +54,19 @@ None identified.
 
 ## 6. Tech Debt
 
-1. **`recording` else-branch silently coerces unknown values to CotE.** Any value that is not `"alc"` falls through to `r = 1` (CotE) with no log or validation, so a typo, the wrong case, or an empty value silently selects the wrong recording. Candidate fix: a tight `alc`/`cote` allowlist with a defined behaviour for an unmatched value. Surfaced (not introduced) at the #241 Vera gate, out of scope for #241. `open`
-
-2. **`choir` accepts any non-NaN number with no range check.** The `choir` branch accepts any value for which `Number(val)` is not `NaN`, unlike the adjacent `part` branch which guards `n >= 0 && n < config.parts.length`. So `?choir=99` or `?choir=-1` passes through and can index out of `config.choirs[r]` downstream. Candidate fix: mirror the `part` branch's range guard. Surfaced at the #241 Vera gate, out of scope for #241. `open`
-
-3. **`?bar=` override is unbounded.** The explicit `?bar=` value is accepted verbatim once it parses as a number, so `?bar=-500` or `?bar=99999` flows through unchecked. Candidate fix: clamp the override to the valid bar range. Surfaced at the #241 Vera gate, out of scope for #241. `open`
+1. **`recording` else-branch silently coerces unknown values to CotE.** Any value that is not `"alc"` falls through to `r = 1` (CotE) with no log or validation, so a typo, the wrong case, or an empty value silently selects the wrong recording. Candidate fix: a tight `alc`/`cote` allowlist with a defined behaviour for an unmatched value. Surfaced (not introduced) at the #241 Vera gate, out of scope for #241. **Examined 2026-06-15: confirmed rr-only — the wrong recording is reachable only by a hand-edited URL, not normal use, so real-but-not-broken; clears no #484 category, no ticket.** `open`
 
 ## 7. Investigations
 
 None identified.
+
+## False Positives
+
+1. **`choir` accepts any non-NaN number with no range check — but the consumer clamps it (was Tech Debt 2).** `parseURLSearch` does set `choir` verbatim (unlike the `part` branch's `0 <= n < config.parts.length` guard), so `?choir=99` / `?choir=-1` pass through the parser. But `setChoir` (`index.ts:120`) clamps on entry — `Math.min(Math.max(0, c), config.choirs[0].length - 1)` — so the value is corrected before any `config.choirs[...]` access; the claimed out-of-bounds cannot occur. A parser-side guard would be dead code. Reclassified 2026-06-15 after tracing the consumer.
+
+2. **`?bar=` override is unbounded — but the consumer clamps/wraps it (was Tech Debt 3).** `parseURLSearch` accepts any numeric `?bar=` verbatim, so `?bar=-500` / `?bar=99999` pass through. But `setBar` (`index.ts:153-159`) guards the range: `>= 140` pauses and resets to bar 0, `< 0` jumps to bar 139. No out-of-range value reaches bar indexing; the claimed unchecked flow does not occur. Reclassified 2026-06-15 after tracing the consumer.
+
+**Root.** Both share one cause: `url.ts` is a pure parser, and range validation lives in the setters (`setChoir`/`setBar`), which clamp. The original #241-gate findings flagged the parser's missing guards without tracing the consumers that defend them.
 
 ## Known / Yeah-We-Know
 
