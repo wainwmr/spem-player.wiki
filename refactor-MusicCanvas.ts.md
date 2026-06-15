@@ -1,18 +1,18 @@
 - **Generated:** 2026-05-23 23:07 UTC
-- **Updated:** 2026-06-13 22:46
-- **Commit:** 73dbee2
+- **Updated:** 2026-06-15 19:30
+- **Commit:** 96cfce4
 - **Scope:** packages/pwa/src/ts/MusicCanvas.ts
 - **Target file hash:** a132b020e3f2e4d2fbe705cb9242b3c2be3df1fd0491712f9ea03a810a9d316f
 
 ## Summary
 
-- Defects: 0
+- Defects: 1 (user-facing: 1, internal: 0)
 - Tech Debt: 18
 - Investigations: 7
 - False Positives: 1
-- Dispositions: open 24, fixed 0, accepted 0, resolved 0
-- Bugs filed: 3
-- Audited: 2026-05-23
+- Known / Yeah-We-Know: 0
+- Bugs filed: TBD
+- Audited: 2026-06-15
 
 ## File-level summary
 
@@ -177,7 +177,10 @@ Import sites:
 
 ## Defects
 
-None identified.
+1. `seek()` skips section boundaries at fractional bars `user-facing`
+   (lines 285-301). `seek()` scans integer bar positions via `notesByQuant`,
+   missing notes that start at fractional bars. Board ticket
+   [#598](https://github.com/wainwmr/spem-player/issues/598).
 
 ## Tech Debt
 
