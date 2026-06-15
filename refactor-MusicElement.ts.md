@@ -1,18 +1,18 @@
-- **Generated:** 2026-05-19 20:03 UTC
-- **Updated:** 2026-06-11 09:37 UTC
-- **Commit:** 8243cfd
+- **Generated:** 2026-06-16 00:59 UTC
+- **Updated:** 2026-06-16 00:59 UTC
+- **Commit:** 96cfce4
 - **Scope:** packages/pwa/src/ts/MusicElement.ts
-- **Target file hash:** e07f6502aadd32bd2c9ddc5c44fb5b8b3e172bba
+- **Target file hash:** f9f3b27b0aac73cbefd01f1fb1806d45bc8072bc5995e64001c6217585047222
 
 ## Summary
 
-- Defects: 0
+- Defects: 0 (user-facing: 0, internal: 0)
 - Tech Debt: 8
-- Investigations: 4
+- Investigations: 0
 - False Positives: 0
-- Dispositions: open 12, fixed 0, accepted 0, resolved 0
+- Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-05-19
+- Audited: 2026-06-16
 
 ## File-level summary
 
@@ -86,8 +86,8 @@ No markers, no console output, no dead code.
 
 - **File:** `packages/pwa/src/test/musicelement.test.ts`
 - **Status:** 4 tests pass.
-- **Coverage (2026-05-19):** Statements 33.33%, Branches 23.52%, Functions
-  46.15%, Lines 31.42%.
+- **Coverage (2026-06-16):** Statements 97.22%, Branches 83.33%, Functions
+  100%, Lines 97.22%.
 - **Uncovered:** setters (`setChoir`, `setPart`, `setBar`, `setPlaying`,
   `setRecording`), `isPlaying()`, and most of `fireEvent()`.
 
@@ -128,9 +128,9 @@ None identified.
 
 ## Tech Debt
 
-### 1. setBar() does not clamp to valid bar range `open`
+### 1. setBar() does not clamp to valid bar range
 
-**Location:** Line 66.
+**Location:** Line 72.
 
 ```typescript
 setBar(b: string | number) {
@@ -147,9 +147,9 @@ subclasses and event listeners.
 `this.bar = toNum(b, false, config.barCount - 1);` (or derive the max from
 bartime/barno length).
 
-### 2. setChoir() hardcodes ALC choir count `open`
+### 2. setChoir() hardcodes ALC choir count
 
-**Location:** Line 53.
+**Location:** Line 59.
 
 ```typescript
 setChoir(c: string | number) {
@@ -170,9 +170,9 @@ future recording diverges.
 
 **Recommended fix:** use `config.choirs[this.recording].length - 1`.
 
-### 3. setPlaying() uses loose equality `open`
+### 3. setPlaying() uses loose equality
 
-**Location:** Line 71.
+**Location:** Line 78.
 
 ```typescript
 this.playing =
@@ -184,9 +184,9 @@ just the boolean `true`.
 
 **Recommended fix:** use strict equality `===` for both comparisons.
 
-### 4. define() swallows all registration errors `open`
+### 4. define() swallows all registration errors
 
-**Location:** Lines 103--110.
+**Location:** Lines 109--116.
 
 The catch block suppresses every exception. A genuine failure (e.g., invalid
 tag name) is silently ignored.
@@ -194,9 +194,9 @@ tag name) is silently ignored.
 **Recommended fix:** check `window.customElements.get(tag)` before defining, or
 re-throw non-duplicate errors.
 
-### 5. All setters fire the same event type `open`
+### 5. All setters fire the same event type
 
-**Location:** Lines 53--80.
+**Location:** Lines 59--85.
 
 Every setter emits `"music-controls-changed"`. Listeners that only care about
 bar changes must inspect `event.detail.position` to determine what changed.
@@ -204,9 +204,9 @@ bar changes must inspect `event.detail.position` to determine what changed.
 **Recommended fix:** include the changed property name in the event detail, or
 use distinct event types per property.
 
-### 6. async callbacks with no await `open`
+### 6. async callbacks with no await
 
-**Location:** Lines 19 and 25.
+**Location:** Lines 25 and 31.
 
 `connectedCallback()` and `attributeChangedCallback()` are declared `async` but
 contain no `await` expressions. The same pattern exists in `MusicScore.ts`,
@@ -217,9 +217,9 @@ awaits inside `connectedCallback`).
 `attributeChangedCallback()` in this file; evaluate the same change in
 subclasses.
 
-### 7. Empty disconnectedCallback provides no base-line cleanup `open`
+### 7. Empty disconnectedCallback provides no base-line cleanup
 
-**Location:** Line 21.
+**Location:** Line 27.
 
 The base class declares an empty `disconnectedCallback()`. Subclasses that
 forget to override it (or override incompletely) leak event listeners. The
@@ -235,9 +235,9 @@ inconsistent cleanup across subclasses is a direct consequence:
 provide `addListener()` / `removeAllListeners()` helpers so subclasses register
 through the base and cleanup is automatic.
 
-### 8. var position should be const `open`
+### 8. var position should be const
 
-**Location:** Line 87.
+**Location:** Line 93.
 
 ```typescript
 var position: Position = pos ? pos : { ... };
@@ -247,9 +247,7 @@ var position: Position = pos ? pos : { ... };
 
 ## Investigations
 
-### A. config.choirs[0] hardcoding — latent divergence risk `open`
-
-**Status:** Resolved 2026-05-28 — Refactor.
+### A. config.choirs[0] hardcoding — latent divergence risk
 
 Both ALC and CotE currently define 8 choirs, so `config.choirs[0].length` and
 `config.choirs[1].length` are equal. If a future recording has a different
@@ -266,9 +264,11 @@ the hardcoding is latent, not a currently reachable bug. A related user-visible
 symptom (controls dropdown showing ALC names for CotE) was filed as board
 ticket [#398](https://github.com/wainwmr/spem-player/issues/398).
 
-### B. Async reconnect race during #init() `open`
+**Resolution:** Resolved 2026-05-28 — Refactor.
 
-**Status:** tracked in ticket #203 / Item #128
+### B. Async reconnect race during #init()
+
+Tracked in ticket [#203](https://github.com/wainwmr/spem-player/issues/203) / Item [#128](https://github.com/wainwright1000/spem-tools/issues/128).
 
 `MusicCanvas.ts` calls `await this.#init()` inside `connectedCallback()`. If
 the element is disconnected while `#init()` is still running,
@@ -278,9 +278,7 @@ attached to a canvas that is no longer in the DOM.
 **What would confirm this:** simulate a disconnect during `#init()` and inspect
 `this.canvas.isConnected` after the promise settles.
 
-### C. toNum max===0 latent clamping bug `open`
-
-**Status:** Resolved 2026-06-11 — Refactor (reachability failed).
+### C. toNum max===0 latent clamping bug
 
 `toNum()` in `common.ts` uses `if (max)` to decide whether to clamp. When `max` is `0`, the condition is falsy and clamping is skipped. No current caller passes `max === 0` (`config.choirs[0].length - 1 = 7`, `config.parts.length - 1 = 4`, `this.bars.length = 139`), so the bug is latent.
 
@@ -289,9 +287,9 @@ action can produce `max = 0` in the current production configuration. Thread is
 dead unless the configuration changes. See `refactor-common.ts.md` Refactor item
 1 for the canonical entry.
 
-### D. fireEvent rapid firing under rapid attribute changes `open`
+**Resolution:** Resolved 2026-06-11 — Refactor (reachability failed).
 
-**Status:** resolved
+### D. fireEvent rapid firing under rapid attribute changes
 
 Every setter calls `fireEvent("music-controls-changed")`. Rapid consecutive
 attribute changes (e.g., keyboard-held arrow keys, rapid choir switching) fire
@@ -301,7 +299,7 @@ other components on every frame.
 **What would confirm this:** instrument `fireEvent()` with a counter during a
 stress test and measure events per second.
 
-**Resolved 2026-05-27:** Refactor — a single ArrowDown press triggers 3
+**Resolution:** Resolved 2026-05-27 — Refactor. A single ArrowDown press triggers 3
 `music-controls-changed` events (controls, score, canvas). At keyboard repeat
 rate (~30 Hz) this produces ~90 events/second. `handleControlChange` in
 `packages/pwa/index.ts` is invoked for each event, and `MusicScore.setChoir()` calls
