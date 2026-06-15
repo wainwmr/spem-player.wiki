@@ -823,9 +823,15 @@ Agents must:
   never mis-set its state, and never "tidy" it (for example, by moving
   it to Review or closing it).
 
-- **Never add or remove `stop!`.** Only a dispatch that explicitly
-  instructs the agent to do so authorises this. Do not infer it from
-  context or conversation.
+- **Add or remove `stop!` with care, not reflexively.** `stop!` means
+  "held, needs a human", so setting it is legitimate when an agent
+  genuinely needs to hold an item it cannot safely proceed on (for
+  example, automation that hits a rebase conflict it cannot resolve),
+  provided the reason is recorded. Be more cautious removing it: never
+  clear a `stop!` you did not set without confirming the hold is
+  actually resolved, since lifting someone else's hold can let an item
+  through that should not. Do not add or remove it speculatively or to
+  "tidy".
 
 First arose on PR #557 / Ticket #551 (2026-06-11).
 

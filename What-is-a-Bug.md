@@ -69,13 +69,17 @@ Each is a written rule, not a process. The ratified criteria live in
 
 - **Q1 real?** Is the finding a true statement about the system as it stands? If
   not, it is a **False Positive**. Stop.
-- **Q2 broken?** Does it produce a **detectably wrong result on a path
-  realistically reachable now**? "Detectably" = perceptible at all, by anyone (a
-  developer reading a log counts). "Reachable now" excludes developer-only error,
-  corrupted builds, and theoretical states (the reachability gate). For a
-  **security** finding, "reachable" includes reach by an attacker, not just
-  normal use. No means real but not broken: **refactor / smell** (the tech-debt
-  branch). Yes means it is a **defect**.
+- **Q2 broken?** Does it produce a **detectably wrong result on a path reachable
+  in normal use**? "Detectably" = perceptible at all, by anyone (a developer
+  reading a log counts). **"Reachable" means normal use** — the way the
+  application itself drives the code, including its uncommon-but-real states; not
+  a developer poking at internals, and not a user hand-crafting malformed input.
+  It excludes developer-only error, corrupted builds, theoretical states, and
+  **malformed input the application never generates** (e.g. a hand-edited URL
+  param with an out-of-range value — reachable only by a user fiddling, so not
+  normal use). The one widening: for a **security** finding, "reachable" includes
+  reach by an attacker, beyond normal use. No means real but not broken:
+  **refactor / smell** (the tech-debt branch). Yes means it is a **defect**.
 - **Q3 is it worth it?** Weigh the **fix's cost** (new abstraction,
   infrastructure, complexity, ongoing maintenance, `gh`/Netlify fees, expensive
   rebuilds) against the **harm** (likelihood times severity), applying the
