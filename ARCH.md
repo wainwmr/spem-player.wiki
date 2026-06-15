@@ -94,6 +94,15 @@ Verify reality instead: the branch exists, the tests are green, the working
 tree is clean, the label is set. Reality checks are stateless and catch
 genuine skips.
 
+### Review a wide-blast-radius plan with a second agent
+
+The author of a plan is blind to its own gaps: the file it did not grep, the
+sample that hides a corpus-wide regression. A fresh agent reading the plan cold,
+before any edit lands, catches these cheaply, and the read costs little against
+executing a wrong interlocking change. Reserve it for coordinated multi-file or
+migration-scale plans, not routine work (an unneeded gate is waste). It
+generalises the Vera gate from code to plans.
+
 ### Locks: claim late, release early, hold briefly
 
 Claim the workspace lock immediately before mutating; release immediately
