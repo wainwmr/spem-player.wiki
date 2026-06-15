@@ -5,6 +5,7 @@
 - [Home](Home)
 - [Session Startup](Session-Startup)
 - [Commands](Commands)
+- [Board Labels](Board-Labels)
 
 **Core Workflow**
 
