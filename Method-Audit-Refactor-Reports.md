@@ -27,15 +27,18 @@ list.
       - Group: header has "Scope:" but no "Target file hash".
 
    b. Count classification entries: read each classification section
-      ("Defects", "Tech Debt", "Investigations", "False Positives") and count
+      ("Defects", "Tech Debt", "Investigations", "False Positives",
+      "Known / Yeah-We-Know") and count
       numbered items (`1.`, `2.`, ...) or `###` subheadings. "None identified."
       = 0. For Defects, also note how many carry `user-facing` vs `internal`.
       ("Tech Debt" was "Refactor items"; "Investigations" was "Investigation
       items".)
 
-   c. Note each entry's disposition tag (`open`, `fixed #NNN`, `accepted:`,
-      `resolved`): these drive the Known index (step 4b) and the roll to the
-      Resolved tail (step 4c).
+   c. Note each ticketed entry's linked ticket ref `[#NNN](url)`
+      (`apply_board_status` annotates it with board status) and each entry's
+      section placement (active section vs the `## Resolved` tail). This is how
+      disposition is read in v2; there are no disposition tags. See
+      `tests-local/what-is-a-bug.md`.
 
    d. Note the `Generated` date from the header (used as `last_hunt` in stats).
 
@@ -58,12 +61,10 @@ list.
      (linked or plain-text, including legacy `Workbench #N` from
      pre-2026-05 reports) appears anywhere in the report.
 
-   - `MISSING TAG` — a classification entry (Defects, Tech Debt, Investigations,
-     False Positives) carries no backtick-wrapped disposition tag.
-
-   - `STALE STATUS` — an entry tagged `open #NNN` or `fixed #NNN` disagrees with
-     the board: `open #NNN` but the ticket is Done/closed (should be `fixed`), or
-     `fixed #NNN` but the ticket is still open. Spot-check a sample; do not query
+   - `STALE STATUS` — a ticketed entry sits in an active section but its ticket
+     is Done/closed (it should roll to `## Resolved`), or it sits in the
+     Resolved tail but its ticket is still open. Read status from the
+     `apply_board_status` annotation; spot-check a sample, do not query
      every ticket.
 
    - `SUMMARY PRESENT` — `## Summary` already exists; note it and update rather
@@ -71,11 +72,10 @@ list.
 
    Record each finding as one line: `<report-filename> | <issue-type> | <detail>`
 
-4. Reconcile `## Summary`, regenerate the Known index, and roll resolved
-   entries to the tail. These three are the housekeeper's sanctioned
-   maintenance — the only place entries are relocated or indexes regenerated.
-   Hand-edits elsewhere only add or retag an entry in place (never move, never
-   delete).
+4. Reconcile `## Summary` and roll resolved entries to the tail. These two are
+   the housekeeper's sanctioned maintenance — the only place entries are
+   relocated. Hand-edits elsewhere only add an entry in place (never move,
+   never delete).
 
    4a. Summary block. Position: immediately after the header bullet list (the
    block ending with `Target file hash:` or `Scope:`), before the first numbered
@@ -89,7 +89,7 @@ list.
    - Tech Debt: N
    - Investigations: N
    - False Positives: N
-   - Dispositions: open N, fixed N, accepted N, resolved N
+   - Known / Yeah-We-Know: N
    - Bugs filed: N/A
    - Audited: YYYY-MM-DD
    ```
@@ -97,56 +97,25 @@ list.
    `Bugs filed` is always `N/A` in this method — it is only populated by
    `method-bug-hunt-7-tidy.md` from HANDOVER Findings data.
 
-   4b. Known / Yeah-We-Know index. Regenerate the `## Known / Yeah-We-Know`
-   section as a fresh index of every Defect tagged `accepted`: one line per
-   accepted Defect, quoting its text and its `accepted: <reason>`. This is a
-   generated view — overwrite it wholesale from the current `accepted` tags;
-   never hand-curate it. If no Defect is accepted, write "None identified."
+   4b. Known / Yeah-We-Know. Under BT v2 this is a hand-written classification
+   section (a bucket), not a generated index — the bug-hunter writes its
+   entries directly. The housekeeper only counts it in the Summary (4a); it
+   does not regenerate or rewrite it. See `tests-local/what-is-a-bug.md`.
 
-   4c. Roll resolved entries to the tail. Move every classification entry tagged
-   `fixed #NNN` or `resolved` from its section to the `## Resolved` history tail,
-   preserving its full text and tag. This is the one sanctioned relocation: it
-   keeps the live classification sections legible without losing history
-   (never-delete). Entries tagged `open`, `open #NNN`, or `accepted:` stay in
-   place.
+   4c. Roll resolved entries to the tail. Move a resolved classification entry
+   from its section to the `## Resolved` history tail, preserving its full
+   text. An entry is resolved when its linked ticket is Done/closed (read from
+   the `apply_board_status` annotation), or an rr-only entry has been marked
+   resolved in place. Active entries (open ticket, or no resolution) stay put.
+   This is the one sanctioned relocation: it keeps the live sections legible
+   without losing history (never-delete).
+
+   Ordering dependency: this reads the `apply_board_status` annotation, which
+   is only as fresh as the last `apply_board_status` run. Run
+   `apply_board_status` before this step, or accept that a ticket closed since
+   the last run will not roll until the next audit.
 
    Do not modify any other part of the report.
-
-   <!-- BEGIN guard_mark_visibility (Item #519, Epic #481) -->
-
-   4d. Mirror accepted user-facing defects to Mark (guard (a)). The accepted
-   Defects regenerated into the Known index (4b) must stay auditable by Mark,
-   so `scripts/accepted_defects_mirror.py` mirrors every Defect tagged both
-   `user-facing` and `accepted` into Mark's sight. Scope is user-facing only;
-   internal accepts never reach his board.
-
-   Run it **plan-only** as part of the audit (no flag): it reports how many
-   accepts would mirror and writes nothing, so it is safe on every audit and
-   never touches Mark's board.
-
-   ```console
-   python scripts/accepted_defects_mirror.py
-   ```
-
-   When the plan shows accepts owed, perform the outward write
-   **deliberately, under the workspace lock**. It mutates two shared
-   resources (Mark's board and the script's dedup state); the lock plus the
-   dedup state keep it idempotent even if two agents' audits collide.
-
-   ```console
-   python ~/.local/bin/lock.py claim <AGENT> <branch> --method audit-refactor-reports --step "4d Mirror to Mark"
-   python scripts/accepted_defects_mirror.py --apply
-   python ~/.local/bin/lock.py release
-   ```
-
-   The mechanism is flag-switchable in the script's `guard_mark_visibility`
-   block: default **a2** (one rolling issue on `wainwmr/spem-player`,
-   lazy-created on the first accept and closed `not planned` so it sits in
-   Mark's closed-issue history with a working Reopen, appended thereafter);
-   **a1** writes a wiki digest instead; **off** disables it. Drop the guard
-   by deleting this block, the script, and its test.
-
-   <!-- END guard_mark_visibility -->
 
 5. Update `tests-local/bughunt-stats.json`.
 

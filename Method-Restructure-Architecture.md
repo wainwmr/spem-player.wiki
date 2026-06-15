@@ -20,9 +20,32 @@ Follow these instructions step by step. Do not proceed until the current step is
 
 Record progress in the handover document under `## Restructure Architecture Session`.
 
+<!-- markdownlint-disable MD007 MD029 -->
+
+## End-of-step checkpoints (T18)
+
+`restructure-architecture` is a T18 method but holds **no workspace lock of
+its own**; its checkpoints are lockless. The one shared-state step (Step 8,
+the wiki commit) runs `update_wiki.py`, which claims its own lock. Every
+numbered step ends with a lockless checkpoint:
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method restructure-architecture --from-step "<n-1 Title>" --to-step "<n Title>"
+```
+
+The first checkpoint uses the re-init form (`--step "1 Diff gates"`, no
+`--from-step`). Step 1 may stop early (no review needed); record its
+checkpoint, then stop. Step 8 is a no-op when there are no edits to commit
+(or Bob rejected them), but a no-op still records its checkpoint so the
+chain stays adjacent.
+
 ## Steps
 
-### Step 1: Diff gate
+### 1. Diff gates
+
+Two gates decide whether a review is warranted; both run, then one decision at the end. Neither stops on its own.
+
+#### Wiki diff gate
 
 Read `scripts/.last_architecture_review`. If the file does not exist, treat this as the first review and proceed to Step 2.
 
@@ -40,13 +63,11 @@ Assess whether the change is substantial. The default is to stop unless the chan
 - A new architecture file created.
 - An architecture file deleted.
 
-If none of these are met, record "Diff gate: change too small to review" in the handover document, update the baseline (write the current commit hash to `scripts/.last_architecture_review`), and stop.
+Record the wiki gate verdict in the handover document ("too small" or "significant"). Do not stop or proceed here; the app-repo drift gate below runs next, and the two verdicts are decided together.
 
-If the change is substantial, record "Diff gate: significant change detected" and proceed to Step 2.
+#### App-repo drift gate
 
-### Step 1b: App-repo drift gate
-
-The wiki diff gate in Step 1 is blind to upstream app-repo re-architectures (for example, #474 moved the LilyPond pipeline and deploy mechanism without changing the archidocs themselves). This step closes that gap.
+The wiki diff gate above is blind to upstream app-repo re-architectures (for example, #474 moved the LilyPond pipeline and deploy mechanism without changing the archidocs themselves). This step closes that gap.
 
 Read `scripts/.last_app_architecture_review`. If the file does not exist, treat this as the first review and proceed to Step 2.
 
@@ -73,13 +94,17 @@ Assess whether the change is substantial. Apply these heuristics:
 - Any path referenced in an architecture doc no longer exists.
 - More than 20 lines changed across matched paths.
 
-If any are met, record "App-repo drift: significant upstream change detected" and proceed to Step 2.
+If any are met, record the drift gate as "drift" in the handover document; otherwise "no drift".
 
-If the wiki diff gate (Step 1) said "too small" AND the app-repo drift gate says "no drift", update **both** baselines (Step 9) and stop.
+#### Decision
 
-If the wiki diff gate said "significant" OR the app-repo drift gate says "drift", proceed to Step 2.
+If the wiki gate verdict was "too small" AND the app-repo gate found "no drift", record "no review needed", update **both** baselines (the Step 9 commands), and stop. If either gate found a significant change, proceed to Step 2.
 
-### Step 2: Read corpus
+```console
+python ~/.local/bin/lock.py update <AGENT> --method restructure-architecture --step "1 Diff gates"
+```
+
+### 2. Read corpus
 
 Read every `wiki/Architecture-*.md` page and `wiki/Architecture.md`. For each page, record:
 
@@ -89,7 +114,11 @@ Read every `wiki/Architecture-*.md` page and `wiki/Architecture.md`. For each pa
 - Any section with fewer than two sentences (nearly empty)
 - Any heading with more than five subheadings (overcrowded)
 
-### Step 3: Read board Areas
+```console
+python ~/.local/bin/lock.py update <AGENT> --method restructure-architecture --from-step "1 Diff gates" --to-step "2 Read corpus"
+```
+
+### 3. Read board Areas
 
 Query the GitHub Project board Area field to establish the canonical list of areas:
 
@@ -99,7 +128,11 @@ python C:/Users/Andrew/.local/bin/gh_project_helper.py fields --project 2 --owne
 
 Record the current Area options. These are the authoritative areas.
 
-### Step 4: Per-document structure audit
+```console
+python ~/.local/bin/lock.py update <AGENT> --method restructure-architecture --from-step "2 Read corpus" --to-step "3 Read board Areas"
+```
+
+### 4. Per-document structure audit
 
 For each architecture page, assess structural clarity:
 
@@ -111,7 +144,11 @@ For each architecture page, assess structural clarity:
 
 Make structural edits directly: reorganise headings, merge thin sections, split overcrowded sections. Do not change factual content. Record each edit in the handover document.
 
-### Step 5: Cross-document area audit
+```console
+python ~/.local/bin/lock.py update <AGENT> --method restructure-architecture --from-step "3 Read board Areas" --to-step "4 Structure audit"
+```
+
+### 5. Cross-document area audit
 
 Compare the architecture page coverage against the board Areas from Step 3:
 
@@ -121,7 +158,11 @@ Compare the architecture page coverage against the board Areas from Step 3:
 
 For each finding, note whether it is a problem or a legitimate difference. Not every Area needs an architecture page.
 
-### Step 6: Propose area changes
+```console
+python ~/.local/bin/lock.py update <AGENT> --method restructure-architecture --from-step "4 Structure audit" --to-step "5 Area audit"
+```
+
+### 6. Propose area changes
 
 If Step 5 found genuine gaps, overlaps, or mismatches that would improve clarity if resolved:
 
@@ -136,7 +177,11 @@ Do not execute area changes. They require user consideration.
 
 If no area changes are needed, record "No area changes proposed" in the handover document.
 
-### Step 7: Consult Bob
+```console
+python ~/.local/bin/lock.py update <AGENT> --method restructure-architecture --from-step "5 Area audit" --to-step "6 Propose areas"
+```
+
+### 7. Consult Bob
 
 The agent plays both roles.
 
@@ -151,9 +196,13 @@ The agent translates Bob's recommendations into concrete actions:
 
 - Approve structural edits → proceed to Step 8.
 - Modify structural edits → revise and re-consult.
-- Reject structural edits → revert them, record in the handover document, and proceed to Step 9.
+- Reject structural edits → revert them, record in the handover document, and proceed to Step 8 (which records "no structural changes committed").
 
-### Step 8: Commit structural changes
+```console
+python ~/.local/bin/lock.py update <AGENT> --method restructure-architecture --from-step "6 Propose areas" --to-step "7 Consult Bob"
+```
+
+### 8. Commit structural changes
 
 If Bob approved the structural edits:
 
@@ -163,7 +212,11 @@ If Bob approved the structural edits:
 
 If no structural edits were made, record "No structural changes committed".
 
-### Step 9: Update baselines
+```console
+python ~/.local/bin/lock.py update <AGENT> --method restructure-architecture --from-step "7 Consult Bob" --to-step "8 Commit changes"
+```
+
+### 9. Update baselines
 
 Write the current wiki commit hash to `scripts/.last_architecture_review`:
 
@@ -181,7 +234,11 @@ git rev-parse origin/main > scripts/.last_app_architecture_review
 
 This marks the review as complete. Future diff gates will compare against both commits.
 
-### Step 10: Tidy
+```console
+python ~/.local/bin/lock.py update <AGENT> --method restructure-architecture --from-step "8 Commit changes" --to-step "9 Update baselines"
+```
+
+### 10. Tidy
 
 Record in the handover document:
 
@@ -193,5 +250,10 @@ Record in the handover document:
 - Area changes proposed: <count>
 - Baseline updated: yes / no
 - Working tree clean: yes / no
+```
 
 Delete any temporary draft files created during the audit.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method restructure-architecture --from-step "9 Update baselines" --to-step "10 Tidy"
+```

@@ -32,8 +32,9 @@ For each finding from the analyse step:
 2. Call `isitabug` with the finding's target file, summary, and analysis
    pointer. For findings classified as Bug or Tooling bug, `isitabug` runs the
    worth-it gate (`method-isitabug.md` Step 7). The gate either keeps the
-   `new-ticket` outcome or replaces it with `accept-known`
-   (`accepted: <reason>` in the rr's `Known / Yeah-We-Know` section).
+   `new-ticket` outcome or, when the fix is not worth it, classifies the
+   finding as YeahWeKnow and records it in the rr's `Known / Yeah-We-Know`
+   section (no `accepted:` tag; see `tests-local/what-is-a-bug.md`).
 
 3. Record the final outcome line (`isitabug(<target>): <outcome> — <pointer>`).
 
@@ -59,7 +60,7 @@ Count by outcome for the HANDOVER Findings block:
 
 - **Bugs** — `new-ticket` with `Type=bug`
 - **Tooling bugs** — `new-ticket` with `Type=tooling bug, Area=Tooling`
-- **Accepted defects** — `accept-known` (`accepted: <reason>` in rr Known section)
+- **YeahWeKnow** — `yeahweknow` (real + broken + not worth fixing, in the rr's Known / Yeah-We-Know section)
 - **Refactor items** — `modify-rr` (Refactor section)
 - **Investigations** — `defer` (`subtype=check`)
 - **False positives** — discarded in step 1, or `modify-rr` (False

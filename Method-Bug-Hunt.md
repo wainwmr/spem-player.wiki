@@ -60,8 +60,8 @@ the last completed step. The HANDOVER template is in
 
 ## Reference
 
-- `tests-local/method-bug-hunt-4-classify.md` — 5-bucket definitions
-  (Bug, Tooling Bug, Refactor, Investigation, False Positive)
+- `tests-local/method-bug-hunt-4-classify.md` — finding classification (the
+  buckets of `tests-local/what-is-a-bug.md`)
 
 - `wiki/Architecture.md` — canonical file-to-treatment mapping
 - Architecture sub-pages — analysis scope for each area

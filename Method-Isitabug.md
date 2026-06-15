@@ -146,17 +146,17 @@ gate. Refactors, False positives, and Defer outcomes skip it.
 Apply the fix-worthiness principles in `doc/CONTRIBUTING.md § Principles`.
 Weigh the cost of the fix (new abstraction, infrastructure, complexity,
 ongoing maintenance, build-minute impact, risk of forcing expensive rebuilds)
-against the harm of the bug (likelihood × severity). The `accepted:` reason
-must cite the principle that makes the cost disproportionate.
+against the harm of the bug (likelihood × severity). The reason recorded for an
+Accept-it verdict must cite the principle that makes the cost disproportionate.
 
 <!-- BEGIN guard_defer_unclear_accept -->
 
 **Guard (b) — direct-accept only when the disproportion is obvious without
 designing the fix**
 
-- Direct-accept (`accepted: <reason>`) only when the harm is clearly low **and**
-  the fix cost is obviously disproportionate on its face, with no need to
-  design the fix.
+- Direct-accept (classify the finding as YeahWeKnow) only when the harm is
+  clearly low **and** the fix cost is obviously disproportionate on its face,
+  with no need to design the fix.
 
 - If deciding worth-it requires scoping or designing the fix to know its cost,
   do **not** accept it here. File it as a Bug or Tooling bug ticket and let
@@ -166,7 +166,8 @@ designing the fix**
 
 #### Harm-floor — never accepted
 
-Regardless of fix cost, do **not** tag `accepted` if the defect involves:
+Regardless of fix cost, do **not** accept (classify as YeahWeKnow) if the
+defect involves:
 
 - data loss
 - security
@@ -180,17 +181,17 @@ worth-it verdicts are applied by the agent without a human round-trip.
 #### Worth-it verdicts
 
 - **Fix it** → proceed to Step 8 and execute as a **New board ticket** (8.2).
-- **Accept it** → execute as **Accept as known defect** (8.6): write the
-  finding into the `## Known / Yeah-We-Know` section of the rr with the tag
-  `accepted: <reason>`. The classification stays Bug or Tooling bug; only the
-  disposition changes.
+- **Accept it** → execute as **Record as YeahWeKnow** (8.6): write the finding
+  into the `## Known / Yeah-We-Know` section of the rr. The classification
+  becomes YeahWeKnow (a known defect we ship); record the cost/benefit reason
+  inline. No `accepted:` tag (see `tests-local/what-is-a-bug.md`).
 
-Example `accepted:` reason:
+Example YeahWeKnow reason:
 
 ```text
-accepted: The failure only surfaces on a legacy import path used once per
-release; the fix would introduce a new abstraction across the score parser.
-C3 — cost disproportionate to harm.
+The failure only surfaces on a legacy import path used once per release; the
+fix would introduce a new abstraction across the score parser. C3, cost
+disproportionate to harm.
 ```
 
 ### Step 8: Execute the outcome
@@ -234,8 +235,9 @@ File via `python scripts/ticket.py "<title>" --type tooling bug --body <body>`.
 Use the `Specification-Template-XS-S` or `Specification-Template-M-L` template.
 For Tooling bug, set `Type=tooling bug` and `Area=Tooling`.
 
-Add the ticket number to the rr's "Already tracked" section in linked form.
-Commit + push the rr update in the same step.
+Record the ticket as a linked ref `[#NNN](url)` on the finding's Defect entry
+in the rr (`apply_board_status` then annotates it with board status). Commit +
+push the rr update in the same step.
 
 Return the ticket number in the outcome line.
 
@@ -276,20 +278,19 @@ Subtype routing:
 Both are resolved later by `investigate`, which calls `isitabug` with
 additional evidence.
 
-#### 8.6 Accept as known defect
+#### 8.6 Record as YeahWeKnow
 
-Write the accepted finding into the `## Known / Yeah-We-Know` section of
+Write the finding into the `## Known / Yeah-We-Know` section of
 `wiki/refactor-<target>.md`. Keep the original classification (Bug or Tooling
-bug) visible and append the `accepted: <reason>` tag. The reason is a one-to-
-two-sentence cost/benefit that cites the principle invoked from
-`doc/CONTRIBUTING.md § Principles`.
+bug) visible and record the one-to-two-sentence cost/benefit reason, citing
+the principle invoked from `doc/CONTRIBUTING.md § Principles`. No `accepted:`
+tag: the YeahWeKnow classification *is* the decision (see
+`tests-local/what-is-a-bug.md`).
 
 If the section does not exist, create it at the end of the report.
 
-For a **user-facing** accepted Defect you file nothing to Mark's board here:
-the accept only writes the tag in place. The audit housekeeper's guard (a)
-mirror (`method-audit-refactor-reports.md` step 4d) is what later surfaces
-accepted user-facing defects to Mark's sight.
+Under BT v2 nothing is surfaced specially to Mark: a YeahWeKnow defect's
+visibility is simply that it is listed in the rr.
 
 Commit + push the wiki change in the same step the caller commits its own
 artifacts.
@@ -309,6 +310,6 @@ Examples:
 - `isitabug(src/ts/MusicScore.ts:136): new-ticket — filed #412`
 - `isitabug(src/ts/MusicCanvas.ts:574): comment-existing — added evidence to #316`
 - `isitabug(src/ts/MusicCanvas.ts:574): defer — filed WB #NNN (Spem/check)`
-- `isitabug(src/ts/MusicScore.ts:136): accept-known — tagged accepted:<reason> in rr Known section`
+- `isitabug(src/ts/MusicScore.ts:136): yeahweknow — recorded in rr Known / Yeah-We-Know section`
 
 The caller records this line as the finding's Resolution.
