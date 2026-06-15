@@ -6,12 +6,12 @@
 
 ## Summary
 
-- Defects: 0
+- Defects: 1
 - Tech Debt: 1
 - Investigations: 1
 - False Positives: 0
-- Dispositions: open 2, fixed 0, accepted 0, resolved 0
-- Bugs filed: 2
+- Dispositions: open 3, fixed 0, accepted 0, resolved 0
+- Bugs filed: 3
 - Audited: 2026-06-10
 
 ## 1. File-level summary
@@ -68,7 +68,7 @@ Invoked manually during development and automatically in CI when `packages/score
 
 ## Defects
 
-None identified.
+1. **Command injection via `execSync` string interpolation** (line 200). `buildScore` interpolates user-controlled `version` and `notation` values into a shell command. A crafted `--version` value containing quotes and command separators breaks out of the quoted `-o` argument and executes arbitrary commands. Tracked: [#624](https://github.com/wainwmr/spem-player/issues/624). `open`
 
 ## 7. Tech Debt
 
@@ -76,7 +76,8 @@ None identified.
 
 ## 8. Investigations
 
-1. Item [#408](https://github.com/wainwright1000/spem-tools/issues/408) — Investigate command injection risk in buildScores.mjs execSync. Verify whether untrusted input can reach `--version` or `--notation`, and whether `execSync` should be switched to array-form invocation or `validateOptions` should whitelist allowed values. `open`
+1. Item [#408](https://github.com/wainwright1000/spem-tools/issues/408) — Investigate command injection risk in buildScores.mjs execSync. Verify whether untrusted input can reach `--version` or `--notation`, and whether `execSync` should be switched to array-form invocation or `validateOptions` should whitelist allowed values. `resolved`
+   - **Resolved 2026-06-15:** `isitabug(packages/scores/build/buildScores.mjs:200): new-ticket — filed Ticket [#624](https://github.com/wainwmr/spem-player/issues/624) (tooling bug).`
 
 ## Known / Yeah-We-Know
 
