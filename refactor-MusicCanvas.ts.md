@@ -7,9 +7,9 @@
 ## Summary
 
 - Defects: 0
-- Tech Debt: 17
+- Tech Debt: 18
 - Investigations: 7
-- False Positives: 0
+- False Positives: 1
 - Dispositions: open 24, fixed 0, accepted 0, resolved 0
 - Bugs filed: 3
 - Audited: 2026-05-23
@@ -287,6 +287,11 @@ None identified.
     the mirror backward) and the existing clamp tests stay green. Surfaced by the
     #598 Vera gate (silent-failure-hunter, finding 598-01).
 
+19. **Replace `var` with `let`/`const` in `MusicCanvas.ts`.** Loop counters in `open`
+    `#init()` (lines 232, 236), `#updatePulses()` (lines 354, 355), and
+    `#drawVoiceParts()` (lines 449, 450) use `var`. All are block-scoped and
+    should use `let`/`const` to match the project's TypeScript conventions.
+
 ## Investigations
 
 1. Is the `#init()` early return (`if (this.canvas != null) return;`) the root `open`
@@ -396,6 +401,13 @@ None identified.
    the #327 branch (`andrew/327-touch-part-selection`) uses `targetTouches[0]`
    and has not been rebased since #388/#406 merged; it must be rebased
    before publish to preserve the `changedTouches[0]` fix.
+
+## False Positives
+
+1. `grep_windows_antipatterns.py` flagged `Map` usage in `MusicCanvas.ts` as W07
+   (case-sensitive set/map membership). The flagged Maps (`notesByQuant`,
+   `ranges`) store runtime music data, not filesystem-path membership, so the
+   case-insensitive-filesystem risk does not apply.
 
 ## Known / Yeah-We-Know
 
