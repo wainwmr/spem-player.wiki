@@ -81,6 +81,7 @@ Spem-specific documents **in full**.
 - `~/Spem/AGENTS-LOCAL.md`
 - `tests-local/ARCH.md`
 - `doc/CONTRIBUTING.md`
+- `tests-local/what-is-a-bug.md`
 - `~/.kimi/skills/dev-coach/SKILL.md` (Bob)
 - `~/.kimi/skills/process-coach/SKILL.md` (Fred)
 - `~/.kimi/skills/arch-coach/SKILL.md` (Archie)

@@ -23,18 +23,21 @@ python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "<n-1 
 Run entry and loop re-entry use the re-init form (`--step "<n Title>"`, no
 `--from-step`/`--to-step`).
 
-**Two-call rule for shared-state steps.** The push in step 3f touches shared
-state (origin refs). This step makes **two** calls: a **claim at the step's
-start** (wrapping the shared mutation), and the **checkpoint at the step's end**.
-Check the claim's exit code before mutating.
+**Claim only around each push.** Step 3 pushes each rebased branch to origin,
+the one shared-state touch (origin refs are lock-protected). Claim the lock
+immediately before each `git push` and release immediately after; never hold it
+across the local work (inspect, checkout, squash, drop, rebase, repoint). Check
+the claim's exit code before pushing. Step 3 records a single end-of-step
+checkpoint once the whole PR loop has run.
 
-**On failure, do not checkpoint.** If a step fails part-way (rebase conflict,
-push rejected), do **not** run its checkpoint. Fix and re-run, or skip to the
-next PR and revisit later.
+**On failure, do not checkpoint.** If a PR fails part-way (a rebase conflict, a
+rejected push), abort cleanly, leave that PR on its old base, note it for the
+step 4 report, and move to the next PR. Do not record step 3's checkpoint until
+the loop completes.
 
 **Lockless local steps.** Fetch, branch inspection, checkout, rebase, squash,
-commit drop, and repointing to the detached rest point are local work in your isolated worktree and
-need no lock.
+commit drop, and repointing to the detached rest point are local work in your
+isolated worktree and need no lock.
 
 ## Steps
 
@@ -105,193 +108,86 @@ Do not rebase any PR without explicit user confirmation.
 python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "1 Fetch and repoint" --to-step "2 Identify target PRs"
 ```
 
-### 3. For each target PR (in order)
+### 3. Process each target PR
 
-Repeat this step for each confirmed PR. Record the outcome as you go.
+Loop over the confirmed PRs from step 2, in order. Each PR runs the same cycle:
+inspect, apply whichever single transformation fits, push, repoint. Record each
+PR's outcome as you go. Everything here is local worktree work except the push,
+which holds the lock for its moment only.
 
-#### 3a. Inspect commits
+For each PR, in order:
 
-```console
-git log origin/main..<branch> --oneline
-```
+1. **Inspect commits** with `git log origin/main..<branch> --oneline`, and
+   categorise:
+   - **Clean** — commits are each a coherent standalone change (for example, a
+     code change plus a build-artifact regeneration). Keep them separate; rebase
+     only.
+   - **Squash candidate** — iterative fix-the-fix commits that add noise to the
+     review history. Squash without pausing for approval; report the squashed
+     message in the retrospective.
+   - **Drop candidate** — a leftover commit from an older base (for example, a
+     shared doc commit that no longer belongs). Drop it with `git rebase --onto`.
+2. **Checkout** with `git checkout <branch>`.
+3. **Apply exactly one transformation**, matching the categorisation. Rebase
+   first in every case, so a stale `reset --soft` cannot pick up the accumulated
+   `origin/main` diff:
+   - **Squash:** `git rebase origin/main`, then `git reset --soft HEAD~<n>` and
+     one `git commit -m "<agreed message>"`.
+   - **Drop:** `git rebase --onto origin/main <commit-to-drop> <branch>`, which
+     replays the commits after `<commit-to-drop>` onto `origin/main`.
+   - **Clean (no squash or drop):** `git rebase origin/main`.
+   - **On any rebase conflict**, run `git rebase --abort`, leave the PR on its
+     old base, note the conflict for step 4, and move to the next PR. rebase-pr
+     does not resolve conflicts inline (a conflicting open PR is Mark's to see);
+     never leave the repo mid-rebase.
+4. **Push** to origin under a momentary lock claim (commands below).
+5. **Repoint and move on** with `git checkout --detach origin/main`, then take
+   the next PR. If a peer is queued and PRs remain, the queue-pressure line is
+   your cue to `pause-work` between PRs.
 
-Categorise:
-
-- **Clean** — commits are each a coherent standalone change (e.g. "code
-  change" + "regenerate build artifacts"). Keep them separate.
-- **Squash candidate** — iterative fix-the-fix sequences that add noise to
-  the review history. Squash them without pausing for approval; the squashed
-  message is reported in the retrospective.
-- **Drop candidate** — a commit that is a leftover from an older base
-  (e.g. a shared doc commit that no longer belongs). Use `git rebase --onto`
-  to drop it.
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "2 Identify target PRs" --to-step "3a Inspect <branch>"
-```
-
-On subsequent PRs, use the re-init form:
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --step "3a Inspect <branch>"
-```
-
-#### 3b. Checkout
-
-```console
-git checkout <branch>
-```
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "3a Inspect <branch>" --to-step "3b Checkout <branch>"
-```
-
-#### 3c. Squash (if a squash candidate in Step 3a)
-
-Rebase first, then squash from the rebased position:
+The push in item 4 is the only shared-state action, so it is the only point that
+claims the lock (claim, push to origin, release):
 
 ```console
-git rebase origin/main
-git reset --soft HEAD~<n>
-git commit -m "<agreed commit message>"
-```
-
-Rebase before squashing — `git reset --soft origin/main` on a stale branch
-picks up the accumulated diff between the old and new origin/main, producing
-an unexpectedly large staged change.
-
-If the rebase exits non-zero, abort (`git rebase --abort`), note the
-conflict, and proceed to step 3g. Do not leave the repo mid-rebase.
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "3b Checkout <branch>" --to-step "3c Squash <branch>"
-```
-
-#### 3d. Drop a shared commit (if identified in Step 3a)
-
-```console
-git rebase --onto origin/main <commit-to-drop> <branch>
-```
-
-This replays commits after `<commit-to-drop>` onto `origin/main`, removing
-the unwanted commit entirely.
-
-If the rebase exits non-zero, abort (`git rebase --abort`), note the
-conflict, and proceed to step 3g. Do not leave the repo mid-rebase.
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "3b Checkout <branch>" --to-step "3d Drop commit <branch>"
-```
-
-#### 3e. Rebase (if no squash or drop)
-
-```console
-git rebase origin/main
-```
-
-If the rebase exits non-zero:
-
-- Note the conflict in the handover document.
-- Run `git rebase --abort`.
-- Proceed to step 3g. Do not leave the repo mid-rebase.
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "3b Checkout <branch>" --to-step "3e Rebase <branch>"
-```
-
-#### 3f. Push
-
-Claim the workspace for the shared-state mutation:
-
-```console
-python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method rebase-pr --step "3f Push <branch>" --interval 1 --timeout 290
-```
-
-Then push:
-
-```console
+python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method rebase-pr --step "3 Process PRs" --interval 1 --timeout 290
 git push --force-with-lease origin <branch>
-```
-
-Release immediately after the push:
-
-```console
 python ~/.local/bin/lock.py release
 ```
 
-`--force-with-lease` refuses if the remote branch has been updated since
-your last fetch. If it fails, run `git fetch origin` and inspect what changed
-before retrying.
+`--force-with-lease` refuses if the remote branch moved since your last fetch; if
+it does, run `git fetch origin` and inspect what changed before retrying rather
+than forcing blindly.
+
+Record step 3's checkpoint once, after the loop has run for every PR (this holds
+even when step 2 confirmed no PRs, because the step still completes):
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "3c Squash <branch>" --to-step "3f Push <branch>"
+python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "2 Identify target PRs" --to-step "3 Process PRs"
 ```
 
-(If squash was skipped, use whichever of 3d or 3e ran instead:
-`--from-step "3d Drop commit <branch>"` or `--from-step "3e Rebase <branch>"`.)
+### 4. Confirm at rest and report
 
-#### 3g. Repoint to detached origin/main and yield
+Confirm you are detached at `origin/main` (`git rev-parse --abbrev-ref HEAD`
+prints `HEAD`). Step 3 repoints after each PR, so this should already hold; if it
+does not, run `git checkout --detach origin/main`.
 
-```console
-git checkout --detach origin/main
-```
-
-If the rebase in 3c, 3d, or 3e failed, use the re-init form (the rebase step
-was never recorded):
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --step "3g Next PR"
-```
-
-Otherwise:
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "3f Push <branch>" --to-step "3g Next PR"
-```
-
-If a queued peer is waiting and the remaining PRs will take a while,
-the queue-pressure line is your cue to `pause-work`. Then proceed to the
-next PR.
-
-### 4. Confirm at rest
-
-Verify you are detached at `origin/main` (`git rev-parse --abbrev-ref HEAD` prints `HEAD`). Step 3g repoints to
-detached `origin/main` after each PR, so this should always be true. If not, run
-`git checkout --detach origin/main`.
-
-If step 3 ran (PRs were processed):
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "3g Next PR" --to-step "4 Confirm at rest"
-```
-
-If no PRs were confirmed (step 3 did not run):
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --step "4 Confirm at rest"
-```
-
-### 5. Report
-
-Summarise outcomes:
+Summarise outcomes in the handover document and report to the user, as a list
+rather than a table:
 
 ```markdown
 ## rebase-pr — YYYY-MM-DD HH:MM
 
-| PR | Branch | Action | Result |
-|----|--------|--------|--------|
-| #284 | andrew/268-svg-dedup | rebase only | clean |
+- #284 andrew/268-svg-dedup: rebase only, clean.
+- #291 andrew/3xx-...: squashed (<one-line message>), then rebased clean.
+- #293 andrew/3yy-...: conflict on <file>, skipped (left on old base).
 ```
 
-Report:
-
-- Which PRs were rebased cleanly.
-- Which were squashed or had commits dropped.
-- Which had conflicts and were skipped (with a note on what conflicted).
-- Any PRs skipped because Mark appeared active.
+Cover which PRs were rebased cleanly, which were squashed or had commits dropped,
+which hit conflicts and were skipped (with what conflicted), and any PRs skipped
+because Mark appeared active.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "4 Confirm at rest" --to-step "5 Report"
+python ~/.local/bin/lock.py update <AGENT> --method rebase-pr --from-step "3 Process PRs" --to-step "4 Confirm at rest and report"
 ```
 
 ## Error handling

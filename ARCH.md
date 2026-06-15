@@ -116,8 +116,7 @@ that each step is roughly one MUOW.** An agent holding the lock calls
 `update --step` at each step boundary as routine, so peers see fine-grained
 progress and any interruption (a `pause-work` handover, or a compaction) lands
 on a safe seam by construction: the holder is between commits or test runs,
-never mid-file. `method-rebase-pr` (granular steps 3a–3g) is the model;
-`method-work`'s 10a/10b/10c split is the same move.
+never mid-file. `method-work`'s 10a/10b/10c split (tight-loop, unit, and CI test runs) is the model: each sub-step is a genuine seam where an interruption would lose a real test run.
 
 Followability test: a workflow-only agent never needs the term; it runs the
 well-split steps and resumes cleanly if interrupted. MUOW is a concept for
