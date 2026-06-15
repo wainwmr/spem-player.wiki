@@ -133,22 +133,13 @@ There is no escalation step: if it hits the floor, it is a bug and we fix it.
 
 This page is **classification**: what a finding is, fixed by rule. A finding's
 **disposition** is its lifecycle state (open, closed, and so on) and is a
-separate layer, **not covered here**.
+separate layer. It is **read from where the finding lives**, not stored as a
+tag: board status for ticketed findings (surfaced by `apply_board_status`),
+active-vs-Resolved section placement for rr-only findings, the Workbench Spem
+item for investigations. See `method-bug-hunt-6-report.md`
+§ Disposition (read, not stored).
 
 **Investigation is not a bucket.** It is the "classification pending" state, used
 when you cannot yet answer Q1 or Q2 without more evidence. It belongs to the
 disposition layer and resolves into one of the six terminal buckets once the
 evidence is in.
-
-## Still to wire (not part of this page)
-
-- The downstream sweep so these rules read identically everywhere:
-  `doc/CONTRIBUTING.md § Principles`, `AGENTS-LOCAL.md § Bug definition` and
-  `§ Finding dispositions`, `method-bug-hunt-4-classify`, `method-isitabug`, and
-  the RR template in `method-bug-hunt-6-report`.
-- Retiring the v1 "accepted-defect" machinery: under this model YeahWeKnow is a
-  plain RR category (a section), so the `accepted`-tag generated index and the
-  `accepted_defects_mirror.py` mirror are no longer the mechanism. Visibility is
-  "it is in the RR".
-- The disposition layer itself (open / closed / investigation), designed
-  separately.
