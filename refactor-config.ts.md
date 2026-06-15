@@ -1,18 +1,18 @@
 - **Generated:** 2026-06-12 17:48 UTC
-- **Updated:** 2026-06-12 17:48 UTC
-- **Commit:** 50f6e77
+- **Updated:** 2026-06-15
+- **Commit:** 96cfce4
 - **Scope:** packages/pwa/src/ts/config.ts
 - **Target file hash:** bf7e1b1d9bacc80b06eb719ad74f37ee4031dfbd33371fe173687c42d6afe607
 
 ## Summary
 
 - Defects: 0
-- Tech Debt: 6
+- Tech Debt: 3
 - Investigations: 1
-- False Positives: 0
-- Dispositions: open 7, fixed 0, accepted 0, resolved 0
+- False Positives: 3
+- Dispositions: open 4, fixed 0, accepted 0, resolved 0
 - Bugs filed: 0
-- Audited: 2026-06-12
+- Audited: 2026-06-15
 
 ## File-level summary
 
@@ -38,11 +38,11 @@ No markers, no console output, no commented-out code, no dead code.
 - **Mapped markers:** None.
 - **Unmapped markers:** None.
 - **Placeholder:** None.
-- **Array length desynchronisation:** `barno[v]` and `bartime[v]` must have equal length for every recording `v`. Attack vector: edit one array without updating the other and observe `getBarFromTime` boundary errors. `common.ts` validates this at module load, but `config.ts` itself does not.
-- **Cross-array desynchronisation:** `recording_label[v]` and `intro_beats[v]` must exist for every recording `v`. Attack vector: add a recording to `recording` without updating `recording_label` or `intro_beats` and observe undefined behaviour in UI labels or beat calculations.
+- **Array length desynchronisation:** `barno[v]` and `bartime[v]` must have equal length for every recording `v`. `common.ts` validates this at module load and **throws** (fails fast), so a mismatch never reaches `getBarFromTime`/`getTimeFromBar`. **Guarded → False Positive (F1).**
+- **Cross-array desynchronisation:** `recording_label[v]` and `intro_beats[v]` must exist for every recording `v`. `config.test.ts` value-pins `recording`, `recording_label`, and `intro_beats`, so any divergence fails CI. **Guarded → False Positive (F3).**
 - **Monotonicity violation:** `barno[v]` and `bartime[v]` must be strictly increasing for every recording `v`. Attack vector: introduce a non-monotonic value and observe incorrect interpolation in `getBarFromTime()` or `getTimeFromBar()`.
 - **Implicit choir count:** `config.choirs[0].length` is used as the canonical choir count throughout the app. There is no explicit `choirCount` property, and the relationship between ALC names (`choirs[0]`) and CotE names (`choirs[1]`) is not documented in code.
-- **Missing type safety:** The export has no explicit type annotation. TypeScript infers the type, which means renaming or removing a property will not be caught at the module boundary.
+- **Missing type safety:** The export has no explicit type annotation, but TypeScript infers the shape structurally, so renaming/removing a *used* property errors at every consumer (TS2339) and blocks CI `check:types`. **Not a safety gap → False Positive (F2).**
 
 ## Test coverage
 
@@ -81,55 +81,33 @@ None identified.
 
 ## Tech Debt
 
-### 1. No runtime validation of array parity in `config.ts` `open`
+All three remaining items are **RR-TD** (real, not broken, clearing no #484 category). Items 1 and 2 share one fix — extend `config.test.ts` to pin the remaining invariants — and ride along together. Examined 2026-06-15.
 
-**Location:** Lines 27–37.
-
-The `barno` and `bartime` arrays are manually maintained. A mismatch between the two arrays for any recording causes silent boundary errors in `getBarFromTime()` and `getTimeFromBar()`. `common.ts` currently validates the parity at module load, but the invariant belongs in the config module or in a dedicated build-time check.
-
-**Recommended fix:** add a runtime guard (or a build-time assertion) in `config.ts` that verifies `barno[v].length === bartime[v].length` for every recording.
-
-### 2. `choirs` array structure is implicit `open`
+### 1. `choirs[0]`/`choirs[1]` length-parity is unpinned `open`
 
 **Location:** Lines 15–18.
 
-`config.choirs[0].length` is used as the canonical choir count throughout the app. There is no explicit `choirCount` property, and the relationship between ALC names (`choirs[0]`) and CotE names (`choirs[1]`) is not documented in code.
+`config.choirs[0].length` is the canonical choir count app-wide, but nothing pins `choirs[0].length === choirs[1].length`: no runtime guard, and `config.test.ts` asserts only `choirs.length === 2` and `choirs[0].length === 8`. Growing `choirs[0]` without `choirs[1]` would hand CotE an undefined label at the extra choir (`setChoir` clamps against `choirs[0].length`, but labels index `choirs[r]`). Correct today; a future-edit hazard only — RR-TD.
 
-**Recommended fix:** add an explicit `choirCount` property, or validate at module load time that `choirs[0].length === choirs[1].length`.
+**Recommended fix (with item 2):** add a `choirs[0].length === choirs[1].length` assertion to `config.test.ts`.
 
-**Tracked:** Ticket [#504](https://github.com/wainwmr/spem-player/issues/504) was closed as tech debt under the bug-tightening cleanup ([#483](https://github.com/wainwmr/spem-player/issues/483) / Epic [#481](https://github.com/wainwmr/spem-player/issues/481)); the length-parity finding remains in this refactor report.
+**Tracked:** Ticket [#504](https://github.com/wainwmr/spem-player/issues/504) was closed as tech debt (not_planned) under the bug-tightening cleanup ([#483](https://github.com/wainwmr/spem-player/issues/483) / Epic [#481](https://github.com/wainwmr/spem-player/issues/481)) — i.e. settled as rr-only.
 
-### 3. No explicit type annotation `open`
-
-**Location:** Line 6.
-
-The export is an anonymous object. TypeScript infers the type, which means renaming or removing a property will not be caught at the module boundary.
-
-**Recommended fix:** define and export an explicit interface or type alias for the configuration object.
-
-### 4. No validation of `recording_label` or `intro_beats` against `recording` `open`
-
-**Location:** Lines 13–14 and line 26.
-
-`recording_label` and `intro_beats` must have the same length as `recording`. A mismatch causes undefined behaviour in UI labels (`recording_label`) or incorrect beat calculations (`intro_beats`).
-
-**Recommended fix:** add a runtime guard that verifies `recording_label.length === recording.length` and `intro_beats.length === recording.length` at module load time.
-
-### 5. No validation that `barno` and `bartime` are monotonically increasing `open`
+### 2. `barno`/`bartime` monotonicity is unpinned `open`
 
 **Location:** Lines 27–37.
 
-`getBarFromTime()` and `getTimeFromBar()` in `common.ts` assume `barno` and `bartime` are strictly increasing. Non-monotonic values would produce negative or inverted tempo calculations, yielding incorrect bar or time values.
+`getBarFromTime()`/`getTimeFromBar()` assume `barno[v]` and `bartime[v]` are strictly increasing, but nothing checks it: no runtime guard, and `config.test.ts` checks only their lengths, not values or order. A non-monotonic edit would invert the interpolation. Correct today; a future-edit hazard only — RR-TD.
 
-**Recommended fix:** add a runtime guard that verifies `barno[v][i] < barno[v][i+1]` and `bartime[v][i] < bartime[v][i+1]` for every recording and every valid index.
+**Recommended fix (with item 1):** add a monotonicity assertion to `config.test.ts`.
 
-### 6. `intro_beats` values are undocumented magic numbers `open`
+### 3. `intro_beats` values are undocumented magic numbers `open`
 
 **Location:** Line 26.
 
-`intro_beats: [2, 4]` has no inline documentation explaining what the values represent, how they relate to the first interval in `bartime`, or why ALC and CotE differ.
+`intro_beats: [2, 4]` has no inline comment explaining that these are the intro-bar (bar 0) beat counts per recording, why ALC (2) and CotE (4) differ, or how they relate to the first `bartime` interval. Sparse-but-not-wrong docs — RR-TD.
 
-**Recommended fix:** add a comment explaining that these are the number of beats in the intro bar (bar 0) for each recording, and that they differ because the recordings start at different points in the score.
+**Recommended fix:** add the explanatory comment (rides along with items 1–2).
 
 ## Investigations
 
@@ -148,6 +126,22 @@ Vitest with `@vitest/coverage-v8` reports 0% statement, branch, function, and li
 **Decision needed:** is this a tooling limitation to accept, a coverage configuration issue, or should the config be restructured so v8 counts it?
 
 **Tracked:** Item [#476](https://github.com/wainwright1000/spem-tools/issues/476).
+
+## False Positives
+
+### F1. Array length parity has no runtime guard in `config.ts` (was Tech Debt 1)
+
+The claim "no runtime validation … causes silent boundary errors" is false: `common.ts` validates `barno[v].length === bartime[v].length` at module load and **throws** (fails fast), so a mismatch never reaches `getBarFromTime`/`getTimeFromBar`. The only residual — "the guard belongs in `config.ts` not `common.ts`" — is a code-locality preference (`common.ts` hosts the consumers and `RecordingIndex`), clearing no bar. Reclassified 2026-06-15.
+
+### F2. No explicit type annotation (was Tech Debt 3)
+
+The claim "renaming or removing a property will not be caught" is false: TypeScript infers the shape structurally, so a rename/remove/type-change of any *used* property errors at every consumer (TS2339) and blocks CI `check:types`. An explicit interface would only relocate the error to the module — no added safety. Reclassified 2026-06-15.
+
+### F3. `recording_label`/`intro_beats` not validated against `recording` (was Tech Debt 4)
+
+The claim "no validation … undefined behaviour" is false: `config.test.ts` value-pins `recording`, `recording_label`, and `intro_beats` (`toEqual` the literals), so any length or content divergence fails `test:unit` in CI. The recommended runtime guard is redundant with the existing value-pins. Reclassified 2026-06-15.
+
+**Root (cf. Item #554).** All three were flagged without weighting an existing guard — and the guards came in three forms: a runtime throw (F1), the TypeScript type system + CI (F2), and value-pinning tests (F3). Tracing the guard (runtime consumer, type system, *and* the test suite) before classifying would have caught all three.
 
 ## Known / Yeah-We-Know
 
