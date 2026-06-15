@@ -483,7 +483,7 @@ silently for agents whose session log is not discoverable.
 
 - Claude Code: `~/.claude/projects/<project-slug>/<session-uuid>.jsonl` with
   per-turn `message.usage.{input_tokens, output_tokens, cache_read_input_tokens,
-  cache_creation_input_tokens}`. Default window: 920,000 tokens.
+  cache_creation_input_tokens}`. Default window: per running model — 1,000,000 for Fable 5, else the empirically-tuned 920,000 default (selected by `_claude_window_for_model` from the model the session log records each assistant turn).
 
 - Kimi Code CLI: `~/.kimi/sessions/<hash>/<uuid>/context.jsonl` with
   per-turn `{"role": "_usage", "token_count": N}`. Default window: the full
