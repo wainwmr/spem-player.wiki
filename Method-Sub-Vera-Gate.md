@@ -7,9 +7,12 @@ silent-failure-hunter, type-design-analyzer, comment-analyzer — and produces a
 numbered checklist of findings. The gate iterates until every critical and
 important finding is resolved or explicitly deferred.
 
-The gate claims the workspace lock only around its commits and releases it
-between them; running the toolkit, posting comments, and evaluating findings
-need no lock. Every claim records the method (`sub-vera-gate`) and step.
+The gate holds **no workspace lock**: it reviews the diff, commits to the
+feature branch, and posts ticket comments, all in its own per-agent worktree,
+and never pushes (publish pushes, after the gate). A shared-file fix a finding
+needs is delegated to `fixnow`, which self-locks. The gate works on the
+feature branch and returns the worktree detached at `origin/main` at close-out
+(step 8), as publish expects.
 
 **End-of-step checkpoints (T18).** Every numbered step ends with a checkpoint —
 its last action records that you have **completed** the step:
@@ -23,10 +26,8 @@ opening step (1) and skip branches use the **re-init form** (`--step "<n
 Title>"`, no `--from-step`/`--to-step`), which skips the adjacency check. If you
 try to advance past a step you never recorded, the gate is FATAL (exit 3/4):
 stop and reconcile, do not plough on. **On failure, do not checkpoint** — fix
-and re-run the still-unrecorded step. Shared-state steps (2a, 3, 7, 8) claim
-the lock at their start and release it before their end-of-step checkpoint (the
-two-call rule); the lock-free tail between release and checkpoint is correct —
-`update` appends to the per-agent step-log regardless of lock state.
+and re-run the still-unrecorded step. No step claims the workspace lock; every checkpoint is lockless, appending to
+the per-agent step-log directly.
 
 ## Commit guard (run before every commit in this method)
 
@@ -237,12 +238,9 @@ the format above. Post it as a ticket comment, then commit the file:
 ```console
 python "$USERPROFILE/.local/bin/gh_safe_post.py" issue-comment \
     --repo wainwmr/spem-player <NNN> VERA-NNN-ORIGINAL.md
-python ~/.local/bin/lock.py claim <AGENT> <branch> --method sub-vera-gate --step "2 Original Report"
 git checkout <branch>
 git add VERA-NNN-ORIGINAL.md
 git commit -m "chore: add Vera original report for #NNN (cycle K)"
-git checkout --detach origin/main
-python ~/.local/bin/lock.py release
 ```
 
 Pulse the step label (same-number re-entry — this is still step 2, so no
@@ -263,12 +261,9 @@ placeholder; it is finalised at close-out when you know how the cycle
 actually went.
 
 ```console
-python ~/.local/bin/lock.py claim <AGENT> <branch> --method sub-vera-gate --step "3 Generate VERA-NNN.md"
 git checkout <branch>
 git add VERA-NNN.md
 git commit -m "chore: add Vera synthesis stub for #NNN (cycle K)"
-git checkout --detach origin/main
-python ~/.local/bin/lock.py release
 ```
 
 Checkpoint step 3 complete:
@@ -277,10 +272,12 @@ Checkpoint step 3 complete:
 python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "2 Original Report" --to-step "3 Generate VERA-NNN.md"
 ```
 
-The `git checkout <branch>` at the start re-enters the feature branch (the
-calling agent left the workspace detached at `origin/main` per the lock-FREE invariant),
-and the `git checkout --detach origin/main` at the end returns to it before the release.
-The same pattern is used on every subsequent claim within this method.
+The `git checkout <branch>` re-enters the feature branch (the calling method
+leaves the workspace detached at `origin/main`). The gate then works on the
+branch through to close-out; only step 8 returns the worktree to detached
+`origin/main` before handing back to publish. Each `git checkout <branch>` is
+idempotent when already on the branch, so it also re-enters cleanly on a
+resumed session.
 
 Report a summary to the user: total findings by severity.
 
@@ -352,12 +349,9 @@ For each finding with status `open`, one at a time, labelled NNN-NN:
    `VERA-NNN.md`, and commit the update so the state survives compaction:
 
    ```console
-   python ~/.local/bin/lock.py claim <AGENT> <branch> --method sub-vera-gate --step "4 Evaluate findings"
    git checkout <branch>
    git add VERA-NNN.md
    git commit -m "chore: update Vera synthesis for #NNN (cycle K)"
-   git checkout --detach origin/main
-   python ~/.local/bin/lock.py release
    ```
 
 Checkpoint step 4 complete:
@@ -392,14 +386,11 @@ python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "5
 
 #### 5c. Commit fix
 
-Claim the lock, commit, and release:
+Commit the fix:
 
 ```console
-python ~/.local/bin/lock.py claim <AGENT> <branch> --method sub-vera-gate --step "5c Commit fix"
 git add <changed-files>
 git commit -m "fix: <short description> (Vera NNN-NN)"
-git checkout --detach origin/main
-python ~/.local/bin/lock.py release
 ```
 
 Checkpoint:
@@ -414,12 +405,9 @@ Set the finding's Resolution to `addressed (commit <hash>)` in
 `VERA-NNN.md`.
 
 ```console
-python ~/.local/bin/lock.py claim <AGENT> <branch> --method sub-vera-gate --step "5d Update synthesis"
 git checkout <branch>
 git add VERA-NNN.md
 git commit -m "chore: update Vera synthesis for #NNN (cycle K)"
-git checkout --detach origin/main
-python ~/.local/bin/lock.py release
 ```
 
 Checkpoint:
@@ -444,12 +432,9 @@ on the current branch tip.
   and loop back to step 4:
 
   ```console
-  python ~/.local/bin/lock.py claim <AGENT> <branch> --method sub-vera-gate --step "6 Re-run the toolkit"
   git checkout <branch>
   git add VERA-NNN.md
   git commit -m "chore: update Vera synthesis for #NNN (cycle K)"
-  git checkout --detach origin/main
-  python ~/.local/bin/lock.py release
   ```
 
   Re-enter step 4 with the re-init form (`--step "4 Evaluate findings"`,
@@ -495,12 +480,9 @@ python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "5
    commit:
 
    ```console
-   python ~/.local/bin/lock.py claim <AGENT> <branch> --method sub-vera-gate --step "7 Close out"
    git checkout <branch>
    git rm -f VERA-NNN.md VERA-NNN-ORIGINAL.md
    git commit -m "chore: Vera gate passed for #NNN (cycle K)"
-   git checkout --detach origin/main
-   python ~/.local/bin/lock.py release
    ```
 
    `-f` is required: step 1 of this close-out edits the Summary in the
@@ -522,12 +504,10 @@ those commits are pure noise that would otherwise reach Mark's PR. Collapse the
 branch so it carries only its real work:
 
 ```console
-python ~/.local/bin/lock.py claim <AGENT> <branch> --method sub-vera-gate --step "8 Squash scaffolding"
 git checkout <branch>
 git reset --soft "$(git merge-base origin/main HEAD)"
 git commit -m "<clean conventional-commit message for the ticket>"
 git checkout --detach origin/main
-python ~/.local/bin/lock.py release
 ```
 
 Checkpoint step 8 complete:
