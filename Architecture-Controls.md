@@ -1,7 +1,7 @@
 # Architecture — Audio and Playback Controls
 
 - **Generated:** 2026-05-11 HH:MM UTC
-- **Updated:** 2026-06-16
+- **Updated:** 2026-06-16 10:00 UTC
 - **Commit:** afbf226
 
 This page documents the `music-controls` custom element, the HTML5 Audio playback system, and the bar-to-time synchronisation mechanism. It is the canonical reference for any ticket touching `MusicControls.ts`, audio playback, input widgets, or the bar/time mapping.
@@ -194,6 +194,7 @@ Because the browser does not await these callbacks, the returned promises are fi
 
 - `ArrowUp` and `ArrowDown` scroll the page while changing choir. See [#240](https://github.com/wainwmr/spem-player/issues/240).
 - Digit keys are intercepted even when the bar input is focused. See [#182](https://github.com/wainwmr/spem-player/issues/182).
+- The play/pause button is a focusable `<div>` with no `role`, so it is not keyboard-activatable when focused and `Space` scrolls the page. See [#634](https://github.com/wainwmr/spem-player/issues/634).
 
 ## URL Parameters
 
