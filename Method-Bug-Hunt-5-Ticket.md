@@ -81,13 +81,14 @@ h. If related: note the dependency. Proceed.
 
 i. If new: create ticket via `method-ticket.md`.
 
-j. Move ticket to Specified.
+j. Set the wait-state and trust labels: `.WS1` plus the Vera and UI decision
+   (`vera...`/`vera skip`, `UI...`/`UI skip`), as `method-specify.md` step 9 does.
 
 k. Delete any specification test code from the working tree.
 
 This step's terminal artifacts are load-bearing. Do not record the checkpoint
 until every confirmed bug has reached a terminal disposition — a new ticket
-created and moved to Specified (i, j), a duplicate comment posted (g), or a
+created and set to `.WS1` with trust labels (i, j), a duplicate comment posted (g), or a
 one-line recorded reason for not ticketing (a) — and the created ticket
 numbers are captured for the step 2 HANDOVER write. A bug silently dropped
 here never becomes a ticket.
