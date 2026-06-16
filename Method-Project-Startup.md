@@ -98,6 +98,24 @@ the heavier pass; run it periodically or when the staleness scan flags changes
 that need a full re-audit, not every boot. Note any validation failure or
 meaningful count change in the step 5 briefing.
 
+#### Archidoc freshness audit
+
+Run the archidoc freshness contract checks (Phase 4 of the doc-system overhaul,
+Item #565):
+
+```console
+python scripts/archidoc_freshness.py validate
+python scripts/archidoc_freshness.py drift
+```
+
+`validate` confirms every page's contract block is well-formed, its `Verified
+against` SHA is a real commit, and every `Related files` glob resolves to a
+tracked path (a glob that resolves to nothing is a removed or renamed citation
+— the monorepo-move class). `drift` reports any page whose cited paths changed
+on `origin/main` since its `Verified against` SHA. This pass is read-only;
+surface a non-empty result in the step 5 briefing as an archidoc-reconcile
+action.
+
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method project-startup --step "1 Gather"
 ```

@@ -64,12 +64,12 @@ If updating an existing page:
 
 - Read `tests-local/architecture-<topic>.md`.
 - Merge the new content into the appropriate section. Do not append blindly; integrate.
-- Update the "Updated" date to the current local time. Get the datetime from the system; do not use cached or assumed times.
+- Update the freshness-contract block. Set `Verified against` to the current `origin/main` SHA **only when you have reconciled this page's content against that commit's tree** — never copy a SHA from an unrelated edit, nor bump it because the page was touched for an unrelated reason (that false-freshness bug is exactly what the contract exists to prevent). Keep `Area(s)` and `Related files` current with what the page covers.
 
 If creating a new page:
 
 - Use the structure of existing `tests-local/architecture-*.md` files as a template.
-- Include a header with title, purpose, and related files.
+- Include the freshness-contract block: `Area(s)`, `Related files` (real, current path globs), and `Verified against: origin/main@<sha> (<date>)` set per the reconciliation rule above.
 - Add the page to `tests-local/architecture.md` Pages table.
 
 ### Step 5: Apply linkback policy

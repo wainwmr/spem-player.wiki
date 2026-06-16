@@ -215,6 +215,21 @@ Treatment:
 A user signal `--no-deps-investigate` skips step (a)–(d) on long runs
 when the user just wants the routine pass.
 
+**Archidoc drift.**
+
+Run the archidoc freshness drift check once — it reads each page's freshness
+contract and diffs its cited paths since that page's `Verified against` SHA:
+
+```console
+python scripts/archidoc_freshness.py drift --json
+```
+
+Any page returned is a **suggested action**: an upstream change touched a path an
+archidoc cites, so the page may be stale. Surface it in step 6 as "Archidoc
+drift: <page> cites <path>, changed since its Verified-against SHA — reconcile the
+page, or re-stamp if still accurate." This catches the #474-class re-architecture
+that the wiki-only restructure gate is blind to.
+
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method consequences --from-step "2 Walk the range" --to-step "3 Classify"
 ```

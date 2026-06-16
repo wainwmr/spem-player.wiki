@@ -69,32 +69,20 @@ Record the wiki gate verdict in the handover document ("too small" or "significa
 
 The wiki diff gate above is blind to upstream app-repo re-architectures (for example, #474 moved the LilyPond pipeline and deploy mechanism without changing the archidocs themselves). This step closes that gap.
 
-Read `scripts/.last_app_architecture_review`. If the file does not exist, treat this as the first review and proceed to Step 2.
-
-If it exists, extract paths referenced in the architecture docs and check whether any have changed in the app repo since the baseline:
-
-```console
-cd <repo-root>
-last_app=$(cat scripts/.last_app_architecture_review)
-paths=$(grep -oE '[-a-zA-Z0-9_./]+' wiki/Architecture-*.md wiki/Architecture.md | sort -u | grep -E '^(src/|lilypond/|\.github/|public/|e2e/|vite\.config\.|netlify\.|package\.json)' | tr '\n' ' ')
-git diff --stat "$last_app"..origin/main -- $paths
-```
-
-Also check for removed paths:
+Run the archidoc freshness drift check. The per-page contract block is the
+single source of each page's cited paths; it replaces the former
+grep-and-prefix extraction, which omitted `packages/` and so let the #474
+re-architecture slip past:
 
 ```console
-for p in $paths; do
-  [ -e "$p" ] || echo "REMOVED: $p"
-done
+python scripts/archidoc_freshness.py drift
 ```
 
-Assess whether the change is substantial. Apply these heuristics:
-
-- Any path referenced in an architecture doc has changed.
-- Any path referenced in an architecture doc no longer exists.
-- More than 20 lines changed across matched paths.
-
-If any are met, record the drift gate as "drift" in the handover document; otherwise "no drift".
+It diffs each page's `Related files` globs across that page's own `Verified
+against` SHA..`origin/main` and flags any cited path that changed or no longer
+resolves. If any page is flagged, record the drift gate as "drift" in the
+handover document; otherwise "no drift". The per-page `Verified against` stamps
+are the baselines — there is no global app-baseline file.
 
 #### Decision
 
@@ -225,14 +213,14 @@ cd wiki
 git rev-parse HEAD > ../scripts/.last_architecture_review
 ```
 
-Write the current app-repo `origin/main` commit hash to `scripts/.last_app_architecture_review`:
+The app-repo baseline is per-page: when a page's content was reconciled in this
+review, set that page's `Verified against` stamp to the reconciled `origin/main`
+SHA (see `method-sub-update-architecture.md` for the rule). There is no global
+app-baseline file.
 
-```console
-cd <repo-root>
-git rev-parse origin/main > scripts/.last_app_architecture_review
-```
-
-This marks the review as complete. Future diff gates will compare against both commits.
+This marks the review as complete. The wiki gate compares against
+`.last_architecture_review`; the app-repo gate compares each page against its own
+`Verified against` stamp.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method restructure-architecture --from-step "8 Commit changes" --to-step "9 Update baselines"
