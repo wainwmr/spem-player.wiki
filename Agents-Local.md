@@ -2022,6 +2022,8 @@ for Windows-specific operations only when Bash cannot do the job.
   use `set -o pipefail` or check `${PIPESTATUS[0]}`. (`update_wiki.py --verbose`
   restores the diagnostic footer.)
 
+- **Verification reads must be complete.** For any check of the form "is X present / how many / list all / does the code do Z", never bound the read with `head`, `tail`, or a small cap and then treat the truncated slice as the whole. Use the Grep tool in `count` mode or with `head_limit: 0`, or a full Read of the region. Truncation is for browsing, not for verifying: a `head -N` peek that misses a later match yields a false "that is all there is" verdict (it cost a false divergence call on 2026-06-16). This is the read-side of `tests-local/ARCH.md` § A completion claim carries its evidence.
+
 #### PowerShell hard rules (when PowerShell is unavoidable)
 
 - Never use `&&` or `||` — use `;` for sequential commands, or Git Bash.
