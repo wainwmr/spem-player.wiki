@@ -125,10 +125,10 @@ python ~/.local/bin/lock.py update <AGENT> --method specify --step "1 Verify tic
 
 ### 2. Determine spec vs re-spec
 
-**Warning:** A specification can live in the issue body, not just in comments or labels. Do not assume a ticket lacks a specification just because the `.WS1` (or legacy `specified`) label is absent. Read the body. If it contains Description, Recommended fix, Test plan, or Notes sections with technical detail, it is already specified.
+**Warning:** A specification can live in the issue body, not just in comments or labels. Do not assume a ticket lacks a specification just because the `.WS1` label is absent. Read the body. If it contains Description, Recommended fix, Test plan, or Notes sections with technical detail, it is already specified.
 
-- If the issue body contains a specification (Description, Recommended fix, Test plan, or Notes with technical detail), or the ticket has the `.WS1` label (or the legacy `specified`), or a specification exists in a comment, treat as **re-specification**. Read the existing specification. The agent will later post a delta comment showing only what is new, corrected, or withdrawn.
-- Only if the body is empty or contains only a title with no technical detail, and no `.WS1`/`specified` label or specification exists elsewhere, treat as **specification**.
+- If the issue body contains a specification (Description, Recommended fix, Test plan, or Notes with technical detail), or the ticket has the `.WS1` label, or a specification exists in a comment, treat as **re-specification**. Read the existing specification. The agent will later post a delta comment showing only what is new, corrected, or withdrawn.
+- Only if the body is empty or contains only a title with no technical detail, and no `.WS1` label or specification exists elsewhere, treat as **specification**.
 
 #### Verification gate
 
@@ -328,10 +328,6 @@ remove that and add `gh` in the same call:
 gh issue edit <number> --repo wainwmr/spem-player \
   --add-label ".WS1" --add-label "<vera... | vera skip>" --add-label "<UI... | UI skip>"
 ```
-
-`specify` writes the new labels only; it does not set the retired `specified`
-label. A ticket still carrying `specified` from before the P3 wiring is
-recognised as `.WS1` until the P4 migration (#553) repaints it.
 
 Do **not** change the board status. The ticket stays in whatever status it was
 in (Todo, In Progress, or Review), because `specify` can be invoked on a ticket

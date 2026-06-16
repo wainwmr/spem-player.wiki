@@ -122,10 +122,8 @@ label and obey it:**
 
 - `vera skip` or `vera done` (trustworthy): the gate is not owed. Skip to
   step 4.
-- `vera...` (a gate is owed): run the gate, below. A ticket carrying the
-  legacy `vera` label is read as `vera...` during the P3->P4 transition (#553
-  removes this); so is a ticket with no Vera trust label at all (the safe
-  default until the migration paints one).
+- `vera...` (a gate is owed): run the gate, below. A ticket with no Vera trust
+  label at all is treated as `vera...` (the safe default).
 
 To run the gate, check whether this
 agent has the Vera capability:
@@ -201,9 +199,8 @@ whether a human visual check is still owed:
   tests, and re-present this step. On sign-off, flip `UI...` to `UI done`
   (`gh issue edit <NNN> --repo wainwmr/spem-player --add-label "UI done" --remove-label "UI..."`).
 
-If the ticket has no UI trust label (specified before the P3 wiring), fall
-back to the Area test: pause for sign-off when the Area is
-UI/Score/Canvas/Controls/Audio, otherwise skip.
+If the ticket has no UI trust label, fall back to the Area test: pause for
+sign-off when the Area is UI/Score/Canvas/Controls/Audio, otherwise skip.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "3 Vera gate" --to-step "4 UI sign-off"

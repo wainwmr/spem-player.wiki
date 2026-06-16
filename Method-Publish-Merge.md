@@ -87,14 +87,11 @@ block (previously split across steps and easy to skip):
   prior `.WS2`.
 - **Remove the deferral flags** that are present: `parked` (from a park) and
   `ready` (from a non-Vera-capable `work` hand-off), plus `rework!` if this was
-  a redo-pr re-publish (the reworked PR is back in Review). Recognise the legacy
-  names too (`pr park`, `to publish`); remove only the ones actually on the
-  ticket so `gh` does not object:
-  `gh issue edit <NNN> --repo wainwmr/spem-player --remove-label "parked" --remove-label "ready" --remove-label "rework!"`
-  (add `--remove-label "pr park"` / `--remove-label "to publish"` for any legacy
-  label still present).
-- **Close the park Workbench item** if the ticket was parked (had `parked` or the
-  legacy `pr park`): find the `PR ready: <branch> (#NNN)` item and run
+  a redo-pr re-publish (the reworked PR is back in Review). Remove only the ones
+  actually on the ticket so `gh` does not object:
+  `gh issue edit <NNN> --repo wainwmr/spem-player --remove-label "parked" --remove-label "ready" --remove-label "rework!"`.
+- **Close the park Workbench item** if the ticket was parked (had `parked`): find
+  the `PR ready: <branch> (#NNN)` item and run
   `python scripts/workbench.py close <ITEM-NNN>`. Its job is done now the ticket
   is in Review, the same close `publish-queue` step 8 does for a swept park.
   Skip if there is none.

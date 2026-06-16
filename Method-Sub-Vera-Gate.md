@@ -551,6 +551,5 @@ gate's RGR cycles run vitest only, so `work`'s CI green predates every gate
 fix; lint, types, and knip can all be invalidated by gate-cycle edits.
 
 The gate has passed: flip the owed Vera trust label to `vera done` (add
-`vera done`, and remove whichever owed label was present, `vera...` or a legacy
-`vera`). This replaces the old permanent-`Vera`-label handling. Return to
-`method-publish.md`.
+`vera done` and remove `vera...`). This replaces the old permanent-`Vera`-label
+handling. Return to `method-publish.md`.

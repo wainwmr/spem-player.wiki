@@ -56,7 +56,6 @@ re-run it.
 - Set `parked` and `ready` on the candidate's ticket (parked work is complete
   and queue-held, so it carries both):
   `gh issue edit <NNN> --add-label "parked" --add-label "ready" --repo wainwmr/spem-player`.
-  Remove any legacy `pr park` / `to publish` it still carries (superseded).
 - Create a Workbench item (subtype=pr) naming the park reason — either
   `PR ready: <branch> (#NNN) — conflict with PR #<R_num>` (conflict gate) or
   `PR ready: <branch> (#NNN) — Review WIP limit reached (<count> >= <limit>)`
