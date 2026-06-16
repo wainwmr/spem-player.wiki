@@ -1935,11 +1935,13 @@ linked section.
 
 ### Autonomous park-sweep (Argus + TELE)
 
-Live. Argus (`scripts/sweep_detect.py`) raises a flag when Review is below its
-WIP limit with a parked candidate, and on a false->true edge touches a trigger
-file; TELE wakes on that file via a Monitor (the file-write-wakes-agent pattern,
-not a poll; #562) and runs the sweep (rebase one parked ticket, publish, notify
-Mark), filling Review to the limit one PR at a time.
+Live. Argus (`scripts/sweep_detect.py`) raises a flag when the merge queue (open
+PRs to `main`, dependabot's included, not just board tickets in the Review
+column) is below its WIP limit with a parked candidate, and on a false->true edge
+touches a trigger file; TELE wakes on that file via a Monitor (the
+file-write-wakes-agent pattern, not a poll; #562) and runs the sweep (rebase one
+parked ticket, publish, notify Mark), filling the queue to the limit one PR at a
+time.
 
 - **Pieces:** the scheduled task `spem-argus-sweep` runs every minute via a
   windowless launcher (`scripts/argus_launch.vbs`, run by `wscript`, so no
@@ -1951,7 +1953,12 @@ Mark), filling Review to the limit one PR at a time.
   "Interactive only" (it needs the logged-on user's PATH for `gh`).
 - **On / off:** the single switch is the presence of `~/.tele-sweep-on`
   (fail-safe off). The wrapper runs the detector only if it exists; TELE's
-  Monitor exits when it is removed; nothing sweeps without it.
+  Monitor exits when it is removed; nothing sweeps without it. The switch is
+  **self-managing**: `publish-park` arms it (a `touch`) whenever it parks a
+  branch, and `publish-merge` disarms it (via `scripts/sweep_switch.py`) on the
+  unpark that clears the **last** parked ticket, so it is on exactly while parked
+  work exists. A `stop!`-held parked ticket still counts as parked, so it stays
+  on for those. Manual `touch`/`rm` is the override.
 - **Lifecycle:** the sentinel persists across restarts, and TELE's boot-arm
   re-arms the Monitor (and sweeps if already due) on every boot (#562), so no
   manual re-arming is needed. The heartbeat lets "sentinel on but heartbeat
