@@ -47,9 +47,16 @@ Run the helper in report-only mode:
 python scripts/sweep_parked.py --dry-run
 ```
 
-If the JSON output has `"action": "bail"` because the merge queue is already at
-the WIP limit, bail quietly. If it reports `"action": "error"`, stop and report
-the reason.
+If the JSON output has `"action": "bail"`, bail quietly — either the merge queue
+is already at the WIP limit, or nothing is parked to sweep. If it reports
+`"action": "error"`, stop and report the reason.
+
+**Turn the sweep off when the park has drained.** Every result carries
+`parked_remaining` (all `pr park` tickets, stopped ones included). On a bail, if
+`parked_remaining` is `0` the park is empty, so `rm ~/.tele-sweep-on` to switch
+the sweep off (local, no lock). If it is above `0` (for example only a stopped
+ticket is left), leave the switch on — its hold may be lifted later and the
+ticket would then want actioning.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method sweep-parked --from-step "1 Pre-flight" --to-step "2 Verify Review is empty"
@@ -161,9 +168,9 @@ mtime change. On change: if ~/.tele-sweep-on is gone, stop; otherwise touch
 ~/.local/share/agents/sweep-heartbeat, then run the sweep-parked method
 repeatedly until it bails (the merge queue at its WIP limit, or nothing parked),
 posting a one-line "new PR for review #NNN" to the Telegram group after each PR
-opens. The script removes the switch itself once the last parked ticket clears,
-so the loop then stops on its own. Then re-arm. Keep a long fallback cron (e.g.
-hourly) in case an edge is missed.
+opens. Per step 2, when a bail reports `parked_remaining: 0` the loop removes the
+switch (the park has drained) and stops on its own. Then re-arm. Keep a long
+fallback cron (e.g. hourly) in case an edge is missed.
 ```
 
 **Boot-arm (auto-resume).** On TELE boot, arm the Monitor as above AND
@@ -171,10 +178,10 @@ immediately read `~/.local/share/agents/sweep-due.json`: if `due` is true, sweep
 now rather than waiting for the next edge (TELE may have been down when the edge
 fired).
 
-**Turn off.** Normally automatic: `sweep_parked.py` removes the switch once **no**
-parked tickets remain on the board. A *stopped* parked ticket still counts, so
-the switch stays on while one waits (its hold may be lifted later, and the ticket
-would then want actioning). To force it off by hand:
+**Turn off.** Normally automatic: the sweep removes the switch (step 2) once
+**no** parked tickets remain on the board. A *stopped* parked ticket still counts,
+so the switch stays on while one waits (its hold may be lifted later, and the
+ticket would then want actioning). To force it off by hand:
 
 ```console
 rm ~/.tele-sweep-on
