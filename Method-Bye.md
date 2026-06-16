@@ -49,7 +49,7 @@ Then, as end-of-session housekeeping:
 
   1. **Classify every section.** Read the plan end-to-end and tag each section as exactly one of `actioned`, `running-system-fact`, or `work-to-do`.
   2. **Migrate before deletion.** Move every `running-system-fact` to its permanent home (`ARCH.md`, `AGENTS-LOCAL.md`, the owning method, or `what-is-a-bug.md`) or to an open item. Turn every `work-to-do` into a Workbench item, a board ticket, or an update to an existing open item. `actioned` sections need no migration.
-  3. **Grep for dangling references.** Before and after migration, search for the plan basename (with and without `.md`) across `tests-local/`, `~/.local/bin/`, `ARCH.md`, `AGENTS-LOCAL.md`, and `tests-local/what-is-a-bug.md`. Repair any surviving link before deletion.
+  3. **Grep for dangling references.** Before and after migration, search for the plan basename (with and without `.md`) across `tests-local/`, `~/.local/bin/`, `ARCH.md`, `AGENTS-LOCAL.md`, and `tests-local/what-is-a-bug.md` (use the Grep tool with `head_limit: 0`, or `grep -R` from the project root). Repair any surviving link before deletion.
   4. **Record the classification in the handover.** Add a `Plan retirement: <filename>` block to `temp/HANDOVER-<AGENT>.md` listing each section tag and where any migrated facts or items landed.
   5. **Go/veto hard gate.** Present the classification, migration destinations, and grep result, then ask for an explicit `go`. Any other response, silence, or ambiguity is a veto: leave the plan in place and record the veto reason in the handover. Do not delete silently and do not skip the gate because the plan looks small or obvious.
 
