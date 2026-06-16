@@ -8,9 +8,9 @@
 
 - Defects: 0
 - Tech Debt: 8
-- Investigations: 1
+- Investigations: 0
 - False Positives: 0
-- Dispositions: open 9, fixed 0, accepted 0, resolved 0
+- Dispositions: open 8, fixed 0, accepted 0, resolved 1
 - Bugs filed: 0
 - Audited: 2026-06-11
 
@@ -91,7 +91,9 @@ None identified.
 
 ## Investigations
 
-1. Should `Component` be abstract? It has no useful default behaviour — `toString()` is overridden by every subclass and `duration` is always provided by subclasses. Making it abstract would prevent accidental instantiation and remove the placeholder `toString()`. Tracked as Item [#512](https://github.com/wainwright1000/spem-tools/issues/512). `open`
+1. Should `Component` be abstract? It has no useful default behaviour — `toString()` is overridden by every subclass and `duration` is always provided by subclasses. Making it abstract would prevent accidental instantiation and remove the placeholder `toString()`. Tracked as Item [#512](https://github.com/wainwright1000/spem-tools/issues/512). `closed`
+
+   **Resolved 2026-06-16 (Refactor):** No caller instantiates `Component` directly (`new Component(` has zero matches repo-wide), so the base `toString()` returning `"huh"` is unreachable. Making `Component` abstract is therefore safe and removes the footgun (a compiler-enforced invariant, #484 Maintainable). Folds into Tech Debt item 1 above; rr-only, rides along with adjacent `music-classes.ts` work.
 
 ## Known / Yeah-We-Know
 
