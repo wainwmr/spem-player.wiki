@@ -63,13 +63,13 @@ per bucket; the coordinator applies it when authoring a dispatch
 (`method-coordinate.md`). This is the structural form of "don't leave unknowns
 floating" above, and of `AGENTS-LOCAL.md` § Close the Loop.
 
-### Qualify per finding, file per coherent unit
+### Qualify per finding; one tracker per coherent unit
 
-Qualifying a finding under the tech-debt bar (`doc/CONTRIBUTING.md § Principles`, #484)
-is per finding. Filing a tracker for it is per coherent unit of work:
-several qualifying findings in one file/area that share a root cause and fix
-shape become one ticket or item, not N. De-duplicate against open tickets and
-Workbench items before filing. See `method-isitabug.md` step 8.2 and
+Whether a finding clears the tech-debt bar (`doc/CONTRIBUTING.md § Principles`, #484)
+is judged per finding. What you open to track it is per coherent unit of work:
+several qualifying findings in one area that share a root cause and fix shape
+become a single ticket or item, not one each. De-duplicate against open tickets
+and Workbench items before opening one. See `method-isitabug.md` step 8.2 and
 `method-bug-hunt-5-ticket.md` step 1.
 
 ### State lives in the world, not in agent memory

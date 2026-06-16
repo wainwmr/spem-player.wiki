@@ -1574,12 +1574,15 @@ agent-instruction files keep the direct-to-Clive rule above.
 ## State Mutation Rules
 
 Git-tracked source changes are worked through the ticket flow, never freehand. A
-change needs a board ticket — create it with the `ticket` method
-(`tests-local/method-ticket.md`), not by hand — and runs on a feature branch,
-never the detached rest point (see § Workspace coordination). `work` / `redo-pr` own the
-branch and link the ticket (`Fixes #NNN` / `See #NNN`); investigations
-(`method-investigate.md`) are read-only and never edit source — a fix an
-investigation reveals is a separate `work` task on its own branch.
+change needs a board ticket — create it **only** with the `ticket` method
+(`tests-local/method-ticket.md`) and `scripts/ticket.py`. Never use `gh issue create`,
+the web UI, or any other shortcut. After creation, verify the item appears on the
+board via `gh project item-list` or the project UI; if it does not, diagnose view
+filters, project ID mismatch, or automation rules before assuming failure. Work runs
+on a feature branch, never the detached rest point (see § Workspace coordination).
+`work` / `redo-pr` own the branch and link the ticket (`Fixes #NNN` / `See #NNN`);
+investigations (`method-investigate.md`) are read-only and never edit source — a fix
+an investigation reveals is a separate `work` task on its own branch.
 
 This applies to `.github/**` (CI workflows and scripts) too: it is
 tracked-upstream Spem source, not local-only tooling like the root `scripts/`
@@ -1595,7 +1598,8 @@ procedures live in `tests-local/method-*.md` and are referenced below.
 ticket <title> [--type bug|tooling bug|feature|tech debt] [--area <area>] [--body <text>|--body-file <path>]
 ```
 
-Create a new ticket on the board. See `tests-local/method-ticket.md`.
+Create a new ticket on the board. This is the only permitted way to create
+board tickets. See `tests-local/method-ticket.md`.
 
 ```text
 specify <issue-number-or-title>

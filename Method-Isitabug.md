@@ -224,12 +224,12 @@ artifacts. No separate `isitabug` commit.
 #### 8.2 New board ticket
 
 **Coherent-unit bundling gate.** Qualifying under `doc/CONTRIBUTING.md §
-Principles` is per finding, but filing is per coherent unit of work. Before
-creating a new ticket, check whether this finding and other recent or unfiled
-findings in the same file/area share a root cause and fix shape. If so, bundle
+Principles` is per finding, but tracking is per coherent unit of work. Before
+creating a new ticket, check whether this finding and other recent or untracked
+findings in the same area share a root cause and fix shape. If so, bundle
 them into one ticket. De-duplicate against open tickets and Workbench items
-first. See ARCH § Design Principles: "Qualify per finding, file per coherent
-unit".
+first. See ARCH § Design Principles: "Qualify per finding; one tracker per
+coherent unit".
 
 File via `python scripts/ticket.py "<title>" --type tooling bug --body <body>`.
 Use the `Specification-Template-XS-S` or `Specification-Template-M-L` template.

@@ -9,8 +9,8 @@ It is **classification only**. *What a finding is* is decided by written rules
 with no process. *Where it is in its lifecycle* (open, closed, investigation) is
 **disposition**, a separate orthogonal layer, deferred (see below).
 
-This supersedes the Part A / Part B framing of the bug-tightening spec
-(`spec-bug-tightening-rr-redesign.md`); that split was scaffolding. The rules
+This supersedes the Part A / Part B framing of the earlier bug-tightening spec
+(since removed); that split was scaffolding. The rules
 themselves are unchanged in substance and remain ratified in
 `doc/CONTRIBUTING.md § Principles`.
 

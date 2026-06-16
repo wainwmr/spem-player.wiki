@@ -35,10 +35,10 @@ b. **Early duplicate scan.** Check the board for the same symptom before
 drafting.
 
 c. **Coherent-unit bundling gate.** Qualifying under `doc/CONTRIBUTING.md §
-Principles` is per finding, but filing is per coherent unit of work. Before
-drafting specifications, group confirmed findings in the same file/area that
+Principles` is per finding, but tracking is per coherent unit of work. Before
+drafting specifications, group confirmed findings in the same area that
 share a root cause and fix shape into one ticket, not several. De-duplicate
-against open tickets and Workbench items first. See ARCH § Design Principles: "Qualify per finding, file per coherent unit".
+against open tickets and Workbench items first. See ARCH § Design Principles: "Qualify per finding; one tracker per coherent unit".
 
 d. **Draft specification** using the 11-section template:
 
