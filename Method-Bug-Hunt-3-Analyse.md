@@ -191,7 +191,7 @@ Q7 Maintainability — see `doc/CONTRIBUTING.md` § Principles and
 `tests-local/what-is-a-bug.md`), the **concrete evidence**, and the **tool** that
 supports or refutes it. A finding that carries no qualifying evidence is
 refactor-report-only (RR-TD), not a ticket — record it as such; do not inflate it.
-"Feels cleaner", or a win you would need a benchmark to believe, does not qualify.
+"Feels cleaner", or a win you would need a benchmark to believe, does not qualify. Cosmetic or legacy-style findings (for example `var` vs `let`, or formatting the code already tolerates) are **not** lens findings — they are False-Positive-by-construction, because `doc/CONTRIBUTING.md` § Code Style holds to the existing patterns in a file rather than re-standardising legacy code; do not record them. **Merge duplicates into one record:** the same code surfacing under two lenses, or raised by both this sweep and a step-9 reviewer, is a single finding tagged with its strongest qualifier, not several.
 
 The four lenses:
 
