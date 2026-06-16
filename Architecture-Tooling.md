@@ -3,8 +3,8 @@
 > Scope: the repository's own build/test/CI tooling; the local multi-agent tooling (lock, methods, T18, worktrees, `apply-shared`, Vera/Zimi) is in [`tests-local/ARCH.md`](tests-local/ARCH.md).
 
 - **Generated:** 2026-05-11 19:30 UTC
-- **Updated:** 2026-06-15
-- **Commit:** 96cfce4
+- **Updated:** 2026-06-16
+- **Commit:** origin/main@c569fb3
 
 This page documents the Vite build pipeline, Ohm.js grammar bundling, version injection, test configuration, and CI/CD setup. It is the canonical reference for any ticket touching `packages/pwa/vite.config.ts`, the build scripts, or CI workflows.
 
@@ -112,6 +112,8 @@ Runs in sequence:
 
 1. `npm run build:ohm` — regenerates `ly-grammar.ohm-bundle.js` from `packages/pwa/src/ohmjs/ly-grammar.ohm` (via `prebuild`)
 2. `vite build` — bundles to `dist/`
+
+In CI this is the **app stage** of the two-stage build: `scores-ci.yml` regenerates and commits SVGs, then Netlify builds and deploys the app without running LilyPond. See [Architecture-Build](Architecture-Build) for the full CI/deploy picture.
 
 ### Ohm grammar bundle
 
