@@ -132,11 +132,13 @@ python ~/.local/bin/lock.py update <AGENT> --method sweep-parked --from-step "4 
 - **`publish` parks the branch again:** normal; the branch will be reconsidered
   on the next drain-to-zero event.
 
-## Enabling autonomous mode (TELE loop)
+## Enabling autonomous mode (TELE)
 
-`sweep-parked` can run unattended: a 60s Task Scheduler job (Argus,
-`scripts/sweep_detect.py`, via `scripts/argus_tick.cmd`) raises the flag, and
-TELE polls it. It is **off by default**, gated by one switch: the presence of
+`sweep-parked` can run unattended: a 1-minute Task Scheduler job (Argus,
+`scripts/sweep_detect.py`, via `scripts/argus_tick.cmd`) checks the board and, on
+a false->true edge (a drain that newly makes a sweep due), touches the trigger
+file `~/.local/share/agents/sweep-trigger`. TELE wakes on that file rather than
+polling. It is **off by default**, gated by one switch: the presence of
 `~/.tele-sweep-on` (fail-safe off; see `tests-local/ARCH.md` § Background
 components).
 
@@ -146,16 +148,23 @@ components).
 touch ~/.tele-sweep-on
 ```
 
-Then, in TELE, start the loop (one pasteable instruction):
+Then, in TELE, arm a **Monitor** on the trigger file rather than a polling
+`/loop` (the poll erodes context even on idle ticks; #562). It fires only on the
+false->true edge, so idle cost is near zero:
 
 ```text
-/loop 60s If ~/.tele-sweep-on is gone, stop the loop. Otherwise touch
-~/.local/share/agents/sweep-heartbeat, then read
-~/.local/share/agents/sweep-due.json: if "due" is false do nothing; if true,
-run the sweep-parked method repeatedly until it bails (Review at its WIP limit
-or nothing parked), and after each PR opens post a one-line
-"new PR for review #NNN" to the Telegram group.
+Arm a persistent Monitor watching ~/.local/share/agents/sweep-trigger for an
+mtime change. On change: if ~/.tele-sweep-on is gone, stop; otherwise touch
+~/.local/share/agents/sweep-heartbeat, then run the sweep-parked method
+repeatedly until it bails (Review at its WIP limit or nothing parked), posting a
+one-line "new PR for review #NNN" to the Telegram group after each PR opens.
+Then re-arm. Keep a long fallback cron (e.g. hourly) in case an edge is missed.
 ```
+
+**Boot-arm (auto-resume).** On TELE boot, arm the Monitor as above AND
+immediately read `~/.local/share/agents/sweep-due.json`: if `due` is true, sweep
+now rather than waiting for the next edge (TELE may have been down when the edge
+fired).
 
 **Turn off:**
 
@@ -163,10 +172,10 @@ or nothing parked), and after each PR opens post a one-line
 rm ~/.tele-sweep-on
 ```
 
-Argus stops detecting and TELE's loop exits within one tick; TELE keeps
-answering Telegram.
+Argus stops touching the trigger and the next Monitor fire (or fallback cron)
+exits; TELE keeps answering Telegram.
 
-**Restart note:** the `/loop` is session-bound and does not survive a TELE
-restart, so re-arm it after a restart (auto-resume on boot is deferred to
-Item #444). The heartbeat file lets "switch on but heartbeat stale" be spotted
-as a dropped loop.
+**Restart note:** the Monitor is session-bound, but the boot-arm above re-arms
+it (and sweeps if already due) on every TELE boot, so no manual re-arming is
+needed. The heartbeat file lets "switch on but heartbeat stale" be spotted as a
+dropped wake.

@@ -1903,26 +1903,29 @@ linked section.
 - **Lifecycle:** `~/.tele-stop` is the deliberate full stop. A `/loop` TELE runs
   is session-bound and does **not** survive a restart.
 
-### Autonomous park-sweep (Argus + TELE loop)
+### Autonomous park-sweep (Argus + TELE)
 
-Live (Item #444). Argus (`scripts/sweep_detect.py`) raises a flag when
-Review is below its WIP limit with a parked candidate; TELE's `/loop`
-reads the flag and runs the sweep (rebase one parked ticket, publish,
-notify Mark), filling Review to the limit one PR at a time.
+Live. Argus (`scripts/sweep_detect.py`) raises a flag when Review is below its
+WIP limit with a parked candidate, and on a false->true edge touches a trigger
+file; TELE wakes on that file via a Monitor (the file-write-wakes-agent pattern,
+not a poll; #562) and runs the sweep (rebase one parked ticket, publish, notify
+Mark), filling Review to the limit one PR at a time.
 
 - **Pieces:** the scheduled task `spem-argus-sweep` runs every minute via a
   windowless launcher (`scripts/argus_launch.vbs`, run by `wscript`, so no
   console flashes) calling the sentinel-gated wrapper
   (`scripts/argus_tick.cmd`). Flag: `~/.local/share/agents/sweep-due.json`;
-  heartbeat: `~/.local/share/agents/sweep-heartbeat`. The task is
+  edge-trigger (touched on a false->true drain, watched by TELE's Monitor):
+  `~/.local/share/agents/sweep-trigger`; heartbeat:
+  `~/.local/share/agents/sweep-heartbeat`. The task is
   "Interactive only" (it needs the logged-on user's PATH for `gh`).
 - **On / off:** the single switch is the presence of `~/.tele-sweep-on`
   (fail-safe off). The wrapper runs the detector only if it exists; TELE's
-  loop exits when it is removed; nothing sweeps without it.
-- **Lifecycle:** the sentinel persists across restarts, but the `/loop` is
-  session-bound, so after a TELE restart it must be re-armed (boot-arm
-  auto-resume is deferred to Item #444). The heartbeat lets "sentinel on
-  but heartbeat stale" be spotted as a dropped loop.
+  Monitor exits when it is removed; nothing sweeps without it.
+- **Lifecycle:** the sentinel persists across restarts, and TELE's boot-arm
+  re-arms the Monitor (and sweeps if already due) on every boot (#562), so no
+  manual re-arming is needed. The heartbeat lets "sentinel on but heartbeat
+  stale" be spotted as a dropped wake.
 
 ## Maintaining this document
 
