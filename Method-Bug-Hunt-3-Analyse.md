@@ -150,6 +150,10 @@ Force extremes: null, empty, maximum, concurrent calls.
   (`probe-template-logic.cjs` or `probe-template-jsdom.cjs`) and rename to
   `probes/probe-<vector>.cjs`.
 - Use jsdom where DOM is needed; note jsdom limitations inline
+- **Run jsdom probes for `packages/pwa` targets with the right `NODE_PATH`.**
+  `jsdom` lives under `packages/pwa/node_modules`, not the project root. From the
+  repo root run `NODE_PATH=packages/pwa/node_modules node probes/probe-<vector>.cjs`;
+  alternatively run the probe from inside `packages/pwa` so `require("jsdom")` resolves.
 - Quantify memory findings (before/after counts, not just "leaks")
 - Clean up DOM state between probes
 - One assertion per probe; do not bundle multiple vectors
