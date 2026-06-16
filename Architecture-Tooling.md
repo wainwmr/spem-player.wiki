@@ -212,15 +212,15 @@ The Vite `html-version` plugin replaces placeholders at build time:
 ```console
 npm test                    # all tests, single run
 npm run test:unit           # unit tests only (fast; what CI's required job runs)
-npm run test:integration    # integration tests only (subprocess-heavy, slower)
+pnpm --filter @spem/scores test:integration  # integration tests only (subprocess-heavy, slower)
 npm run test:watch          # watch mode
 npm run test:coverage       # single run with coverage
 ```
 
-Unit tests live anywhere under `packages/pwa/src/test/` except `packages/pwa/src/test/integration/`.
-Integration tests live in `packages/pwa/src/test/integration/` and typically spawn
-subprocesses (LilyPond, the build pipeline). See `doc/TESTING.md` for
-the canonical layout and `doc/CI.md` for the path-filter that gates
+Unit tests live in `packages/pwa/src/test/*.test.ts`.
+Integration tests live in `packages/scores/test/*.integration.test.ts` and typically spawn
+subprocesses (LilyPond, the build pipeline). Run them via `pnpm --filter @spem/scores test:integration`.
+See `doc/TESTING.md` for the canonical layout and `doc/CI.md` for the path-filter that gates
 the integration job on PRs.
 
 ### End-to-end tests
