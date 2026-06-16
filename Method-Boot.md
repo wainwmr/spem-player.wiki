@@ -343,3 +343,32 @@ Startup until boot has finished.
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "12 Report" --to-step "13 Coordinator launch note"
 ```
+
+### 14. Park-sweep boot-arm (TELE only)
+
+The autonomous park-sweep wakes TELE through a **session-bound** Monitor, so a
+fresh TELE must re-arm it on boot or it will never wake on a sweep edge. Gate on
+the telegram-channel capability, the same as steps 4-5:
+
+```console
+python ~/.local/bin/capability.py <AGENT> owns-telegram-channel
+```
+
+Exit non-zero (or no matrix): skip silently, then record the checkpoint as
+usual.
+
+Exit 0: kick off the boot-arm as a **deferred, non-blocking** mini-process: sleep
+~300s, then run it. Backgrounding it lets boot finish immediately, and the delay
+guarantees a catch-up sweep can never fire before TELE has settled (it is the
+simple guard against the arm triggering before boot is ready). The boot-arm
+itself is the **Boot-arm** paragraph of `tests-local/method-sweep-parked.md`
+§ Enabling autonomous mode (its single home): if `~/.tele-sweep-on` exists, arm a
+Monitor watching `~/.local/share/agents/sweep-trigger`, then read
+`~/.local/share/agents/sweep-due.json` and sweep if `due` is true (an edge may
+have fired while TELE was down); if the switch is absent there is nothing to arm.
+**This step never changes the switch**; it only reads it to decide whether to arm
+the Monitor.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "13 Coordinator launch note" --to-step "14 Park-sweep boot-arm"
+```
