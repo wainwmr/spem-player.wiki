@@ -61,7 +61,7 @@ python ~/.local/bin/lock.py update <AGENT> --method boot --step "1 Refresh tree"
 
 ### 2. Read the core documents
 
-Read the following **in full, not as a reference**.
+Read the following **in full, not as a reference**. Partial reads miss constraints that later steps assume; verify by confirming the lines-read count matches the file's total line count before advancing.
 
 If `./AGENTS.md` does not exist, bail — this method cannot run without it.
 
@@ -76,8 +76,9 @@ python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "1 Refresh 
 ### 3. Read the project documents
 
 If the current working directory contains `spem`, read the following
-Spem-specific documents **in full**.
+Spem-specific documents **in full**. Partial reads miss constraints that later steps assume; verify by confirming the lines-read count matches the file's total line count before advancing.
 
+- If a file is longer than your default read size, continue reading until the line count matches; do not rely on a single read call.
 - `~/Spem/AGENTS-LOCAL.md`
 - `tests-local/ARCH.md`
 - `doc/CONTRIBUTING.md`
