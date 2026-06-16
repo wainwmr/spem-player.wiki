@@ -591,12 +591,14 @@ Both methods are built on two shared scripts:
     surrounding-context snippet. Match types are labelled in the
     report: `PROMPT`, `TOOL`, `TOOL-CONTENT`, `TOOL-RESULT`.
 
-  - `--tail N`: shows the last N prompts and mutating tool calls regardless of
-    compaction — useful for "what is X doing right now?" queries.
+  - `--tail N`: shows the last N prompts, mutating tool calls, and agent
+    responses, interleaved, regardless of compaction. This is the default for
+    "what is X doing, and what did they conclude?" queries; a response after a
+    tool call is no longer hidden.
 
-  - `--responses N`: shows the last N agent text responses (conclusions,
-    findings, decisions) — the missing half of `--tail`, which shows tool
-    calls but not what the agent actually said.
+  - `--responses N`: shows the last N agent text responses on their own
+    (conclusions, findings, decisions), uncapped per response, for when you want
+    only the spoken conclusions without the surrounding tool calls.
 
   - `--list-sessions`: enumerates recent session files with full paths,
     start/end times, and durations.

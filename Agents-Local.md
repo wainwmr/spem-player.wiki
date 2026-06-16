@@ -1851,8 +1851,9 @@ full paths, start/end times, and durations. Use it to identify which session
 file to audit without guessing from opaque filenames.
 `recover_extract.py --current-session` prints only the full path of the most
 recent session — useful for passing directly to `--session` or copying without
-fishing through a list. For "what is agent X doing?" queries use
-`recover_extract.py --tail N --agent <kimi|claude|copilot>`; keyword search
+fishing through a list. For "what is agent X doing, and what did they
+conclude?" queries use `recover_extract.py --tail N --agent <kimi|claude|copilot>`
+(it interleaves their responses with tool calls); keyword search
 misses the session tail on large files because matches are returned in file
 order rather than recency order.
 
