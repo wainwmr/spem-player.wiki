@@ -94,7 +94,11 @@ Each is a written rule, not a process. The ratified criteria live in
 ### The tech-debt qualifier (Q5–Q7, the #484 test)
 
 A not-broken finding earns a **board ticket** only if it qualifies under at least
-one of these; otherwise it is RR-only.
+one of these; otherwise it is RR-only. Qualifying makes a finding **potentially
+ticketable**; a board ticket is earned only when the improvement is worth the
+cost of a standalone ticket. A trivial qualifying change (for example, a one-line
+`const` self→arrow refactor, or a `switch`→lookup that only reformats) rides
+along in the refactor report rather than becoming a standalone ticket.
 
 - **Q5 performance?** A **discernible** benefit to responsiveness, build/CI time
   or cost, or bundle size, where you can name the specific waste removed (a
