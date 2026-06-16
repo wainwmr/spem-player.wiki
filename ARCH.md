@@ -806,7 +806,9 @@ The wiki is a separate git repository at `wiki/`, cloned from `wainwright1000/sp
 
 `tests-local/ARCH.md` is the canonical source. `tests-local/architecture-*.md` files scope analysis for bug hunts and specifications. `wiki/Architecture-*.md` mirrors the canonical sources via `update_wiki.py`; do not edit wiki copies by hand. The "ARCH is in the dialogue, not above it" stance means updates are prepared while context is warm and applied after merge.
 
-### Stub — expand as the documentation ecosystem matures
+### Archidoc freshness contract
+
+Each `tests-local/architecture-*.md` page carries a freshness-contract block at the top: **Area(s)**, **Related files** (globs), and **Verified against** `origin/main@<sha>`. `scripts/archidoc_freshness.py` parses, validates, indexes, and drift-checks the contracts; it reports any later commit on a cited path since the verified SHA. The verified SHA is a decided value set only at genuine reconciliation, not copied from unrelated edits. Drift is consumed by `method-consequences` at report time, `method-restructure-architecture` as a gate, and `method-project-startup` in the read-only sweep. It replaces the wiki-diff-only gate that missed #474.
 
 ---
 
@@ -1506,6 +1508,10 @@ The bug hunt method has seven submethods which run sequentially:
 
 - **Analyse (v3)** — the main investigation. Reads the file end to end, uses
   the architecture sub-page to identify invariants and fragile areas, then:
+
+  - Improvement-lens sweep (Performance, Simplify, Maintainability, Reuse) with
+    evidence gathered at hunt time, and a `has-vera`-gated toolkit-reviewer step
+    when available.
 
   - Manual static analysis: boundary conditions, off-by-one, type confusion,
     range errors, error-handling patterns, and comment-density heuristics.
