@@ -1,5 +1,5 @@
 - **Generated:** 2026-06-12 16:52 UTC
-- **Updated:** 2026-06-12 16:52
+- **Updated:** 2026-06-16 20:46 UTC
 - **Commit:** `50f6e77`
 - **Target file hash:** 7a308b73e0bc8bccaff06e22047b3241badab76eb58ee008dd2d698717bc2e34
 - **Scope:** packages/pwa/src/ts/MusicCanvasWatcher.ts
@@ -7,18 +7,19 @@
 ## Summary
 
 - Defects: 0
-- Tech Debt: 7
+- Tech Debt: 6
 - Investigations: 0
-- False Positives: 1
-- Dispositions: open 7, fixed 0, accepted 0, resolved 1
+- False Positives: 2
+- Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-12
+- Audited: 2026-06-16
+- BT-v2 reclassified: 2026-06-16
 
 ## File-level summary
 
 `packages/pwa/src/ts/MusicCanvasWatcher.ts` (54 lines) implements the `music-canvas-watcher` custom element: a footer status line that displays the hovered choir, part, and bar when the user interacts with the canvas. It listens for `music-canvas-hover` events and updates three internal `<span>` elements, showing the watcher with a 1.5-second auto-hide delay.
 
-**Architecture:**
+### Architecture
 
 - Extends `MusicElement`, inheriting attribute-change propagation and custom event dispatch.
 - Creates three output spans in `connectedCallback()`.
@@ -47,16 +48,16 @@ Low error proneness for a display component. The dominant risks are DOM lifecycl
 - **Coverage:** Statements 96.66%, Branches 88.88%, Functions 100%, Lines 100%.
 - **Uncovered lines:** 39 (null guard branch).
 
-**Must test:**
+### Must test
 
 - Null guard on line 39 (defensive check for missing output elements).
 
-**Should test:**
+### Should test
 
 - Reconnection to verify no duplicate spans or listeners.
 - Bounds-check behaviour when `pos.part` is outside 0-4.
 
-**Skip:**
+### Skip
 
 - Timer precision — not a logic concern.
 - The `part === "all"` branch — unreachable in production (see False positives).
@@ -79,7 +80,7 @@ None identified.
 
 ## Tech Debt
 
-### 1. Bound event listeners cannot be removed `open`
+### 1. Bound event listeners cannot be removed
 
 **Location:** Lines 27-33.
 
@@ -87,7 +88,7 @@ Listeners are added with `this.handleCanvasHover.bind(this)`, creating a new fun
 
 **Recommended fix:** Store the bound reference in a field (for example, `#boundHoverHandler`) so it can be removed in a future `disconnectedCallback()`.
 
-### 2. DOM elements recreated on every connection without guard `open`
+### 2. DOM elements recreated on every connection without guard
 
 **Location:** Lines 12-26.
 
@@ -95,7 +96,7 @@ If the element is disconnected and reconnected, it appends a second set of spans
 
 **Recommended fix:** Guard with an early-return or check for existing children.
 
-### 3. Missing `disconnectedCallback` `open`
+### 3. Missing `disconnectedCallback`
 
 **Location:** Not present — should override `MusicElement.disconnectedCallback()`.
 
@@ -107,7 +108,7 @@ No cleanup is performed when the element is removed from the DOM. Event listener
 2. Clear any pending timeout via `clearTimeout(this.intId)`.
 3. Optionally clear the output spans.
 
-### 4. Loose equality (`!=`) instead of strict (`!==`) `open`
+### 4. Loose equality (`!=`) instead of strict (`!==`)
 
 **Location:** Line 43.
 
@@ -117,19 +118,19 @@ if (pos.part != "all") {
 
 **Recommended fix:** Use `!==` for type-safe comparison.
 
-### 5. `config.parts` access without bounds check `open`
+### 5. Global canvas query attaches to every `music-canvas`
 
-**Location:** Line 44.
+**Location:** Line 27.
 
 ```typescript
-this.partoutput.textContent = config.parts[pos.part];
+const canvi = document.querySelectorAll("music-canvas");
 ```
 
-If `pos.part` is outside the array bounds, `textContent` is set to `"undefined"`.
+The watcher listens for hover events on every `<music-canvas>` in the document. The application currently instantiates one canvas, but a second canvas would cause duplicate hover events on a single watcher.
 
-**Recommended fix:** Add a bounds check or use a lookup with a fallback.
+**Recommended fix:** Either pass the target canvas explicitly, listen only on the canvas associated with this watcher, or use event delegation from a known parent.
 
-### 6. Old-style `const self = this` closure `open`
+### 6. Old-style `const self = this` closure
 
 **Location:** Lines 49-51.
 
@@ -148,17 +149,7 @@ this.intId = setTimeout(() => {
 }, 1500);
 ```
 
-### 7. Global canvas query attaches to every `music-canvas` `open`
-
-**Location:** Line 27.
-
-```typescript
-const canvi = document.querySelectorAll("music-canvas");
-```
-
-The watcher listens for hover events on every `<music-canvas>` in the document. The application currently instantiates one canvas, but a second canvas would cause duplicate hover events on a single watcher.
-
-**Recommended fix:** Either pass the target canvas explicitly, listen only on the canvas associated with this watcher, or use event delegation from a known parent.
+**Ticketable under #484 Simplify:** the replacement removes one alias and one function expression, a countable reduction in indirection.
 
 ## Investigations
 
@@ -166,7 +157,7 @@ None identified.
 
 ## False Positives
 
-### 1. Unreachable branch for `part === "all"` `resolved`
+### 1. Unreachable branch for `part === "all"`
 
 **Location:** Lines 43-45.
 
@@ -178,11 +169,21 @@ if (pos.part != "all") {
 
 `pos.part` is never `"all"` in production. `MusicCanvas.ts` `#getMousePos` always returns numeric parts 0-4; `"all"` is returned only by `#getTouchPos`, which fires touch events (`music-canvas-touchstart` / `music-canvas-touchmove`) that the watcher does not listen for. The branch has existed since the watcher's creation and was never reachable.
 
-Ticket #190 was filed for the stale-text symptom but closed as `not_planned` once the unreachable path was confirmed. No code change warranted unless the watcher is extended to handle touch events.
+[#190](https://github.com/wainwmr/spem-player/issues/190) was filed for the stale-text symptom but closed as `not_planned` once the unreachable path was confirmed. No code change warranted unless the watcher is extended to handle touch events.
+
+### 2. `config.parts` access without bounds check
+
+**Location:** Line 44.
+
+```typescript
+this.partoutput.textContent = config.parts[pos.part];
+```
+
+If `pos.part` were outside the array bounds, `textContent` would be set to `"undefined"`. In production the value is produced by `MusicCanvas.ts` `#getMousePos`, which computes `part` as `Math.floor((y % 1) * config.parts.length)` and therefore always returns 0-4. The array lookup is defended by the event producer, so the defect is not reachable in normal use.
 
 ## Known / Yeah-We-Know
 
-Regenerated by `audit-refactor-reports`.
+None identified.
 
 ## Resolved
 
