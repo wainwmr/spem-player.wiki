@@ -1,18 +1,19 @@
 - **Generated:** 2026-06-09 17:55 UTC
-- **Updated:** 2026-06-10
+- **Updated:** 2026-06-16
 - **Commit:** 4a9c2d6
 - **Scope:** packages/pwa/src/ts/pwa-update.ts
 - **Target file hash:** 07d8aa1fa2b0c7b5156382c3f732e75b6f3e3b8646f0a10d22984bbf56e53d00
 
 ## Summary
 
-- Defects: 0
-- Tech Debt: 3
+- Defects: 0 (user-facing: 0, internal: 0)
+- Tech Debt: 2
 - Investigations: 0
 - False Positives: 2
-- Dispositions: open 3, fixed 0, accepted 0, resolved 2
+- Known / Yeah-We-Know: 1
 - Bugs filed: 1
-- Audited: 2026-06-09
+- Audited: 2026-06-16
+- BT-v2 reclassified: 2026-06-16
 
 ## File-level summary
 
@@ -48,8 +49,10 @@ precedence where the registration callbacks are needed.
 
 Low error proneness. The dominant risk categories are:
 
-- **Accessibility gaps:** the toast is invisible to screen readers and not
-  discoverable by keyboard users.
+- **Accessibility:** addressed on `main` by [#518](https://github.com/wainwmr/spem-player/issues/518) — the toast now sets
+  `role="alert"` and `aria-live="polite"` (lines 14--15), moves focus to the
+  Refresh button (line 54), and handles `Escape` (lines 35--40). The remaining
+  gap is that these behaviours are not pinned by tests (Tech Debt 2).
 - **Defensive coding gaps:** no null guard on `document.body`, no error
   handling for `updateSW` failure.
 - **Test coverage regression:** PR [#503](https://github.com/wainwmr/spem-player/pull/503) deleted `packages/pwa/src/test/pwa.test.ts` (169
@@ -65,15 +68,16 @@ Emotional indicators: none.
 - No TODO / FIXME / HACK markers.
 - **Multiple `onNeedRefresh` calls:** guard prevents duplicate toasts
   (`document.querySelector(".pwa-update-toast")`). Tested.
-- **Missing ARIA attributes:** toast is a bare `<div>` with no `role="alert"`
-  or `aria-live`. Screen readers do not announce it.
-- **Missing focus management:** toast does not receive focus on appearance.
-  Keyboard users may not discover it.
-- **No `Escape` handler:** toast can only be dismissed via click.
+- **ARIA attributes:** present on `main` — `role="alert"` and
+  `aria-live="polite"` (lines 14--15). Resolved by [#518](https://github.com/wainwmr/spem-player/issues/518); not yet tested.
+- **Focus management:** present on `main` — `refreshBtn.focus()` on appearance
+  (line 54). Resolved by [#518](https://github.com/wainwmr/spem-player/issues/518); not yet tested.
+- **`Escape` handler:** present on `main` — `handleKeydown` removes the toast on
+  `Escape` (lines 35--40, 51). Resolved by [#518](https://github.com/wainwmr/spem-player/issues/518); not yet tested.
 - **`document.body` null risk:** `appendChild` assumes body exists. Safe in
   standard Vite builds (module scripts are deferred) but unguarded.
 - **Toast removed before update confirmation:** `updateSW(true)` is called,
-  then `toast.remove()`. If `updateSW` fails, toast is gone with no retry UI.
+  then `removeToast()`. If `updateSW` fails, toast is gone with no retry UI.
 
 ## Test coverage
 
@@ -110,7 +114,7 @@ Emotional indicators: none.
 
 ## Static analysis findings
 
-None identified beyond the items in Refactor and False positive sections below.
+None identified beyond the items in the Tech Debt and False Positives sections below.
 
 ## Defects
 
@@ -118,53 +122,43 @@ None identified.
 
 ## Tech Debt
 
-### 1. `document.body.appendChild` lacks null guard `open`
+### 1. `document.body.appendChild` lacks null guard
 
-**Location:** Line 37.
+**Location:** Line 53.
 
 `showUpdateToast` calls `document.body.appendChild(toast)` without verifying
 `document.body` is non-null. In standard Vite builds the module script is
 deferred so the body exists; the risk is only if script placement changes.
 
+**Classification (BT-v2):** real but not broken — the null path is not reachable
+in normal use (deferred module scripts guarantee `document.body`), and a guard
+clears none of the #484 categories (Performance / Simplify / Maintainable).
+RR-only tech debt; rides along with adjacent work.
+
 **Recommended fix:** add `if (!document.body) return;` or queue the append
 until DOMContentLoaded.
 
-### 2. Toast removed before `updateSW` confirms success `open`
-
-**Location:** Lines 29--32.
-
-```typescript
-refreshBtn.addEventListener("click", () => {
-  updateSW(true);
-  toast.remove();
-});
-```
-
-If `updateSW(true)` fails or hangs (rare, but possible in bad SW state), the
-toast is gone and the user has no retry UI. They must manually refresh.
-
-**Recommended fix:** remove the toast inside a `.then()` or `setTimeout`
-after `updateSW`, or keep the toast until the page actually unloads.
-
-### 3. Test coverage regression from PR #503 `open`
+### 2. Registration-failure and a11y behaviours untested after PR #503
 
 **Location:** `packages/pwa/src/test/pwa-update-toast.test.ts`.
 
-PR #503 deleted `packages/pwa/src/test/pwa.test.ts` which tested:
+PR #503 deleted `packages/pwa/src/test/pwa.test.ts`, which tested SW registration
+on load, the registration-failure warning, the unsupported-browser no-op, and the
+new-version-waiting log. The current test file mocks `virtual:pwa-register`
+entirely (and `src/test/setup.ts` stubs it globally), so the application's
+graceful degradation is no longer verified — a breaking change in the plugin or
+our config would not be caught. The `role`/`aria-live`/focus/`Escape` behaviours
+added by [#518](https://github.com/wainwmr/spem-player/issues/518) are also unpinned.
 
-- SW registration on load when supported.
-- Warning on registration failure.
-- No-op when SW is not supported.
-- New version installed and waiting log.
+**Classification (BT-v2):** real, not broken (the code works; the safety net is
+thinner). Qualifies under the #484 Maintainable test (Q7, Tests): a fast test of
+the `onRegisterError` path, and of the a11y attributes, pins currently-unverified
+behaviour and names the regression each would catch. **Ticketable tech debt** —
+surfaced for the coherent-unit gate, not filed in this reclassification.
 
-The new test file mocks `virtual:pwa-register` entirely, so the application's
-graceful degradation is no longer verified. `virtual:pwa-register` handles
-these paths internally, but the test gap means a breaking change in the
-plugin or our config would not be caught.
-
-**Recommended fix:** add tests for the `registerSW` error callback path
-(`onRegisterError`) and verify the module does not throw when imported in
-a browser without service worker support.
+**Recommended fix:** add tests for the `registerSW` error callback
+(`onRegisterError`), that the module does not throw without service-worker
+support, and that the toast carries its a11y attributes and moves focus.
 
 ## Investigations
 
@@ -172,13 +166,35 @@ None identified.
 
 ## False Positives
 
-1. **Dismiss does not suppress future prompts.** By design — `registerType: "prompt"` means the user is re-prompted on next visit until they accept. `resolved`
-2. **Missing `onOfflineReady` callback.** Not required by current design; no `resolved`
-   "offline ready" toast is specified.
+1. **Dismiss does not suppress future prompts.** By design — `registerType:
+   "prompt"` means the user is re-prompted on next visit until they accept. Not a
+   real defect.
+2. **Missing `onOfflineReady` callback.** Not required by current design; no
+   "offline ready" toast is specified. Not a real defect.
 
 ## Known / Yeah-We-Know
 
-Regenerated by `audit-refactor-reports`.
+### Toast removed before `updateSW(true)` confirms
+
+**Location:** Lines 42--45.
+
+```typescript
+refreshBtn.addEventListener("click", () => {
+  updateSW(true);
+  removeToast();
+});
+```
+
+`updateSW(true)` triggers the service-worker `skipWaiting` + reload; the toast is
+removed immediately, before the reload is confirmed. On the rare-but-real path
+where `updateSW` fails or hangs (a bad SW state), the page does not reload and the
+toast is gone, leaving the user no feedback or retry — they must refresh manually.
+
+**Classification (BT-v2):** real + broken (a wrong result on a reachable, if
+uncommon, path) + not worth fixing (a minor degradation; the user can reload) +
+clears the harm-floor (no data loss, security exposure, or crash on a common
+path). A known defect we ship. If the cost ever rises, await `updateSW` before
+removing the toast, or keep it until `beforeunload`.
 
 ## Resolved
 
