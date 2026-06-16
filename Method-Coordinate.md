@@ -138,6 +138,28 @@ handshake is what proves the mode actually loaded — then coordinate.
 Everything else is yours to improvise. Read the room, pick the move, keep it
 moving.
 
+## Sprints
+
+A sprint is a coordinator-led focused push that takes a *messy area* (a cluster of tickets, items, and half-finished plans whose cross-links no one can hold) and drives it to a tracked, parallelised, closing state. First named and run on 2026-06-16 (the doc-system and bug-tightening close-out).
+
+### When to reach for one
+
+When an area has decayed into half-finished docs and items that cross-reference each other and neither the human nor the agents can hold the whole picture; when the topic is bounded and worth driving to done rather than open-ended BAU; and when idle agents are available to parallelise.
+
+### The arc
+
+1. **Map before acting.** Delegate the cluster gather (items, docs, cross-links, each flagged done/dup/live) to a subagent, so the coordinator spends its context on judgement, not on reading.
+2. **Consolidate first.** Close the done, duplicate, and stale; merge overlaps; create one epic and link the children; create the missing tracker for any orphaned plan. Sprawl becomes a structure, and there are fewer floating items.
+3. **Re-scope to the remainder.** An item should name what *remains*, not record what was done.
+4. **Farm out by fit; hold the seat.** Send each task to the warmest agent, and match the task size to the agent's window (a four-part metawork item overran a small Kimi window this sprint). The coordinator keeps the seat and the one active design thread, conserving its own context.
+5. **Verify every quick read with a cheap second look. This is the core lesson.** The coordinator's fast assessment is a hypothesis, and it was repeatedly shallow: reading the plan instead of the live corpus, tailing tool-calls instead of the conclusion, naming an item by its stale identity. A dispatched read of the *live artifact* caught each one (Phase 0 was already done; the drift gate was broken; the wrong claim was a whole class). It is cheap, and it was the single biggest value-add of the sprint.
+6. **Dogfood a new method** on one real artifact before relying on it. It validates and calibrates in one run (the bh3 field-test on one file confirmed the lenses worked and caught a hole in the just-ratified Simplify rule).
+7. **Externalise a settled design the moment it is agreed** (to its item or doc), against the coordinator's own compaction.
+
+### Texture
+
+The human is the relay bus: every dispatch round-trips through them, so keep dispatches hermetic, one agent each, and lead with *why* rather than the prompt. Hand the seat on before the coordinator's own context nears its ceiling; because the state lives in the board, the items, and the design notes, a tail-and-resume handover is clean.
+
 ## Discipline
 
 From real coordination failures and wins:
