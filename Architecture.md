@@ -44,7 +44,7 @@ When a refactor report links to an architecture page, the architecture page must
 
 ## Principles
 
-1. **Identity = board Area, via a mapping layer.** A page's reason to exist is one or more board Areas with cross-cutting depth. Every board Area maps to exactly one archidoc domain (a page or a section); a domain may cover several Areas (for example, Audio + Controls). The table makes the N:1 relationship explicit.
+1. **Identity = board Area, via a mapping layer.** A page's reason to exist is one or more board Areas with cross-cutting depth. Most board Areas map to a single archidoc domain (a page or a section), but an Area with distinct concerns may span more than one — for example, Lily covers runtime parsing (Architecture-Lily) and the LilyPond build (Architecture-Scores / Architecture-Build). The lookup is therefore (Area, file) → page, resolved through the table's file globs and its per-file > group tiebreaker, not Area → page alone. A single domain may still cover several Areas (for example, Audio + Controls). The table makes these mappings explicit; do not redesign the board Areas to fit the docs.
 2. **Sub-areas are sections, not pages.** Ohm, SVG icons, SCSS belong as sections inside their parent Area page unless a sub-area has enough standalone depth to justify its own page.
 3. **A page is born populated; a section is never left as a stub promise.** Never create a page or leave a section as an empty placeholder to be filled "later". Any page that exists carries real content.
 4. **Four-way content boundary:**
