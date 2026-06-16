@@ -58,11 +58,14 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-6-report --step "1 
 
 #### Per-file branch
 
-1. Create or update `wiki/refactor-<filename>.md`. Use LF line endings.
+1. If `bug-hunt-1-start` step 7 resolved an existing report, update that file
+   in place, even if its name is a legacy path-stem; do not create a second
+   report under a different name. Only when no report was found, create
+   `wiki/refactor-<filename>.md`. Use LF line endings.
 
-   **Naming collision guard:** `<filename>` is the bare filename, not the full
-   path. If two files in different directories share the same name, use a
-   path-stem form instead: `<dir>-<filename>` (e.g.
+   **Naming collision guard (new reports only):** `<filename>` is the bare
+   filename, not the full path. If two files in different directories share the
+   same name, use a path-stem form instead: `<dir>-<filename>` (e.g.
    `refactor-build-postprocessSvg.mjs.md`). The `Scope:` field in the header
    always records the full path regardless.
 

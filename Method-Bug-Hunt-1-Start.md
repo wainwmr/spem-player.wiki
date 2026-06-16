@@ -114,8 +114,18 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-1-start --from-step
 
 ### 7. Read the existing refactor report (if one exists)
 
-Check `wiki/refactor-<target>.md` (per-file) or `wiki/refactor-<group>.md`
-(group). If the report exists, read it in full before proceeding.
+Resolve the report by its `Scope:` field, not by reconstructing the filename:
+filenames lag path moves, so after a restructure a live report can carry an
+old-path stem while its Scope still names the target (Item #507). Run the
+canonical resolver, which scans Scope and so tolerates a stranded name:
+
+```console
+python scripts/bughunt_check.py --find-report "<target>"
+```
+
+If it prints a path, read that report in full before proceeding, and treat it
+as the report to update in `bug-hunt-6-report` (do not create a second one under
+a different name). If it prints nothing, no report exists yet.
 
 Use the report to scope the analyse step:
 
