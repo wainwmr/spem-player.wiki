@@ -92,6 +92,12 @@ one explicit block:
   `python scripts/workbench.py close <ITEM-NNN>`. Its job is done now the ticket
   is in Review, the same close `publish-queue` step 8 does for a swept park.
   Skip if there is none.
+- **Turn the autonomous sweep off if the park is now empty** (only if the ticket
+  was parked, i.e. had `pr park`): `python scripts/sweep_switch.py`. It removes
+  `~/.tele-sweep-on` when no `pr park` tickets remain on the board; a `stop!`-held
+  parked ticket still counts, so it stays on for those. Local, no lock. This is
+  the off-half of the pair: `publish-park` arms the switch on a park, this
+  disarms it when the last parked ticket clears.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method publish-merge --from-step "9 Verify the PR" --to-step "10 Move the board item"
