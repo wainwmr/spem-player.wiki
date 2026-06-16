@@ -36,7 +36,7 @@ The SVG commit then triggers the app stage because `packages/scores/src/` is exc
 Netlify builds the application on every push to `main` (production) and on every PR (preview).
 
 - Build command: `npm run build`
-- Publish directory: `dist`
+- Publish directory: `packages/pwa/dist`
 - `ignore` filter skips builds when only excluded paths changed
 
 See `Architecture-Scores` for the score-generation pipeline details (`buildScores.mjs`, `postprocessSvg.mjs`, and the two-notation requirement).
@@ -81,14 +81,14 @@ LilyPond SVG regeneration workflow. Triggered on push/PR when `packages/scores/s
 
 ### Resource monitoring
 
-`.github/workflows/monitor-resources.yml` runs daily at 08:00 UTC. It executes `.github/scripts/monitor-resources.mjs`, which queries the Netlify and GitHub APIs for current-period build-minute usage, posts a one-line summary to Telegram, and opens a critical issue if either service exceeds 90% of quota.
+`.github/workflows/monitor-run.yml` runs daily at 02:29 UTC. It executes `packages/monitor/monitor-resources.mjs`, which queries the Netlify and GitHub APIs for current-period build-minute usage, posts a one-line summary to Telegram, and opens a critical issue if either service exceeds 90% of quota.
 
 ### Branch protection
 
 The `main` branch has a GitHub Ruleset ("Main should be golden") that enforces:
 
 - Pull requests required for all collaborators except the repository owner
-- The `test` job from `ci.yml` must pass before merge
+- The `test` job from `pwa-ci.yml` must pass before merge
 - Branches must be up to date with `main` before merging
 - Force pushes and deletions are restricted
 
