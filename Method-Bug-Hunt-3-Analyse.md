@@ -1,8 +1,10 @@
 # Method: Bug Hunt — 3 Analyse
 
-Static analysis, coverage (conditional), probes (conditional),
-consumption-path verification, and Windows anti-pattern screening. Updates
-HANDOVER with findings.
+Static defect analysis, coverage (conditional), probes (conditional),
+consumption-path verification, Windows anti-pattern screening, and the four
+improvement lenses (Performance, Simplify, Maintainability, Reuse) — the
+universal sweep on any agent, the pr-review-toolkit reviewers gated on
+`has-vera`. Updates HANDOVER with findings.
 
 ## Steps
 
@@ -21,10 +23,12 @@ to origin, so every checkpoint is the lockless form (`--method` is required so
 the call records with no lock held). On a failed step, do not checkpoint — fix
 and re-run it.
 
-Steps 2 (anti-pattern grep), 6 (coverage), and 7 (probes) are **conditional**.
-A step whose condition does not hold is a no-op that still **completes** and
-still records its checkpoint, so the sequence stays intact for the next step's
-gate.
+Steps 2 (anti-pattern grep), 6 (coverage), and 7 (probes) are **conditional**;
+step 9 (toolkit reviewers) is **capability-gated** on `has-vera`. A step whose
+condition does not hold — or whose capability is absent — is a no-op that still
+**completes** and still records its checkpoint, so the sequence stays intact for
+the next step's gate. A capability-skipped step 9 additionally **marks the skip**
+in the report (see step 9), so a lighter hunt is never mistaken for a full one.
 
 ### 1. Read target file(s) end to end
 
@@ -172,11 +176,116 @@ no-op — still record its checkpoint.
 python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-3-analyse --from-step "6 Coverage run" --to-step "7 Probe writing"
 ```
 
-### 8. Update HANDOVER
+### 8. Improvement-lens sweep (universal — any agent)
+
+Beyond defects, actively look for ways to make the code **better**, through four
+lenses. This sweep runs on **any agent** — no toolkit needed. Scale depth by
+treatment and risk: a per-file high-risk target gets the full sweep, a group or
+low-risk target a light scan. A lens that surfaces nothing records **"none"** —
+do not manufacture a finding to fill a lens. The evidence rule below is what
+keeps this a thinking prompt, not a rote checklist.
+
+**Evidence at hunt time.** Record every improvement finding ticket-ready: name
+its **lens**, the **#484 qualifier** it satisfies (Q5 Performance / Q6 Simplify /
+Q7 Maintainability — see `doc/CONTRIBUTING.md` § Principles and
+`tests-local/what-is-a-bug.md`), the **concrete evidence**, and the **tool** that
+supports or refutes it. A finding that carries no qualifying evidence is
+refactor-report-only (RR-TD), not a ticket — record it as such; do not inflate it.
+"Feels cleaner", or a win you would need a benchmark to believe, does not qualify.
+
+The four lenses:
+
+- **Performance (Q5 — name the waste).** Profile, don't guess (Knuth). Look for:
+  bundle bloat / missing dynamic-`import()` boundaries (Vite build output,
+  `vite-bundle-visualizer`); layout thrashing (interleaved DOM read/write in
+  `MusicScore` / `MusicCanvas` / `MusicControls`); redundant recomputation (e.g.
+  repeated `getBars()` parsing, recomputed SVG transforms per frame);
+  service-worker cache-strategy mismatches. **No toolkit reviewer covers
+  performance** — write a targeted probe (step 7 conventions) to size the win
+  when it is in doubt. Evidence: the specific waste and why the saving is
+  perceptible (responsiveness, build/CI time, bundle size).
+
+- **Simplify (Q6 — count the reduction).** Fowler's code-smell catalogue is the
+  playbook (duplication, long method, large class, primitive obsession,
+  switch-on-type, feature envy, data clumps). Run `knip`
+  (`pnpm run check:unused`) for dead code / unused exports / unused deps, and
+  `dependency-cruiser` (`pnpm run check:deps`) for coupling. Rule of three for
+  duplication. Evidence: a countable drop — "extract the bar-lookup into one
+  helper, removing 4 call sites and 18 lines"; "remove 3 unused exports (knip)".
+
+- **Maintainability (Q7 — name the future risk removed).** Comment accuracy
+  (each comment a defect candidate, not a density metric); naming that hides
+  intent (`bar` / `barno` / `bartime`); behaviour-pinning tests for invariants
+  (use the step 6 coverage gaps); type design (`any` leakage, impossible states
+  representable). Evidence: the specific future risk removed — "a 140-bar
+  boundary test means a refactor cannot silently extend the range".
+
+- **Reuse / build-vs-buy (Q5/Q6/Q7 — name the library and the trade-off).** Spot
+  homegrown reimplementations of solved problems (URL parsing, date/math,
+  deep-clone, state patterns). Adopt a library **only** when it removes
+  significant code, is well-maintained, and the dependency cost (bundle, security
+  surface, licence, API stability, migration) is justified — a small wrapper
+  often beats a dependency. Evidence: name the library, the code it removes, and
+  the trade-off; map to whichever qualifier the change satisfies (remove
+  complexity -> Q6, safer updates -> Q7, smaller bundle -> Q5). If none applies,
+  RR-only.
+
+**Routing** follows `tests-local/what-is-a-bug.md`: a #484-qualifying improvement
+finding is Ticketable-TD (a board `tech debt` ticket); a non-qualifying one is
+RR-TD (refactor-report-only). This is the archidoc<->RR boundary (#355 /
+principle 4) — the per-file finding lives in the refactor report; only a
+qualifying one earns a board ticket. (Defects from steps 2-7 route as before:
+real + broken -> bug / tooling bug.)
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-3-analyse --from-step "7 Probe writing" --to-step "8 Improvement lenses"
+```
+
+### 9. Toolkit-enriched reviewers (capability-gated on `has-vera`)
+
+The pr-review-toolkit reviewers sharpen three of the four lenses, but they are
+**additive, never load-bearing**: a hunt without them is lighter, not invalid.
+Gate on the capability:
+
+```console
+python ~/.local/bin/capability.py <AGENT> has-vera
+```
+
+**Exit 0 (has-vera):** run the reviewers against the target and fold their
+findings into the lens Findings block, with the same evidence stamp as step 8:
+
+- `pr-review-toolkit:code-simplifier` -> Simplify (complexity, clarity).
+- `pr-review-toolkit:comment-analyzer` -> Maintainability (comment accuracy).
+- `pr-review-toolkit:type-design-analyzer` -> Maintainability (types, invariants).
+- `pr-review-toolkit:pr-test-analyzer` -> Maintainability (test-coverage quality).
+- `pr-review-toolkit:silent-failure-hunter` -> defect lens (swallowed errors) and
+  Maintainability.
+
+No reviewer covers Performance — that lens stays the step-8 probe.
+
+**Exit non-zero (no `has-vera`):** skip the reviewers. The step still
+**completes** and records its checkpoint (a capability no-op), but **mark the
+skip** in the Findings block so the hunt is not mistaken for full — add the single
+line:
+
+```text
+Toolkit reviewers SKIPPED (has-vera=false) — universal lenses complete; re-run on a Claude agent to add code-simplifier / comment-analyzer / type-design-analyzer / pr-test-analyzer / silent-failure-hunter.
+```
+
+A Kimi-family hunt is therefore always possible (every universal step runs) and
+explicitly re-runnable for the toolkit enrichment.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-3-analyse --from-step "8 Improvement lenses" --to-step "9 Toolkit reviewers"
+```
+
+### 10. Update HANDOVER
 
 In the Survey block update Coverage and Probes decisions. In a Findings
-block (add if not present), list all findings by category. Include
-consumption-path notes, anti-pattern grep results, and coverage/probe results.
+block (add if not present), list all findings by category, **including the four
+improvement lenses with their lens / #484-qualifier / evidence / tool stamp, and
+the step-9 toolkit-skip marker when it applies**. Include consumption-path notes,
+anti-pattern grep results, and coverage/probe results.
 
 Update Submethod timings: Analyse timestamp.
 
@@ -184,5 +293,5 @@ The Findings block is the whole output of analyse — classify and ticket read
 from it. Do not record the checkpoint until it is written to HANDOVER.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-3-analyse --from-step "7 Probe writing" --to-step "8 Update HANDOVER"
+python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-3-analyse --from-step "9 Toolkit reviewers" --to-step "10 Update HANDOVER"
 ```
