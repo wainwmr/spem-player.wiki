@@ -45,7 +45,15 @@ Ask the user about anything unclear.
 
 Then, as end-of-session housekeeping:
 
-- **Retire shipped plans and specs.** Sweep `tests-local/plan-*.md`, `tests-local/spec-*.md`, and `temp/` for documents whose work has shipped or been superseded. A plan persists only while it describes work still to do; a done or superseded one is not long-term documentation (`ARCH.md` § A plan is not long-term documentation). Delete it; or if it holds a fact about the running system, migrate that to its permanent home (`ARCH.md`, `AGENTS-LOCAL.md`, the owning method, or `what-is-a-bug.md`) or to an open item, then delete. Genuinely-incomplete plans stay. Deleting shared `tests-local/` files needs the workspace lock; present the list for one go/veto rather than deleting silently.
+- **Retire shipped plans and specs.** Sweep `tests-local/plan-*.md`, `tests-local/spec-*.md`, and `temp/` for documents whose work has shipped or been superseded. A plan persists only while it describes work still to do; a done or superseded one is not long-term documentation (`ARCH.md` § A plan is not long-term documentation). A plan must not be skimmed and deleted while an unactioned section or a dangling ARCH reference survives. Before deleting any shared `tests-local/` plan, run this guard (classify and migrate lock-free; claim the workspace lock only for the actual deletion after approval):
+
+  1. **Classify every section.** Read the plan end-to-end and tag each section as exactly one of `actioned`, `running-system-fact`, or `work-to-do`.
+  2. **Migrate before deletion.** Move every `running-system-fact` to its permanent home (`ARCH.md`, `AGENTS-LOCAL.md`, the owning method, or `what-is-a-bug.md`) or to an open item. Turn every `work-to-do` into a Workbench item, a board ticket, or an update to an existing open item. `actioned` sections need no migration.
+  3. **Grep for dangling references.** Before and after migration, search for the plan basename (with and without `.md`) across `tests-local/`, `~/.local/bin/`, `ARCH.md`, `AGENTS-LOCAL.md`, and `tests-local/what-is-a-bug.md`. Repair any surviving link before deletion.
+  4. **Record the classification in the handover.** Add a `Plan retirement: <filename>` block to `temp/HANDOVER-<AGENT>.md` listing each section tag and where any migrated facts or items landed.
+  5. **Go/veto hard gate.** Present the classification, migration destinations, and grep result, then ask for an explicit `go`. Any other response, silence, or ambiguity is a veto: leave the plan in place and record the veto reason in the handover. Do not delete silently and do not skip the gate because the plan looks small or obvious.
+
+  Genuinely-incomplete plans stay in place.
 - **Flag open items needing an update.** For any open Workbench item whose state moved this session, note that its body or status needs refreshing.
 - **Archie and Aggie currency check.** As Archie (`ARCH.md`) and Aggie (`AGENTS-LOCAL.md`), confirm both are current given this session's changes; flag drift and fix it through step 3's doc update or a follow-up item.
 
