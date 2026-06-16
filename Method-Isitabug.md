@@ -116,7 +116,16 @@ reachability.
 ### Step 6: Classify if no match
 
 If no existing tracker captures the finding, classify on the spot using the
-5-bucket taxonomy from `method-bug-hunt-4-classify.md`:
+5-bucket taxonomy from `method-bug-hunt-4-classify.md`.
+
+**Guard trace for input-validation and invariant findings.** If the finding is
+about a missing input check, an assumed invariant, or a value that looks unsafe
+in isolation, trace the value to its consumer before choosing a bucket. A finding
+is not a defect if an existing guard already defends the value: a runtime
+consumer that validates or handles the input, a TypeScript type that prevents
+the bad value from reaching the consumer, or a test that pins the accepted
+behaviour. Record the guarding evidence and classify as **False positive**
+(outcome 1, modify rr). If no guard is found, classify on the spot.
 
 - **Bug** — reproducible user-facing failure, reachability passed → tentative
   **Bug**; proceed to Step 7.
@@ -127,8 +136,9 @@ If no existing tracker captures the finding, classify on the spot using the
 - **Refactor** — code-quality issue with no user-facing impact, or reachability
   failed → outcome (1) **Modify rr**. Add a new Refactor item.
 
-- **False positive** — not a problem on closer inspection, or reachability
-  failed → outcome (1) **Modify rr**. Add a brief False positive note.
+- **False positive** — not a problem on closer inspection, reachability failed,
+  or a guard defends the value → outcome (1) **Modify rr**. Add a brief False
+  positive note.
 
 - **Genuinely uncertain after one pass** → outcome (5) **Defer**.
 
