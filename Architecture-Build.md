@@ -43,7 +43,7 @@ See `Architecture-Scores` for the score-generation pipeline details (`buildScore
 
 ## CI/CD
 
-All CI automation lives in `.github/workflows/*.yml`, `.github/dependabot.yml`, and `.github/scripts/*.mjs`. Workflows run on `ubuntu-latest` and read the Node.js version from `.nvmrc`.
+All CI automation lives in `.github/workflows/*.yml` and `.github/dependabot.yml`. Workflows run on `ubuntu-latest` and read the Node.js version from `.nvmrc`.
 
 ### Workflow relationships
 
@@ -58,7 +58,7 @@ PR opened/synchronised ──→ Netlify native build + preview
 daily cron 02:00 UTC ──→ pwa-e2e.yml
 daily cron 02:29 UTC ──→ monitor-run.yml
 
-Dependabot patch PR ──→ dependabot-auto-merge.yml (after required checks pass)
+Dependabot patch PR ──→ .github/workflows/dependabot-auto-merge.yml (after required checks pass)
 ```
 
 ### `pwa-ci.yml`
@@ -77,7 +77,7 @@ LilyPond SVG regeneration workflow. Triggered on push/PR when `packages/scores/s
 
 ### Dependabot and auto-merge
 
-`.github/dependabot.yml` configures weekly grouped npm updates and monthly GitHub Actions updates. `.github/dependabot-auto-merge.yml` enables GitHub native auto-merge for Dependabot **patch** PRs once the `test` status check passes. Minor and major bumps remain open for manual review.
+`.github/dependabot.yml` configures weekly grouped npm updates and monthly GitHub Actions updates. `.github/workflows/dependabot-auto-merge.yml` enables GitHub native auto-merge for Dependabot **patch** PRs once the `test` status check passes. Minor and major bumps remain open for manual review.
 
 ### Resource monitoring
 

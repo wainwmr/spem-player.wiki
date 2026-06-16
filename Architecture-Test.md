@@ -12,8 +12,8 @@ Unit tests run in Vitest with jsdom. E2E tests run in Playwright with Chromium, 
 
 ## Files in scope
 
-- `packages/pwa/src/test/*.test.ts` (excluding `packages/pwa/src/test/integration/`) — Vitest unit tests (jsdom environment). Run via `npm run test:unit`.
-- `packages/pwa/src/test/integration/*.test.ts` — Subprocess-heavy Vitest integration tests (e.g. the `buildScores` pipeline). Run via `npm run test:integration`. Gated in CI by `dorny/paths-filter` on pull requests; see `doc/CI.md` § integration job for the canonical path list.
+- `packages/pwa/src/test/*.test.ts` — Vitest unit tests (jsdom environment). Run via `npm run test:unit`.
+- `packages/scores/test/buildScores.integration.test.ts` — Subprocess-heavy Vitest integration test for the `buildScores` pipeline. Run via `pnpm --filter @spem/scores test:integration`. Gated in CI by `dorny/paths-filter` on pull requests; see `doc/CI.md` § integration job for the canonical path list.
 - `packages/pwa/e2e/*.spec.ts` — Playwright end-to-end tests (real browser).
 - See `Architecture-Tooling` for test configuration details (packages/pwa/vite.config.ts, packages/pwa/playwright.config.ts).
 

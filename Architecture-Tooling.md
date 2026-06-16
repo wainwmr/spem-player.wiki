@@ -75,7 +75,7 @@ server: {
 
 ### Dev/preview ports
 
-Dev and preview ports are imported from `./worktree-ports.ts` so parallel worktrees do not collide. The offset is resolved from `SPEM_PORT_OFFSET` first, then from a `.worktree-offset` file. `playwright.config.ts` imports the same `PREVIEW_PORT` so the e2e harness polls the correct preview server.
+Dev and preview ports are imported from `packages/pwa/worktree-ports.ts` so parallel worktrees do not collide. The offset is resolved from `SPEM_PORT_OFFSET` first, then from a `.worktree-offset` file. `playwright.config.ts` imports the same `PREVIEW_PORT` so the e2e harness polls the correct preview server.
 
 ```typescript
 import { DEV_PORT, PREVIEW_PORT } from "./worktree-ports.ts";
