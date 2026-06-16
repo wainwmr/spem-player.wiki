@@ -35,16 +35,16 @@ dependency-update PRs, not part of our workflow.)
 Each card reads as **one progress state + two trust states (Vera, UI) + any flags**.
 A regular bedrock makes exceptions legible.
 
-- **Spine — `WSx`** (exactly one; the lifecycle, numbered):
-  - `WS0` raw ticket (Todo, not specified)
-  - `WS1` specified (Todo)
-  - `WS2` in work / pre-PR (branch, no open PR)
-  - `WS3` PR open (Review, or In Progress if being reworked)
-  - `WS4` merged
-  - `WS9` abandoned (closed not-planned / duplicate)
+- **Spine — `.WSx`** (exactly one; the lifecycle, numbered):
+  - `.WS0` raw ticket (Todo, not specified)
+  - `.WS1` specified (Todo)
+  - `.WS2` in work / pre-PR (branch, no open PR)
+  - `.WS3` PR open (Review, or In Progress if being reworked)
+  - `.WS4` merged
+  - `.WS9` abandoned (closed not-planned / duplicate)
   - The spine is a **script-computed projection of the real world** (column,
     branch, open PR, close reason) and is deliberately redundant with the column,
-    so a `WS2` sitting in the Review column visibly stands out as misplaced.
+    so a `.WS2` sitting in the Review column visibly stands out as misplaced.
 - **Trust — two enums** (each exactly one, from specify on; orthogonal):
   - **Vera** (code-review gate): `vera...` (gate owed, not yet run — not
     trustworthy), `vera skip` (deliberately not gated), `vera done` (gated and passed).
@@ -57,16 +57,16 @@ A regular bedrock makes exceptions legible.
 
 The cross-checks that catch the old bugs: `parked` requires **both** trust axes
 settled (`vera done`/`vera skip` and `UI done`/`UI skip`), so "parked before gating"
-is flagged (that was #598), and an open PR (`WS3`) cannot carry `vera...` or `UI...`
+is flagged (that was #598), and an open PR (`.WS3`) cannot carry `vera...` or `UI...`
 (a PR can't be open with a gate or a sign-off still owed).
 
 ## Key decisions, and why
 
-- **Numbered `WSx`, not descriptive words.** A regular ordinal run lets an
-  anomaly (`WS2` where you expect `WS1`) pop in a way a list of varied words
+- **Numbered `.WSx`, not descriptive words.** A regular ordinal run lets an
+  anomaly (`.WS2` where you expect `.WS1`) pop in a way a list of varied words
   cannot — and colour is already saturated on the board.
 - **The spine is redundant with the column on purpose.** The column records where
-  a card was left; the WSx records its re-derived actual state. In a healthy
+  a card was left; the .WSx records its re-derived actual state. In a healthy
   system they agree; the gap *is* the misplacement detector, and it sharpens as
   the system gets cleaner.
 - **Trust is a three-value enum, not a single flag.** A lone `vera` flag forces
@@ -91,8 +91,8 @@ is flagged (that was #598), and an open PR (`WS3`) cannot carry `vera...` or `UI
   makes the ordinal-anomaly cue work.
 - **`ready` exists because "work is done" has no other signal.** It distinguishes
   a finished, handed-off branch from one still being coded — the job the old
-  `to publish` did, which a bare `WS2` would lose.
-- **Computed vs decided.** `WSx`/`parked`/`rework!` are computed from the world,
+  `to publish` did, which a bare `.WS2` would lose.
+- **Computed vs decided.** `.WSx`/`parked`/`rework!` are computed from the world,
   so methods read the world (the open PR, the branch, the lock), never the label,
   and correct a stale label in passing — a wrong label never misroutes work.
   Trust and the holds are *decided* (no other signal), so methods act on them.
