@@ -55,9 +55,9 @@ After reading the target file(s), identify distinctive patterns:
 
 Run `grep -rn` for each distinctive pattern across the relevant source tree:
 
-- For test files: `src/test/`
-- For source files: `src/ts/`
-- For build scripts: `build/`
+- For test files: `packages/pwa/src/test/`, `packages/scores/test/`
+- For source files: `packages/pwa/src/`
+- For build scripts: `packages/scores/build/`
 - For group hunts: the group's file scope
 
 For any pattern found in 2+ files, grep the architecture docs:
