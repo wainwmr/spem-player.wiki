@@ -1,6 +1,6 @@
 <!-- authoritative: true -->
 <!-- canonical_source: wiki -->
-<!-- last_reviewed: 2026-06-11 -->
+<!-- last_reviewed: 2026-06-16 -->
 
 > [!CAUTION]
 > **Authoritative source.** This refactor report is maintained in the wiki. The agent reads this page directly. Edits here affect how the agent investigates and specifies tickets.
@@ -20,12 +20,12 @@
 ## Summary
 
 - Defects: 0
-- Tech Debt: 20
+- Tech Debt: 22
 - Investigations: 5
 - False Positives: 0
-- Dispositions: open 25, fixed 0, accepted 0, resolved 0
+- Dispositions: open 22, fixed 0, accepted 0, resolved 5
 - Bugs filed: 0
-- Audited: 2026-06-13
+- Audited: 2026-06-16
 
 ## 1. File-level summary
 
@@ -150,20 +150,27 @@ None identified.
 
 20. `getDuration` undefined-on-first-note branch is untested. When a note omits its duration before any `lastDuration` has been set (a `RelativeClause` whose first note carries no explicit duration), `getDuration` returns `undefined` and yields a `Note` with an `undefined` duration. The real `spem.ly` source always opens each block with an explicit duration, so the branch is latent, but it is uncovered by tests. Add a test that drives a leading durationless note and asserts the intended behaviour (throw, or inherit a defined default). Surfaced at the #170 Vera gate (around `lily.ts` lines 172-179), out of scope for #170. `open`
 
+21. `lastNote`/`lastDuration` closure state has no reset between `RelativeClause` blocks (`lily.ts:185-191`). Across the single production parse this is latent because every voice block in `spem.ly` opens with an explicit duration, but a source edit (or a test snippet) whose first note omits a duration would silently inherit the prior block's value. Fix: reset both to `undefined` at the top of the `RelativeClause` action, or scope them per block. ~2 lines; a "fix small things" candidate next time `lily.ts` is touched. (From Item #505, 2026-06-16; supersedes the false "resolved 2026-05-27" claim under Investigation 4 — the reset was never applied.) `open`
+
+22. `activeNotes` 1/16 quantization drops sub-eighth onsets (`lily.ts:354-364`). `step` is an eighth note; the second note of a sub-eighth pair starts off-grid and registers at no 1/16 position, so it never enters `activeNotes` and is invisible to `detectFalseRelations`. `spem.ly` has 17 such notes, one an editorial `\ficta bes`. A false-relation highlight could be missed (cosmetic). Fix shape: register off-grid onsets at their true position, or use a finer grid. Confirmation/guard: a coarse-vs-fine comparison test over `spem.ly`. (From Item #420, 2026-06-16.) `open`
+
 ## 8. Investigations
 
 1. **Does `semantics(result).parse()` on a failed Ohm.js match throw or produce garbage?** `open`
    The code logs parse failure on line 271 but continues to call `semantics(result).parse()` on line 274. Ohm.js documentation says semantics require a successful match. Verify whether this throws an exception or produces undefined behavior.
    **Resolved 2026-05-29:** False positive. The current code checks `result.failed()` and throws before reaching `semantics(result).parse()`. A probe confirmed that calling `semantics(match).parse()` on a failed Ohm.js match throws a `TypeError` ('cannot apply Semantics to [match failed]') rather than producing garbage. All call sites in the codebase are properly guarded.
+   **Verified 2026-06-16:** False Positive. Question 1 (is the finding real?): No. The throw-before-parse guard is still on `main` (`lily.ts:311-313`) and pinned by `lily.test.ts:94` ("processLilypond() throws on parse failure"). No defect. Item #502 closed.
    Item [#502](https://github.com/wainwright1000/spem-tools/issues/502) — (open — Todo) Investigate semantics(result).parse() behavior on failed Ohm.js match in lily.ts.
 
 2. **Are there fraction denominators in the LilyPond source being silently ignored?** `open`
    The `fraction` semantic action ignored the denominator (`return parseInt(a.sourceString)`). Fixed in PR [#346](https://github.com/wainwmr/spem-player/pull/346) for ticket [#321](https://github.com/wainwmr/spem-player/issues/321): the action now correctly handles fractional multipliers (parses `a4*3/4` as 0.75). No fractions with denominators were found in the current LilyPond source, so the latent bug was pre-emptive.
    **Resolved 2026-05-29:** False positive. The fix in PR #346 is in place — the `fraction` action divides numerator by denominator. A source-wide search confirmed no `*N/M` duration multipliers exist in the current `.ly` files; only integer multipliers (e.g., `R\breve*14`) are present. All 16 `lily.test.ts` cases pass.
+   **Verified 2026-06-16:** False Positive. Question 1 (is the finding real?): No. The `fraction` action still divides numerator by denominator (`lily.ts:237-244`). A fresh scan of `spem.ly` found 0 `*N/M` fractional multipliers (319 integer ones, e.g. `R\breve*14`, `r4*5`), so the denominator path is unexercised by the real source — the fix is pre-emptive. Item #503 closed.
    Item [#503](https://github.com/wainwright1000/spem-tools/issues/503) — (open — Todo) Investigate fraction denominator handling in lily.ts LilyPond parser.
 
 3. **Fraction fix regression: commit `05e3d0b` was reverted in `451ee0e`** `open`
    The fix for fraction denominator parsing (commit `05e3d0b`) was accidentally reverted when PR #175 was merged. Re-applied in PR [#346](https://github.com/wainwmr/spem-player/pull/346); regression guard added to `refactor-lily.test.ts.md`.
+   **Verified 2026-06-16:** confirmed in place. Question (regression guard present?): Yes. Two guard tests live in `lily.test.ts:59-69` (`3/4` -> 0.75 and `3` -> 3), and the parser divides numerator by denominator. Item #504 closed.
    - Item [#185](https://github.com/wainwright1000/spem-tools/issues/185) - (closed — completed) Fraction denominator fix (05e3d0b) was reverted in PR #175 (Spem, Todo)
 
    Item [#504](https://github.com/wainwright1000/spem-tools/issues/504) — (open — Todo) Verify fraction denominator fix regression guard in lily.ts.
@@ -171,10 +178,12 @@ None identified.
 4. **`lastNote` and `lastDuration` closure state leaks across parses on the reused semantics object.** `open`
    Probe confirmed: parsing `c1 d2` then `e` on the same semantics object causes the second note to inherit duration `2`. The actual `spem.ly` source does not trigger this because every `RelativeClause` block starts with an explicit duration, but the parser has hidden mutable state that could silently mis-parse if the source is edited or if custom snippets are used in tests.
    **Resolved 2026-05-27:** Refactor. Reset `lastNote` and `lastDuration` to `undefined` at the top of each `RelativeClause` semantic action. Item [#55](https://github.com/wainwright1000/spem-tools/issues/55).
+   **CORRECTION 2026-06-16:** the line above describes the *recommended* fix, not work that landed. The reset was **never applied to `main`** — `git grep` finds no reset, and `lily.ts:185-191` (the `RelativeClause` action) has none. Item #55 was closed "completed" with an empty Result field while the code change never merged. Question 1 (real?): Yes — the hidden mutable closure state has no reset. Question 2 (broken on a reachable path?): No — production runs a single `processLilypond` parse, and all 40 voice blocks in `spem.ly` open with an explicit duration, so cross-voice inheritance never fires (the probe's two-separate-parses scenario is not reachable in production). Bucket: **Tech Debt (rr-only)** — latent. Remains an open refactor item below (reset, or block-scope `lastNote`/`lastDuration`); not board-ticketed. Item #505 closed.
    Item [#505](https://github.com/wainwright1000/spem-tools/issues/505) — (open — Todo) Investigate lastNote and lastDuration closure state in lily.ts.
 
 5. **activeNotes quantization edge case in `detectFalseRelations`.** `open`
    `processLilypond` quantizes note positions to 1/16-bar steps (`step = 0.0625`) when populating `activeNotes`. Notes shorter than one step, or notes whose start/end fall between step boundaries, may be represented inaccurately. Verify whether this affects false-relation detection for the actual score.
+   **Resolved 2026-06-16:** Tech Debt (rr-only). Question 1 (real?): Yes. Question 2 (broken on a reachable path?): not demonstrated. `step` is 8 sfths (an eighth note). The grammar has no tuplets, but `spem.ly` has 17 sub-eighth notes (13x 16th, 4x 32nd). The second note of a sub-eighth pair starts off-grid and registers at **no** 1/16 position (`startIdx === endIdx` at `lily.ts:354-356` -> empty loop), so it is invisible to `detectFalseRelations`; one such note is an editorial `\ficta bes` (`spem.ly` line ~1237). A missed false-relation highlight is therefore possible but unproven on the real score; the worst case is cosmetic (no harm-floor). Action: refactor item below. The confirmation step — which would also be the regression guard — is a coarse-vs-fine quantization comparison test over `spem.ly`; escalate to a board Bug (Area Score) only if it confirms a concrete miss. Item #420 closed.
    Item [#420](https://github.com/wainwright1000/spem-tools/issues/420) — (open — Todo) Investigate activeNotes quantization edge case in lily.ts detectFalseRelations.
 
 ## Known / Yeah-We-Know
