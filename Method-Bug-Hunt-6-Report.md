@@ -188,6 +188,12 @@ stored on the line (ARCH § State lives in the world):
   to the Resolved tail it is resolved.
 - An **Investigation** is tracked by its Workbench item.
 
+When recording a resolution in the `## Resolved` tail or in place (for example,
+"Resolved: fixed in PR #N" or "re-applied in PR #N"), cite the `main`-evidence
+that proves the change is live. If the PR is not merged, the work is
+designed-not-merged: record the true state, do not claim "fixed". See
+`ARCH.md` § A completion claim carries its evidence.
+
 Do not add the old `open` / `fixed` / `accepted:` / `resolved` tags to a new
 entry; they are retired (see `tests-local/what-is-a-bug.md`).
 

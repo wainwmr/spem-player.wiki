@@ -96,6 +96,16 @@ Verify reality instead: the branch exists, the tests are green, the working
 tree is clean, the label is set. Reality checks are stateless and catch
 genuine skips.
 
+### A completion claim carries its evidence
+
+Recording a finding as Resolved/Fixed/done, or closing an item as completed,
+requires citing what you checked against `main` (a grep, a `file:line`, a
+merged PR), not just the outcome. If you cannot cite evidence the change is
+live, you have not verified it: record the true state (designed-not-merged,
+half-done) instead of claiming done. The evidence is the deliverable, as the
+action is under "Dispose, don't assess". This is "Verify reality, not
+paperwork" applied at record-time.
+
 ### Review a wide-blast-radius plan with a second agent
 
 The author of a plan is blind to its own gaps: the file it did not grep, the

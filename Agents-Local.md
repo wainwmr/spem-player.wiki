@@ -875,6 +875,14 @@ When an agent discovers a related finding during specification, investigation, o
 
 The agent must not write "a separate ticket should cover X" or equivalent breadcrumb constructions. A sentence is not an action. If the agent cannot decide the disposition, it must ask the user explicitly; silence is not consent.
 
+### Closing-comment convention
+
+When closing a Workbench item or recording a resolution as completed, the
+closing comment cites the `main`-evidence checked (a grep, a `file:line`, a
+merged PR). Do not close an item as "completed" when the work is only
+designed-not-merged or half-done; record the true state instead. The evidence
+is the deliverable: see `ARCH.md` § A completion claim carries its evidence.
+
 ### Potentially controversial decisions (PCDs)
 
 When a method asks you to report PCDs, add a short **Potentially controversial
