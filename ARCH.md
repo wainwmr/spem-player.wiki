@@ -305,13 +305,14 @@ The local tooling has two organising axes. **Functional groups** (vertical) foll
   distinct string from a shared worktree, is retired, #430.) See `~/.local/share/agents/capabilities.json` for the
   per-agent capability matrix. Each worktree is isolated; each agent
   rests detached at `origin/main` between methods (boot repoints it). Coordination is via the
-  workspace lock and the method files. TELE is already live
-  handling the channel ahead of the full restructure (see
-  `tests-local/plan-worktree-restructure.md` P8c). TELE carries one
-  piece of agent-specific tooling, **blackout detection**: on boot it
-  warns when a laptop sleep/wake gap may have flushed Telegram's
-  24-hour message queue on reconnect. The mechanism, the as-yet-unwired
-  boot read-back, and the cutover auto-memory question live in the plan.
+  workspace lock and the method files. TELE runs the Telegram channel
+  from `spem-tele` outside VS Code. TELE carries one piece of
+  agent-specific tooling, **blackout detection**: a `UserPromptSubmit`
+  hook, `~/.local/bin/tele-track-last-seen.py`, records the latest
+  inbound Telegram `ts` and wall-clock time to
+  `~/.claude/channels/telegram/last_seen.json`, so boot can warn when a
+  laptop sleep/wake gap may have flushed Telegram's 24-hour update queue
+  on reconnect. The boot read-back is not yet wired.
 
 - **Locking** — `lock.py`, `spem-lock.json`, `spem-lock.json.filelock`. Lock-discipline rules surface in nearly every mutating method. See § Locking Mechanism.
 - **GitHub CLI** — `_gh_runner.py`, `gh_project_helper.py`, `gh_safe_post.py`, `perseus.py`, `gh_queue.py`. Consumed by ticket, specify, work, publish, redo-pr, item, mark, ticket-status, branch-tidy, board_stats. See § GitHub CLI Subsystem.
@@ -1102,7 +1103,10 @@ sub-second polling overlap.
 - `agent_lock` — active lock record (`agent`, `branch`, `method`, `step`,
   `method_steps` — the parsed `## Steps` list cached for the T18 gate) while
   held; absent when free. It carries no timestamp or PID, so a holder that
-  ends without `release()` leaves no staleness signal (Item #343).
+  ends without `release()` leaves no staleness signal (Item #343). The
+  holder's own next boot detects a self-held lock via `lock.py status`
+  and releases it before proceeding; this is the recovery path for a
+  lock carried across compaction or crash.
 
 - `queue` — array of waiters, FIFO order (head at index 0). Each entry
   has `agent`, `method`, `step`, and `since` (ISO timestamp). Empty or
