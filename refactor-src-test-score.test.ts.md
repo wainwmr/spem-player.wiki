@@ -12,7 +12,7 @@
 - Tech Debt: 4
 - Investigations: 2
 - False Positives: 0
-- Dispositions: open 5, fixed 0, accepted 0, resolved 1
+- Dispositions: open 4, fixed 0, accepted 0, resolved 2
 - Bugs filed: 0
 - Audited: 2026-06-13
 
@@ -103,7 +103,9 @@ None identified.
 
 ## 8. Investigations
 
-- Item [#493](https://github.com/wainwright1000/spem-tools/issues/493) — (Todo) Investigate fixtureScore fallback masking invalid score-type handling. `open`
+- Item [#493](https://github.com/wainwright1000/spem-tools/issues/493) — Investigate fixtureScore fallback masking invalid score-type handling. `resolved`
+
+  **Resolved 2026-06-16:** Tech Debt (refactor-report only). Question 2 (broken?): No. Production is safe: `setScoreType` (MusicScore.ts:466) clamps an unknown type to `config.scores[0]` ("modern") before loading, so an invalid `score-type` loads modern and fires `music-score-loaded`; the stale-SVG, no-event failure the item describes is what production would do without this clamp, which is present and works. The test weakness is real, though: the "Changing score type to a bad one works" test (lines 287 to 308) sets `score-type="frog"` and only asserts the event fires and an SVG exists, so it would pass even if the clamp regressed, because `makeFixtureSvg` (fixtureScore.ts:33) independently falls back to "modern" for any unknown type. The fixture, not the verified production clamp, makes the test green. This is weak coverage, not a broken test (suite passes) or a production defect. Disposition: refactor report only, no ticket, ride under [#595](https://github.com/wainwmr/spem-player/issues/595), matching the #608/#609 weak-test precedent in this report. The strengthening (already noted in section 4 "Should test") is to assert the clamp directly, for example `expect(elem.scoreType).toBe("modern")` after setting a bad type, so the test exercises the production path rather than the fixture fallback.
 - Item [#494](https://github.com/wainwright1000/spem-tools/issues/494) — Investigate uncovered MusicScore.ts defensive branches in score.test.ts. `resolved`
 
   **Resolved 2026-06-16:** Tech Debt (refactor-report only). Question 2 (broken?): No. All three branches are real and uncovered, but each guards against input the application never generates in normal use and degrades gracefully without throwing. `clusters.length !== 5` (line 435) warns and hides the highlight when an SVG lacks exactly five staff clusters; `!cluster` (line 444) hides the highlight when the part index is out of range; the missing-grandparent check in `getBars()` (line 515) returns 0 for a numeric `tspan` outside the expected `g > text > tspan` nesting, and that 0 is filtered out (`bar > 6`), leaving the bars array usable. Reachability: the keyboard `switch` (index.ts:329) guarantees `setPart` receives 0 to 4, and app-generated URLs and positions are valid, so in normal use `voicePart` is `"all"` or 0 to 4; past the `clusters.length === 5` gate `clusters[0..4]` always exist, so line 444 is reachable only via a hand-edited `?part=N` URL (not normal use), where it is load-bearing because it prevents the following `cluster.minY` access from throwing. Disposition: refactor report only, no ticket. Adding fixtures to pin these is optional, low-value defensive coverage (near-zero harm removed) and would be a separate `work` task, not part of this read-only investigation. Related observation: `setPart` (index.ts:135) does not clamp its argument the way `setChoir` and `setBar` do; the behaviour is still defended (line 444 does the clamp's job at the consumer), so this is a consistency nit, not a defect.
