@@ -806,9 +806,30 @@ PR process. The following sections are local agent-specific additions.
 
 The agent performs status transitions at the following points:
 
-- `work` moves an item from Todo (with `specified` label) to In Progress.
+- `work` moves an item from Todo (`.WS1`, formerly the `specified` label) to
+  In Progress, painting the `.WS2` spine at branch creation.
 - Publishing a PR moves an item from In Progress to Review.
 - Mark's merge of the PR to `main` moves an item to Done.
+
+#### Wait-state label model
+
+The board carries three orthogonal label families (full model and allowed-state
+table in `tests-local/spec-wait-states.md`; `scripts/ws.py` computes and audits
+them):
+
+- **Spine** — exactly one `.WSx` (`.WS0`/`.WS1`/`.WS2`/`.WS3`/`.WS4`/`.WS9`), a
+  *computed* projection of ground truth (column / branch / open PR / close-reason).
+- **Trust** — two *decided* enums: Vera (`vera...`/`vera skip`/`vera done`) and UI
+  (`UI...`/`UI done`/`UI skip`), both set at `specify`.
+- **Flags** — `ready`, `parked`, `rework!`, plus the unchanged holds (`stop!`,
+  `question`, `expensive`, `needs-triage`).
+
+The load-bearing rule: the spine and the computed flags are observe-only -- methods
+read ground truth (the branch, the open PR, the lock) and correct the spine in
+passing, never branching on it. **Trust is load-bearing**: it has no other durable
+signal, so `publish` obeys the trust labels (gate on `vera...`, pause for sign-off
+on `UI...`) and never re-decides. `ws set` and `ws audit --fix-computed` paint only
+the spine, never trust.
 
 ### The `stop!` hold signal
 
@@ -1545,12 +1566,12 @@ should surface the relevant rule if the user is about to violate it.
    `agent_lock` for the walkthrough and write, with the same
    yield-between-rounds pattern as create-copilot.
 
-4. **Do not remove the `Vera` label from a ticket.** It is permanent.
-   It is set once during `publish` (in the Vera decision) and signals
-   that every future rework cycle on this ticket requires
-   Vera sign-off before publish. The label is never cleared — only
-   `VERA-NNN.md` (the session checklist) is deleted when the gate
-   passes.
+4. **Obey the Vera trust label; do not re-decide it.** The Vera decision is
+   made at `specify` (`vera...` = a gate is owed, `vera skip` = deliberately
+   not gated). `publish` reads it and obeys: gate on `vera...`, skip on
+   `vera skip` / `vera done`. The gate flips `vera...` -> `vera done` on a
+   clean pass; `rework!` resets `vera done` -> `vera...` (a reworked diff is
+   re-gated), leaving `vera skip` untouched. Nothing about it is permanent.
 
 5. **The autonomous park-sweep may be unparking.** The switch
    (`~/.tele-sweep-on`; Argus + TELE, see `tests-local/ARCH.md`
@@ -1704,9 +1725,9 @@ the records written on release.
 publish <branch-name>
 ```
 
-Open a PR for a branch already pushed to origin: run the Vera
-decision and gate when warranted (the `Vera` label, once set, makes
-the gate mandatory on every future cycle), then run the conflict gate
+Open a PR for a branch already pushed to origin: run the Vera gate
+when the `vera...` trust label is owed (the decision is made at `specify`,
+not here), then run the conflict gate
 (trial merge against each open Review PR). The conflict gate's
 outcome routes to either `publish-merge` (no conflict — open the PR)
 or `publish-park` (conflict — push to fork, park the branch). See

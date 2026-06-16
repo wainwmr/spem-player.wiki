@@ -87,7 +87,7 @@ Re-derive, never accept the handback's claims:
   `git log --oneline` — safe from your own worktree against the shared repo).
 - Board status and assignee (`op.py perseus` board scope, **not** the REST
   issue, for status).
-- PR opened? Where (origin vs fork)? Any `stop!` / `pr park` labels?
+- PR opened? Where (origin vs fork)? Any `stop!` / `parked` (or legacy `pr park`) labels?
 - A claim in the handback that the world contradicts is a finding in itself.
 
 ### 4. Assess across the six lenses

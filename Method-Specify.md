@@ -125,10 +125,10 @@ python ~/.local/bin/lock.py update <AGENT> --method specify --step "1 Verify tic
 
 ### 2. Determine spec vs re-spec
 
-**Warning:** A specification can live in the issue body, not just in comments or labels. Do not assume a ticket lacks a specification just because the `specified` label is absent. Read the body. If it contains Description, Recommended fix, Test plan, or Notes sections with technical detail, it is already specified.
+**Warning:** A specification can live in the issue body, not just in comments or labels. Do not assume a ticket lacks a specification just because the `.WS1` (or legacy `specified`) label is absent. Read the body. If it contains Description, Recommended fix, Test plan, or Notes sections with technical detail, it is already specified.
 
-- If the issue body contains a specification (Description, Recommended fix, Test plan, or Notes with technical detail), or the ticket has the `specified` label, or a specification exists in a comment, treat as **re-specification**. Read the existing specification. The agent will later post a delta comment showing only what is new, corrected, or withdrawn.
-- Only if the body is empty or contains only a title with no technical detail, and no `specified` label or specification exists elsewhere, treat as **specification**.
+- If the issue body contains a specification (Description, Recommended fix, Test plan, or Notes with technical detail), or the ticket has the `.WS1` label (or the legacy `specified`), or a specification exists in a comment, treat as **re-specification**. Read the existing specification. The agent will later post a delta comment showing only what is new, corrected, or withdrawn.
+- Only if the body is empty or contains only a title with no technical detail, and no `.WS1`/`specified` label or specification exists elsewhere, treat as **specification**.
 
 #### Verification gate
 
@@ -294,25 +294,52 @@ repost unchanged sections.
 python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "7 Consult Bob" --to-step "8 Write spec"
 ```
 
-### 9. Apply the `specified` label
+### 9. Set the wait-state and trust labels
 
-Run `gh issue edit <number> --add-label specified`.
+Paint the `.WS1` spine label and the two trust labels. The **Vera decision**
+and the **UI decision** are made here; they used to live in `publish`, but both
+are decided at specify now and `publish` only reads them and obeys.
 
-If the issue currently has the `needs-triage` label (form-created), remove it
-and add the `gh` label in the same call:
+**Vera decision (code-review gate).** Choose `vera...` (a gate is owed) or
+`vera skip` (deliberately not gated). **Default: `vera...`.** Vera has caught
+critical defects on changes every heuristic said to skip, and the gate costs
+about five minutes against an unbounded latent-defect cost. Choose `vera skip`
+only when the change will be a pure docs / comment / formatting edit (no
+executable code touched), a single-line value tweak (a config constant or CSS
+variable, with no logic change, no new dependency, no new exported surface), or
+a mechanical IDE / `git mv` rename with no semantic edit. In every other case
+choose `vera...`; the indicators that push hardest toward it are Area
+UI/Canvas/Controls/Audio, higher Difficulty, new user-facing behaviour, and
+async or error-handling code.
+
+**UI decision (human visual sign-off).** Independent of the Vera decision: a
+ticket can be `vera skip` with `UI...` (trivial code, visible change), or
+`vera...` with `UI skip` (gnarly logic, nothing visible). Choose `UI...` (a sign-off is owed)
+when the change alters what a user sees or hears (Area UI/Score/Canvas/Controls/
+Audio, or any new or changed visual or playback behaviour). Choose `UI skip`
+when nothing user-visible changes.
+
+**Paint the labels.** One edit sets `.WS1`, the chosen Vera label, and the
+chosen UI label. If step 1 showed the ticket carrying `.WS0`, also remove it
+(keep exactly one spine label); if it carries `needs-triage` (form-created),
+remove that and add `gh` in the same call:
 
 ```console
-gh issue edit <number> --add-label specified --remove-label needs-triage --add-label gh
+gh issue edit <number> --repo wainwmr/spem-player \
+  --add-label ".WS1" --add-label "<vera... | vera skip>" --add-label "<UI... | UI skip>"
 ```
 
-Do **not** change the board status. The ticket stays in whatever status
-it was in — Todo, In Progress, or Review — because `specify` can be
-invoked on a ticket whose work has already begun (e.g. a ticket that was
-worked without a spec, or a spec being revised mid-PR after Mark's
-feedback).
+`specify` writes the new labels only; it does not set the retired `specified`
+label. A ticket still carrying `specified` from before the P3 wiring is
+recognised as `.WS1` until the P4 migration (#553) repaints it.
+
+Do **not** change the board status. The ticket stays in whatever status it was
+in (Todo, In Progress, or Review), because `specify` can be invoked on a ticket
+whose work has already begun (e.g. a ticket worked without a spec, or a spec
+revised mid-PR after Mark's feedback).
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "8 Write spec" --to-step "9 Apply label"
+python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "8 Write spec" --to-step "9 Set wait-state and trust labels"
 ```
 
 ### 10. Architecture knowledge capture
@@ -327,7 +354,7 @@ Only invoke `method-sub-update-architecture.md` for knowledge that describes the
 If no, record "No architecture update needed" and proceed.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "9 Apply label" --to-step "10 Architecture capture"
+python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "9 Set wait-state and trust labels" --to-step "10 Architecture capture"
 ```
 
 ### 11. Post-mortem and item capture

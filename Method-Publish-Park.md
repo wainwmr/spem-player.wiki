@@ -3,8 +3,8 @@ publish-park
 ```
 
 Continuation of `method-publish.md` on the conflict path. Pushes the
-candidate branch to fork, sets the `pr park` label, files a Workbench
-item naming the blocking PR, then closes out with the Repoint and Retrospective
+candidate branch to fork, sets the `parked` and `ready` labels, files a
+Workbench item naming the blocking PR, then closes out with the Repoint and Retrospective
 steps.
 
 Entry preconditions: lock FREE, workspace at its detached rest point (per publish step 7's
@@ -18,7 +18,7 @@ gate checks). The entry step (7b) uses the **re-init form** (`--step "7b Park on
 conflict"`, no `--from-step`/`--to-step`) because it crosses the method boundary
 from `publish` step 7. The one shared-state step is **7b, the push to fork**:
 claim the lock at its start, check the claim's exit code before the push, push,
-release, then checkpoint. The `pr park` label and Workbench item (still step 7b)
+release, then checkpoint. The `parked` label and Workbench item (still step 7b)
 and the return-to-home checkout (step 11) are item-scoped or local — lockless. On
 a FATAL (exit 3/4), stop and reconcile; on a failed step, do not checkpoint —
 re-run it.
@@ -47,11 +47,16 @@ re-run it.
   `git push` names the branch explicitly; no checkout needed. The
   workspace stays at its detached rest point.
 
-- Add the `pr park` label to the candidate's ticket:
-  `gh issue edit <NNN> --add-label "pr park" --repo wainwmr/spem-player`.
-- If a non-Vera-capable `publish` hand-off left a `to publish` label, remove it (the item
-  is parked now, not awaiting publish):
-  `gh issue edit <NNN> --remove-label "to publish" --repo wainwmr/spem-player`.
+- **Verify both gates are settled before parking.** Read the ticket's trust
+  labels. Parking requires the Vera gate and the UI sign-off both settled
+  (`vera done`/`vera skip` and `UI done`/`UI skip`), so the parked branch is
+  safe to auto-unpark with no human step owed. If `vera...` or `UI...` is still
+  owed, stop and report: the gates run in `publish` steps 3-4 before the
+  conflict gate, so an owed gate here is the #598 mongrel, not a normal state.
+- Set `parked` and `ready` on the candidate's ticket (parked work is complete
+  and queue-held, so it carries both):
+  `gh issue edit <NNN> --add-label "parked" --add-label "ready" --repo wainwmr/spem-player`.
+  Remove any legacy `pr park` / `to publish` it still carries (superseded).
 - Create a Workbench item (subtype=pr) naming the park reason — either
   `PR ready: <branch> (#NNN) — conflict with PR #<R_num>` (conflict gate) or
   `PR ready: <branch> (#NNN) — Review WIP limit reached (<count> >= <limit>)`
@@ -61,7 +66,7 @@ re-run it.
   park arms the switch; TELE actions it when up, and `sweep_parked.py`
   removes the switch itself once the park fully drains.
 
-The `pr park` label and the Workbench item are item-scoped — no lock. Checkpoint
+The `parked` label and the Workbench item are item-scoped — no lock. Checkpoint
 the completed step (re-init entry — 7b is this method's first step):
 
 ```console

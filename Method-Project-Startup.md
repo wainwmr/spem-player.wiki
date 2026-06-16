@@ -116,6 +116,24 @@ on `origin/main` since its `Verified against` SHA. This pass is read-only;
 surface a non-empty result in the step 5 briefing as an archidoc-reconcile
 action.
 
+#### Wait-state spine audit
+
+Bring the board's wait-state spine in line with ground truth:
+
+```console
+python scripts/ws.py audit --fix-computed
+```
+
+`--fix-computed` repaints the computed `.WS2`-`.WS9` spine labels to match the
+column / branch / open-PR / close-reason; in particular it paints `.WS4`
+(completed) or `.WS9` (not_planned / duplicate) on newly-closed tickets from the
+native close-reason. It never invents trust and never moves columns, so any
+trust or flag anomalies it reports are for the briefing, not auto-fixed. This
+step is **mutating** (it repaints labels), so treat it like the
+`--update-status` / `--rerank` pre-steps: run it when the startup is allowed to
+mutate the board, not on a strictly read-only boot. Surface any anomalies in the
+step 5 briefing.
+
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method project-startup --step "1 Gather"
 ```

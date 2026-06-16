@@ -174,7 +174,7 @@ now rather than waiting for the next edge (TELE may have been down when the edge
 fired).
 
 **Turn off.** Normally automatic: `publish-merge` removes the switch when it
-unparks the last parked ticket (no `pr park` tickets remain). A *stopped* parked
+unparks the last parked ticket (no `parked`/`pr park` tickets remain). A *stopped* parked
 ticket still counts, so the switch stays on while one waits (its hold may be
 lifted later, and the ticket would then want actioning). To force it off by hand:
 

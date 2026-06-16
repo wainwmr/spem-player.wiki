@@ -155,6 +155,17 @@ git checkout -b <branch> origin/main
 Use the branch name agreed in step 4. The branch ref is uniquely named, so
 creating it collides with no peer — no lock needed.
 
+Set the wait-state spine to `.WS2` now the branch exists (an item-scoped label
+edit, no lock):
+
+```console
+python scripts/ws.py set <NNN>
+```
+
+`ws set` recomputes from ground truth — a branch with no open PR is `.WS2` —
+and clears any prior spine label. Keep keying `work`'s own logic on real state
+(the branch, the open PR, the lock), never on the label.
+
 You are now on `origin/main`'s code, which may carry a newer `package-lock.json`
 than your last install in this worktree (Mark's dependency merges —
 `report`/`consequences` flag these). If it changed, sync `node_modules` before
@@ -343,16 +354,16 @@ Record the final checkpoint:
 python ~/.local/bin/lock.py update <AGENT> --method work --from-step "14 Bug-hunt opportunity" --to-step "15 Publish hand-off"
 ```
 
-Then hand to `method-publish.md`, **regardless of your Vera capability**.
-`publish` owns the Vera decision and the capability hand-off: it opens the PR,
-runs the Vera gate if the decision warrants it, prepares the documentation
-updates, and moves the board item to Review. Every agent runs publish's Vera
-decision; none skips it.
+Then hand to `method-publish.md`, **regardless of your Vera capability**. The
+Vera decision was made at `specify` (the trust label); `publish` reads it and
+owns the capability hand-off: it opens the PR, runs the Vera gate if `vera...`
+is owed, prepares the documentation updates, and moves the board item to
+Review.
 
-If you are not Vera-capable and the decision warrants the gate, `publish`
-step 3 makes a clean hand-off — it sets the `Vera` and `to publish` labels,
-pushes the branch, and leaves the ticket In Progress for a Vera-capable agent
-to take via `resume <NNN>` -> `publish`. That is a normal terminal outcome,
-not a failure: your branch and commits are safe, and the decision has been
-made. If the decision does not warrant the gate, `publish` completes the PR
-itself — Vera capability is needed only to run the gate, not to publish.
+If `vera...` is owed and you are not Vera-capable, `publish` step 3 makes a
+clean hand-off: it sets the `ready` label, pushes the branch, and leaves the
+ticket In Progress for a Vera-capable agent to take via `resume <NNN>` ->
+`publish`. That is a normal terminal outcome, not a failure: your branch and
+commits are safe, and the gate is simply owed to a capable agent. If the trust
+label is `vera skip` or `vera done`, `publish` completes the PR itself; Vera
+capability is needed only to run the gate, not to publish.

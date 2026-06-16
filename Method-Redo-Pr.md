@@ -68,6 +68,14 @@ Assess each point of Mark's feedback against project conventions, TDD, and the
 existing code: valid (a real defect or gap), debatable (plausible but you
 disagree — frame the disagreement as a question), or wrong (note why).
 
+**Mark the rework on the board.** Mark bounced the PR, so the ball is in our
+court: set `rework!` (the ticket is `.WS3`, an open PR) and reset the trust
+gates the reworked diff must re-clear. Concretely: add `rework!`; if
+`vera done` is set, replace it with `vera...`; if `UI done` is set, replace it
+with `UI...`. Leave `vera skip` and `UI skip` exactly as they are (a deliberate
+skip stays skipped through rework). `publish-merge` clears `rework!` when it
+re-publishes the PR.
+
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "2 Gather PR information" --to-step "3 Evaluate each point"
 ```
@@ -223,5 +231,5 @@ python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "6e Comm
 ```
 
 Hand to `method-publish.md`. It detects redo-pr mode, runs the Vera gate if
-the `Vera` label is set, updates the PR, posts the review-response comment,
+the `vera...` trust label is owed, updates the PR, posts the review-response comment,
 and repoints to the detached rest point.

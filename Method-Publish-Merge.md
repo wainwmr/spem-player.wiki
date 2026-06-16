@@ -79,25 +79,31 @@ python ~/.local/bin/lock.py update <AGENT> --method publish-merge --from-step "8
 Set the ticket's Status from In Progress to Review. The board move is
 item-scoped (no lock, per `work` step 7's precedent).
 
-Then clear any deferral the ticket carried, now the PR is open. Both actions
-below were previously split across steps and easy to skip, so do them here as
-one explicit block:
+Then bring the labels in line, now the PR is open. Do these as one explicit
+block (previously split across steps and easy to skip):
 
-- **Remove the deferral label** if present: `pr park` (from a park) or `to
-  publish` (from a non-Vera-capable `work` hand-off).
-  `gh issue edit <NNN> --repo wainwmr/spem-player --remove-label "pr park" --remove-label "to publish"`
-  (drop whichever flag's label is absent if `gh` objects).
-- **Close the park Workbench item** if the ticket was parked (had `pr park`):
-  find the `PR ready: <branch> (#NNN)` item and run
+- **Set the spine to `.WS3`.** `python scripts/ws.py set <NNN>` recomputes from
+  ground truth (an open PR now exists) and repaints the spine, clearing the
+  prior `.WS2`.
+- **Remove the deferral flags** that are present: `parked` (from a park) and
+  `ready` (from a non-Vera-capable `work` hand-off), plus `rework!` if this was
+  a redo-pr re-publish (the reworked PR is back in Review). Recognise the legacy
+  names too (`pr park`, `to publish`); remove only the ones actually on the
+  ticket so `gh` does not object:
+  `gh issue edit <NNN> --repo wainwmr/spem-player --remove-label "parked" --remove-label "ready" --remove-label "rework!"`
+  (add `--remove-label "pr park"` / `--remove-label "to publish"` for any legacy
+  label still present).
+- **Close the park Workbench item** if the ticket was parked (had `parked` or the
+  legacy `pr park`): find the `PR ready: <branch> (#NNN)` item and run
   `python scripts/workbench.py close <ITEM-NNN>`. Its job is done now the ticket
   is in Review, the same close `publish-queue` step 8 does for a swept park.
   Skip if there is none.
 - **Turn the autonomous sweep off if the park is now empty** (only if the ticket
-  was parked, i.e. had `pr park`): `python scripts/sweep_switch.py`. It removes
-  `~/.tele-sweep-on` when no `pr park` tickets remain on the board; a `stop!`-held
-  parked ticket still counts, so it stays on for those. Local, no lock. This is
-  the off-half of the pair: `publish-park` arms the switch on a park, this
-  disarms it when the last parked ticket clears.
+  was parked): `python scripts/sweep_switch.py`. It removes `~/.tele-sweep-on`
+  when no parked tickets remain on the board; a `stop!`-held parked ticket still
+  counts, so it stays on for those. Local, no lock. This is the off-half of the
+  pair: `publish-park` arms the switch on a park, this disarms it when the last
+  parked ticket clears.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method publish-merge --from-step "9 Verify the PR" --to-step "10 Move the board item"

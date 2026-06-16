@@ -20,7 +20,7 @@ Report the current state of Mark's board.
 3. Unspecified tickets.
 
    - List Todo tickets that are not assigned to Mark and do not have the
-     `specified` label.
+     `.WS1` (or legacy `specified`) label.
    - These need specification before work can start.
    - Report count and titles.
 

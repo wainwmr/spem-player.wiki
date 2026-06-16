@@ -1257,7 +1257,7 @@ separate step); it does not infer them at creation.
 **Specify** (`method-specify.md`) — reads the ticket and relevant codebase
 context (refactor reports, architecture pages), writes a full specification
 to the issue body, and consults Bob on testing approach and scope. Leaves the
-ticket in Todo with the `specified` label.
+ticket in Todo with the `.WS1` spine label plus the Vera and UI trust labels.
 
 **Bug Hunt** (`method-bug-hunt.md`) — see [Bug Hunt System](#bug-hunt-system)
 below.
@@ -1268,17 +1268,17 @@ implements it test-first: write failing tests, write the code, commit. It
 board move is item-scoped, and the edits, tests, and commit are local, so work
 touches nothing that needs locking; the one lock-requiring mutation (the push)
 lives in publish, and each step ends with a lockless T18 checkpoint. It has no
-Vera step — Vera is decided and run entirely in publish. Work ends with a
+Vera step — the Vera decision is made at `specify`, the gate runs in publish. Work ends with a
 bug-hunt-opportunity assessment, then hands to publish.
 
 **Publish** (`method-publish.md`) — the keystone of the workflow. Twelve
 steps: detect mode (an open PR for the branch means redo-pr mode, none means
-work mode); verify entry state; the Vera decision and gate; UI sign-off;
+work mode); verify entry state; the Vera gate (decision now at `specify`); UI sign-off;
 prepare the post-merge documentation update; push; the conflict gate (trial
 merge against each open Review PR); open
 or update the PR; move the board item to Review; retrospective. Publish owns
-both the Vera decision and the gate, and claims the lock only around its own
-mutations.
+the Vera gate (the decision moved to `specify`), and claims the lock only around
+its own mutations.
 
 **Redo PR** (`method-redo-pr.md`) — reworks a PR after Mark requests changes,
 signalled by a `CHANGES_REQUESTED` review or a comment. Seven steps:
@@ -1314,12 +1314,14 @@ the new fingerprint there. The planned in-housing (a repo-owned copy under
 is specified in #195 too; this section will describe that model once it lands.
 Until then the gate uses the upstream plugin unmodified.
 
-**Decision and label.** Publish step 3 decides whether to invoke Vera. If it
-does, it sets the `Vera` label on the ticket. The label is permanent: once
-set, every future publish of that ticket runs the gate. The decision
-indicators (large change; Area UI/Canvas/Controls/Audio; new user-facing
-behaviour; async or error-handling code; component boundaries crossed; felt
-difficult) live in publish step 3.
+**Decision and trust label.** The Vera decision is made at `specify`, not
+publish: it sets `vera...` (a gate is owed) or `vera skip` (deliberately not
+gated) from the change indicators (Area UI/Canvas/Controls/Audio; Difficulty;
+new user-facing behaviour; async or error-handling code). `publish` step 3
+reads the trust label and obeys (gate on `vera...`, skip otherwise); it never
+re-decides. The gate flips `vera...` -> `vera done` on a clean pass, and
+`rework!` resets `vera done` -> `vera...` so a reworked diff is re-gated.
+Nothing about the label is permanent.
 
 **Session state:** `VERA-NNN.md` on the feature branch is transient. Present =
 gate in progress; absent = gate passed (or never invoked). Committed to the
@@ -1366,7 +1368,7 @@ trigger.
 between the candidate branch and each open Review PR. Two outcomes:
 
 - **Conflict.** `publish-park` continues: push to **fork only** (not
-  origin, so Mark never sees the branch), set the `pr park` label on the
+  origin, so Mark never sees the branch), set the `parked` label on the
   ticket, file a Workbench item (subtype=pr, title
   `PR ready: <branch> (#NNN) — conflict with PR #<R_num>`), leave the
   ticket in In Progress.
@@ -1380,7 +1382,7 @@ between the candidate branch and each open Review PR. Two outcomes:
 
 Three signals capture the parked state:
 
-- The `pr park` ticket label — board-visible.
+- The `parked` ticket label — board-visible.
 - The Workbench item — durable park record naming the blocking PR.
 - Fork-only branch — work preserved without exposing to Mark.
 

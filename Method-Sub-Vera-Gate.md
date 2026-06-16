@@ -1,7 +1,7 @@
 # Sub-method: Vera Gate
 
-Called from `method-publish.md` step 3 when the `Vera` label is set on the
-ticket. Vera reviews the branch diff with the `pr-review-toolkit` — five
+Called from `method-publish.md` step 3 when the `vera...` trust label is owed
+on the ticket. Vera reviews the branch diff with the `pr-review-toolkit` — five
 specialist agents in parallel: code-reviewer, pr-test-analyzer,
 silent-failure-hunter, type-design-analyzer, comment-analyzer — and produces a
 numbered checklist of findings. The gate iterates until every critical and
@@ -550,4 +550,7 @@ before returning (amending the squashed commit is fine — it is unpushed). The
 gate's RGR cycles run vitest only, so `work`'s CI green predates every gate
 fix; lint, types, and knip can all be invalidated by gate-cycle edits.
 
-Do not remove the `Vera` label; it is permanent. Return to `method-publish.md`.
+The gate has passed: flip the owed Vera trust label to `vera done` (add
+`vera done`, and remove whichever owed label was present, `vera...` or a legacy
+`vera`). This replaces the old permanent-`Vera`-label handling. Return to
+`method-publish.md`.

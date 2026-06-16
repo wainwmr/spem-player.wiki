@@ -9,7 +9,7 @@ ends; the conflict gate (step 7) routes between them. Run from the feature
 branch.
 
 `publish` may be called from `method-work.md` or `method-redo-pr.md`, or
-directly by the user. It owns both the Vera decision and the Vera gate.
+directly by the user. It owns the Vera gate; the Vera decision now lives in `specify`.
 
 `publish` itself claims the workspace lock only at the Vera-deferred hand-off in
 step 3, around the commit / push / label / checkout sequence. The Vera gate
@@ -114,48 +114,20 @@ python ~/.local/bin/lock.py update <AGENT> --method publish --step "1 Detect mod
 python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "1 Detect mode" --to-step "2 Verify entry state"
 ```
 
-### 3. Vera
+### 3. Vera gate
 
-If the `Vera` label is not set on the ticket, assess whether to invoke
-Vera. **Default: invoke.** Vera has caught critical defects (shared-state
-aliasing, comment-to-code drift) on small refactors that every previous
-heuristic said to skip. The cost of running Vera on a small change is
-roughly five minutes; the cost of shipping a latent defect from a small
-change is unbounded.
+The Vera **decision** is made at `specify` (the trust label `vera...` or
+`vera skip`); `publish` does not re-decide. **Read the ticket's Vera trust
+label and obey it:**
 
-A non-Vera-capable agent must not use the skip-conditions below to
-self-exempt. If you are not capable, set the `Vera` label and proceed to
-the capability check below, which will hand off. The skip-conditions are for
-the Vera-capable gate-runner to assess, not for a non-capable agent to
-bypass.
+- `vera skip` or `vera done` (trustworthy): the gate is not owed. Skip to
+  step 4.
+- `vera...` (a gate is owed): run the gate, below. A ticket carrying the
+  legacy `vera` label is read as `vera...` during the P3->P4 transition (#553
+  removes this); so is a ticket with no Vera trust label at all (the safe
+  default until the migration paints one).
 
-Skip Vera only when:
-
-- The change is a pure docs / comment / formatting edit (no
-  executable code touched).
-
-- The change is a single-line value tweak — e.g. a config constant or
-  CSS variable — with no logic change, no new dependency, no new
-  exported surface.
-
-- The change is a mechanical rename refactor handled by the IDE or
-  `git mv`, with no semantic edits.
-
-In every other case, invoke. The previous heuristic ("narrow defect
-fix, no TypeScript logic changed") proved too permissive: small
-refactors that look benign can introduce shared-reference aliasing,
-silently invalidate assumptions held elsewhere, or commit
-comment-to-code drift. If you are tempted to skip on the grounds that
-"it's a one-line change", that is the case Vera is most likely to
-surprise you on.
-
-If the assessment says invoke:
-
-```console
-gh issue edit <NNN> --add-label "Vera" --repo wainwmr/spem-player
-```
-
-If the `Vera` label is set — now, or from a prior cycle — check whether this
+To run the gate, check whether this
 agent has the Vera capability:
 
 ```console
@@ -164,15 +136,14 @@ python ~/.local/bin/capability.py <AGENT> has-vera
 
 Exit 0 (capable): run the Vera gate (`method-sub-vera-gate.md`). The gate
 runs the toolkit, works through the findings, commits fixes to the branch,
-and manages its own lock claims.
+and manages its own lock claims. On a clean pass it flips `vera...` to
+`vera done`.
 
-Exit 1 (not capable): hand off cleanly here. Every agent runs the Vera
-**decision** above — that is never skipped — but running the **gate** needs a
-Vera-capable agent. The hand-off is a normal terminal outcome, not a failure
-or a dead-end: the decision is made, the branch is preserved, and a capable
-agent takes the gate. Perceived triviality is never grounds to skip the
-hand-off — the skip-conditions above are for the Vera-capable gate-runner to
-assess, not for a non-capable agent to self-exempt.
+Exit 1 (not capable): hand off cleanly here. The trust label already records
+that the gate is owed; running the **gate** just needs a Vera-capable agent.
+The hand-off is a normal terminal outcome, not a failure or a dead-end: the
+branch is preserved and a capable agent takes the gate. Perceived triviality
+is never grounds to skip the hand-off.
 
 The hand-off mutates the workspace (commit, push, checkout) and the board
 (labels), which require the lock. `work` holds no lock (it is lockless), so
@@ -180,21 +151,18 @@ claim fresh:
 
 1. `python ~/.local/bin/lock.py claim <AGENT> <branch> --method publish --step "3 Vera deferred"`
 2. Commit any pending workspace changes on the feature branch.
-3. Set the `Vera` label if not already on the ticket:
-   `gh issue edit <NNN> --repo wainwmr/spem-player --add-label "Vera"`
+3. Set the `ready` label so the hand-off is visible on the board (work is
+   complete, awaiting the gate):
+   `gh issue edit <NNN> --repo wainwmr/spem-player --add-label "ready"`
 
-4. Set the `to publish` label so the hand-off is visible on the board:
-   `gh issue edit <NNN> --repo wainwmr/spem-player --add-label "to publish"`
-
-5. `git push --force-with-lease origin <branch>` — push so the capable
+4. `git push --force-with-lease origin <branch>` to push, so the capable
    agent can fetch.
 
-6. `git checkout --detach origin/main` — preserve the lock-FREE-at-rest invariant.
-7. `python ~/.local/bin/lock.py release`
-8. Report: "Vera decision made for #<NNN> (gate warranted); not Vera-capable
-   on `<AGENT>`, so the gate is handed off. Ticket stays In Progress with the
-   `Vera` and `to publish` labels set. A Vera-capable agent takes it via
-   `resume <NNN>` -> `publish`."
+5. `git checkout --detach origin/main` to preserve the lock-FREE-at-rest invariant.
+6. `python ~/.local/bin/lock.py release`
+7. Report: "Vera gate owed for #<NNN> (`vera...`); not Vera-capable on
+   `<AGENT>`, so the gate is handed off. Ticket stays In Progress with
+   `ready` set. A Vera-capable agent takes it via `resume <NNN>` -> `publish`."
 
 Chained invocation under a caller-held lock (for example, a future
 `publish-queue` loop holding the lock across the queue) is handled by
@@ -203,10 +171,10 @@ auto-releases the caller's same-agent lock and proceeds under a fresh
 one (exit 5 + retry), and the caller reclaims afterward. See
 `AGENTS-LOCAL.md` § Workspace coordination.
 
-Exit publish — do not proceed to steps 4-7. When a capable agent later
-runs `publish <NNN>`, step 1 will detect the existing PR (redo-pr mode) or
-the In Progress ticket (work mode), step 3 will see the `Vera` label, the
-capability check will pass, and the gate will run.
+Exit publish (do not proceed to steps 4-7). When a capable agent later runs
+`publish <NNN>`, step 1 detects the existing PR (redo-pr mode) or the In
+Progress ticket (work mode), step 3 reads `vera...` (gate owed), the
+capability check passes, and the gate runs.
 
 If the gate ran, run the bug-hunt-opportunity assessment while the gate's code
 work is still warm: an honest context-temperature read, and up to three
@@ -216,21 +184,29 @@ Checkpoint step 3 on every path that does not hand off (the not-capable
 hand-off above exits the method without advancing):
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "2 Verify entry state" --to-step "3 Vera"
+python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "2 Verify entry state" --to-step "3 Vera gate"
 ```
 
 ### 4. UI sign-off
 
-If the ticket's Area is UI, Score, Canvas, Controls, or Audio: list the
-UI-facing changes (each file with a one-line description of the visible
-change), then pause and ask the user to review in a browser and reply "sign
-off" or describe fixes. Wait for explicit sign-off. If fixes are requested,
-make them as new commits, rerun tests, and re-present this step.
+The UI **decision** is made at `specify` (the trust label `UI...` or
+`UI skip`); `publish` reads it and obeys, so an unattended re-publish knows
+whether a human visual check is still owed:
 
-If the Area is none of those, skip.
+- `UI skip` or `UI done` (trustworthy): no sign-off is owed. Skip to step 5.
+- `UI...` (a sign-off is owed): list the UI-facing changes (each file with a
+  one-line description of the visible change), then pause and ask the user to
+  review in a browser and reply "sign off" or describe fixes. Wait for
+  explicit sign-off. If fixes are requested, make them as new commits, rerun
+  tests, and re-present this step. On sign-off, flip `UI...` to `UI done`
+  (`gh issue edit <NNN> --repo wainwmr/spem-player --add-label "UI done" --remove-label "UI..."`).
+
+If the ticket has no UI trust label (specified before the P3 wiring), fall
+back to the Area test: pause for sign-off when the Area is
+UI/Score/Canvas/Controls/Audio, otherwise skip.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "3 Vera" --to-step "4 UI sign-off"
+python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "3 Vera gate" --to-step "4 UI sign-off"
 ```
 
 ### 5. Prepare documentation updates
@@ -419,7 +395,7 @@ ref unconditionally.
 #### Decision: route to merge or park
 
 - **Conflict found** with PR_R → `method-publish-merge.md`'s sibling
-  `method-publish-park.md`: push to fork, set the `pr park` label, file the park
+  `method-publish-park.md`: push to fork, set the `parked` label, file the park
   item naming the conflict, run the closing steps.
 
 - **No conflict** → `method-publish-merge.md`: open/update the PR, verify it,
@@ -444,7 +420,7 @@ applied by the project-startup Workbench review once the ticket is closed.
 ## After parking
 
 A parked branch is a finished, preserved outcome, equal to an open PR: the
-branch is safe on fork, the ticket carries `pr park`, and the Workbench item
+branch is safe on fork, the ticket carries `parked`, and the Workbench item
 records the blocking PR or WIP limit. Unparking is **automatic when the park-sweep is enabled**
 (`~/.tele-sweep-on`; see `tests-local/ARCH.md` § Background components and
 Item #444), and **manual otherwise** — when Mark merges from the Review queue, project-startup surfaces
