@@ -5,7 +5,6 @@ Safely remove a per-agent worktree without deleting shared junction targets.
 ## When to run
 
 - An agent worktree is being retired or recreated.
-- A home branch is being discarded.
 
 ## Safety
 
@@ -30,12 +29,6 @@ del spem-<agent>\AGENTS-LOCAL.md
 
 ```text
 git worktree remove spem-<agent>
-```
-
-### 3. Discard the home branch (optional)
-
-```text
-git branch -D <agent>
 ```
 
 ## Verification

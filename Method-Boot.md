@@ -39,10 +39,9 @@ checkpoint past a failure.
 ### 1. Refresh the resting tree
 
 Before reading any tracked source, repoint a **resting** worktree onto a
-fresh snapshot of `origin/main`, so boot never reads stale home-branch
-source. This is a hard gate, not a courtesy: repoint **ONLY** if the working
+fresh snapshot of `origin/main`. This is a hard gate, not a courtesy: repoint **ONLY** if the working
 tree is clean **and** HEAD is not ahead of `origin/main` **and** HEAD is
-detached or on a home branch. If a feature branch is checked out, the tree is
+detached at `origin/main`. If a feature branch is checked out, the tree is
 dirty, or HEAD is ahead, **do NOT repoint** — that worktree is mid-work and
 `resume`/`work` owns its HEAD.
 
@@ -153,7 +152,7 @@ Check whether the workspace is a git repo.
 - Report the HEAD state explicitly: `detached@<sha> (origin/main)` when at
   rest, or the feature-branch name when mid-work. Keep **detached** visible —
   it reads as "a snapshot of `origin/main`, verify me", which is the point of
-  resting detached rather than on a named home branch.
+  the resting state.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "6 Credentials" --to-step "7 Git state"

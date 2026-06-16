@@ -1,5 +1,7 @@
 # Spem Local Tooling Architecture
 
+> Scope: the local multi-agent tooling; the repository's own build/test/CI tooling is in [`tests-local/architecture-tooling.md`](tests-local/architecture-tooling.md).
+
 This document is the canonical reference for how the local tooling around the Spem Player project is organised. It captures cross-cutting system descriptions — the kind of information you would otherwise have to reverse-engineer by reading a dozen method files and guessing at the intent. The design principles below frame everything that follows.
 
 ## Design Principles
@@ -921,6 +923,16 @@ The pattern is deterministic by design: agents do not have to
 remember to check queue pressure; the helpers they already use for
 common operations check on their behalf. Adding `queue_check.warn()`
 at the top of a new helper is the right reflex.
+
+### Lock-discipline telemetry
+
+Every `claim` writes a `grant` event and every `release` writes a `release`
+event to the per-agent event store (`~/.local/share/agents/step-log/events/`).
+The release event records the hold duration and the **imposed-wait** placed on
+peers still queued when the lock was released. `lock.py release` surfaces a
+one-line summary (for example, `lock held 2m40s; KIMI queued 1m05s of it`);
+when a peer waited, the line also nudges the holder toward `op.py apply-shared`,
+which keeps shared-file edits under a sub-second lock hold.
 
 ### Step-transition assertions
 

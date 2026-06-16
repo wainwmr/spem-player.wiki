@@ -1,5 +1,7 @@
 # Architecture — Tooling
 
+> Scope: the repository's own build/test/CI tooling; the local multi-agent tooling (lock, methods, T18, worktrees, `apply-shared`, Vera/Zimi) is in [`tests-local/ARCH.md`](tests-local/ARCH.md).
+
 - **Generated:** 2026-05-11 19:30 UTC
 - **Updated:** 2026-06-15
 - **Commit:** 96cfce4

@@ -1049,8 +1049,8 @@ python ~/.local/bin/lock.py claim <AGENT> <branch> --method <method-name> --step
 
 Arguments:
 
-- `<branch>` — the branch the lock is tied to. Your home branch for methods that
-  operate on shared state (branch-tidy, rebase-parked). Feature branch
+- `<branch>` — the branch the lock is tied to. Your agent identifier for methods that
+  operate on shared state (branch-tidy, rebase-parked, rebase-pr), or the feature branch
   for ticket work.
 
 - `--method` — identifies the holding method when peers check status.
