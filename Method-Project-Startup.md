@@ -51,8 +51,8 @@ set (`--update-status` and `--rerank` mutate; `--sync` is read-only):
   read-only: the detached rest point is never committed to, so there is nothing to
   rebase or fast-forward, and no push.
 
-- `--update-status` runs `apply_board_status.py` to refresh refactor
-  reports' "Already tracked" annotations.
+- `--update-status` runs `apply_board_status.py` to refresh the inline
+  board/item status annotations on ticket and item links in refactor reports.
 
 - `--rerank` runs `rerank_bughunt.py` to recalculate bug-hunt-queue
   priorities.

@@ -104,8 +104,7 @@ in a code commit.
       entry. The rr update is committed in step 9.
 
    b. **new-ticket** — file the board ticket via `python scripts/ticket.py`
-      per `method-isitabug.md` § 7.2. Add the ticket number to the rr's
-      "Already tracked" section. The rr update is committed in step 9.
+      per `method-isitabug.md` § 7.2. Add the ticket number inline on the finding's entry in the rr, in linked form, per the v2 model (a ticketed finding carries its ref inline, which `apply_board_status` annotates; there is no separate "Already tracked" section). The rr update is committed in step 9.
 
    c. **comment-existing** — add a comment to the existing ticket via
       `gh issue comment` per `method-isitabug.md` § 7.3. No rr update needed.
@@ -139,10 +138,10 @@ in a code commit.
    resolution to the canonical classifier keeps investigation outcomes
    consistent with `bug-hunt-4-classify`.
 
-   - The Workbench back-link in "Already tracked" stays as-is. If for any
+   - The Workbench back-link on the Investigation entry stays as-is. If for any
      reason it is in plain-text form (`Workbench #NNN`), convert it to the
      linked format: `Item [#NNN](https://github.com/wainwright1000/spem-tools/issues/NNN)`.
-     If the back-link is missing entirely, add it to "Already tracked" in
+     If the back-link is missing entirely, add it to the Investigation entry in
      linked form.
 
 8. **Fred takes charge — recommendations.**
