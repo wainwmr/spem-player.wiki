@@ -2,9 +2,9 @@
 
 > Scope: the repository's own build/test/CI tooling; the local multi-agent tooling (lock, methods, T18, worktrees, `apply-shared`, Vera/Zimi) is in [`tests-local/ARCH.md`](tests-local/ARCH.md).
 
-- **Generated:** 2026-05-11 19:30 UTC
-- **Updated:** 2026-06-16
-- **Commit:** origin/main@c569fb3
+- **Area(s):** Tooling
+- **Related files:** `packages/pwa/vite.config.ts`, `packages/pwa/playwright.config.ts`, `packages/pwa/tsconfig.json`, `packages/pwa/eslint.config.js`, `packages/pwa/index.html`, `package.json`, `.nvmrc`
+- **Verified against:** origin/main@c569fb3cb3d1873e7760d2a912b41d367ed8d16c (2026-06-16)
 
 This page documents the Vite build pipeline, Ohm.js grammar bundling, version injection, test configuration, and CI/CD setup. It is the canonical reference for any ticket touching `packages/pwa/vite.config.ts`, the build scripts, or CI workflows.
 

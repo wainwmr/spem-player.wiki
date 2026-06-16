@@ -1,8 +1,8 @@
 # Architecture — Test
 
-- **Generated:** 2026-05-18 16:13 UTC
-- **Updated:** 2026-06-10
-- **Commit:** 8243cfd
+- **Area(s):** Test
+- **Related files:** `packages/pwa/src/test/*.test.ts`, `packages/pwa/e2e/*.spec.ts`
+- **Verified against:** origin/main@c569fb3cb3d1873e7760d2a912b41d367ed8d16c (2026-06-16)
 
 This page documents the test architecture — unit tests via Vitest, end-to-end tests via Playwright, and shared dependencies. It is the canonical reference for any ticket touching `packages/pwa/src/test/`, `packages/pwa/e2e/`, or the test configuration.
 

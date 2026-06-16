@@ -1,9 +1,8 @@
 # Architecture — Lily (Runtime Parsing and Grammar)
 
-- **Generated:** 2026-06-10
-- **Updated:** 2026-06-10
-- **Commit:** a81f2a8
 - **Area(s):** Lily, Ohm
+- **Related files:** `packages/pwa/src/ts/lily.ts`, `packages/pwa/src/ts/music-classes.ts`, `packages/pwa/src/ohmjs/ly-grammar.ohm`
+- **Verified against:** origin/main@c569fb3cb3d1873e7760d2a912b41d367ed8d16c (2026-06-16)
 
 This page documents how the Spem Player parses LilyPond source **at runtime**, and the Ohm grammar that drives it. It is the canonical reference for any ticket touching `packages/pwa/src/ts/lily.ts`, `packages/pwa/src/ohmjs/ly-grammar.ohm`, or the parsed score data structures (`notesByQuant`, `ranges`).
 

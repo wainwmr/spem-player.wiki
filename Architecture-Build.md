@@ -1,8 +1,8 @@
 # Architecture — Build and Deploy
 
-- **Generated:** 2026-06-09
-- **Updated:** 2026-06-16
-- **Commit:** origin/main@c569fb3
+- **Area(s):** Build/Deploy
+- **Related files:** `.github/workflows/*.yml`, `netlify.toml`, `packages/scores/build/*`
+- **Verified against:** origin/main@c569fb3cb3d1873e7760d2a912b41d367ed8d16c (2026-06-16)
 
 This page documents the build pipeline, continuous integration, and deployment infrastructure. It is the canonical reference for any ticket touching `.github/workflows/`, `netlify.toml`, or the two-stage build process.
 

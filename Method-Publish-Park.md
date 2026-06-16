@@ -56,6 +56,10 @@ re-run it.
   `PR ready: <branch> (#NNN) — conflict with PR #<R_num>` (conflict gate) or
   `PR ready: <branch> (#NNN) — Review WIP limit reached (<count> >= <limit>)`
   (soft Review WIP limit; work mode only).
+- Arm the autonomous sweep so this parked branch is picked up when Review
+  drains: `touch ~/.tele-sweep-on` (local, no lock; idempotent). Any agent's
+  park arms the switch; TELE actions it when up, and `sweep_parked.py`
+  removes the switch itself once the park fully drains.
 
 The `pr park` label and the Workbench item are item-scoped — no lock. Checkpoint
 the completed step (re-init entry — 7b is this method's first step):

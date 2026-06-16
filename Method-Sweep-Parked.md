@@ -4,10 +4,10 @@
 sweep-parked [--dry-run]
 ```
 
-When Mark's Review column is empty, pick one parked, non-stopped ticket, rebase
-it onto current `origin/main`, and hand it to `publish`. This is the
-single-item counterpart to `publish-queue`: run it when the queue drains,
-rather than planning a full sweep.
+When Mark's merge queue (open PRs to `main`, dependabot's included) has room
+below the WIP limit, pick one parked, non-stopped ticket, rebase it onto current
+`origin/main`, and hand it to `publish`. This is the single-item counterpart to
+`publish-queue`: run it when the queue drains, rather than planning a full sweep.
 
 The script `scripts/sweep_parked.py` does the board read, candidate selection,
 and rebase attempt. The method owns the lock, interprets the script's JSON
@@ -47,8 +47,9 @@ Run the helper in report-only mode:
 python scripts/sweep_parked.py --dry-run
 ```
 
-If the JSON output has `"action": "bail"` because Review is not empty, bail
-quietly. If it reports `"action": "error"`, stop and report the reason.
+If the JSON output has `"action": "bail"` because the merge queue is already at
+the WIP limit, bail quietly. If it reports `"action": "error"`, stop and report
+the reason.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method sweep-parked --from-step "1 Pre-flight" --to-step "2 Verify Review is empty"
@@ -142,7 +143,9 @@ polling. It is **off by default**, gated by one switch: the presence of
 `~/.tele-sweep-on` (fail-safe off; see `tests-local/ARCH.md` § Background
 components).
 
-**Turn on** (create the switch, then arm TELE's loop):
+**Turn on.** Normally automatic: `publish-park` runs `touch ~/.tele-sweep-on`
+whenever it parks a branch, so the switch comes on the moment there is parked
+work. To arm it by hand (for example a one-off sweep):
 
 ```console
 touch ~/.tele-sweep-on
@@ -156,9 +159,11 @@ false->true edge, so idle cost is near zero:
 Arm a persistent Monitor watching ~/.local/share/agents/sweep-trigger for an
 mtime change. On change: if ~/.tele-sweep-on is gone, stop; otherwise touch
 ~/.local/share/agents/sweep-heartbeat, then run the sweep-parked method
-repeatedly until it bails (Review at its WIP limit or nothing parked), posting a
-one-line "new PR for review #NNN" to the Telegram group after each PR opens.
-Then re-arm. Keep a long fallback cron (e.g. hourly) in case an edge is missed.
+repeatedly until it bails (the merge queue at its WIP limit, or nothing parked),
+posting a one-line "new PR for review #NNN" to the Telegram group after each PR
+opens. The script removes the switch itself once the last parked ticket clears,
+so the loop then stops on its own. Then re-arm. Keep a long fallback cron (e.g.
+hourly) in case an edge is missed.
 ```
 
 **Boot-arm (auto-resume).** On TELE boot, arm the Monitor as above AND
@@ -166,7 +171,10 @@ immediately read `~/.local/share/agents/sweep-due.json`: if `due` is true, sweep
 now rather than waiting for the next edge (TELE may have been down when the edge
 fired).
 
-**Turn off:**
+**Turn off.** Normally automatic: `sweep_parked.py` removes the switch once **no**
+parked tickets remain on the board. A *stopped* parked ticket still counts, so
+the switch stays on while one waits (its hold may be lifted later, and the ticket
+would then want actioning). To force it off by hand:
 
 ```console
 rm ~/.tele-sweep-on
