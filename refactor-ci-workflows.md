@@ -10,8 +10,8 @@
 - Defects: 0
 - Tech Debt: 6
 - Investigations: 1
-- False Positives: 0
-- Dispositions: open 7, fixed 0, accepted 0, resolved 0
+- False Positives: 1
+- Dispositions: open 7, fixed 0, accepted 0, resolved 1
 - Bugs filed: N/A
 - Audited: 2026-06-08
 
@@ -83,6 +83,12 @@ None identified.
 ## Investigations
 
 1. **Does `netlify-preview.yml` handle fork PRs safely?** The workflow has `pull-requests: write` permission and posts comments. Fork PRs may not have access to repository secrets (`NETLIFY_AUTH_TOKEN`). Verify whether the workflow fails gracefully or requires `pull_request_target`. `open`
+
+## False Positives
+
+1. **`pnpm ci` in `pwa-ci.yml` and `pwa-e2e.yml` is a valid install command.** `package.json` pins `pnpm@11.5.3`, and in that version `pnpm ci` runs `pnpm clean` followed by `pnpm install --frozen-lockfile`. It does not fall back to the `ci` npm script. Verified with `pnpm ci --help`.
+
+   **Resolved 2026-06-16:** False Positive. Question 1 (is the finding real?): No. The `pnpm ci` subcommand exists and performs the intended clean frozen-lockfile install. See Item [#464](https://github.com/wainwright1000/spem-tools/issues/464).
 
 ## Staleness note (2026-06-11)
 
