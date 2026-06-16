@@ -1,18 +1,18 @@
 - **Generated:** 2026-05-18 03:50 UTC
-- **Updated:** 2026-06-11 13:21
-- **Commit:** afbf226
+- **Updated:** 2026-06-16 01:12
+- **Commit:** 96cfce4
 - **Scope:** packages/pwa/src/ts/MusicControls.ts
 - **Target file hash:** 96567da0e8a2daebacf05f606b02df45a5d0b03d4fe3ba431110cd171a34eb6b
 
 ## Summary
 
 - Defects: 0
-- Tech Debt: 6
+- Tech Debt: 8
 - Investigations: 3
 - False Positives: 0
-- Dispositions: open 9, fixed 0, accepted 0, resolved 0
+- Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-05-18
+- Audited: 2026-06-16
 
 ## File-level summary
 
@@ -85,11 +85,13 @@ Import sites:
 
 ## Static analysis findings
 
-1. **Missing `disconnectedCallback`**. `connectedCallback` adds `change` listeners to `choirselect`, `partselect`, `barinput`, and a `click` listener to `playpausebutton`. None of these are ever removed. If the element is disconnected and reconnected, the old listeners remain and new ones are added.
-2. `.bind(this)` listeners at lines 113, 117, 121, and 143 create new function references that cannot be removed without storing them. This is the same pattern found in `MusicCanvas.ts`.
+1. **Missing `disconnectedCallback`**. `connectedCallback` adds `change` listeners to `choirselect`, `partselect`, `barinput`, and a `click` listener to `playpausebutton`. None of these are ever removed. If the element is disconnected and reconnected, the old listeners remain and new ones are added. Confirmed by probe `probes/probe-disconnected-reconnect.cjs`.
+2. `.bind(this)` listeners at lines 111, 115, 119, and 143 create new function references that cannot be removed without storing them. This is the same pattern found in `MusicCanvas.ts`.
 3. `self` variable at line 266 in `play()` is unnecessary — the inner `loop` function can be an arrow function.
 4. `var expectedBar`, `var expectedChoir`, `var expectedPart` at lines 5-7 in `controls.test.ts` should be `let`.
 5. No-op assertion at line 151 in `controls.test.ts`: `expect((event as CustomEvent).detail).not.toBeNull;` — missing `()`. **Fixed in [#541](https://github.com/wainwmr/spem-player/issues/541)** (same defect as refactor-controls.test.ts.md item 1).
+6. `recordingselect` property is declared at line 18 but never used; it is dead code.
+7. `#buildChoirDropdown()` uses `for...in` over the `config.choirs[this.recording]` array at line 155, iterating string indices instead of values. Use `for...of` or `forEach`.
 
 ## Defects
 
@@ -104,6 +106,8 @@ None identified.
 5. Fix no-op assertion at line 151 in `controls.test.ts` — **Fixed in [#541](https://github.com/wainwmr/spem-player/issues/541)** `open`
 
 6. `connectedCallback` reads `barCount` global before `MusicCanvas` init completes `open`
+7. Remove unused `recordingselect` property at line 18 `open`
+8. Replace `for...in` array iteration in `#buildChoirDropdown()` with `for...of` or `forEach` `open`
 
 **Location:** `connectedCallback()` line 110; `lily.ts` line 265.
 
