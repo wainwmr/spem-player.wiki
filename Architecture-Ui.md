@@ -1,14 +1,33 @@
 # Architecture — UI
 
 - **Area(s):** UI, SCSS, SVG
-- **Related files:** `packages/pwa/index.html`, `packages/pwa/src/scss/style.scss`, `packages/pwa/src/icons/*.svg`, `packages/pwa/src/ts/pwa-update.ts`
-- **Verified against:** origin/main@c569fb3cb3d1873e7760d2a912b41d367ed8d16c (2026-06-16)
+- **Related files:** `packages/pwa/index.html`, `packages/pwa/src/scss/style.scss`, `packages/pwa/src/icons/*.svg`, `packages/pwa/src/ts/pwa-update.ts`, `packages/pwa/src/ts/MusicElement.ts`, `packages/pwa/index.ts`
+- **Verified against:** origin/main@17ecc54b9b873750dc828a9d6823fd677c12509c (2026-06-17)
 
 This page documents the user-interface shell, theming system, and inline SVG icons. It is the canonical reference for any ticket touching `packages/pwa/index.html`, `packages/pwa/src/scss/style.scss`, or `packages/pwa/src/icons/`.
 
 ## Overview
 
 The UI is a single-page application hosted in `packages/pwa/index.html`. Four autonomous custom elements (`music-score`, `music-canvas`, `music-controls`, `music-canvas-watcher`) render the main content. All styling lives in one SCSS file (`style.scss`). Icons are inline SVGs loaded as strings via Vite's `?raw` suffix.
+
+## Custom element event system
+
+The four music custom elements communicate through DOM `CustomEvent`s dispatched by `MusicElement.fireEvent()` in `packages/pwa/src/ts/MusicElement.ts`. Every event carries the same payload shape:
+
+```typescript
+{ position: Position }
+```
+
+where `Position` is defined in `packages/pwa/src/ts/common.ts` as `{ choir: number; part: PartType; bar: number }`.
+
+Emitters:
+
+- `MusicElement` setters fire `music-controls-changed`.
+- `MusicControls` fires `music-controls-changed`, `music-controls-loading`, `music-controls-playing`, and `music-controls-paused`.
+- `MusicCanvas` fires `music-canvas-click`, `music-canvas-hover`, `music-canvas-touchstart`, `music-canvas-touchmove`, and `music-canvas-touchend`.
+- `MusicScore` fires `music-score-click`, `music-score-loaded`, and `music-score-ready`.
+
+Events bubble (`bubbles: true`) and are dispatched on the emitting element. `packages/pwa/index.ts` listens for the control, score, and canvas events and routes them to `setChoir`/`setPart`/`setBar`. `packages/pwa/src/ts/MusicCanvasWatcher.ts` listens for `music-canvas-hover` to update its status line. Currently the events are typed as plain `CustomEvent`, so `e.detail` is `any` at consumers.
 
 ## Files in scope
 
