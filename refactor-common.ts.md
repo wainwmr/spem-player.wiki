@@ -229,7 +229,7 @@ as transparent with no console error. The CSS-present gate only checks
 **Recommended fix:** validate each hue with `Number.isFinite` and either
 substitute the matching `config.choirHues[i]` value, or `logError` and return
 `defaultColors` for the whole call. Surfaced by Vera 101-03 during the #101
-gate; the runtime hazard is pre-existing.
+gate; the runtime hazard is pre-existing. **Filed as [#653](https://github.com/wainwmr/spem-player/issues/653)** (colors() robustness bundle: items 6, 11, 19; type item 13; #593 recovery sweep).
 
 ### 12. `defaultColors` fallback path tested in jsdom may not match the production fallback
 

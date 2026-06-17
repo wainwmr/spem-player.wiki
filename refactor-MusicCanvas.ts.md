@@ -263,7 +263,7 @@ the rest are RR-only ride-alongs. Each carries lens / #484 qualifier / evidence 
     **Cheap partial win** (the part that makes it worth a ticket): the breathing shimmer does not
     need 60fps — a low-rate idle throttle, or skipping the loop when `frLocations` is empty, removes
     most idle redraws in ~1 line; the full offscreen-static-layer fix is higher cost/complexity.
-    Tool: code read + coverage. (No toolkit reviewer covers performance.)
+    Tool: code read + coverage. (No toolkit reviewer covers performance.) **Filed:** [#649](https://github.com/wainwmr/spem-player/issues/649).
 
 2. **Extract shared drawing/projection helpers (simplify lens + code-simplifier, Q6 — surfaced
     ticketable-TD).** Three duplications, one coherent extraction (~40 production lines, several
@@ -274,7 +274,7 @@ the rest are RR-only ride-alongs. Each carries lens / #484 qualifier / evidence 
     `#drawFalseRelationPulses` (584-624) share the 3-stop radial-gradient + arc + fill idiom
     (~18 lines); (c) the part-row Y formula `canvasPadding + c*choirHeight + p*partHeight (+ partHeight/2)`
     repeats 3-4× (481-482, 555-557, 592-594) → a `#partRowCenterY(c,p)` helper. Q6 (countable net
-    reduction). Tool: code read + code-simplifier (F1/F2/F3). One ticket if taken.
+    reduction). Tool: code read + code-simplifier (F1/F2/F3). One ticket if taken. **Filed:** [#650](https://github.com/wainwmr/spem-player/issues/650).
 
 3. **`#init` registers all six listeners twice (code-simplifier, Q6 — surfaced ticketable-TD,
     test-first).** The early-return branch (182-200) and the create branch (206-219) register the
@@ -282,7 +282,7 @@ the rest are RR-only ride-alongs. Each carries lens / #484 qualifier / evidence 
     re-attaches listeners on reconnect without re-running `processLilypond` — so a merge
     (`create-if-absent; register once; data-load only on first init`) must be guarded by a
     **reconnect test** first: this is the #554/#485 reconnect path. Q6. Separate from item 16 because
-    of the blast radius. Tool: code-simplifier + code read.
+    of the blast radius. Tool: code-simplifier + code read. **Filed:** [#651](https://github.com/wainwmr/spem-player/issues/651).
 
 4. **Collapse parallel arrays into per-element records (type-design-analyzer, Q7 — RR-TD,
     dormant).** `pulses`/`lastNoteStart`/`lastNoteDuration` (`number[][]`, 19-21) and

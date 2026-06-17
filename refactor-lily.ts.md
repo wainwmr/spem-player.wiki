@@ -187,6 +187,8 @@ A missing voice key (e.g. from a variable name change in `spem.ly`) produces a c
 
 ### Type-safety / data-shape bundle (ticketable as a coherent unit)
 
+**Filed as [#652](https://github.com/wainwmr/spem-player/issues/652)** (items 10-12; #593 recovery sweep).
+
 #### 10. Introduce named aliases for `Dictionary[][]` and `Range[][][]` in `LilypondData` `open`
 
 **Location:** `LilypondData` type definition, lines 276-281.
