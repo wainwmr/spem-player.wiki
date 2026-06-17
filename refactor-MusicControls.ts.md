@@ -1,5 +1,5 @@
 - **Generated:** 2026-05-18 03:50 UTC
-- **Updated:** 2026-06-16 01:12
+- **Updated:** 2026-06-17
 - **Commit:** 96cfce4
 - **Scope:** packages/pwa/src/ts/MusicControls.ts
 - **Target file hash:** 96567da0e8a2daebacf05f606b02df45a5d0b03d4fe3ba431110cd171a34eb6b
@@ -7,12 +7,13 @@
 ## Summary
 
 - Defects: 0
-- Tech Debt: 8
-- Investigations: 3
-- False Positives: 0
+- Tech Debt: 6
+- Investigations: 0
+- False Positives: 1
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-16
+- Audited: 2026-06-17
+- BT-v2 reclassified: 2026-06-17
 
 ## File-level summary
 
@@ -99,21 +100,37 @@ None identified.
 
 ## Tech Debt
 
-1. Add `disconnectedCallback` to remove all event listeners added in `connectedCallback` `open`
-2. Store bound listener references as private fields (or convert to arrow function properties) so they can be removed `open`
-3. Replace `self` closure in `play()` with an arrow function `open`
-4. Replace `var` with `let` in `controls.test.ts` `open`
-5. Fix no-op assertion at line 151 in `controls.test.ts` — **Fixed in [#541](https://github.com/wainwmr/spem-player/issues/541)** `open`
+**BT-v2 reclassification 2026-06-17.** Re-judged against current source.
+`MusicControls.ts` is a user-facing UI component; none of these is broken.
+**Moved out:** old item 5 (no-op assertion in `controls.test.ts`) is **Resolved**
+(#541 — the assertion now ends `...).not.toBeNull();` with the call), and old item 6
+(`connectedCallback` reads the `barCount` global before `MusicCanvas` init) is a
+**False Positive** (see below). The six below stay RR-only Tech Debt — defensive
+refactors, dead code and `var`-cleanup, each trivial under the worth-the-cost rule
+(#484). The disconnect/listener cluster (items 1-2) is the natural coherent unit;
+my verdict is RR-only ride-along (latent — nothing reparents `<music-controls>`).
 
-6. `connectedCallback` reads `barCount` global before `MusicCanvas` init completes `open`
-7. Remove unused `recordingselect` property at line 18 `open`
-8. Replace `for...in` array iteration in `#buildChoirDropdown()` with `for...of` or `forEach` `open`
+1. **Add `disconnectedCallback`** to remove all listeners added in `connectedCallback`. RR-only — still absent (verified 2026-06-17); latent, and the `#isLooping` guard already prevents the duplicate-loop class.
 
-**Location:** `connectedCallback()` line 110; `lily.ts` line 265.
+2. **Store bound listener references** (private fields or arrow-function properties) so they can be removed. RR-only — pairs with item 1.
 
-`barCount` is a module-level global initialised to `0`. It is only populated when `MusicCanvas.#init()` calls `processLilypond()`. **Resolved 2026-05-30:** False Positive. The race does not occur in practice: `MusicCanvas.#init()` is `async` but contains no internal `await`, so `processLilypond()` (which sets `barCount`) runs synchronously before `music-canvas.connectedCallback()` yields. The browser upgrades `music-canvas` before `music-controls` in document order, so `barCount` is populated before `MusicControls.connectedCallback()` reads it. The global coupling is a structural smell, but not a current defect.
+3. **Replace the `self` closure in `play()` with an arrow function** (line 266). RR-only — Q6 simplify.
+
+4. **Replace `var` with `let`/`const` in `controls.test.ts`.** RR-only — the originally-named `expectedBar`/`Choir`/`Part` vars are gone, but ~9 `var` usages remain; Q6.
+
+5. **Remove the unused `recordingselect` property** (line 18) — dead code. RR-only — Q6 simplify.
+
+6. **Replace `for...in` array iteration in `#buildChoirDropdown()`** (line 155) with `for...of`/`forEach`. `for...in` iterates string indices and any enumerable props. RR-only — works today (the array carries no extra enumerable props); Q7 robustness.
 
 ## Investigations
+
+**BT-v2 reclassification 2026-06-17.** All three investigations are now **resolved**
+(none pending): the bar-clamp investigation by [#315](https://github.com/wainwmr/spem-player/issues/315),
+the `setBar()` out-of-range investigation by Item [#61](https://github.com/wainwright1000/spem-tools/issues/61)
+(closed-completed — guard-defended, see its status), and the keyboard-`<div>`
+investigation by Item [#446](https://github.com/wainwright1000/spem-tools/issues/446)
+(closed-completed — verified across browsers). The bug-hunt digest still lists #61
+and #446 as open; that is stale. Entries retained as the analysis record.
 
 1. ~~Bar input clamps to `barCount - 1` (line 163) but the valid bar range may include `barCount`. Is this the root cause of Item [#121](https://github.com/wainwright1000/spem-tools/issues/121)? `barCount` is derived from `processLilypond()` as `Math.floor(barCount) - 1` (Item [#138](https://github.com/wainwright1000/spem-tools/issues/138)), so the interaction between these two `-1` subtractions is unclear.~~ Resolved: both `-1` subtractions are confirmed bugs. `lily.ts` gives `barCount = 138` instead of 139; `MusicControls.ts` clamps to `barCount - 1 = 137`. Fix tracked in [#315](https://github.com/wainwmr/spem-player/issues/315). `open`
 
@@ -127,19 +144,26 @@ However, all user-facing entry points clamp before reaching the component: `pack
 
 **Related:** Item #125 (same class of problem: programmatic `setBar()` paths lack validation that user-facing paths already have).
 
-1. Keyboard activation of play/pause `<div>` across browsers `open`
+1. Keyboard activation of play/pause `<div>` across browsers (third investigation)
 
-**Status:** deferred — needs browser verification.
-
-The play/pause button is a `<div>` with `tabindex="0"` and no explicit keyboard handler. When focused, Enter/Space is swallowed by `packages/pwa/index.ts` (class `control` guard) but `<div>` elements do not have standardized keyboard activation behavior. Needs verification in Chromium, Firefox, and WebKit.
+**Status:** resolved — Item [#446](https://github.com/wainwright1000/spem-tools/issues/446) closed-completed (BT-v2 2026-06-17). The play/pause button is a `<div>` with `tabindex="0"`; Enter/Space is handled by `packages/pwa/index.ts` (class `control` guard). The cross-browser verification (Chromium, Firefox, WebKit) was completed under #446.
 
 Item [#446](https://github.com/wainwright1000/spem-tools/issues/446) — MusicControls: verify keyboard activation of play/pause div across browsers.
+
+## False Positives
+
+1. **`connectedCallback` reads the `barCount` global before `MusicCanvas` init** (was Tech Debt 6). **False Positive (resolved 2026-05-30; re-confirmed BT-v2 2026-06-17).** The race does not occur: `MusicCanvas.#init()` is `async` but has no internal `await`, so `processLilypond()` (which sets `barCount`) runs synchronously before `music-canvas.connectedCallback()` yields, and the browser upgrades `music-canvas` before `music-controls` in document order. The module-global coupling is a structural smell, not a current defect.
 
 ## Known / Yeah-We-Know
 
 Regenerated by `audit-refactor-reports`.
 
 ## Resolved
+
+### Resolved at the 2026-06-17 BT-v2 sweep
+
+- **Tech Debt: no-op assertion in `controls.test.ts`** (old TD5) — fixed in [#541](https://github.com/wainwmr/spem-player/issues/541); the assertion now ends `...).not.toBeNull();` with the call.
+- **Investigations 2 and 3** — Item [#61](https://github.com/wainwright1000/spem-tools/issues/61) (setBar out-of-range, guard-defended) and Item [#446](https://github.com/wainwright1000/spem-tools/issues/446) (keyboard `<div>` activation) both closed-completed.
 
 ### Previously tracked
 
