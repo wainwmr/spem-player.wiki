@@ -55,6 +55,10 @@ report is almost certainly already in the v2 section shape (Defects / Tech Debt 
 Investigations / False Positives / Known / Resolved); the work is re-judging the
 findings inside it, not renaming sections.
 
+Note the **run-start date** (today) now and reuse it for every dated mark in this
+run -- the per-entry BT-v2 annotations (step 3) and the stamp (step 4) -- so a run
+that crosses midnight stays internally consistent.
+
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method bt-reclassify --step "1 Resolve target"
 ```
@@ -75,8 +79,17 @@ would for a fresh finding. Apply the same guards:
   not-worth-fixing + clears-the-floor → **YeahWeKnow**; clears the #484 bar →
   ticket.
 - **#484 qualifier (Q5–Q7)** for any real-but-not-broken finding: it earns a
-  board ticket only if it qualifies under Performance / Simplify / Maintainable;
-  otherwise it stays **RR-only Tech Debt**.
+  board ticket only if it qualifies under Performance / Simplify / Maintainable
+  **and** the improvement is worth a standalone ticket; a trivial qualifying
+  change (a one-line refactor) rides along **RR-only**, per the worth-the-cost
+  tie in `tests-local/what-is-a-bug.md`. Otherwise it stays **RR-only Tech Debt**.
+
+**Verify "still real" against the source, not only history.** Judging Q1 (is the
+finding still real on `main`?) means reading the **current source** the finding
+concerns, not only `git log` / `git blame`. History confirms *whether a fix
+landed* -- enough for an "is-it-still-broken?" move to Resolved -- but a
+guard-defended, reachability, or invariant finding needs the **consuming source**
+read to confirm the guarantee still holds. When in doubt, read the lines.
 
 For each finding record its **old bucket → new bucket** and the one-line reason.
 Most findings will stay where they are (RR-only Tech Debt re-confirmed); the
@@ -113,10 +126,12 @@ python ~/.local/bin/lock.py update <AGENT> --method bt-reclassify --from-step "2
 
 ### 4. Stamp
 
-Mark the report swept so the sweep is visible and it is never redone:
+Mark the report swept so the sweep is visible and it is never redone. Pass the
+**run-start date** from step 1 (not the default today), so a run crossing midnight
+stamps the same date as its annotations:
 
 ```console
-python scripts/bt_reclassify.py stamp wiki/refactor-<name>.md
+python scripts/bt_reclassify.py stamp wiki/refactor-<name>.md --date <run-start-date>
 ```
 
 The stamp lands in the `## Summary` block (`- BT-v2 reclassified: YYYY-MM-DD`);
