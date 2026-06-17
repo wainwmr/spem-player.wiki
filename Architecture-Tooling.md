@@ -137,7 +137,7 @@ Runs `packages/scores/build/buildScores.mjs` (Node.js), which iterates over all 
 
 ### Linting
 
-ESLint runs per workspace package, not repo-wide. `packages/pwa` has its own flat config (`packages/pwa/eslint.config.js`), and since [#616](https://github.com/wainwmr/spem-player/issues/616) `packages/monitor` carries a separate config for its Node `.mjs` files (`packages/monitor/eslint.config.js`), invoked via `pnpm --filter @spem/monitor lint` and wired into `pnpm run check`.
+ESLint runs per workspace package, not repo-wide. `packages/pwa` has its own flat config (`packages/pwa/eslint.config.js`), and since [#616](https://github.com/wainwmr/spem-player/issues/616) `packages/monitor` carries a separate config for its Node `.mjs` files (`packages/monitor/eslint.config.js`), invoked via `pnpm --filter @spem/monitor lint` and wired into `pnpm run check`. See `doc/MONITOR.md` for the full monitor package documentation.
 
 ## Entry (packages/pwa/index.html)
 
