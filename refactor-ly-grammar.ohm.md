@@ -12,20 +12,21 @@
 </div>
 
 - **Generated:** 2026-05-19 21:12 UTC
-- **Updated:** 2026-06-15
+- **Updated:** 2026-06-17
 - **Commit:** 96cfce4
 - **Scope:** packages/pwa/src/ohmjs/ly-grammar.ohm
 - **Target file hash:** 64dee76d9d005931734bd8475d0526f5c2060323e9e5651971f2a5a7360f168f
 
 ## Summary
 
-- Defects: 0
-- Tech Debt: 8
+- Defects: 1
+- Tech Debt: 7
 - Investigations: 0
 - False Positives: 0
-- Dispositions: open 7, fixed 1, accepted 0, resolved 0
+- Known / Yeah-We-Know: 0
 - Bugs filed: 1
-- Audited: 2026-05-19
+- Audited: 2026-06-17
+- BT-v2 reclassified: 2026-06-17
 
 ## 1. File-level summary
 
@@ -90,18 +91,17 @@ Handler: none.
 
 ## Defects
 
-None identified.
+1. **Courtesy accidentals silently dropped during LilyPond parsing.** The grammar parses `courtesy?` marks (86 in the Hugh Keyte `spem.ly`, e.g. `fis?`, `bes?`), but the `note` semantic action in `lily.ts` (line 208) captures the parsed mark as an unnamed `_` and passes nothing to the `Note` constructor, so courtesy accidentals never render. Real, broken on a reachable path, and user-facing. Filed as [#568](https://github.com/wainwmr/spem-player/issues/568) (open; verified still real against `lily.ts` on 2026-06-17).
 
 ## 7. Tech Debt
 
-1. Standardise indentation on spaces (2 or 4) to match project conventions `open`
-2. Convert CRLF line terminators to LF — fixed in [#611](https://github.com/wainwmr/spem-player/issues/611) (`*.ohm text eol=lf` in `.gitattributes`) `fixed`
-3. Remove redundant `#` operator from `fraction` rule (line 48) — branch exists but unmerged `open`
-4. Rename `slur` rule to `tie` for accuracy, or extend it to handle slurs (`(` / `)`) `open`
-5. Add dedicated grammar tests covering each top-level rule with positive and negative cases `open`
-6. Document which `expression` constructs are expected in source versus supported by grammar `open`
-7. Align `note` semantic action with grammar for `courtesy`: add a `courtesy` field to `Note` and pass the parsed mark through from `lily.ts` (see [#568](https://github.com/wainwmr/spem-player/issues/568)). For `expression`: remove from grammar or document as unsupported (unreachable — dead thread). `open`
-8. Align `accidental` grammar with `noteToPitchClass`: remove the dead `isis`/`eses` handling code from `noteToPitchClass` (unreachable — dead thread) or extend the grammar if future sources require it. `open`
+1. Standardise indentation on spaces (2 or 4) to match project conventions. RR-only: formatting, no countable complexity reduction (#484).
+2. Remove redundant `#` operator from `fraction` rule (line 48) — a branch exists but is unmerged. RR-only: a trivial one-line simplification, rides along with adjacent work.
+3. Rename `slur` rule to `tie` for accuracy, or extend it to handle slurs (`(` / `)`). RR-only: a misleading rule name; clarity-only and does not clear the #484 bar.
+4. Add dedicated grammar tests covering each top-level rule with positive and negative cases. RR-only: generic coverage, not a specific named regression (#484 Tests prong).
+5. Document which `expression` constructs are expected in source versus supported by grammar. RR-only: sparse-but-not-wrong docs.
+6. Align `note` semantic action with grammar for `expression`: remove the speculative `expression?` support from the grammar, or document it as unsupported. Unreachable — no score source (Hugh Keyte or OUP) contains expression marks; dead thread. RR-only. (The `courtesy?` half of the old combined finding is real and broken — moved to Defects, [#568](https://github.com/wainwmr/spem-player/issues/568).)
+7. Align `accidental` grammar with `noteToPitchClass`: remove the dead `isis`/`eses` handling from `noteToPitchClass` (lines 77-80), or extend the grammar if future sources require it. Unreachable — no score source contains double accidentals; dead thread. RR-only: trivial simplification.
 
 ## 8. Investigations
 
