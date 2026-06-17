@@ -149,7 +149,7 @@ this.intId = setTimeout(() => {
 }, 1500);
 ```
 
-**Ticketable under #484 Simplify:** the replacement removes one alias and one function expression, a countable reduction in indirection.
+**RR-only.** The arrow-function replacement removes one alias and one function expression (a real but trivial one-liner). Under the worth-the-cost rule the micro-reduction does not justify a standalone ticket, so it rides along with adjacent work rather than qualifying as a ticketable #484 Simplify.
 
 ## Investigations
 
