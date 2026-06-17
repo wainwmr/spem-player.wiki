@@ -1,7 +1,7 @@
 # Method: Bug Hunt — 5 Ticket
 
-Ticket and PR creation for confirmed bugs and tooling bugs. Skipped if
-no bugs or tooling bugs were found in step 4.
+Ticket and PR creation for confirmed bugs, tooling bugs, and ticketable tech
+debt. Skipped only if step 4 found none of these.
 
 ## Steps
 
@@ -20,19 +20,44 @@ nothing, so every checkpoint is the lockless form (`--method` is required so
 the call records with no lock held). On a failed step, do not checkpoint — fix
 and re-run it.
 
-If step 4 found no bugs or tooling bugs, this method is skipped: record step 1
-and step 2 as no-op checkpoints so the sequence stays intact, and move on.
+If step 4 found no bugs, tooling bugs, or ticketable tech debt, this method is
+skipped: record step 1 and step 2 as no-op checkpoints so the sequence stays
+intact, and move on.
 
-### 1. Create tickets for confirmed bugs
+### 1. Create tickets for confirmed findings
 
-For each confirmed bug or tooling bug:
+File **every** ticketable finding, with no approval prompt and no volume
+threshold; `method-ticket.md` step 3 already exempts this delegated flow, so do
+not add a per-finding or per-batch gate. A large batch to triage is acceptable;
+the de-dup gate (b) is the only safeguard. The filing set is:
 
-a. **Definition check.** Re-read the bug and tooling bug definitions in
-`AGENTS-LOCAL.md` and confirm this finding meets one of them. If not, stop —
-it should not be ticketed as a bug or tooling bug.
+- every confirmed **bug** and **tooling bug**; and
+- every **ticketable tech-debt** finding (the `method-bug-hunt-4-classify.md`
+  step 2 *Ticketable tech debt* set: a Refactor finding the analyse step judged
+  to clear the #484 bar and worth a standalone ticket).
 
-b. **Early duplicate scan.** Check the board for the same symptom before
-drafting.
+RR-TD, False positives, and YeahWeKnow stay in the report, unchanged. For each
+finding in the filing set:
+
+a. **Definition check.** For a bug or tooling bug, re-read the bug and tooling
+bug definitions in `AGENTS-LOCAL.md` and confirm the finding meets one. For a
+ticketable tech-debt finding, confirm it clears the #484 bar
+(`doc/CONTRIBUTING.md § Principles`) and is worth a standalone ticket, per the
+analyse step's classification. If the finding meets none of these, stop: it
+stays in the refactor report, not a ticket.
+
+b. **De-dup gate (the one safeguard).** Before drafting, search open and closed
+issues for a real match:
+
+```console
+gh issue list --repo wainwmr/spem-player --state all --search "<file> <keyterms>"
+```
+
+A real match is the same file plus the same root cause or fix shape. On a real
+match, **skip** this finding and record `already #NNN` against it in the step 2
+Tickets log instead of filing. If it is not a match but an open ticket would
+gain from the new evidence, comment on it (g) rather than file a duplicate. No
+match: proceed.
 
 c. **Coherent-unit bundling gate.** Qualifying under `doc/CONTRIBUTING.md §
 Principles` is per finding, but tracking is per coherent unit of work. Before
@@ -57,6 +82,10 @@ d. **Draft specification** using the 11-section template:
 10. Risk and scope (what else might this touch?)
 11. Notes (Mark's context, related tickets, open questions)
 
+For a **ticketable tech-debt** finding, adapt the template: the symptom is the
+performance, complexity, or maintainability cost (not a user-visible failure),
+and section 8 is a characterisation test or "N/A" where no failing test applies.
+
 e. **Bob review.**
 
 High risk (full alternating-turns dialogue):
@@ -75,11 +104,15 @@ Low risk (abbreviated):
 
 f. **Late duplicate scan.** Re-check after specification is complete.
 
-g. If duplicate: post spec as comment on existing ticket. Stop for this bug.
+g. If it duplicates an open ticket and adds material evidence: post the new
+evidence as a comment on that ticket. Stop for this finding. (A pure duplicate
+with nothing to add is skipped at b, not commented.)
 
 h. If related: note the dependency. Proceed.
 
-i. If new: create ticket via `method-ticket.md`.
+i. If new: create ticket via `method-ticket.md` with the classified type —
+`--type bug`, `--type "tooling bug" --area Tooling`, or `--type "tech debt"` for
+ticketable tech debt (Area = the file's area).
 
 j. Set the wait-state and trust labels: `.WS1` plus the Vera and UI decision
    (`vera...`/`vera skip`, `UI...`/`UI skip`), as `method-specify.md` step 9 does.
@@ -89,11 +122,12 @@ j. Set the wait-state and trust labels: `.WS1` plus the Vera and UI decision
 k. Delete any specification test code from the working tree.
 
 This step's terminal artifacts are load-bearing. Do not record the checkpoint
-until every confirmed bug has reached a terminal disposition — a new ticket
-created and set to `.WS1` with trust labels (i, j), a duplicate comment posted (g), or a
-one-line recorded reason for not ticketing (a) — and the created ticket
-numbers are captured for the step 2 HANDOVER write. A bug silently dropped
-here never becomes a ticket.
+until every confirmed finding has reached a terminal disposition: a new ticket
+created and set to `.WS1` with trust labels (i, j), skipped as a duplicate with
+`already #NNN` recorded (b), a duplicate comment posted (g), or a one-line
+recorded reason for not ticketing (a). The created ticket numbers are captured
+for the step 2 HANDOVER write. A finding silently dropped here never becomes a
+ticket.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-5-ticket --step "1 Create tickets"
@@ -103,8 +137,9 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-5-ticket --step "1 
 
 In the Tickets block, fill in:
 
-- Created (numbers and titles)
-- Duplicates found (numbers and actions taken)
+- Created (numbers and titles — bugs, tooling bugs, and ticketable tech debt)
+- Skipped as duplicate (finding -> `already #NNN`)
+- Duplicates commented (numbers and the evidence added)
 
 Update Submethod timings: Ticket timestamp.
 
