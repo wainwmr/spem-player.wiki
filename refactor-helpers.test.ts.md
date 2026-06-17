@@ -10,9 +10,10 @@
 - Tech Debt: 1
 - Investigations: 0
 - False Positives: 0
-- Dispositions: open 1, fixed 0, accepted 0, resolved 0
+- Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-05-25
+- Audited: 2026-06-17
+- BT-v2 reclassified: 2026-06-17
 
 ## File-level summary
 
@@ -44,7 +45,7 @@ None identified.
 
 ## Tech Debt
 
-### 1. Coverage gaps for handler-throws and concurrent-calls paths `open`
+### 1. Coverage gaps for handler-throws and concurrent-calls paths
 
 **Location:** Entire file.
 
@@ -54,7 +55,9 @@ The single test covers the success path only. `waitForEvent` has three branches 
 - Event fires → listener is removed afterwards (verify via a second dispatch that does not trigger the handler again).
 - Two `waitForEvent` calls in flight concurrently — documents the module-level-globals race highlighted in Item [#270](https://github.com/wainwright1000/spem-tools/issues/270).
 
-Adding these tests would lift coverage from one branch to four and would surface the race as a failing test, sharpening the case for fixing Item #270.
+Adding these tests would lift coverage from one branch to four and would surface the race as a failing test. Item [#270](https://github.com/wainwright1000/spem-tools/issues/270) is closed-completed; these coverage additions are small incremental tests that can ride along with any future change touching `waitForEvent`.
+
+**BT-v2 reclassification 2026-06-17:** Tech Debt (RR-only). Real, not broken. Q7-qualifying (pins error-path and cleanup behaviour), but the additions are small test-only coverage gaps and not worth a standalone ticket.
 
 ## Investigations
 
