@@ -108,7 +108,7 @@ The `keyboardTapped` function handles approximately 20 distinct keyboard shortcu
 
 **Recommended fix:** expand `keyboard.test.ts` to cover the Must test list above, or add dedicated e2e tests for shortcuts that require full browser interaction.
 
-**BT-v2 classification:** Tech Debt, ticketable under Q7 (Maintenance): pins currently-unverified shortcut behaviour on a user-facing hot path.
+**BT-v2 classification:** Tech Debt, ticketable under Q7 (Maintenance): pins currently-unverified shortcut behaviour on a user-facing hot path. **Filed:** [#654](https://github.com/wainwmr/spem-player/issues/654).
 
 ### 2. `control` class blocking is not tested
 
