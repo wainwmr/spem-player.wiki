@@ -1,19 +1,20 @@
 - **Generated:** 2026-05-23 23:07 UTC
-- **Updated:** 2026-06-17
-- **Commit:** 96cfce4
+- **Updated:** 2026-06-17 05:48
+- **Commit:** c569fb3
 - **Scope:** packages/pwa/src/ts/MusicCanvas.ts
-- **Target file hash:** a132b020e3f2e4d2fbe705cb9242b3c2be3df1fd0491712f9ea03a810a9d316f
+- **Target file hash:** 690b680b01d1ee979f4998555ffd4d21472e1d0e19814974e70ede44fd5e268b
 
 ## Summary
 
 - Defects: 0
-- Tech Debt: 14
+- Tech Debt: 21
 - Investigations: 0
-- False Positives: 1
+- False Positives: 3
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
 - Audited: 2026-06-17
 - BT-v2 reclassified: 2026-06-17
+- bh3 lens/reviewer pass: 2026-06-17 (CLAUDE) — 7 new Tech Debt (3 surfaced ticketable-TD), 2 new FP; 0 bugs
 
 ## File-level summary
 
@@ -38,9 +39,10 @@ is now complete and `play()` has a duplicate-loop guard; see Resolved.)
 
 ## Markers and attack vectors
 
-- **HACK** (line 32): `dict: Dictionary[][] = []; // HACK: bad name and data type`
-- **HACK** (line 33): `ranges: Range[][][] = []; // HACK: bad data type`
-- **HACK** (line 171): `// HACK: can't these just be returned from processLilypond()?`
+- **No code markers remain** (verified 2026-06-17, `grep HACK|TODO|FIXME|XXX` = 0). The three
+  HACK markers prior reports listed (old lines 32/33/171) are gone: the `dict`/`ranges` "bad
+  type" HACKs were removed when those globals became `notesByQuant: Map`/`ranges: Map` (#105/#106),
+  and the `processLilypond` return HACK was resolved by the cached-data refactor (#376).
 
 Attack vectors:
 
@@ -57,10 +59,10 @@ Attack vectors:
 
 ## Test coverage
 
-When run in isolation:
+When run in isolation (re-measured 2026-06-17, `vitest run --coverage src/test/canvas.test.ts`, 40 tests pass):
 
-- `MusicCanvas.ts`: 96.61% statements, 82.35% branch, 92.5% funcs, 97.62% lines
-- Uncovered lines: 136-155, 314
+- `MusicCanvas.ts`: 96.75% statements, 83.33% branch, 93.18% funcs, 97.68% lines
+- Uncovered lines: 136-155 (`#preventVerticalScroll`, `setChoir`/`setPart` draw path), 344 (`play()` loop stop branch)
 
 Must test:
 
@@ -242,6 +244,74 @@ still RR-only as the offset is a few CSS pixels and not a wrong-result.
 
 14. **Replace `var` with `let`/`const`.** Loop counters and locals in `#init()` (232, 236), `#updatePulses()` (375, 384, 385), `#drawSelectionHighlight()` (441, 496), `#drawVoiceParts()` (479, 480) and `#getTouchPos()` (684) use `var`. RR-only — Q6, matches project conventions.
 
+### 2026-06-17 bh3 lens/reviewer pass (CLAUDE)
+
+Seven new items from the improvement-lens sweep (step 8) and the toolkit reviewers
+(step 9: code-simplifier, comment-analyzer, type-design-analyzer). The prior passes were
+defect-only, so these were not previously surfaced. Three are **surfaced ticketable-TD**
+candidates (no ticket filed — held for the coherent-unit gate per the hunt instruction);
+the rest are RR-only ride-alongs. Each carries lens / #484 qualifier / evidence / tool.
+
+1. **Idle full-scene redraw while paused (perf lens, Q5 — surfaced ticketable-TD).**
+    `#startShimmerLoop` (126-134) draws every `requestAnimationFrame` whenever `!playing`, and
+    `draw()` (350-366) runs the full pipeline — `#clearCanvas`, `#drawBarHighlight`,
+    `#drawSelectionHighlight`, `#drawVoiceParts` (40 choir×part rows, every range segment stroked),
+    `#drawDev`, both FR passes — though while paused (the player's common idle state) nothing
+    changes except the FR-hotspot sine shimmer. So the static voice-part/highlight layer is
+    re-rendered identically ~60×/s indefinitely. Evidence: code path; coverage run confirms the
+    draw pipeline. Q5 (ongoing idle CPU/battery — nameable waste, believable without a benchmark).
+    **Cheap partial win** (the part that makes it worth a ticket): the breathing shimmer does not
+    need 60fps — a low-rate idle throttle, or skipping the loop when `frLocations` is empty, removes
+    most idle redraws in ~1 line; the full offscreen-static-layer fix is higher cost/complexity.
+    Tool: code read + coverage. (No toolkit reviewer covers performance.)
+
+2. **Extract shared drawing/projection helpers (simplify lens + code-simplifier, Q6 — surfaced
+    ticketable-TD).** Three duplications, one coherent extraction (~40 production lines, several
+    call-sites collapsed): (a) `#getMousePos` (643-665) and `#getTouchPos` (683-715) share the whole
+    clamp-and-project body (~18-20 lines) — only the raw-coord source and `part` (numeric vs `"all"`)
+    differ; extracting `#projectToPosition(x, y, partResolver)` also removes the `offsetX` vs
+    `clientX-rect.left` inconsistency; (b) `#drawFalseRelationHotspot` (544-582) and
+    `#drawFalseRelationPulses` (584-624) share the 3-stop radial-gradient + arc + fill idiom
+    (~18 lines); (c) the part-row Y formula `canvasPadding + c*choirHeight + p*partHeight (+ partHeight/2)`
+    repeats 3-4× (481-482, 555-557, 592-594) → a `#partRowCenterY(c,p)` helper. Q6 (countable net
+    reduction). Tool: code read + code-simplifier (F1/F2/F3). One ticket if taken.
+
+3. **`#init` registers all six listeners twice (code-simplifier, Q6 — surfaced ticketable-TD,
+    test-first).** The early-return branch (182-200) and the create branch (206-219) register the
+    identical six listeners (~14 duplicated lines). The early-return path is load-bearing — it
+    re-attaches listeners on reconnect without re-running `processLilypond` — so a merge
+    (`create-if-absent; register once; data-load only on first init`) must be guarded by a
+    **reconnect test** first: this is the #554/#485 reconnect path. Q6. Separate from item 16 because
+    of the blast radius. Tool: code-simplifier + code read.
+
+4. **Collapse parallel arrays into per-element records (type-design-analyzer, Q7 — RR-TD,
+    dormant).** `pulses`/`lastNoteStart`/`lastNoteDuration` (`number[][]`, 19-21) and
+    `frLocations`/`falseRelationPulses`/`shimmerPhases` (22-27) are parallel arrays whose shared-index
+    invariant is enforced only by a one-shot init loop (232-246); a missing cell would feed `NaN`
+    into an `hsla()` string (silent visual corruption, not a throw). The reviewer recommended a
+    ticket; **classified RR-TD here** because the failure mode is dormant — no code path re-inits one
+    array without the others (the lily data is cached for process life), so the guard would protect
+    only a bug someone would first have to introduce (YAGNI; Bob-backed against the reviewer). Record
+    kept so a future toucher folds it into the per-cell record (`{pulse, lastNoteStart, lastNoteDuration}`
+    and `{loc, pulse, shimmerPhase}`). Tool: type-design-analyzer + code read.
+
+5. **Comment two magic formulas (comment-analyzer, Q7 — RR-TD).** No comment is *wrong* (the
+    seek/touch/reconnect prose is accurate), but two formulas have no rationale: `#easeOutCubic`
+    (281-282) is the Penner `(t, b, c, d)` easing signature with an in-expression `t = t/d - 1` that
+    reads as a typo, and its call site (388) passes theme-dependent magic pairs `(0.4, 0.6)` light /
+    `(1.6, -0.6)` dark that both settle at 1.0; and `#getHotspotLightness` returns `(baseLight + 50) % 100`
+    (640), a lightness inversion (push to the opposite half of the range so the hotspot contrasts the
+    part beneath, wrapping at 100). One clarifying line each. Q7. Tool: comment-analyzer + code read.
+
+6. **Remove dead `source` field (simplify lens, Q6 — RR-TD, trivial).** `source: string | null = null`
+    (28) is never assigned or read (grep-confirmed; `MusicElement` has no `source`; knip misses
+    instance fields). One-line dead-code removal. Tool: grep + code read.
+
+7. **Hoist invariant `transparency = 1` in `#drawVoiceParts` (code-simplifier, Q6 — RR-TD, trivial).**
+    `transparency` is assigned `1` in all four branches of the colour cascade (497-517); it is
+    invariant, so it can be a single `const transparency = 1` above the branches (4 assignments → 1).
+    Tool: code-simplifier + code read.
+
 ## Investigations
 
 **BT-v2 reclassification 2026-06-17.** All seven investigations are **resolved** —
@@ -366,7 +436,18 @@ resolved by #631 (see below). The entries are retained as the analysis record.
 1. `grep_windows_antipatterns.py` flagged `Map` usage in `MusicCanvas.ts` as W07
    (case-sensitive set/map membership). The flagged Maps (`notesByQuant`,
    `ranges`) store runtime music data, not filesystem-path membership, so the
-   case-insensitive-filesystem risk does not apply.
+   case-insensitive-filesystem risk does not apply. (Re-confirmed 2026-06-17.)
+
+2. **`colors()` recomputed per frame (perf lens hypothesis — refuted 2026-06-17).** `draw()`
+   calls `colors()` many times per frame (`#drawVoiceParts` once per range segment, plus each
+   draw helper). It looked like repeated `getComputedStyle`, but `colors()` (`common.ts:78`)
+   memoises (`if (!reload && loadedColors) return loadedColors`), so after the first call each
+   is a cheap object return. No per-frame style recomputation. Not a finding.
+
+3. **`seek()` flip-logic untested (maintainability hypothesis — refuted 2026-06-17).** The #631
+   `ranges`-edge rewrite looked like it might be unpinned, but `canvas.test.ts` has 23 `seek`
+   references including the fractional-boundary forward/backward cases and the inner-edge
+   "collective state does not flip" case (all tagged #598). The behaviour is pinned. Not a finding.
 
 ## Known / Yeah-We-Know
 

@@ -75,7 +75,7 @@ During playback, a vertical line advances across the canvas at the current bar p
 
 **Coordinate transformation formula:** the canvas element's `clientWidth` and `clientHeight` are used to scale from CSS pixels to canvas internal coordinates. Padding is subtracted before scaling.
 
-**Narrow viewport bug:** on viewports below ~400px, the padding calculation can produce incorrect bar indices. See [#204](https://github.com/wainwmr/spem-player/issues/204).
+**Narrow viewport handling (was [#204](https://github.com/wainwmr/spem-player/issues/204), fixed in PR #526):** `#getMousePos`/`#getTouchPos` scale the canvas padding into CSS pixels (`cssPadding = canvasPadding * rect.width / canvas.width`) before mapping, so bar indices stay correct at narrow viewport widths.
 
 ### Wheel events
 
@@ -85,13 +85,13 @@ Wheel events scroll the score horizontally. The canvas listens for `wheel` event
 
 `seek(pos, direction)` finds the next section boundary (singing to resting or resting to singing) for the given choir. It is called on `Ctrl+ArrowLeft` and `Ctrl+ArrowRight` keyboard navigation.
 
-**Data source issue:** `seek()` currently checks `notesByQuant.get(intbar)`, which only contains notes at exact integer bar positions. Notes starting at fractional positions are missed. The `ranges` Map is the correct data source for this operation.
+**Section-boundary source (fixed in [#631](https://github.com/wainwmr/spem-player/issues/631), commit e9d552f):** `seek()` walks the half-open edges of the `ranges` Map (the boundary-bearing source): it collects and sorts every part-range edge for the choir, then keeps only the edges where the collective "any part singing" state flips (sampling at edge midpoints). This catches section boundaries that start on fractional bars, which the earlier integer `notesByQuant` scan missed ([#598](https://github.com/wainwmr/spem-player/issues/598)).
 
 ## DOM Lifecycle
 
-`connectedCallback()` initialises the canvas, attaches listeners, and calls `#init()` to run `processLilypond()`. `disconnectedCallback()` should remove all listeners, but currently only removes the `wheel` listener. The `click`, `mousemove`, and `touchstart` listeners leak because `.bind(this)` creates unremovable references. See [#203](https://github.com/wainwmr/spem-player/issues/203).
+`connectedCallback()` initialises the canvas, attaches listeners, and calls `#init()` to run `processLilypond()`. `disconnectedCallback()` removes all listeners and cancels both animation loops (fixed in PR #485): the handlers are stored as bound fields (`#boundCanvasClicked` and the like) so `removeEventListener` can match them, and `connectedCallback` restarts the play/shimmer loops on a reconnect during playback ([#554](https://github.com/wainwmr/spem-player/issues/554)).
 
-The same `.bind(this)` leak exists in `MusicCanvasWatcher.ts` (no `disconnectedCallback` at all) and `MusicControls.ts` (no `disconnectedCallback` at all).
+The same `.bind(this)` listener leak that `MusicCanvas` used to have still exists in `MusicCanvasWatcher.ts` (inline `.bind(this)`, no `disconnectedCallback`) and `MusicControls.ts` (inline `.bind(this)`, no `disconnectedCallback`).
 
 ## Performance Notes
 
@@ -105,6 +105,6 @@ The same `.bind(this)` leak exists in `MusicCanvasWatcher.ts` (no `disconnectedC
 
 The canvas already dims unselected parts. Highlighting a specific part would be a matter of adjusting opacity rules or adding a border. The canvas coordinate system makes this straightforward because parts are laid out in fixed rows.
 
-### Touch accuracy on mobile (#204)
+### Touch accuracy on mobile (fixed, [#204](https://github.com/wainwmr/spem-player/issues/204))
 
-The coordinate transformation does not properly account for canvas padding on narrow viewports. Any fix must verify the math at multiple viewport widths.
+The coordinate transformation scales canvas padding into CSS pixels in `#getMousePos`/`#getTouchPos` (PR #526), so bar mapping is correct across viewport widths. Touch deliberately resolves to a whole choir (`part: "all"`) rather than an individual part (see [#327](https://github.com/wainwmr/spem-player/issues/327)).
