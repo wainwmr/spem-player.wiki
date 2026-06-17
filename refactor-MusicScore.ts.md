@@ -1,5 +1,5 @@
 - **Generated:** 2026-06-12 17:12 UTC
-- **Updated:** 2026-06-14 20:54 UTC
+- **Updated:** 2026-06-17
 - **Commit:** `50f6e77`
 - **Scope:** packages/pwa/src/ts/MusicScore.ts
 - **Target file hash:** 8063863e64db594ad63e0ed68883b289fc306afd1900ad7f11994ec18fd5a6e4
@@ -10,9 +10,10 @@
 - Tech Debt: 11
 - Investigations: 0
 - False Positives: 0
-- Dispositions: open 11, fixed 0, accepted 0, resolved 0
+- Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-12
+- Audited: 2026-06-17
+- BT-v2 reclassified: 2026-06-17
 
 ## File-level summary
 
@@ -173,7 +174,24 @@ None identified.
 
 ## Tech Debt
 
-### 1. `disconnectedCallback()` does not remove click listener `open`
+**BT-v2 reclassification 2026-06-17.** All 11 findings re-judged against the
+corrected bar and current source; all 11 stay RR-only Tech Debt, none moved.
+`MusicScore.ts` is a **user-facing** UI component, so a real-and-broken finding
+here would be a **Bug**, not Tooling — but none is broken in normal use. Every
+defensive gap (items 3, 4, 5, 6, 9, 10, 11) needs input the application never
+generates (malformed LilyPond SVG, a double-spaced `viewBox`, a hand-edited
+score-type, an empty `<tspan>`) or an unreachable state (a click on an unrendered
+element with a null CTM); LilyPond's own output and the app's own state
+transitions are the only real inputs. Items 2, 7, 8 are trivial dead-code
+removals (Q6 simplify); each qualifying improvement is a one-line change that
+rides along RR-only under the worth-the-cost rule (#484) — none earns a standalone
+ticket. **Surfaced for the coherent-unit gate:** items 3, 4, 10 share one root
+(brittle assumptions about LilyPond SVG text format — `getBars` transform slicing,
+the `<tspan>` numeric filter, the `viewBox` split) and could be one
+"harden MusicScore SVG parsing" tech-debt unit; my verdict is RR-only ride-along
+(the format is stable, the harm unreachable), not a standalone ticket.
+
+### 1. `disconnectedCallback()` does not remove click listener
 
 **Location:** `connectedCallback()` line 115, `disconnectedCallback()` lines
 122--130.
@@ -189,7 +207,20 @@ in `disconnectedCallback()`.
 **Probe confirmation (2026-06-12):** `probe-score-click-leak.cjs` demonstrates
 that reconnecting causes the click handler to fire multiple times.
 
-### 2. `connectedCallback()` is async with no await `open`
+**BT-v2 2026-06-17:** RR-only, and the "fires twice" claim does not hold against
+current source. `connectedCallback` adds the click listener as
+`this.addEventListener("click", this.scoreClicked)` — `this.scoreClicked` is a
+**stable prototype reference** (not a per-instance bound/arrow field like
+`#preventVerticalScroll`/`#handleMouseMove`), so a re-add on reconnect is deduped
+by the DOM (`addEventListener` ignores an identical type+callback+capture triple).
+The real residual is only the asymmetry — disconnect cleans up wheel/mousemove but
+not click — which is cosmetic, since the element is GC'd with its own-method
+listener and the app does not reconnect `<music-score>` in normal use. Q7
+maintainability (symmetric cleanup), one-line, no ticket. The `probe-score-click-leak.cjs`
+result warrants a re-check — it likely registered a fresh closure rather than the
+stable method reference the source uses.
+
+### 2. `connectedCallback()` is async with no await
 
 **Location:** Line 66.
 
@@ -198,7 +229,7 @@ and returns a Promise the browser ignores.
 
 **Recommended fix:** remove the `async` keyword from `connectedCallback()`.
 
-### 3. `getBars()` uses hardcoded string slicing for transform parsing `open`
+### 3. `getBars()` uses hardcoded string slicing for transform parsing
 
 **Location:** Lines 519--521.
 
@@ -217,7 +248,7 @@ out by the `bar > 6` guard).
 **Probe confirmation (2026-06-12):** `probe-score-transform-fragility.cjs`
 confirms that a space after `translate` produces `NaN` with the current code.
 
-### 4. `getBars()` treats empty and whitespace-only tspans as valid bar numbers `open`
+### 4. `getBars()` treats empty and whitespace-only tspans as valid bar numbers
 
 **Location:** Line 511--512.
 
@@ -234,7 +265,7 @@ failure.
 **Recommended fix:** add a length check:
 `!isNaN(Number(tspan.innerHTML)) && tspan.innerHTML.trim().length > 0`.
 
-### 5. `scoreClicked()` does not guard against null `getScreenCTM()` `open`
+### 5. `scoreClicked()` does not guard against null `getScreenCTM()`
 
 **Location:** Lines 171--172.
 
@@ -252,7 +283,7 @@ A click cannot reach a hidden element in practice, but the path is unguarded.
 
 **Recommended fix:** add `if (!m) return;` before the `matrixTransform` call.
 
-### 6. `#updatePartHighlight()` does not clear dimming style on cluster mismatch `open`
+### 6. `#updatePartHighlight()` does not clear dimming style on cluster mismatch
 
 **Location:** Lines 385--388, 435--438.
 
@@ -264,14 +295,14 @@ dimming CSS persists on the new SVG.
 **Recommended fix:** set `dimStyle.textContent = ""` before every early return
 where a part was previously selected.
 
-### 7. Constructor is empty `open`
+### 7. Constructor is empty
 
 **Location:** Lines 62--64.
 
 The constructor calls `super()` and does nothing else. It can be removed; the
 compiler will insert the `super()` call automatically.
 
-### 8. `strokeWidth="5px"` on highlight elements is a no-op `open`
+### 8. `strokeWidth="5px"` on highlight elements is a no-op
 
 **Location:** Lines 76, 106.
 
@@ -280,7 +311,7 @@ compiler will insert the `super()` call automatically.
 
 **Recommended fix:** remove both `strokeWidth` assignments.
 
-### 9. `setScoreType()` silently falls back to default on invalid input `open`
+### 9. `setScoreType()` silently falls back to default on invalid input
 
 **Location:** Lines 464--469.
 
@@ -302,7 +333,7 @@ and the caller has no signal that the requested type was rejected.
 invalid value without reloading. Consider firing an event so `packages/pwa/index.ts` can
 surface the error to the user.
 
-### 10. `viewBox` parsing fails on double spaces and tabs `open`
+### 10. `viewBox` parsing fails on double spaces and tabs
 
 **Location:** Lines 241--243.
 
@@ -326,7 +357,7 @@ so this is a defensive gap.
 confirms the current `split(" ")` approach returns width `0` for double-spaced
 input.
 
-### 11. `#loadSvg()` error path is not user-reachable `open`
+### 11. `#loadSvg()` error path is not user-reachable
 
 **Location:** Lines 207--217.
 
