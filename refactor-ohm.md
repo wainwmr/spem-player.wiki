@@ -5,12 +5,13 @@
 ## Summary
 
 - Defects: 0
-- Tech Debt: 2
-- Investigations: 2
+- Tech Debt: 4
+- Investigations: 0
 - False Positives: 0
-- Dispositions: open 4, fixed 0, accepted 0, resolved 0
+- Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-05-10
+- Audited: 2026-06-17
+- BT-v2 reclassified: 2026-06-17
 
 ## Group-level summary
 
@@ -94,19 +95,37 @@ None identified.
 
 ## Tech Debt
 
-1. **Document the denominator hack.** The `fraction` action explicitly ignores the denominator with a `HACK` comment. If `spem.ly` ever contains a dotted duration with a true fractional multiplier (e.g., `*3/2`), the parser will silently truncate it to the numerator. Consider adding a warning or assertion if a denominator is present. `open`
+1. **Document the denominator hack.** The `fraction` action explicitly ignores the denominator with a `HACK` comment. If `spem.ly` ever contains a dotted duration with a true fractional multiplier (e.g., `*3/2`), the parser will silently truncate it to the numerator. Consider adding a warning or assertion if a denominator is present.
 
-2. **Add grammar regression test.** A simple test that runs `lyGrammar.match(spem)` and asserts success would catch accidental grammar breakages early. This could be added to `packages/pwa/src/test/lily.test.ts` or similar. `open`
+   **BT-v2 reclassification 2026-06-17:** Tech Debt (RR-only). Real, not broken. Q7-qualifying (a warning/assertion would remove a specific silent-truncation hazard), but `spem.ly` does not currently use fractional multipliers, so the fix is low value and rides along with any future grammar work.
+
+2. **Add grammar regression test.** A simple test that runs `lyGrammar.match(spem)` and asserts success would catch accidental grammar breakages early. This could be added to `packages/pwa/src/test/lily.test.ts` or similar.
+
+   **BT-v2 reclassification 2026-06-17:** Tech Debt (RR-only). Real, not broken. Q7-qualifying (pins the grammar against accidental breakage), but a one-line smoke test is trivial and rides along with any future grammar or test work.
+
+3. **Add a comment explaining the `#(...)` lexification operator in `fraction`** (was Investigation 1).
+
+   **Location:** `packages/pwa/src/ohmjs/ly-grammar.ohm` line 48.
+
+   The `#(digit+ ("/" digit+)?)` rule uses Ohm's lexification operator. While it works for the current `spem.ly`, it is a less common Ohm feature. A comment in the `.ohm` file would help future contributors who extend the grammar.
+
+   **Tracked:** Item [#65](https://github.com/wainwright1000/spem-tools/issues/65) (closed-completed) covered the lexification edge cases; the explanatory comment remains a small documentation gap.
+
+   **BT-v2 reclassification 2026-06-17:** Tech Debt (RR-only). Real, not broken. Q7-qualifying (a comment removes ambiguity for future editors), but a one-line comment is trivial and rides along with item 1.
+
+4. **Decide whether tracked generated bundles are the right long-term choice** (was Investigation 2).
+
+   **Location:** `packages/pwa/src/ohmjs/ly-grammar.ohm-bundle.{js,d.ts}`.
+
+   The 2026-06-16 drift check confirmed the bundles are tracked at `packages/pwa/src/ohmjs/` and the repo-root `.gitignore` line `src/ohmjs/ly-grammar.ohm-bundle.*` is a dead path that ignores nothing. Freshness is guaranteed by `prebuild` and `check`. The only open question is whether build-generated artifacts should be tracked or ignored.
+
+   **Tracked:** Ticket [#637](https://github.com/wainwmr/spem-player/issues/637).
+
+   **BT-v2 reclassification 2026-06-17:** Tech Debt (RR-only). Real, not broken. Q6/Q7-qualifying in principle, but the reproducibility concern is resolved (CI regenerates the bundles) and the design decision is already tracked by Ticket #637.
 
 ## Investigations
 
-1. **`#(...)` lexification edge cases.** `open`
-**Investigation document:** `scripts/investigations/ohm-lexification-edge-cases.md` (status: unprocessed) The `#(digit+ ("/" digit+)?)` rule in `fraction` uses Ohm's lexification operator. While it works for the current `spem.ly`, it is a less common Ohm feature. If the grammar is ever extended, contributors may not understand why `#` is needed. A comment in the `.ohm` file would help.
-
-2. **Bundle generation reproducibility.** `open`
-**Investigation document:** `scripts/investigations/ohm-bundle-generation-reproducibility.md` (status: resolved) The bundle was generated on 2026-05-02, but the exact command (`npm run build:ohm` vs manual `ohm generateBundles`) is not recorded. If Mark updates the grammar upstream and the bundle format changes, rebasing may conflict. The `--skip-worktree` configuration handles working-tree changes, but it does not prevent merge conflicts in the bundle files themselves.
-
-**Drift found 2026-06-16:** The claim above is false against current `main`. `git ls-files | grep ohm-bundle` shows the bundles are tracked at `packages/pwa/src/ohmjs/ly-grammar.ohm-bundle.{js,d.ts}`, and `.gitignore:14` (`src/ohmjs/ly-grammar.ohm-bundle.*`) is a dead path that ignores nothing. Whether the bundles should be tracked or ignored is an unresolved design call; tracked as Ticket [#637](https://github.com/wainwmr/spem-player/issues/637). The bundles are build-regenerated by `pnpm build:ohm` (chained into `prebuild` and `check`).
+None identified.
 
 ## Known / Yeah-We-Know
 
