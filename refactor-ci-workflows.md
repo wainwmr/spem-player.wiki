@@ -1,19 +1,20 @@
 # Refactor Report: CI/CD Workflows
 
 - **Generated:** 2026-06-08 13:09 UTC
-- **Updated:** 2026-06-12
+- **Updated:** 2026-06-17
 - **Commit:** f72f115
 - **Scope:** `.github/workflows/*.yml`, `.github/dependabot.yml`, `.github/scripts/*.mjs`
 
 ## Summary
 
-- Defects: 0
-- Tech Debt: 6
-- Investigations: 1
+- Defects: 0 (user-facing: 0, internal: 0)
+- Tech Debt: 3
+- Investigations: 0
 - False Positives: 1
-- Dispositions: open 7, fixed 0, accepted 0, resolved 1
-- Bugs filed: N/A
-- Audited: 2026-06-08
+- Known / Yeah-We-Know: 0
+- Bugs filed: 0
+- Audited: 2026-06-17
+- BT-v2 reclassified: 2026-06-17
 
 ## Group-level summary
 
@@ -68,21 +69,39 @@ None identified.
 
 ## Tech Debt
 
-1. **Standardise `actions/checkout` and `actions/setup-node` versions across all workflows.** Pin to the latest stable version (currently `v6`) in every workflow. The drift between v4 and v6 creates inconsistent behaviour and makes bulk security updates harder. `open`
+### 3. Parameterise the LilyPond version in CI workflows
 
-2. **Extract the score cache key computation into a reusable composite action or script.** The identical bash block in `ci.yml` and `netlify-preview.yml` should live in one place. A composite action under `.github/actions/score-cache/` would eliminate the duplication and reduce the risk of the two workflows diverging on cache logic. `open`
+**Location:** `.github/workflows/scores-ci.yml`.
 
-3. **Parameterise the LilyPond version in CI workflows.** Read `LILYPOND_VERSION` from `build/install-lilypond.sh` or a dedicated `.lilypond-version` file instead of hardcoding `lilypond-2.26.0` in `ci.yml` and `netlify-preview.yml`. This ensures a version bump in the install script automatically propagates to CI. `open`
+Hardcoded LilyPond version `lilypond-2.26.0` appears in `scores-ci.yml` (`export PATH="$HOME/.local/lilypond/lilypond-2.26.0/bin:$PATH"`). The authoritative version lives in `packages/scores/build/install-lilypond.sh` as `LILYPOND_VERSION`.
 
-4. **Add `timeout-minutes` to all workflows.** Set conservative timeouts: `test` job ~10 min, `e2e.yml` ~30 min, `netlify-preview.yml` ~10 min, `deploy-production.yml` ~10 min, `monitor-run.yml` ~5 min. Prevents runaway jobs from consuming quota. `open`
+**Recommended fix:** read `LILYPOND_VERSION` from `packages/scores/build/install-lilypond.sh` or a dedicated `.lilypond-version` file instead of hardcoding it. This ensures a version bump in the install script automatically propagates to CI.
 
-5. **`monitor-resources.mjs` should query the actual GitHub plan limit instead of hardcoding 2000.** Use the repository or billing API to discover the current limit. At minimum, document the hardcoded assumption and validate it periodically. `open`
+**BT-v2 classification:** Tech Debt, ticketable under Q7 (Maintenance): removes a manual sync step that is easy to miss on version bump.
 
-6. **`deploy-production.yml` should verify the downloaded artifact before deploying.** Add a sanity check (for example, `test -f dist/index.html`) after `actions/download-artifact` to fail fast if the artifact is missing or corrupted, rather than deploying an empty directory to production. `open`
+### 4. Add `timeout-minutes` to all workflows
+
+**Location:** `.github/workflows/*.yml`.
+
+No workflow currently sets `timeout-minutes`. Runaway jobs can consume GitHub Actions quota indefinitely.
+
+**Recommended fix:** set conservative timeouts: `pwa-ci.yml` `test` job ~10 min, `pwa-e2e.yml` ~30 min, `scores-ci.yml` ~10 min, `monitor-run.yml` ~5 min, `monitor-ci.yml` ~5 min, `test-noop.yml` ~5 min.
+
+**BT-v2 classification:** Tech Debt, ticketable under Q5 (Performance): prevents runaway CI minutes, and Q7 (Maintenance): makes hung jobs fail fast.
+
+### 5. `monitor-resources.mjs` hardcodes the GitHub Actions plan limit
+
+**Location:** `packages/monitor/monitor-resources.mjs`, line 430.
+
+The script hardcodes `limit: 2000` for GitHub Actions minutes. If the plan changes, the percentage calculation becomes silently wrong.
+
+**Recommended fix:** query the repository or billing API to discover the current limit, or at minimum document the hardcoded assumption and validate it periodically.
+
+**BT-v2 classification:** Tech Debt, ticketable under Q7 (Maintenance): a configuration drift that silently breaks the monitor's core calculation.
 
 ## Investigations
 
-1. **Does `netlify-preview.yml` handle fork PRs safely?** The workflow has `pull-requests: write` permission and posts comments. Fork PRs may not have access to repository secrets (`NETLIFY_AUTH_TOKEN`). Verify whether the workflow fails gracefully or requires `pull_request_target`. `open`
+None.
 
 ## False Positives
 
@@ -90,19 +109,22 @@ None identified.
 
    **Resolved 2026-06-16:** False Positive. Question 1 (is the finding real?): No. The `pnpm ci` subcommand exists and performs the intended clean frozen-lockfile install. See Item [#464](https://github.com/wainwright1000/spem-tools/issues/464).
 
-## Staleness note (2026-06-11)
+## Staleness note (2026-06-17)
 
-This report predates #463 and #474 and no longer matches reality: the
-`integration` job, `deploy-production.yml`, and `netlify-preview.yml` no
-longer exist (production deploys and PR previews are Netlify-native, #533);
-`test:lilypond` runs in `scores-ci.yml`, not `ci.yml`. Treat the descriptions
-above as historical until the next `.github/workflows` hunt rewrites them.
+This report predates #463, #474 and #533. Several workflows referenced in the file inventory (`ci.yml`, `e2e.yml`, `deploy-production.yml`, `netlify-preview.yml`) have been renamed or removed on `origin/main` as of 2026-06-17; the current tracked workflow set is `dependabot-auto-merge.yml`, `monitor-ci.yml`, `monitor-run.yml`, `pwa-ci.yml`, `pwa-e2e.yml`, `scores-ci.yml`, `test-noop.yml`, and `.github/dependabot.yml`. The inventory above is retained for history; the active findings below have been re-verified against the current files.
 
 ## Known / Yeah-We-Know
 
-Regenerated by `audit-refactor-reports`.
+None.
 
 ## Resolved
+
+### Reclassified to Resolved
+
+- **Tech Debt 1 → Resolved:** `actions/checkout` and `actions/setup-node` are now uniformly `v6` across all workflows (`dependabot-auto-merge.yml`, `monitor-ci.yml`, `monitor-run.yml`, `pwa-ci.yml`, `pwa-e2e.yml`, `scores-ci.yml`, `test-noop.yml`). Verified against `.github/workflows/*.yml` on `origin/main`, 2026-06-17.
+- **Tech Debt 2 → Resolved:** The duplicated score cache key block no longer exists; no `actions/cache` or cache key logic remains in `.github/workflows/*.yml`. Verified against current workflow files, 2026-06-17.
+- **Tech Debt 6 → Resolved:** `deploy-production.yml` no longer exists; production deploys are Netlify-native (#533). The artifact-verification concern is therefore moot. Verified against `.github/workflows/*.yml` on `origin/main`, 2026-06-17.
+- **Investigation I1 → Resolved:** `netlify-preview.yml` no longer exists; PR previews are Netlify-native (#533). The fork-PR permission question is moot. Verified against `.github/workflows/*.yml` on `origin/main`, 2026-06-17.
 
 ### Previously tracked
 
