@@ -1,18 +1,21 @@
+# Refactor Report — `packages/pwa/src/test/keyboard.test.ts`
+
 - **Generated:** 2026-06-13 19:25 UTC
-- **Updated:** 2026-06-13 19:25 UTC
+- **Updated:** 2026-06-17
 - **Commit:** 5b25a8c
 - **Scope:** packages/pwa/src/test/keyboard.test.ts
 - **Target file hash:** 77db9c72f8ef1c4cc861b57a232a15c890d0557b732b364abb86dc0c4562da17
 
 ## Summary
 
-- Defects: 0
+- Defects: 0 (user-facing: 0, internal: 0)
 - Tech Debt: 7
 - Investigations: 0
 - False Positives: 0
-- Dispositions: open 7, fixed 0, accepted 0, resolved 0
+- Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-13
+- Audited: 2026-06-17
+- BT-v2 reclassified: 2026-06-17
 
 ## File-level summary
 
@@ -50,10 +53,10 @@ MusicControls.ts          78.46%  48.78%  70.58%  81.31%
 MusicElement.ts           97.22%  88.23%  84.61%  97.14%
 MusicScore.ts             78.41%  57.54%  71.42%  80.59%
 common.ts                 56.25%  59.52%  80.00%  59.45%
-config.ts                  0.00%   0.00%   0.00%   0.00%
+config.ts                  0.00%   0.00%  0.00%   0.00%
 lily.ts                   82.94%  68.91%  88.00%  84.51%
 music-classes.ts          52.30%  47.22%  41.66%  57.62%
-pwa-update.ts              7.40%   0.00%   0.00%   7.69%
+pwa-update.ts              7.40%   0.00%  0.00%   7.69%
 url.ts                    58.82%  33.33% 100.00%  65.51%
 ```
 
@@ -97,7 +100,7 @@ None identified.
 
 ## Tech Debt
 
-### 1. Most keyboard shortcuts are untested at unit level `open`
+### 1. Most keyboard shortcuts are untested at unit level
 
 **Location:** `packages/pwa/index.ts`, lines 222–339.
 
@@ -105,7 +108,9 @@ The `keyboardTapped` function handles approximately 20 distinct keyboard shortcu
 
 **Recommended fix:** expand `keyboard.test.ts` to cover the Must test list above, or add dedicated e2e tests for shortcuts that require full browser interaction.
 
-### 2. `control` class blocking is not tested `open`
+**BT-v2 classification:** Tech Debt, ticketable under Q7 (Maintenance): pins currently-unverified shortcut behaviour on a user-facing hot path.
+
+### 2. `control` class blocking is not tested
 
 **Location:** `packages/pwa/index.ts`, line 255.
 
@@ -113,7 +118,9 @@ The `keyboardTapped` function handles approximately 20 distinct keyboard shortcu
 
 **Recommended fix:** add a test with a focused element that has class `control` and verify that Space does not trigger play/pause.
 
-### 3. Text composition guard is not tested `open`
+**BT-v2 classification:** Tech Debt, RR-only. Qualifies under Q7 but is small; fold into the same coherent unit as item 1 if ticketed.
+
+### 3. Text composition guard is not tested
 
 **Location:** `packages/pwa/index.ts`, lines 259–261.
 
@@ -121,7 +128,9 @@ The function returns early when `e.isComposing` is true or `e.keyCode === 229`. 
 
 **Recommended fix:** add tests that dispatch `keydown` events with `isComposing: true` for shortcuts other than Space, and a `keyCode: 229` case, verifying no state change occurs.
 
-### 4. Slow test execution and global state-leak risk `open`
+**BT-v2 classification:** Tech Debt, RR-only. Qualifies under Q7 but is small; fold into the same coherent unit as item 1 if ticketed.
+
+### 4. Slow test execution and global state-leak risk
 
 **Location:** `beforeAll`, lines 5–57.
 
@@ -131,7 +140,9 @@ Because the whole suite shares one `beforeAll`, mutable state changes in one tes
 
 **Recommended fix:** consider splitting keyboard shortcut tests into pure unit tests that mock `keyboardTapped`'s dependencies (`controls`, `canvas`, `setChoir`, `setPart`, etc.) rather than booting the full app, or reset global state between tests.
 
-### 5. Magic number cleanup delay `open`
+**BT-v2 classification:** Tech Debt, ticketable under Q5 (Performance): the 7s+ run time is a discernible CI cost, and under Q7 (Maintenance): shared mutable state makes future tests easy to break.
+
+### 5. Magic number cleanup delay
 
 **Location:** `afterAll`, line 62.
 
@@ -139,7 +150,9 @@ Because the whole suite shares one `beforeAll`, mutable state changes in one tes
 
 **Recommended fix:** replace with an explicit cleanup signal (for example, waiting for a specific event or state) or document why the delay is needed.
 
-### 6. Dead `matchMedia` mock copied across four test files `open`
+**BT-v2 classification:** Tech Debt, RR-only. A small cleanup with no clear simplification or maintenance win beyond the one file.
+
+### 6. Dead `matchMedia` mock copied across four test files
 
 **Location:** `beforeAll`, line 8; also present in `packages/pwa/src/test/darkmode.test.ts`, `packages/pwa/src/test/feedback.test.ts`, and `packages/pwa/src/test/setbar.test.ts`.
 
@@ -147,7 +160,9 @@ Because the whole suite shares one `beforeAll`, mutable state changes in one tes
 
 **Recommended fix:** remove the `matchMedia` mock from the four test files, or extract the shared setup into a helper and keep only the mocks the production code actually needs.
 
-### 7. Misleading top-level describe block `open`
+**BT-v2 classification:** Tech Debt, RR-only. Cross-file dead code, but the fix is deletion; no active harm.
+
+### 7. Misleading top-level describe block
 
 **Location:** `packages/pwa/src/test/keyboard.test.ts`, line 4.
 
@@ -155,13 +170,19 @@ The top-level `describe("Space bar play/pause", ...)` encloses 48 tests covering
 
 **Recommended fix:** rename the top-level describe to something accurate (e.g. `describe("keyboard shortcuts", ...)`) or split the file into focused suites.
 
+**BT-v2 classification:** Tech Debt, RR-only. A one-line rename; not worth a standalone ticket.
+
 ## Investigations
 
 None active. Previous investigation I1 ("Does e2e coverage make unit-level keyboard tests redundant?") was resolved as a false positive; see the 2026-05-27 note in the prior report. The conclusion stands: e2e and unit tests cover different concerns.
 
+## False Positives
+
+None.
+
 ## Known / Yeah-We-Know
 
-Regenerated by `audit-refactor-reports`.
+None.
 
 ## Resolved
 
