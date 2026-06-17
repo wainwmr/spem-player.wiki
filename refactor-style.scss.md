@@ -1,20 +1,21 @@
 # Refactor Report: `packages/pwa/src/scss/style.scss`
 
 - **Generated:** 2026-06-11 21:28 UTC
-- **Updated:** 2026-06-15
+- **Updated:** 2026-06-17
 - **Commit:** `96cfce4`
 - **Scope:** `packages/pwa/src/scss/style.scss`
-- **Target file hash:** `014f72ae14e8e79631d77d2e9650502edf608159e8d9c067d9ad1d86291aaabb`
+- **Target file hash:** `c82a47790cdcef1e3df2ff071b728e9546ca20650873365c7a35b293d25af618`
 
 ## Summary
 
-- Defects: 0
+- Defects: 0 (user-facing: 0, internal: 0)
 - Tech Debt: 5
 - Investigations: 0
 - False Positives: 0
-- Dispositions: open 5, fixed 0, accepted 0, resolved 0
-- Bugs filed: 1
-- Audited: 2026-06-11
+- Known / Yeah-We-Know: 0
+- Bugs filed: 0
+- Audited: 2026-06-17
+- BT-v2 reclassified: 2026-06-17
 
 ## File-level summary
 
@@ -24,7 +25,7 @@ Consumption path: imported by `packages/pwa/index.ts`; Vite processes it into th
 
 ## Code character
 
-- Single monolithic file (752 lines) with no modular splitting.
+- Single monolithic file (771 lines) with no modular splitting.
 - Deep nesting (up to 4 levels inside `music-score` and `#feedback-modal`).
 - Mix of element selectors (`header`, `body`), ID selectors (`#backdrop`), and class selectors (`.star-rating`).
 - Four separate `body` rule blocks that could be consolidated.
@@ -33,11 +34,10 @@ Consumption path: imported by `packages/pwa/index.ts`; Vite processes it into th
 
 ## Markers and attack vectors
 
-- **BUG** (line 358): `// BUG: looks ugly when Bar wraps to next line` — references [#99](https://github.com/wainwmr/spem-player/issues/99), closed as "Can't reproduce" but comment remains.
-- **BUG** (lines 225, 652, 693): Three selectors used `color: var(--color-background)` as a foreground colour, invisible in light mode. **Fixed in [#569](https://github.com/wainwmr/spem-player/issues/569):** a new `--color-on-light` variable (stays dark across themes) replaces `--color-background` on `#help a`, the feedback submit/cancel buttons, and the star-rating labels. Regression covered by `packages/pwa/e2e/lightmode-contrast.spec.ts`.
-- **DEAD CODE** (lines 272, 283): `music-score` declares `height: 50%` then overrides it with `height: 350px`.
-- **DEAD CODE** (lines 425-444): Large commented-out `.button` block.
-- **UNUSED CLASS** (line 51 in `packages/pwa/index.html`): `<header class="header">` — `.header` is not targeted in the SCSS.
+- **BUG** (line 377): `// BUG: looks ugly when Bar wraps to next line` — references [#99](https://github.com/wainwmr/spem-player/issues/99), closed as "Can't reproduce" but comment remains. Tracked as Tech Debt #3.
+- **DEAD CODE** (lines 291, 302): `music-score` declares `height: 50%` then overrides it with `height: 350px`. Tracked as Tech Debt #1.
+- **DEAD CODE** (lines 444-463): Large commented-out `.button` block. Tracked as Tech Debt #5.
+- **UNUSED CLASS** (line 51 in `packages/pwa/index.html`): `<header class="header">` — `.header` is not targeted in the SCSS. Tracked as Tech Debt #4.
 
 ## Test coverage
 
@@ -61,13 +61,13 @@ Import path: `packages/pwa/index.ts` imports `./src/scss/style.scss`, which trig
 
 ## Static analysis findings
 
-Three light-mode contrast failures identified by `probes/probe-scss-contrast.cjs` (**all fixed in [#569](https://github.com/wainwmr/spem-player/issues/569)** via the `--color-on-light` variable):
+Three light-mode contrast failures were identified by `probes/probe-scss-contrast.cjs` and **fixed in [#569](https://github.com/wainwmr/spem-player/issues/569)** via the `--color-on-light` variable:
 
 1. `#help a` (line 225): white (`#ffffff`) on light blue (`#abcced`) = 1.67:1.
 2. `.star-rating label` (line 693): white at 40% opacity on light blue = 1.67:1.
 3. `.feedback-actions button[type="button"]` (line 652): white on transparent over light blue = 1.67:1.
 
-All fail WCAG AA (4.5:1 for normal text, 3:1 for large text/UI components).
+All previously failed WCAG AA (4.5:1 for normal text, 3:1 for large text/UI components). Current source uses `--color-on-light` for these elements.
 
 ## Defects
 
@@ -75,15 +75,11 @@ None identified.
 
 ## Tech Debt
 
-1. **Remove dead `height` on `music-score`.** Line 272 sets `height: 50%;` but line 283 overrides it with `height: 350px;`. Remove the dead value. `open`
-
-2. **Collapse `border-*` properties on `music-score`.** Lines 280-282 use three separate declarations. Collapse to `border: 4px solid hsla(var(--color-c1), 80%, 55%, 1);`. `open`
-
-3. **Remove stale `// BUG` comment.** Line 358 references [#99](https://github.com/wainwmr/spem-player/issues/99), closed as "Can't reproduce". The comment is misleading. `open`
-
-4. **Remove redundant `class="header"`.** The `<header>` element in `packages/pwa/index.html` has `class="header"` but the SCSS uses the element selector `header`. Remove the unused class. `open`
-
-5. **Remove commented-out `.button` block.** Lines 425-444 contain a large block of commented-out CSS for an old play/pause button design. Delete it. `open`
+1. Remove dead `height` on `music-score`. Line 291 sets `height: 50%;` but line 302 overrides it with `height: 350px;`. Remove the dead value. (Dead code; RR-only — trivial.)
+2. Collapse `border-*` properties on `music-score`. Lines 299-301 use three separate declarations. Collapse to `border: 4px solid hsla(var(--color-c1), 80%, 55%, 1);`. (Style; RR-only — trivial.)
+3. Remove stale `// BUG` comment. Line 377 references [#99](https://github.com/wainwmr/spem-player/issues/99), closed as "Can't reproduce". The comment is misleading. (Clarity; RR-only — trivial.)
+4. Remove redundant `class="header"`. The `<header>` element in `packages/pwa/index.html` has `class="header"` but the SCSS uses the element selector `header`. Remove the unused class. (Clarity; RR-only — trivial.)
+5. Remove commented-out `.button` block. Lines 444-463 contain a large block of commented-out CSS for an old play/pause button design. Delete it. (Dead code; RR-only — small.)
 
 ## Investigations
 
@@ -91,7 +87,7 @@ None identified.
 
 ## Known / Yeah-We-Know
 
-Regenerated by `audit-refactor-reports`.
+None identified.
 
 ## Resolved
 
@@ -101,4 +97,4 @@ Regenerated by `audit-refactor-reports`.
 - [#155](https://github.com/wainwmr/spem-player/issues/155) — (closed — completed) "Add Prettier for automatic code formatting".
 - [#316](https://github.com/wainwmr/spem-player/issues/316) — (closed — completed) "Unquoted font name Helvetica neue prevents correct font matching".
 - [#334](https://github.com/wainwmr/spem-player/issues/334) — (closed — completed) "Tooltip in header is not centered under its icon".
-- [#569](https://github.com/wainwmr/spem-player/issues/569) — (closed — completed) "Light mode makes help links and feedback controls invisible".
+- [#569](https://github.com/wainwmr/spem-player/issues/569) — (closed — completed) "Light mode makes help links and feedback controls invisible". Fixed by introducing `--color-on-light` and applying it to `#help a`, feedback submit/cancel buttons, and star-rating labels. Regression covered by `packages/pwa/e2e/lightmode-contrast.spec.ts`.
