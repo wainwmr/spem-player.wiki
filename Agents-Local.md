@@ -1582,7 +1582,11 @@ should surface the relevant rule if the user is about to violate it.
    parking, unparking, or publishing a parked ticket, turn it off
    (`rm ~/.tele-sweep-on`) to take manual control; the workspace lock and the
    oldest-first + skip-already-has-PR logic handle the common races, but the
-   switch is the clean way.
+   switch is the clean way. A weekly pre-dependabot suppression window
+   (`scripts/suppression_window.py`, default Sunday 18:00 to Monday 12:00
+   UTC) additionally holds off both auto-unpark and work-mode `publish` so
+   our PRs do not crowd dependabot's Monday burst; `~/.tele-suppress-off`
+   (same `~/.tele-` family) overrides it. See Item #579.
 
 ## Wording changes to agent-instruction files require Clive
 

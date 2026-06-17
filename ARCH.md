@@ -1410,6 +1410,30 @@ In current practice Mark processes most or all of the Review queue in a
 single sitting (because the parking mechanism keeps the queue clean), so
 a single `rebase-parked` invocation typically clears most of the park.
 
+#### Pre-dependabot suppression window
+
+dependabot's npm bump fires weekly (Monday 09:00 UTC, up to 5 grouped PRs) and
+ignores the Review WIP limit, so our agents filling the queue just before it leave
+Mark facing our work stacked on the burst. A weekly time window holds our agents
+off. `scripts/suppression_window.py` defines it once (`in_window()` and
+`effective_review_limit()`), with the window in `scripts/suppression_window.json`
+(UTC, to match dependabot's own schedule; default Sunday 18:00 to Monday 12:00
+UTC, covering the Monday 09:00 fire plus lag). Three guards consult it:
+
+- **Argus** (`sweep_detect.py`) forces `due=false` in-window, so there is no
+  unpark and no Monitor wake.
+- **`publish`** reads `effective_review_limit()` (0 in-window) for its work-mode
+  WIP check, so new work parks; `None` still means no limit (distinct from 0).
+- **`board_maintenance.py`** refuses (exit 0) in-window, so it cannot re-scrape
+  Mark's column pill or churn the baseline mid-window.
+
+The limit is computed live, never written to `board_baseline.json`, so there is no
+scheduled write/restore to fail. The manual override is a flag file,
+`~/.tele-suppress-off` (the `~/.tele-` family): present means the window is off,
+checked inside `in_window()` so one switch stands all three guards down.
+Ticket #641 pins the monthly github-actions bump to the same weekly slot so this
+one window covers both; and it works regardless of #641. Built under Item #579.
+
 ### Sub-methods
 
 - `method-sub-vera-gate.md` — Vera gate loop (called from publish step 3)
@@ -1965,6 +1989,9 @@ time.
   unpark that clears the **last** parked ticket, so it is on exactly while parked
   work exists. A `stop!`-held parked ticket still counts as parked, so it stays
   on for those. Manual `touch`/`rm` is the override.
+- **Suppression window:** Argus self-suppresses during the weekly
+  pre-dependabot window (`~/.tele-suppress-off` overrides). See § PR parking
+  lifecycle -> Pre-dependabot suppression window.
 - **Lifecycle:** the sentinel persists across restarts, and TELE's boot-arm
   re-arms the Monitor (and sweeps if already due) on every boot (#562), so no
   manual re-arming is needed. The heartbeat lets "sentinel on but heartbeat

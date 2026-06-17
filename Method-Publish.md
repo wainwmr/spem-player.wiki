@@ -304,10 +304,10 @@ Review, too slow at three or more. Read the limit from `board_baseline.json`
 `fetch_limits`):
 
 ```console
-python -c "import json; print(json.load(open('scripts/board_baseline.json')).get('limits', {}).get('Review', ''))"
+python -c "import sys; sys.path.insert(0, 'scripts'); from suppression_window import effective_review_limit; v = effective_review_limit(); print('' if v is None else v)"
 ```
 
-An empty result means no Review limit is set — skip the WIP trigger entirely.
+An empty result means no Review limit is set — skip the WIP trigger entirely. A `0` means the pre-dependabot suppression window is active (or the limit is genuinely 0): the count is always at or above it, so work-mode publish parks. See `tests-local/plan-dependabot-suppression-window.md`.
 
 The **count** is the number of open Review PRs (open PRs to `origin/main`
 awaiting review), full stop. **Count heads only:** every open Review PR counts,
