@@ -5,13 +5,14 @@
 
 ## Summary
 
-- Defects: 0 (user-facing: 0, internal: 0)
+- Defects: 0
 - Tech Debt: 2
 - Investigations: 0
 - False Positives: 0
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-15
+- Audited: 2026-06-17
+- BT-v2 reclassified: 2026-06-17
 
 ## Group-level summary
 
@@ -23,12 +24,12 @@ Two structural observations are worth tracking: the generated SVGs use CRLF line
 
 ## File inventory
 
-**Hugh Keyte edition (`packages/pwa/src/scores/Hugh Keyte/`)**
+### Hugh Keyte edition (`packages/pwa/src/scores/Hugh Keyte/`)
 
 - `early/Choir I A.svg` through `early/Choir IV B.svg` (8 files, ~644 KB to ~856 KB, UTF-8, CRLF, last modified 2026-06-03)
 - `modern/Choir I A.svg` through `modern/Choir IV B.svg` (8 files, ~786 KB to ~1 024 KB, UTF-8, CRLF, last modified 2026-06-03)
 
-**OUP edition (`packages/pwa/src/scores/OUP/`)**
+### OUP edition (`packages/pwa/src/scores/OUP/`)
 
 - No SVG files are committed. The source remains in `packages/scores/src/OUP/` but is not built by the default `npm run build:scores` command.
 
@@ -88,8 +89,12 @@ None identified.
 1. **Normalise generated SVG line endings to LF.**
    `file` reports the committed SVGs as `with CRLF line terminators`. The post-processor or build script should emit LF to avoid cross-platform git churn.
 
+   **BT-v2 reclassification 2026-06-17:** Tech Debt (ticketable). Real, not broken. Q5-qualifying (removes discernible cross-platform git churn) and Q7-qualifying (makes `.gitattributes` normalisation less fragile). Worth surfacing for the coherent-unit gate; filing a standalone `tech debt` ticket is defensible, though the fix is small.
+
 2. **Add SVG generation timestamp.**
    `needsRebuild()` in `buildScores.mjs` uses `.ly` vs `.svg` mtime comparison to determine freshness. This only works for files that are actually rebuilt; adding a generation timestamp to the SVG would make freshness visible without inspecting mtime.
+
+   **BT-v2 reclassification 2026-06-17:** Tech Debt (RR-only). Real, not broken. Q7-qualifying (makes build freshness explicit), but the change is a small build-script-only improvement and rides along with any future build work.
 
 ## Investigations
 
