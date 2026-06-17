@@ -1,24 +1,25 @@
 # refactor-canvas.test.ts.md
 
 - **Generated:** 2026-06-13 11:35 UTC
-- **Updated:** 2026-06-13 11:35 UTC
+- **Updated:** 2026-06-17
 - **Commit:** bb06304
 - **Scope:** packages/pwa/src/test/canvas.test.ts
-- **Target file hash:** b15fba0289aa66cd59d70f1d670e7df3e0e4890cb5260088b9d9565e81993928
+- **Target file hash:** 2007428eb1554b09986084fff50416f3c00898e02235199b9d4fd17a390cb27d
 
 ## Summary
 
-- Defects: 0
+- Defects: 0 (user-facing: 0, internal: 0)
 - Tech Debt: 12
 - Investigations: 0
 - False Positives: 0
-- Dispositions: open 12, fixed 0, accepted 0, resolved 0
-- Bugs filed: 1
-- Audited: 2026-06-13
+- Known / Yeah-We-Know: 0
+- Bugs filed: 0
+- Audited: 2026-06-17
+- BT-v2 reclassified: 2026-06-17
 
 ## File-level summary
 
-`packages/pwa/src/test/canvas.test.ts` contains Vitest unit tests for `packages/pwa/src/ts/MusicCanvas.ts`, the Canvas 2D overview custom element. It tests DOM lifecycle, `draw()` rendering, playback state, `seek()` navigation, mouse/touch event handling, and false-relation shimmer initialisation. The test file is 1,224 lines with 36 tests. Consumed via `npm test`, `npm run test:unit`, `npm run coverage`, and CI.
+`packages/pwa/src/test/canvas.test.ts` contains Vitest unit tests for `packages/pwa/src/ts/MusicCanvas.ts`, the Canvas 2D overview custom element. It tests DOM lifecycle, `draw()` rendering, playback state, `seek()` navigation, mouse/touch event handling, and false-relation shimmer initialisation. The test file is 1,293 lines with 40 tests. Consumed via `npm test`, `npm run test:unit`, `npm run coverage`, and CI.
 
 ## Code character
 
@@ -65,18 +66,18 @@ None identified.
 
 ## Tech Debt
 
-1. canvas.test.ts:6 `var canvas` — uses `var` instead of `let`/`const` at module scope. `open`
-2. canvas.test.ts:20 `Check that the canvasent contains a canvas` — typo in test name (`canvasent`). `open`
-3. canvas.test.ts:31-38 `draw() early returns when dict/ranges are empty` — test name is misleading. The comment correctly notes it exercises the `!this.canvas` guard (element not in DOM), not the `ranges.size === 0` guard. Rename the test or add a dedicated test that exercises the empty-ranges branch with a canvas present. `open`
-4. canvas.test.ts:35-37 `dict.splice(0)` / `push(...savedDict)` pattern removed; the current code assigns fresh Maps to `freshCanvas.notesByQuant` / `freshCanvas.ranges`. The global `canvas` instance is still mutated directly in `seek()` tests (delete/restore `notesByQuant` entries). This relies on Vitest module isolation and can leak state between tests. `open`
-5. canvas.test.ts:217-235 `seek()` forward/backward tests — weak assertions (`>= 0`, `<= barCount`) do not verify the seek actually finds a section change. Assert the exact expected bar where the data is known. `open`
-6. canvas.test.ts:473-609 `getMousePos` / `getTouchPos` padding tests — broad range assertions for `part`, `choir`, and `bar`. Pin exact expected values for the fixture dimensions. `open`
-7. canvas.test.ts:1101-1195 residual timer waits in disconnect/reconnect tests. The first-connect 500 ms waits are dead weight because custom-element attachment and `#init()` are synchronous (`[CEReactions]`, no awaits). The reconnect 100 ms waits are needed only to yield for the shimmer-loop microtask continuation and can be reduced to `await Promise.resolve()`. `open`
-8. Extract duplicated `getBoundingClientRect` mock into a test helper. It is repeated across click, mousemove, touch, and padding tests. `open`
-9. Inconsistent assertion style (`toBeNull()` vs `not.toBe(null)`) at lines 21-22. Standardise on `toBeNull()`. `open`
-10. Missing test: `setChoir` and `setPart` trigger `draw()` (MusicCanvas.ts lines 148-155). `open`
-11. Missing test: `#preventVerticalScroll` calls `preventDefault()` on wheel events with non-zero `deltaY` (MusicCanvas.ts lines 136-140). `open`
-12. Missing test: the `play()` loop sets `playLoopId = 0` when `playing` becomes false during the rAF callback (MusicCanvas.ts line 314). `open`
+1. canvas.test.ts:6 `var canvas` — uses `var` instead of `let`/`const` at module scope. (Style; RR-only — trivial.)
+2. canvas.test.ts:20 `Check that the canvasent contains a canvas` — typo in test name (`canvasent`). (Clarity; RR-only — trivial.)
+3. canvas.test.ts:31-38 `draw() early returns when dict/ranges are empty` — test name is misleading. The comment correctly notes it exercises the `!this.canvas` guard (element not in DOM), not the `ranges.size === 0` guard. Rename the test or add a dedicated test that exercises the empty-ranges branch with a canvas present. (Clarity; RR-only — small.)
+4. canvas.test.ts:35-37 `dict.splice(0)` / `push(...savedDict)` pattern removed; the current code assigns fresh Maps to `freshCanvas.notesByQuant` / `freshCanvas.ranges`. The global `canvas` instance is still mutated directly in `seek()` tests (delete/restore `notesByQuant` entries). This relies on Vitest module isolation and can leak state between tests. *Verified 2026-06-17:* `beforeEach`/`afterEach` now snapshot and restore `ranges`, which mitigates but does not remove the shared-instance risk. (Test hygiene; RR-only — the snapshot already guards the worst case.)
+5. canvas.test.ts:217-235 `seek()` forward/backward tests — weak assertions (`>= 0`, `<= barCount`) do not verify the seek actually finds a section change. Assert the exact expected bar where the data is known. (Test precision; RR-only — small.)
+6. canvas.test.ts:473-609 `getMousePos` / `getTouchPos` padding tests — broad range assertions for `part`, `choir`, and `bar`. Pin exact expected values for the fixture dimensions. (Test precision; RR-only — small.)
+7. canvas.test.ts:1101-1195 residual timer waits in disconnect/reconnect tests. The first-connect 500 ms waits are dead weight because custom-element attachment and `#init()` are synchronous (`[CEReactions]`, no awaits). The reconnect 100 ms waits are needed only to yield for the shimmer-loop microtask continuation and can be reduced to `await Promise.resolve()`. (Suite speed; RR-only — small.)
+8. Extract duplicated `getBoundingClientRect` mock into a test helper. It is repeated across click, mousemove, touch, and padding tests. (DRY; RR-only — small.)
+9. Inconsistent assertion style (`toBeNull()` vs `not.toBe(null)`) at lines 21-22. Standardise on `toBeNull()`. (Style; RR-only — trivial.)
+10. Missing test: `setChoir` and `setPart` trigger `draw()` (MusicCanvas.ts lines 148-155). (Coverage gap; RR-only — small, rides along with adjacent MusicCanvas work.)
+11. Missing test: `#preventVerticalScroll` calls `preventDefault()` on wheel events with non-zero `deltaY` (MusicCanvas.ts lines 136-140). (Coverage gap; RR-only — small.)
+12. Missing test: the `play()` loop sets `playLoopId = 0` when `playing` becomes false during the rAF callback (MusicCanvas.ts line 314). (Coverage gap; RR-only — small.)
 
 ## Investigations
 
@@ -84,7 +85,7 @@ None identified.
 
 ## Known / Yeah-We-Know
 
-Regenerated by `audit-refactor-reports`.
+None identified.
 
 ## Resolved
 
