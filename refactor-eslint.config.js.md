@@ -1,18 +1,19 @@
 - **Generated:** 2026-06-14 08:06 UTC
-- **Updated:** 2026-06-15
-- **Commit:** 96cfce4
+- **Updated:** 2026-06-17 03:58 UTC
+- **Commit:** c569fb3
 - **Target file hash:** 8ee0c7809ff2525da833524a0cd8cc2ac62434ba6d20f475c15dc6e36f2718d5
 - **Scope:** packages/pwa/eslint.config.js
 
 ## Summary
 
-- Defects: 1 (user-facing: 0, internal: 1)
-- Tech Debt: 4
-- Investigations: 1
+- Defects: 0 (user-facing: 0, internal: 0)
+- Tech Debt: 2
+- Investigations: 0
 - False Positives: 1
-- Dispositions: open 2, fixed 1, accepted 0, resolved 4
+- Known / Yeah-We-Know: 0
 - Bugs filed: 1
-- Audited: 2026-06-14
+- Audited: 2026-06-17
+- BT-v2 reclassified: 2026-06-17
 
 ## File-level summary
 
@@ -69,35 +70,21 @@ The override block at lines 52-62 (`files: ['../packages/monitor/*.mjs', '../scr
 
 ## Defects
 
-### 1. monitor package .mjs files are unlinted after the workspace restructure `internal` `fixed #616`
-
-**Location:** `packages/pwa/eslint.config.js` lines 52-62; `packages/monitor/*.mjs`.
-
-The override block targets `../packages/monitor/*.mjs` and `../scripts/*.mjs`, which resolve to nonexistent paths from `packages/pwa/` and are unreachable by `eslint .` run there. `packages/monitor` has no eslint config of its own, so its `.mjs` files are unlintable (ESLint errors "couldn't find an eslint.config file"). A quality gate that covered them before #599/#601 was silently lost. **Fixed in [#616](https://github.com/wainwmr/spem-player/issues/616):** the dead override block was removed and `packages/monitor` now has its own ESLint config (`packages/monitor/eslint.config.js`), invoked via `pnpm --filter @spem/monitor lint` and wired into `pnpm run check`. Supersedes Item #521.
+None identified.
 
 ## Tech Debt
 
-### 1. Unify rule overrides across all TypeScript files `resolved #621`
+### 1. Pin `ecmaVersion` to a fixed version
 
-**Location:** Lines 19, 31-43.
+**Location:** Line 21 (the `src/**/*.ts` block).
 
-Either expand `files` to cover `packages/pwa/e2e/**/*.ts`, or add an explicit `e2e/` config object applying the same relaxations. If e2e files are intentionally stricter, document the rationale.
+`ecmaVersion: 'latest'` defers the ECMAScript target to the installed ESLint, unstable across upgrades. Replace with `'2022'`/`'2023'`. (The monitor/scripts occurrence went away with that block in #616, so only the one remains.)
 
-### 2. Remove or justify `parserOptions: { project: true }` `resolved #621`
+BT-v2 (2026-06-17): re-confirmed RR-only. Real but not broken — `'latest'` parses current source correctly; the concern is future parser drift across upgrades. Weak Q7 Maintainable, a one-line change that rides along rather than earning a standalone ticket. Not part of the #524 eslint bundle.
 
-**Location:** Lines 27-29.
+### 2. `@typescript-eslint/no-unused-expressions` is disabled for test files — tracked in [#625](https://github.com/wainwmr/spem-player/issues/625)
 
-If type-aware rules are not planned, remove `parserOptions.project` to eliminate the TypeScript program overhead. If they are desired, add them (for example `recommendedTypeChecked`) and verify the performance impact.
-
-### 3. Pin `ecmaVersion` to a fixed version `open`
-
-**Location:** Lines 21 and 55.
-
-`ecmaVersion: 'latest'` defers the ECMAScript target to the installed ESLint, unstable across upgrades. Replace with `'2022'`/`'2023'`. (The monitor/scripts occurrence went away with that block in #616.)
-
-### 4. `@typescript-eslint/no-unused-expressions` is disabled for test files `open` (tracked: [#625](https://github.com/wainwmr/spem-player/issues/625))
-
-**Location:** Line 48.
+**Location:** Line 53 (the `src/**/*.test.ts` block).
 
 ```javascript
 {
@@ -109,19 +96,21 @@ If type-aware rules are not planned, remove `parserOptions.project` to eliminate
 }
 ```
 
-Turning this rule off for test files removes the barrier that would catch no-op `expect(...).not.toBeNull` expressions (without call parentheses). Ticket [#544](https://github.com/wainwmr/spem-player/issues/544) was closed as tech debt under the bug-tightening cleanup ([#483](https://github.com/wainwmr/spem-player/issues/483) / Epic [#481](https://github.com/wainwmr/spem-player/issues/481)); the finding is captured here. Prefer keeping the rule on in test files with a targeted exemption over disabling it wholesale. Split out as a Mark-facing proposal in Ticket [#625](https://github.com/wainwmr/spem-player/issues/625) (needs sign-off).
+Turning this rule off for test files removes the barrier that would catch no-op `expect(...).not.toBeNull` expressions (without call parentheses). Ticket [#544](https://github.com/wainwmr/spem-player/issues/544) was closed as tech debt under the bug-tightening cleanup ([#483](https://github.com/wainwmr/spem-player/issues/483) / Epic [#481](https://github.com/wainwmr/spem-player/issues/481)). Prefer keeping the rule on in test files with a targeted exemption over disabling it wholesale. Split out as a Mark-facing proposal in Ticket [#625](https://github.com/wainwmr/spem-player/issues/625) (needs sign-off).
+
+BT-v2 (2026-06-17): finding 3 of the #524 eslint bundle. Already ticketed as the open, Mark-facing [#625](https://github.com/wainwmr/spem-player/issues/625); not re-filed (de-dup). Kept here as a ticketed tech-debt finding pending Mark's sign-off.
 
 ## Investigations
 
-### A. Build scripts excluded from linting `resolved`
-
-`ignores` includes `packages/scores/build/`, excluding `buildScores.mjs` from lint coverage. **Resolved 2026-06-13 (#509):** the `ignores` array was rewritten to honour `.gitignore` via `includeIgnoreFile`; the tracked `packages/scores/build/` is intentionally retained. Item [#131](https://github.com/wainwright1000/spem-tools/issues/131) is closed — the exclusion stands as the settled decision.
+None identified.
 
 ## False Positives
 
-### A. W04 anti-pattern hit on `fileURLToPath` `resolved`
+### A. W04 anti-pattern hit on `fileURLToPath`
 
 The Windows anti-pattern screen flags `fileURLToPath(new URL('../../.gitignore', import.meta.url))` (lines 8, 10) under W04 (`fileURLToPath`/`file://` without drive-letter handling). This is a false positive: `fileURLToPath` is precisely the drive-letter-safe conversion — using it (rather than `.pathname` or string-slicing the `file://` URL) is the correct Windows pattern. The screen is deliberately mechanical; review clears it.
+
+BT-v2 (2026-06-17): confirmed standing False Positive — the flagged code is the correct Windows-safe pattern; not "resolved", just not real.
 
 ## Known / Yeah-We-Know
 
@@ -132,5 +121,12 @@ Regenerated by `audit-refactor-reports`.
 ### Previously tracked
 
 - [#509](https://github.com/wainwmr/spem-player/issues/509) — (closed — completed) packages/pwa/eslint.config.js: honour .gitignore via includeIgnoreFile
-- [#544](https://github.com/wainwmr/spem-player/issues/544) — (closed — not_planned) eslint: no-op expect guard disabled for test files. Closed as tech debt under #483 / Epic #481; captured in Tech Debt 4 above.
+- [#544](https://github.com/wainwmr/spem-player/issues/544) — (closed — not_planned) eslint: no-op expect guard disabled for test files. Superseded by the open Mark-facing proposal [#625](https://github.com/wainwmr/spem-player/issues/625) (Tech Debt 2 above).
 - Item [#131](https://github.com/wainwright1000/spem-tools/issues/131) — (closed — completed) Build scripts in build/ are excluded from ESLint
+
+### BT-v2 reclassification (2026-06-17)
+
+- Defect 1 — monitor package `.mjs` files unlinted after the workspace restructure — Resolved. [#616](https://github.com/wainwmr/spem-player/issues/616) (closed — completed) removed the dead override block and gave `packages/monitor` its own ESLint config; `packages/monitor/eslint.config.js` exists on `origin/main@c569fb3`, wired via `pnpm --filter @spem/monitor lint`. Superseded Item #521.
+- Tech-debt finding 1 — unify rule overrides across all TypeScript files — Resolved (documented, not collapsed). [#621](https://github.com/wainwmr/spem-player/issues/621) (closed — completed): the in-config comment on the `src/**/*.ts` block now records the deliberate legacy-`src/`-only scoping ("Do not widen this glob… (#621)"), confirmed on `origin/main@c569fb3`.
+- Tech-debt finding 2 — remove/justify `parserOptions.project` — Resolved. [#621](https://github.com/wainwmr/spem-player/issues/621): `parserOptions.project` is removed, with a comment recording the intentional omission, confirmed on `origin/main@c569fb3`.
+- Investigation A — build scripts excluded from linting — Resolved. [#509](https://github.com/wainwmr/spem-player/issues/509) rewrote `ignores` to honour `.gitignore` via `includeIgnoreFile`; Item [#131](https://github.com/wainwright1000/spem-tools/issues/131) closed as the settled decision.
