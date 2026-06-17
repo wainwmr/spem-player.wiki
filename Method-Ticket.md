@@ -34,39 +34,13 @@ From the context in Step 1, produce a draft ticket:
 - **Body:** Draft the body using the verbatim preference rule. If there is no body, note `(No description provided)`.
 - **Type / Area:** Only include if the user explicitly requested them. Otherwise leave blank for specification time.
 
-### Step 3: Approval gate — direct `ticket` only
+After drafting, proceed straight to filing. Do not pause for approval.
 
-First route on how you arrived here:
-
-- **Delegated multi-step workflow** (`bug-hunt next`, `specify all`, `work <ticket>`, a
-  Vera-gate finding, and the like): **no gate. File the ticket and proceed to Step 4.**
-  The finding is already confirmed; the user reviews it at specification time, and
-  stopping here breaks the delegated flow.
-
-- **Direct `ticket` invocation:** present the draft below and wait for an explicit
-  response. Do not proceed without it.
-
-For the direct case, present the draft in this exact format:
-
-```text
-Proposed ticket:
-- Title: <title>
-- Type: <type or blank>
-- Area: <area or blank>
-- Body preview: <first 200 characters or "(No description provided)">
-
-Approve, edit, or cancel?
-```
-
-- **Approve** → proceed to Step 4.
-- **Edit** → accept the user's change, update the draft, and present again. Repeat until approved or cancelled.
-- **Cancel** → stop. Note that creation was cancelled by the user.
-
-### Step 4: Consult Bob (lightweight sanity check)
+### Step 3: Consult Bob (lightweight sanity check)
 
 The agent plays both roles.
 
-Bob does a quick sanity check on the approved draft:
+Bob does a quick sanity check on the draft:
 
 - Is the title a complete phrase, not a fragment?
 - Is the body likely to be understood by someone reading it in two weeks?
@@ -76,11 +50,11 @@ The agent translates Bob's recommendations into concrete actions:
 
 - If Bob flags nothing significant → proceed.
 - If Bob suggests a minor title tweak → apply it. Do not re-present to the user; ticket quality rules will catch deviations at specification time.
-- If Bob flags a likely duplicate → run Step 6 (duplicate scan) before creation, even for non-bug tickets.
+- If Bob flags a likely duplicate → run Step 5 (duplicate scan) before creation, even for non-bug tickets.
 
 The agent verifies that every topic Bob advised on has a corresponding concrete action. The user must never be asked to answer Bob's questions.
 
-### Step 5: Finalise title and body
+### Step 4: Finalise title and body
 
 - Lock the title agreed with Bob.
 - Prepare the body for submission.
@@ -94,18 +68,18 @@ Preferred pattern:
 python scripts/ticket.py "Title" --body-file temp/ticket-body.md
 ```
 
-### Step 6: Duplicate scan
+### Step 5: Duplicate scan
 
 For **bug** tickets, scan open board items (status not Done), matching on file name, function name, and symptom keywords. Threshold is conservative; a shared file name alone is not enough.
 
 - If an obvious duplicate is found, report it to the user and ask whether to add a comment to the existing ticket instead. Stop.
 - If no duplicate is found, proceed.
 
-For **feature** and **tech debt** tickets, skip this step unless Bob flagged a likely duplicate in Step 4.
+For **feature** and **tech debt** tickets, skip this step unless Bob flagged a likely duplicate in Step 3.
 
 Note the result.
 
-### Step 7: Create the ticket
+### Step 6: Create the ticket
 
 Run `scripts/ticket.py` with the approved title and body.
 
@@ -132,7 +106,7 @@ Example (with target guard):
 python scripts/ticket.py "Fix canvas click returning wrong bar on narrow viewports" --type bug --area Canvas --target packages/pwa/src/ts/MusicScore.ts --body-file temp/ticket-body.md
 ```
 
-### Step 8: Verification gate
+### Step 7: Verification gate
 
 Before proceeding, confirm:
 
@@ -151,7 +125,7 @@ If any check fails, diagnose and recover:
 
 Note the issue number and URL.
 
-### Step 9: Reference next steps
+### Step 8: Reference next steps
 
 Inform the user:
 
@@ -159,11 +133,11 @@ Inform the user:
 - If the ticket is thin, reference `method-specify.md` and `method-ensure-board-fields.md`.
 - Do not move the ticket to In Progress or assign it. It stays in Todo until specification begins.
 
-### Step 10: Tidy
+### Step 9: Tidy
 
 Delete temporary files created during creation (draft bodies, scratch scripts).
 
-### Step 11: Post-mortem and item capture
+### Step 10: Post-mortem and item capture
 
 After the ticket is created and verified, review the session for process gaps before deciding whether any item is needed.
 

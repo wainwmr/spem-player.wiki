@@ -26,8 +26,8 @@ intact, and move on.
 
 ### 1. Create tickets for confirmed findings
 
-File **every** ticketable finding, with no approval prompt and no volume
-threshold; `method-ticket.md` step 3 already exempts this delegated flow, so do
+File **every** ticketable finding, with no approval pause and no volume
+threshold; `method-ticket.md` has no approval gate for this delegated flow, so do
 not add a per-finding or per-batch gate. A large batch to triage is acceptable;
 the de-dup gate (b) is the only safeguard. The filing set is:
 
