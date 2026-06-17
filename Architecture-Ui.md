@@ -67,7 +67,7 @@ Icons live in `packages/pwa/src/icons/` as plain SVG files. They are imported as
 import darkswitchSvg from "../icons/darkswitch.svg?raw";
 ```
 
-This allows dynamic injection into the DOM. All icons use `currentColor` for fill/stroke so they inherit the theme's text colour automatically.
+This allows dynamic injection into the DOM. Most icons use `currentColor` for fill/stroke so they inherit the theme's text colour automatically. `play.svg` and `pause.svg` are exceptions: they use `stroke="#000000"` and render against `#playpausebutton`'s fixed white background.
 
 ### Icon inventory
 
