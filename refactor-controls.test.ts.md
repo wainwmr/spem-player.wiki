@@ -9,12 +9,13 @@
 ## Summary
 
 - Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 6
-- Investigations: 1
+- Tech Debt: 7
+- Investigations: 0
 - False Positives: 0
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-15
+- Audited: 2026-06-17
+- BT-v2 reclassified: 2026-06-17
 
 ## 1. File-level summary
 
@@ -40,26 +41,26 @@ No markers, no console output, no commented-out code.
 - **Status:** 25 tests pass.
 - **Coverage of MusicControls.ts:** 95.38% statements, 78.04% branch, 100% functions, 99.45% lines.
 
-**Untested lines in MusicControls.ts:**
+### Untested lines in MusicControls.ts
 
 - Line 273: `self.barinput.value = String(intbar)` inside the rAF loop (when bar input needs syncing during playback).
 
-**Untested branches (inferred):**
+### Untested branches (inferred)
 
 - `setChoir` / `setPart` / `setRecording` when `isPlaying()` is false.
 - `#handleControlsChanged` when `barCount <= 0`.
 - rAF loop branch where `barinput.value` already equals `intbar`.
 
-**Must test:**
+### Must test
 
 - `barinput.value` sync during playback loop.
 
-**Should test:**
+### Should test
 
 - `setChoir` / `setPart` when not playing (no replay branch).
 - `#handleControlsChanged` defensive null guard.
 
-**Skip:**
+### Skip
 
 - Static DOM structure already well covered.
 
@@ -136,17 +137,23 @@ Pre-existing, none load-bearing: (a) the `new Promise((resolve, reject) => { try
 
 **Recommended fix:** (a), (b) and (d) are largely subsumed by item 1's closure-based redesign (Item [#270](https://github.com/wainwright1000/spem-tools/issues/270)); fold (c) in if that redesign lands. No tickets — Refactor bucket.
 
+**BT-v2 reclassification 2026-06-17:** Tech Debt (RR-only). Real, not broken. Q6/Q7-qualifying in principle, but each sub-item is trivial and subsumed by the `waitForEvent` redesign in item 1.
+
+### 7. Bar input `max` attribute is unasserted (was Investigation I1)
+
+**Location:** `MusicControls.ts`, line 110; `packages/pwa/src/test/controls.test.ts` line 98.
+
+The bar input `max` is set to `String(barCount)`. Item [#121](https://github.com/wainwright1000/spem-tools/issues/121) (bar input clamps to 137 but bar 139 is valid) is now closed-completed, so the underlying barCount question is resolved. The test still does not assert the `max` value, leaving the resolved behaviour unguarded by a regression test.
+
+**Recommended fix:** add an assertion for the `max` attribute value in `controls.test.ts`.
+
+**Tracked:** Item [#121](https://github.com/wainwright1000/spem-tools/issues/121) (closed-completed).
+
+**BT-v2 reclassification 2026-06-17:** Tech Debt (RR-only). Real, not broken. Q7-qualifying (pins the resolved barCount behaviour), but a single attribute assertion is trivial and rides along with item 4.
+
 ## 9. Investigations
 
-### I1. Bar input `max` attribute may reflect barCount off-by-one
-
-**Location:** `MusicControls.ts`, line 110.
-
-The bar input `max` is set to `String(barCount)`. If `barCount` is 138 (as `lily.ts` calculates), the max is 138. However, Item #121 notes that bar 139 is valid. The test does not assert the max value, so this discrepancy is not guarded.
-
-**Evidence needed:** determine whether `barCount` should be 139 and whether the input max should match. If so, update both `MusicControls.ts` and the test.
-
-**Tracked:** Item [#121](https://github.com/wainwright1000/spem-tools/issues/121) (Bar input clamps to 137 but bar 139 is valid).
+None identified.
 
 ## 10. False Positives
 
