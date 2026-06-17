@@ -4,6 +4,9 @@ ticket <title> [--type bug|tooling bug|feature|tech debt] [--area <area>] [--bod
 
 Create a new ticket on the Spem Player GitHub Project board.
 
+Ticket creation is a lock-free GitHub API operation: `scripts/ticket.py` posts
+directly via `gh` and does **not** claim the workspace lock.
+
 Position is re-derived from the world — the issue (does it exist?), the board
 (added? what status?), and git — not from a handover. The handover is optional
 jotting, never a gate: do not block a step on writing to it, and do not read it

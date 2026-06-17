@@ -1797,17 +1797,6 @@ result in the refactor report and the closed Workbench item. See
 `tests-local/method-investigate.md`.
 
 ```text
-bt-reclassify [<target>]
-```
-
-Re-bucket the findings in one refactor report under the ratified BT-v2 rules
-(`tests-local/what-is-a-bug.md`, `doc/CONTRIBUTING.md § Principles`, #484), one
-bughunt target at a time. The per-target runner of the fruit bush (Item #524);
-the corpus-wide sweep is many runs of this, not one pass. Driven off the
-bughunt-list ranking (`scripts/bt_reclassify.py next`) or an explicit target.
-See `tests-local/method-bt-reclassify.md`.
-
-```text
 scrutinise <target>
 ```
 
