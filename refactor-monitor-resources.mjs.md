@@ -1,5 +1,5 @@
-- **Generated:** 2026-06-18 01:10 UTC
-- **Updated:** 2026-06-18 01:10 UTC
+- **Generated:** 2026-06-17 23:42 UTC
+- **Updated:** 2026-06-17 23:42 UTC
 - **Commit:** 17ecc54
 - **Scope:** packages/monitor/monitor-resources.mjs
 - **Target file hash:** 64c1962bb2f500692b95cae7c284968d63d0ef0550de5b3f39f8c820fbe24241
@@ -12,7 +12,7 @@
 - False Positives: 2
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-18
+- Audited: 2026-06-17
 
 ## 1. File-level summary
 
