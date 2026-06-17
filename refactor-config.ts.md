@@ -1,5 +1,5 @@
 - **Generated:** 2026-06-12 17:48 UTC
-- **Updated:** 2026-06-15
+- **Updated:** 2026-06-17
 - **Commit:** 96cfce4
 - **Scope:** packages/pwa/src/ts/config.ts
 - **Target file hash:** bf7e1b1d9bacc80b06eb719ad74f37ee4031dfbd33371fe173687c42d6afe607
@@ -10,9 +10,10 @@
 - Tech Debt: 3
 - Investigations: 1
 - False Positives: 3
-- Dispositions: open 4, fixed 0, accepted 0, resolved 0
+- Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-15
+- Audited: 2026-06-17
+- BT-v2 reclassified: 2026-06-17
 
 ## File-level summary
 
@@ -20,7 +21,7 @@
 
 The file also imports `package.json` to expose the package version at runtime (`version: pkg.version`).
 
-**Architecture:**
+### Architecture
 
 - Plain object export with no type annotation. TypeScript infers the shape from the literal.
 - `barno` and `bartime` are parallel arrays per recording. They must stay in sync for `getBarFromTime()` and `getTimeFromBar()` in `common.ts` to work correctly.
@@ -50,18 +51,18 @@ No markers, no console output, no commented-out code, no dead code.
 - **Status:** 3 tests pass.
 - **Coverage:** `0%` under Vitest 4 + `@vitest/coverage-v8` for `config.ts`. The module contains only a static `export default { ... }` object literal, which v8 does not count as executable statements. This is being investigated in Item [#476](https://github.com/wainwright1000/spem-tools/issues/476).
 
-**Must test:**
+### Must test
 
 - Array length parity for `barno` and `bartime` per recording (already covered by existing test).
 - Array length parity for `recording_label` and `intro_beats` against `recording`.
 - Monotonicity of `barno` and `bartime` per recording.
 - Choir name count parity between ALC and CotE.
 
-**Should test:**
+### Should test
 
 - `intro_beats` values are positive and reasonable (for example, not 0 or negative).
 
-**Skip:**
+### Skip
 
 - Static data values (for example, exact tempo numbers) — these are validated by the integration test suite implicitly.
 
@@ -81,7 +82,7 @@ None identified.
 
 ## Tech Debt
 
-All three remaining items are **RR-TD** (real, not broken, clearing no #484 category). Items 1 and 2 share one fix — extend `config.test.ts` to pin the remaining invariants — and ride along together. Examined 2026-06-15.
+All three items qualify under Q7 (Maintainable) because each pins or documents a specific invariant, but each is a one-line/trivial change. Under the BT-v2 worth-the-cost rule they are **potentially ticketable but not worth a standalone ticket**, so they ride along in the report. Examined 2026-06-15; re-confirmed under BT-v2 2026-06-17.
 
 ### 1. `choirs[0]`/`choirs[1]` length-parity is unpinned `open`
 
@@ -93,6 +94,8 @@ All three remaining items are **RR-TD** (real, not broken, clearing no #484 cate
 
 **Tracked:** Ticket [#504](https://github.com/wainwmr/spem-player/issues/504) was closed as tech debt (not_planned) under the bug-tightening cleanup ([#483](https://github.com/wainwmr/spem-player/issues/483) / Epic [#481](https://github.com/wainwmr/spem-player/issues/481)) — i.e. settled as rr-only.
 
+**BT-v2 reclassification 2026-06-17:** Tech Debt (RR-only). Q7-qualifying (a parity test removes a specific future-edit hazard), but adding one `toBe` assertion is trivial and not worth a standalone ticket.
+
 ### 2. `barno`/`bartime` monotonicity is unpinned `open`
 
 **Location:** Lines 27–37.
@@ -100,6 +103,8 @@ All three remaining items are **RR-TD** (real, not broken, clearing no #484 cate
 `getBarFromTime()`/`getTimeFromBar()` assume `barno[v]` and `bartime[v]` are strictly increasing, but nothing checks it: no runtime guard, and `config.test.ts` checks only their lengths, not values or order. A non-monotonic edit would invert the interpolation. Correct today; a future-edit hazard only — RR-TD.
 
 **Recommended fix (with item 1):** add a monotonicity assertion to `config.test.ts`.
+
+**BT-v2 reclassification 2026-06-17:** Tech Debt (RR-only). Q7-qualifying (monotonicity test removes a specific future-edit hazard), but the assertion is trivial and rides along with item 1.
 
 ### 3. `intro_beats` values are undocumented magic numbers `open`
 
@@ -109,6 +114,8 @@ All three remaining items are **RR-TD** (real, not broken, clearing no #484 cate
 
 **Recommended fix:** add the explanatory comment (rides along with items 1–2).
 
+**BT-v2 reclassification 2026-06-17:** Tech Debt (RR-only). Q7-qualifying (clear comment removes ambiguity for future editors), but a one-line comment is trivial and not worth a standalone ticket.
+
 ## Investigations
 
 ### I1. v8 coverage reports 0% for `config.ts` despite active tests `open`
@@ -117,13 +124,15 @@ All three remaining items are **RR-TD** (real, not broken, clearing no #484 cate
 
 Vitest with `@vitest/coverage-v8` reports 0% statement, branch, function, and line coverage for `config.ts`, even though `packages/pwa/src/test/config.test.ts` has three passing tests that directly assert on config values. The module contains only a static `export default { ... }` object literal; v8 does not count this as executable code.
 
-**Evidence gathered:**
+#### Evidence gathered
 
 - `packages/pwa/src/test/config.test.ts` has 3 passing tests that read `config.parts`, `config.scores`, `config.audio_prefix`, `config.svg_prefix`, `config.recording`, `config.recording_label`, `config.choirs`, `config.intro_beats`, `config.barno`, `config.bartime`, and `config.version`.
 - Running `pnpm exec vitest run packages/pwa/src/test/config.test.ts --coverage` reports `config.ts` at 0% across all coverage dimensions.
 - The coverage report itself says "All files 100%" because `config.ts` contributes zero countable statements.
 
 **Decision needed:** is this a tooling limitation to accept, a coverage configuration issue, or should the config be restructured so v8 counts it?
+
+**BT-v2 reclassification 2026-06-17:** Investigations. The finding is real (0% coverage reported) but not broken (tests pass, CI green). It stays in Investigations pending the Item [#476](https://github.com/wainwright1000/spem-tools/issues/476) outcome.
 
 **Tracked:** Item [#476](https://github.com/wainwright1000/spem-tools/issues/476).
 
@@ -145,7 +154,7 @@ The claim "no validation … undefined behaviour" is false: `config.test.ts` val
 
 ## Known / Yeah-We-Know
 
-Regenerated by `audit-refactor-reports`.
+None identified.
 
 ## Resolved
 
