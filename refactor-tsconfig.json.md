@@ -1,7 +1,7 @@
 # Refactor Report: packages/pwa/tsconfig.json
 
 - **Generated:** 2026-06-11 00:00 UTC
-- **Updated:** 2026-06-11 00:00 UTC
+- **Updated:** 2026-06-17 00:00 UTC
 - **Commit:** 8243cfd
 - **Scope:** packages/pwa/tsconfig.json
 - **Target file hash:** 53eace63ec25210490e141adb838b7003b1f407a23f3056762635bdec880d473
@@ -11,10 +11,11 @@
 - Defects: 0
 - Tech Debt: 2
 - Investigations: 0
-- False Positives: 0
-- Dispositions: open 2, fixed 0, accepted 0, resolved 0
+- False Positives: 2
+- Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-11
+- Audited: 2026-06-17
+- BT-v2 reclassified: 2026-06-17
 
 ## File-level summary
 
@@ -41,11 +42,7 @@ Read on every CI build (`npm run typecheck`), every ESLint run (`npm run lint`),
 
 ## Static analysis findings
 
-`tsc --noEmit` passes cleanly. `npx tsc --showConfig` reveals that `allowJs` and `sourceMap` at the top level are absent from the resolved `compilerOptions`, confirming they are ignored by TypeScript.
-
-**False positive — Playwright types resolution (from `json` group hunt, Investigation A).** `packages/pwa/tsconfig.json` does not declare `@playwright/test` in the `types` array, yet `packages/pwa/playwright.config.ts` type-checks without error. Playwright types are module-scoped and resolved via the package's `index.d.ts` through explicit imports; they do not need to be listed in `types`. Confirmed by `tsc --noEmit` passing cleanly. Workbench Item [#52](https://github.com/wainwright1000/spem-tools/issues/52) closed this question previously.
-
-**False positive — `packages/pwa/index.ts` exclusion (from `json` group hunt, Static error).** The `include` array lists `src`, `packages/pwa/vite.config.ts`, and `packages/pwa/playwright.config.ts` but not `packages/pwa/index.ts`. However, `packages/pwa/index.ts` is included transitively via dynamic imports (`await import("../../index.ts")`) in `packages/pwa/src/test/darkmode.test.ts`, `feedback.test.ts`, `keyboard.test.ts`, and `setbar.test.ts`. Empirical verification (deliberate type error in `packages/pwa/index.ts` fails `tsc --noEmit`) confirms the file is type-checked.
+`tsc --noEmit` passes cleanly. `npx tsc --showConfig` reveals that `allowJs` and `sourceMap` at the top level are absent from the resolved `compilerOptions`, confirming they are ignored by TypeScript. (Two prior static-analysis notes were confirmed false positives and moved to the False Positives section below.)
 
 ## Defects
 
@@ -53,25 +50,32 @@ None identified.
 
 ## Tech Debt
 
-1. **Misplaced `compilerOptions` properties** (line 2-3) `open`
+1. **Misplaced `compilerOptions` properties** (lines 2-3)
    - `allowJs: true` and `sourceMap: true` are at the top level of `packages/pwa/tsconfig.json`, outside `compilerOptions`.
    - TypeScript ignores them. The resolved config (from `tsc --showConfig`) does not contain either property.
    - `allowJs` being ignored is currently harmless because the only `.js` file in `src/` (`ly-grammar.ohm-bundle.js`) has a corresponding `.d.ts` declaration, so imports resolve via the declaration file rather than the `.js` file.
    - `sourceMap` being ignored is currently harmless because `noEmit: true` means TypeScript does not emit files (including source maps) anyway. Vite generates its own source maps during the build.
-   - **Fix:** Move both properties inside `compilerOptions`.
+   - **Fix:** move both properties inside `compilerOptions` (or delete them — both are inert either way: `sourceMap` is moot under `noEmit`, and `allowJs` is moot while the only `.js` carries a `.d.ts`).
+   - **Classification (BT-v2):** real but not broken (the misplaced keys are silently ignored, no wrong result on any reachable path); a trivial tidy that does not clear the worth-the-cost bar under #484. **RR-only Tech Debt** — rides along with adjacent work.
 
-2. **`packages/scores/test/**` and `packages/scores/build/**` are type-checked by nothing** (line with `include`) `open`
-   - `include` covers only `src`, `packages/pwa/vite.config.ts`, and `packages/pwa/playwright.config.ts`, so `tsc --noEmit` never sees the four `packages/scores/test/*.ts` files; vitest transpiles them with esbuild (no checking) and eslint is non-type-aware there.
+2. **`packages/scores/test/**` and `packages/scores/build/**` are type-checked by nothing** (line 28, `include`)
+   - `include` is `["src", "vite.config.ts", "playwright.config.ts"]` (verified on `main`), so `tsc --noEmit` never sees the `packages/scores/test/*.ts` and `build/*` files; vitest transpiles them with esbuild (no checking) and eslint is non-type-aware there.
    - Found during the #555 Vera gate (2026-06-11), which added a fifth unchecked file.
-   - **Fix:** add `lilypond` to `include`; expect collateral: `err.code` narrowing in catch clauses (`useUnknownInCatchVariables` under `strict`) and the `import { Document }` → `import type` nit in `packages/scores/build/postprocessSvg.d.mts`.
+   - **Fix:** extend type-checking to the scores test/build files; expect collateral — `err.code` narrowing in catch clauses (`useUnknownInCatchVariables` under `strict`) and the `import { Document }` → `import type` nit in `packages/scores/build/postprocessSvg.d.mts`. The approach needs deciding at work time: a dedicated `packages/scores` tsconfig is cleaner than extending this pwa tsconfig's `include` across package boundaries (the report's earlier "add `lilypond` to `include`" predates the #604 monorepo split and is imprecise).
+   - **Classification (BT-v2):** real, not broken (a latent type-safety gap, no current wrong result). Qualifies under the #484 Maintainable test (Q7): extending the type-check net to currently-unchecked files is a specific, named safety improvement, and it is non-trivial (collateral fixes + a fix-approach decision), so it clears worth-the-cost. **Ticketable Tech Debt** — surfaced for the coherent-unit gate (not filed in this reclassification).
 
 ## Investigations
 
 None identified.
 
+## False Positives
+
+1. **Playwright types resolution.** `packages/pwa/tsconfig.json` does not declare `@playwright/test` in the `types` array, yet `packages/pwa/playwright.config.ts` type-checks without error. Playwright types are module-scoped and resolved via the package's `index.d.ts` through explicit imports; they need not be listed in `types`. Confirmed by `tsc --noEmit` passing cleanly; Workbench Item [#52](https://github.com/wainwright1000/spem-tools/issues/52) closed this previously. Not a real defect.
+2. **`packages/pwa/index.ts` exclusion.** The `include` array does not list `index.ts`, but it is type-checked transitively via the dynamic imports (`await import("../../index.ts")`) in `darkmode.test.ts`, `feedback.test.ts`, `keyboard.test.ts`, and `setbar.test.ts`. Empirical check (a deliberate type error in `index.ts` fails `tsc --noEmit`) confirms it. Not a real defect.
+
 ## Known / Yeah-We-Know
 
-Regenerated by `audit-refactor-reports`.
+None identified.
 
 ## Resolved
 
