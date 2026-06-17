@@ -1,5 +1,5 @@
 - **Generated:** 2026-06-13 21:48 UTC
-- **Updated:** 2026-06-13 21:48 UTC
+- **Updated:** 2026-06-17
 - **Commit:** 5b25a8c
 - **Scope:** packages/pwa/src/ts/lily.ts, packages/pwa/src/ohmjs/ly-grammar.ohm, packages/scores/build/buildScores.mjs, packages/scores/build/postprocessSvg.mjs, packages/scores/src/**/*.ly
 
@@ -7,11 +7,12 @@
 
 - Defects: 0
 - Tech Debt: 1
-- Investigations: 0
+- Investigations: 7
 - False Positives: 0
-- Dispositions: open 1, fixed 0, accepted 0, resolved 0
+- Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-13
+- Audited: 2026-06-17
+- BT-v2 reclassified: 2026-06-17
 
 ## 1. Group-level summary
 
@@ -80,7 +81,7 @@ None identified.
 
 ## 6. Tech Debt
 
-1. `packages/scores/build/buildScores.mjs:209` — Pass an edition-specific `spem.ly` path to `postprocessSvg`, or reject/prevent `--version OUP` builds until the pipeline supports them. Currently `postprocessSvg` defaults to `packages/scores/src/Hugh Keyte/spem.ly`, so an OUP build would assign `data-part` attributes against the wrong source. `open`
+1. `packages/scores/build/buildScores.mjs:209` — Pass an edition-specific `spem.ly` path to `postprocessSvg`, or reject/prevent `--version OUP` builds until the pipeline supports them. Currently `postprocessSvg` defaults to `packages/scores/src/Hugh Keyte/spem.ly`, so an OUP build would assign `data-part` attributes against the wrong source. RR-only: a real Q7 "easy-to-use-wrongly" footgun, but dormant — the OUP edition is present-but-unused, so the mis-classifying path is unreachable in normal use (not broken). Rides along until OUP builds are actually wired up; revisit then.
 
 ## 7. Investigations
 
