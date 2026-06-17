@@ -1,5 +1,5 @@
 - **Generated:** 2026-06-16 00:59 UTC
-- **Updated:** 2026-06-16 00:59 UTC
+- **Updated:** 2026-06-17
 - **Commit:** 96cfce4
 - **Scope:** packages/pwa/src/ts/MusicElement.ts
 - **Target file hash:** f9f3b27b0aac73cbefd01f1fb1806d45bc8072bc5995e64001c6217585047222
@@ -12,7 +12,8 @@
 - False Positives: 0
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-16
+- Audited: 2026-06-17
+- BT-v2 reclassified: 2026-06-17
 
 ## File-level summary
 
@@ -31,9 +32,9 @@ music-related custom elements. It holds shared state (`recording`, `choir`,
 - `define()` is a static wrapper around `window.customElements.define()` that
   silently catches all errors.
 - `disconnectedCallback()` is empty. Subclasses must override it to clean up
-  listeners, but coverage is inconsistent: `MusicScore.ts` removes wheel and
-  mousemove but not click; `MusicCanvas.ts` removes wheel and cancels rAF but
-  not click, mousemove, or touchstart (`.bind(this)` leak); `MusicControls.ts`
+  listeners, but coverage is inconsistent (BT-v2 2026-06-17 update):
+  `MusicCanvas.ts` now removes all listeners symmetrically (#485/#483/#554);
+  `MusicScore.ts` removes wheel and mousemove but not click; `MusicControls.ts`
   and `MusicCanvasWatcher.ts` have no `disconnectedCallback` at all.
 
 **Consumption path:** Imported by `MusicScore.ts`, `MusicCanvas.ts`,
@@ -127,6 +128,22 @@ None identified beyond the items in Refactor and Investigation sections below.
 None identified.
 
 ## Tech Debt
+
+**BT-v2 reclassification 2026-06-17.** Re-judged against current source (117 lines)
+and the orchestration-layer guards. `MusicElement.ts` is the user-facing base
+class, so a real-and-broken finding would be a **Bug** — but none of the eight is
+broken: the unclamped `setBar` (item 1) and the loose-equality `setPlaying`
+(item 3) are guard-defended at the orchestration layer (`index.ts` clamps the bar
+attribute, wraps 140+ to 0, and the `playing` attribute is only ever the strings
+`"true"`/`"false"`; Item [#61](https://github.com/wainwright1000/spem-tools/issues/61) closed); the
+`config.choirs[0]` clamp (item 2) is latent (the piece is fixed at 8 choirs);
+`define()` swallowing (item 4) only ever hides the benign already-defined error;
+the rest are design/cleanup. All eight stay **RR-only Tech Debt** — none earns a
+standalone ticket under the worth-the-cost rule (#484). **Surfaced for the
+coherent-unit gate:** items 1-4 are a "setter validation/equality hardening" unit,
+and item 7 plus the subclass disconnect gaps (MusicScore's missing click removal,
+MusicControls' absent `disconnectedCallback`) are a cross-file "base-class lifecycle
+cleanup" unit; my verdict on both is RR-only ride-along (latent, no user impact).
 
 ### 1. setBar() does not clamp to valid bar range
 
@@ -223,12 +240,12 @@ subclasses.
 
 The base class declares an empty `disconnectedCallback()`. Subclasses that
 forget to override it (or override incompletely) leak event listeners. The
-inconsistent cleanup across subclasses is a direct consequence:
+inconsistent cleanup across subclasses is a direct consequence (BT-v2 2026-06-17,
+updated against current subclass state):
 
-- `MusicScore.ts` removes wheel and mousemove but not click.
-- `MusicCanvas.ts` removes wheel and cancels rAF but not click, mousemove, or
-  touchstart (`.bind(this)` leak).
-- `MusicControls.ts` has no override at all.
+- `MusicCanvas.ts` now removes **all** listeners and cancels both loops symmetrically (fixed in #485/#483/#554 — see `refactor-MusicCanvas.ts.md`).
+- `MusicScore.ts` removes wheel and mousemove but not click (still RR-only).
+- `MusicControls.ts` has no override at all (still RR-only).
 - `MusicCanvasWatcher.ts` has no override at all.
 
 **Recommended fix:** add a protected `listeners` array in the base class and
