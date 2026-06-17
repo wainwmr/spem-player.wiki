@@ -5,12 +5,13 @@
 ## Summary
 
 - Defects: 0
-- Tech Debt: 1
+- Tech Debt: 0
 - Investigations: 0
-- False Positives: 0
-- Dispositions: open 1, fixed 0, accepted 0, resolved 0
-- Bugs filed: N/A
-- Audited: 2026-05-10
+- False Positives: 1
+- Known / Yeah-We-Know: 0
+- Bugs filed: 0
+- Audited: 2026-06-17
+- BT-v2 reclassified: 2026-06-17
 
 ## File-level summary
 
@@ -46,17 +47,21 @@ None identified.
 
 ## Tech Debt
 
-### 1. No automated check that generated file is up to date `open`
-
-**Location:** Entire file.
-
-There is no CI step or pre-commit hook that verifies `ly-grammar.ohm-bundle.d.ts` matches the source `.ohm` file.
-
-**Recommended fix:** add a build script that hashes `ly-grammar.ohm` and compares it to a stored hash, failing the build if the generated file is stale.
+None identified.
 
 ## Investigations
 
 None identified.
+
+## False Positives
+
+### 1. No automated check that generated file is up to date
+
+**Location:** Entire file.
+
+The original finding claimed there is no CI step or pre-commit hook that verifies `ly-grammar.ohm-bundle.d.ts` matches the source `.ohm` file.
+
+**BT-v2 reclassification 2026-06-17:** False Positive. `packages/pwa/package.json` runs `build:ohm` as the first step of `check`, and `ci` runs `check` before build and test. CI therefore regenerates `ly-grammar.ohm-bundle.d.ts` from `ly-grammar.ohm` on every run, so a stale generated file cannot pass CI. A separate hash check would be redundant with the existing generator invocation.
 
 ## Known / Yeah-We-Know
 
