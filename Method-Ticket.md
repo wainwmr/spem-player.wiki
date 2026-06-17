@@ -112,6 +112,9 @@ Run `scripts/ticket.py` with the approved title and body.
 - **Only** pass `--type` or `--area` if the user explicitly requested them at creation time. Do not infer them.
 - Do not pass `--difficulty`. Difficulty is deferred to specification time.
 - The script always sets **Status = Todo**.
+- The script also paints the **`.WS0`** spine label (raw ticket: Todo, not yet
+  specified). `specify` transitions it to `.WS1`; see
+  `tests-local/spec-wait-states.md`.
 - If step 1 identified a specific affected source file, pass `--target <file>`.
   The script will check `bughunt-list.json` and bail if another agent is
   actively hunting that file — preventing duplicate tickets. If it bails, wait

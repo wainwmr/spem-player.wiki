@@ -83,6 +83,8 @@ i. If new: create ticket via `method-ticket.md`.
 
 j. Set the wait-state and trust labels: `.WS1` plus the Vera and UI decision
    (`vera...`/`vera skip`, `UI...`/`UI skip`), as `method-specify.md` step 9 does.
+   The ticket carries `.WS0` from creation (step i); remove it as you add `.WS1`
+   so the ticket keeps exactly one spine label.
 
 k. Delete any specification test code from the working tree.
 
