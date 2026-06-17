@@ -229,12 +229,14 @@ sub-step — re-running an unrecorded step is always allowed.
 #### 10a. Tight-loop test
 
 ```console
-pnpm exec vitest run <changed-file>
+pnpm --filter @spem/pwa exec vitest run <test-file-relative-to-packages/pwa>
 ```
 
-Run only the test file(s) that exercise the change. Iterate (edit, rerun) until
-green. This is where most cycles happen; the fast feedback loop is the point.
-Checkpoint only once the affected tests pass:
+Run only the test file(s) that exercise the change. The path is relative to
+`packages/pwa` because the command runs inside that package. For example, for
+`packages/pwa/src/test/common.test.ts` run `src/test/common.test.ts`. Iterate
+(edit, rerun) until green. This is where most cycles happen; the fast feedback
+loop is the point. Checkpoint only once the affected tests pass:
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method work --from-step "9 Write fix" --to-step "10a Tight test"
@@ -272,7 +274,7 @@ change touches `lilypond/`** (build scripts, sources, or tests) **also
 run** `pnpm run test:lilypond` here before checkpointing; for test-only
 changes this local run is the only gate. On Windows the script's glob
 does not expand (#548) — pass the test file paths explicitly to
-`pnpm exec vitest run`. Run e2e tests separately if Playwright tests
+`pnpm --filter @spem/scores exec vitest run <test-file-relative-to-packages/scores>`. Run e2e tests separately if Playwright tests
 were added (browser binaries must be installed).
 
 If `pnpm run ci` fails on pre-existing formatting in unrelated files
