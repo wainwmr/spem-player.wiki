@@ -33,11 +33,11 @@ The group comprises six workflow files, one Dependabot configuration, and one mo
 
 5. **`dependabot-auto-merge.yml`** — Enables GitHub native auto-merge for Dependabot patch PRs once the `test` status check passes.
 
-6. **`monitor-resources.yml`** — Daily resource monitor (08:00 UTC). Runs `.github/scripts/monitor-resources.mjs` to check Netlify and GitHub Actions usage quotas and post to Telegram.
+6. **`monitor-run.yml`** — Daily resource monitor (02:29 UTC). Runs `packages/monitor/monitor-resources.mjs` to check Netlify and GitHub Actions usage quotas, post a burndown chart to Telegram, and open a critical issue near quota. See `doc/MONITOR.md` for the canonical monitor documentation.
 
 7. **`dependabot.yml`** — Dependabot configuration. Weekly npm updates (grouped) and monthly GitHub Actions updates.
 
-8. **`monitor-resources.mjs`** — Node.js script invoked by `monitor-resources.yml`. Queries Netlify and GitHub APIs, computes usage percentages, sends Telegram summary, opens a critical issue at 90% quota. **Burn-rate status model landed in [#536](https://github.com/wainwmr/spem-player/issues/536)** (merged f72f115): `computeUsageStatus` does the minutes-to-percentage conversion once and projects from the unrounded percentage; `validatePeriod` guards the getters' alert path; `formatCriticalIssue` attributes the critical from `statusPct`; and `shouldSkipReport` combines the cross-service actual/projected maxima in one place. Two criticals from the Vera gate were fixed pre-merge; see the Vera reports on #536 for the full finding set. Follow-on: [#553](https://github.com/wainwmr/spem-player/issues/553) (day-one projection damping, open — carries a NaN-routes addendum from this gate).
+8. **`monitor-resources.mjs`** — Node.js script under `packages/monitor/` invoked by `monitor-run.yml`. Queries Netlify and GitHub APIs, computes usage percentages, renders a burndown chart, and opens a critical issue at 90% quota. **Burn-rate status model landed in [#536](https://github.com/wainwmr/spem-player/issues/536)** (merged f72f115): `computeUsageStatus` does the minutes-to-percentage conversion once and projects from the unrounded percentage; `validatePeriod` guards the getters' alert path; `formatCriticalIssue` attributes the critical from `statusPct`; and `shouldSkipReport` combines the cross-service actual/projected maxima in one place. Two criticals from the Vera gate were fixed pre-merge; see the Vera reports on #536 for the full finding set. Follow-on: [#553](https://github.com/wainwmr/spem-player/issues/553) (day-one projection damping, closed — shipped). See `doc/MONITOR.md` for current thresholds, workflow permissions, and runbook.
 
 Entry points: All workflows are event-driven (GitHub Actions triggers). The monitoring script is invoked only by its workflow. No local developer calls these files directly.
 
@@ -58,7 +58,7 @@ Entry points: All workflows are event-driven (GitHub Actions triggers). The moni
 
 - Hardcoded LilyPond version `lilypond-2.26.0` appears in `ci.yml` (line 73 PATH export) and `netlify-preview.yml` (line 65 GITHUB_PATH append). The authoritative version lives in `build/install-lilypond.sh` as `LILYPOND_VERSION`.
 
-- Timeout coverage is uneven: the `test` job, `e2e.yml`, and `monitor-resources.yml` have no explicit timeout. (The separate `integration` job, `netlify-preview.yml`, and `deploy-production.yml` referenced earlier were removed by #463/#474/#533.)
+- Timeout coverage is uneven: the `test` job, `e2e.yml`, and `monitor-run.yml` have no explicit timeout. (The separate `integration` job, `netlify-preview.yml`, and `deploy-production.yml` referenced earlier were removed by #463/#474/#533.)
 
 - `monitor-resources.mjs` hardcodes a GitHub Actions limit of `2000` minutes (line 77). If the plan changes, the percentage calculation becomes silently wrong.
 
@@ -74,7 +74,7 @@ None identified.
 
 3. **Parameterise the LilyPond version in CI workflows.** Read `LILYPOND_VERSION` from `build/install-lilypond.sh` or a dedicated `.lilypond-version` file instead of hardcoding `lilypond-2.26.0` in `ci.yml` and `netlify-preview.yml`. This ensures a version bump in the install script automatically propagates to CI. `open`
 
-4. **Add `timeout-minutes` to all workflows.** Set conservative timeouts: `test` job ~10 min, `e2e.yml` ~30 min, `netlify-preview.yml` ~10 min, `deploy-production.yml` ~10 min, `monitor-resources.yml` ~5 min. Prevents runaway jobs from consuming quota. `open`
+4. **Add `timeout-minutes` to all workflows.** Set conservative timeouts: `test` job ~10 min, `e2e.yml` ~30 min, `netlify-preview.yml` ~10 min, `deploy-production.yml` ~10 min, `monitor-run.yml` ~5 min. Prevents runaway jobs from consuming quota. `open`
 
 5. **`monitor-resources.mjs` should query the actual GitHub plan limit instead of hardcoding 2000.** Use the repository or billing API to discover the current limit. At minimum, document the hardcoded assumption and validate it periodically. `open`
 
