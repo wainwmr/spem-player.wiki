@@ -1,7 +1,7 @@
 # Refactor report — scripts/*.py
 
 - **Generated:** 2026-06-12 16:52 UTC
-- **Updated:** 2026-06-12 16:52 UTC
+- **Updated:** 2026-06-17
 - **Commit:** 6359c9e
 - **Scope:** scripts/*.py
 
@@ -11,9 +11,10 @@
 - Tech Debt: 0
 - Investigations: 0
 - False Positives: 0
-- Dispositions: open 0, fixed 0, accepted 0, resolved 0
+- Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-12
+- Audited: 2026-06-17
+- BT-v2 reclassified: 2026-06-17
 
 ## Group-level summary
 
@@ -91,7 +92,12 @@ None identified.
 
 ## Tech Debt
 
-None identified.
+None identified. **BT-v2 reclassification 2026-06-17:** no findings to re-judge —
+this group report records zero Defects / Tech Debt / Investigations / False
+Positives across `scripts/*.py`. These are local-only helper scripts, so any future
+finding here would be a **Tooling bug** (Area `Tooling`) or a local-process gap
+(`fixnow` / Workbench Meta), not one of the user-facing buckets. Swept clean; no
+old→new moves.
 
 ## Investigations
 
