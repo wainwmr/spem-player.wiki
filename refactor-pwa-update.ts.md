@@ -154,7 +154,7 @@ added by [#518](https://github.com/wainwmr/spem-player/issues/518) are also unpi
 thinner). Qualifies under the #484 Maintainable test (Q7, Tests): a fast test of
 the `onRegisterError` path, and of the a11y attributes, pins currently-unverified
 behaviour and names the regression each would catch. **Ticketable tech debt** —
-surfaced for the coherent-unit gate, not filed in this reclassification.
+surfaced for the coherent-unit gate, not filed in this reclassification. **Filed:** [#657](https://github.com/wainwmr/spem-player/issues/657).
 
 **Recommended fix:** add tests for the `registerSW` error callback
 (`onRegisterError`), that the module does not throw without service-worker
