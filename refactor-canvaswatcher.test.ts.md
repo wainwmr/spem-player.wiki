@@ -1,7 +1,7 @@
 # Refactor Report — canvaswatcher.test.ts / MusicCanvasWatcher.ts
 
 - **Generated:** 2026-06-12 09:51 UTC
-- **Updated:** 2026-06-12 09:51 UTC
+- **Updated:** 2026-06-17
 - **Commit:** 75a9071
 - **Scope:** packages/pwa/src/test/canvaswatcher.test.ts, packages/pwa/src/ts/MusicCanvasWatcher.ts
 - **Target file hash:** 6d1305f185b7052319749c2e8a78a858546a4b86cb252684b0d9b2381a1c74e8
@@ -9,12 +9,13 @@
 ## Summary
 
 - Defects: 0
-- Tech Debt: 7
-- Investigations: 1
+- Tech Debt: 8
+- Investigations: 0
 - False Positives: 0
-- Dispositions: open 8, fixed 0, accepted 0, resolved 0
+- Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-12
+- Audited: 2026-06-17
+- BT-v2 reclassified: 2026-06-17
 
 ## File-level summary
 
@@ -69,7 +70,7 @@ Categorisation:
 
 ## Static analysis findings
 
-None identified beyond the items listed in Refactor and Investigation.
+None identified beyond the items listed in Tech Debt.
 
 ## Defects
 
@@ -77,31 +78,32 @@ None identified.
 
 ## Tech Debt
 
-1. `MusicCanvasWatcher.ts:31` — `.bind(this)` listener without removal; no `disconnectedCallback`. Same systematic gap as `MusicControls.ts` (no `disconnectedCallback`) and `MusicCanvas.ts` (incomplete `disconnectedCallback`). See ticket [#203](https://github.com/wainwmr/spem-player/issues/203) for the canvas variant. `open`
+1. `MusicCanvasWatcher.ts:31` — `.bind(this)` listener without removal; no `disconnectedCallback`. Same systematic gap as `MusicControls.ts` (no `disconnectedCallback`) and `MusicCanvas.ts` (incomplete `disconnectedCallback`). See ticket [#203](https://github.com/wainwmr/spem-player/issues/203) for the canvas variant. BT-v2: real, not broken, RR-only Tech Debt (Maintainable — listener leak on reconnect; not user-facing in normal use).
 
-2. `MusicCanvasWatcher.ts:49` — `const self = this` can be replaced with an arrow function: `setTimeout(() => this.classList.add("hide"), 1500)`. `open`
+2. `MusicCanvasWatcher.ts:49` — `const self = this` can be replaced with an arrow function: `setTimeout(() => this.classList.add("hide"), 1500)`. BT-v2: real, not broken, RR-only Tech Debt (style; no countable simplification).
 
-3. `MusicCanvasWatcher.ts:43` — loose equality `!=` instead of `!==` when checking `pos.part !== "all"`. `open`
+3. `MusicCanvasWatcher.ts:43` — loose equality `!=` instead of `!==` when checking `pos.part !== "all"`. BT-v2: real, not broken, RR-only Tech Debt (style).
 
-4. `canvaswatcher.test.ts` — missing test for part-to-all transition after a specific part has been hovered. The existing test only checks `"all"` on a fresh DOM, so it does not catch stale part text. `open`
+4. `canvaswatcher.test.ts` — missing test for part-to-all transition after a specific part has been hovered. The existing test only checks `"all"` on a fresh DOM, so it does not catch stale part text. BT-v2: real, not broken, RR-only Tech Debt (Maintainable — pins behaviour; not ticketable on its own).
 
-5. `canvaswatcher.test.ts` — missing tests for disconnect/reconnect listener accumulation and for multiple `music-canvas` elements. `open`
+5. `canvaswatcher.test.ts` — missing tests for disconnect/reconnect listener accumulation and for multiple `music-canvas` elements. BT-v2: real, not broken, RR-only Tech Debt (Maintainable).
 
-6. `canvaswatcher.test.ts` — line 39 null-guard branch in `MusicCanvasWatcher.handleCanvasHover` is uncovered. `open`
+6. `canvaswatcher.test.ts` — line 39 null-guard branch in `MusicCanvasWatcher.handleCanvasHover` is uncovered. BT-v2: real, not broken, RR-only Tech Debt (Maintainable — add test).
 
-7. `canvaswatcher.test.ts` — synthetic event detail objects are a manual mirror of `MusicElement.fireEvent` shape, not derived from a shared helper. If the production shape changes, the tests may pass while production breaks. Add a shared helper or a type-level contract. `open`
+7. `canvaswatcher.test.ts` — synthetic event detail objects are a manual mirror of `MusicElement.fireEvent` shape, not derived from a shared helper. If the production shape changes, the tests may pass while production breaks. Add a shared helper or a type-level contract. BT-v2: real, not broken, RR-only Tech Debt (Maintainable).
+
+8. `MusicCanvas.ts:#getMousePos` lacks defensive clamping for `pos.part` and `pos.bar`. Item [#142](https://github.com/wainwright1000/spem-tools/issues/142) concluded on 2026-05-28 that invalid values require degenerate canvas dimensions and do not manifest during normal use; the recommended disposition was to add clamping to match the existing choir guard. Verified on `main`: only `choir` is clamped at lines 659-660; `part` and `bar` remain unclamped. BT-v2: real, not broken, RR-only Tech Debt (Maintainable — defensive clamping).
 
 ## Investigations
 
-1. Does `MusicCanvas.ts` ever fire `music-canvas-hover` with out-of-bounds `pos.part` or negative `pos.bar`? If so, `MusicCanvasWatcher.ts` displays `"Bar NaN"` or `"undefined"`. — Item [#142](https://github.com/wainwright1000/spem-tools/issues/142). `open`
+None identified.
 
 ## Known / Yeah-We-Know
 
-Regenerated by `audit-refactor-reports`.
+None identified.
 
 ## Resolved
 
-### Previously tracked
-
 - [#190](https://github.com/wainwmr/spem-player/issues/190) — (closed — not_planned) Dead code in `MusicCanvasWatcher.ts` `handleCanvasHover` (stale part text on "all" hover) — unreachable branch in production; `music-canvas-hover` never carries `part = "all"`.
 - [#203](https://github.com/wainwmr/spem-player/issues/203) — (closed — completed) `disconnectedCallback` leaves canvas listeners and breaks reconnect — covers `MusicCanvas.ts` only, not `MusicCanvasWatcher.ts`.
+- [#142](https://github.com/wainwright1000/spem-tools/issues/142) — (closed — completed) Investigation into out-of-bounds hover position values. Conclusion: degenerate dimensions required; not a bug. Reclassified to Tech Debt item 8 above.
