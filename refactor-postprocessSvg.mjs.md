@@ -1,5 +1,5 @@
 - **Generated:** 2026-06-13 14:15 UTC
-- **Updated:** 2026-06-13 14:15 UTC
+- **Updated:** 2026-06-17
 - **Commit:** `5fdc463`
 - **Scope:** `packages/scores/build/postprocessSvg.mjs`
 - **Target file hash:** `92f409f000b39ff8d7c0ad8fb68055701b062b5a4be562df3268e6620744553f`
@@ -7,12 +7,13 @@
 ## Summary
 
 - Defects: 0
-- Tech Debt: 18
+- Tech Debt: 12
 - Investigations: 1
-- False Positives: 1
-- Dispositions: open 18, fixed 0, accepted 0, resolved 1
+- False Positives: 4
+- Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-13
+- Audited: 2026-06-17
+- BT-v2 reclassified: 2026-06-17
 
 ## File-level summary
 
@@ -88,9 +89,9 @@ No syntax errors. File encoding is UTF-8 with CRLF line terminators.
 
 New issues:
 
-- `parseVariables` does not verify that `PART_INDICES[partName]` is defined. If a future `.ly` file introduces a part name that matches the regex but is absent from `PART_INDICES`, `findPartIndex` returns `undefined`, which is then coerced to the string `"undefined"` and written as a `data-part` attribute.
-- `main()` is tightly coupled to `process.argv` and is only exercised via spawn integration tests. Extracting argument parsing into a testable function would close the coverage gap and make CLI error paths unit-testable.
-- Windows anti-pattern scan produced two false positives (see Refactor items 15 and 16).
+- `parseVariables` does not verify that `PART_INDICES[partName]` is defined. (BT-v2 2026-06-17: guard-defended and reclassified — `notePattern`/`wordsPattern` constrain `partName` to the five `PART_INDICES` keys, so the premise is impossible. See False Positives 2.)
+- `main()` is tightly coupled to `process.argv` and is only exercised via spawn integration tests. Extracting argument parsing into a testable function would close the coverage gap and make CLI error paths unit-testable. (Tech Debt 12, RR-only.)
+- Windows anti-pattern scan produced two false positives (see False Positives 3 and 4).
 
 ## Defects
 
@@ -98,59 +99,55 @@ None identified.
 
 ## Tech Debt
 
-1. ~~**Fix CLI entry point guard (line 289).** `open`
-   Replace `new URL(process.argv[1], "file://")` with `pathToFileURL(process.argv[1])` so `main()` is reachable on Windows and with relative paths.~~ **Fixed in [#555](https://github.com/wainwmr/spem-player/issues/555)** (merged 2b675e6): the guard was extracted as an exported `isMainModule(argv1, importMetaUrl)` — ENOENT caught as not-main, other errors rethrown — and the `main()` CLI path is now reachable and covered.
+The 2026-06-17 BT-v2 sweep re-judged every finding against the corrected bar.
+This is a build script (`packages/scores/build/`), not user-facing, so any
+*broken* finding would be a Tooling bug — but none here is broken in normal use.
+Each failure mode needs input the build never generates (a LilyPond SVG/href that
+`decodeURIComponent` rejects, a namespace-prefixed `<svg>`, a part name outside
+the five), developer error (a wrong CLI path), or a mid-write crash; LilyPond
+output and the project's own `.ly` files are the only real inputs. All twelve
+below are therefore real-but-not-broken Tech Debt, and each qualifying
+improvement is a trivial one-line change that rides along RR-only under the
+worth-the-cost rule (#484) — none earns a standalone ticket. Three former Tech
+Debt items moved to False Positives (the W04/W07 scanner flags and the
+`PART_INDICES` lookup, all guard-defended); three fixed items (CLI guard #555,
+shebang #360, `decodeURIComponent` #356) moved to Resolved.
 
-2. ~~**Remove shebang (line 1).** `open`
-   The `#!/usr/bin/env node` shebang causes Rolldown to fail when the file is imported as a module in tests. Fixed in PR [#360](https://github.com/wainwmr/spem-player/pull/360); shebang removed.~~
+1. **Malformed-href catch block has no observability (line 198).**
+   The `catch` block silently sets `href = null` without logging or counting. A build that encounters malformed hrefs completes with no developer breadcrumb. Add `console.warn` with the malformed href value so developers can diagnose upstream data issues. Tracked as Item [#282](https://github.com/wainwright1000/spem-tools/issues/282) (closed). **BT-v2:** RR-only — real, not broken (LilyPond never emits a URI that `decodeURIComponent` rejects, and the anchor is still unwrapped); Q7 maintainability, trivial.
 
-3. ~~**Protect `decodeURIComponent` (line 197).** `open`
-   Wrap in `try/catch` to prevent `URIError` from crashing the build on malformed anchor hrefs. Fixed in PR [#401](https://github.com/wainwmr/spem-player/pull/401).~~
+2. **No input file validation.**
+   The script calls `readFileSync` without checking that files exist. Missing files raise unhandled exceptions with unhelpful stack traces. **BT-v2:** RR-only — real, not broken (a missing input is developer error / a broken build, not normal use); Q7 maintainability (clearer error), trivial.
 
-4. **Malformed-href catch block has no observability (line 198).** `open`
-   The `catch` block silently sets `href = null` without logging or counting. A build that encounters malformed hrefs completes with no developer breadcrumb. Add `console.warn` with the malformed href value so developers can diagnose upstream data issues. Tracked as Item [#282](https://github.com/wainwright1000/spem-tools/issues/282) (closed).
+3. **Linear search in `findPartIndex` (lines 64-70).**
+   Performs O(n) scan of `partMap` for every anchor tag. For scores with thousands of elements this is inefficient. Since `partMap` is sorted by start line, binary search would reduce to O(log n). **BT-v2:** RR-only — does not qualify under Q5: `partMap` has only tens of entries, the call is build-time and low-frequency, and the saving is not discernible without a benchmark.
 
-5. **No input file validation.** `open`
-   The script calls `readFileSync` without checking that files exist. Missing files raise unhandled exceptions with unhelpful stack traces.
+4. **Hardcoded default edition (line 20).**
+   `DEFAULT_SPEM_PATH` is resolved relative to the module directory (`join(__dirname, "..", "src", "Hugh Keyte", "spem.ly")`), so it is cwd-safe. It remains hardcoded to the Hugh Keyte edition; OUP support was previously declined in [#300](https://github.com/wainwmr/spem-player/issues/300) (closed as not_planned). **BT-v2:** RR-only — real, not broken (the only edition the app builds is Hugh Keyte); the improvement (OUP support) is an explicitly declined design decision.
 
-6. **Linear search in `findPartIndex` (lines 64-70).** `open`
-   Performs O(n) scan of `partMap` for every anchor tag. For scores with thousands of elements this is inefficient. Since `partMap` is sorted by start line, binary search would reduce to O(log n).
+5. **No parse error handling (line 187).**
+   `DOMParser.parseFromString` returns a document even on parse failure, potentially containing a `<parsererror>` element. The code should verify that the root element is an `<svg>` before proceeding. **BT-v2:** RR-only — real, not broken (LilyPond emits well-formed SVG; a parse failure needs a corrupted build); Q7 robustness, trivial, pairs with item 6.
 
-7. **Hardcoded default edition (line 20).** `open`
-   `DEFAULT_SPEM_PATH` is resolved relative to the module directory (`join(__dirname, "..", "src", "Hugh Keyte", "spem.ly")`), so it is cwd-safe. It remains hardcoded to the Hugh Keyte edition; OUP support was previously declined in [#300](https://github.com/wainwmr/spem-player/issues/300) (closed as not_planned).
+6. **Use `localName` instead of `tagName` for SVG root check (line 247).**
+   `svgElem.tagName === "svg"` fails if the SVG element has a namespace prefix (e.g., `<svg:svg>`). `@xmldom/xmldom` returns `localName: "svg"` regardless of prefix, so `svgElem.localName === "svg"` is the correct namespace-resilient check. **BT-v2:** RR-only — real, not broken (LilyPond emits default-namespace `<svg>`, so the check matches in normal use); Q7 robustness, one-line.
 
-8. **No parse error handling (line 187).** `open`
-   `DOMParser.parseFromString` returns a document even on parse failure, potentially containing a `<parsererror>` element. The code should verify that the root element is an `<svg>` before proceeding.
+7. **Regex patterns assume single-line variable definitions (lines 177-180).**
+   `notePattern` and `wordsPattern` anchor to `^` and require `\relative` / `\lyricmode` on the same line as `=`. If a `.ly` file splits the definition across lines, the regex fails. **BT-v2:** RR-only — real, not broken (the project's `spem.ly` keeps these single-line, as the green build proves); the regex is fit for the one input it parses, per the LilyPond-subset convention.
 
-9. **Use `localName` instead of `tagName` for SVG root check (line 247).** `open`
-   `svgElem.tagName === "svg"` fails if the SVG element has a namespace prefix (e.g., `<svg:svg>`). `@xmldom/xmldom` returns `localName: "svg"` regardless of prefix, so `svgElem.localName === "svg"` is the correct namespace-resilient check.
+8. **In-place file overwrite with no atomic write (line 260).**
+   `writeFileSync(svgPath, output, "utf-8")` overwrites the input file directly. If the process crashes mid-write, the SVG is corrupted. Use a temp-file-and-rename pattern for atomic replacement. **BT-v2:** RR-only — real, not broken (a mid-write crash is a failure scenario, not normal use); no harm-floor (the SVG is a regenerable build artifact, not user work); Q7 robustness.
 
-10. **Regex patterns assume single-line variable definitions (lines 177-180).** `open`
-    `notePattern` and `wordsPattern` anchor to `^` and require `\relative` / `\lyricmode` on the same line as `=`. If a `.ly` file splits the definition across lines, the regex fails.
+9. **Substring match for href detection (lines 210, 215).**
+   `href.includes("spem words.ly")` and `href.includes("spem.ly:")` are substring checks that could match unintended hrefs. Use `endsWith` or a stricter regex for precise path matching. **BT-v2:** RR-only — real, not broken (the only `.ly` files LilyPond references are `spem.ly` and `spem words.ly`, checked words-first); Q7 robustness, trivial.
 
-11. **In-place file overwrite with no atomic write (line 260).** `open`
-    `writeFileSync(svgPath, output, "utf-8")` overwrites the input file directly. If the process crashes mid-write, the SVG is corrupted. Use a temp-file-and-rename pattern for atomic replacement.
+10. **`postprocessSvg.d.mts` type/JSDoc mismatch on `wordsLyPath` (#555).**
+    The declaration says `wordsLyPath?: string` while the JSDoc says `string | null`. Align the declaration with the documented nullable type. (Verified still present 2026-06-17: `.d.mts` says `string`, impl JSDoc says `string | null`.) **BT-v2:** RR-only — real, not broken (the sole caller, `buildScores.mjs`, passes a string, so no consumer is currently misled); Q7 maintainability, one-line.
 
-12. **Substring match for href detection (lines 210, 215).** `open`
-    `href.includes("spem words.ly")` and `href.includes("spem.ly:")` are substring checks that could match unintended hrefs. Use `endsWith` or a stricter regex for precise path matching.
+11. **`isMainModule` JSDoc slightly overclaims (#555).**
+    The "never crash the importer" clause is not strictly true — non-ENOENT fs errors rethrow by design. Reword to "ENOENT is treated as not-main; other fs errors propagate". (Partly addressed: the JSDoc now adds "Other fs errors stay loud", but still says "never crash the importer".) **BT-v2:** RR-only — Q7 maintainability (a named case: replacing a misleading comment), one-line.
 
-13. **`postprocessSvg.d.mts` type/JSDoc mismatch on `wordsLyPath` (#555).** `open`
-    The declaration says `wordsLyPath?: string` while the JSDoc says `string | null`. Align the declaration with the documented nullable type.
-
-14. **`isMainModule` JSDoc slightly overclaims (#555).** `open`
-    The "never crash the importer" clause is not strictly true — non-ENOENT fs errors rethrow by design. Reword to "ENOENT is treated as not-main; other fs errors propagate".
-
-15. **Windows anti-pattern W04 is a false positive for `isMainModule` (line 317).** `open`
-    `isMainModule` uses `fileURLToPath(importMetaUrl)` to obtain a platform path before comparing with `realpathSync(argv1)`. The function correctly handles Windows drive letters and relative paths; the W04 scanner flag should be ignored for this occurrence.
-
-16. **Windows anti-pattern W07 is a false positive for `deduplicatePaths` (lines 100, 112).** `open`
-    The `Map` keys are SVG path-data strings (`d` attributes), which are content-case-sensitive. Filesystem case-insensitivity is irrelevant here; the W07 scanner flag should be ignored for this occurrence.
-
-17. **Validate `PART_INDICES` lookup (line 54).** `open`
-    `parseVariables` pushes `PART_INDICES[partName]` without checking the key exists. Add an explicit guard so an unexpected part name fails loudly during build instead of producing `data-part="undefined"`.
-
-18. **Refactor `main()` for unit testing (lines 263-302).** `open`
-    `main()` reads `process.argv` directly, so the CLI argument-parsing logic is only exercised by spawn integration tests. Extract the parser into a function that accepts an args array, then unit-test the parser and route the result to `postprocessSvg`.
+12. **Refactor `main()` for unit testing (lines 263-302).**
+    `main()` reads `process.argv` directly, so the CLI argument-parsing logic is only exercised by spawn integration tests. Extract the parser into a function that accepts an args array, then unit-test the parser and route the result to `postprocessSvg`. **BT-v2:** RR-only — the CLI behaviour is already pinned by the 7 spawn tests (just not counted by v8 coverage), so the gain is marginal (faster tests, coverage attribution); Q7, not worth a standalone ticket.
 
 ## Investigations
 
@@ -163,6 +160,12 @@ None identified.
 
 1. **DEFAULT_SPEM_PATH cwd-safety concern.** The path is resolved from `__dirname` (derived from `import.meta.url`), so it is independent of `process.cwd`. Verified by CLI runs from two directories and the existing unit tests.
 
+2. **`PART_INDICES` lookup can produce `data-part="undefined"`** (was Tech Debt 17). **Guarded → False Positive (BT-v2 2026-06-17).** `parseVariables` only ever runs with `notePattern` / `wordsPattern`, whose capture group 2 is the literal alternation `(Soprano|Alto|Tenor|Baritone|Bass)` — exactly the five keys of `PART_INDICES`. To match the regex at all, `partName` must be one of those five, so `PART_INDICES[partName]` can never be `undefined`. The regex *is* the guard; the premise ("a future `.ly` introduces a part name that matches the regex but is absent from `PART_INDICES`") is impossible. Not a defect.
+
+3. **Windows anti-pattern W04 on `isMainModule` (line 317)** (was Tech Debt 15). **False Positive (BT-v2 2026-06-17).** The finding is itself a note that a scanner flag should be ignored: `isMainModule` uses `fileURLToPath(importMetaUrl)` to obtain a platform path before comparing with `realpathSync(argv1)`, correctly handling Windows drive letters and relative paths. A flagged-then-cleared scanner hit is not a defect.
+
+4. **Windows anti-pattern W07 on `deduplicatePaths` (lines 100, 112)** (was Tech Debt 16). **False Positive (BT-v2 2026-06-17).** The `Map` keys are SVG path-data (`d` attribute) strings, which are content-case-sensitive; filesystem case-insensitivity is irrelevant. A flagged-then-cleared scanner hit is not a defect.
+
 ## Known / Yeah-We-Know
 
 Regenerated by `audit-refactor-reports`.
@@ -173,6 +176,7 @@ Regenerated by `audit-refactor-reports`.
 
 - [#300](https://github.com/wainwmr/spem-player/issues/300): build: postprocessSvg hard-coded to Hugh Keyte, silently fails for OUP scores — **closed**.
 - [#356](https://github.com/wainwmr/spem-player/issues/356): postprocessSvg.mjs crashes on malformed anchor href via unprotected decodeURIComponent — **closed**.
+- [#360](https://github.com/wainwmr/spem-player/pull/360): postprocessSvg `#!/usr/bin/env node` shebang broke Rolldown module import in tests — **merged** (shebang removed).
 - [#555](https://github.com/wainwmr/spem-player/issues/555): postprocessSvg.mjs CLI entry point silently fails on Windows and relative paths — **closed**.
 - Item [#282](https://github.com/wainwright1000/spem-tools/issues/282): postprocessSvg: malformed-href observability — **closed**.
 - Item [#283](https://github.com/wainwright1000/spem-tools/issues/283): postprocessSvg: split anchor loop classification + unwrap into two passes — **closed**.
