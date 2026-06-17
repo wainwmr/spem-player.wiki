@@ -1,7 +1,7 @@
 # Refactor Report — packages/pwa/index.ts
 
 - **Generated:** 2026-06-13 10:09 UTC
-- **Updated:** 2026-06-14 20:10 UTC
+- **Updated:** 2026-06-17
 - **Commit:** bb06304
 - **Scope:** packages/pwa/index.ts
 - **Target file hash:** d36cd43c57eeb80b10c98d66c94bff2bb34023d75739f6f13e5d314632cf1908
@@ -12,9 +12,10 @@
 - Tech Debt: 9
 - Investigations: 0
 - False Positives: 0
-- Dispositions: open 9, fixed 0, accepted 0, resolved 0
+- Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-13
+- Audited: 2026-06-17
+- BT-v2 reclassified: 2026-06-17
 
 ## 1. File-level summary
 
@@ -93,15 +94,31 @@ None identified.
 
 ## 7. Tech Debt
 
-1. Replace `var` with `let`/`const` in `current` declaration and other local variables. `open`
-2. Export core state functions (`setChoir`, `setPart`, `setBar`, `parseURL`, `keyboardTapped`) via `exportedForTesting` for unit testing. `open`
-3. Add input validation to `handleControlChange` (guard against NaN and out-of-range values before calling setters). `open`
-4. Guard `helpIcon` the same way as `feedbackIcon` (lines 51, 59, 67). If `#help-icon` is missing, the app crashes on load. `open`
-5. Normalise the `control` class check to be case-insensitive (e.g. use `e.target.classList.contains("control")`). `open`
-6. Remove the deprecated `e.keyCode === 229` IME fallback and rely on `e.isComposing`. `open`
-7. Consolidate modifier handling so `Alt` only modifies arrow-left/right seek; `Alt+Space`, `Alt+ArrowUp`, and `Alt+ArrowDown` should not be swallowed. `open`
-8. Remove or teardown global listeners registered in `init()` so test re-imports do not stack duplicate handlers. `open`
-9. Remove the redundant canvas tap binding: `handleCanvasClick` is bound to both `music-canvas-touchstart` and `music-canvas-touchend` (`index.ts:580-586`), so a tap routes through it twice. The second pass is fully absorbed by downstream idempotency guards, so there is no user-facing defect; keep the touchstart commit (immediate press feedback) and drop the touchend route. Simplify: removes one binding and the "fires twice" confusion. Pin with a test asserting one commit per tap. Was Ticket [#570](https://github.com/wainwmr/spem-player/issues/570), closed not planned (not a bug under the tightened definition). `open`
+**BT-v2 reclassification 2026-06-17.** Re-judged against current source (668 lines).
+`packages/pwa/index.ts` is the user-facing orchestrator, so a real-and-broken
+finding would be a **Bug** — but none of the nine is broken. All nine were verified
+**still present** on `main` (no resolutions): `var current` (line 74); the NaN /
+validation gaps (items 3) are reached only by hand-edited URL params, not normal use
+(tracked separately as board ticket [#235](https://github.com/wainwmr/spem-player/issues/235));
+the unguarded `helpIcon` (item 4, lines 51/59/67) cannot fail because `#help-icon`
+is always in the shipped `index.html`; the Alt-swallow (item 7, `isPlainScrollKey`
+omits `!e.altKey` at line 273) is a minor key-edge (Item #360 closed-completed
+covered the Alt *seek* asymmetry, not this); and the double canvas-tap binding (item
+9, lines 581-586) is idempotently absorbed ([#570](https://github.com/wainwmr/spem-player/issues/570)
+closed not_planned). All stay **RR-only Tech Debt** under the worth-the-cost rule
+(#484). **Surfaced for the coherent-unit gate:** items 5-7 form a "keyboard-handler
+hardening" unit and items 1, 2, 8 a "test-seam / `var` / listener-teardown" unit; my
+verdict on both is RR-only ride-along (latent or test-only, no current user impact).
+
+1. Replace `var` with `let`/`const` in `current` declaration (line 74) and other local variables. RR-only — Q6.
+2. Export core state functions (`setChoir`, `setPart`, `setBar`, `parseURL`, `keyboardTapped`) via `exportedForTesting` for unit testing.
+3. Add input validation to `handleControlChange` (guard against NaN and out-of-range values before calling setters).
+4. Guard `helpIcon` the same way as `feedbackIcon` (lines 51, 59, 67). If `#help-icon` is missing, the app crashes on load.
+5. Normalise the `control` class check to be case-insensitive (e.g. use `e.target.classList.contains("control")`).
+6. Remove the deprecated `e.keyCode === 229` IME fallback and rely on `e.isComposing`.
+7. Consolidate modifier handling so `Alt` only modifies arrow-left/right seek; `Alt+Space`, `Alt+ArrowUp`, and `Alt+ArrowDown` should not be swallowed.
+8. Remove or teardown global listeners registered in `init()` so test re-imports do not stack duplicate handlers.
+9. Remove the redundant canvas tap binding: `handleCanvasClick` is bound to both `music-canvas-touchstart` and `music-canvas-touchend` (`index.ts:580-586`), so a tap routes through it twice. The second pass is fully absorbed by downstream idempotency guards, so there is no user-facing defect; keep the touchstart commit (immediate press feedback) and drop the touchend route. Simplify: removes one binding and the "fires twice" confusion. Pin with a test asserting one commit per tap. Was Ticket [#570](https://github.com/wainwmr/spem-player/issues/570), closed not planned (not a bug under the tightened definition).
 
 ## 8. Investigations
 
