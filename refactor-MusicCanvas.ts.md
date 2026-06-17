@@ -1,18 +1,19 @@
 - **Generated:** 2026-05-23 23:07 UTC
-- **Updated:** 2026-06-15 19:30
+- **Updated:** 2026-06-17
 - **Commit:** 96cfce4
 - **Scope:** packages/pwa/src/ts/MusicCanvas.ts
 - **Target file hash:** a132b020e3f2e4d2fbe705cb9242b3c2be3df1fd0491712f9ea03a810a9d316f
 
 ## Summary
 
-- Defects: 1 (user-facing: 1, internal: 0)
-- Tech Debt: 18
-- Investigations: 7
+- Defects: 0
+- Tech Debt: 14
+- Investigations: 0
 - False Positives: 1
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-15
+- Audited: 2026-06-17
+- BT-v2 reclassified: 2026-06-17
 
 ## File-level summary
 
@@ -29,10 +30,11 @@ Consumption path: instantiated by `packages/pwa/index.ts`, rendered in the DOM b
 
 - Complex Canvas 2D rendering with animation loops
 - Mutable global state imported from `lily.ts`
-- Event listeners registered with `.bind(this)`, making them unremovable
-- `disconnectedCallback` incomplete — only removes wheel listener
-- `play()` starts a new `requestAnimationFrame` loop without duplicate protection
+- Event listeners registered with `.bind(this)` (now stored as fields and removed symmetrically)
 - `#moveToPosition()` bypasses setters, skipping validation and event dispatch
+
+(BT-v2 2026-06-17: two former character risks are resolved — `disconnectedCallback`
+is now complete and `play()` has a duplicate-loop guard; see Resolved.)
 
 ## Markers and attack vectors
 
@@ -95,6 +97,11 @@ Import sites:
   `processLilypond` to populate globals
 
 ## Static analysis findings
+
+**BT-v2 note (2026-06-17):** this is the original hunt record; several findings
+have since been fixed (line numbers are pre-#631 and stale). For current
+classification status see Defects, Tech Debt, and Resolved below — in particular
+findings 1, 2, 3, 10, and 11 are now Resolved.
 
 1. `disconnectedCallback()` (lines 97-101) only removes the `wheel` listener.
    The `click`, `mousemove`, `touchstart`, `touchmove`, and `touchend`
@@ -177,127 +184,71 @@ Import sites:
 
 ## Defects
 
-1. `seek()` skips section boundaries at fractional bars `user-facing`
-   (lines 285-301). `seek()` scans integer bar positions via `notesByQuant`,
-   missing notes that start at fractional bars. Board ticket
-   [#598](https://github.com/wainwmr/spem-player/issues/598).
+None. The former user-facing defect (`seek()` skipping section boundaries at
+fractional bars, [#598](https://github.com/wainwmr/spem-player/issues/598)) is
+**fixed and merged** in [#631](https://github.com/wainwmr/spem-player/issues/631)
+(commit e9d552f): `seek()` now walks the half-open edges of `ranges` rather than
+the integer `notesByQuant` scan, so fractional-bar boundaries are caught (verified
+against `MusicCanvas.ts` lines 285-331; #598 closed). Recorded in Resolved.
+**BT-v2 2026-06-17:** verified fixed against `main`.
 
 ## Tech Debt
 
-1. Add duplicate-loop guard to `play()` (mirror `MusicControls.ts` `#isLooping` `open`
-   pattern)
+**BT-v2 reclassification 2026-06-17.** Re-judged against current source (740
+lines). `MusicCanvas.ts` is a user-facing UI component, so a real-and-broken
+finding would be a **Bug** — but none of the items below is broken. **Five former
+Tech Debt items are now Resolved** (verified against `main`, moved to Resolved):
+old 1 (`play()` duplicate-loop guard — now `if (this.playLoopId) cancelAnimationFrame(...)`
+at line 334, tickets #245/#483); old 2 (bound listener references — now stored as
+fields 82-86 and removed in `disconnectedCallback` 106-124, tickets #203/#485); old 3
+(`console.log` removed from `canvas.test.ts`); old 9 (`draw()` global `ranges`/`dict` —
+now uses instance `this.ranges`/`this.notesByQuant` at line 352; the globals are gone);
+and old 10 (disconnect/reconnect asymmetry — now symmetric: disconnect tears all
+listeners and both loops down, `#init` re-attaches all, `connectedCallback` restarts
+the loops; tickets #485/#483/#554). The 14 below stay **RR-only Tech Debt** — defensive refactors,
+encapsulation, test gaps and `var`-cleanup, each a small change that rides along
+under the worth-the-cost rule (#484). **Surfaced for the coherent-unit gate:**
+items 8-11 are the Vera-554 deferred lifecycle/encapsulation cluster and items
+1, 14 the `var`/closure cleanup — could bundle, but my verdict is RR-only
+ride-along (latent, no current user impact). Item 12 (Y-padding scaling) is the
+one with a possible minor user-facing edge (mobile narrow-viewport touch offset);
+still RR-only as the offset is a few CSS pixels and not a wrong-result.
 
-2. Store bound listener references so `disconnectedCallback` can remove them `open`
-   (or use arrow function properties like `#preventVerticalScroll`)
+1. **Replace `var canvas` with `let canvas` in `canvas.test.ts`** (line 6). RR-only — Q6, trivial.
 
-3. Remove `console.log` from `canvas.test.ts` `open`
+2. **Replace the `self` closure in `play()` with an arrow function** (line 337). RR-only — Q6 simplify, trivial.
 
-4. Replace `var canvas` with `let canvas` in `canvas.test.ts` `open`
+3. **`#moveToPosition()` should call typed setters instead of direct assignment** (lines 667-671) for validation and consistent event dispatch. RR-only — the desync concern was investigated and is a **False Positive** (Investigation 3: `#getMousePos`/`#getTouchPos` already clamp, and the setters re-sync identical values); this is a defensive refactor only.
 
-5. Replace `self` closure in `play()` with an arrow function `open`
+4. **`#calculateCanvasSize()` (line 261) and `#drawSelectionHighlight()` (line 462) use the hardcoded literal `140`** instead of `this.barCount`. RR-only — latent (the piece is always 140 bars); Q7, no ticket.
 
-6. `#moveToPosition()` should call typed setters instead of direct assignment `open`
-   to ensure validation and consistent event dispatch
+5. **`config.choirs[0]` is hardcoded ~8 times** (lines 232, 263, 384, 479, 655, 659, 705, 709); evaluate `config.choirs[this.recording]` for defensive consistency. RR-only — Item [#156](https://github.com/wainwright1000/spem-tools/issues/156), latent.
 
-7. `#calculateCanvasSize()` (line 243) and `#drawSelectionHighlight()` (line `open`
-   424) should use `this.barCount` instead of the hardcoded literal `140`
+6. **Introduce `DerivedPosition` type for `#getMousePos` and `#getTouchPos`** so "derived positions are never `'all'`" is a compile-time invariant. Blocked on board ticket [#327](https://github.com/wainwmr/spem-player/issues/327); Item [#295](https://github.com/wainwright1000/spem-tools/issues/295). RR-only — blocked.
 
-8. `config.choirs[0]` appears 6 times in this file (lines 214, 245, 346, 441, `open`
-   619, 669);
-   evaluate whether all should use `config.choirs[this.recording]` instead
+7. **Add boundary and padding tests for `#getTouchPos`** (upper-edge clamp, top-padding region, multi-touch). The production clamping math is correct; the gaps leave invariants unguarded. Item [#296](https://github.com/wainwright1000/spem-tools/issues/296). RR-only — Q7 test-hardening.
 
-9. `draw()` should use instance `this.ranges` and `this.dict` instead of `open`
-   global `ranges` and `dict` for consistency
+8. **Make timing state `#`-private (Vera 554-04).** `playLoopId`/`shimmerLoopId` (lines 36-37) and the `fpsFrameCount`/`fpsLastTime`/`fpsValue` trio (33-35) are public mutable timing state with only private consumers. RR-only — Q7 encapsulation.
 
-10. **Make disconnect/reconnect symmetric.** Surfaced by investigation of Item `open`
-    [#128](https://github.com/wainwright1000/spem-tools/issues/128). On
-    reconnect, `disconnectedCallback` has removed the `wheel` listener and
-    cancelled the shimmer loop, but `#init()`'s early return at line 134
-    (`if (this.canvas != null) return;`) prevents either from being restored.
-    Result: a reconnected element silently loses wheel-scroll prevention and
-    the shimmer animation while keeping click/mousemove/touch intact.
-    Currently latent — nothing in the app reparents `<music-canvas>` — but
-    the asymmetry is structural. Fix: split `#init()` into two phases.
-    `#initData()` (run once: create canvas, call `processLilypond`, allocate
-    pulses, frLocations, shimmerPhases) gated by `this.canvas != null`;
-    `#attachListeners()` (run every `connectedCallback`: attach wheel +
-    touch + click + mousemove + start shimmer loop) gated by a separate
-    `this.#listenersAttached` flag, with `disconnectedCallback` tearing them
-    all down symmetrically. Pairs naturally with Refactor item 2 (bound
-    listener references) — both have to be solved together to make
-    disconnect actually clean.
+9. **Touch handlers draw unconditionally during playback (Vera 554-21).** `#touchStarted`/`#touchMoved`/`#touchEnded` (721, 732, 738) call `draw()` every gesture even while the play loop already renders every frame — a per-gesture duplicate of the redundant-draw class `setBar` removed in #554. RR-only.
 
-11. **Introduce `DerivedPosition` type for `#getMousePos` and `#getTouchPos`.** `open`
-    After #327 merges, both methods will return numeric `part` values (never `"all"`).
-    Their return type is currently the wide `Position` with `part: "all" | number`.
-    Introduce `DerivedPosition = Position & { part: number }` in `packages/pwa/src/ts/common.ts`
-    and narrow both method return types. This makes "derived positions are never
-    'all'" a compile-time invariant. Blocked on board ticket
-    [#327](https://github.com/wainwmr/spem-player/issues/327) (parked branch
-    `andrew/327-touch-part-selection`). Item
-    [#295](https://github.com/wainwright1000/spem-tools/issues/295).
+10. **Connectedness check after `connectedCallback`'s await (Vera 554-24).** Add `if (!this.isConnected) return;` after `await this.#init()` (line 94) so a detached element does not revive the play/shimmer loops. RR-only — latent (nothing reparents `<music-canvas>`).
 
-12. Add boundary and padding tests for `#getTouchPos` in `canvas.test.ts`. `open`
-    Upper-edge clamp (`clientY >= height`), top-padding region
-    (`clientY < canvasPadding`), and multi-touch (`changedTouches` with 2+
-    entries) are untested. The production math is correct (clamping ensures
-    valid outputs), but the gaps leave the invariants unguarded against
-    future refactors. Item
-    [#296](https://github.com/wainwright1000/spem-tools/issues/296).
+11. **Restart the shimmer loop on reconnect-while-playing (Vera 554-25).** `connectedCallback` (line 95) only restarts the shimmer loop when `!playing`, so reconnect-while-playing then pause leaves no draw loop (cosmetic: false-relation breathing freezes). RR-only.
 
-13. **Make timing state `#`-private (Vera 554-04).** `playLoopId`/`shimmerLoopId` `open`
-    and the `fpsFrameCount`/`fpsLastTime`/`fpsValue` trio are public mutable
-    timing state with only private consumers — the same pattern as the deleted
-    `oldTimeStamp`. Make them `#`-private.
+12. **Scale Y padding consistently in canvas coordinate helpers.** `#getMousePos` (650-653) and `#getTouchPos` (699-702) clamp Y with the unscaled `this.canvasPadding`, while X uses the scaled `cssPadding`; on narrow viewports the effective drawable height shifts by a few CSS pixels. RR-only — possible minor mobile-touch offset, but not a wrong-result; align Y with X (`cssPaddingY = this.canvasPadding * (rect.height / this.canvas.height)`).
 
-14. **Touch handlers draw unconditionally during playback (Vera 554-21).** The `open`
-    touch handlers draw on every gesture even while the play loop is already
-    rendering every frame — a per-gesture duplicate of the redundant-draw class
-    that the `setBar` guard removed in #554.
+13. **`seek()` with no target teleports to the piece end/start.** With no further section boundary ahead (or a choir silent for the whole piece) `seek()` returns `barCount`/`0` (lines 327, 330) rather than staying put. Confirmed still present in the #631 rewrite. RR-only — real-but-not-broken: normal section navigation is correct, the no-target case is an edge with no stated stay-put contract (no floor defect). Surfaced by the #598 Vera gate (598-01).
 
-15. **Connectedness check after `connectedCallback`'s await (Vera 554-24).** Add `open`
-    `if (!this.isConnected) return;` after the await so the detached-element loop
-    revival is fixed for the play **and** shimmer restart branches together.
-
-16. **Restart the shimmer loop on reconnect-while-playing (Vera 554-25, TDA `open`
-    variant).** The shimmer loop is not restarted on reconnect while playing, so
-    reconnect-then-pause leaves no draw loop (cosmetic: false-relation breathing
-    freezes). Consider "connected implies shimmer loop live": drop `!playing`
-    from the start guard, since the callback is already playing-aware.
-
-17. **Scale Y padding consistently in canvas coordinate helpers.** `#getMousePos` `open`
-    (lines 620-622) and `#getTouchPos` (lines 669-672) clamp the Y coordinate
-    using the unscaled internal `this.canvasPadding` (5 px) for both lower and
-    upper bounds, while the X coordinate uses `cssPadding`, which is scaled to
-    CSS pixels via `this.canvasPadding * (rect.width / this.canvas.width)`. The
-    choir/part derivation then divides by `rect.height - 2 * this.canvasPadding`,
-    so the clamp and the scale are using different padding units. On narrow
-    viewports this can shift the effective drawable height by several CSS pixels.
-    Align Y with X: compute `cssPaddingY = this.canvasPadding * (rect.height /
-    this.canvas.height)` and use it for both clamp bounds and the denominator.
-
-18. **`seek()` with no target in the chosen direction teleports to the piece `open`
-    end/start.** When a choir has no further section boundary ahead — or is
-    silent for the whole piece — `seek()` returns `barCount` (forward) or `0`
-    (backward) rather than staying at the current bar, moving the cursor to a
-    point that is not itself a section boundary. Pre-existing: the prior
-    integer-scan `seek()` also ran to the bound and returned it. Classified
-    real-but-not-broken: normal section-to-section navigation is correct, the
-    no-target case is an edge, and "no next section → go to the end" is a
-    defensible deterministic behaviour with no stated stay-put contract (no data
-    loss, crash, or security). If a stay-put contract is later wanted, the fix is
-    small (forward: `return next === undefined ? pos.bar : Math.min(...)`, and
-    the mirror backward) and the existing clamp tests stay green. Surfaced by the
-    #598 Vera gate (silent-failure-hunter, finding 598-01).
-
-19. **Replace `var` with `let`/`const` in `MusicCanvas.ts`.** Loop counters in `open`
-    `#init()` (lines 232, 236), `#updatePulses()` (lines 354, 355), and
-    `#drawVoiceParts()` (lines 449, 450) use `var`. All are block-scoped and
-    should use `let`/`const` to match the project's TypeScript conventions.
+14. **Replace `var` with `let`/`const`.** Loop counters and locals in `#init()` (232, 236), `#updatePulses()` (375, 384, 385), `#drawSelectionHighlight()` (441, 496), `#drawVoiceParts()` (479, 480) and `#getTouchPos()` (684) use `var`. RR-only — Q6, matches project conventions.
 
 ## Investigations
 
-1. Is the `#init()` early return (`if (this.canvas != null) return;`) the root `open`
+**BT-v2 reclassification 2026-06-17.** All seven investigations are **resolved** —
+none is pending. The last open one, item 4 (`seek()` using `notesByQuant`), was
+resolved by #631 (see below). The entries are retained as the analysis record.
+
+1. Is the `#init()` early return (`if (this.canvas != null) return;`) the root
    cause of Item #128 async reconnect race? If the element is reconnected
    after disconnection, the old canvas and stale listeners may still be
    present.
@@ -315,7 +266,7 @@ Import sites:
    `<music-canvas>`. Fix captured as Refactor item 11. Tracked as Item
    [#128](https://github.com/wainwright1000/spem-tools/issues/128).
 
-2. Why does `MusicControls.ts` have `#isLooping` guard but `MusicCanvas.ts` `open`
+2. Why does `MusicControls.ts` have `#isLooping` guard but `MusicCanvas.ts`
    `play()` does not? Is this an oversight or intentional?
 
    **Resolved 2026-05-28:** Refactor. Duplicate loops are possible when `play()`
@@ -329,7 +280,7 @@ Import sites:
    A guard should still be added for defensive consistency. Tracked as board
    ticket [#245](https://github.com/wainwmr/spem-player/issues/245).
 
-3. Does `#moveToPosition()` cause observable state desync? Direct assignment `open`
+3. Does `#moveToPosition()` cause observable state desync? Direct assignment
    skips `toNum` clamping and event dispatch, but the values from
    `#getMousePos()` / `#getTouchPos()` are already clamped to the drawable
    area.
@@ -362,14 +313,19 @@ Import sites:
      (<=10px tall or ~0px wide), which was investigated separately in
    Item [#142](https://github.com/wainwright1000/spem-tools/issues/142).
 
-4. `seek()` uses `notesByQuant` (sparse, integer-bar only) instead of `open`
+4. `seek()` uses `notesByQuant` (sparse, integer-bar only) instead of
    `ranges` for finding section boundaries. The `ranges` Map is the correct
    data source for this operation, per Architecture-Canvas. Notes starting at
    fractional bar positions are missed because `notesByQuant` is keyed to
-   integer quant positions only. **Unresolved:** still uses `notesByQuant`
-   as of commit 8243cfd.
+   integer quant positions only.
 
-5. `getTouchPos` accesses `e.targetTouches[0]` without checking `length`. `open`
+   **Resolved 2026-06-17 (#631, commit e9d552f):** `seek()` was rewritten to walk
+   the half-open edges of `ranges` (the boundary-bearing source) rather than the
+   integer `notesByQuant` scan, so fractional-bar section boundaries are now
+   caught (`MusicCanvas.ts` lines 285-331). This also closed the user-facing
+   defect [#598](https://github.com/wainwmr/spem-player/issues/598).
+
+5. `getTouchPos` accesses `e.targetTouches[0]` without checking `length`.
    If a touch is cancelled or interrupted, this throws a TypeError.
    Confirmed by probe `probe-musiccanvas-empty-touches.cjs`.
 
@@ -379,7 +335,7 @@ Import sites:
    2026-05-30): `changedTouches[0]` replaces `targetTouches[0]`, which the
    W3C spec guarantees is non-empty in a `touchend` handler.
 
-6. **Vera-deferred defensive hardening cluster (re #388).** `open`
+6. **Vera-deferred defensive hardening cluster (re #388).**
    Six pre-existing concerns surfaced during the Vera gate on [#388](https://github.com/wainwmr/spem-player/issues/388):
    - No global error handler in `packages/pwa/index.ts` (Refactor).
    - `fireEvent` swallows listener exceptions (Refactor).
@@ -389,7 +345,7 @@ Import sites:
    - `preventDefault()` called before `#getTouchPos`, suppressing scroll even if the getter throws (Refactor).
    **Resolved 2026-05-30:** Mixed. Four Refactor items, one False positive, all with no current user-visible impact. Best addressed in a coordinated session touching MusicCanvas + MusicElement + packages/pwa/index.ts together. Item [#290](https://github.com/wainwright1000/spem-tools/issues/290).
 
-7. Extend canvas touch coverage — boundary, padding, multi-touch (re #327). `open`
+7. Extend canvas touch coverage — boundary, padding, multi-touch (re #327).
    Item [#296](https://github.com/wainwright1000/spem-tools/issues/296).
 
    **Resolved 2026-05-30:** Refactor. Three test gaps are real:
@@ -417,6 +373,15 @@ Import sites:
 Regenerated by `audit-refactor-reports`.
 
 ## Resolved
+
+### Resolved at the 2026-06-17 BT-v2 sweep
+
+- **Defect: `seek()` skips fractional-bar section boundaries** ([#598](https://github.com/wainwmr/spem-player/issues/598), closed) — fixed in [#631](https://github.com/wainwmr/spem-player/issues/631) (e9d552f): `seek()` walks `ranges` half-open edges. Was the report's only Defect.
+- **Tech Debt: `play()` duplicate-loop guard** (old TD1) — `play()` now guards `if (this.playLoopId) cancelAnimationFrame(...)` (line 334); #245/#483.
+- **Tech Debt: store bound listener references** (old TD2) — bound refs are fields (82-86), removed in `disconnectedCallback` (106-124); #203/#485.
+- **Tech Debt: remove `console.log` from `canvas.test.ts`** (old TD3) — removed (verified 2026-06-17).
+- **Tech Debt: `draw()` uses instance not global `ranges`/`dict`** (old TD9) — `draw()` reads `this.ranges`/`this.notesByQuant` (line 352); the globals no longer exist.
+- **Tech Debt: disconnect/reconnect symmetry** (old TD10) — now symmetric: disconnect removes all listeners + cancels both loops; `#init` re-attaches all; `connectedCallback` restarts the loops. #485/#483/#554; Item [#128](https://github.com/wainwright1000/spem-tools/issues/128).
 
 ### Previously tracked
 
