@@ -1,18 +1,19 @@
 - **Generated:** 2026-05-24 13:50 UTC
-- **Updated:** 2026-06-14 15:44 UTC
-- **Commit:** 73dbee2
+- **Updated:** 2026-06-17 03:32 UTC
+- **Commit:** c569fb3
 - **Scope:** packages/pwa/vite.config.ts
 - **Target file hash:** c5215d06f724475459ee691ef299272491dc5c63d99983df926316e48b3d1898
 
 ## Summary
 
 - Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 13
+- Tech Debt: 8
 - Investigations: 0
-- False Positives: 1
-- Dispositions: open 13, fixed 0, accepted 0, resolved 1
+- False Positives: 4
+- Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-14
+- Audited: 2026-06-17
+- BT-v2 reclassified: 2026-06-17
 
 ## 1. File-level summary
 
@@ -64,15 +65,17 @@ None identified.
 
 ## 8. Tech Debt
 
-1. `readFileSync` assumes package.json exists `open`
+1. `readFileSync` assumes package.json exists
 
    **Location:** Lines 14-16.
 
    If `package.json` is missing or unreadable, the build crashes with an unhelpful error. Add a try/catch or existence check with a descriptive error message.
 
-2. Stale comment references non-existent npm script `open`
+   BT-v2 (2026-06-17): re-confirmed RR-only. Not broken in normal use — `package.json` is always present in a complete checkout; a missing one is a corrupted-build state (Q2-excluded). Trivial guard, rides along.
 
-   **Location:** Lines 86-88.
+2. Stale comment references non-existent npm script
+
+   **Location:** Line 88.
 
    ```typescript
    // (npm run ohm)
@@ -80,29 +83,17 @@ None identified.
 
    The script `npm run ohm` does not exist. The correct command is `npm run build:ohm`. A developer following this comment gets a "missing script" error.
 
-3. Coverage exclusions may hide test utilities `open`
+   BT-v2 (2026-06-17): re-confirmed RR-only. Misleading comment = Q7 Maintainable, but a one-line fix rides along rather than earning a standalone ticket.
 
-   **Location:** Lines 80-82.
+3. html-version regex is fragile against HTML formatting variations
 
-   The coverage exclude list includes `**/test/**`, which excludes the entire `packages/pwa/src/test/` directory. If any test utilities or helpers in `packages/pwa/src/test/` are imported by application code, their coverage is hidden. Verify whether `packages/pwa/src/test/` contains only test files or also shared helpers.
-
-4. commonjs filter regex relies on Vite path normalisation `open`
-
-   **Location:** Lines 91-93.
-
-   ```typescript
-   return id.match(/[/]src[/]ohmjs[/]ly-grammar.ohm-bundle.js/) !== null;
-   ```
-
-   The regex hardcodes forward-slash separators and throws on `null`/`undefined` ids. Use `path.normalize` or a separator-agnostic pattern for robustness.
-
-5. html-version regex is fragile against HTML formatting variations `open`
-
-   **Location:** Lines 102-105.
+   **Location:** Lines 99-106.
 
    The regex `/data-branch="%BRANCH%"/g` requires double quotes and no whitespace around `=`. Single quotes or `data-branch = "%BRANCH%"` would fail to match. Consider parsing the HTML with a lightweight parser or using a more permissive regex.
 
-6. `new Date().getFullYear()` uses local time `open`
+   BT-v2 (2026-06-17): re-confirmed RR-only. Not broken — the matched HTML (`index.html`) is team-controlled source written to the exact placeholder; the fragility is a latent coupling, not a reachable failure.
+
+4. `new Date().getFullYear()` uses local time
 
    **Location:** Line 100.
 
@@ -112,55 +103,43 @@ None identified.
 
    Use `new Date().getUTCFullYear()` to avoid year-boundary timezone issues.
 
-7. No automated tests for packages/pwa/vite.config.ts `open`
+   BT-v2 (2026-06-17): re-confirmed RR-only. Production builds run on UTC CI runners, so the shipped copyright year is never wrong; the local-time path affects only unshipped local builds. Trivial robustness nicety.
+
+5. No automated tests for packages/pwa/vite.config.ts
 
    **Location:** Entire file.
 
    The config file has zero unit tests. Consider adding tests for the `html-version` transform, branch detection logic, and error handling paths.
 
-8. `execSync` stderr leaks into build log on git failure `open`
+   BT-v2 (2026-06-17): re-confirmed RR-only. Absence of tests is not a wrong result; config files are not unit-tested by convention. Weak Q7, not worth a standalone ticket.
 
-   **Location:** Lines 21-24.
+6. `execSync` stderr leaks into build log on git failure
+
+   **Location:** Lines 20-27.
 
    `execSync` inherits the parent process's stderr by default. When git fails, the error message is printed to the build log even though the catch block handles the failure gracefully. Add `stdio: "pipe"` to suppress the leak.
 
-9. `manifest-version` plugin lacks error handling for missing manifest `open`
+   BT-v2 (2026-06-17): re-confirmed RR-only. Build output is correct (catch sets `branch = ""`); only a cosmetic stderr line leaks. Not broken. Trivial.
+
+7. `manifest-version` plugin lacks error handling for missing manifest
 
    **Location:** Lines 111-116.
 
    `readFileSync` throws if `dist/site.webmanifest` is missing or unreadable. Add a try/catch with a descriptive warning so the failure mode is explicit rather than a stack trace.
 
-10. `manifest-version` plugin hardcodes the output directory `open`
+   BT-v2 (2026-06-17): re-confirmed RR-only. `dist/site.webmanifest` is present in every normal build (passing builds prove it); a missing one is a misconfigured-build state. Not broken.
 
-    **Location:** Line 112.
+8. `manifest-version` plugin hardcodes the output directory
 
-    ```typescript
-    const manifestPath = resolve(__dirname, "dist", "site.webmanifest");
-    ```
+   **Location:** Line 112.
 
-    The plugin assumes the output directory is always `dist/`. Use the `dir` argument supplied to the `writeBundle` hook so the plugin tracks the actual build output directory.
+   ```typescript
+   const manifestPath = resolve(__dirname, "dist", "site.webmanifest");
+   ```
 
-11. `@lilypond` alias path contains a space and is not quoted `open`
+   The plugin assumes the output directory is always `dist/`. Use the `dir` argument supplied to the `writeBundle` hook so the plugin tracks the actual build output directory.
 
-    **Location:** Line 41.
-
-    ```typescript
-    "@lilypond": resolve(__dirname, "../scores/src/Hugh Keyte"),
-    ```
-
-    The alias points to a directory whose name contains a space. Vite and Node resolve this correctly in practice, but it is a latent fragility if the path is ever used in a context that does not URL-encode or quote spaces.
-
-12. Architecture-Tooling.md does not document the `@lilypond` alias `open`
-
-    **Location:** `tests-local/architecture-tooling.md` § Vite Configuration.
-
-    The `@lilypond` resolve alias was introduced in #610 to replace a Windows-breaking tracked symlink. The architecture page that owns `packages/pwa/vite.config.ts` does not describe the alias, its rationale, or the `fs.allow` setting that supports serving files from the sibling `@spem/scores` package. Add a subsection covering the alias, the path-with-space consideration, and the dev-server `fs.allow` configuration.
-
-13. Architecture-Tooling.md does not document the `worktree-ports.ts` setup `open`
-
-    **Location:** `tests-local/architecture-tooling.md` § Vite Configuration.
-
-    Dev/preview ports are sourced from `./worktree-ports.ts` so parallel worktrees do not collide. The architecture page does not mention this mechanism or its relationship to `playwright.config.ts`. Add a subsection describing the port setup and the SPEM_PORT_OFFSET / `.worktree-offset` resolution paths.
+   BT-v2 (2026-06-17): re-confirmed RR-only. `dist` is the actual (default, unchanged) outDir, so the hardcode matches reality. Not broken. Trivial robustness.
 
 ## 9. Investigations
 
@@ -168,9 +147,39 @@ None identified.
 
 ## 10. False Positives
 
-1. Branch name HTML injection — XSS exploitability `resolved`
+1. Branch name HTML injection — XSS exploitability
 
-   A branch name containing `"` or `>` could break the generated HTML attribute syntax. Both `data-branch` attribute injection and `%VERSION%` text injection now use `escapeHtml`. Probe (2026-06-14) confirmed malicious input is escaped.
+   A branch name containing `"` or `>` could break the generated HTML attribute syntax. Both `data-branch` attribute injection and `%VERSION%` text injection now use `escapeHtml` (source lines 99, 104). Probe (2026-06-14) confirmed malicious input is escaped.
+
+   BT-v2 (2026-06-17): confirmed False Positive — guard-defended by `escapeHtml` on current main.
+
+2. Coverage exclusions hide only test-only code
+
+   **Location:** Lines 74-82.
+
+   The coverage exclude list includes `**/test/**`, which excludes the entire `packages/pwa/src/test/` directory.
+
+   BT-v2 (2026-06-17): Tech Debt → False Positive. Guard-trace: no application code imports from `packages/pwa/src/test/` (grep, 2026-06-17) — the directory holds only test files and test-only helpers (`helpers.ts`, `fixtureScore.ts`, `setup.ts`), which coverage *should* exclude. Nothing real is hidden.
+
+3. commonjs filter regex relies on Vite path normalisation
+
+   **Location:** Lines 91-93.
+
+   ```typescript
+   return id.match(/[/]src[/]ohmjs[/]ly-grammar.ohm-bundle.js/) !== null;
+   ```
+
+   BT-v2 (2026-06-17): Tech Debt → False Positive. Guard-trace: Vite/Rollup normalise module ids to POSIX forward slashes and always pass a string, so the "fails on Windows backslash" / "throws on null" failure modes are inputs the application never generates (the 2026-06-14 probe tested the regex in isolation). The Windows build passes.
+
+4. `@lilypond` alias path contains a space
+
+   **Location:** Line 41.
+
+   ```typescript
+   "@lilypond": resolve(__dirname, "../scores/src/Hugh Keyte"),
+   ```
+
+   BT-v2 (2026-06-17): Tech Debt → False Positive. The value is a JS string literal; `resolve()` and Node fs handle embedded spaces, and Vite URL-encodes served paths internally. The finding itself admits it "resolves correctly in practice"; the "unquoted / not URL-encoded" risk is hypothetical, with no reachable failure.
 
 ## 11. Known / Yeah-We-Know
 
@@ -184,3 +193,8 @@ Regenerated by `audit-refactor-reports`.
 - Item [#48](https://github.com/wainwright1000/spem-tools/issues/48) — (closed — completed) What is the impact of the commonjs plugin on build performance?
 - Item [#148](https://github.com/wainwright1000/spem-tools/issues/148) — (closed — completed) Branch name HTML injection via html-version plugin
 - Tech-debt item 10 (previous report) — `maxWorkers: 4` and `testTimeout: 10000` restored in `ecbfa12`; no longer open.
+
+### BT-v2 reclassification (2026-06-17)
+
+- Architecture-Tooling.md does not document the `@lilypond` alias — Resolved. `tests-local/architecture-tooling.md` § Vite Configuration now documents the alias, its `packages/scores/src/Hugh Keyte` target, and the #610 symlink-replacement rationale (line 56 on `origin/main@c569fb3`).
+- Architecture-Tooling.md does not document the `worktree-ports.ts` setup — Resolved. The same page now documents the port import, the `SPEM_PORT_OFFSET` → `.worktree-offset` resolution order, and the `playwright.config.ts` `PREVIEW_PORT` relationship (line 78).
