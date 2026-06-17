@@ -1,8 +1,8 @@
 # Refactor Report — packages/pwa/playwright.config.ts
 
 - **Generated:** 2026-06-15 23:46 UTC
-- **Updated:** 2026-06-15 23:46 UTC
-- **Commit:** 96cfce4
+- **Updated:** 2026-06-17 04:03 UTC
+- **Commit:** c569fb3
 - **Scope:** packages/pwa/playwright.config.ts
 - **Target file hash:** e6c1f8689a348d537337290ad4865e2b7f3c3f381a9c5f1471360318e2327629
 
@@ -14,7 +14,8 @@
 - False Positives: 0
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-15
+- Audited: 2026-06-17
+- BT-v2 reclassified: 2026-06-17
 
 ## 1. File-level summary
 
@@ -73,6 +74,8 @@ The `github` reporter outputs GitHub Actions annotation syntax to stdout. It is 
 reporter: process.env.CI ? [["html"], ["github"]] : [["html"]],
 ```
 
+BT-v2 (2026-06-17): re-confirmed RR-only. Not broken — the `github` reporter is inert outside CI (just unused stdout); the proposed fix adds a ternary for a cosmetic local-output nicety, so it does not qualify under Q5–Q7. Rides along.
+
 ### 2. Serial execution slows e2e tests
 
 **Location:** Lines 7–8.
@@ -86,6 +89,8 @@ All e2e tests run serially, one worker, no parallelism across browser projects. 
 
 **Recommended fix:** evaluate whether `fullyParallel: true` and `workers: undefined` (or a higher number) can be used safely. Some tests may need to be marked with `test.describe.configure({ mode: "serial" })` if they share mutable state.
 
+BT-v2 (2026-06-17): re-confirmed RR-only — **ticketable candidate surfaced for the gate (Q5 Performance, CI-time)**. Real, not broken; parallelising e2e is a nameable CI-time win, so it qualifies. But the current e2e suite is small (mainly `e2e/smoke.spec.ts`), so the wall-clock saving is modest, and parallel e2e against a single preview server carries real flakiness risk. Worth-the-cost: rides along RR-only unless the suite grows; surfaced for the coherent-unit gate to decide.
+
 ### 3. Trace capture only on retry
 
 **Location:** Line 13.
@@ -98,6 +103,8 @@ Traces are only captured when a test fails and is retried. First-time failures p
 
 **Recommended fix:** use `trace: "retain-on-failure"` to keep traces for all failed tests, or `trace: "on"` in CI.
 
+BT-v2 (2026-06-17): re-confirmed RR-only. Not broken — `on-first-retry` is a sound default that limits trace overhead; the alternatives are a debugging-convenience preference, not a Q5–Q7 qualifier (`trace: "on"` would add overhead, not remove waste). Rides along.
+
 ### 4. No `forbidOnly` guard for CI
 
 **Location:** Entire file (missing configuration).
@@ -105,6 +112,8 @@ Traces are only captured when a test fails and is retried. First-time failures p
 If a developer accidentally commits a test with `.only`, Playwright will run only that test in CI and exit successfully. The `forbidOnly` option fails the run when `.only` is present, preventing silent test skipping.
 
 **Recommended fix:** add `forbidOnly: !!process.env.CI` to the config object.
+
+BT-v2 (2026-06-17): re-confirmed RR-only — **ticketable candidate surfaced for the gate (Q7 Maintainable, CI-integrity)**. Not broken now (no committed `.only`), but the missing guard is a real footgun: a stray `.only` would make CI run that one test and report green, silently skipping the suite. Adding `forbidOnly: !!process.env.CI` removes that way-to-use-it-wrongly. It is a one-line ride-along by the trivial-change tie, but the harm removed (silent CI test-skipping) could justify a small Tooling-area ticket — surfaced for the gate to weigh.
 
 ### 5. `webServer.command` uses `npm` in a pnpm workspace
 
@@ -117,6 +126,8 @@ command: "npm run preview",
 The project uses pnpm workspaces, but the Playwright web server command invokes `npm run preview`. This works on most machines but is inconsistent with the package manager used everywhere else and may mask pnpm-specific behaviour.
 
 **Recommended fix:** change to `pnpm run preview`.
+
+BT-v2 (2026-06-17): re-confirmed RR-only. Not broken — `npm run preview` resolves the package.json script and runs `vite preview` fine (CI and local both have npm; the script needs no pnpm-workspace resolution). A one-word consistency tidy that rides along; no Q5–Q7 qualifier.
 
 ## 9. Investigations
 
