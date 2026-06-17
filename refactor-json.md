@@ -1,19 +1,20 @@
 # Refactor Report — JSON Configuration Files
 
 - **Generated:** 2026-05-10 09:18 local time
-- **Updated:** 2026-06-11 17:01 local time
+- **Updated:** 2026-06-17
 - **Commit:** f72f115
 - **Scope:** packages/pwa/public/spem.json, .postcssrc.json, packages/pwa/tsconfig.json, package.json, pnpm-lock.yaml, packages/pwa/knip.json, .markdownlint.json
 
 ## Summary
 
 - Defects: 0
-- Tech Debt: 4
+- Tech Debt: 3
 - Investigations: 0
 - False Positives: 0
-- Dispositions: open 4, fixed 0, accepted 0, resolved 0
+- Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-05-10
+- Audited: 2026-06-17
+- BT-v2 reclassified: 2026-06-17
 
 ## Group-level summary
 
@@ -94,9 +95,8 @@ The repository contains seven JSON configuration files in two categories.
 ## Static errors
 
 - `packages/pwa/tsconfig.json` excludes the main entry point. It includes `"src"`,
-  `"packages/pwa/vite.config.ts"`, and `"packages/pwa/playwright.config.ts"`, but
-  not `packages/pwa/index.ts`. Running `tsc --noEmit` therefore skips type checking
-  the application's main entry point. Unfixed since prior audit.
+  `"vite.config.ts"`, and `"playwright.config.ts"`, but not `packages/pwa/index.ts`.
+  Running `tsc --noEmit` therefore skips type checking the application's main entry point.
 
 ## Cross-file inconsistencies
 
@@ -104,13 +104,9 @@ The repository contains seven JSON configuration files in two categories.
 
 `packages/pwa/public/spem.json` and `packages/pwa/src/ts/config.ts` define identical values for `parts`, `scores`, `audio_prefix`, and `svg_prefix`. However, no TypeScript source file imports or fetches `spem.json`. The application uses the hardcoded `packages/pwa/src/ts/config.ts` module instead. The JSON file is served into the void. Confirmed dead by prior investigation (Item #53).
 
-### @types/jest remains in devDependencies despite Vitest usage
-
-`devDependencies` includes `@types/jest@30.0.0`. The test suite uses Vitest (globals enabled, no Jest runner). This is a dead dependency with no consumer. Unfixed since prior audit.
-
 ### package.json "ci" script shadows pnpm builtin
 
-The script `"ci": "pnpm run check && pnpm run build && pnpm run test:unit"` collides with the `pnpm ci` command (equivalent to `pnpm install --frozen-lockfile`). Running `pnpm ci` in this repository executes the npm-script wrapper instead of the pnpm builtin. This is a W08 anti-pattern.
+The script `"ci": "pnpm run check && pnpm run build && pnpm run test:unit"` collides with the `pnpm ci` command (equivalent to `pnpm install --frozen-lockfile`). Running `pnpm ci` in this repository executes the npm-script wrapper instead of the pnpm builtin. This is a W08 anti-pattern. Item [#286](https://github.com/wainwright1000/spem-tools/issues/286) addressed workflow synchronisation, but the script name collision remains.
 
 ## Defects
 
@@ -118,35 +114,11 @@ None identified.
 
 ## Tech Debt
 
-### 1. Add packages/pwa/index.ts to packages/pwa/tsconfig.json include `open`
+1. Add `packages/pwa/index.ts` to `packages/pwa/tsconfig.json` include. Change `"include": ["src", "vite.config.ts", "playwright.config.ts"]` to include the root entry point, or change `"src"` to `"."` and exclude `node_modules` and `dist`. BT-v2: real, not broken, RR-only Tech Debt (Maintainable — type-check the entry point; may surface errors if included).
 
-**File:** `packages/pwa/tsconfig.json`
+2. Delete or repurpose `packages/pwa/public/spem.json`. The file is genuinely unused. If there is a future plan to make the app configurable without rebuild, replace the hardcoded `packages/pwa/src/ts/config.ts` with a dynamic `fetch("/spem.json")` and keep the JSON file as the single source of truth. Otherwise delete it. BT-v2: real, not broken, RR-only Tech Debt (Simplify — removes dead data and duplication).
 
-Change `"include": ["src", "packages/pwa/vite.config.ts", "packages/pwa/playwright.config.ts"]` to include the root entry point:
-
-```json
-"include": ["src", "packages/pwa/index.ts", "packages/pwa/vite.config.ts", "packages/pwa/playwright.config.ts"]
-```
-
-Or change `"src"` to `"."` and exclude `node_modules` and `dist`.
-
-### 2. Remove @types/jest dead dependency `open`
-
-**File:** `package.json`
-
-Delete the `@types/jest` line from `devDependencies` and run `pnpm install` to update the lockfile.
-
-### 3. Delete or repurpose spem.json `open`
-
-**File:** `packages/pwa/public/spem.json`
-
-The file is genuinely unused. If there is a future plan to make the app configurable without rebuild, replace the hardcoded `packages/pwa/src/ts/config.ts` with a dynamic `fetch("/spem.json")` and keep the JSON file as the single source of truth. Otherwise delete it.
-
-### 4. Rename or restructure package.json "ci" script to avoid pnpm builtin collision `open`
-
-**File:** `package.json`
-
-Rename the `"ci"` script to `"ci:run"` or `"validate"` so it does not shadow `pnpm ci`. Update any documentation and CI references that depend on the old name. Tracked as Item [#286](https://github.com/wainwright1000/spem-tools/issues/286).
+3. Rename or restructure `package.json` `"ci"` script to avoid the pnpm builtin collision. Rename to `"ci:run"` or `"validate"` and update documentation and CI references. BT-v2: real, not broken, RR-only Tech Debt (Maintainable — avoids anti-pattern).
 
 ## Investigations
 
@@ -154,15 +126,11 @@ None identified.
 
 ## Known / Yeah-We-Know
 
-Regenerated by `audit-refactor-reports`.
+None identified.
 
 ## Resolved
-
-### Previously tracked
-
-No board tickets for JSON files, encoding, or configuration drift.
 
 - Item [#52](https://github.com/wainwright1000/spem-tools/issues/52) — (closed — completed) Why does tsc fail to resolve @playwright/test?
 - Item [#53](https://github.com/wainwright1000/spem-tools/issues/53) — (closed — completed) Does any built bundle or service worker fetch spem.json? **Resolved 2026-05-27:** Refactor. No source file, built bundle, service worker, CI step, or Netlify function references `spem.json`.
 - Item [#161](https://github.com/wainwright1000/spem-tools/issues/161) — (closed — completed) `spem.json` and `Config` type appear unused. **Resolved 2026-05-28:** Refactor. `spem.json` is dead data (confirmed by #53). `Config` type in `common.ts` is exported but never imported; it also does not match the actual `config.ts` shape. Both should be removed. See refactor-common.ts.md item 10 for the `Config` type finding.
-- Item [#286](https://github.com/wainwright1000/spem-tools/issues/286) — (closed — completed) Synchronise `package.json` `ci` script with GitHub Actions workflow steps.
+- Item [#286](https://github.com/wainwright1000/spem-tools/issues/286) — (closed — completed) Synchronise `package.json` `ci` script with GitHub Actions workflow steps. The `@types/jest` dead dependency was also removed since the original report; that cross-file inconsistency is no longer real.
