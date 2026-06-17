@@ -1,5 +1,5 @@
 - **Generated:** 2026-06-11 16:20 UTC
-- **Updated:** 2026-06-11 16:20 UTC
+- **Updated:** 2026-06-17
 - **Commit:** f72f115
 - **Target file hash:** b8955eb89a36226320f467c18a9ea2d93e530acbeb5d57d676d38d7868c4200c
 - **Scope:** packages/pwa/index.html
@@ -7,12 +7,13 @@
 ## Summary
 
 - Defects: 0
-- Tech Debt: 6
+- Tech Debt: 5
 - Investigations: 0
-- False Positives: 0
-- Dispositions: open 6, fixed 0, accepted 0, resolved 0
+- False Positives: 1
+- Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-11
+- Audited: 2026-06-17
+- BT-v2 reclassified: 2026-06-17
 
 ## File-level summary
 
@@ -35,7 +36,7 @@ No markers (TODO, HACK, BUG). Comments are minimal; one line of commented-out co
 - **Mapped:** None.
 - **Unmapped:** None.
 - **Debris:** Commented-out ungap custom-elements polyfill (line 23) and play/pause button HTML (lines 182-189).
-- **Duplicate script:** The Buy Me a Coffee button script is loaded twice (help panel and feedback modal). Attack vector: script may not be idempotent; second execution could create duplicate buttons or overwrite state from the first.
+- **Duplicate script:** The Buy Me a Coffee button script appears in both the help panel and the feedback modal. (BT-v2 2026-06-17: this is the intended one-button-per-modal pattern, not a duplicate to remove — reclassified as a False Positive.)
 
 ## Test coverage
 
@@ -52,14 +53,14 @@ No markers (TODO, HACK, BUG). Comments are minimal; one line of commented-out co
 
 ## Static analysis findings
 
-### 1. Duplicate Buy Me a Coffee script
+### 1. Duplicate Buy Me a Coffee script (BT-v2 2026-06-17: False Positive)
 
 The external script `https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js` is included twice:
 
-- Lines 113-117: inside the help panel
-- Lines 142-146: inside the feedback modal
+- Lines 113-116: inside the help panel
+- Lines 142-145: inside the feedback modal
 
-Both instances have identical `data-*` attributes. The script may not be idempotent; loading it twice could cause duplicate button creation or state conflicts.
+Both instances have identical `data-*` attributes. **Reclassified as a False Positive** — the widget renders a button adjacent to each script tag, so the two instances are the intended pattern (one button per modal), not removable duplication. See False Positives.
 
 ### 2. Commented-out dead code
 
@@ -87,31 +88,36 @@ None identified.
 
 ## Tech Debt
 
-### 1. Remove duplicate Buy Me a Coffee script `open`
+**BT-v2 reclassification 2026-06-17.** Re-judged against current source.
+`packages/pwa/index.html` is the user-facing SPA shell, so a real-and-broken
+finding here would be a **Bug** — but none of these is broken. Former item 1
+(duplicate Buy Me a Coffee script) moved to **False Positives**: the two inline
+scripts are the widget's intended pattern (one button per modal), not removable
+debris. The five below stay RR-only Tech Debt — cosmetic / a11y / SEO polish,
+each a trivial change that rides along under the worth-the-cost rule (#484).
+**Surfaced for the coherent-unit gate:** the five could bundle into one small
+"tidy `index.html`" maintainability unit; my verdict is RR-only ride-along —
+nothing is broken and each is trivial.
 
-**Location:** Lines 142-146.
-
-Remove the second `<script>` tag for the BMC button in the feedback modal. If both panels need a button, load the script once in `<head>` or verify that the script is idempotent and safe to load twice. If the script reads its own `data-*` attributes and appends to its parent, consider wrapping each instance in a dedicated container and initialising programmatically.
-
-### 2. Remove commented-out dead code `open`
+### 1. Remove commented-out dead code
 
 **Location:** Lines 23 and 182-189.
 
-Delete the commented-out ungap polyfill script and the commented-out play/pause button div. If either feature is needed in future, it can be retrieved from git history.
+Delete the commented-out ungap polyfill script and the commented-out play/pause button div. If either feature is needed in future, it can be retrieved from git history. **BT-v2:** RR-only — Q6 simplify (dead-code removal), trivial.
 
-### 3. Move Google Analytics scripts into `<head>` `open`
+### 2. Move Google Analytics scripts into `<head>`
 
-**Location:** Lines 37-44.
+**Location:** Lines 36-44.
 
-Move the gtag.js scripts inside `<head>`, after the Cloudflare script. The `async` attribute already prevents blocking; placing it in `<head>` is the conventional and expected location.
+The gtag.js scripts sit between `</head>` and `<body>`. Move them inside `<head>`; the `async` attribute already prevents blocking. **BT-v2:** RR-only — real, not broken (browsers hoist the stray nodes and analytics loads); Q5 perf is marginal (`async` already non-blocking), no ticket.
 
-### 4. Add `<main>` landmark `open`
+### 3. Add `<main>` landmark
 
 **Location:** Line 49.
 
-Replace `<div class="viewportDiv">` with `<main class="viewportDiv">`. Verify that CSS selectors targeting `.viewportDiv` continue to match (they will, since the class is preserved).
+Replace `<div class="viewportDiv">` with `<main class="viewportDiv">`; CSS targeting `.viewportDiv` still matches. **BT-v2:** RR-only — Q7 maintainability / a11y, one-line, no ticket.
 
-### 5. Add `description` meta tag `open`
+### 4. Add `description` meta tag
 
 **Location:** After line 8.
 
@@ -121,15 +127,21 @@ Add a concise description:
 <meta name="description" content="A browser-based practice tool for singers learning Thomas Tallis's 40-part motet, Spem in alium.">
 ```
 
-### 6. Remove redundant `defer` attributes `open`
+**BT-v2:** RR-only — real, not broken (the app works); Q7 (SEO / social preview), trivial.
+
+### 5. Remove redundant `defer` attributes
 
 **Location:** Lines 27-30.
 
-Remove `defer` from the four module script tags. The attribute has no effect on `type="module"` scripts.
+Remove `defer` from the four module script tags; it has no effect on `type="module"` scripts (deferred by default). **BT-v2:** RR-only — Q6 simplify (redundant attribute), trivial.
 
 ## Investigations
 
 None identified.
+
+## False Positives
+
+1. **Duplicate Buy Me a Coffee script** (was Tech Debt 1; lines 113-116 and 142-145). **False Positive (BT-v2 2026-06-17).** Not removable duplication. The BMC widget renders a button adjacent to its own `<script>` tag, so the two instances produce exactly one button in the help panel's `.bmc-wrapper` and one in the feedback modal's `.bmc-wrapper` — the intended layout. The "load once in `<head>`" fix would break it (the widget needs an inline tag at each button location). The `src` is fetched once (HTTP-cached); the second execution renders the second button without conflict, and both buttons are live on the deployed site. Not a defect.
 
 ## Known / Yeah-We-Know
 
