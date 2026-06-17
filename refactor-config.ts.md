@@ -8,8 +8,8 @@
 
 - Defects: 0
 - Tech Debt: 3
-- Investigations: 1
-- False Positives: 3
+- Investigations: 0
+- False Positives: 4
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
 - Audited: 2026-06-17
@@ -49,7 +49,7 @@ No markers, no console output, no commented-out code, no dead code.
 
 - **File:** `packages/pwa/src/test/config.test.ts`
 - **Status:** 3 tests pass.
-- **Coverage:** `0%` under Vitest 4 + `@vitest/coverage-v8` for `config.ts`. The module contains only a static `export default { ... }` object literal, which v8 does not count as executable statements. This is being investigated in Item [#476](https://github.com/wainwright1000/spem-tools/issues/476).
+- **Coverage:** `0%` under Vitest 4 + `@vitest/coverage-v8` for `config.ts`. The module contains only a static `export default { ... }` object literal, which v8 does not count as executable statements. Item [#476](https://github.com/wainwright1000/spem-tools/issues/476) is closed-completed; the 0% coverage is a confirmed false positive because v8 does not count static object literals.
 
 ### Must test
 
@@ -118,23 +118,7 @@ All three items qualify under Q7 (Maintainable) because each pins or documents a
 
 ## Investigations
 
-### I1. v8 coverage reports 0% for `config.ts` despite active tests `open`
-
-**Location:** `packages/pwa/src/ts/config.ts` / `packages/pwa/src/test/config.test.ts`.
-
-Vitest with `@vitest/coverage-v8` reports 0% statement, branch, function, and line coverage for `config.ts`, even though `packages/pwa/src/test/config.test.ts` has three passing tests that directly assert on config values. The module contains only a static `export default { ... }` object literal; v8 does not count this as executable code.
-
-#### Evidence gathered
-
-- `packages/pwa/src/test/config.test.ts` has 3 passing tests that read `config.parts`, `config.scores`, `config.audio_prefix`, `config.svg_prefix`, `config.recording`, `config.recording_label`, `config.choirs`, `config.intro_beats`, `config.barno`, `config.bartime`, and `config.version`.
-- Running `pnpm exec vitest run packages/pwa/src/test/config.test.ts --coverage` reports `config.ts` at 0% across all coverage dimensions.
-- The coverage report itself says "All files 100%" because `config.ts` contributes zero countable statements.
-
-**Decision needed:** is this a tooling limitation to accept, a coverage configuration issue, or should the config be restructured so v8 counts it?
-
-**BT-v2 reclassification 2026-06-17:** Investigations. The finding is real (0% coverage reported) but not broken (tests pass, CI green). It stays in Investigations pending the Item [#476](https://github.com/wainwright1000/spem-tools/issues/476) outcome.
-
-**Tracked:** Item [#476](https://github.com/wainwright1000/spem-tools/issues/476).
+None identified.
 
 ## False Positives
 
@@ -152,6 +136,22 @@ The claim "no validation … undefined behaviour" is false: `config.test.ts` val
 
 **Root (cf. Item #554).** All three were flagged without weighting an existing guard — and the guards came in three forms: a runtime throw (F1), the TypeScript type system + CI (F2), and value-pinning tests (F3). Tracing the guard (runtime consumer, type system, *and* the test suite) before classifying would have caught all three.
 
+### F4. v8 coverage reports 0% for `config.ts` despite active tests
+
+**Location:** `packages/pwa/src/ts/config.ts` / `packages/pwa/src/test/config.test.ts`.
+
+Vitest with `@vitest/coverage-v8` reports 0% statement, branch, function, and line coverage for `config.ts`, even though `packages/pwa/src/test/config.test.ts` has three passing tests that directly assert on config values. The module contains only a static `export default { ... }` object literal; v8 does not count this as executable code.
+
+#### Evidence gathered
+
+- `packages/pwa/src/test/config.test.ts` has 3 passing tests that read `config.parts`, `config.scores`, `config.audio_prefix`, `config.svg_prefix`, `config.recording`, `config.recording_label`, `config.choirs`, `config.intro_beats`, `config.barno`, `config.bartime`, and `config.version`.
+- Running `pnpm exec vitest run packages/pwa/src/test/config.test.ts --coverage` reports `config.ts` at 0% across all coverage dimensions.
+- The coverage report itself says "All files 100%" because `config.ts` contributes zero countable statements.
+
+**BT-v2 reclassification 2026-06-17:** False Positive. The 0% coverage reported by v8 is real (v8 does not count the static object literal as executable code) but not broken; tests pass and CI is green. Item [#476](https://github.com/wainwright1000/spem-tools/issues/476) closed-completed with the same confirmation.
+
+**Tracked:** Item [#476](https://github.com/wainwright1000/spem-tools/issues/476) (closed-completed, FP confirmed).
+
 ## Known / Yeah-We-Know
 
 None identified.
@@ -166,4 +166,4 @@ None identified.
 - [#504](https://github.com/wainwmr/spem-player/issues/504) — (closed — not_planned) config.choirs: add length-parity assertion. Closed as tech debt under #483 / Epic #481; captured in refactor item 2 above.
 - Item [#130](https://github.com/wainwright1000/spem-tools/issues/130) — (closed — completed) HDSQTIME hardcodes ALC tempo calculation for all recordings.
 - Item [#119](https://github.com/wainwright1000/spem-tools/issues/119) — (closed — completed) CotE sparse tempo mapping may reduce interpolation precision.
-- Item [#476](https://github.com/wainwright1000/spem-tools/issues/476) — (Todo) Investigate v8 coverage 0% for config.ts despite active tests.
+- Item [#476](https://github.com/wainwright1000/spem-tools/issues/476) — (closed-completed) v8 coverage 0% for config.ts confirmed false positive (static object literal not counted by v8).
