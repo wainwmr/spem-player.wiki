@@ -1,20 +1,21 @@
 # Refactor Report — scripts/apply_board_status.py
 
 - **Generated:** 2026-05-18 17:10 UTC
-- **Updated:** 2026-05-18 17:10 UTC
+- **Updated:** 2026-06-17
 - **Commit:** c0b846e
 - **Scope:** scripts/apply_board_status.py
 - **Target file hash:** 0a3ba71639428f0acecd8d1d0c86b59712885bbbc8e2b633d820fe93048c1d1c
 
 ## Summary
 
-- Defects: 0
-- Tech Debt: 6
+- Defects: 0 (user-facing: 0, internal: 0)
+- Tech Debt: 4
 - Investigations: 0
 - False Positives: 0
-- Dispositions: open 6, fixed 0, accepted 0, resolved 0
-- Bugs filed: N/A
-- Audited: 2026-05-18
+- Known / Yeah-We-Know: 0
+- Bugs filed: 0
+- Audited: 2026-06-17
+- BT-v2 reclassified: 2026-06-17
 
 ## 1. File-level summary
 
@@ -71,29 +72,66 @@ Reproduced by probe `probes/probe_status_accumulation.py`.
 
 None identified.
 
-## 7. Tech Debt
+## Tech Debt
 
-1. `apply_board_status.py:96-102` — Status annotations accumulate when a ticket's status changes. The `repl` function checks if the new status is already present (`if f"({status_text})" in rest:`) but does not strip the old one. Fix: detect and remove any existing `(...)` status annotation before inserting the new one. `open`
+### 2. `fetch_issue_states` makes sequential unbatched `gh api` calls
 
-2. `apply_board_status.py:39-53` — `fetch_issue_states` makes sequential `gh api` calls with no rate limiting or batching. For many tickets this is slow and may hit the 5,000-point GraphQL hourly limit. Fix: use `gh api` batch endpoint or add a small delay between calls. `open`
+**Location:** `scripts/apply_board_status.py`, lines 63-81.
 
-3. `apply_board_status.py:21-25` — `fetch_board_status` has no error handling for `gh_project_helper.py` failure. A non-zero exit code or invalid JSON will crash the script with an unhelpful traceback. Fix: check `result.returncode` and wrap `json.loads` in a try/except. `open`
+`fetch_issue_states` makes sequential `gh api` calls with no rate limiting or batching. For many tickets this is slow and may hit the 5,000-point GraphQL hourly limit.
 
-4. `apply_board_status.py:57-66` — `find_tickets` regex `github\.com/wainwmr/spem-player/issues/(\d+)` matches ticket links anywhere in the wiki, not just in "Already tracked" sections, causing unnecessary API calls for tickets mentioned in prose or code blocks. Fix: scope the regex to list items or the "Already tracked" section. `open`
+**Recommended fix:** use `gh api` batch endpoint or add a small delay between calls.
 
-5. `apply_board_status.py:98` — Double-space formatting bug: suffix ` — ` plus `(status)` produces two spaces before the opening parenthesis. Fix: strip trailing space from suffix before appending `(status)`. `open`
+**BT-v2 classification:** Tech Debt, ticketable under Q5 (Performance): the sequential REST calls are a discernible slowdown for large ticket sets and create a rate-limit risk.
 
-6. Missing tests: no `test_apply_board_status.py` exists despite the script mutating files. Per AGENTS-LOCAL.md, every Python script that mutates state must have pytest coverage. Fix: add tests for status replacement, closed tickets, missing tickets, and error paths. `open`
+### 4. `find_tickets` regex matches ticket links anywhere in the wiki
 
-## 8. Investigations
+**Location:** `scripts/apply_board_status.py`, lines 118-127.
+
+`find_tickets` regex `github\.com/wainwmr/spem-player/issues/(\d+)` matches ticket links anywhere in the wiki, not just in "Already tracked" sections, causing unnecessary API calls for tickets mentioned in prose or code blocks.
+
+**Recommended fix:** scope the regex to list items or the "Already tracked" section.
+
+**BT-v2 classification:** Tech Debt, RR-only. A small optimisation with no active harm; the extra API calls are bounded by the number of reports.
+
+### 5. Double-space formatting before status annotations
+
+**Location:** `scripts/apply_board_status.py`, line 191.
+
+The replacement builds `f"{suffix} ({status_text}){rest_stripped}"`. When `suffix` is the captured em-dash token ` — ` (space-em-dash-space), the result is " —  (status)" with two spaces before the opening parenthesis.
+
+**Recommended fix:** strip trailing whitespace from `suffix` before appending the status prefix, or build the separator explicitly.
+
+**BT-v2 classification:** Tech Debt, RR-only. A minor formatting defect that does not affect readability or functionality.
+
+### 6. Missing tests for a file-mutating script
+
+**Location:** `scripts/apply_board_status.py`.
+
+No `test_apply_board_status.py` exists despite the script mutating files. Per AGENTS-LOCAL.md, every Python script that mutates state must have pytest coverage.
+
+**Recommended fix:** add tests for status replacement, closed tickets, missing tickets, and error paths.
+
+**BT-v2 classification:** Tech Debt, ticketable under Q7 (Maintenance): pins the behavior of a file-mutating tool and guards the regex-heavy replacement paths.
+
+## Investigations
 
 None identified.
 
+## False Positives
+
+None.
+
 ## Known / Yeah-We-Know
 
-Regenerated by `audit-refactor-reports`.
+None.
 
 ## Resolved
+
+### Reclassified to Resolved
+
+- **Tech Debt 1 → Resolved:** Status annotations no longer accumulate. Current source strips the existing `(...)` annotation before prepending the new one (`rest_stripped = re.sub(r"^\s*\([^)]+\)", "", rest)` at `scripts/apply_board_status.py` line 187). Verified against current local source, 2026-06-17.
+- **Tech Debt 3 → Resolved:** `fetch_board_status` now delegates to `_fetch_project_items`, which checks `returncode`, validates stdout, and wraps `json.loads` in a try/except (`scripts/apply_board_status.py` lines 10-47). Verified against current local source, 2026-06-17.
 
 ### Previously tracked
 
