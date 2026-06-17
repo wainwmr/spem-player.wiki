@@ -1,19 +1,20 @@
 - **Generated:** 2026-06-12 16:52 UTC
-- **Updated:** 2026-06-16 20:46 UTC
-- **Commit:** `50f6e77`
+- **Updated:** 2026-06-17 06:27
+- **Commit:** `c569fb3`
 - **Target file hash:** 7a308b73e0bc8bccaff06e22047b3241badab76eb58ee008dd2d698717bc2e34
 - **Scope:** packages/pwa/src/ts/MusicCanvasWatcher.ts
 
 ## Summary
 
 - Defects: 0
-- Tech Debt: 6
+- Tech Debt: 11
 - Investigations: 0
 - False Positives: 2
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-16
+- Audited: 2026-06-17
 - BT-v2 reclassified: 2026-06-16
+- bh3 lens/reviewer pass: 2026-06-17 (CLAUDE) — 5 new Tech Debt (1 surfaced ticketable-TD, cross-cutting); 0 bugs; content unchanged since prior audit (hash identical)
 
 ## File-level summary
 
@@ -150,6 +151,56 @@ this.intId = setTimeout(() => {
 ```
 
 **RR-only.** The arrow-function replacement removes one alias and one function expression (a real but trivial one-liner). Under the worth-the-cost rule the micro-reduction does not justify a standalone ticket, so it rides along with adjacent work rather than qualifying as a ticketable #484 Simplify.
+
+### 2026-06-17 bh3 lens/reviewer pass (CLAUDE)
+
+Five items from the improvement-lens sweep (step 8) and the toolkit reviewers (step 9:
+code-simplifier, comment-analyzer, type-design-analyzer). The file content is unchanged since
+the prior audit (hash identical), so the six items above re-confirm unchanged; these five are new
+angles the prior defect/lifecycle pass did not raise. One is a **surfaced ticketable-TD** candidate
+(cross-cutting; its home is the event system, not this file — not filed); the rest are RR ride-alongs.
+
+### 7. Type the custom-event payload across the event system (Q7 — surfaced ticketable-TD, cross-cutting)
+
+From the type-design reviewer. `handleCanvasHover(e: CustomEvent)` (line 38) reads `e.detail.position`
+(line 40) off an un-generic `CustomEvent`, so `e.detail` is `any` and `pos` is effectively `any`. This
+is not local: `MusicElement.fireEvent` (`MusicElement.ts:92-107`) emits the single un-generic
+`CustomEvent` for **9 event types across 4 emitters**, so every consumer's `e.detail` is untyped and a
+`Position` shape drift would break nothing at compile time. The fix belongs at the producer: a shared
+`MusicEventDetail` (`{ position: Position }`) type in `common.ts`, `fireEvent` dispatching
+`CustomEvent<MusicEventDetail>`, and a
+`declare global { interface HTMLElementEventMap { "music-canvas-hover": CustomEvent<MusicEventDetail>; ... } }`
+augmentation so the `as (e: Event) => void` cast (line 31) can be dropped for end-to-end safety. Q7
+(compiler-enforced contract; names a real future bug — silent `Position` drift). **Surfaced for the
+coherent-unit gate; not filed here** — the right home is a MusicElement/event-system ticket, not a
+watcher-local patch. (The watcher is where it surfaced.)
+
+### 8. Comment the unreachable `part != "all"` branch (Q7 — RR)
+
+From the comment reviewer. Line 43's `if (pos.part != "all")` reads to a cold maintainer as a possible
+missing-`else` / stale-`partoutput` bug (the reviewer hit exactly this). It is **not** a bug: the branch
+is unreachable in production (the watcher listens only for `music-canvas-hover`, which
+`MusicCanvas.#canvasHovered` fires with a numeric `part`; `"all"` comes only from touch events the
+watcher does not listen for — re-verified 2026-06-17; see False Positive 1 / #190). The RR records the
+unreachability but the **code** does not; a one-line in-code note naming the sentinel and the
+unreachability would prevent the misread. RR-only.
+
+### 9. Extract the three span-creation blocks (Q6 — RR ride-along)
+
+From the simplifier. Lines 15-25 repeat `createElement("span")` + `setAttribute("id", …)` + `append`
+three times; a `#makeSpan(id)` helper removes the 3-fold repetition (~2 net lines). Thin margin, and it
+touches the same lines as the reconnect-guard item (Tech Debt 2), so fold it into that fix rather than a
+standalone change. RR-only.
+
+### 10. Name the `1500` auto-hide delay (Q6/Q7 — RR, small)
+
+From the comment reviewer. Line 50's bare `1500` literal has no unit or rationale; extract to a named
+constant (e.g. `HOVER_HIDE_DELAY_MS`). RR-only.
+
+### 11. Group the `intId` field with the other field declarations (trivial RR)
+
+From the simplifier and type-design reviewers. `intId` is declared mid-class (line 36) rather than with
+the three output-span fields (lines 8-10). Cosmetic relocation, no count benefit. RR-only.
 
 ## Investigations
 
