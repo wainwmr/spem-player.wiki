@@ -72,9 +72,11 @@ d. **Draft specification** using the 11-section template:
 
 1. Title (≤ 12 words, verb-first) — for a **bug**, the user-facing symptom; for a
    **tooling bug**, the developer-perceptible breakage (broken build / test / CI)
+
 2. Symptom — for a **bug**, sensory language ("the user sees / hears / cannot");
    for a **tooling bug**, what is broken now and how it is observed (CI red, a
    test that passes vacuously, etc.)
+
 3. Steps to reproduce
 4. Expected behaviour
 5. Actual behaviour
