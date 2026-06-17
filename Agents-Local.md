@@ -423,6 +423,27 @@ session. See `~/.local/bin/method-auth-browse.md`.
 - **Tests**: `~/.local/bin/test_ff_cookies.py` (11 pytest cases — the cookie
   mapping).
 
+#### `~/.local/bin/transcribe.py`
+
+Local speech-to-text for TELE voice notes (#382 Phase B): faster-whisper
+(CTranslate2 + PyAV, so no system ffmpeg), English `base.en` by default, model
+cached under `~/.cache/huggingface`. `transcribe.py <audio>` prints the
+transcript. The telegram-comms skill tells TELE to call `download_attachment`
+then run this on an inbound voice note.
+
+- **Tests**: `~/.local/bin/test_transcribe.py` (4 mocked cases).
+
+#### `~/.local/bin/telegram_sidecar.py`
+
+Best-effort sidecar joining the Telegram plugin's message log to TELE's session
+(#382 A2): stamps each logged message `(chat_id, message_id)` with the session
+uuid, turn index, and context-% into
+`~/.claude/channels/telegram/logs/session-sidecar.jsonl`. Idempotent, and
+outbound `message_ids` arrays are expanded. Run by a per-worktree Stop hook in
+`spem-tele/.claude/settings.json`.
+
+- **Tests**: `~/.local/bin/test_telegram_sidecar.py` (3 cases).
+
 ## Local Testing
 
 ### Probe templates
@@ -821,8 +842,8 @@ them):
   *computed* projection of ground truth (column / branch / open PR / close-reason).
 - **Trust** — two *decided* enums: Vera (`vera...`/`vera skip`/`vera done`) and UI
   (`UI...`/`UI done`/`UI skip`), both set at `specify`.
-- **Flags** — `ready`, `parked`, `rework!`, plus the unchanged holds (`stop!`,
-  `question`, `expensive`, `needs-triage`).
+- **Flags** — `ready`, `parked`, `rework!`, the `expensive` scheduling flag,
+  plus the holds (`stop!`, `question`, `needs-triage`).
 
 The load-bearing rule: the spine and the computed flags are observe-only -- methods
 read ground truth (the branch, the open PR, the lock) and correct the spine in
@@ -830,6 +851,16 @@ passing, never branching on it. **Trust is load-bearing**: it has no other durab
 signal, so `publish` obeys the trust labels (gate on `vera...`, pause for sign-off
 on `UI...`) and never re-decides. `ws set` and `ws audit --fix-computed` paint only
 the spine, never trust.
+
+`expensive` is the **SVG-cache-bust** scheduling flag (not a hold): it marks a
+PR whose merge forces a full LilyPond re-render of every score, because the diff
+touches the score build (`scripts/expensive_check.py` is the path-classifier of
+record). `work` sets/clears it from the actual branch diff and `publish` step 7
+re-derives the class from the diff at routing time, so a stale label cannot
+misroute — it only keeps the board glance honest; the park-sweep reads the
+stored label cheaply to order its unparks. The invariant the design holds:
+**at most one `expensive` PR is in the Review queue at a time** — `publish` will
+not open a second, and the park-sweep prefers non-expensive parked work.
 
 ### The `stop!` hold signal
 
@@ -867,7 +898,7 @@ the full backlog or board tickets.
 
 When a method explicitly instructs the agent to call another method, the agent proceeds automatically without stating intent, waiting for confirmation, or offering alternatives. Method files are procedural instructions, not suggestions. Examples:
 
-- `work` step 15 "Call publish" means: run `publish` immediately after the final commit, do not stop and ask.
+- `work` step 16 "Call publish" means: run `publish` immediately after the final commit, do not stop and ask.
 - `publish` step 3 Vera assessment means: if Vera is invoked, run the Vera gate immediately, do not stop and ask.
 
 The only pauses are those built into the methods themselves (for example, publish step 4 UI sign-off waiting for the user to reply "sign off").

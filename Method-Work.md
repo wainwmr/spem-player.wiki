@@ -317,11 +317,38 @@ subsequent ticket with the re-init form (`--step "8 Write tests"`, no
 python ~/.local/bin/lock.py update <AGENT> --method work --from-step "11 Review repo docs" --to-step "12 Commit"
 ```
 
-### 13. Repoint to detached origin/main
+### 13. Set the expensive label
+
+Reflect the branch's SVG-cache-bust cost on the board so the park-sweep and the
+coordinator can read it cheaply. You are still on the branch (step 14 repoints
+next), so `HEAD` is the branch tip; classify the committed diff and set or clear
+`expensive` to match:
+
+```console
+git diff --name-only origin/main...HEAD | python scripts/expensive_check.py
+```
+
+- `expensive` (the diff touches the score build — `packages/scores/build/**` or
+  `.github/workflows/scores-ci.yml`) → add the label:
+  `gh issue edit <NNN> --repo wainwmr/spem-player --add-label "expensive"`.
+- otherwise → if the ticket carries a stale `expensive` (e.g. from an earlier
+  `specify` prediction that the real diff no longer matches), remove it:
+  `gh issue edit <NNN> --repo wainwmr/spem-player --remove-label "expensive"`.
+
+The label is the cheap board projection; `publish` step 7 re-derives the class
+from the actual diff at routing time, so a wrong label here cannot misroute —
+it only keeps the board glance honest. The edit is item-scoped, so no lock,
+like the `ws set` in step 6.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method work --from-step "12 Commit" --to-step "13 Set expensive label"
+```
+
+### 14. Repoint to detached origin/main
 
 ```console
 git checkout --detach origin/main
-python ~/.local/bin/lock.py update <AGENT> --method work --from-step "12 Commit" --to-step "13 Repoint to rest"
+python ~/.local/bin/lock.py update <AGENT> --method work --from-step "13 Set expensive label" --to-step "14 Repoint to rest"
 ```
 
 This step leaves the worktree at its detached rest point (`origin/main`), so a
@@ -330,7 +357,7 @@ expected place. The feature branch still exists locally with the commit on it;
 `publish` step 2 checks it out. (work held no lock, so there is nothing to
 release.)
 
-### 14. Bug-hunt opportunity
+### 15. Bug-hunt opportunity
 
 Assess honestly whether this session leaves context worth exploiting before it
 is lost. Lead with the context temperature: a narrow mechanical fix taught you
@@ -340,10 +367,10 @@ sentence on why now beats later. If the context is not warm, say so plainly;
 do not manufacture suggestions.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method work --from-step "13 Repoint to rest" --to-step "14 Bug-hunt opportunity"
+python ~/.local/bin/lock.py update <AGENT> --method work --from-step "14 Repoint to rest" --to-step "15 Bug-hunt opportunity"
 ```
 
-### 15. Publish hand-off
+### 16. Publish hand-off
 
 **Report PCDs.** In your hand-off report, include a *Potentially
 controversial decisions* block for the calls made during this work — scope it
@@ -353,7 +380,7 @@ Potentially controversial decisions.
 Record the final checkpoint:
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method work --from-step "14 Bug-hunt opportunity" --to-step "15 Publish hand-off"
+python ~/.local/bin/lock.py update <AGENT> --method work --from-step "15 Bug-hunt opportunity" --to-step "16 Publish hand-off"
 ```
 
 Then hand to `method-publish.md`, **regardless of your Vera capability**. The

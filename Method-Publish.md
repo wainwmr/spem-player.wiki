@@ -284,11 +284,13 @@ python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "5 Prepa
 
 ### 7. Conflict gate
 
-Two triggers park a candidate, and they coexist: a **conflict** with an open
-PR already in Review (merge difficulty — the gate below), or, in work mode,
-the **Review WIP limit** already reached (queue depth — the check below).
-Absent both, proceed to a PR regardless of queue length. Parking is an equal
-terminal outcome, not a fallback — see `method-publish-park.md`.
+Three triggers park a candidate, and they coexist: a **conflict** with an open
+PR already in Review (merge difficulty — the gate below); in work mode, the
+**Review WIP limit** already reached (queue depth — the check below); and, in
+work mode, an **expensive** candidate when an expensive PR is already in Review
+(SVG-cache-bust batching — the check below). Absent all three, proceed to a PR
+regardless of queue length. Parking is an equal terminal outcome, not a
+fallback — see `method-publish-park.md`.
 
 The gate uses `git merge-tree --write-tree`, a true three-way merge
 performed in memory. No working-tree mutation, no trial branches, no
@@ -321,6 +323,36 @@ trial merges below; their result would be discarded when parking. This trigger
 fires **only in work mode** — a new PR entering Review. In redo-pr mode the PR is
 already in Review and already counted, so the limit must never block it; do not
 apply the count check in redo-pr mode.
+
+#### Expensive check (work mode only)
+
+A sibling of the WIP-limit check, holding the **one-expensive-PR-in-Review
+invariant**: at most one `expensive` PR — one that busts the SVG cache, forcing
+a full LilyPond re-render of every score on merge — sits in the Review queue at
+a time. Derive the candidate's class from its **actual diff**, never the stored
+label (the label is the cheap board projection; the diff is the truth):
+
+```console
+git diff --name-only origin/main...<branch> | python scripts/expensive_check.py
+```
+
+Park when **both** of these hold:
+
+1. the candidate classifies `expensive`, **and**
+2. an open Review PR already carries the `expensive` label.
+
+For (2), read the `=== Review ===` block of `python scripts/board_check.py`
+(it prints each Review item's labels) and check for `expensive`. If both hold,
+route immediately to `method-publish-park.md` with reason
+`expensive batching: an expensive PR is already in Review`. Like the WIP check
+it **short-circuits** — do not run the conflict-gate trial merges below; their
+result would be discarded when parking.
+
+This trigger fires **only in work mode** — a new PR entering Review. In redo-pr
+mode the PR is already in Review and counted, so the expensive check must never
+block it; do not apply it in redo-pr mode. Both trust gates settle earlier
+(Vera at step 3, UI at step 4), so an expensive-park satisfies the
+`parked => both trust gates settled` invariant by construction.
 
 #### Conflict-gate procedure
 

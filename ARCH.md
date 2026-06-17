@@ -1914,6 +1914,21 @@ after updates — lives with the `Spem` launcher and the script headers; the
 operating rules belong in AGENTS-LOCAL (Aggie's pending pass). Per-script detail
 stays in the scripts.
 
+**Inbound signal surface (#382).** The plugin `server.ts` is durably patched by
+`~/.local/bin/reinject_telegram_replyto.py` (re-applied each launch, since the
+plugin cache is wiped on update) to surface what the stock plugin drops:
+quote-replies, edits, message entities, reactions (`message_reaction`), forwards
+(`forward_origin`), albums (`media_group_id`), `via_bot`/`author_signature`,
+membership changes (`my_chat_member`, `chat_member`), aggregate reaction counts
+(`message_reaction_count`), and the otherwise-dropped message types (location,
+contact, poll, venue, dice, animation). `test_reinject_telegram_replyto.py`
+guards the patch chain. Two TELE-side companions extend it. **Voice
+transcription** (`~/.local/bin/transcribe.py`, faster-whisper, local and offline)
+turns inbound voice notes into text. The **session-join sidecar**
+(`~/.local/bin/telegram_sidecar.py`, run by a per-worktree Stop hook) stamps each
+logged message `(chat_id, message_id)` with TELE's session uuid, turn, and
+context-% into the channel's `logs/session-sidecar.jsonl`.
+
 ---
 
 ## Background components: control & lifecycle
