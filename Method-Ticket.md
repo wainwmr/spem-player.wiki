@@ -141,7 +141,7 @@ Delete temporary files created during creation (draft bodies, scratch scripts).
 
 After the ticket is created and verified, review the session for process gaps before deciding whether any item is needed.
 
-#### 11a. Consult Bob
+#### 10a. Consult Bob
 
 The agent plays both roles.
 
@@ -157,7 +157,7 @@ The agent translates Bob's recommendations into concrete actions:
 - One-off glitches → no persistent item.
 - Repeatable process gaps or method gaps → create a Workbench item via `python scripts/workbench.py add "<title>" --type Meta --source method-ticket`.
 
-#### 11b. Decision gate
+#### 10b. Decision gate
 
 Create a Workbench item **only** if the session reveals a tool, script, or method that needs retooling. An item is a todo, not a historical record. The goal is zero open items.
 
@@ -167,7 +167,7 @@ If a persistent item is needed:
 
 1. Run `python scripts/workbench.py add "<title>" --type Meta --source method-ticket --body <body>`. See `tests-local/method-item.md` for the procedure.
 
-#### 11c. Session continuity notes (optional)
+#### 10c. Session continuity notes (optional)
 
 If anything was learned worth carrying forward, jot it as optional notes (the handover is memory, not required state):
 
