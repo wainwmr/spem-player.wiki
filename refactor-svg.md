@@ -114,11 +114,11 @@ for theme adaptability.
 - `pause.svg`: `id="pause"`
 - `play.svg`: `id="play"`
 
-- The `#spinner` ID is referenced by CSS, and `moon-icon` / `sun-icon` are
+- The `#spinner` ID is referenced by CSS, `moon-icon` / `sun-icon` are
   referenced by `packages/pwa/index.ts` (the dark-mode toggle uses
-  `getElementById("moon-icon")` / `getElementById("sun-icon")`, lines 479/482).
-  Only `pause` and `play` are genuinely unreferenced. (BT-v2 2026-06-17
-  correction — the earlier "other IDs are not referenced" was wrong.) If multiple
+  `getElementById("moon-icon")` / `getElementById("sun-icon")`, lines 479/482),
+  and `pause` / `play` are referenced by
+  `packages/pwa/src/test/controls.test.ts` (lines 137-143). If multiple
   instances of any SVG were inlined, duplicate IDs would violate HTML validity.
 
 ### Dimension inconsistency
@@ -155,7 +155,7 @@ inventory.)
 
 2. **Normalize XML declarations.** Add `<?xml ...?>` to all icons or none (it is optional for `?raw` inlining; the inconsistency is noise). **BT-v2:** RR-only — Q6 consistency, trivial.
 
-3. **Remove the unreferenced `pause` / `play` element IDs.** `id="pause"` and `id="play"` are referenced in neither CSS nor TS, so they are dead and a theoretical collision risk if an icon were inlined twice. **BT-v2:** RR-only — Q6 simplify, trivial. **Correction:** `moon-icon`/`sun-icon` (and `#spinner`) are NOT dead — they are referenced by `index.ts` / CSS; removing them would break the dark-mode toggle (see False Positives).
+3. **Review the `pause` / `play` element IDs.** `id="pause"` and `id="play"` are referenced by `packages/pwa/src/test/controls.test.ts` (lines 137-143) but not by production CSS or TS, so they are a theoretical collision risk if an icon were inlined twice. **BT-v2:** RR-only — Q6 simplify, trivial. **Correction:** `moon-icon`/`sun-icon` (and `#spinner`) are NOT dead — they are referenced by `index.ts` / CSS; removing them would break the dark-mode toggle (see False Positives).
 
 4. **Fix `loading.svg` dimensions.** Replace `width="800px" height="800px"` with `width="24" height="24"` (matching the `viewBox`). **BT-v2:** RR-only — not broken (CSS renders it at 2rem); Q6/Q7, trivial.
 
