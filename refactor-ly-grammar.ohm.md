@@ -12,21 +12,22 @@
 </div>
 
 - **Generated:** 2026-05-19 21:12 UTC
-- **Updated:** 2026-06-17
-- **Commit:** 96cfce4
+- **Updated:** 2026-06-17 05:13
+- **Commit:** c569fb3
 - **Scope:** packages/pwa/src/ohmjs/ly-grammar.ohm
-- **Target file hash:** 64dee76d9d005931734bd8475d0526f5c2060323e9e5651971f2a5a7360f168f
+- **Target file hash:** edd3b1ae46e630d77972a2717273f2ae85d1b2c302bf23f84377e303df77096d
 
 ## Summary
 
 - Defects: 1
-- Tech Debt: 7
+- Tech Debt: 9
 - Investigations: 0
-- False Positives: 0
+- False Positives: 1
 - Known / Yeah-We-Know: 0
-- Bugs filed: 1
+- Bugs filed: 0
 - Audited: 2026-06-17
 - BT-v2 reclassified: 2026-06-17
+- Bug-hunt (bh3 full path, has-vera): 2026-06-17 — toolkit reviewers (code-simplifier / comment-analyzer / type-design-analyzer) RAN
 
 ## 1. File-level summary
 
@@ -71,7 +72,7 @@ Handler: none.
 
 ## 6. Static analysis findings
 
-1. **CRLF line terminators — fixed in [#611](https://github.com/wainwmr/spem-player/issues/611).** `.gitattributes` now covers grammar files with `*.ohm text eol=lf`, so `ly-grammar.ohm` checks out LF and `build:ohm` produces a deterministic bundle across platforms.
+1. **CRLF line terminators — fixed in [#611](https://github.com/wainwmr/spem-player/issues/611); re-verified 2026-06-17.** `.gitattributes` covers grammar files with `*.ohm text eol=lf`, so `ly-grammar.ohm` checks out LF and `build:ohm` produces a deterministic bundle. **Bug-hunt 2026-06-17:** a Windows working tree was observed with CRLF, and `build:ohm` from it baked `\r\n` into the bundle's embedded grammar source (would diverge from CI). Decisive test — `rm` + `git checkout` returned the file as **LF** (0 CRLF), git-clean: the CRLF was a stale pre-#611 local checkout that self-heals; CI and fresh clones build LF. **#611 is effective; the divergence is not reachable in normal use — recorded as False Positive (see False Positives).**
 
 2. **Mixed tabs and spaces for indentation.** Lines 1-6 use tabs; lines 19-22 use tabs and spaces inconsistently.
 
@@ -101,11 +102,19 @@ Handler: none.
 4. Add dedicated grammar tests covering each top-level rule with positive and negative cases. RR-only: generic coverage, not a specific named regression (#484 Tests prong).
 5. Document which `expression` constructs are expected in source versus supported by grammar. RR-only: sparse-but-not-wrong docs.
 6. Align `note` semantic action with grammar for `expression`: remove the speculative `expression?` support from the grammar, or document it as unsupported. Unreachable — no score source (Hugh Keyte or OUP) contains expression marks; dead thread. RR-only. (The `courtesy?` half of the old combined finding is real and broken — moved to Defects, [#568](https://github.com/wainwmr/spem-player/issues/568).)
-7. Align `accidental` grammar with `noteToPitchClass`: remove the dead `isis`/`eses` handling from `noteToPitchClass` (lines 77-80), or extend the grammar if future sources require it. Unreachable — no score source contains double accidentals; dead thread. RR-only: trivial simplification.
+7. Align `accidental` grammar with `noteToPitchClass`: remove the dead `isis`/`eses` handling from `noteToPitchClass` (lines 77-80), or extend the grammar if future sources require it. Unreachable — no score source contains double accidentals; dead thread. RR-only: trivial simplification. (Bug-hunt 2026-06-17: confirmed — the grammar's `accidental?` is singular, so double accidentals do not parse; the `noteToPitchClass` branches are dead.)
+
+8. **Engage the generated `LilypondActionDict<T>` types so semantic-action arity is compile-checked (Q7 Maintainable — ticketable-TD, surfaced for the coherent-unit gate).** Bug-hunt 2026-06-17, step-9 type-design-analyzer + comment-analyzer. `lily.ts` types the semantics as plain `ohm.Semantics` (`lily.ts:35`) and passes an untyped object literal to `addOperation("parse", {...})` (`lily.ts:182`), so the strongly-typed dict the bundle already generates (`ly-grammar.ohm-bundle.d.ts:14`, with the 7-arity `note` signature at `.d.ts:32` and a typed `addOperation` at `.d.ts:55`) **is never engaged**. The grammar `note` rule has 7 optional children that map **positionally** to the 7 action params; reorder or insert a grammar term and every arg silently shifts (accidental reads octave, etc.) with **no type error** — the exact silent-drift class that produced [#568](https://github.com/wainwmr/spem-player/issues/568). Typing the dict as `LilypondActionDict<Component>` / using `LilypondSemantics` makes a wrong param count a compile error at zero runtime cost. **Evidence-honest caveat:** it enforces arity, not *use* — Ohm params stay weakly typed (`Node`/`IterationNode`), so a correctly-named-but-ignored `courtesy`/`expression` still type-checks; it guards the positional-drift half of #568's class, not the drop itself. Touches `lily.ts`, not the grammar. **Recommended action:** one small refactor ticket (cross-ref #568); not auto-filed (tech debt, not a bug). Also flagged (comment-analyzer): a load-bearing `// arg order must match lily.ts note() action; positions are load-bearing` comment on the `note` rule, RR-only, pending the type fix.
+
+9. **`R` / `wholeBarRest` may be removable dead grammar (RR-only Simplify, GATED).** Bug-hunt 2026-06-17, step-9 code-simplifier: the `R` (whole-bar-rest) token reportedly never appears in the Hugh Keyte subset; collapsing `restName = "r" -- rest | "R" -- wholeBarRest` to a single branch drops one unreachable alternation. Gated on confirming no whole-bar rests in **any** edition (Hugh Keyte + OUP) before removal — same edition-coverage caveat as the `expression` rule (item 6). RR-only.
 
 ## 8. Investigations
 
 None identified.
+
+## False Positives
+
+1. **`build:ohm` bakes CRLF into the bundle (non-determinism across platforms).** Bug-hunt 2026-06-17. Observed: a Windows working tree with CRLF line terminators; `build:ohm` from it produced a bundle whose embedded grammar source carried `\r\n` (would diverge from CI's LF build). **Reclassified False Positive after the decisive test:** `rm` + `git checkout` of the file returned it as **LF** (0 CRLF pairs, git-clean), confirming `*.ohm text eol=lf` (#611) is effective on any fresh checkout. The CRLF was a stale **pre-#611 local checkout** that self-heals; CI and fresh clones build LF, so the divergence is not reachable in normal use. Not a defect. (The grammar's own working copy was normalised to LF during this hunt; the target hash above reflects the LF/fresh-clone state.)
 
 ## Known / Yeah-We-Know
 
