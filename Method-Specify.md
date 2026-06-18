@@ -125,16 +125,14 @@ python ~/.local/bin/lock.py update <AGENT> --method specify --step "1 Verify tic
 
 ### 2. Determine spec vs re-spec
 
-**Warning:** A specification can live in the issue body, not just in comments or labels. Do not assume a ticket lacks a specification just because the `.WS1` label is absent. Read the body. If it contains Description, Recommended fix, Test plan, or Notes sections with technical detail, it is already specified.
+**The spine label is decisive.** Whether this is a fresh specification or a re-specification is read from the wait-state spine, not from how rich the body looks. Only `specify` paints `.WS1` (step 9), and only a prior `specify` posts a **Re-specification** comment — so those are the durable records that specify has run before.
 
-- If the issue body contains a specification (Description, Recommended fix, Test plan, or Notes with technical detail), or the ticket has the `.WS1` label, or a specification exists in a comment, treat as **re-specification**. Read the existing specification. The agent will later post a delta comment showing only what is new, corrected, or withdrawn.
-- Only if the body is empty or contains only a title with no technical detail, and no `.WS1` label or specification exists elsewhere, treat as **specification**.
+- **`.WS1` (or a prior `Re-specification` comment) → re-specification.** Read the existing specification; you will later post a delta comment showing only what is new, corrected, or withdrawn.
+- **`.WS0`, or no spine label and no posted specification → fresh specification** — *regardless of how rich the creation body is*. A ticket filed with a draft Description, Recommended fix, or Test plan in its body has still never been specified; the fresh-spec path (step 8) verifies and integrates that creation body. Routing it as a re-spec would post a delta against a specification that does not exist (the #656 trap).
 
-#### Verification gate
+**Fallback (legacy only).** If the ticket carries *no* spine label at all (a pre-wait-state ticket), fall back to body content: a body with Description, Recommended fix, Test plan, or Notes at specification depth reads as a re-spec; an empty or title-only body reads as fresh.
 
-Before deciding, quote the first three sections of the issue body. If any section contains technical detail, it is a specification.
-
-> **Form-created issues:** A ticket created via a GitHub issue form may contain Description, Steps to Reproduce, Expected result, and Actual result in its body. This is creation-level detail, not a full specification. Treat it as **specification** unless Recommended fix, Test plan, or Notes with technical detail are also present.
+> **Form-created issues:** A ticket created via a GitHub issue form carries creation-level detail (Description, Steps to Reproduce, Expected result, Actual result) and a spine label (`.WS0`, often with `needs-triage`). By the spine rule it is a **fresh specification**; the fresh-spec path verifies and integrates that detail. A rich creation body does not make it a re-spec.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "1 Verify ticket" --to-step "2 Spec vs re-spec"
@@ -144,6 +142,7 @@ python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "1 Verif
 
 - For every file the ticket touches, consult [File Mappings](File-Mappings) to find the group's refactor report, then read that report first. The refactor report is the canonical prior investigation. Do not re-discover what is already documented.
 - **Fold candidates (RR-fold Pass 1).** From that report, also note its open tech-debt (Refactor) items for the files the ticket will touch — not False Positives or YeahWeKnows. These are candidates to **fold** into this ticket, so adjacent tech debt rides along with the fix (`doc/CONTRIBUTING.md` Principles: tech debt "rides along with adjacent real work"). You decide each at step 7 with Bob via the fold rule there, and record folds at step 8.
+- **Open investigations (live, not just documented).** The report lists investigations with Workbench back-links, but those can be stale. Query the **live** open Workbench Spem `check` items overlapping this ticket's files (`python scripts/op.py --agent <AGENT> perseus workbench-items`, keep open `subtype == check` items matching the touched files or Area). For each: resolve it now if this spec settles it (close it, citing the spec), fold its evidence into the Recommended fix / Test plan, or record why it stays open. Confirm the disposition at step 13 (Close the Loop).
 - After reading refactor reports, check `wiki/Architecture.md` for architecture pages relevant to the ticket's Area. If an architecture page exists for the Area, read it before proceeding with source code analysis. Architecture pages contain cross-cutting knowledge that refactor reports do not cover.
 - Then read the ticket, any existing comments, and the relevant source files. Do not skim; read enough to understand the context:
   - For **application areas** (UI, Score, Canvas, Controls, Lily, Config): understand data structures, control flow, and rendering behaviour.
