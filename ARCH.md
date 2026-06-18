@@ -1900,10 +1900,17 @@ not source a profile, and nothing in the launch exports them. The consequence
 for any per-worktree configuration is a rule: **key it off the worktree's
 location on disk** (cwd, or a file resolved relative to a module via
 `import.meta.url`), never off an environment variable a launch step was assumed
-to have set. The dev/preview port offset is the worked example — board ticket
-[#456](https://github.com/wainwmr/spem-player/issues/456) has `worktree-ports.ts`
-read a module-relative `.worktree-offset` file rather than trust
-`SPEM_PORT_OFFSET` from the environment.
+to have set. The dev/preview port offset is the worked example: `worktree-ports.ts` prefers
+`SPEM_PORT_OFFSET`, but because that variable is not reliably delivered to
+programmatically-spawned processes it falls back to a gitignored
+`.worktree-offset` file found by walking up from the module's own location
+(`import.meta.url`), not `process.cwd()`, to the worktree root (the directory
+holding `.git`, a directory in the main checkout or a file in a linked
+worktree), with a filesystem-root backstop giving offset 0 for any checkout
+that is not a git tree. This is
+[#620](https://github.com/wainwmr/spem-player/issues/620), superseding the
+module-relative single-file read of
+[#456](https://github.com/wainwmr/spem-player/issues/456).
 
 ### Per-worktree Claude config (auto-memory, plugins, permissions)
 
