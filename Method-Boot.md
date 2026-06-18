@@ -19,6 +19,8 @@ agent name.
 
 **Stale-lock check.** Now that you know `<AGENT>`, confirm you are not still holding the workspace lock from a previous life. Run `python ~/.local/bin/lock.py status`. If the holder is **you**, you almost certainly carried the lock across a compaction or crash: release it now with `python ~/.local/bin/lock.py release` (this frees any peer you are blocking) and note in the boot report that you found and cleared a stale self-lock. Do **not** run `recover` yet, a just-starting agent does not have the context to audit safely. Finish boot first, then run `recover` to see what the interrupted work left behind. If the holder is another agent, or the lock is free, do nothing.
 
+**Stale hunt-marker check (Spem only).** Same class: a bug hunt is not a process that survives a boot, so a `status: "running: <AGENT>"` you left in `tests-local/bughunt-list.json` is stale by definition (#535, the sibling of #343). In a Spem worktree, clear any self-owned one now with `python scripts/op.py --agent <AGENT> bughunt clear-stale`. It touches only your own marker (never a peer's active hunt), is fail-open, and no-ops when there is nothing to clear or the list is absent, so it never blocks boot.
+
 ## Steps
 
 This method is **T18-gated**: at the **end of every step**, record the
