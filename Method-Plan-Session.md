@@ -27,7 +27,7 @@ steps 4 and 5.
 
 Read three sources before fit-sorting:
 
-1. **The list** — open Workbench items labelled `list`:
+1. **The list** — open Workbench items labelled `list`, plus the subissues of any listed parent (see step 6):
 
    ```console
    gh issue list --repo wainwright1000/spem-tools --label list --state open \\
@@ -98,6 +98,12 @@ line per item, not markdown bullets with emphasis. Within the render:
 
 - **List the subissues, not just the parents** — the actionable unit (a parent
   epic is not pickable; its current sub-task is).
+- **A listed parent lists its subissues.** The shortlist is the set of subissues of
+  every `list`-labelled item: labelling a parent lists all its subissues by
+  inheritance, each rendered as its own pickable line. A subissue stays on the list
+  unless explicitly relegated (delisted), which is a per-subissue override of the
+  inherited listing. Give a subissue its own `list` label only when it has no listed
+  parent.
 - **Prefix each subissue with `Item #NNN` then its parent's short, stable code**
   so the grouping reads at a glance: `Item #342` (T18), `Item #317` (worktree),
   `Item #323` (Oppy), and so on. Reuse a parent's code; coin a short one for a
