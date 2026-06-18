@@ -194,9 +194,12 @@ regardless of file changes — they bypassed our PR review.
 
 For each `[deps]` / `Bump` PR, look at WHAT bumped and HOW:
 
-1. **Depth**: is the bumped package a direct dep of our `package.json`
-   (Spem) or `spem-tools/package.json`? Or is it transitive (only in
-   `package-lock.json`)? Parse `package.json` once per run and check.
+1. **Depth**: in the monorepo, direct dependencies live in three
+   manifests: the workspace root `package.json`, `packages/pwa/package.json`,
+   and `packages/scores/package.json`. Parse each once per run. The bumped
+   package is **direct** if it appears in any of them; report which
+   package owns it (e.g. "direct in pwa"). If it appears only in
+   `pnpm-lock.yaml`, it is **transitive**.
 2. **Level**: parse the title (e.g. `Bump knip from 6.14.1 to 6.14.2`)
    for `from X.Y.Z to A.B.C`. Compare semver fields.
 
