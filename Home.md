@@ -99,6 +99,7 @@ Every file in the repository belongs to a group with a canonical refactor report
 - [MusicControls.ts](refactor-MusicControls.ts)
 - [MusicElement.ts](refactor-MusicElement.ts)
 - [MusicScore.ts](refactor-MusicScore.ts)
+- [pwa-update.ts](refactor-pwa-update.ts)
 
 ### Configuration
 

@@ -1,23 +1,23 @@
-- **Generated:** 2026-06-09 17:55 UTC
-- **Updated:** 2026-06-16
-- **Commit:** 4a9c2d6
+- **Generated:** 2026-06-18 00:29 UTC
+- **Updated:** 2026-06-18 00:29 UTC
+- **Commit:** 17ecc54
 - **Scope:** packages/pwa/src/ts/pwa-update.ts
-- **Target file hash:** 07d8aa1fa2b0c7b5156382c3f732e75b6f3e3b8646f0a10d22984bbf56e53d00
+- **Target file hash:** 03c5334d9be10ed11f1a394d887169d8001e48f3292ccca1f78662dcae30d286
 
 ## Summary
 
 - Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 2
+- Tech Debt: 3
 - Investigations: 0
-- False Positives: 2
+- False Positives: 4
 - Known / Yeah-We-Know: 1
-- Bugs filed: 1
-- Audited: 2026-06-16
-- BT-v2 reclassified: 2026-06-16
+- Bugs filed: TBD
+- Audited: 2026-06-18
+- BT-v2 reclassified: 2026-06-18
 
 ## File-level summary
 
-`packages/pwa/src/ts/pwa-update.ts` (37 lines) implements the PWA update prompt toast.
+`packages/pwa/src/ts/pwa-update.ts` (61 lines) implements the PWA update prompt toast.
 It imports `registerSW` from `virtual:pwa-register` (vite-plugin-pwa) and
 displays a dismissible toast when a new service worker is available.
 
@@ -51,8 +51,8 @@ Low error proneness. The dominant risk categories are:
 
 - **Accessibility:** addressed on `main` by [#518](https://github.com/wainwmr/spem-player/issues/518) — the toast now sets
   `role="alert"` and `aria-live="polite"` (lines 14--15), moves focus to the
-  Refresh button (line 54), and handles `Escape` (lines 35--40). The remaining
-  gap is that these behaviours are not pinned by tests (Tech Debt 2).
+  Refresh button (line 54), and handles `Escape` (lines 35--40). These
+  behaviours are pinned by tests since PR #524.
 - **Defensive coding gaps:** no null guard on `document.body`, no error
   handling for `updateSW` failure.
 - **Test coverage regression:** PR [#503](https://github.com/wainwmr/spem-player/pull/503) deleted `packages/pwa/src/test/pwa.test.ts` (169
@@ -69,11 +69,11 @@ Emotional indicators: none.
 - **Multiple `onNeedRefresh` calls:** guard prevents duplicate toasts
   (`document.querySelector(".pwa-update-toast")`). Tested.
 - **ARIA attributes:** present on `main` — `role="alert"` and
-  `aria-live="polite"` (lines 14--15). Resolved by [#518](https://github.com/wainwmr/spem-player/issues/518); not yet tested.
+  `aria-live="polite"` (lines 14--15). Resolved by [#518](https://github.com/wainwmr/spem-player/issues/518); tested since PR #524.
 - **Focus management:** present on `main` — `refreshBtn.focus()` on appearance
-  (line 54). Resolved by [#518](https://github.com/wainwmr/spem-player/issues/518); not yet tested.
+  (line 54). Resolved by [#518](https://github.com/wainwmr/spem-player/issues/518); tested since PR #524.
 - **`Escape` handler:** present on `main` — `handleKeydown` removes the toast on
-  `Escape` (lines 35--40, 51). Resolved by [#518](https://github.com/wainwmr/spem-player/issues/518); not yet tested.
+  `Escape` (lines 35--40, 51). Resolved by [#518](https://github.com/wainwmr/spem-player/issues/518); tested since PR #524.
 - **`document.body` null risk:** `appendChild` assumes body exists. Safe in
   standard Vite builds (module scripts are deferred) but unguarded.
 - **Toast removed before update confirmation:** `updateSW(true)` is called,
@@ -82,18 +82,21 @@ Emotional indicators: none.
 ## Test coverage
 
 - **File:** `packages/pwa/src/test/pwa-update-toast.test.ts`
-- **Status:** 5 tests pass.
+- **Status:** 9 tests pass. Coverage 100% statements/functions/lines, 75% branch (2026-06-18 hunt); only the line 36 branch (non-Escape keydown) is uncovered.
 - **Coverage:** toast display, refresh action, dismiss action, duplicate
-  prevention, registerSW called.
+  prevention, registerSW called, `role="alert"`/`aria-live` attributes, focus to
+  Refresh, `Escape` dismiss, and Escape-listener cleanup (a11y added in PR #524
+  for #518).
 
 **Must test:**
 
-- Toast has `role="alert"` and `aria-live` attributes.
-- Focus moves to toast on appearance.
-- `Escape` key dismisses toast.
+- None outstanding. The a11y items (role/aria-live, focus, Escape) were pinned by
+  PR #524.
 
 **Should test:**
 
+- Toast is removed after a Refresh click (line 44 `removeToast()` is unpinned; see Tech Debt 2).
+- Non-Escape keydown leaves the toast (line 36 false branch, the only coverage gap; trivial).
 - `updateSW` failure path (toast remains or error state shown).
 - `document.body` null guard behavior.
 - Sequential `onNeedRefresh` calls with different update contents.
@@ -138,27 +141,47 @@ RR-only tech debt; rides along with adjacent work.
 **Recommended fix:** add `if (!document.body) return;` or queue the append
 until DOMContentLoaded.
 
-### 2. Registration-failure and a11y behaviours untested after PR #503
+### 2. Refresh-click toast removal is not pinned by a test
 
-**Location:** `packages/pwa/src/test/pwa-update-toast.test.ts`.
+**Location:** `pwa-update.ts` line 44; `packages/pwa/src/test/pwa-update-toast.test.ts`.
 
-PR #503 deleted `packages/pwa/src/test/pwa.test.ts`, which tested SW registration
-on load, the registration-failure warning, the unsupported-browser no-op, and the
-new-version-waiting log. The current test file mocks `virtual:pwa-register`
-entirely (and `src/test/setup.ts` stubs it globally), so the application's
-graceful degradation is no longer verified — a breaking change in the plugin or
-our config would not be caught. The `role`/`aria-live`/focus/`Escape` behaviours
-added by [#518](https://github.com/wainwmr/spem-player/issues/518) are also unpinned.
+The refresh handler calls `updateSW(true)` then `removeToast()`. The refresh test
+asserts `updateSW(true)` fires but never asserts the toast is gone afterwards, so
+the `removeToast()` on line 44 is unverified. A regression dropping it would pass
+the suite green.
 
-**Classification (BT-v2):** real, not broken (the code works; the safety net is
-thinner). Qualifies under the #484 Maintainable test (Q7, Tests): a fast test of
-the `onRegisterError` path, and of the a11y attributes, pins currently-unverified
-behaviour and names the regression each would catch. **Ticketable tech debt** —
-surfaced for the coherent-unit gate, not filed in this reclassification. **Filed:** [#657](https://github.com/wainwmr/spem-player/issues/657).
+**Classification (BT-v2):** real, not broken (the code works; the assertion is
+missing). It nominally qualifies under the #484 Maintainable test (Q7, Tests),
+but the named regression is largely masked in production: `updateSW(true)` reloads
+the page, so a leaked toast or listener is reachable only in the mocked test, or
+as a momentary pre-reload flash. The fix is one assertion, so this is RR-only tech
+debt that rides along with adjacent work. (Surfaced by the pr-test-analyzer
+reviewer, 2026-06-18 hunt.)
 
-**Recommended fix:** add tests for the `registerSW` error callback
-(`onRegisterError`), that the module does not throw without service-worker
-support, and that the toast carries its a11y attributes and moves focus.
+**Recommended fix:** add `expect(getToast()).toBeNull()` to the refresh-click test.
+
+### 3. Toast uses `role="alert"` with explicit `aria-live="polite"`
+
+**Location:** Lines 14--15.
+
+`role="alert"` carries an implicit `aria-live="assertive"` (WAI-ARIA), so pairing
+it with an explicit `aria-live="polite"` is contradictory in intent. A conformant
+screen reader honours the explicit `polite`, so the toast announces politely,
+which is the sensible behaviour for a non-urgent "Update available" prompt; the
+role and the politeness simply say opposite things.
+
+**Classification (BT-v2):** real, not broken (it announces politely on a
+conformant AT, and the pairing was a deliberate, test-pinned choice in #518/#524).
+This is a clarity improvement, not a defect: `role="status"` carries
+an implicit `aria-live="polite"` and `aria-atomic`, expressing the intent with one
+attribute instead of a contradictory override. The #484 Q6/Q7 benefit is
+marginal, so RR-only. Not a harm-floor item. (Surfaced by the type-design
+reviewer, 2026-06-18 hunt.)
+
+**Recommended fix:** replace `role="alert"` plus explicit `aria-live="polite"`
+with `role="status"`, updating the a11y test to match. Worth doing only if the
+toast is next touched, or if the cross-AT announcement-priority risk is judged
+user-facing.
 
 ## Investigations
 
@@ -171,6 +194,21 @@ None identified.
    real defect.
 2. **Missing `onOfflineReady` callback.** Not required by current design; no
    "offline ready" toast is specified. Not a real defect.
+3. **PWA-update test coverage allegedly missing ([#657](https://github.com/wainwmr/spem-player/issues/657)).**
+   Filed 2026-06-17 from this report's pre-#524 snapshot; closed 2026-06-18 (not
+   planned). False Positive by decay: the #518 a11y behaviours were pinned by PR
+   #524 (the same PR that added them), and the "graceful-degradation" coverage
+   #503 removed had tested `index.ts`'s hand-rolled
+   `navigator.serviceWorker.register`, which #503 replaced with vite-plugin-pwa's
+   `registerSW` (no app-level `onRegisterError` remains to pin).
+4. **Type and cast cluster (2026-06-18 hunt).** The two `querySelector(...) as
+   HTMLButtonElement` casts are safe by construction (the buttons are written into
+   `innerHTML` two lines above and are always present); the `window as typeof
+   window & { __pwaShowUpdateToast?: ... }` augmentation is the standard
+   typed-window pattern with no `any` leakage; and the module-level
+   `import ... from "virtual:pwa-register"` (anti-pattern W02) is the intended
+   vite-plugin-pwa usage, the Vitest-on-Windows hazard already mitigated by the
+   global stub in `src/test/setup.ts` (#530/#540). None is a real defect.
 
 ## Known / Yeah-We-Know
 
