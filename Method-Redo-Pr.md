@@ -50,6 +50,8 @@ The first gives metadata and `reviewDecision`. The next two give general and
 inline review comments — read both; watch for irony, Mark sometimes states
 the opposite to make a point. The diff shows what the PR changed.
 
+**Also read the ticket, not just the PR.** The PR's comment thread is not the ticket's. The current specification lives in the ticket body, and any **re-specification** — for example a spec revised mid-PR after Mark's feedback — is posted as a comment **on the ticket**, not on the PR. Take the ticket number from the branch (`andrew/<NNN>-…`) or the PR's `Fixes #NNN`, and read the ticket body and **all** its comments (`gh issue view <NNN> --repo wainwmr/spem-player --json body,comments`) so you rework against the latest spec, not a stale one.
+
 Mark asks for rework either through a `CHANGES_REQUESTED` review or through a
 comment; treat either as a request for changes. If the PR state is `MERGED`,
 stop — this is the wrong method.
