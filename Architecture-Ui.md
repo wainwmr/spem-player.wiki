@@ -124,4 +124,4 @@ The toast is injected directly into `document.body`. It is not a custom element 
 - **Feedback modal mobile layout** — `#feedback-modal` uses `position: absolute; max-width: 80%; left: 10%` with no narrow-viewport media query. The flex footer overflows on ~375 px screens. See [#513](https://github.com/wainwmr/spem-player/issues/513).
 - **Duplicate BMC script** — the Buy Me a Coffee button script is loaded in both the help panel and the feedback modal. Second execution may not be idempotent.
 - **Missing `<main>` landmark** — affects screen reader navigation.
-- **PWA toast unstyled** — the `.pwa-update-toast` element has no SCSS rules; it relies on browser-default styling unless inline styles are added.
+- **PWA toast styling** — the `.pwa-update-toast` element is styled in `style.scss` (`position: fixed` bottom-right, `z-index: 1000`, themed via CSS custom properties). The earlier "unstyled" note was stale, corrected on 2026-06-18.
