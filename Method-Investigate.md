@@ -54,13 +54,13 @@ in a code commit.
    DOM lifecycle constraints, and cross-cutting implications that may affect
    how you design the probe or interpret the evidence.
 
-   If the source is a build script (`build/*`) or test file (`src/test/*`)
+   If the source is a build script (`packages/scores/build/*`) or test file (`packages/pwa/src/test/*`)
    and no architecture page is listed, skip this step.
 
 5. **Gather evidence.** Run the trace the prompt asks for:
    - Grep or read the source file at the stated location.
    - Run existing tests if they exercise the relevant path
-     (`pnpm exec vitest run src/test/<file>` — no workspace lock needed).
+     (`pnpm --filter @spem/pwa exec vitest run src/test/<file>` — no workspace lock needed).
 
    - Check git log if history context is needed.
 
@@ -72,7 +72,7 @@ in a code commit.
    Assemble the finding context from the evidence gathered in step 5:
 
    - **Target file** — from the item's `Source` field
-     (e.g. `src/ts/MusicScore.ts:136`).
+     (e.g. `packages/pwa/src/ts/MusicScore.ts:136`).
 
    - **Finding summary** — one-paragraph description of the suspected problem
      and the fix shape if known.

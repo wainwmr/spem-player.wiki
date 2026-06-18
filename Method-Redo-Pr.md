@@ -147,7 +147,7 @@ python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "5 Prepa
 #### 6b. Tight-loop test
 
 ```console
-pnpm exec vitest run <changed-file>
+pnpm --filter @spem/pwa exec vitest run <changed-file relative to packages/pwa>
 ```
 
 Iterate on the affected test file(s) until green.

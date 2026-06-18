@@ -21,7 +21,7 @@ classification: do not stop at a verdict without executing its outcome. (ARCH
 The caller supplies, in prose:
 
 - **Target file path** — repo-tracked file the finding concerns
-  (e.g. `src/ts/MusicCanvas.ts:574`).
+  (e.g. `packages/pwa/src/ts/MusicCanvas.ts:574`).
 
 - **Finding summary** — one-paragraph description of the suspected problem
   and proposed fix shape if known.
@@ -33,7 +33,7 @@ The caller supplies, in prose:
 
 ### Step 1: Identify the target's refactor report
 
-For target file `src/ts/X.ts`, the rr lives at `wiki/refactor-X.ts.md`.
+For target file `packages/pwa/src/ts/X.ts`, the rr lives at `wiki/refactor-X.ts.md`.
 For grouped reports, consult `wiki/Architecture.md`'s file→treatment mapping.
 
 If no rr exists:
@@ -315,11 +315,11 @@ isitabug(<target>): <outcome> — <pointer to artifact>
 
 Examples:
 
-- `isitabug(src/ts/MusicCanvas.ts:574): nothing-matched — rr refactor item 13`
+- `isitabug(packages/pwa/src/ts/MusicCanvas.ts:574): nothing-matched — rr refactor item 13`
 - `isitabug(build/buildScores.mjs): modify-rr — added Refactor item 10`
-- `isitabug(src/ts/MusicScore.ts:136): new-ticket — filed #412`
-- `isitabug(src/ts/MusicCanvas.ts:574): comment-existing — added evidence to #316`
-- `isitabug(src/ts/MusicCanvas.ts:574): defer — filed WB #NNN (Spem/check)`
-- `isitabug(src/ts/MusicScore.ts:136): yeahweknow — recorded in rr Known / Yeah-We-Know section`
+- `isitabug(packages/pwa/src/ts/MusicScore.ts:136): new-ticket — filed #412`
+- `isitabug(packages/pwa/src/ts/MusicCanvas.ts:574): comment-existing — added evidence to #316`
+- `isitabug(packages/pwa/src/ts/MusicCanvas.ts:574): defer — filed WB #NNN (Spem/check)`
+- `isitabug(packages/pwa/src/ts/MusicScore.ts:136): yeahweknow — recorded in rr Known / Yeah-We-Know section`
 
 The caller records this line as the finding's Resolution.

@@ -235,11 +235,11 @@ python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "4 UI si
 
 ### 6. Finalise the branch and hand off to the conflict gate
 
-**Version bump.** If this PR carries user-facing changes, bump `package.json` so
+**Version bump.** If this PR carries user-facing changes, bump `packages/pwa/package.json` so
 the build artifacts and the PR carry the right version. The bump is **once per PR
 and idempotent** — it must not re-bump on a `redo-pr` re-run:
 
-1. Compare the branch's `package.json` version with `origin/main`'s. If they
+1. Compare the branch's `packages/pwa/package.json` version with `origin/main`'s. If they
    already differ, a previous publish bumped it — do nothing; go to **Confirm
    the tip**.
 
@@ -251,7 +251,7 @@ and idempotent** — it must not re-bump on a `redo-pr` re-run:
    - only internal commits (`build:` / `ci:` / `docs:` / `refactor:` / `test:`)
      → no bump; go to **Confirm the tip**.
 
-3. Edit `package.json` and commit it on its own: `chore: bump version to X.Y.Z`.
+3. Edit `packages/pwa/package.json` and commit it on its own: `chore: bump version to X.Y.Z`.
    The fix is already committed by `work` / `redo-pr`; this is a separate,
    reviewable commit — do not amend the existing one.
 

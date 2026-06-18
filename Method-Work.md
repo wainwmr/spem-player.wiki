@@ -278,7 +278,7 @@ does not expand (#548) — pass the test file paths explicitly to
 were added (browser binaries must be installed).
 
 If `pnpm run ci` fails on pre-existing formatting in unrelated files
-(rare), verify the production build with `pnpm exec vite build`; do not
+(rare), verify the production build with `pnpm --filter @spem/pwa exec vite build`; do not
 reformat unrelated files. If `origin/main` has moved since step 6,
 rebase onto it now and rerun `pnpm run ci`.
 

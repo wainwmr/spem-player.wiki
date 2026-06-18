@@ -27,7 +27,7 @@ a. GitHub Project board — open tickets related to target
 python scripts/board_check.py
 ```
 
-b. `src/test/` — existing test files and their coverage status
+b. `packages/pwa/src/test/` / `packages/scores/test/` — existing test files and their coverage status
 
 c. Workbench — open Spem items for this target. Treat each as a pre-identified attack vector; carry them forward to the analyse step alongside any unmapped markers.
 

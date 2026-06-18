@@ -117,13 +117,13 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-3-analyse --from-st
 ### 6. Coverage run (per-file AND risk >= medium)
 
 ```console
-pnpm exec vitest run --coverage
+pnpm --filter @spem/pwa exec vitest run --coverage
 ```
 
 Or targeted:
 
 ```console
-pnpm exec vitest run --coverage src/test/<file>.test.ts
+pnpm --filter @spem/pwa exec vitest run --coverage src/test/<file>.test.ts
 ```
 
 Report coverage percentages and untested branches. Categorise gaps:
