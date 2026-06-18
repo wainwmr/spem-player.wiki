@@ -140,6 +140,8 @@ call `isitabug` (`tests-local/method-isitabug.md`) rather than ad-hoc
 decide. Local-only findings go through `fixnow`
 (`tests-local/method-fixnow.md`). Record the outcome line before proceeding.
 
+**No proactive RR-fold here (deliberate, Item #620).** Unlike `work` step 10a.5 and `specify`, `redo-pr` does not sweep the refactor report for adjacent tech-debt to fold: scope is frozen on an in-review PR — Mark is reviewing a specific diff, and widening it mid-review invalidates his review. The reactive `isitabug` above stays, for genuinely-new adjacent spots. The asymmetry with `work`/`specify` is intended; do not "fix" it back into scope creep.
+
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "5 Prepare branch" --to-step "6a Implement"
 ```

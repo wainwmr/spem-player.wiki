@@ -225,6 +225,8 @@ coverage changes, new sections — into the post-merge Workbench item for this
 ticket ("Post-merge: update docs for #NNN"). Find or create that item; there is
 one per ticket, never a duplicate.
 
+If this branch **folded** in any RR tech-debt items (RR-fold, Item #620 — named in the ticket's Recommended fix and committed as `refactor:`), include in the same post-merge item: flip each folded item to **Resolved** in its refactor report (cite the merge commit) and move it out of the active tech-debt section. This is the only place the fold reaches the report; `specify`/`work` deliberately leave it unedited pre-merge. Applied post-merge with the rest of this item — never here.
+
 Do not edit the wiki here. Refactor reports and architecture pages describe the
 released state; the update is applied after the PR merges, by the
 project-startup Workbench review.

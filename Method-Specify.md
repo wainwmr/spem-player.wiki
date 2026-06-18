@@ -143,6 +143,7 @@ python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "1 Verif
 ### 3. Read prior investigation and source code
 
 - For every file the ticket touches, consult [File Mappings](File-Mappings) to find the group's refactor report, then read that report first. The refactor report is the canonical prior investigation. Do not re-discover what is already documented.
+- **Fold candidates (RR-fold Pass 1).** From that report, also note its open tech-debt (Refactor) items for the files the ticket will touch — not False Positives or YeahWeKnows. These are candidates to **fold** into this ticket, so adjacent tech debt rides along with the fix (`doc/CONTRIBUTING.md` Principles: tech debt "rides along with adjacent real work"). You decide each at step 7 with Bob via the fold rule there, and record folds at step 8.
 - After reading refactor reports, check `wiki/Architecture.md` for architecture pages relevant to the ticket's Area. If an architecture page exists for the Area, read it before proceeding with source code analysis. Architecture pages contain cross-cutting knowledge that refactor reports do not cover.
 - Then read the ticket, any existing comments, and the relevant source files. Do not skim; read enough to understand the context:
   - For **application areas** (UI, Score, Canvas, Controls, Lily, Config): understand data structures, control flow, and rendering behaviour.
@@ -215,6 +216,7 @@ Bob gives recommendations on:
 - Whether the recommended fix is the minimal change.
 - Whether the Difficulty rating matches the test and implementation effort.
 - If an open PR overlap was found in Step 1, whether the tickets should be bundled or sequenced.
+- **RR-fold:** for each fold candidate from step 3, whether it folds into this ticket (rides along) or defers — via the fold rule below.
 
 The agent translates Bob's recommendations into concrete actions mapped to subsequent steps:
 
@@ -224,6 +226,9 @@ The agent translates Bob's recommendations into concrete actions mapped to subse
 - Scope assessment → whether to expand, shrink, or split scope (feeds Step 8: write specification).
 - Minimal change → whether the recommended fix should be simplified (feeds Step 8: write specification).
 - Bundling/sequencing → whether this ticket should wait for or include another (feeds Step 8: Dependencies section).
+- RR-fold decisions → which candidates fold (into the Recommended fix and Test plan) and which defer with a one-line why (feeds Step 8).
+
+**The fold rule (RR-fold, Item #620).** A candidate folds when it is **adjacent** to the change: it lies in the smallest enclosing unit a reviewer would read as one coherent change — the function/method for structured source; the contiguous block or keyed subtree for a flat config/data file; the whole file only when it is small and single-purpose. At specify, judge against the code the Recommended fix will touch; this excludes an unrelated function elsewhere in a big source file. Adjacent → fold; else defer (it stays in the refactor report; if it independently merits its own ticket, that is a separate `isitabug` call). One criterion only — no "cheap" test and no cap: the report already made the size/pattern judgment, and the ambient "report scope creep" principle covers the rest. The #484 categories gate a tech-debt *ticket*, never a fold — gating folds on #484 would re-suppress RR-only tech debt (which clears no #484 category), the very thing the fold exists to move. A folded item is RGR'd like any change at `work` step 10a.5 (specify only plans it); a fold whose test then fails is not an automatic back-out — RR items are defect-candidates, so investigate (the refactor is wrong, or it exposed a genuine defect → `isitabug`).
 
 The agent verifies that every topic Bob advised on has a corresponding concrete action, records the mapping in the handover document under `## Step 7 — Consult Bob`, and then proceeds with Step 8.
 
@@ -262,6 +267,10 @@ Use the template matched to the ticket's type and Difficulty:
 3. If unsure, default to the more detailed template (M/L or Architectural) rather than the concise one.
 
 If the issue was created via a GitHub issue form, the body may already contain Description, Steps to Reproduce, Expected result, Actual result, or Current context. Do not duplicate these sections. Verify them against the source code, correct any stale references, and integrate them into the specification. Write only the sections the template requires that are not already present.
+
+#### Fold-through (RR-fold Pass 1)
+
+Write each candidate folded at step 7 into the **Recommended fix** and **Test plan** as part of this ticket's scope, and give each deferred candidate a one-line why. Naming the folded items in the ticket is the record that matters: it is what a later bug-hunt's `isitabug` dedups against, so the item is not re-flagged while the fold is in flight. Do **not** edit the refactor report here — `specify` holds no lock and touches no shared tree, and the report describes `main`; the folded items are flipped to Resolved in the report **post-merge** by `publish` step 5. If the folds materially grow the ticket's scope, re-assess **Difficulty** now (it was set at step 6, before the folds were decided). If there are no adjacent candidates, record `fold: none` and move on.
 
 #### Posting a fresh specification
 

@@ -242,6 +242,16 @@ loop is the point. Checkpoint only once the affected tests pass:
 python ~/.local/bin/lock.py update <AGENT> --method work --from-step "9 Write fix" --to-step "10a Tight test"
 ```
 
+#### 10a.5 Fold-review (RR-fold Pass 2)
+
+With the ticket's own tests green, review the **actual diff** (`git diff origin/main...HEAD` plus any uncommitted change) for RR-fold opportunities — adjacency is only now judgeable against real hunks, which often go wider than `specify` anticipated. For each open tech-debt (Refactor) item in the refactor report(s) of the changed files, apply the **fold rule** (`method-specify` step 7); here the enclosing unit is the actual diff hunks plus the function/block they sit in. Fold the adjacent ones; leave the rest.
+
+Each fold is RGR'd on the fast 10a loop and committed at **step 12** as its own `refactor:` commit — the single 10b/10c pass below then absorbs the ticket plus all folds, with no extra full-suite runs. A fold whose test fails is not an automatic back-out: RR items are defect-candidates, so investigate (the refactor is wrong, or it exposed a genuine defect → `isitabug`). Record the folds on the ticket; the refactor report is flipped to Resolved **post-merge** by `publish` step 5, never here (work holds no lock and edits no shared tree). With no adjacent RR tech-debt, record `fold: none`. The reactive `isitabug` at step 9 still covers genuinely-new spots.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method work --from-step "10a Tight test" --to-step "10a.5 Fold-review"
+```
+
 #### 10b. Full unit tests
 
 ```console
@@ -251,7 +261,7 @@ pnpm test:unit
 Catches unit-test regressions outside the affected file. Fast (~10–30s).
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method work --from-step "10a Tight test" --to-step "10b Full unit"
+python ~/.local/bin/lock.py update <AGENT> --method work --from-step "10a.5 Fold-review" --to-step "10b Full unit"
 ```
 
 #### 10c. Full CI gate
