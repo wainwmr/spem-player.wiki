@@ -1341,8 +1341,12 @@ resolving them — the conflict gate (`publish` step 7) detects this per candida
 **Queue depth:** Mark merges PRs singly, and while the first is CI-green and just
 approved, every later PR must be rebased and re-run through CI before it merges —
 slow, tolerable at two in Review, too slow at three or more, so a soft Review WIP
-limit caps the queue. Park on either trigger: a conflict, or a Review queue
-already at its limit (work mode only).
+limit caps the queue. A third, non-review concern also parks: **CI rebuild cost**
+— an `expensive` PR (one that busts the SVG cache, forcing a full LilyPond
+re-render of every score) is held to one in Review at a time so expensive merges
+never stack. Park on any of three triggers: a conflict, a Review queue already at
+its limit, or an `expensive` candidate when an `expensive` PR is already in Review
+(the last two work mode only).
 
 #### Evolution
 
@@ -1365,7 +1369,7 @@ trigger.
 #### Routing mechanism
 
 `publish` step 7 runs `git merge-tree --write-tree --merge-base origin/main`
-between the candidate branch and each open Review PR. Two outcomes:
+between the candidate branch and each open Review PR. The step-7 gates run cheapest-first — WIP-limit, then `expensive`, then this conflict gate — routing to one of:
 
 - **Conflict.** `publish-park` continues: push to **fork only** (not
   origin, so Mark never sees the branch), set the `parked` label on the
@@ -1376,6 +1380,10 @@ between the candidate branch and each open Review PR. Two outcomes:
 - **No conflict, Review at the soft WIP limit (work mode only).**
   `publish-park` continues the same way, with the park item titled
   `PR ready: <branch> (#NNN) — Review WIP limit reached (<count> >= <limit>)`.
+
+- **`expensive`, with an `expensive` PR already in Review (work mode only).**
+  `publish-park` continues, the park item titled
+  `PR ready: <branch> (#NNN) — expensive batching: an expensive PR is already in Review`.
 
 - **No conflict, below the limit (or no limit).** `publish-merge` continues:
   push to origin, open or update the PR, move the ticket to Review.
@@ -1391,7 +1399,9 @@ Three signals capture the parked state:
 Parking is not on a timer, and unparking has two modes. **Automatic** when the park-sweep is
 enabled (`~/.tele-sweep-on`; see § Background components and Item #444):
 Argus detects Review dropping below the WIP limit and TELE unparks the
-oldest candidate, one PR at a time, until the queue is full. **Manual**
+oldest **non-expensive** candidate first (falling back to the oldest `expensive`
+one only when no non-expensive parked work remains), one PR at a time, until the
+queue is full. **Manual**
 otherwise (and the default when the sweep is off): Mark
 merging PRs in the Review queue is a **cue**, not a trigger: project-startup's
 `boot-data` gather reports new merges to main since the agent was last here,
