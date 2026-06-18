@@ -45,7 +45,7 @@ subcommands, or imported by other scripts. All scripts have pytest coverage in
 - `scripts/board_stats.py` — Print verified board stats.
 - `scripts/boot_check.py` — Session startup validation.
 - `scripts/boot_data.py` — Project-startup gather for `op.py boot-data`.
-- `scripts/branch_tidy.py` — Tidy stale branches by cross-referencing PRs.
+- `scripts/branch_tidy_helper.py` — Tidy stale branches by cross-referencing PRs.
 - `scripts/bughunt_list.py` — Bug-hunt list gadget (`op.py bughunt`).
 - `scripts/check_encoding.py` — Scan `scripts/*.py` for missing `encoding=` on
   `subprocess.run` calls.
@@ -64,7 +64,7 @@ subcommands, or imported by other scripts. All scripts have pytest coverage in
 - `scripts/retrofit_summary.py` — Retrofit `## Summary` blocks into group
   refactor reports.
 - `scripts/set_categories.py` — Set the Category field on open board tickets.
-- `scripts/ticket.py` — Create board tickets.
+- `scripts/ticket_helper.py` — Create board tickets.
 - `scripts/update_bughunt_stats.py` — Update a single `bughunt-stats.json`
   entry.
 - `scripts/update_wiki.py` — Sync method files to the wiki repository.
