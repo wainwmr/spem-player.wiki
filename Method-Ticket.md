@@ -93,10 +93,15 @@ Run `scripts/ticket.py` with the approved title and body.
   specified). `specify` transitions it to `.WS1`; see
   `tests-local/spec-wait-states.md`.
 
-- If step 1 identified a specific affected source file, pass `--target <file>`.
-  The script will check `bughunt-list.json` and bail if another agent is
-  actively hunting that file — preventing duplicate tickets. If it bails, wait
-  for the hunt to finish before filing.
+- If step 1 identified a specific affected source file, pass `--target <file>`
+  **together with `--agent <AGENT>`** (your own agent identifier). The script
+  checks `bughunt-list.json` and bails if a **different** agent is actively
+  hunting that file (preventing duplicate tickets), but allows your own hunt's
+  filing when `--agent` matches the hunting agent. **Always pass `--agent`
+  alongside `--target`** — without it the guard cannot tell the hunt is yours
+  and bails (the recurring #415 trap; `$SPEM_AGENT` is not a reliable fallback).
+  If it bails on another agent's hunt, wait for that hunt to finish before
+  filing.
 
 Example (minimal):
 
