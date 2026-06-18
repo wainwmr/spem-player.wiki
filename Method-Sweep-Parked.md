@@ -39,7 +39,7 @@ output, and chains `publish` on success.
 python ~/.local/bin/lock.py update <AGENT> --method sweep-parked --step "1 Pre-flight"
 ```
 
-### 2. Verify Review is empty
+### 2. Verify Review is below the WIP limit
 
 Run the helper in report-only mode:
 
@@ -54,7 +54,7 @@ is already at the WIP limit, or nothing is parked to sweep. If it reports
 unparks the last parked ticket, so there is nothing to do here.)
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method sweep-parked --from-step "1 Pre-flight" --to-step "2 Verify Review is empty"
+python ~/.local/bin/lock.py update <AGENT> --method sweep-parked --from-step "1 Pre-flight" --to-step "2 Verify Review is below the WIP limit"
 ```
 
 ### 3. Claim and rebase one candidate
@@ -75,7 +75,7 @@ python scripts/sweep_parked.py
 Exit codes:
 
 - `0` with `"action": "rebased"` — the branch is current; proceed to step 4.
-- `0` with `"action": "bail"` — no candidate or Review not empty; release the
+- `0` with `"action": "bail"` — no candidate or Review at the WIP limit; release the
   lock and bail.
 
 - `1` with `"action": "stopped"` — the rebase conflicted; the script has
@@ -92,7 +92,7 @@ python ~/.local/bin/lock.py release
 ```
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method sweep-parked --from-step "2 Verify Review is empty" --to-step "3 Rebase candidate"
+python ~/.local/bin/lock.py update <AGENT> --method sweep-parked --from-step "2 Verify Review is below the WIP limit" --to-step "3 Rebase candidate"
 ```
 
 ### 4. Publish
@@ -114,7 +114,7 @@ python ~/.local/bin/lock.py update <AGENT> --method sweep-parked --from-step "3 
 
 Summarise to the user:
 
-- Whether Review was empty.
+- Whether Review was below the WIP limit.
 - Which parked ticket was selected.
 - Rebase outcome (clean or `stop!` added).
 - `publish` outcome (PR opened, parked again, or handed off to Vera).
