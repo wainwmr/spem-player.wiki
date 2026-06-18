@@ -334,6 +334,18 @@ For each finding with status `open`, one at a time, labelled NNN-NN:
 
      Record the outcome line as the finding's Resolution.
 
+     **Coverage gap this diff introduced (address now, always RGR).** If
+     Bob said **address now** and the finding is a missing or removed test
+     for behaviour this diff changed or added, proceed to step 5 (RGR) and
+     write the test in-gate, whatever `isitabug` returned, overriding the
+     skip rule below. A missing test classifies as `modify-rr` (no
+     user-facing impact), but a diff must not ship reducing coverage of the
+     code it touches, so deferring it to the refactor report is the wrong
+     outcome. (For a pure coverage gap, the 5a test pins the now-correct
+     behaviour and passes on first run; the value is the regression it
+     catches later. A pre-existing gap the diff merely exposed still takes
+     `modify-rr` and skips RGR.)
+
      If the outcome is `nothing-matched`, `comment-existing`,
      `modify-rr`, `update-doc`, `file-meta`, or `defer` — skip step 5
      (RGR).

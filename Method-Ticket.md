@@ -73,7 +73,23 @@ python scripts/ticket.py "Title" --body-file temp/ticket-body.md
 
 ### Step 5: Duplicate scan
 
-For **bug** tickets, scan open board items (status not Done), matching on file name, function name, and symptom keywords. Threshold is conservative; a shared file name alone is not enough.
+This is the single authoritative duplicate scan for all ticket-creation paths
+(including `method-bug-hunt-5-ticket.md`). Run it once here; do not duplicate it
+elsewhere.
+
+For **bug** and **tooling bug** tickets:
+
+1. Search open board items via Perseus
+   (`python scripts/op.py --agent <AGENT> perseus board-items`), matching on file
+   name, function name, and symptom keywords.
+
+2. Search all issues (open and closed) via:
+
+   ```console
+   gh issue list --repo wainwmr/spem-player --state all --search "<file> <keyterms>"
+   ```
+
+   Threshold is conservative; a shared file name alone is not enough.
 
 - If an obvious duplicate is found, report it to the user and ask whether to add a comment to the existing ticket instead. Stop.
 - If no duplicate is found, proceed.
