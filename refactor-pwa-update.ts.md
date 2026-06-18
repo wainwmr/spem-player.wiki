@@ -11,7 +11,7 @@
 - Investigations: 0
 - False Positives: 4
 - Known / Yeah-We-Know: 1
-- Bugs filed: TBD
+- Bugs filed: 0
 - Audited: 2026-06-18
 - BT-v2 reclassified: 2026-06-18
 
