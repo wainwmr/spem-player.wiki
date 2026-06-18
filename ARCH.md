@@ -115,7 +115,7 @@ executing a wrong interlocking change. Reserve it for coordinated multi-file or
 migration-scale plans, not routine work (an unneeded gate is waste). It
 generalises the Vera gate from code to plans.
 
-### A dispatch is an artifact; the executor sharpens it before running
+### Craft the dispatch; sharpen it before running
 
 The quality of dispatched work is bounded by the quality of its brief. A vague
 prompt yields shallow, error-prone output whatever the executor's skill, because

@@ -30,7 +30,7 @@ Each stated once; the section a coordinator reaches for. (Learned from real fail
 
 ## Constructing a dispatch
 
-The brief bounds the work (`ARCH.md` § A dispatch is an artifact). One worth
+The brief bounds the work (`ARCH.md` § Craft the dispatch). One worth
 relaying carries, in order:
 
 - **Mission** in one line, then the **anchor**: a single worked example, fixed
@@ -52,7 +52,7 @@ missing map, fence the scope, then run the improved version and hand back as
 specified. It makes the improve-then-execute pass explicit, so a bare "make this
 prompt better" is never misread as improve-only. The executor reading the brief
 cold is the fresh pair of eyes its author cannot be; sharpening first is cheap
-insurance (`ARCH.md` § A dispatch is an artifact).
+insurance (`ARCH.md` § Craft the dispatch).
 
 ## Instruments
 
