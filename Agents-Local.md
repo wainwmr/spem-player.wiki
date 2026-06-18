@@ -903,6 +903,10 @@ When a method explicitly instructs the agent to call another method, the agent p
 
 The only pauses are those built into the methods themselves (for example, publish step 4 UI sign-off waiting for the user to reply "sign off").
 
+### Receiving a dispatch: the `sharpen-then-run` token
+
+When a dispatch you receive ends with the token `sharpen-then-run`, first **improve the brief**, then **execute the improved version**. It is improve-**and**-execute, never improve-only. The improve pass: tighten the commands, add any map the brief is missing (old-to-new, in or out of scope, already-done), and fence the scope; you are the fresh pair of eyes the brief's author could not be. Then run the sharpened version and hand back as the brief specifies. Rationale in `ARCH.md` § Craft the dispatch; the coordinator's send-side definition is `tests-local/method-coordinate.md` § Constructing a dispatch.
+
 ### Evaluating Mark's Feedback
 
 Mark's review comments and `CHANGES_REQUESTED` decisions are hypotheses to
