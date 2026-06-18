@@ -1975,7 +1975,9 @@ linked section.
   (see § Session continuity).
 - **On:** the coordinator launches it as a background task (`--interval N`).
 - **Off / lifecycle:** no clean stop command; find it by command line (it writes
-  no pid file) and kill it. It survives compaction and is **not** self-managed,
+  no pid file) and kill it. It runs as a
+  **parent + worker pair**, so two `agent_context_poll` PIDs is ONE instance, not a
+  duplicate; kill the parent (the worker follows), never dedup on PID count. It survives compaction and is **not** self-managed,
   so it must be stopped explicitly at session end, or it lingers into the next
   session. A left-over poller from a closed VS Code window is the recurring
   symptom.
