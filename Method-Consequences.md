@@ -25,6 +25,7 @@ not a count of structural categories. Examples:
 - "Dependabot bumped 4 packages — `pnpm install` needed. Mark merged 14
   of our PRs with terse approvals plus one direct gitignore tweak. No
   new features."
+
 - "Quiet day: 2 doc fixes merged. Nothing notable; nothing needs running."
 
 Then the body, in order:
@@ -32,15 +33,20 @@ Then the body, in order:
 1. **Actions taken** — what the agent has already done or is doing right
    now (e.g. "pnpm install running in background"). Includes labels so the
    user can reference them later.
+
 2. **Suggested actions** — things worth doing that need user confirmation
    or attention. Each gets a label and a one-or-two-sentence reason.
+
 3. **Other notable** — items the agent has noted but does not recommend
    action on. Brief. With labels in case the user wants to look closer.
+
 4. **Mark activity** — leads with **when Mark was last on the system**
    (e.g. "last seen 14 min ago — reviewing PR #370"). Then any non-routine
    comments. "All good" approvals filtered.
+
 5. **Routine** — fix/refactor/chore PRs and clean dependabot bumps. One
    line, grouped.
+
 6. **Closing question** — "Which of the suggested actions to do now,
    and which to file as items?"
 
@@ -108,7 +114,7 @@ python ~/.local/bin/lock.py update <AGENT> --method consequences --step "1 Pre-f
 
 Two passes are needed for complete coverage.
 
-**PR merges (all PRs that landed).**
+#### PR merges (all PRs that landed)
 
 ```console
 git log --merges --format='%h%x09%s' seen..origin/main
@@ -139,7 +145,7 @@ git diff --name-only <merge>^1 <merge>
 `git show --name-only` returns the **combined diff** for merge commits,
 which is empty for clean merges — do not use it here.
 
-**Direct commits on the main line.**
+#### Direct commits on the main line
 
 ```console
 git log --first-parent --no-merges --format='%h%x09%an%x09%s' seen..origin/main
@@ -190,7 +196,7 @@ appears in the Spem repo, so it is not a rule.
 Direct commits (from step 2b) are always treated as notable at minimum,
 regardless of file changes — they bypassed our PR review.
 
-**Dependency-bump depth and level.**
+#### Dependency-bump depth and level
 
 For each `[deps]` / `Bump` PR, look at WHAT bumped and HOW:
 
@@ -200,6 +206,7 @@ For each `[deps]` / `Bump` PR, look at WHAT bumped and HOW:
    package is **direct** if it appears in any of them; report which
    package owns it (e.g. "direct in pwa"). If it appears only in
    `pnpm-lock.yaml`, it is **transitive**.
+
 2. **Level**: parse the title (e.g. `Bump knip from 6.14.1 to 6.14.2`)
    for `from X.Y.Z to A.B.C`. Compare semver fields.
 
@@ -207,6 +214,7 @@ Treatment:
 
 - **Transitive (any level)** OR **direct patch** (Z change only) →
   list the package name only, no version numbers. Boring.
+
 - **Direct minor or major** (Y or X change) → investigate:
   a) find the package documentation,
   b) read the release notes for the range bumped,
@@ -218,7 +226,7 @@ Treatment:
 A user signal `--no-deps-investigate` skips step (a)–(d) on long runs
 when the user just wants the routine pass.
 
-**Archidoc drift.**
+#### Archidoc drift
 
 Run the archidoc freshness drift check once — it reads each page's freshness
 contract and diffs its cited paths since that page's `Verified against` SHA:
@@ -241,7 +249,7 @@ python ~/.local/bin/lock.py update <AGENT> --method consequences --from-step "2 
 
 Currently one auto-action: `pnpm install`.
 
-**Pre-flight: detect orphan processes.**
+#### Pre-flight: detect orphan processes
 
 On Windows, `pnpm install` fails with `EBUSY` when another process holds
 files inside `node_modules/` open. The usual culprits are stuck
@@ -368,12 +376,15 @@ Notes on building the report:
 - The narrative summary is the headline. Synthesise it from the data:
   who merged what (us, Mark, Dependabot), whether there are any new
   features, what needs action.
+
 - **Investigate before recommending**: for each candidate-notable
   item, look at the diff and decide whether it implies an action.
   If yes → Suggested actions, with a concrete recommendation.
   If no → Other notable, with a one-line reason.
+
 - Routine: dependabot bumps not in Suggested follow step 3a's
   name-only compression; our PRs group by number.
+
 - The closing question is only printed if there are entries in
   Suggested actions.
 

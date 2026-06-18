@@ -31,8 +31,11 @@ intact, and move on.
 
 File **every** ticketable finding, with no approval pause and no volume
 threshold; `method-ticket.md` has no approval gate for this delegated flow, so do
-not add a per-finding or per-batch gate. A large batch to triage is acceptable;
-the de-dup gate (b) is the only safeguard. The filing set is:
+not add a per-finding or per-batch gate. A large batch to triage is acceptable.
+The single authoritative duplicate scan lives in `method-ticket.md` Step 5; do
+not run a separate scan here.
+
+The filing set is:
 
 - every confirmed **bug** and **tooling bug**; and
 - every **ticketable tech-debt** finding (the `method-bug-hunt-4-classify.md`
@@ -49,26 +52,13 @@ ticketable tech-debt finding, confirm it clears the #484 bar
 analyse step's classification. If the finding meets none of these, stop: it
 stays in the refactor report, not a ticket.
 
-b. **De-dup gate (the one safeguard).** Before drafting, search open and closed
-issues for a real match:
-
-```console
-gh issue list --repo wainwmr/spem-player --state all --search "<file> <keyterms>"
-```
-
-A real match is the same file plus the same root cause or fix shape. On a real
-match, **skip** this finding and record `already #NNN` against it in the step 2
-Tickets log instead of filing. If it is not a match but an open ticket would
-gain from the new evidence, comment on it (g) rather than file a duplicate. No
-match: proceed.
-
-c. **Coherent-unit bundling gate.** Qualifying under `doc/CONTRIBUTING.md §
+b. **Coherent-unit bundling gate.** Qualifying under `doc/CONTRIBUTING.md §
 Principles` is per finding, but tracking is per coherent unit of work. Before
 drafting specifications, group confirmed findings in the same area that
 share a root cause and fix shape into one ticket, not several. De-duplicate
 against open tickets and Workbench items first. See ARCH § Design Principles: "Qualify per finding; one tracker per coherent unit".
 
-d. **Draft specification** using the 11-section template:
+c. **Draft specification** using the 11-section template:
 
 1. Title (≤ 12 words, verb-first) — for a **bug**, the user-facing symptom; for a
    **tooling bug**, the developer-perceptible breakage (broken build / test / CI)
@@ -91,7 +81,7 @@ For a **ticketable tech-debt** finding, adapt the template: the symptom is the
 performance, complexity, or maintainability cost (not a user-visible failure),
 and section 8 is a characterisation test or "N/A" where no failing test applies.
 
-e. **Bob review.**
+d. **Bob review.**
 
 High risk (full alternating-turns dialogue):
 
@@ -107,36 +97,30 @@ Low risk (abbreviated):
 - "Is the acceptance criterion something I can verify?"
 - If all yes: proceed. Otherwise: revise.
 
-f. **Late duplicate scan.** Re-check after specification is complete.
-
-g. If it duplicates an open ticket and adds material evidence: post the new
+e. If it duplicates an open ticket and adds material evidence: post the new
 evidence as a comment on that ticket. Stop for this finding. (A pure duplicate
-with nothing to add is skipped at b, not commented.)
+with nothing to add is skipped by `method-ticket.md` Step 5, not commented.)
 
-h. If related: note the dependency. Proceed.
+f. If related: note the dependency. Proceed.
 
-i. If new: create ticket via `method-ticket.md` with the classified type —
+g. If new: create ticket via `method-ticket.md` with the classified type —
 `--type bug`, `--type "tooling bug" --area Tooling`, or `--type "tech debt"` for
 ticketable tech debt (Area = the file's area).
 
-j. Set the wait-state and trust labels: `.WS1` plus the Vera and UI decision
+h. Set the wait-state and trust labels: `.WS1` plus the Vera and UI decision
    (`vera...`/`vera skip`, `UI...`/`UI skip`), as `method-specify.md` step 9 does.
-   The ticket carries `.WS0` from creation (step i); remove it as you add `.WS1`
+   The ticket carries `.WS0` from creation (step g); remove it as you add `.WS1`
    so the ticket keeps exactly one spine label.
 
-k. Delete any specification test code from the working tree.
+i. Delete any specification test code from the working tree.
 
 This step's terminal artifacts are load-bearing. Do not record the checkpoint
 until every confirmed finding has reached a terminal disposition: a new ticket
-created and set to `.WS1` with trust labels (i, j), skipped as a duplicate with
-`already #NNN` recorded (b), a duplicate comment posted (g), or a one-line
-recorded reason for not ticketing (a). The created ticket numbers are captured
-for the step 2 HANDOVER write. A finding silently dropped here never becomes a
-ticket.
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-5-ticket --step "1 Create tickets"
-```
+created and set to `.WS1` with trust labels (g, h), skipped as a duplicate with
+`already #NNN` recorded by `method-ticket.md` Step 5, a duplicate comment posted
+(e), or a one-line recorded reason for not ticketing (a). The created ticket
+numbers are captured for the step 2 HANDOVER write. A finding silently dropped
+here never becomes a ticket.
 
 ### 2. Update HANDOVER
 
