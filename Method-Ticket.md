@@ -107,7 +107,7 @@ python scripts/ticket.py "Fix canvas click returning wrong bar on narrow viewpor
 Example (with target guard):
 
 ```console
-python scripts/ticket.py "Fix canvas click returning wrong bar on narrow viewports" --type bug --area Canvas --target packages/pwa/src/ts/MusicScore.ts --body-file temp/ticket-body.md
+python scripts/ticket.py "Fix canvas click returning wrong bar on narrow viewports" --type bug --area Canvas --agent <AGENT> --target packages/pwa/src/ts/MusicScore.ts --body-file temp/ticket-body.md
 ```
 
 ### Step 7: Verification gate
