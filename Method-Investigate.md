@@ -103,7 +103,7 @@ in a code commit.
       Add the new Refactor item or False positive note, or refine the existing
       entry. The rr update is committed in step 9.
 
-   b. **new-ticket** — file the board ticket via `python scripts/ticket.py`
+   b. **new-ticket** — file the board ticket via `python scripts/ticket_helper.py`
       per `method-isitabug.md` § 7.2. Add the ticket number inline on the finding's entry in the rr, in linked form, per the v2 model (a ticketed finding carries its ref inline, which `apply_board_status` annotates; there is no separate "Already tracked" section). The rr update is committed in step 9.
 
    c. **comment-existing** — add a comment to the existing ticket via

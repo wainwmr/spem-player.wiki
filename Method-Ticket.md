@@ -4,7 +4,7 @@ ticket <title> [--type bug|tooling bug|feature|tech debt] [--area <area>] [--bod
 
 Create a new ticket on the Spem Player GitHub Project board.
 
-Ticket creation is a lock-free GitHub API operation: `scripts/ticket.py` posts
+Ticket creation is a lock-free GitHub API operation: `scripts/ticket_helper.py` posts
 directly via `gh` and does **not** claim the workspace lock.
 
 Position is re-derived from the world — the issue (does it exist?), the board
@@ -63,12 +63,12 @@ The agent verifies that every topic Bob advised on has a corresponding concrete 
 - Prepare the body for submission.
   - Always write the body to a temporary file and use `--body-file`. `Get-Content` without `-Encoding UTF8` reads files as cp1252 on Windows, corrupting UTF-8 characters such as en-dashes into mojibake.
   - Never pass `--body` directly from PowerShell, even for short ASCII text. Backtick collision between PowerShell escape sequences and markdown fences produces mangled output.
-- If no body is provided, `scripts/ticket.py` will insert `(No description provided)`. This is acceptable; the body will be expanded during specification.
+- If no body is provided, `scripts/ticket_helper.py` will insert `(No description provided)`. This is acceptable; the body will be expanded during specification.
 
 Preferred pattern:
 
 ```console
-python scripts/ticket.py "Title" --body-file temp/ticket-body.md
+python scripts/ticket_helper.py "Title" --body-file temp/ticket-body.md
 ```
 
 ### Step 5: Duplicate scan
@@ -100,7 +100,7 @@ Note the result.
 
 ### Step 6: Create the ticket
 
-Run `scripts/ticket.py` with the approved title and body.
+Run `scripts/ticket_helper.py` with the approved title and body.
 
 - **Only** pass `--type` or `--area` if the user explicitly requested them at creation time. Do not infer them.
 - Do not pass `--difficulty`. Difficulty is deferred to specification time.
@@ -122,13 +122,13 @@ Run `scripts/ticket.py` with the approved title and body.
 Example (minimal):
 
 ```console
-python scripts/ticket.py "Fix canvas click returning wrong bar on narrow viewports" --body-file temp/ticket-body.md
+python scripts/ticket_helper.py "Fix canvas click returning wrong bar on narrow viewports" --body-file temp/ticket-body.md
 ```
 
 Example (with target guard):
 
 ```console
-python scripts/ticket.py "Fix canvas click returning wrong bar on narrow viewports" --type bug --area Canvas --agent <AGENT> --target packages/pwa/src/ts/MusicScore.ts --body-file temp/ticket-body.md
+python scripts/ticket_helper.py "Fix canvas click returning wrong bar on narrow viewports" --type bug --area Canvas --agent <AGENT> --target packages/pwa/src/ts/MusicScore.ts --body-file temp/ticket-body.md
 ```
 
 ### Step 7: Verification gate
@@ -202,7 +202,7 @@ If anything was learned worth carrying forward, jot it as optional notes (the ha
 
 ## Error handling
 
-### `scripts/ticket.py` exits 1 (issue created, not on board)
+### `scripts/ticket_helper.py` exits 1 (issue created, not on board)
 
 Run `gh project item-add 2 --owner wainwmr --url <issue-url>` manually, then verify Status = Todo.
 

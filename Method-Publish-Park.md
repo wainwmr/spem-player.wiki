@@ -39,7 +39,7 @@ re-run it.
 
   ```console
   python ~/.local/bin/lock.py claim <AGENT> <branch> --method publish-park --step "7b Park on conflict"
-  git push fork <branch>
+  git push --force-with-lease fork <branch>
   python ~/.local/bin/lock.py release
   ```
 
@@ -62,7 +62,7 @@ re-run it.
   (soft Review WIP limit; work mode only).
 - Arm the autonomous sweep so this parked branch is picked up when Review
   drains: `touch ~/.tele-sweep-on` (local, no lock; idempotent). Any agent's
-  park arms the switch; TELE actions it when up, and `sweep_parked.py`
+  park arms the switch; TELE actions it when up, and `sweep_parked_helper.py`
   removes the switch itself once the park fully drains.
 
 The `parked` label and the Workbench item are item-scoped — no lock. Checkpoint

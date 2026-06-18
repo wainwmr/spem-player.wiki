@@ -9,7 +9,7 @@ below the WIP limit, pick one parked, non-stopped ticket, rebase it onto current
 `origin/main`, and hand it to `publish`. This is the single-item counterpart to
 `publish-queue`: run it when the queue drains, rather than planning a full sweep.
 
-The script `scripts/sweep_parked.py` does the board read, candidate selection,
+The script `scripts/sweep_parked_helper.py` does the board read, candidate selection,
 and rebase attempt. The method owns the lock, interprets the script's JSON
 output, and chains `publish` on success.
 
@@ -44,7 +44,7 @@ python ~/.local/bin/lock.py update <AGENT> --method sweep-parked --step "1 Pre-f
 Run the helper in report-only mode:
 
 ```console
-python scripts/sweep_parked.py --dry-run
+python scripts/sweep_parked_helper.py --dry-run
 ```
 
 If the JSON output has `"action": "bail"`, bail quietly: either the merge queue
@@ -69,7 +69,7 @@ python ~/.local/bin/lock.py claim <AGENT> sweep-parked --method sweep-parked --s
 Run the helper for real:
 
 ```console
-python scripts/sweep_parked.py
+python scripts/sweep_parked_helper.py
 ```
 
 Exit codes:

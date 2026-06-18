@@ -241,7 +241,7 @@ them into one ticket. De-duplicate against open tickets and Workbench items
 first. See ARCH § Design Principles: "Qualify per finding; one tracker per
 coherent unit".
 
-File via `python scripts/ticket.py "<title>" --type tooling bug --body <body>`.
+File via `python scripts/ticket_helper.py "<title>" --type tooling bug --body <body>`.
 Use the `Specification-Template-XS-S` or `Specification-Template-M-L` template.
 For Tooling bug, set `Type=tooling bug` and `Area=Tooling`.
 

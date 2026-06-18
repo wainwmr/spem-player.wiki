@@ -17,7 +17,7 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-5-ticket --from-ste
 
 The first checkpoint uses the re-init form (`--step "1 Create tickets"`, no
 `--from-step`). This method holds **no workspace lock**. `method-ticket.md`
-delegates the board mutation to `scripts/ticket.py`, which runs lock-free (it
+delegates the board mutation to `scripts/ticket_helper.py`, which runs lock-free (it
 calls the GitHub API directly without claiming the workspace lock); the steps
 here otherwise push nothing, so every checkpoint is the lockless form
 (`--method` is required so the call records with no lock held). On a failed step, do not checkpoint — fix

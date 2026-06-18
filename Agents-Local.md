@@ -173,7 +173,7 @@ See `tests-local/method-report.md`.
 
 ### Ticket creation
 
-See `tests-local/method-ticket.md`. The agent runs `scripts/ticket.py` as the
+See `tests-local/method-ticket.md`. The agent runs `scripts/ticket_helper.py` as the
 implementation.
 
 - **When to run**: When you want to add a new item manually.
@@ -658,7 +658,7 @@ the family **minimally — no hierarchy**:
   gh api graphql -f query='query { repository(owner:"wainwmr", name:"spem-player") { issue(number:<NNN>) { subIssuesSummary { total completed percentCompleted } } } }'
   ```
 
-- **Create a child** with `ticket.py --parent <epic-NNN>`, which files the
+- **Create a child** with `ticket_helper.py --parent <epic-NNN>`, which files the
   ticket and links it as a native sub-issue of the epic.
 
 - **Lifecycle.** An epic parent does not move through `work`/`publish`. It is
@@ -1646,7 +1646,7 @@ agent-instruction files keep the direct-to-Clive rule above.
 
 Git-tracked source changes are worked through the ticket flow, never freehand. A
 change needs a board ticket — create it **only** with the `ticket` method
-(`tests-local/method-ticket.md`) and `scripts/ticket.py`. Never use `gh issue create`,
+(`tests-local/method-ticket.md`) and `scripts/ticket_helper.py`. Never use `gh issue create`,
 the web UI, or any other shortcut. After creation, verify the item appears on the
 board via `gh project item-list` or the project UI; if it does not, diagnose view
 filters, project ID mismatch, or automation rules before assuming failure. Work runs
