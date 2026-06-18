@@ -46,6 +46,10 @@ relaying carries, in order:
 - **The method gates** that apply (apply-shared, the personas, `update_wiki`,
   pytest) and the **hand-back shape** you want returned.
 
+Of the five, the **map** is load-bearing: it lets an agent classify each
+case without re-deriving the layout, and its absence is the usual cause of a
+sweep that drifts.
+
 **`sharpen-then-run`.** Append this one token to a dispatch to ask the receiving
 agent to improve the brief before executing it: tighten the commands, add the
 missing map, fence the scope, then run the improved version and hand back as
