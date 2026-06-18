@@ -115,6 +115,27 @@ executing a wrong interlocking change. Reserve it for coordinated multi-file or
 migration-scale plans, not routine work (an unneeded gate is waste). It
 generalises the Vera gate from code to plans.
 
+### A dispatch is an artifact; the executor sharpens it before running
+
+The quality of dispatched work is bounded by the quality of its brief. A vague
+prompt yields shallow, error-prone output whatever the executor's skill, because
+the executor optimises what it was told, not what was meant. A good dispatch
+states the mission in one line, anchors it with a single worked example, carries
+the map an agent needs to classify each case (old-to-new, what is in and out of
+scope, what is already done), gives concrete runnable commands rather than prose,
+pre-wires each verdict to an action (see Dispose, don't assess), and specifies
+the hand-back shape.
+
+A brief's author is blind to its own gaps, the same blindness a plan's author
+has (see Review a wide-blast-radius plan with a second agent): the unstated
+assumption, the command that no longer runs, the scope left unfenced. The
+executor, reading the brief cold, is that fresh pair of eyes, so the receiving
+agent sharpens the brief before executing it: a quick improve-then-execute pass
+that tightens the commands, adds the missing map, and fences the scope, then runs
+the improved version. It is cheap insurance against carrying out a subtly wrong
+instruction. The coordinator procedure, and the `sharpen-then-run` token that
+asks for it, are in `method-coordinate.md` (Constructing a dispatch).
+
 ### Locks: claim late, release early, hold briefly
 
 Claim the workspace lock immediately before mutating; release immediately

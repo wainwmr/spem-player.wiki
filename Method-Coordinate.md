@@ -28,6 +28,32 @@ Each stated once; the section a coordinator reaches for. (Learned from real fail
 - **Your value-add is interpretation against the goal** — not relay, not re-checking. The human can read the output; what only you add is how it moves what we're trying to achieve. Lead with that.
 - **Reference and reply hygiene.** Item #NNN (Workbench) vs Ticket #NNN (board) — never a bare #NNN (shared number space mis-routes). Verify a peer's identity before attributing (KIMI/ZIMI both render kimi-format). Label everything the human can reply to (`[A]`/`[B]`/short markers) — an unlabelled wall can't be pointed into. Give precise refs (file:line) when you have them.
 
+## Constructing a dispatch
+
+The brief bounds the work (`ARCH.md` § A dispatch is an artifact). One worth
+relaying carries, in order:
+
+- **Mission** in one line, then the **anchor**: a single worked example, fixed
+  end to end, showing the shape every other case follows.
+- **The map** the agent needs to classify without re-deriving it: the old-to-new
+  translation, what is in scope, what is explicitly out, and what is already done
+  so it is not redone.
+- **Concrete commands, not prose**: the exact greps, the exact `--filter`, the
+  runnable check. An agent follows a checklist more reliably than a sentence.
+- **A disposition fork** with a decision test, every verdict pre-wired to an
+  action (Dispose, don't assess): clear and mechanical to fix in place, ambiguous
+  or a design call to file, never guess.
+- **The method gates** that apply (apply-shared, the personas, `update_wiki`,
+  pytest) and the **hand-back shape** you want returned.
+
+**`sharpen-then-run`.** Append this one token to a dispatch to ask the receiving
+agent to improve the brief before executing it: tighten the commands, add the
+missing map, fence the scope, then run the improved version and hand back as
+specified. It makes the improve-then-execute pass explicit, so a bare "make this
+prompt better" is never misread as improve-only. The executor reading the brief
+cold is the fresh pair of eyes its author cannot be; sharpening first is cheap
+insurance (`ARCH.md` § A dispatch is an artifact).
+
 ## Instruments
 
 The tools the moves run on (the rules for using them are in Principles).
