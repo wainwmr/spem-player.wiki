@@ -78,9 +78,15 @@ Exit codes:
 - `0` with `"action": "bail"` — no candidate or Review at the WIP limit; release the
   lock and bail.
 
-- `1` with `"action": "stopped"` — the rebase conflicted; the script has
-  already added the `stop!` label. Release the lock, report the ticket, and
-  bail.
+- `1` with `"action": "stopped"` — the rebase conflicted. A conflict here is
+  expected, not a failure: the parked branch has drifted from `origin/main`
+  and needs a manual rebase. You do not resolve it now. The script has
+  already (a) added the `stop!` label, so the next `sweep-parked` run skips
+  this ticket instead of re-attempting a rebase that will keep conflicting,
+  and (b) returned the worktree to detached `origin/main`. Release the lock
+  and exit gracefully through step 4 (no-op) and step 5 (report). The next
+  invocation picks up a different parked ticket; this one waits for a human
+  to rebase it (`rebase-parked`).
 
 - `2` with `"action": "error"` — an unexpected problem. Release the lock,
   report, and ask.
@@ -97,7 +103,7 @@ python ~/.local/bin/lock.py update <AGENT> --method sweep-parked --from-step "2 
 
 ### 4. Publish
 
-Chain `publish` for the rebased branch:
+If step 3 rebased cleanly, chain `publish` for the rebased branch:
 
 ```console
 publish <branch>
@@ -106,13 +112,30 @@ publish <branch>
 `publish` manages its own lock claims, runs the Vera gate when warranted, and
 pauses for UI sign-off if required.
 
+If step 3 stopped on a conflict (or there was no candidate), this step is a
+no-op: `stop!` is already set and there is nothing to publish. Record the
+step-4 checkpoint either way, so step 5 stays reachable.
+
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method sweep-parked --from-step "3 Rebase candidate" --to-step "4 Publish"
 ```
 
-### 5. Report
+### 5. Confirm at rest and report
 
-Summarise to the user:
+Confirm you are detached at `origin/main`:
+
+```console
+git rev-parse --abbrev-ref HEAD   # must print HEAD
+```
+
+The script repoints after a conflict and `publish` ends at rest, so this
+should already hold. If it does not, run:
+
+```console
+git checkout --detach origin/main
+```
+
+Then summarise to the user:
 
 - Whether Review was below the WIP limit.
 - Which parked ticket was selected.
@@ -120,7 +143,7 @@ Summarise to the user:
 - `publish` outcome (PR opened, parked again, or handed off to Vera).
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method sweep-parked --from-step "4 Publish" --to-step "5 Report"
+python ~/.local/bin/lock.py update <AGENT> --method sweep-parked --from-step "4 Publish" --to-step "5 Confirm at rest and report"
 ```
 
 ## Error handling
@@ -129,8 +152,8 @@ python ~/.local/bin/lock.py update <AGENT> --method sweep-parked --from-step "4 
 - **Script exits 2:** release the lock and report the underlying error; do not
   add `stop!` yourself.
 
-- **Rebase conflict:** the script adds `stop!` and exits 1. Treat this as a
-  resolved outcome, not a method failure.
+- **Rebase conflict:** a resolved outcome, not a method failure; see step 3's
+  stopped path.
 
 - **`publish` parks the branch again:** normal; the branch will be reconsidered
   on the next drain-to-zero event.
