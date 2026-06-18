@@ -53,7 +53,7 @@ The source of truth is GitHub PR state. For each branch found locally or on `ori
 
 ## Known exceptions
 
-Branches listed in `KNOWN_ORPHANS` in `scripts/branch_tidy.py` are silently
+Branches listed in `KNOWN_ORPHANS` in `scripts/branch_tidy_helper.py` are silently
 skipped — they appear in the "Skipped" section rather than "Anomalies" and
 require no action. Currently: `andrew/birthday-rickroll`.
 
@@ -84,7 +84,7 @@ python ~/.local/bin/lock.py update <AGENT> --method branch-tidy --step "1 Pre-fl
 
 ### 2. Collect data
 
-- Run `python scripts/branch_tidy.py --dry-run` to preview without deleting
+- Run `python scripts/branch_tidy_helper.py --dry-run` to preview without deleting
   (a no-flag run would delete the safe local branches immediately).
 - The script fetches all PRs, local branches, and origin branches
   automatically.
@@ -140,8 +140,8 @@ python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method branch-tidy --step "5
 ```
 
 - Standard workflow (local and origin):
-  `python scripts/branch_tidy.py --include-origin`
-- Local only: `python scripts/branch_tidy.py`
+  `python scripts/branch_tidy_helper.py --include-origin`
+- Local only: `python scripts/branch_tidy_helper.py`
 
 Release the lock once the deletions are done:
 
@@ -233,23 +233,23 @@ python ~/.local/bin/lock.py update <AGENT> --method branch-tidy --from-step "7 P
 Preview, deletes nothing (recommended first step):
 
 ```console
-python scripts/branch_tidy.py --dry-run
+python scripts/branch_tidy_helper.py --dry-run
 ```
 
 Standard tidy (local and origin):
 
 ```console
-python scripts/branch_tidy.py --include-origin
+python scripts/branch_tidy_helper.py --include-origin
 ```
 
 Local only (safe local branches; no remote changes):
 
 ```console
-python scripts/branch_tidy.py
+python scripts/branch_tidy_helper.py
 ```
 
 Use a different repository:
 
 ```console
-python scripts/branch_tidy.py --repo owner/repo
+python scripts/branch_tidy_helper.py --repo owner/repo
 ```

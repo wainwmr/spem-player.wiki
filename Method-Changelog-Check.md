@@ -11,7 +11,7 @@ marker on success.
 1. Run the check.
 
    ```console
-   python ~/.local/bin/changelog_check.py check --bump
+   python ~/.local/bin/changelog_check_helper.py check --bump
    ```
 
    - `--bump` advances the marker only after successful fetch and emission.

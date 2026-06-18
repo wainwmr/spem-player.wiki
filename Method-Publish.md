@@ -419,7 +419,7 @@ block it; do not apply it in redo-pr mode. Both trust gates settle earlier
 
 Why `refs/tmp/r-<R_num>` instead of a feature-style branch?
 `merge-tree` needs only a commit-ish, and refs under `refs/tmp/` do not
-appear in `git branch` output or in `branch_tidy`'s view, so they cannot
+appear in `git branch` output or in `branch_tidy_helper`'s view, so they cannot
 collide with real work or leave debris. `git update-ref -d` removes the
 ref unconditionally.
 

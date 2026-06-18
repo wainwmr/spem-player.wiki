@@ -371,7 +371,7 @@ The startup sequence has two layers: **boot** (cross-project) and **project star
    `--update-status` (apply_board_status), `--rerank` — and `--pytest`
    runs both test suites and merges results into the artifact (steps 3
    and 6 then become no-ops). Step 1a runs the marker-based changelog
-   monitor (`~/.local/bin/changelog_check.py check --bump`): new
+   monitor (`~/.local/bin/changelog_check_helper.py check --bump`): new
    Claude/Kimi/VS Code release entries since the per-platform markers are
    surfaced in the briefing; offline or fetch failures never block startup.
 

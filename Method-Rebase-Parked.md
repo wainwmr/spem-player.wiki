@@ -82,9 +82,9 @@ python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "0
 
 ### 2. Identify parked branches
 
-Run `python scripts/branch_tidy.py` and collect the branches listed
+Run `python scripts/branch_tidy_helper.py` and collect the branches listed
 under **Parked**. These are the candidates for this session. (This is **not** a
-dry run: `branch_tidy.py` auto-deletes branches whose PR has merged and flags
+dry run: `branch_tidy_helper.py` auto-deletes branches whose PR has merged and flags
 anomalies by default, which is intended; pass `--dry-run` only for a preview.)
 
 For each parked branch, run:

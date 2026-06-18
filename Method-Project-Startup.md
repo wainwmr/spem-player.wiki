@@ -68,7 +68,7 @@ omit the flags the gather is purely read-only, as before.
 #### Changelog check
 
 ```console
-python ~/.local/bin/changelog_check.py check --bump
+python ~/.local/bin/changelog_check_helper.py check --bump
 ```
 
 Include any new entries in the step 5 briefing.

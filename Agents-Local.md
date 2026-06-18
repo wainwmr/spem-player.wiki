@@ -95,6 +95,16 @@ Local helper scripts live in two places, depending on scope:
 - `~/.local/bin/` — Cross-project scripts and methods shared across repos.
   These are backed up separately; see `tests-local/plan-spem-tools-sync.md`.
 
+### Naming: a script must not collide with its method's command
+
+A script that backs a method is named for its function and must never equal
+the method's command name (modulo `_` versus `-`). When a name would otherwise
+collide, append `_helper` — for example `sweep_parked_helper.py` backs the
+`sweep-parked` method and `ticket_helper.py` backs `ticket`. Helpers already
+named for their function need no suffix (`board_stats.py` backs `ticket-status`,
+`park_planner.py` backs `publish-queue`); the rule fixes collisions, it does
+not rename compliant scripts.
+
 ### Scripts in `scripts/`
 
 ### `scripts/board_maintenance.py`
@@ -2111,7 +2121,7 @@ for Windows-specific operations only when Bash cannot do the job.
 
 The GraphQL API has a primary limit of 5,000 points per hour, resetting at the top of the hour. Bulk operations (creating issues, editing project fields, archiving items) consume approximately 10 points each. Monitor usage before large batches. The adaptive queue processor at `~/.local/bin/gh_queue.py` checks `rateLimit { remaining resetAt }` before each command and adjusts delay automatically.
 
-**Startup cost reduction:** `scripts/perseus.py` caches board and Workbench reads per scope (Workbench 4-hour TTL) so the repeated reads during startup (`workbench.py list` and `branch_tidy.py`) cost at most one real API call per session. See `ARCH.md § GitHub CLI Subsystem`.
+**Startup cost reduction:** `scripts/perseus.py` caches board and Workbench reads per scope (Workbench 4-hour TTL) so the repeated reads during startup (`workbench.py list` and `branch_tidy_helper.py`) cost at most one real API call per session. See `ARCH.md § GitHub CLI Subsystem`.
 
 Check current usage at any time:
 
