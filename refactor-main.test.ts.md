@@ -1,5 +1,7 @@
 # refactor-main.test.ts.md
 
+> **RESOLVED 2026-06-19: file deleted in #668.** `packages/pwa/src/test/main.test.ts` was removed as redundant (coverage absorbed by six sibling test files). All findings below are moot, resolved by the file's wholesale deletion. The bug-hunt target and its stats key were pruned the same day. Retained as a historical record.
+
 - **Generated:** 2026-05-18 02:05 UTC
 - **Updated:** 2026-06-17
 - **Commit:** 6b9a5f9
