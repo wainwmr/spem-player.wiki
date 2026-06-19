@@ -1,8 +1,8 @@
 # Refactor Report — common.ts
 
 - **Generated:** 2026-06-15 18:50 UTC
-- **Updated:** 2026-06-15 18:50 UTC
-- **Commit:** 96cfce4
+- **Updated:** 2026-06-19
+- **Commit:** 779e912
 - **Target file hash:** 170c5ce2f2c040a67a601ef01e7291f5e15e53d9e3586ae0fde911aa09555860
 
 ## Summary
@@ -13,8 +13,9 @@
 - False Positives: 0
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-17
+- Audited: 2026-06-19
 - BT-v2 reclassified: 2026-06-17
+- bh3 perf-lens pass: 2026-06-19 (CLAUDE) — no biggie: `colors()` is memoised (cheap per-frame), `getBarFromTime`/`getTimeFromBar` are O(tempo-anchor-points) linear scans (cheap); the colors-robustness + type bundles are already filed (#653); 0 new tickets.
 
 ## File-level summary
 
