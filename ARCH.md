@@ -2022,27 +2022,37 @@ linked section.
 
 ### Autonomous park-sweep (Argus + TELE)
 
-Live. Argus (`scripts/sweep_detect.py`) raises a flag when the merge queue (open
-PRs to `main`, dependabot's included, not just board tickets in the Review
-column) is below its WIP limit with a parked candidate, and on a false->true edge
-bumps a counter in a trigger file; TELE wakes on a change to that counter via a
-Monitor (the file-write-wakes-agent pattern, not a poll; #562) and runs the sweep (rebase one
-parked ticket, publish, notify Mark), filling the queue to the limit one PR at a
-time.
+Live. Argus (`scripts/sweep_detect.py`) writes a flag every minute (merge-queue
+depth -- open PRs to `main`, dependabot's included -- and whether a sweep is due:
+depth below the WIP limit with a parked candidate). On **any confirmed PR-merge**
+it bumps a counter in a trigger file; TELE wakes on that counter via an
+**always-on Monitor** (file-write-wakes-agent, not a poll; #562) and, with the flag
+on, (a) runs `scripts/rebase_all_parked.py` to re-freshen every parked branch's
+local copy (so the unpark is a near-no-op -- this is what makes the sweep fast),
+then (b) sweeps if due (unpark one ticket, publish, notify Mark), filling the queue
+to the limit one PR at a time. The Monitor is always-on; the flag gates whether a
+wake ACTS, not whether the Monitor lives (one flag = on/off plus the rebase-parked
+pause, and the "flag on but no Monitor" split-state cannot occur).
 
 - **Pieces:** the scheduled task `spem-argus-sweep` runs every minute via a
   windowless launcher (`scripts/argus_launch.vbs`, run by `wscript`, so no
   console flashes) calling the sentinel-gated wrapper
   (`scripts/argus_tick.cmd`). Flag: `~/.local/share/agents/sweep-due.json`;
-  edge-trigger (a monotonic counter bumped on a false->true drain, watched by
-  TELE's Monitor on its content, not mtime, #602):
+  trigger (a monotonic counter bumped on any confirmed PR-merge, watched by TELE's
+  always-on Monitor on its content, not mtime, #602):
   `~/.local/share/agents/sweep-trigger`; heartbeat:
   `~/.local/share/agents/sweep-heartbeat`; edge-diagnostic log (last 50 edges, for
   diagnosing a false wake): `~/.local/share/agents/sweep-edge-log.json`. The task is
-  "Interactive only" (it needs the logged-on user's PATH for `gh`).
+  "Interactive only" (it needs the logged-on user's PATH for `gh`). The freshening
+  half is `scripts/rebase_all_parked.py` -- a lock-free, local-only mechanical
+  rebase of all parked branches (stop!-flags conflicts; reports `now_clean`
+  branches whose stop! has resolved, never auto-clearing, since stop! can be a
+  human hold); the full `rebase-parked` method keeps the judgment work (conflict
+  resolution, squashing, fork push).
 - **On / off:** the single switch is the presence of `~/.tele-sweep-on`
   (fail-safe off). The wrapper runs the detector only if it exists; TELE's
-  Monitor exits when it is removed; nothing sweeps without it. The switch is
+  always-on Monitor stays alive but its wakes stop acting when it is removed;
+  nothing sweeps without it. The switch is
   **self-managing**: `publish-park` arms it (a `touch`) whenever it parks a
   branch, and `publish-merge` disarms it (via `scripts/sweep_switch.py`) on the
   unpark that clears the **last** parked ticket, so it is on exactly while parked
@@ -2052,9 +2062,9 @@ time.
   pre-dependabot window (`~/.tele-suppress-off` overrides). See § PR parking
   lifecycle -> Pre-dependabot suppression window.
 - **Lifecycle:** the sentinel persists across restarts, and TELE's boot-arm
-  re-arms the Monitor (and sweeps if already due) on every boot (#562), so no
-  manual re-arming is needed. The heartbeat lets "sentinel on but heartbeat
-  stale" be spotted as a dropped wake.
+  re-arms the always-on Monitor UNCONDITIONALLY (running a catch-up rebase+sweep if
+  the flag is on) on every boot (#562), so no manual re-arming is needed. The
+  heartbeat lets "flag on but heartbeat stale" be spotted as a dropped wake.
 
 ## Maintaining this document
 
