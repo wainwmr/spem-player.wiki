@@ -2017,17 +2017,6 @@ linked section.
   session. A left-over poller from a closed VS Code window is the recurring
   symptom.
 
-### `UserPromptSubmit` digest hook
-
-- **What:** a user-level `~/.claude/settings.json` hook that injects the bug-hunt
-  digest into **every** Claude-family agent on **every** turn (~14KB; cost
-  tracked in Workbench Item #526).
-- **On / off:** present or absent in the `hooks` block of
-  `~/.claude/settings.json`. It is user-level, so it applies to all worktrees at
-  once; per-worktree `.claude/settings.json` files add none.
-- **Lifecycle:** always-on while configured, no per-session arming. Disabling is
-  a settings edit, effective on the next turn.
-
 ### Usage widget (`spem-usage-widget` VS Code extension)
 
 - **What:** the status-bar quota display polling `usage_limits.py` (see § Usage
