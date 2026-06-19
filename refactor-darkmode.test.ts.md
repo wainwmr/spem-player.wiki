@@ -1,8 +1,8 @@
 # Refactor Report: packages/pwa/src/test/darkmode.test.ts
 
 - **Generated:** 2026-06-10 22:33 UTC
-- **Updated:** 2026-06-17
-- **Commit:** c1ba558
+- **Updated:** 2026-06-19
+- **Commit:** 779e912
 - **Scope:** packages/pwa/src/test/darkmode.test.ts
 - **Target file hash:** 226909c03c37c876b528ca3e417c5d20c2eed78ddf09ca28d6e70b215e24c071
 
@@ -14,8 +14,9 @@
 - False Positives: 0
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-17
+- Audited: 2026-06-19
 - BT-v2 reclassified: 2026-06-17
+- bh3 lens pass: 2026-06-19 (CLAUDE) — 1 ticketable-TD filed (#683, dead matchMedia mock across 4 files); item 2 confirmed RR-only; 0 defects
 
 ## File-level summary
 
@@ -60,7 +61,7 @@ None identified.
 
 ## Tech Debt
 
-1. **Dead `matchMedia` mock** (lines 11–18). The mock is copied into `darkmode.test.ts`, `feedback.test.ts`, `keyboard.test.ts`, and `setbar.test.ts`, but `packages/pwa/index.ts` does not consult `window.matchMedia`. Already documented in `tests-local/architecture-test.md`; remove from all four files or extract shared setup so the dead code is not propagated. BT-v2: real, not broken, RR-only Tech Debt (Simplify — spans four files, but too small for a standalone ticket).
+1. **Dead `matchMedia` mock** (lines 11–18). The mock is copied into `darkmode.test.ts`, `feedback.test.ts`, `keyboard.test.ts`, and `setbar.test.ts`, but `packages/pwa/index.ts` does not consult `window.matchMedia`. Already documented in `tests-local/architecture-test.md`; remove from all four files or extract shared setup so the dead code is not propagated. BT-v2: real, not broken, RR-only Tech Debt (Simplify — spans four files, but the prior hunt called it too small). **Reclassified 2026-06-19 (CLAUDE), ticketed [#683](https://github.com/wainwmr/spem-player/issues/683)** — verified dead (0 production `matchMedia` uses), ~32 lines across four files, with a copy-paste propagation cost (Q6 Simplify + Q7).
 
 2. **Incorrect `HTMLMediaElement` cast in `afterAll`** (lines 86–88). `document.querySelector("music-controls")` returns a custom element, not an `HTMLMediaElement`. The cast is misleading even though `pause()` exists on the custom element. BT-v2: real, not broken, RR-only Tech Debt (Maintainable — misleading type).
 
