@@ -1,8 +1,8 @@
 # Refactor Report: `packages/pwa/src/scss/style.scss`
 
 - **Generated:** 2026-06-11 21:28 UTC
-- **Updated:** 2026-06-17
-- **Commit:** `96cfce4`
+- **Updated:** 2026-06-19
+- **Commit:** `779e912`
 - **Scope:** `packages/pwa/src/scss/style.scss`
 - **Target file hash:** `c82a47790cdcef1e3df2ff071b728e9546ca20650873365c7a35b293d25af618`
 
@@ -14,8 +14,9 @@
 - False Positives: 0
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-17
+- Audited: 2026-06-19
 - BT-v2 reclassified: 2026-06-17
+- bh3 perf-lens pass: 2026-06-19 (CLAUDE) — no continuous-repaint biggie; the only `infinite` animations are the load spinner (`#spinner` / `.path`), dormant while `display:none`. 5 items confirmed RR-only; 0 new tickets.
 
 ## File-level summary
 
