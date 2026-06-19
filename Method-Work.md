@@ -98,8 +98,7 @@ python ~/.local/bin/lock.py update <AGENT> --method work --step "1 Pre-flight"
 
 - Closely related Specified or Todo tickets.
 - Existing test coverage for the affected files.
-- Your open PRs (`gh pr list --repo wainwmr/spem-player --state open --author
-  '@me' --json number,title`); note any that touch the same files.
+- Your open PRs (`python scripts/op.py --agent <AGENT> perseus prs --repo wainwmr/spem-player --state open --author wainwright1000`); note any that touch the same files.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method work --from-step "1 Pre-flight" --to-step "2 Read material"

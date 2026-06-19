@@ -52,7 +52,7 @@ to the top).
 
 For each target:
 
-a. **Open PRs** touching the target (`gh pr list --state open`).
+a. **Open PRs** touching the target (`python scripts/op.py --agent <AGENT> perseus prs --repo wainwmr/spem-player --state open`).
 b. **Open board tickets** for the target area (`python scripts/board_check.py`).
 c. **Open Workbench items** mentioning the target (`python scripts/workbench.py list --type Spem`).
 d. **Recent git changes** on all branches (`git log --all --since "30 days ago" -- <target>`).
