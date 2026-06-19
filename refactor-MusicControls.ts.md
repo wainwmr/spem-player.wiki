@@ -1,19 +1,20 @@
 - **Generated:** 2026-05-18 03:50 UTC
-- **Updated:** 2026-06-17
-- **Commit:** 96cfce4
+- **Updated:** 2026-06-19
+- **Commit:** 779e912
 - **Scope:** packages/pwa/src/ts/MusicControls.ts
-- **Target file hash:** 96567da0e8a2daebacf05f606b02df45a5d0b03d4fe3ba431110cd171a34eb6b
+- **Target file hash:** fa5ace830a8ead8487132f5c5bb3c50ceab79d80ff3deb8f55f1b2f848261f84
 
 ## Summary
 
 - Defects: 0
-- Tech Debt: 6
+- Tech Debt: 9
 - Investigations: 0
 - False Positives: 1
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-17
+- Audited: 2026-06-19
 - BT-v2 reclassified: 2026-06-17
+- bh3 lens pass: 2026-06-19 (CLAUDE) — #634 button change verified clean (0 defects); 1 ticketable-TD filed (#682), 2 new RR-only
 
 ## File-level summary
 
@@ -96,7 +97,12 @@ Import sites:
 
 ## Defects
 
-None identified.
+None identified. **2026-06-19:** the #634 play/pause `<div>`->`<button>` change
+(commit 77f1d2b) was verified — the native button is the only toggle path, because
+`packages/pwa/index.ts` (line 255) returns early for `class="control"` before its
+page-level Space/Enter shortcut, so there is no double-activation. The change also
+closed a real gap: the old `<div tabindex="0">` was not keyboard-activatable
+(index.ts returned early for it too, and a `<div>` has no native activation).
 
 ## Tech Debt
 
@@ -121,6 +127,16 @@ my verdict is RR-only ride-along (latent — nothing reparents `<music-controls>
 5. **Remove the unused `recordingselect` property** (line 18) — dead code. RR-only — Q6 simplify.
 
 6. **Replace `for...in` array iteration in `#buildChoirDropdown()`** (line 155) with `for...of`/`forEach`. `for...in` iterates string indices and any enumerable props. RR-only — works today (the array carries no extra enumerable props); Q7 robustness.
+
+### 2026-06-19 bh3 lens pass (CLAUDE)
+
+Improvement-lens sweep — the file had no prior lens pass (older passes were defect-only).
+
+1. **Extract the repeated play/pause icon-display toggle into a helper.** The three-SVG display toggle (`svgPlay`/`svgPause`/`svgLoading` -> `block`/`none`) is hand-written behind the same `if (this.svgPlay && this.svgLoading && this.svgPause)` guard in four places: `connectedCallback` init (58-69), `play()` loading (236-240), `play()` playing (262-266), `pause()` (296-300). **Ticketed [#682](https://github.com/wainwmr/spem-player/issues/682)** — Q6 Simplify (four guarded blocks -> one `#showIcon()` + four calls) and Q7 (removes the four-site-update footgun). Same class as #650.
+
+2. **Static `aria-label="Play or pause"` does not reflect the toggle state** (line 47). A screen-reader user hears the same name whether the next action is play or pause. RR-only — acceptable for a toggle (it names both actions); a state-reflecting label is a small a11y polish, no current wrong-result. Q7.
+
+3. **Production `var` usage** in `connectedCallback` / `#buildChoirDropdown` / `getMP3filename` (lines 73, 94, 161, 212) — prior item 4 covered only `controls.test.ts`. RR-only — Q6, trivial, matches the project's mixed-`var` legacy; rides along.
 
 ## Investigations
 
