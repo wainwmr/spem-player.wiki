@@ -24,7 +24,7 @@ Unit tests cover:
 - Parser logic (`lily.test.ts`) — Ohm grammar matching, note pitch classes, false-relation detection.
 - Custom elements (`score.test.ts`, `canvas.test.ts`, `controls.test.ts`, etc.) — DOM lifecycle, attribute changes, event dispatch.
 - State helpers (`common.test.ts`, `config.test.ts`) — bar/time conversion, URL parsing.
-- Integration (`main.test.ts`, `spem.test.ts`) — event wiring, global state.
+- Integration (`spem.test.ts`) — event wiring, global state.
 
 E2E tests cover:
 
