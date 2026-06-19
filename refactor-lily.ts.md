@@ -1,6 +1,6 @@
 <!-- authoritative: true -->
 <!-- canonical_source: wiki -->
-<!-- last_reviewed: 2026-06-17 -->
+<!-- last_reviewed: 2026-06-19 -->
 
 > [!CAUTION]
 > **Authoritative source.** This refactor report is maintained in the wiki. The agent reads this page directly. Edits here affect how the agent investigates and specifies tickets.
@@ -12,21 +12,22 @@
 </div>
 
 - **Generated:** 2026-06-13 16:10 UTC
-- **Updated:** 2026-06-17
-- **Commit:** 73dbee2
+- **Updated:** 2026-06-19
+- **Commit:** 779e912
 - **Scope:** packages/pwa/src/ts/lily.ts
 - **Target file hash:** ab4989d38de33507594dce0515e45565378f073c88375dbe7a9f1a23584ca792
 
 ## Summary
 
 - Defects: 0
-- Tech Debt: 19
+- Tech Debt: 20
 - Investigations: 0
 - False Positives: 3
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-17
+- Audited: 2026-06-19
 - BT-v2 reclassified: 2026-06-17
+- bh3 perf-lens pass: 2026-06-19 (CLAUDE) — surfaced one Q5 biggie candidate (build-time precompute, item 20, pending a design call); 0 new tickets
 
 ## 1. File-level summary
 
@@ -252,6 +253,16 @@ Across the single production parse this is latent because every voice block in `
 A parse failure produces an unhandled promise rejection and a frozen loading spinner with no user feedback. Parse failure is not reachable under normal user interaction (static well-formed source).
 
 **BT-v2 reclassification 2026-06-17:** Tech Debt (RR-only). Previously reclassified from Bug by the 2026-05-30 note; confirmed under BT-v2. Q7-qualifying (user-visible error state), but the trigger path is not reachable.
+
+### Performance (2026-06-19 perf-lens pass — biggie candidate, pending a design call)
+
+#### 20. Precompute the LilyPond parse at build time `open`
+
+`processLilypond()` parses `spem.ly` with Ohm at runtime (~500-700 ms, blocking, in `MusicCanvas.#init()` at cold load). The module-level cache (#376) only spares repeats within a process — every fresh page load re-parses. But the input is **static** and the output **invariant** (the cache comment at `lily.ts:283` says so): `spem.ly` is the fixed score, so the runtime parse re-derives a build-time constant on every cold load.
+
+Precomputing at build (parse `spem.ly` -> ship `lilyData.json` -> import/fetch it) would remove the ~500-700 ms from cold load and could drop the Ohm runtime + grammar bundle from production. **Q5 Performance** (load time + bundle size); the static-input / invariant-output framing makes the waste deterministic, not speculative — the same class as the #649 idle-redraw win, but at load time.
+
+Not filed: it is an architectural change (build step, data format, runtime load path, the `barCount` / `Config` plumbing, and it touches `buildScores.mjs`) that warrants a design call, and the cold-load UX impact is unmeasured (needs a Playwright / DevTools trace on the deployed app). Surfaced as a biggie candidate 2026-06-19 (CLAUDE).
 
 ## 8. Investigations
 
