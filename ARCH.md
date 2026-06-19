@@ -2025,8 +2025,8 @@ linked section.
 Live. Argus (`scripts/sweep_detect.py`) raises a flag when the merge queue (open
 PRs to `main`, dependabot's included, not just board tickets in the Review
 column) is below its WIP limit with a parked candidate, and on a false->true edge
-touches a trigger file; TELE wakes on that file via a Monitor (the
-file-write-wakes-agent pattern, not a poll; #562) and runs the sweep (rebase one
+bumps a counter in a trigger file; TELE wakes on a change to that counter via a
+Monitor (the file-write-wakes-agent pattern, not a poll; #562) and runs the sweep (rebase one
 parked ticket, publish, notify Mark), filling the queue to the limit one PR at a
 time.
 
@@ -2034,9 +2034,11 @@ time.
   windowless launcher (`scripts/argus_launch.vbs`, run by `wscript`, so no
   console flashes) calling the sentinel-gated wrapper
   (`scripts/argus_tick.cmd`). Flag: `~/.local/share/agents/sweep-due.json`;
-  edge-trigger (touched on a false->true drain, watched by TELE's Monitor):
+  edge-trigger (a monotonic counter bumped on a false->true drain, watched by
+  TELE's Monitor on its content, not mtime, #602):
   `~/.local/share/agents/sweep-trigger`; heartbeat:
-  `~/.local/share/agents/sweep-heartbeat`. The task is
+  `~/.local/share/agents/sweep-heartbeat`; edge-diagnostic log (last 50 edges, for
+  diagnosing a false wake): `~/.local/share/agents/sweep-edge-log.json`. The task is
   "Interactive only" (it needs the logged-on user's PATH for `gh`).
 - **On / off:** the single switch is the presence of `~/.tele-sweep-on`
   (fail-safe off). The wrapper runs the detector only if it exists; TELE's

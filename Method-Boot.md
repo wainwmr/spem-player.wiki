@@ -364,12 +364,13 @@ Exit 0: kick off the boot-arm as a **deferred, non-blocking** mini-process: slee
 guarantees a catch-up sweep can never fire before TELE has settled (it is the
 simple guard against the arm triggering before boot is ready). The boot-arm
 itself is the **Boot-arm** paragraph of `tests-local/method-sweep-parked.md`
-§ Enabling autonomous mode (its single home): if `~/.tele-sweep-on` exists, arm a
-Monitor watching `~/.local/share/agents/sweep-trigger`, then read
-`~/.local/share/agents/sweep-due.json` and sweep if `due` is true (an edge may
-have fired while TELE was down); if the switch is absent there is nothing to arm.
-**This step never changes the switch**; it only reads it to decide whether to arm
-the Monitor.
+§ Enabling autonomous mode (its single home): arm the ALWAYS-ON Monitor watching
+`~/.local/share/agents/sweep-trigger` UNCONDITIONALLY (it no longer depends on the
+switch), then if `~/.tele-sweep-on` is present run the catch-up: a
+`rebase_all_parked.py` pass, then read `~/.local/share/agents/sweep-due.json` and
+sweep if `due` is true (an edge may have fired while TELE was down).
+**This step never changes the switch**; it only reads it to decide whether to run
+the catch-up.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "13 Coordinator launch note" --to-step "14 Park-sweep boot-arm"

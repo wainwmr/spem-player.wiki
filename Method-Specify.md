@@ -304,7 +304,7 @@ python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "7 Consu
 
 ### 9. Set the wait-state and trust labels
 
-Paint the `.WS1` spine label and the two trust labels. The **Vera decision**
+Set the spine label (computed from ground truth) and the two trust labels. The **Vera decision**
 and the **UI decision** are made here; they used to live in `publish`, but both
 are decided at specify now and `publish` only reads them and obeys.
 
@@ -327,15 +327,25 @@ when the change alters what a user sees or hears (Area UI/Score/Canvas/Controls/
 Audio, or any new or changed visual or playback behaviour). Choose `UI skip`
 when nothing user-visible changes.
 
-**Paint the labels.** One edit sets `.WS1`, the chosen Vera label, and the
-chosen UI label. If step 1 showed the ticket carrying `.WS0`, also remove it
-(keep exactly one spine label); if it carries `needs-triage` (form-created),
-remove that and add `gh` in the same call:
+**Set the labels.** The two trust labels are explicit decisions, so set them with
+`gh issue edit`; if the ticket carries `needs-triage` (form-created), remove it
+and add `gh` in the same call:
 
 ```console
 gh issue edit <number> --repo wainwmr/spem-player \
-  --add-label ".WS1" --add-label "<vera... | vera skip>" --add-label "<UI... | UI skip>"
+  --add-label "<vera... | vera skip>" --add-label "<UI... | UI skip>"
 ```
+
+Then set the spine with `ws.py set`, which **computes** it from ground truth and
+clears any prior spine label (including `.WS0`):
+
+```console
+python scripts/ws.py set <number>
+```
+
+Never hardcode the spine to `.WS1`: a re-spec of a ticket already In Progress or
+Review must keep its real spine (`.WS2`/`.WS3`), not be stamped back. This is the
+same ground-truth recompute that work step 6 and publish step 10 use.
 
 Do **not** change the board status. The ticket stays in whatever status it was
 in (Todo, In Progress, or Review), because `specify` can be invoked on a ticket

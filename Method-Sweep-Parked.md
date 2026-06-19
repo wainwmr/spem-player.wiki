@@ -162,8 +162,9 @@ python ~/.local/bin/lock.py update <AGENT> --method sweep-parked --from-step "4 
 
 `sweep-parked` can run unattended: a 1-minute Task Scheduler job (Argus,
 `scripts/sweep_detect.py`, via `scripts/argus_tick.cmd`) checks the board and, on
-a false->true edge (a drain that newly makes a sweep due), touches the trigger
-file `~/.local/share/agents/sweep-trigger`. TELE wakes on that file rather than
+a false->true edge (a drain that newly makes a sweep due), bumps a monotonic
+counter in the trigger file `~/.local/share/agents/sweep-trigger`. TELE wakes on
+a change to that counter (its content, not the file's mtime) rather than
 polling. It is **off by default**, gated by one switch: the presence of
 `~/.tele-sweep-on` (fail-safe off; see `tests-local/ARCH.md` § Background
 components).
@@ -177,24 +178,32 @@ touch ~/.tele-sweep-on
 ```
 
 Then, in TELE, arm a **Monitor** on the trigger file rather than a polling
-`/loop` (the poll erodes context even on idle ticks; #562). It fires only on the
-false->true edge, so idle cost is near zero:
+`/loop` (the poll erodes context even on idle ticks; #562). It is always-on and
+wakes only when the counter changes (a PR-merge or a due-edge), so idle cost is
+near zero:
 
 ```text
-Arm a persistent Monitor watching ~/.local/share/agents/sweep-trigger for an
-mtime change. On change: if ~/.tele-sweep-on is gone, stop; otherwise touch
-~/.local/share/agents/sweep-heartbeat, then run the sweep-parked method
-repeatedly until it bails (the merge queue at its WIP limit, or nothing parked),
+Arm a persistent, ALWAYS-ON Monitor watching ~/.local/share/agents/sweep-trigger
+for a change in its integer counter (its content, not its mtime, #602). The loop
+runs for the whole session and does NOT exit when ~/.tele-sweep-on goes -- the flag
+only gates whether a wake ACTS, not whether the Monitor lives. (That is what lets
+one flag double as on/off and as rebase-parked's pause, and it kills the "flag on
+but no Monitor" split-state.) Read the counter (e.g. `cat`), keep the baseline
+current, and on an increase: if ~/.tele-sweep-on is PRESENT, touch
+~/.local/share/agents/sweep-heartbeat, then (a) run `python
+scripts/rebase_all_parked.py` to re-freshen every parked branch's local copy, then
+(b) read sweep-due.json and, if `due` is true, run the sweep-parked method
+repeatedly until it bails (merge queue at its WIP limit, or nothing parked),
 posting a one-line "new PR for review #NNN" to the Telegram group after each PR
-opens. Then re-arm. Keep a long fallback cron (e.g. hourly) in case an edge is
-missed. (The switch turns off on its own: each PR opens via `publish-merge`,
-which removes the switch when it unparks the last parked ticket.)
+opens. If ~/.tele-sweep-on is ABSENT, do nothing this wake (stay alive, baseline
+updated). Keep a long fallback cron (e.g. hourly) in case an edge is missed.
 ```
 
-**Boot-arm (auto-resume).** On TELE boot, arm the Monitor as above AND
-immediately read `~/.local/share/agents/sweep-due.json`: if `due` is true, sweep
-now rather than waiting for the next edge (TELE may have been down when the edge
-fired).
+**Boot-arm (auto-resume).** On TELE boot, arm the always-on Monitor above
+UNCONDITIONALLY (it no longer depends on the switch -- the flag gates action, not
+the Monitor's life). Then, if `~/.tele-sweep-on` is present, run the catch-up: a
+`rebase_all_parked.py` pass, then read `~/.local/share/agents/sweep-due.json` and
+sweep if `due` (TELE may have been down when the edge fired).
 
 **Turn off.** Normally automatic: `publish-merge` removes the switch when it
 unparks the last parked ticket (no `parked` tickets remain). A *stopped* parked
@@ -205,10 +214,10 @@ lifted later, and the ticket would then want actioning). To force it off by hand
 rm ~/.tele-sweep-on
 ```
 
-Argus stops touching the trigger and the next Monitor fire (or fallback cron)
-exits; TELE keeps answering Telegram.
+Argus stops touching the trigger; the always-on Monitor stays alive but its wakes
+no longer act (the flag gates action). TELE keeps answering Telegram.
 
-**Restart note:** the Monitor is session-bound, but the boot-arm above re-arms
-it (and sweeps if already due) on every TELE boot, so no manual re-arming is
-needed. The heartbeat file lets "switch on but heartbeat stale" be spotted as a
-dropped wake.
+**Restart note:** the Monitor is session-bound, but the boot-arm above re-arms it
+UNCONDITIONALLY (and runs the catch-up if the flag is on) on every TELE boot, so
+no manual re-arming is needed. The heartbeat file lets "flag on but heartbeat
+stale" be spotted as a dropped wake.

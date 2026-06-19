@@ -53,6 +53,10 @@ your isolated worktree and need no lock.
   ```
 
 - Confirm you are at rest (detached at `origin/main`): `git rev-parse --abbrev-ref HEAD` prints `HEAD`.
+- **Pause the live sweep for this run** (so it cannot unpark a branch you are
+  mid-rebase on): if `~/.tele-sweep-on` is present, record that it was on and
+  `rm ~/.tele-sweep-on`. TELE's always-on Monitor stays alive but its wakes stop
+  acting; restore the flag in step 4.
 - Record the starting state in the handover document.
 
 ```console
@@ -189,6 +193,11 @@ Cover which branches rebased cleanly, which were squashed first, which hit
 conflicts and how each was handled (resolved inline with a one-line summary, or
 left for later with the file noted), and whether any branch was already
 up-to-date.
+
+**Restore the sweep** if you paused it in step 0: `touch ~/.tele-sweep-on`, then
+run `python scripts/sweep_detect.py` so Argus re-evaluates `due` now and triggers
+the sweep immediately on a fresh edge (no 1-min wait). Restore the flag FIRST,
+then run sweep_detect, or the wake is suppressed.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "3 Process branches" --to-step "4 Confirm at rest and report"
