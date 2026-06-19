@@ -286,17 +286,36 @@ python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "5 Prepa
 
 ### 7. Conflict gate
 
-Three triggers park a candidate, and they coexist: a **conflict** with an open
+Four triggers park a candidate, and they coexist: a **blocked-by** dependency (the candidate's ticket has an OPEN blocker, the check below); a **conflict** with an open
 PR already in Review (merge difficulty — the gate below); in work mode, the
 **Review WIP limit** already reached (queue depth — the check below); and, in
 work mode, an **expensive** candidate when an expensive PR is already in Review
-(SVG-cache-bust batching — the check below). Absent all three, proceed to a PR
+(SVG-cache-bust batching — the check below). Absent all four, proceed to a PR
 regardless of queue length. Parking is an equal terminal outcome, not a
 fallback — see `method-publish-park.md`.
 
 The gate uses `git merge-tree --write-tree`, a true three-way merge
 performed in memory. No working-tree mutation, no trial branches, no
 lock claim needed.
+
+#### Blocked-by check (work mode only)
+
+The sweep's candidate selection already excludes blocked tickets (the primary
+gate, `sweep_parked_helper`); this is the belt-and-braces for a direct
+`publish <branch>` of a blocked ticket. Query the ticket's open blockers (native
+GitHub `blockedBy`):
+
+```console
+python scripts/op.py --agent <AGENT> perseus open-blockers <NNN>
+```
+
+A non-empty result means the ticket is blocked by an unmerged issue: route
+immediately to `method-publish-park.md` with reason
+`blocked by #<MMM> (not yet merged)`. Like the WIP and expensive checks it
+**short-circuits** — do not run the conflict-gate trial merges. A CLOSED blocker
+(merged or not_planned) does not count; the dependent unblocks automatically once
+its blocker resolves. Fires in work mode (a blocked ticket should not enter
+Review); in redo-pr mode the PR is already in Review, so do not apply it.
 
 #### WIP-limit check (work mode only)
 

@@ -5,7 +5,7 @@ sweep-parked [--dry-run]
 ```
 
 When Mark's merge queue (open PRs to `main`, dependabot's included) has room
-below the WIP limit, pick one parked, non-stopped ticket, rebase it onto current
+below the WIP limit, pick one parked, non-stopped, non-blocked ticket (selection skips any candidate whose ticket has an OPEN blocker, native blockedBy, #633), rebase it onto current
 `origin/main`, and hand it to `publish`. This is the single-item counterpart to
 `publish-queue`: run it when the queue drains, rather than planning a full sweep.
 

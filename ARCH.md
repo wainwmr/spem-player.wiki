@@ -1393,7 +1393,7 @@ slow, tolerable at two in Review, too slow at three or more, so a soft Review WI
 limit caps the queue. A third, non-review concern also parks: **CI rebuild cost**
 — an `expensive` PR (one that busts the SVG cache, forcing a full LilyPond
 re-render of every score) is held to one in Review at a time so expensive merges
-never stack. Park on any of three triggers: a conflict, a Review queue already at
+never stack. Park on any of four triggers: a blocked-by open dependency (the ticket has an open blocker), a conflict, a Review queue already at
 its limit, or an `expensive` candidate when an `expensive` PR is already in Review
 (the last two work mode only).
 
