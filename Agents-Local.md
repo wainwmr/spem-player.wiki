@@ -305,10 +305,10 @@ camelCase-normalised, cached per scope in `tests-local/perseus-cache-*.json`
 
 - **When to use**: never call `run_gh_project(["item-list", ...])` or
   `gh pr list --limit` directly. Call `perseus.board_items()` /
-  `workbench_items()` / `prs(repo, state=...)`, or the CLI:
-  `op.py --agent <AGENT> perseus board-items|workbench-items|issues|prs|issue`.
-  The repo-scoped subcommands (`issues`, `issue`, `prs`) take `--repo owner/repo`
-  (and `issue` a positional number); `board-items`/`workbench-items` are pinned to
+  `workbench_items()` / `prs(repo, state=...)` / `pr_file_paths(number, repo, head_sha=...)`, or the CLI:
+  `op.py --agent <AGENT> perseus board-items|workbench-items|issues|prs|issue|pr-files`.
+  The repo-scoped subcommands (`issues`, `issue`, `prs`, `pr-files`) take `--repo owner/repo`
+  (and `issue`/`pr-files` a positional number); `board-items`/`workbench-items` are pinned to
   their projects. Run `op.py perseus <sub> --help` for each subcommand's flags.
 
 - **Invalidation is automatic**: every `gh project` mutation
