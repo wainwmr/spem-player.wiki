@@ -133,6 +133,13 @@ agent, so there is no per-agent subdirectory).
   pre-steps before the gather; `--pytest` runs both pytest suites and
   merges results into the artifact. Default is read-only.
 
+- **`op.py board-move <NNN> --to <Status>`**: set a board ticket's Status
+  column (Todo / In Progress / Review). Resolves the GraphQL IDs in one call,
+  validates `<Status>` against the live options (fails loud on an unknown one),
+  and self-clears the Perseus board cache (#436). The canonical Status move for
+  `work` step 7 and `publish-merge` step 10 (Item #624); supersedes the raw
+  `gh project item-edit` recipe in the Tooling reference.
+
 - **`op.py apply-shared`**: applies a set of anchored `old -> new` edits to
   shared files (methods, wiki, ARCH, `AGENTS-LOCAL`) under one short,
   self-releasing lock hold — claim, re-read each live file, validate every
@@ -2287,6 +2294,12 @@ def fetch_all_items(project: int, owner: str) -> list[dict]:
 **Practical consequence:** The `method-specify.md` Step 1 verification gate and `method-ticket-status.md` both rely on `gh project item-list`. An incomplete first page can cause an agent to classify a board ticket as debris, skip board-field checks, or miss assigned work. Always fetch all pages before making decisions.
 
 ### Moving board items via GraphQL
+
+Prefer **`op.py board-move <NNN> --to <Status>`** (Item #624): it resolves the
+project / item / field / option IDs, validates `<Status>` against the live
+options, and self-clears the Perseus board cache. The manual recipe below is
+what the gadget does under the hood — reach for it only for a board the gadget
+does not cover.
 
 Board status changes can be scripted via `gh project item-edit` once you have
 the GraphQL node IDs:

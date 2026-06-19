@@ -182,8 +182,9 @@ python ~/.local/bin/lock.py update <AGENT> --method work --from-step "5 Fetch or
 ### 7. Prepare board
 
 Run `ensure-fields` (`method-ensure-board-fields.md`) for the ticket; infer
-and set Type, Area, and Difficulty if missing. Set the ticket Status to In
-Progress. If bundling, move the bundled tickets too. (The board move is
+and set Type, Area, and Difficulty if missing. Move the ticket to In
+Progress with `python scripts/op.py --agent <AGENT> board-move <NNN> --to "In Progress"`
+(the canonical Status move, #624). If bundling, move the bundled tickets too. (The board move is
 item-scoped — no lock, per `publish-merge`'s board-move precedent.)
 
 ```console

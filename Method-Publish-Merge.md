@@ -76,15 +76,17 @@ python ~/.local/bin/lock.py update <AGENT> --method publish-merge --from-step "8
 
 ### 10. Move the board item
 
-Set the ticket's Status from In Progress to Review. The board move is
-item-scoped (no lock, per `work` step 7's precedent).
+Set the ticket's Status from In Progress to Review, then bring the labels in
+line now the PR is open. Do these as one explicit block (previously split
+across steps and easy to skip):
 
-Then bring the labels in line, now the PR is open. Do these as one explicit
-block (previously split across steps and easy to skip):
-
+- **Move the Status column to Review.**
+  `python scripts/op.py --agent <AGENT> board-move <NNN> --to "Review"` — the
+  one canonical Status move (item-scoped, no lock, per `work` step 7's
+  precedent; self-clears the Perseus board cache, #436/#624).
 - **Set the spine to `.WS3`.** `python scripts/ws.py set <NNN>` recomputes from
-  ground truth (an open PR now exists) and repaints the spine, clearing the
-  prior `.WS2`.
+  ground truth (an open PR now exists, read fresh per #624) and repaints the
+  spine, clearing the prior `.WS2`.
 - **Remove the deferral flags** that are present: `parked` (from a park) and
   `ready` (from a non-Vera-capable `work` hand-off), plus `rework!` if this was
   a redo-pr re-publish (the reworked PR is back in Review). Remove only the ones
