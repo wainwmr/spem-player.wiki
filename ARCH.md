@@ -1245,6 +1245,31 @@ When `gh project` calls fail with "API rate limit exceeded", see
 - Bulk mutations (many `gh project item-edit` calls) go through `gh_queue.py run`.
 - Cache invalidation is automatic: every `gh project` mutation self-clears the affected scope at the `_gh_runner.run` boundary (#436), so no script or hand-run `gh project item-edit` need call `perseus.invalidate()`. Only a REST issue write outside `gh project` (e.g. `gh issue close`) requires an explicit `invalidate()`.
 
+### perseus coverage boundary
+
+`perseus` is the gateway for reads that **recur and paginate**, not every `gh`
+call. The dividing rule (settled in #637):
+
+- **GraphQL** for GitHub-computed or GraphQL-only fields: ProjectsV2 board /
+  Workbench items, sub-issue summaries, and PR review state. `perseus.prs()`
+  reads `repository.pullRequests`, so its normalised shape carries
+  `reviewDecision` and `updatedAt`, which REST `/pulls` does not expose.
+- **REST** for plain resource lists: issue bodies (`issue()` / `issues()`) and
+  PR touched-paths (`pr_files()`).
+
+Some reads **stay raw `gh` by design** (perseus has no equivalent; do not build
+one reflexively):
+
+- Single-PR review / comment detail (`gh pr view <n> --json reviews,comments`):
+  one call beats a perseus-plus-gh round-trip.
+- Issue comments.
+- Arbitrary `--search` date filters (`gh pr/issue list --search "updated:>DATE"`):
+  perseus has no server-side search passthrough, and replicating it client-side
+  means fetching the whole list.
+
+The `prs` scope is GraphQL but is not cleared by a `gh project` mutation hook
+(PRs are not `gh project`), so it relies on its 10-minute TTL.
+
 ---
 
 ## Capability Probing

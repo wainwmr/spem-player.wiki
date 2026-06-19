@@ -30,7 +30,7 @@ commits, run `consequences`.
   `git log --oneline HEAD..origin/main`
 
 - Your open PRs to Mark's repo with review status:
-  `gh pr list --repo wainwmr/spem-player --state open --author @me --json number,title,updatedAt,reviewDecision`
+  `python scripts/op.py --agent <AGENT> perseus prs --repo wainwmr/spem-player --state open --author wainwright1000`
   Flag any with `CHANGES_REQUESTED`.
 
 - Branch divergence against your fork:

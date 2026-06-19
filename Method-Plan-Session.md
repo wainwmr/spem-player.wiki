@@ -30,14 +30,13 @@ Read three sources before fit-sorting:
 1. **The list** — open Workbench items labelled `list`, plus the subissues of any listed parent (see step 6):
 
    ```console
-   gh issue list --repo wainwright1000/spem-tools --label list --state open \\
-     --json number,title,labels
+   python scripts/op.py --agent <AGENT> perseus workbench-items --refresh
    ```
 
 2. **Open Meta items** — the full Workbench backlog, not just the promoted `list` subset:
 
    ```console
-   gh issue list --repo wainwright1000/spem-tools --state open --json number,title,labels
+   python scripts/op.py --agent <AGENT> perseus workbench-items
    ```
 
 3. **Active plan docs** — `tests-local/plan-*.md` files with unchecked boxes or open sections:
@@ -48,9 +47,11 @@ Read three sources before fit-sorting:
 
    Skim each for outstanding work.
 
-`gh issue list --label` lags GitHub's search index just after a label edit; for
-freshly-changed items confirm with `gh issue view <n>` or the project board,
-which are more immediately consistent.
+`perseus workbench-items` reads the GraphQL board directly, so labels are
+immediately consistent (no search-index lag). `--refresh` (source 1) bypasses
+the 4 h cache, so a just-promoted or just-relegated item shows at once; source 2
+reuses that fresh read. Filter the items client-side: the `list` label for the
+shortlist, open state for the backlog.
 
 ### 3. Add or promote the user's named things
 

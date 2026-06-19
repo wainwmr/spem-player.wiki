@@ -34,18 +34,18 @@ This is not a dashboard of raw data. It is a briefing: what Mark has been doing,
 
 4. His issues.
 
-   - `gh issue list --repo wainwmr/spem-player --author wainwmr --state all --limit 10`
+   - `python scripts/op.py --agent <AGENT> perseus issues --repo wainwmr/spem-player --author wainwmr --state all` (take the 10 most recent)
    - Report recently opened or closed issues.
    - Note any that overlap with your tickets.
 
 5. His PRs.
 
-   - `gh pr list --repo wainwmr/spem-player --author wainwmr --state all --limit 10`
+   - `python scripts/op.py --agent <AGENT> perseus prs --repo wainwmr/spem-player --author wainwmr --state all` (take the 10 most recent)
    - Report recently opened or merged PRs.
 
 6. Review activity on your PRs.
 
-   - `gh pr list --repo wainwmr/spem-player --state open --author wainwright1000 --json number,title,reviewDecision`
+   - `python scripts/op.py --agent <AGENT> perseus prs --repo wainwmr/spem-player --state open --author wainwright1000`
    - For each open PR: state review status.
    - If `CHANGES_REQUESTED`: quote or summarise the feedback and note required action.
    - If `APPROVED`: note that it is waiting for merge.

@@ -90,7 +90,7 @@ Confirm the PR is still open. Record the branch name.
 **If no PR number was given:** list all open PRs:
 
 ```console
-gh pr list --json number,title,headRefName,updatedAt --limit 200
+python scripts/op.py --agent <AGENT> perseus prs --repo wainwmr/spem-player --state open
 ```
 
 For each open PR, consider whether it is a candidate:
