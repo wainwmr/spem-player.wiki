@@ -22,7 +22,7 @@
 - Defects: 0
 - Tech Debt: 19
 - Investigations: 0
-- False Positives: 2
+- False Positives: 3
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
 - Audited: 2026-06-17
@@ -267,6 +267,10 @@ The code checks `result.failed()` and throws before reaching `semantics(result).
 
 The `fraction` semantic action divides numerator by denominator (`lily.ts:237-244`). A source-wide search confirmed no `*N/M` fractional multipliers exist in the current `.ly` files; only integer multipliers are present. The denominator path is unexercised but not broken. Reclassified 2026-06-17.
 
+### F3. Action arity is not compile-checked because the action dictionary is untyped (was Ticket #644)
+
+The premise of #644 — that `lily.ts` passes an untyped action dictionary to `addOperation`, so a grammar change can silently shift action parameter positions — is false. `lyGrammar` is typed `LilypondGrammar`, so `var s = lyGrammar.createSemantics()` (`lily.ts:167`) is already `LilypondSemantics`, whose `addOperation` takes `LilypondActionDict<T>`; the dictionary is therefore type-checked against the generated grammar. A probe on `main` confirmed it: adding an extra parameter to the 7-child `note` action makes `check:types` fail (TS7006 — the wrong arity breaks contextual typing), while correct arity passes. Arity drift already breaks the build. The proposed change adds no checking (extracting the dict to a typed `const` uses the same contract; narrowing the return type touches only callers of `semantics(...)`), and would not have caught #568 (a received-but-ignored child, not arity drift). #644 closed not_planned 2026-06-19. The only residual is item 1 (`var semantics` -> `const`), which stays as RR-only tech debt.
+
 ## Known / Yeah-We-Know
 
 None identified.
@@ -276,6 +280,7 @@ None identified.
 ### Previously tracked
 
 - [#568](https://github.com/wainwmr/spem-player/issues/568) — (Todo) Courtesy accidentals are silently dropped during LilyPond parsing.
+- [#644](https://github.com/wainwmr/spem-player/issues/644) — (closed — not_planned) Engage the typed Ohm action dict: type safety already present (see F3).
 - [#321](https://github.com/wainwmr/spem-player/issues/321) — (closed — completed) Restore fraction denominator parsing. Fixed in PR [#346](https://github.com/wainwmr/spem-player/pull/346); two regression tests added.
 - [#105](https://github.com/wainwmr/spem-player/issues/105) — (closed — completed) `dict` global in `lily.ts` has vague name and opaque nested-array type.
 - [#106](https://github.com/wainwmr/spem-player/issues/106) — (closed — completed) `ranges` triple-nested array in `lily.ts` lacks semantic type.
