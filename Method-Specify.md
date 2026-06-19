@@ -29,14 +29,14 @@ At the end of each **phase**, append a structured summary to the handover docume
 4. Specification posted (after Step 8)
 5. Session wrap-up (after Step 12)
 
-If context compaction occurs, read the handover document to determine the current step.
+If context compaction occurs, re-derive the current step from your T18 step-log (the per-step checkpoints below) and the ticket/board state, not from the handover -- the handover is compaction memory, not load-bearing state.
 
 ### Handover document structure for specify sessions
 
 ```markdown
 ## Specify Session — YYYY-MM-DD
 
-Get the current date from the system: `[System.DateTime]::Now.ToString("yyyy-MM-dd")`. Do not use cached or assumed times.
+Get the current date from the system: `date +%F` (bash, the project default shell). Do not use cached or assumed times.
 
 ### Ticket
 - #NNN: <title>
@@ -108,7 +108,7 @@ the agent continues to Step 2.
 
 **Epic-parent check.** An epic parent (a ticket with native sub-issues) is an
 umbrella that scopes its children; it is not specified as a unit. Query its
-sub-issue count (the native summary, not a label):
+sub-issue count (the native summary, not a label). This one read stays raw `gh api graphql`, not Perseus, because Perseus is flat and does not expose sub-issue summaries:
 
 ```console
 gh api graphql -f query='query { repository(owner:"wainwmr", name:"spem-player") { issue(number:<NNN>) { subIssuesSummary { total } } } }' --jq '.data.repository.issue.subIssuesSummary.total'
@@ -449,7 +449,7 @@ python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "11 Post
 Before declaring the session complete, scan the specification for implicit actions — any additional work, risk, or dependency not covered by the Recommended fix or Test plan. Resolve each into Folded, Filed, or Rejected before ending the session. Record the resolution in the ticket body or a comment. If none are found, record "Close the Loop: none" in the ticket body or a comment.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "12 Tidy" --to-step "13 Close the loop"
+python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "12 Tidy" --to-step "13 Close the Loop"
 ```
 
 ## Specification Quality Feedback Loop
@@ -458,7 +458,7 @@ A specification is a hypothesis. If a PR based on it is later rejected because t
 
 If blocked by a question for Mark:
 
-- Post a comment with the question. End it with a blank line followed by `- Kimi`, `- Claude`, or `- Copilot` (whichever agent you are).
+- Post a comment with the question. End it with a blank line followed by your agent signature (`- <Agent>`).
 - Add "question" label (`gh issue edit --add-label question`).
 - At-mention Mark (`@wainwmr`).
 - Leave Status as **Todo**.
