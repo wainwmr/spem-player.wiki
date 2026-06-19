@@ -164,7 +164,7 @@ Before proceeding, confirm:
 If any check fails, diagnose and recover:
 
 - Issue created but not on board: run `gh project item-add 2 --owner wainwmr --url <issue-url>` manually, then verify Status.
-- Status not Todo: run `gh project item-edit` with the project ID, item ID, and Status field to set Todo.
+- Status not Todo: run `python scripts/op.py --agent <AGENT> board-move <NNN> --to Todo` (resolves the IDs, validates the status, self-clears the cache; Item #624).
 - Issue does not resolve: report the error and stop.
 
 Note the issue number and URL.
@@ -231,7 +231,7 @@ Report error. Do not retry blindly; diagnose auth or network first.
 
 ### Board item exists but Status is not Todo
 
-Set Status to Todo via `gh project item-edit`.
+Set Status to Todo via `python scripts/op.py --agent <AGENT> board-move <NNN> --to Todo`.
 
 ### User requests an invalid Area
 

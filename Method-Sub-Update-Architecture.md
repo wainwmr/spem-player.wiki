@@ -80,7 +80,7 @@ If the architecture page references a refactor report, ensure the refactor repor
 
 Run `markdownlint-cli2` on all modified files. Fix any errors.
 
-Run `python scripts/update_wiki.py --dry-run` to preview wiki sync changes.
+Run `python scripts/update_wiki.py --agent <AGENT> --dry-run` to preview wiki sync changes.
 
 ### Step 7: Sync and commit
 
