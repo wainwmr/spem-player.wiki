@@ -257,7 +257,8 @@ that owns the interface. Fix the hazard once at the boundary, not at every call
 site: one paginated `board` query kills the incomplete-first-page class
 (Item #118); one `perseus` gateway normalises every GitHub read; one
 `op.py board-move` verb kills the hand-assembled-GraphQL-ID class for the
-board Status move (Item #624). Oppify when the
+board Status move (Item #624), and one `op.py board-reorder` verb the
+matching position-reorder class (Item #638). Oppify when the
 operation is deterministic, recurring, and fails as a repeated class, not a
 one-off. Never oppify `git` (the escape valve).
 

@@ -134,26 +134,21 @@ Top of column = first to merge.
 python ~/.local/bin/lock.py update <AGENT> --step "7 Reorder Review" --from-step "<last publish iteration>" --to-step "7 Reorder Review"
 ```
 
-GitHub Projects v2 supports item position via GraphQL. Iterate **in
-forward order** (top of column first), passing each item's predecessor
-as `afterPositionId`. The top item passes `afterPositionId: null`; each
-subsequent item passes the node ID of the item placed immediately
-above it.
+GitHub Projects v2 item position is set with `op.py board-reorder`
+(Item #638), the position counterpart to `board-move`: it resolves the
+node IDs internally and self-clears the board cache. Iterate **in forward
+order** (top of column first): place the top ticket at the top, then each
+subsequent ticket immediately after its predecessor.
 
 ```console
-gh api graphql -f query='
-mutation($project: ID!, $item: ID!, $after: ID) {
-  updateProjectV2ItemPosition(input: {
-    projectId: $project,
-    itemId: $item,
-    afterPositionId: $after
-  }) { clientMutationId }
-}' -F project=<PROJECT_NODE_ID> -F item=<ITEM_NODE_ID> -F after=<AFTER_NODE_ID>
+# top of the column
+python scripts/op.py --agent <AGENT> board-reorder <top-ticket> --top
+# each subsequent ticket, after the one placed immediately above it
+python scripts/op.py --agent <AGENT> board-reorder <ticket> --after <predecessor-ticket>
 ```
 
-Use `python ~/.local/bin/gh_project_helper.py items` to look up node
-IDs. Project node ID for Mark's board: see
-`tests-local/ARCH.md § Moving board items via GraphQL`.
+Tickets are issue numbers; the node IDs are resolved internally (see
+`AGENTS-LOCAL.md § Moving board items via GraphQL`).
 
 ### 8. Per-branch Workbench updates
 

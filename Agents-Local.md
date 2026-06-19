@@ -2301,6 +2301,13 @@ options, and self-clears the Perseus board cache. The manual recipe below is
 what the gadget does under the hood — reach for it only for a board the gadget
 does not cover.
 
+For board **position** (reordering a ticket within its column), prefer
+**`op.py board-reorder <NNN> --after <MMM>`** (or `--top`) (Item #638), the
+position counterpart to `board-move`: it resolves the node IDs internally and
+self-clears the board cache, replacing the raw `updateProjectV2ItemPosition`
+mutation. `--after <MMM>` places #NNN immediately after #MMM; `--top` places
+it at the top of the column.
+
 Board status changes can be scripted via `gh project item-edit` once you have
 the GraphQL node IDs:
 
