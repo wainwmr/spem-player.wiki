@@ -61,8 +61,9 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
      to get a sorted list with full paths, start/end times, and durations. This
      list is sufficient — do not also use `ls` or `find` to enumerate sessions.
 
-   - **Vera / Tele:** Claude-format sessions under their own worktree slugs;
-     use `--agent claude` (the `actual-agent` map resolves the identity).
+   - **Vera / Tele / Sauron:** Claude-format sessions under their own worktree
+     slugs; pass `--agent vera`, `--agent tele`, or `--agent sauron` and the
+     `actual-agent` map resolves the format.
 
    Use `C:/Users/Andrew/.local/bin/session_parse.py` for all parsing. Do not hand-roll logic.
    Do not use `tail`, `cat`, or `grep` directly on `wire.jsonl` or `.jsonl` session files —
@@ -79,7 +80,7 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
 
 2. Detect the context-loss event.
 
-   - Run `python C:/Users/Andrew/.local/bin/recover_extract.py --session <path> --agent <kimi|claude|copilot>` against
+   - Run `python C:/Users/Andrew/.local/bin/recover_extract.py --session <path> --agent <identity>` against
      the most recent session. The output reports the last compaction boundary if one exists.
      If no boundary appears, repeat against the next session in the list from step 1.
 
@@ -134,7 +135,7 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
    - Any handover file write detected before compaction.
 
    ```console
-   python C:/Users/Andrew/.local/bin/recover_extract.py --session <path> --agent <kimi|claude|copilot> --hours 1
+   python C:/Users/Andrew/.local/bin/recover_extract.py --session <path> --agent <identity> --hours 1
    ```
 
    Increase `--hours` if the last prompt before compaction is ambiguous

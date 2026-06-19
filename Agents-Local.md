@@ -1940,8 +1940,8 @@ file to audit without guessing from opaque filenames.
 `recover_extract.py --current-session` prints only the full path of the most
 recent session — useful for passing directly to `--session` or copying without
 fishing through a list. For "what is agent X doing, and what did they
-conclude?" queries use `recover_extract.py --tail N --agent <kimi|claude|copilot>`
-(it interleaves their responses with tool calls); keyword search
+conclude?" queries use `recover_extract.py --tail N --agent <identity>`
+(it interleaves their responses with tool calls); identity names such as `kimi`, `zimi`, `claude`, `vera`, `tele`, `sauron`, or `copilot` are resolved to their session format via the capability matrix's `actual-agent` field. Keyword search
 misses the session tail on large files because matches are returned in file
 order rather than recency order.
 

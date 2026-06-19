@@ -29,8 +29,7 @@ happened most recently?".
 For post-compaction audit (finding mistakes made after a context compaction),
 use `method-recover.md` instead.
 
-**Supported agents:** Claude Code and Kimi. Pass `--agent kimi` to
-`recover_extract.py` for Kimi sessions.
+**Supported agents:** every identity in the capability matrix (`kimi`, `zimi`, `claude`, `vera`, `tele`, `sauron`, `copilot`). Pass `--agent <identity>` to `recover_extract.py`; the identity is resolved to its session format via the `actual-agent` field.
 
 ## Steps
 

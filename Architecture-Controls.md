@@ -194,7 +194,7 @@ Because the browser does not await these callbacks, the returned promises are fi
 
 - `ArrowUp` and `ArrowDown` scroll the page while changing choir. See [#240](https://github.com/wainwmr/spem-player/issues/240).
 - Digit keys are intercepted even when the bar input is focused. See [#182](https://github.com/wainwmr/spem-player/issues/182).
-- The play/pause button is a focusable `<div>` with no `role`, so it is not keyboard-activatable when focused and `Space` scrolls the page. See [#634](https://github.com/wainwmr/spem-player/issues/634).
+- The play/pause button is a native `<button>` (keyboard-activatable on Enter/Space; exposes the button role and accessible name) — the former focusable-`<div>` gap was resolved in [#634](https://github.com/wainwmr/spem-player/issues/634).
 
 ## URL Parameters
 

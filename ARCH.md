@@ -644,7 +644,7 @@ Both methods are built on two shared scripts:
     and exits — useful for passing directly to `--session` without fishing
     through the list output.
 
-  - `--agent kimi|claude|copilot` selects the session format (default: `claude`).
+  - `--agent <identity>` selects the agent identity or session format; identity names (`kimi`, `zimi`, `claude`, `vera`, `tele`, `sauron`, `copilot`) are resolved to their format via the capability matrix's `actual-agent` field (default: `claude`).
   - Report headers show the full session path (not just the filename) so the
     path can be copied directly for follow-up commands.
 
