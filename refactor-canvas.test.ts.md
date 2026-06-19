@@ -1,7 +1,7 @@
 # refactor-canvas.test.ts.md
 
 - **Generated:** 2026-06-13 11:35 UTC
-- **Updated:** 2026-06-17
+- **Updated:** 2026-06-19
 - **Commit:** bb06304
 - **Scope:** packages/pwa/src/test/canvas.test.ts
 - **Target file hash:** 2007428eb1554b09986084fff50416f3c00898e02235199b9d4fd17a390cb27d
@@ -14,8 +14,9 @@
 - False Positives: 0
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-17
+- Audited: 2026-06-19
 - BT-v2 reclassified: 2026-06-17
+- Ticketed tech debt (2026-06-19): items 10/11/12 bundled into [#676](https://github.com/wainwmr/spem-player/issues/676) (#484 Maintainable, Tests); item 7 into [#677](https://github.com/wainwmr/spem-player/issues/677) (#484 Performance).
 
 ## File-level summary
 
@@ -72,12 +73,12 @@ None identified.
 4. canvas.test.ts:35-37 `dict.splice(0)` / `push(...savedDict)` pattern removed; the current code assigns fresh Maps to `freshCanvas.notesByQuant` / `freshCanvas.ranges`. The global `canvas` instance is still mutated directly in `seek()` tests (delete/restore `notesByQuant` entries). This relies on Vitest module isolation and can leak state between tests. *Verified 2026-06-17:* `beforeEach`/`afterEach` now snapshot and restore `ranges`, which mitigates but does not remove the shared-instance risk. (Test hygiene; RR-only — the snapshot already guards the worst case.)
 5. canvas.test.ts:217-235 `seek()` forward/backward tests — weak assertions (`>= 0`, `<= barCount`) do not verify the seek actually finds a section change. Assert the exact expected bar where the data is known. (Test precision; RR-only — small.)
 6. canvas.test.ts:473-609 `getMousePos` / `getTouchPos` padding tests — broad range assertions for `part`, `choir`, and `bar`. Pin exact expected values for the fixture dimensions. (Test precision; RR-only — small.)
-7. canvas.test.ts:1101-1195 residual timer waits in disconnect/reconnect tests. The first-connect 500 ms waits are dead weight because custom-element attachment and `#init()` are synchronous (`[CEReactions]`, no awaits). The reconnect 100 ms waits are needed only to yield for the shimmer-loop microtask continuation and can be reduced to `await Promise.resolve()`. (Suite speed; RR-only — small.)
+7. canvas.test.ts:1101-1195 residual timer waits in disconnect/reconnect tests. The first-connect 500 ms waits are dead weight because custom-element attachment and `#init()` are synchronous (`[CEReactions]`, no awaits). The reconnect 100 ms waits are needed only to yield for the shimmer-loop microtask continuation and can be reduced to `await Promise.resolve()`. (Suite speed; **ticketed [#677](https://github.com/wainwmr/spem-player/issues/677)** — #484 Performance. Six waits confirmed 2026-06-19: 500 ms at lines 1174/1195/1221, 100 ms at 1183/1207/1264.)
 8. Extract duplicated `getBoundingClientRect` mock into a test helper. It is repeated across click, mousemove, touch, and padding tests. (DRY; RR-only — small.)
 9. Inconsistent assertion style (`toBeNull()` vs `not.toBe(null)`) at lines 21-22. Standardise on `toBeNull()`. (Style; RR-only — trivial.)
-10. Missing test: `setChoir` and `setPart` trigger `draw()` (MusicCanvas.ts lines 148-155). (Coverage gap; RR-only — small, rides along with adjacent MusicCanvas work.)
-11. Missing test: `#preventVerticalScroll` calls `preventDefault()` on wheel events with non-zero `deltaY` (MusicCanvas.ts lines 136-140). (Coverage gap; RR-only — small.)
-12. Missing test: the `play()` loop sets `playLoopId = 0` when `playing` becomes false during the rAF callback (MusicCanvas.ts line 314). (Coverage gap; RR-only — small.)
+10. Missing test: `setChoir` and `setPart` trigger `draw()` (MusicCanvas.ts lines 148-155). (Coverage gap; **ticketed (bundled) [#676](https://github.com/wainwmr/spem-player/issues/676)** — #484 Maintainable, Tests. Confirmed uncovered by live coverage 2026-06-19: lines 148-155.)
+11. Missing test: `#preventVerticalScroll` calls `preventDefault()` on wheel events with non-zero `deltaY` (MusicCanvas.ts lines 136-140). (Coverage gap; **ticketed (bundled) [#676](https://github.com/wainwmr/spem-player/issues/676)** — #484 Maintainable, Tests. Confirmed uncovered by live coverage 2026-06-19: lines 136-140.)
+12. Missing test: the `play()` loop sets `playLoopId = 0` when `playing` becomes false during the rAF callback (MusicCanvas.ts line 344; was line 314 in the prior audit — drifted after #631). (Coverage gap; **ticketed (bundled) [#676](https://github.com/wainwmr/spem-player/issues/676)** — #484 Maintainable, Tests. Confirmed uncovered by live coverage 2026-06-19: line 344.)
 
 ## Investigations
 
