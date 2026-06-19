@@ -94,6 +94,25 @@ For **bug** and **tooling bug** tickets:
 - If an obvious duplicate is found, report it to the user and ask whether to add a comment to the existing ticket instead. Stop.
 - If no duplicate is found, proceed.
 
+**Open-Review-PR overlap (all ticket types, when a source path is identified).**
+Independent of the keyword scan above, and regardless of ticket type: if Step 1
+identified a specific source path P (the `--target` file, or the finding's
+file), check whether an open PR is already fixing it. Read the open PRs once,
+then fetch each one's touched paths:
+
+```console
+python scripts/op.py --agent <AGENT> perseus prs --repo wainwmr/spem-player --state open
+python scripts/op.py --agent <AGENT> perseus pr-files <pr-number> --repo wainwmr/spem-player --head-sha <pr.headSha>
+```
+
+Pass `--head-sha` (from the PR's `headSha`) so the path list is exact; do not
+pass `--refresh`. If P appears in any open PR's paths, report "open PR #<n>
+(<title>) already touches <P>, likely an in-flight fix" and ask whether to
+comment there or hold, instead of filing. Stop (same handling as the duplicate
+branch above). Skip this check entirely when Step 1 identified no source
+path; the Review queue is WIP-capped (~2-3 PRs), so when it runs it is a couple
+of cheap calls.
+
 For **feature** and **tech debt** tickets, skip this step unless Bob flagged a likely duplicate in Step 3.
 
 Note the result.

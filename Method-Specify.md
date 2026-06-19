@@ -93,9 +93,15 @@ discrepancy to the user.
 python scripts/op.py --agent <AGENT> perseus prs --repo wainwmr/spem-player --state open
 ```
 
-This returns a JSON array of the open PRs (`number`, `title`, `body`, `headRefName`, `baseRefName`, `author`, `labels`, `url`). Perseus does not return changed files; the pre-Perseus command did not fetch them either, so file comparison is unchanged.
+This returns a JSON array of the open PRs (`number`, `title`, `body`, `headRefName`, `baseRefName`, `author`, `labels`, `headSha`, `url`). A PR's touched paths are fetched per PR via `perseus pr-files` (below), keyed on `headSha` for exact freshness (#628).
 
-**Overlap check:** filter the array to PRs authored by you (the `author` field matches your `gh` login) and check whether any touch the same files as this ticket. If overlap exists, flag it to Bob in Step 7.
+**Overlap check:** for each open PR in the array, fetch its touched paths and test for intersection with this ticket's files:
+
+```console
+python scripts/op.py --agent <AGENT> perseus pr-files <pr-number> --repo wainwmr/spem-player --head-sha <pr.headSha>
+```
+
+Pass `--head-sha` (from the PR's `headSha`) so the path list is exact; do not pass `--refresh`. If any open PR's paths intersect the ticket's files, an in-flight fix for the same area likely exists: flag it to Bob in Step 7 (PR number, title, and the overlapping paths). The Review queue is WIP-capped (~2-3 PRs), so this is a couple of cheap calls.
 
 **Same-ticket PR check:** in the same Perseus array, look for an open PR specifically against the ticket being specified: a `headRefName` matching `^[^/]+/<NNN>-`, or a `body` matching `(?i)(fixes|closes|resolves) #<NNN>` (case-insensitive).
 
