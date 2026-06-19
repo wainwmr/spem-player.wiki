@@ -62,7 +62,7 @@ Attack vectors:
 When run in isolation (re-measured 2026-06-17, `vitest run --coverage src/test/canvas.test.ts`, 40 tests pass):
 
 - `MusicCanvas.ts`: 96.75% statements, 83.33% branch, 93.18% funcs, 97.68% lines
-- Uncovered lines: 136-155 (`#preventVerticalScroll`, `setChoir`/`setPart` draw path), 344 (`play()` loop stop branch)
+- Uncovered lines: 136-155 (`#preventVerticalScroll`, `setChoir`/`setPart` draw path), 344 (`play()` loop stop branch) — **now covered by tests added in [#676](https://github.com/wainwmr/spem-player/issues/676)** (merged PR #681); coverage % refresh at next audit
 
 Must test:
 
@@ -263,7 +263,7 @@ the rest are RR-only ride-alongs. Each carries lens / #484 qualifier / evidence 
     **Cheap partial win** (the part that makes it worth a ticket): the breathing shimmer does not
     need 60fps — a low-rate idle throttle, or skipping the loop when `frLocations` is empty, removes
     most idle redraws in ~1 line; the full offscreen-static-layer fix is higher cost/complexity.
-    Tool: code read + coverage. (No toolkit reviewer covers performance.) **Filed:** [#649](https://github.com/wainwmr/spem-player/issues/649).
+    Tool: code read + coverage. (No toolkit reviewer covers performance.) **Filed:** [#649](https://github.com/wainwmr/spem-player/issues/649). **Fixed in [#649](https://github.com/wainwmr/spem-player/issues/649)** (merged PR #680): `#startShimmerLoop` now throttles the paused redraw to ~10fps (`SHIMMER_IDLE_INTERVAL_MS`) via the rAF timestamp and skips entirely when `frLocations` is empty. (Summary count + hash refresh at next audit.)
 
 2. **Extract shared drawing/projection helpers (simplify lens + code-simplifier, Q6 — surfaced
     ticketable-TD).** Three duplications, one coherent extraction (~40 production lines, several

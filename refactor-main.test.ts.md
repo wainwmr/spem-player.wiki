@@ -99,7 +99,7 @@ None identified.
 4. Replace `var` with `const` or `let`. (Style; RR-only — trivial.)
 5. Remove dead commented-out code (canvas, mock, assertions). (Clarity; RR-only — small.)
 6. Add `afterEach(() => document.body.innerHTML = "")` to prevent DOM leakage. (Test hygiene; RR-only — small.)
-7. Remove `main.test.ts` — it is redundant against `score.test.ts`, `controls.test.ts`, `darkmode.test.ts`, `feedback.test.ts`, `keyboard.test.ts`, and `setbar.test.ts`. File still present as of `22085b1`. Verified 2026-06-17: all six peer files exist in `packages/pwa/src/test/`. (Simplification; **ticketable Tech Debt** under Q6 — removing one redundant test file is a countable reduction in suite size and maintenance surface.)
+7. Remove `main.test.ts` — it is redundant against `score.test.ts`, `controls.test.ts`, `darkmode.test.ts`, `feedback.test.ts`, `keyboard.test.ts`, and `setbar.test.ts`. File still present as of `22085b1`. Verified 2026-06-17: all six peer files exist in `packages/pwa/src/test/`. (Simplification; **ticketable Tech Debt** under Q6 — removing one redundant test file is a countable reduction in suite size and maintenance surface.) **Fixed in [#645](https://github.com/wainwmr/spem-player/issues/645)** (merged PR #668): `main.test.ts` removed; items 1-6 are moot (the file no longer exists). This report has no live subject — retire/archive. Workbench investigation Item #140 closed citing #645.
 
 ## Investigations
 

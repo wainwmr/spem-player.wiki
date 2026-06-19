@@ -160,7 +160,7 @@ the prior audit (hash identical), so the six items above re-confirm unchanged; t
 angles the prior defect/lifecycle pass did not raise. One is a **surfaced ticketable-TD** candidate
 (cross-cutting; its home is the event system, not this file — not filed); the rest are RR ride-alongs.
 
-### 7. Type the custom-event payload across the event system (Q7 — surfaced ticketable-TD, cross-cutting)
+### 7. Type the custom-event payload across the event system (Q7 — surfaced ticketable-TD, cross-cutting) — **Fixed in [#646](https://github.com/wainwmr/spem-player/issues/646)** (merged PR #673)
 
 From the type-design reviewer. `handleCanvasHover(e: CustomEvent)` (line 38) reads `e.detail.position`
 (line 40) off an un-generic `CustomEvent`, so `e.detail` is `any` and `pos` is effectively `any`. This
