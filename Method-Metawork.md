@@ -128,7 +128,7 @@ python ~/.local/bin/lock.py update <AGENT> --method metawork --from-step "5 Test
 
 ### 7. Sync
 
-If method files changed, run `python scripts/update_wiki.py` (bare — never piped
+If method files changed, run `python scripts/update_wiki.py --agent <AGENT>` (bare — never piped
 through `tail`/`grep`, #457). Then back up the tooling:
 `python ~/Spem/spem-tools/sync_tools.py --auto-commit --agent <AGENT>` (bare).
 Both claim their own short locks internally; do not wrap them in a claim of your
