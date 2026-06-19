@@ -63,7 +63,7 @@ None identified.
 
 ## 8. Tech Debt
 
-1. **Refactor alert dispatch and period helpers, and add API/orchestration tests** — ticketable (Simplify + Maintainable). See [#658](https://github.com/wainwmr/spem-player/issues/658).
+1. **Refactor alert dispatch and period helpers, and add API/orchestration tests** — ticketable (Simplify + Maintainable). See [#658](https://github.com/wainwmr/spem-player/issues/658). **Fixed in [#658](https://github.com/wainwmr/spem-player/issues/658)** (merged PR #679): `dispatchAlert()` + `calendarMonthPeriod()` extracted; network/orchestration coverage ~65%→~93%; the series-write-failure invariant now pinned by a test.
    - Four near-identical alert blocks in `main()` (lines 790-797, 804-811, 844-851, 895-901) can be replaced by one helper.
    - Three copies of calendar-month period construction (lines 252-257, 385-387, 407-414) can be extracted.
    - Coverage for the network and orchestration paths is 0%; add mocked `fetch` tests.

@@ -105,7 +105,7 @@ for theme adaptability.
 
 - `pause.svg` and `play.svg` carry a comment header:
   `<!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools -->`.
-  No other icon has an attribution comment.
+  No other icon has an attribution comment. **Resolved by [#643](https://github.com/wainwmr/spem-player/issues/643)** (merged PR #672): play.svg/pause.svg are now in-house icons — the SVG-Repo provenance comment and the related provenance-hygiene finding are gone.
 
 ### Hardcoded element IDs
 
