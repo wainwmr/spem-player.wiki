@@ -1,19 +1,20 @@
 - **Generated:** 2026-06-12 17:12 UTC
-- **Updated:** 2026-06-17
-- **Commit:** `50f6e77`
+- **Updated:** 2026-06-19
+- **Commit:** `779e912`
 - **Scope:** packages/pwa/src/ts/MusicScore.ts
 - **Target file hash:** 8063863e64db594ad63e0ed68883b289fc306afd1900ad7f11994ec18fd5a6e4
 
 ## Summary
 
 - Defects: 0
-- Tech Debt: 11
+- Tech Debt: 12
 - Investigations: 0
 - False Positives: 0
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-17
+- Audited: 2026-06-19
 - BT-v2 reclassified: 2026-06-17
+- bh3 perf-lens pass: 2026-06-19 (CLAUDE) — surfaced one Q5 biggie candidate (per-frame scroll reflow, item 12, pending a design call/trace); 0 new tickets
 
 ## File-level summary
 
@@ -396,6 +397,33 @@ byte-identical, and the SVGs carry no choir label).
 **Recommended fix:** either delete the unreachable `try/catch` and
 `console.error` paths, or keep them but surface a user-visible error state so
 the defensive code has a purpose.
+
+### Performance (2026-06-19 perf-lens pass — biggie candidate, pending a design call/trace)
+
+#### 12. `scrollSmooth()` forces a layout reflow every frame during playback
+
+`setBar()` calls `highlight()` then `scrollSmooth()` on every fractional-bar
+update — every frame during playback, because the `bar` attribute carries the
+fractional position (so the playhead scrolls smoothly) and `MusicElement`'s
+same-value drop (`MusicElement.ts:36`) therefore does not apply. `scrollSmooth()`
+reads `this.offsetWidth` (line 322) and `this.svg.getBoundingClientRect().width`
+(line 323) on every call, *after* the prior frame's `scrollLeft` / `setAttribute`
+writes (and this frame's `highlight()`) have dirtied layout — a read-after-write
+layout thrash: ~1-2 forced reflows of the large score SVG per frame at 60 fps
+during playback.
+
+Both widths are effectively constant during playback (the score SVG width is
+fixed; the frame width changes only on viewport resize). Caching them — compute
+on load and on resize (a `ResizeObserver`), not per scroll — removes the
+per-frame forced reflow. **Q5 Performance** (playback-scroll jank + main-thread
+cost in an active per-frame hot path; the active-playback sibling of the #649
+idle-redraw win). #92 (fixed in #354) addressed the *load-time* reflow, not this
+per-frame playback path.
+
+Not filed: the reflow *cost* is inferred from the read-after-write pattern, not
+measured — verify with a DevTools Performance trace during playback first; the
+fix (cache + resize-invalidate) is moderate. Surfaced as a biggie candidate
+2026-06-19 (CLAUDE).
 
 ## Investigations
 
