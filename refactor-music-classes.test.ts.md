@@ -43,7 +43,7 @@ When run in isolation:
 
 - `music-classes.ts`: 98.48% statements, 100% branch, 91.66% functions, 98.33% lines
 
-Uncovered line: 68 (`Component.toString()` returning `"huh"`)
+Uncovered line: 68 (`Component.toString()` returning `"huh"`). **Coverage gaps closed in [#642](https://github.com/wainwmr/spem-player/issues/642)** (merged): added cases pinning the `Component`-subclass `toString` overrides, `Note.toString` field order, `Rest.toString` null-duration guard, and `Duration` negative-multiplier formatting. (Summary count refresh at next audit.)
 
 Must test:
 

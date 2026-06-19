@@ -17,7 +17,7 @@
 
 ## File-level summary
 
-`packages/pwa/eslint.config.js` (73 lines, 2230 bytes) is the ESLint flat configuration for the Spem Player PWA. It composes the base configs (`@eslint/js` recommended, `typescript-eslint` recommended, `eslint-config-prettier`) with project-specific overrides for application source (`src/**/*.ts`, `*.ts`), unit tests (`src/**/*.test.ts`), and a block targeting monitor/scripts `.mjs` files. A final config object honours `.gitignore` via `includeIgnoreFile` (imported from the bundled `eslint/config`), so the manual `ignores` array lists only the non-gitignored paths (`tests-local/`, `probes/`, `.dependency-cruiser.cjs`).
+`packages/pwa/eslint.config.js` (73 lines, 2230 bytes) is the ESLint flat configuration for the Spem Player PWA. It composes the base configs (`@eslint/js` recommended, `typescript-eslint` recommended, `eslint-config-prettier`) with project-specific overrides for application source (`src/**/*.ts`, `*.ts`), unit tests (`src/**/*.test.ts`), and a block targeting monitor/scripts `.mjs` files. A final config object honours `.gitignore` via `includeIgnoreFile` (imported from the bundled `eslint/config`), so the manual `ignores` array lists only the non-gitignored paths (`tests-local/`, `probes/`, `.dependency-cruiser.cjs`). **Post-[#637](https://github.com/wainwmr/spem-player/issues/637):** the array now also includes `src/ohmjs/ly-grammar.ohm-bundle.*` — the lint-exclusion for the generated-but-tracked Ohm bundle, relocated here from a stale path-wrong `.gitignore` line (dead for git, load-bearing for ESLint via `includeIgnoreFile`).
 
 The file moved to `packages/pwa/` in the workspace restructure (#599/#601) and is consumed by `eslint . --max-warnings 0` (via the package's `check:lint` script) run **from `packages/pwa`**, and by the VS Code ESLint extension. No root, CI, or workspace-wide lint invocation was found, so `eslint .` only ever traverses `packages/pwa`.
 
@@ -82,7 +82,7 @@ None identified.
 
 BT-v2 (2026-06-17): re-confirmed RR-only. Real but not broken — `'latest'` parses current source correctly; the concern is future parser drift across upgrades. Weak Q7 Maintainable, a one-line change that rides along rather than earning a standalone ticket. Not part of the #524 eslint bundle.
 
-### 2. `@typescript-eslint/no-unused-expressions` is disabled for test files — tracked in [#625](https://github.com/wainwmr/spem-player/issues/625)
+### 2. `@typescript-eslint/no-unused-expressions` is disabled for test files — **Resolved in [#625](https://github.com/wainwmr/spem-player/issues/625)** (merged)
 
 **Location:** Line 53 (the `src/**/*.test.ts` block).
 
