@@ -439,6 +439,14 @@ Handover backup is handled by `sync_tools.py`, which copies each worktree's
 `temp/HANDOVER-*.md` to `spem/handovers/` in the backup repo and pushes.
 `method-handover` does not commit the handover itself.
 
+**Persistent handover (opt-in).** An agent whose continuity must survive a
+restart, not just a single boot, appends the marker `BOOT-KEEP` on its own
+line. Boot step 11 then preserves the file instead of deleting it, and the
+agent overwrites it with current state next session. TELE uses this for
+cross-restart continuity; the staleness risk (a kept handover left
+unrefreshed) is the writer's to manage by keeping it dated. See
+`method-boot.md` step 11 and `method-handover.md`.
+
 ### Re-deriving git state — the lock claim as checkpoint
 
 An agent can lose continuity without realising it: it yields the workspace,
@@ -1886,6 +1894,14 @@ Git's MSYS tar and misparses the `c:` drive-letter, so first launch fails to
 extract the CLI; Zimi sidesteps it (as Kimi does) by spawning the uv-installed
 PATH CLI via `zimi.executablePath`.
 
+**Unsticking a jammed Kimi/Zimi.** Because every instance is named
+`kimi.exe` and only the `--work-dir spem-<name>` leaf tells KIMI from ZIMI, a
+jammed agent (a stuck stop button) is force-respawned by killing its process
+tree with `killfix_kimi.py`, matched on that leaf. The VS Code extension
+respawns the CLI on the same session, so it is an unstick, not a clean stop
+(issue the in-band stop and a fresh boot after). See `AGENTS-LOCAL.md`
+§ Scripts for usage.
+
 Both clones are frozen at their build version, and a source update wipes the
 cwd-patch, so after each update: re-patch the new version, then re-clone from it
 (`method-clone-vera.md` / `method-clone-zimi.md`). The Spem launcher now does
@@ -2032,6 +2048,13 @@ linked section.
 - **On:** run `start-tele.ps1` (or its Startup-folder shortcut).
 - **Off:** `/exit` inside TELE, or create `~/.tele-stop` and let it exit; either
   stops the supervisor. A crash auto-restarts after 3s.
+- **Auto-boot on restart:** each (re)start seeds the boot prompt as the
+  session's first turn (the `-- "Welcome back. Load method-boot ..."`
+  argument on the `claude.exe` launch), so an unattended restart (a crash, or
+  a self-kill of the `claude.exe` PID) re-boots itself rather than sitting
+  idle until a message arrives. The supervisor is a separate `pwsh` process
+  that survives the kill and relaunches; a clean `/exit` or `~/.tele-stop`
+  stops it instead.
 - **Lifecycle:** `~/.tele-stop` is the deliberate full stop. A `/loop` TELE runs
   is session-bound and does **not** survive a restart.
 

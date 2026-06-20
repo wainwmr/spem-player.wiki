@@ -461,6 +461,25 @@ outbound `message_ids` arrays are expanded. Run by a per-worktree Stop hook in
 
 - **Tests**: `~/.local/bin/test_telegram_sidecar.py` (3 cases).
 
+#### `~/.local/bin/killfix_kimi.py`
+
+Force-respawn ("killfix") a jammed Kimi or Zimi CLI agent: kills its Windows
+process tree (the `kimi.exe` launcher plus its `python.exe` workers, matched on
+the `--work-dir spem-<name>` leaf, never the process name) so a jammed VS Code
+stop button can take effect on the respawned process. The VS Code extension
+respawns the CLI on the **same** session, so this is an unstick, not a clean
+stop; issue the in-band stop and a fresh boot afterwards. A hung-looking Kimi
+may just be mid-think (it does not flush `wire.jsonl` while thinking), so check
+the UI before reaching for this. Spem-friendly Python port of the retired
+`killfix-kimi.ps1`.
+
+- **Usage**: `python ~/.local/bin/killfix_kimi.py <kimi|zimi> [--force] [--json]`.
+  Previews the target PIDs by default; `--force` actually kills.
+- **Exit codes**: `0` preview shown or kill+respawn done; `1` no matching agent;
+  `2` bad arguments.
+- **Tests**: `~/.local/bin/test_killfix_kimi.py` (20 cases; process enumeration,
+  killing, and sleeping all injected).
+
 ## Local Testing
 
 ### Probe templates
