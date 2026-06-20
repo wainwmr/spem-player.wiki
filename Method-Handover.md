@@ -108,6 +108,9 @@ and pushes. This method does not commit the handover itself.
      (these will be actioned in step 6)
 
    - Open questions, blockers, or decisions pending
+
+   - **What we left dangling.** From memory, ask: did we promise to file a ticket or Workbench item, apply a fix, or follow up on something, and not do it? Resolve each now if the cost is small (file it, do it, or record it explicitly here). If it cannot be resolved now, write it into this handover so it survives compaction.
+
    - Any files currently being edited or created
    - Any git state that matters (uncommitted changes, active branches, open PRs)
    - The starting branch, if the user was mid-work or mid-rework

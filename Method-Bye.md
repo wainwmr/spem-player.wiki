@@ -11,6 +11,7 @@ Run logoff checks before ending the session.
 ### 1. Handover
 
 Run the `handover` command to summarise the current state and pending items.
+Ensure the handover's "what's dangling?" reflection is answered: any unresolved promise to file or do something must be filed now or recorded in the handover before proceeding.
 If this agent holds the workspace lock, `handover` releases it (step 1 of
 that method) before writing the notes.
 
@@ -54,6 +55,7 @@ Then, as end-of-session housekeeping:
   5. **Go/veto hard gate.** Present the classification, migration destinations, and grep result, then ask for an explicit `go`. Any other response, silence, or ambiguity is a veto: leave the plan in place and record the veto reason in the handover. Do not delete silently and do not skip the gate because the plan looks small or obvious.
 
   Genuinely-incomplete plans stay in place.
+
 - **Flag open items needing an update.** For any open Workbench item whose state moved this session, note that its body or status needs refreshing.
 - **Archie and Aggie currency check.** As Archie (`ARCH.md`) and Aggie (`AGENTS-LOCAL.md`), confirm both are current given this session's changes; flag drift and fix it through step 3's doc update or a follow-up item.
 

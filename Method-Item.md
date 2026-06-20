@@ -20,6 +20,23 @@ The Workbench project (`wainwright1000/spem-tools` #3) is the datastore for loca
 7. Source: a short phrase describing the activity that prompted the item. Look at recent conversation context. Do not duplicate text already in the title or body. Fallback: `reminder`.
 8. Title: a short summary (one line or shorter). Body: the full detail. When the user asks for a reminder and precise wording matters, put the verbatim text in the body. When the user says "turn this into a reminder", compose the text yourself.
 
+## Subtype
+
+Every item carries a subtype (`workbench.py add --subtype`): `fix`, `feat`,
+`check`, `doc`, or `pr`. Choose by what the item *is*, not where it came from.
+
+- **fix**: correct something broken or wrong (a tooling or process bug, a
+  stale or inaccurate doc or method, a script defect). Most standalone repair
+  work is `fix`.
+- **feat**: a new capability or addition (a new script, a new convention, an
+  epic).
+- **check**: an investigation or audit whose outcome is not yet known.
+- **doc**: reserved for PR-related post-merge documentation updates only (the
+  `Post-merge: update docs for #NNN` items `publish` files). A standalone doc
+  or method fix is `fix`, not `doc`.
+- **pr**: a parked-PR record (titled `PR ready: <branch> (#NNN)`) filed by
+  `publish-park`.
+
 ## Closing an item
 
 When the user confirms an item is done:
