@@ -173,7 +173,7 @@ Specify now holds richer evidence than ticket creation did: the deep code read (
 
 **Re-classify from scratch (the six-bucket gate).** Re-run Q1 real?, then Q2 broken?, then Q3 worth-it? (with the #484 Q5-7 tech-debt qualifier and the Q8-10 harm-floor), then Q4 user-facing?, reaching one of the six buckets. Do **not** treat the creation-time bucket as a baseline to adjust: that judgement may have been made under the old disposition bias (#1010), and re-testing it is the point. The verdict is bidirectional. It can **downgrade** (a ticket now stale, unreal, or over-filed, so recommend close, or re-bucket to rr-only / YeahWeKnow / False Positive) and it can **upgrade** (a real fix the creation step under-valued, so confirm it is a ticketable Bug, Tooling bug, or #484 tech debt). These calls matter; do not scrimp on the evidence.
 
-**Recommend, never act.** A bucket change is surfaced, not applied: raise it as a PCD or an explicit "I'd re-bucket this to X / upgrade it to a board ticket because Y, your call." Never silently close a ticket (especially one the user asked for), and never silently downgrade or upgrade. Specify still writes the spec; the re-classification rides alongside as a surfaced recommendation, and Bob (step 7) cross-checks a borderline call.
+**Re-classify, then act on the verdict.** The richer evidence can confirm the bucket, upgrade an under-valued finding, or downgrade a stale or over-filed one. Carry the verdict into the work: set Type, Area, and labels to match (steps 6, 9) and write the spec accordingly; where it means the ticket should be closed or materially re-scoped, act on that too, flagging a PCD when the call is a genuine judgement one, and not closing or re-scoping silently. Bob (step 7) cross-checks a borderline verdict.
 
 Then check the ticket's claims against the actual source code (the evidence the re-classification rests on):
 
@@ -196,10 +196,10 @@ Then check the ticket's claims against the actual source code (the evidence the 
   also duplicated. Flag any coupled duplicated state that must move with the
   function.
 
-Record findings, **and the re-classification verdict** (the bucket kept, or the recommended downgrade/upgrade with its reason), in the handover document. If stale references, contradictions, or
+Record findings, **and the re-classification verdict** (the bucket kept, or the upgrade/downgrade and its reason), in the handover document. If stale references, contradictions, or
 poor title quality exist, correct them in the specification. Do not propagate
 inaccuracies. For a poor title, update the issue title via `gh issue edit`
-before writing the specification. A changed bucket is a recommendation for the user's sign-off (carried into the step 7 Bob consult and the post-mortem), never an action taken here.
+before writing the specification.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "4 Duplicate scan" --to-step "5 Evaluate claims"
