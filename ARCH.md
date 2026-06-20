@@ -115,26 +115,37 @@ executing a wrong interlocking change. Reserve it for coordinated multi-file or
 migration-scale plans, not routine work (an unneeded gate is waste). It
 generalises the Vera gate from code to plans.
 
-### Craft the dispatch; sharpen it before running
+### Authoring briefs: prompts and dispatches
 
-The quality of dispatched work is bounded by the quality of its brief. A vague
-prompt yields shallow, error-prone output whatever the executor's skill, because
-the executor optimises what it was told, not what was meant. A good dispatch
-states the mission in one line, anchors it with a single worked example, carries
-the map an agent needs to classify each case (old-to-new, what is in and out of
-scope, what is already done), gives concrete runnable commands rather than prose,
-pre-wires each verdict to an action (see Dispose, don't assess), and specifies
-the hand-back shape.
+The quality of any delegated work — a dispatch from a coordinator or a prompt
+from a user — is bounded by the quality of its brief. A vague prompt yields
+shallow, error-prone output because the executor optimises what it was told, not
+what was meant.
 
-A brief's author is blind to its own gaps, the same blindness a plan's author
-has (see Review a wide-blast-radius plan with a second agent): the unstated
-assumption, the command that no longer runs, the scope left unfenced. The
-executor, reading the brief cold, is that fresh pair of eyes, so the receiving
-agent sharpens the brief before executing it: a quick improve-then-execute pass
-that tightens the commands, adds the missing map, and fences the scope, then runs
-the improved version. It is cheap insurance against carrying out a subtly wrong
-instruction. The coordinator procedure, and the `sharpen-then-run` token that
-asks for it, are in `method-coordinate.md` (Constructing a dispatch).
+A complete brief carries, in order:
+
+1. **Mission** in one line.
+2. **Anchor** — a single worked example, fixed end to end, showing the shape
+   every other case follows.
+3. **Map** — old-to-new translation, what is in scope, what is explicitly out,
+   and what is already done so it is not redone. The map is load-bearing; its
+   absence is the usual cause of a sweep that drifts.
+4. **Concrete commands**, not prose — exact greps, filters, runnable checks.
+5. **Disposition fork** — a decision test with every verdict pre-wired to an
+   action (see Dispose, don't assess).
+6. **Method gates** that apply and the **hand-back shape** expected.
+
+The author of a brief is blind to its own gaps. The executor reading it cold is
+the fresh pair of eyes, so append the token `sharpen-then-run` to ask the
+receiver to improve the brief before executing it: tighten commands, add the
+missing map, fence the scope, then run the improved version (`AGENTS-LOCAL.md`
+§ Method Routing).
+
+**Verify, don't assert.** State beliefs as beliefs (`"I believe X — verify"`);
+never present state as fact in a brief. Check a hand-back with your own commands
+(run the test, grep the edit, read the board) and against the agent's actual
+words. Read the whole response you act on — the operative caveat sits in the
+tail.
 
 ### Locks: claim late, release early, hold briefly
 

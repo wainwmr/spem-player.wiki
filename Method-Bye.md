@@ -11,7 +11,6 @@ Run logoff checks before ending the session.
 ### 1. Handover
 
 Run the `handover` command to summarise the current state and pending items.
-Ensure the handover's "what's dangling?" reflection is answered: any unresolved promise to file or do something must be filed now or recorded in the handover before proceeding.
 If this agent holds the workspace lock, `handover` releases it (step 1 of
 that method) before writing the notes.
 
