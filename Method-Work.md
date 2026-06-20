@@ -113,7 +113,7 @@ python ~/.local/bin/lock.py update <AGENT> --method work --from-step "1 Pre-flig
 Compare the ticket's recommended fix against the current codebase and the
 refactor reports. Note any contradiction with established conventions, any
 scope that touches files the ticket does not mention, and any gap where the
-spec is unclear. Carry the findings into step 4.
+spec is unclear. Carry the findings into step 4. If the code contradicts the ticket, re-classify the finding.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method work --from-step "2 Read material" --to-step "3 Evaluate spec"
