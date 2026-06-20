@@ -1987,6 +1987,17 @@ redo-pr <pr-number>
 Reopen and rework a rejected PR. See `tests-local/method-redo-pr.md`.
 
 ```text
+cancel-pr <pr-number-or-ticket>
+```
+
+Take work out of Review by cancelling its open PR and returning the ticket to In
+Progress, so the branch waits parked rather than burning CI and Netlify previews
+on every push. The branch is preserved locally; only the origin head and the PR
+go. Use this, not a silent close, when a PR must come back for rework or to clear
+the Review queue. It does not re-spec or re-work; hand off to `specify` / `work` /
+`publish` next. See `tests-local/method-cancel-pr.md`.
+
+```text
 handover
 bye
 ```
@@ -2109,6 +2120,7 @@ The methods standardise common activities. Match the activity, not the wording:
 - About to edit tracked source or create a branch → `work`
 - About to implement a Meta item or edit shared local tooling (`scripts/`, method files, `AGENTS-LOCAL`, `ARCH`) → `metawork`
 - About to open or update a PR → `publish`
+- About to take a PR out of Review (cancel it for rework or to clear the queue) → `cancel-pr`
 
 If the next action touches tracked source or mutates shared state and you cannot name the method, stop and ask.
 
