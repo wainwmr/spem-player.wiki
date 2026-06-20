@@ -1,7 +1,7 @@
 # Refactor Report: packages/pwa/tsconfig.json
 
 - **Generated:** 2026-06-11 00:00 UTC
-- **Updated:** 2026-06-17 00:00 UTC
+- **Updated:** 2026-06-20 12:42 UTC
 - **Commit:** 8243cfd
 - **Scope:** packages/pwa/tsconfig.json
 - **Target file hash:** 53eace63ec25210490e141adb838b7003b1f407a23f3056762635bdec880d473
@@ -20,6 +20,8 @@
 ## File-level summary
 
 TypeScript compiler configuration for the Spem Player project. Defines compilation target (ES2020), module system (ESNext with bundler resolution), strict type-checking rules, and included file paths. Consumed by `tsc --noEmit` (CI typecheck), `typescript-eslint` (via `project: true` in packages/pwa/eslint.config.js), and the VS Code TypeScript language server.
+
+As of [#647](https://github.com/wainwmr/spem-player/issues/647) the Playwright e2e specs are type-checked by a sibling `packages/pwa/tsconfig.e2e.json` (extends this config, `types` restricted to `@playwright/test`, `include: ["e2e"]`), run by `check:types:e2e` in the `check` gate. `playwright.config.ts` stays in this base program; the two `include` sets are disjoint by design.
 
 ## Code character
 

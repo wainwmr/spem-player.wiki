@@ -1,5 +1,5 @@
 - **Generated:** 2026-06-17 23:42 UTC
-- **Updated:** 2026-06-17 23:42 UTC
+- **Updated:** 2026-06-20 12:42 UTC
 - **Commit:** 17ecc54
 - **Scope:** packages/monitor/monitor-resources.mjs
 - **Target file hash:** 64c1962bb2f500692b95cae7c284968d63d0ef0550de5b3f39f8c820fbe24241
@@ -90,4 +90,4 @@ None identified.
 
 ## 12. Resolved
 
-None identified.
+- **Module-level JSDoc threshold drift** — the module docstring cited stale alert thresholds (50/75) against the code's `WATCH_THRESHOLD_PCT=75` / `THROTTLE_THRESHOLD_PCT=82`. **Fixed in [#664](https://github.com/wainwmr/spem-player/issues/664)** (merged PR #685): the docstring's skip/watch/throttle values now match the constants.
