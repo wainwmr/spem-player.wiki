@@ -349,7 +349,8 @@ gh issue edit <number> --repo wainwmr/spem-player \
 ```
 
 Then set the spine with `ws.py set`, which **computes** it from ground truth and
-clears any prior spine label (including `.WS0`):
+clears any prior spine label: the trust labels you just set are the signal that
+specify has run, so a fresh `.WS0` advances to `.WS1`.
 
 ```console
 python scripts/ws.py set <number>
