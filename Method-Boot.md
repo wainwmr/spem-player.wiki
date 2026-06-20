@@ -261,8 +261,12 @@ responses against the handover document.
 - **Discrepancy found:** flag it explicitly to the user. Do not accept
   claims in the handover that the session log contradicts.
 
-Delete the handover file from `temp/` now. The new session will create
-a fresh one.
+Delete the handover file from `temp/` now, so the new session creates a
+fresh one. **Exception:** if the handover carries the keep-marker
+`BOOT-KEEP` on its own line (a deliberately persistent handover, such as
+TELE's cross-restart thread), leave the file in place. It is meant to
+survive boot, and the agent overwrites it with current state next session
+rather than starting from nothing.
 
 Summarise the handover to the user: what was in progress, the proposed
 next action, and any flags. Do not begin execution of any of the tasks
@@ -270,7 +274,9 @@ mentioned until the user has given explicit instruction to proceed.
 
 If no handover was found, this step completes trivially. Either way, do
 **not** record this checkpoint while a reconciled handover file is still in
-`temp/` — the checkpoint asserts the delete happened.
+`temp/` — the checkpoint asserts the delete happened. **Exception:** a
+handover carrying the `BOOT-KEEP` marker is meant to remain, so checkpoint
+with it in place.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "10 Session history" --to-step "11 Reconcile handover"

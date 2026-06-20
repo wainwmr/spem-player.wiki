@@ -53,6 +53,14 @@ The handover file is a compaction-safe jotting pad. Append to it throughout
 the session whenever something important must survive compaction. At session
 end, the file is left in place for the next session to read and delete at boot.
 
+**Persistent handover (opt-in).** An agent whose thread must survive
+across restarts, not just one boot, appends the keep-marker `BOOT-KEEP` on
+its own line. Boot step 11 then preserves the file instead of deleting it,
+and the agent overwrites it with current state next session. Keep it
+current and dated: a kept handover that is not refreshed goes stale
+silently. TELE uses this for cross-restart continuity; other agents may
+opt in the same way.
+
 Backup to spem-tools is handled by `sync_tools` (run at `bye`, or standalone),
 which copies each worktree's handover to `spem/handovers/` in the backup repo
 and pushes. This method does not commit the handover itself.
