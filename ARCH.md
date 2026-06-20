@@ -318,8 +318,10 @@ the remote the branch sits on.
 
 That licenses a legibility convention: keep `origin` feature heads to active PRs
 only, and push parked or preserved branches to `fork` (and keep them local),
-never `origin`. The `origin` branch list then reads as a census of live work:
-every head is `main` or an open PR. Parking a branch for any reason means close
+never `origin`. The `origin` branch list then reads as a census of work *in review*:
+every head is `main` or an open PR. A parked branch is not off the work; it
+waits in the review queue (preserved on fork, tracked by a Workbench item,
+unparked into a PR when a slot frees). Parking a branch for any reason means close
 (or never open) the PR, push the branch to `fork`, drop the `origin` head, and
 keep it local. See § PR parking lifecycle.
 

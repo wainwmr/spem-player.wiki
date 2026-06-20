@@ -5,7 +5,9 @@ publish <branch-name>
 Carry a feature branch to one of its two terminal outcomes — a pull request
 opened to Mark, or the branch parked on fork — through the Vera gate, the
 documentation prep, and the conflict/Review-queue gate. Both are successful
-ends; the conflict gate (step 7) routes between them. Run from the feature
+ends; the conflict gate (step 7) routes between them. Either outcome is a
+complete, expected result of `publish`: do not present the routing as a choice,
+or treat a park as a shortfall. Run from the feature
 branch.
 
 `publish` may be called from `method-work.md` or `method-redo-pr.md`, or
@@ -291,8 +293,8 @@ PR already in Review (merge difficulty — the gate below); in work mode, the
 **Review WIP limit** already reached (queue depth — the check below); and, in
 work mode, an **expensive** candidate when an expensive PR is already in Review
 (SVG-cache-bust batching — the check below). Absent all four, proceed to a PR
-regardless of queue length. Parking is an equal terminal outcome, not a
-fallback — see `method-publish-park.md`.
+regardless of queue length. Parking is an equally valid outcome:
+the branch is queued for review, not shelved — see `method-publish-park.md`.
 
 The gate uses `git merge-tree --write-tree`, a true three-way merge
 performed in memory. No working-tree mutation, no trial branches, no

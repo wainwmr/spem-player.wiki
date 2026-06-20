@@ -787,8 +787,8 @@ that can never be actioned directly — the actual fix needs a board ticket.
 infrastructure failures) are NOT tooling bugs. They are handled by `fixnow`
 or Workbench Meta items, never the board.
 
-Repository code-quality findings with no current user-facing impact are Tech
-Debt (rr-only by default). Do not file a Workbench item for these.
+Repository code-quality findings with no current user-facing impact are
+rr-only Tech Debt by default (canonical: *What is a Bug* + the rules above).
 
 See `tests-local/method-isitabug.md` for the in-line triage method that routes
 findings by classification.
@@ -821,9 +821,8 @@ Apply when all of these hold:
 - It does not derail the current task or branch scope.
 - The user has not asked you to stay focused on something specific.
 
-If any condition fails, file it. The point is not to drain energy from
-the task at hand; it is to avoid using the Workbench as a substitute
-for the keyboard.
+If any condition fails, file it. The aim is to fix small in-flow things
+directly rather than defer them to the Workbench.
 
 ### Filing items vs reporting in chat
 

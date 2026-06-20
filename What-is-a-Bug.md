@@ -9,6 +9,8 @@ It is **classification only**. *What a finding is* is decided by written rules
 with no process. *Where it is in its lifecycle* (open, closed, investigation) is
 **disposition**, a separate orthogonal layer, deferred (see below).
 
+Classification is **staged**, not settled at creation: the same candidate is re-run through these rules as evidence grows (creation, then specify with the deep read and refactor report, then work against the real diff), and the verdict can change in either direction. The rules are fixed; the evidence they run on is not.
+
 This supersedes the Part A / Part B framing of the earlier bug-tightening spec
 (since removed); that split was scaffolding. The rules
 themselves are unchanged in substance and remain ratified in

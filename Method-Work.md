@@ -12,8 +12,12 @@ thought expressible in one sentence); TDD by default — write the failing test
 first, then the minimal code to pass; do not expand scope without Bob's
 agreement; do not reformat unrelated files in a bug-fix PR; treat the
 ticket spec as a starting suggestion, not a binding requirement — if the
-work reveals a better approach, take it and note any significant
-deviation on the ticket.
+work reveals a better approach, take it. But any deviation from specified scope (a different approach, or
+dropping a specified item or an adjacent refactor-report item the diff
+genuinely touches) is implemented or surfaced as an explicit PCD, flagged
+borderline where it is, never silently dropped. Discretion stays yours; what
+you owe is the surfaced decision, not silent omission (CONTRIBUTING: preserve
+behaviour unless changing it is the point).
 
 `work` is a long method. Jot progress to your handover file as you go, so a
 post-compaction session can resume. The handover is memory, not a gate — do
