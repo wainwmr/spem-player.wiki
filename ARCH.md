@@ -1897,7 +1897,7 @@ PATH CLI via `zimi.executablePath`.
 **Unsticking a jammed Kimi/Zimi.** Because every instance is named
 `kimi.exe` and only the `--work-dir spem-<name>` leaf tells KIMI from ZIMI, a
 jammed agent (a stuck stop button) is force-respawned by killing its process
-tree with `killfix_kimi.py`, matched on that leaf. The VS Code extension
+tree with `killfix.py`, matched on that leaf. The VS Code extension
 respawns the CLI on the same session, so it is an unstick, not a clean stop
 (issue the in-band stop and a fresh boot after). See `AGENTS-LOCAL.md`
 § Scripts for usage.
