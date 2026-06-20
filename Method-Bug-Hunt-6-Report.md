@@ -72,14 +72,14 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-6-report --step "1 
 2. Header block (required fields):
 
    ```text
-   Generated: <YYYY-MM-DD HH:MM>
-   Updated: <YYYY-MM-DD HH:MM>
+   Generated: <YYYY-MM-DD HH:MM> UTC
+   Updated: <YYYY-MM-DD HH:MM> UTC
    Commit: <short hash>
    Scope: <target file path>
    Target file hash: <sha256 of target file>
    ```
 
-   Set both `Generated` and `Updated` to the current timestamp (`YYYY-MM-DD HH:MM`)
+   Set both `Generated` and `Updated` to the current timestamp (`YYYY-MM-DD HH:MM UTC`)
    on every bug hunt run. On non-bug-hunt edits (post-work updates, re-specs),
    change `Updated` only.
 
@@ -129,8 +129,8 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-6-report --step "1 
 2. Header block:
 
    ```text
-   Generated: <YYYY-MM-DD HH:MM>
-   Updated: <YYYY-MM-DD HH:MM>
+   Generated: <YYYY-MM-DD HH:MM> UTC
+   Updated: <YYYY-MM-DD HH:MM> UTC
    Commit: <short hash>
    Scope: <list of files covered>
    ```

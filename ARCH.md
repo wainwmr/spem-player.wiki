@@ -2083,9 +2083,9 @@ pause, and the "flag on but no Monitor" split-state cannot occur).
   diagnosing a false wake): `~/.local/share/agents/sweep-edge-log.json`. The task is
   "Interactive only" (it needs the logged-on user's PATH for `gh`). The freshening
   half is `scripts/rebase_all_parked.py` -- a lock-free, local-only mechanical
-  rebase of all parked branches (stop!-flags conflicts; reports `now_clean`
-  branches whose stop! has resolved, never auto-clearing, since stop! can be a
-  human hold); the full `rebase-parked` method keeps the judgment work (conflict
+  rebase of all parked branches (`conflict`-flags conflicts; reports `now_clean`
+  branches whose `conflict` has resolved, not auto-cleared yet -- a noted
+  follow-up); the full `rebase-parked` method keeps the judgment work (conflict
   resolution, squashing, fork push).
 - **On / off:** the single switch is the presence of `~/.tele-sweep-on`
   (fail-safe off). The wrapper runs the detector only if it exists; TELE's
@@ -2094,8 +2094,8 @@ pause, and the "flag on but no Monitor" split-state cannot occur).
   **self-managing**: `publish-park` arms it (a `touch`) whenever it parks a
   branch, and `publish-merge` disarms it (via `scripts/sweep_switch.py`) on the
   unpark that clears the **last** parked ticket, so it is on exactly while parked
-  work exists. A `stop!`-held parked ticket still counts as parked, so it stays
-  on for those. Manual `touch`/`rm` is the override.
+  work exists. A `stop!`-held or `conflict`-flagged parked ticket still counts as
+  parked, so it stays on for those. Manual `touch`/`rm` is the override.
 - **Suppression window:** Argus self-suppresses during the weekly
   pre-dependabot window (`~/.tele-suppress-off` overrides). See § PR parking
   lifecycle -> Pre-dependabot suppression window.

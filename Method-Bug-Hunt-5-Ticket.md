@@ -98,8 +98,11 @@ Low risk (abbreviated):
 - If all yes: proceed. Otherwise: revise.
 
 e. If it duplicates an open ticket and adds material evidence: post the new
-evidence as a comment on that ticket. Stop for this finding. (A pure duplicate
-with nothing to add is skipped by `method-ticket.md` Step 5, not commented.)
+evidence as a comment on that ticket with
+`python "$USERPROFILE/.local/bin/gh_safe_post.py" issue-comment --repo wainwmr/spem-player <NNN> <body-file>`
+(the issue number and body-file are **positional**; there is no `--body-file`
+flag on this script). Stop for this finding. (A pure duplicate with nothing to
+add is skipped by `method-ticket.md` Step 5, not commented.)
 
 f. If related: note the dependency. Proceed.
 

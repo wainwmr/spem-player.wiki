@@ -888,7 +888,7 @@ them):
 - **Trust** — two *decided* enums: Vera (`vera...`/`vera skip`/`vera done`) and UI
   (`UI...`/`UI done`/`UI skip`), both set at `specify`.
 - **Flags** — `ready`, `parked`, `rework!`, the `expensive` scheduling flag,
-  plus the holds (`stop!`, `question`, `needs-triage`).
+  plus the holds (`stop!`, `question`, `needs-triage`, `conflict`).
 
 The load-bearing rule: the spine and the computed flags are observe-only -- methods
 read ground truth (the branch, the open PR, the lock) and correct the spine in
@@ -927,11 +927,12 @@ Agents must:
   never mis-set its state, and never "tidy" it (for example, by moving
   it to Review or closing it).
 
-- **Add or remove `stop!` with care, not reflexively.** `stop!` means
-  "held, needs a human", so setting it is legitimate when an agent
-  genuinely needs to hold an item it cannot safely proceed on (for
-  example, automation that hits a rebase conflict it cannot resolve),
-  provided the reason is recorded. Be more cautious removing it: never
+- **`stop!` is a human hold; machine rebase-conflicts use `conflict`.** The
+  park-sweep no longer sets `stop!` for a rebase conflict — it sets the
+  `conflict` label (machine-set, auto-managed; see ARCH § Background
+  components). `stop!` means "held, needs a human", so setting it is legitimate
+  only when an agent genuinely needs to hold an item it cannot safely proceed
+  on, provided the reason is recorded. Be more cautious removing it: never
   clear a `stop!` you did not set without confirming the hold is
   actually resolved, since lifting someone else's hold can let an item
   through that should not. Do not add or remove it speculatively or to
