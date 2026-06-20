@@ -288,17 +288,51 @@ python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "5 Prepa
 
 ### 7. Conflict gate
 
-Four triggers park a candidate, and they coexist: a **blocked-by** dependency (the candidate's ticket has an OPEN blocker, the check below); a **conflict** with an open
+Five triggers park a candidate, and they coexist: a **throttle** on usage (work mode, only High publishes while usage is throttled; the check below); a **blocked-by** dependency (the candidate's ticket has an OPEN blocker, the check below); a **conflict** with an open
 PR already in Review (merge difficulty — the gate below); in work mode, the
 **Review WIP limit** already reached (queue depth — the check below); and, in
 work mode, an **expensive** candidate when an expensive PR is already in Review
-(SVG-cache-bust batching — the check below). Absent all four, proceed to a PR
+(SVG-cache-bust batching — the check below). Absent all five, proceed to a PR
 regardless of queue length. Parking is an equally valid outcome:
 the branch is queued for review, not shelved — see `method-publish-park.md`.
 
 The gate uses `git merge-tree --write-tree`, a true three-way merge
 performed in memory. No working-tree mutation, no trial branches, no
 lock claim needed.
+
+#### Throttle check (work mode only)
+
+When usage is throttled, only High-priority work enters Review; everything else
+parks until usage falls back (Item #646). This is the cheapest gate (one local
+file read), so it runs **first**. Read the signal:
+
+```console
+python scripts/throttle_gate.py --quiet; echo $?
+```
+
+Exit 0 means throttling is active: the dedicated `~/.tele-throttle-on` switch is
+on AND the monitor's latest `overallStatus` is `throttle` or `stop`. Exit 1 means
+not throttling, which includes the dormant default (switch off) and every
+fail-safe-off path (a missing or stale monitor series); on exit 1, skip this
+trigger.
+
+If throttling, check whether the candidate's ticket carries the `high` label:
+
+```console
+gh issue view <NNN> --repo wainwmr/spem-player --json labels -q '.labels[].name' | grep -qx high && echo HIGH || echo LOW
+```
+
+If throttling AND the ticket is not `high`, route immediately to
+`method-publish-park.md` with reason
+`throttle: usage <overallStatus>, only High publishes`. Like the WIP and
+expensive checks it **short-circuits**: do not run the conflict-gate trial merges
+below.
+
+`stop` is treated the same as `throttle`: High still publishes (it is the
+system-breaking-fix lane), the monitor's own critical-issue alert at `stop`
+handles human escalation, and a genuine hard halt is the deliberate removal of
+`~/.tele-throttle-on`. This trigger fires **only in work mode**; in redo-pr mode
+the PR is already in Review, so do not apply it.
 
 #### Blocked-by check (work mode only)
 

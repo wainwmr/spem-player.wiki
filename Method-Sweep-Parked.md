@@ -9,6 +9,11 @@ below the WIP limit, pick one parked, non-stopped, non-blocked ticket (selection
 `origin/main`, and hand it to `publish`. This is the single-item counterpart to
 `publish-queue`: run it when the queue drains, rather than planning a full sweep.
 
+While usage is throttled (Item #646), selection narrows to **High** parked
+tickets only; Low stays parked until the throttle clears (Argus then wakes the
+sweep on the throttle->OFF edge). With no High parked the script bails with
+`usage throttled: only High publishes; no High parked`.
+
 The script `scripts/sweep_parked_helper.py` does the board read, candidate selection,
 and rebase attempt. The method owns the lock, interprets the script's JSON
 output, and chains `publish` on success.

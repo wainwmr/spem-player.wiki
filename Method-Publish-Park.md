@@ -56,10 +56,12 @@ re-run it.
 - Set `parked` and `ready` on the candidate's ticket (parked work is complete
   and queue-held, so it carries both):
   `gh issue edit <NNN> --add-label "parked" --add-label "ready" --repo wainwmr/spem-player`.
-- Create a Workbench item (subtype=pr) naming the park reason — either
-  `PR ready: <branch> (#NNN) — conflict with PR #<R_num>` (conflict gate) or
+- Create a Workbench item (subtype=pr) naming the park reason — one of
+  `PR ready: <branch> (#NNN) — conflict with PR #<R_num>` (conflict gate),
   `PR ready: <branch> (#NNN) — Review WIP limit reached (<count> >= <limit>)`
-  (soft Review WIP limit; work mode only).
+  (soft Review WIP limit; work mode only), or
+  `PR ready: <branch> (#NNN) — throttle: usage <overallStatus>, only High publishes`
+  (usage throttle; work mode only; Item #646).
 - Arm the autonomous sweep so this parked branch is picked up when Review
   drains: `touch ~/.tele-sweep-on` (local, no lock; idempotent). Any agent's
   park arms the switch; TELE actions it when up, and `sweep_parked_helper.py`

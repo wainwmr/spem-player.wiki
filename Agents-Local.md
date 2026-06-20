@@ -886,8 +886,8 @@ them):
   *computed* projection of ground truth (column / branch / open PR / close-reason).
 - **Trust** — two *decided* enums: Vera (`vera...`/`vera skip`/`vera done`) and UI
   (`UI...`/`UI done`/`UI skip`), both set at `specify`.
-- **Flags** — `ready`, `parked`, `rework!`, the `expensive` scheduling flag,
-  plus the holds (`stop!`, `question`, `needs-triage`, `conflict`).
+- **Flags** — `ready`, `parked`, `rework!`, the `expensive` and `high` scheduling
+  flags, plus the holds (`stop!`, `question`, `needs-triage`, `conflict`).
 
 The load-bearing rule: the spine and the computed flags are observe-only -- methods
 read ground truth (the branch, the open PR, the lock) and correct the spine in
@@ -912,6 +912,17 @@ misroute — it only keeps the board glance honest; the park-sweep reads the
 stored label cheaply to order its unparks. The invariant the design holds:
 **at most one `expensive` PR is in the Review queue at a time** — `publish` will
 not open a second, and the park-sweep prefers non-expensive parked work.
+
+`high` is the **priority** scheduling flag (not a hold; Item #646): it marks a
+ticket that publishes even when Netlify/GitHub build usage is throttled. Low is
+the default (the absence of `high`); High is set manually (a governance call,
+not auto-derived). When the throttle is on (`scripts/throttle_gate.py` reads the
+monitor's `overallStatus` via the dedicated `~/.tele-throttle-on` switch, off by
+default), `publish` step 7 parks every non-`high` candidate and the park-sweep
+unparks only `high`; Argus wakes the sweep on the throttle->OFF edge so parked
+Low resumes. Value (`high`) is the complement of cost (`expensive`). The audit
+does not track `high` (it is observe-only, like `conflict`): `ws.py` neither
+flags nor strips it.
 
 ### The `stop!` hold signal
 

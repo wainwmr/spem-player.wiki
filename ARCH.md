@@ -1414,9 +1414,14 @@ slow, tolerable at two in Review, too slow at three or more, so a soft Review WI
 limit caps the queue. A third, non-review concern also parks: **CI rebuild cost**
 — an `expensive` PR (one that busts the SVG cache, forcing a full LilyPond
 re-render of every score) is held to one in Review at a time so expensive merges
-never stack. Park on any of four triggers: a blocked-by open dependency (the ticket has an open blocker), a conflict, a Review queue already at
-its limit, or an `expensive` candidate when an `expensive` PR is already in Review
-(the last two work mode only).
+never stack. A further concern is **external spend**: when Netlify/GitHub build usage is
+throttled (the monitor's `overallStatus`, Item #646), only `high`-priority work
+enters Review and the rest parks: value-based rationing, the complement of
+`expensive`'s cost-based batching. Park on any of five triggers: a blocked-by
+open dependency (the ticket has an open blocker), a conflict, a Review queue
+already at its limit, an `expensive` candidate when an `expensive` PR is already
+in Review, or a **usage throttle** (a non-`high` candidate while usage is
+throttled). The WIP, expensive, and throttle triggers are work mode only.
 
 #### Evolution
 
@@ -1439,7 +1444,7 @@ trigger.
 #### Routing mechanism
 
 `publish` step 7 runs `git merge-tree --write-tree --merge-base origin/main`
-between the candidate branch and each open Review PR. The step-7 gates run cheapest-first — WIP-limit, then `expensive`, then this conflict gate — routing to one of:
+between the candidate branch and each open Review PR. The step-7 gates run cheapest-first — the usage throttle, then WIP-limit, then `expensive`, then this conflict gate — routing to one of:
 
 - **Conflict.** `publish-park` continues: push to **fork only** (not
   origin, so Mark never sees the branch), set the `parked` label on the
@@ -1454,6 +1459,10 @@ between the candidate branch and each open Review PR. The step-7 gates run cheap
 - **`expensive`, with an `expensive` PR already in Review (work mode only).**
   `publish-park` continues, the park item titled
   `PR ready: <branch> (#NNN) — expensive batching: an expensive PR is already in Review`.
+
+- **Usage throttled, candidate not `high` (work mode only).** `publish-park`
+  continues, the park item titled
+  `PR ready: <branch> (#NNN) — throttle: usage <overallStatus>, only High publishes`.
 
 - **No conflict, below the limit (or no limit).** `publish-merge` continues:
   push to origin, open or update the PR, move the ticket to Review.
@@ -1471,7 +1480,11 @@ enabled (`~/.tele-sweep-on`; see § Background components and Item #444):
 Argus detects Review dropping below the WIP limit and TELE unparks the
 oldest **non-expensive** candidate first (falling back to the oldest `expensive`
 one only when no non-expensive parked work remains), one PR at a time, until the
-queue is full. **Manual**
+queue is full. While usage is throttled the sweep unparks only `high` candidates;
+when the throttle clears, Argus bumps the sweep-trigger on the throttle->OFF edge
+(a non-merge wake) so TELE resumes the parked Low work; without it, Low parked
+under a throttle with no `high` in Review would never be woken (Item #646 [C]).
+**Manual**
 otherwise (and the default when the sweep is off): Mark
 merging PRs in the Review queue is a **cue**, not a trigger: project-startup's
 `boot-data` gather reports new merges to main since the agent was last here,
