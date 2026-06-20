@@ -582,6 +582,15 @@ item — whether in prose output, HANDOVER notes, or written documents.
 Never say "Board #NNN" or "Workbench #NNN" — those forms are ambiguous
 and inconsistent.
 
+**Structural failsafe (thousands-parity).** Beneath the prefix convention, the
+number itself discloses the repo: **items are odd-thousand** (`spem-tools`,
+1000 or higher), **tickets are even-thousand** (`spem-player`). Read the
+thousands digit: odd means item, even means ticket. The prefix stays the
+default way to refer to things, and parity is the backstop, so a dropped prefix
+is recoverable from the number rather than silently wrong (no "close #345"
+misfires). Clean for numbers 1000 and above; items below 1000 are legacy. See
+Item [#1000](https://github.com/wainwright1000/spem-tools/issues/1000).
+
 **Documents** (refactor reports, wiki pages, method files): use a linked
 format so `apply_board_status.py` can annotate status automatically.
 
