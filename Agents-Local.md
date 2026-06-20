@@ -897,6 +897,13 @@ signal, so `publish` obeys the trust labels (gate on `vera...`, pause for sign-o
 on `UI...`) and never re-decides. `ws set` and `ws audit --fix-computed` paint only
 the spine, never trust.
 
+`needs-triage` is set automatically by the `.github` issue forms on an
+externally-filed ticket (the speculative external-feedback path, no such users
+yet). It marks a ticket whose Type/Area/Difficulty are not yet assessed, so
+treat it as held until a maintainer triages it. **Deliberately not documented
+in `doc/CONTRIBUTING.md` yet**: external feedback is a silent feature, so do not
+surface it there during a doc review.
+
 `expensive` is the **SVG-cache-bust** scheduling flag (not a hold): it marks a
 PR whose merge forces a full LilyPond re-render of every score, because the diff
 touches the score build (`scripts/expensive_check.py` is the path-classifier of
