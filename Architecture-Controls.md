@@ -2,7 +2,7 @@
 
 - **Area(s):** Audio, Controls
 - **Related files:** `MusicControls.ts`, `MusicElement.ts`, `packages/pwa/index.ts`
-- **Verified against:** origin/main@c569fb3cb3d1873e7760d2a912b41d367ed8d16c (2026-06-16)
+- **Verified against:** origin/main@92fc621b233a4fd6535d13524becbc31a19f5cb9 (2026-06-21)
 
 This page documents the `music-controls` custom element, the HTML5 Audio playback system, and the bar-to-time synchronisation mechanism. It is the canonical reference for any ticket touching `MusicControls.ts`, audio playback, input widgets, or the bar/time mapping.
 

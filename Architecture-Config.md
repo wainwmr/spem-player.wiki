@@ -2,7 +2,7 @@
 
 - **Area(s):** Config
 - **Related files:** `packages/pwa/public/spem.json`, `packages/pwa/public/site.webmanifest`, `packages/pwa/src/ts/common.ts`, `packages/pwa/src/ts/config.ts`, `package.json`
-- **Verified against:** origin/main@c569fb3cb3d1873e7760d2a912b41d367ed8d16c (2026-06-16)
+- **Verified against:** origin/main@92fc621b233a4fd6535d13524becbc31a19f5cb9 (2026-06-21)
 
 This page documents the Spem Player's runtime configuration and shared application state. It is the canonical reference for any ticket touching `spem.json`, the `State` interface, or bar-time mappings.
 
@@ -13,7 +13,7 @@ Configuration lives in three layers: a static JSON manifest (`packages/pwa/publi
 ## Files in scope
 
 - `packages/pwa/public/spem.json` — static runtime metadata: choir count, part names, score types, audio/svg prefixes, tempo, LilyPond path. Loaded by the PWA manifest and available to external tools.
-- `packages/pwa/src/ts/common.ts` — `State` interface, `PartType`, `Position`, `Colors`, `Status`, and helper functions: `colors()`, `getBarFromTime()`, `getTimeFromBar()`, `toRecordingIndex()`. Also validates config invariants at module load.
+- `packages/pwa/src/ts/common.ts` — `State` interface, `PartType`, `Position`, `Colors`, `Status`, the `MusicEventType` and `MusicEventDetail` event types and the `HTMLElementEventMap` augmentation that types every `music-*` event ([#646](https://github.com/wainwmr/spem-player/issues/646)), and helper functions: `colors()`, `getBarFromTime()`, `getTimeFromBar()`, `toRecordingIndex()`. Also validates config invariants at module load.
 - `packages/pwa/src/ts/config.ts` — the canonical config object: version, parts, scores, recording metadata, choir names, `choirHues`, `intro_beats`, `barno` / `bartime` tempo-mapping arrays.
 
 ## Data flow

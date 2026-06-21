@@ -2,7 +2,7 @@
 
 - **Area(s):** Lily, Score
 - **Related files:** `packages/scores/src/**/*.ly`, `MusicScore.ts`, `MusicElement.ts`, `packages/pwa/index.ts`, `packages/pwa/src/scores/Hugh Keyte/**/*.svg`
-- **Verified against:** origin/main@c569fb3cb3d1873e7760d2a912b41d367ed8d16c (2026-06-16)
+- **Verified against:** origin/main@92fc621b233a4fd6535d13524becbc31a19f5cb9 (2026-06-21)
 
 This page documents how the Spem Player generates, loads, and renders musical scores — the LilyPond-to-SVG build, the SVG file structure, and `MusicScore.ts` rendering. It is the canonical reference for any ticket touching `MusicScore.ts`, the SVG scores, or the score-generation pipeline.
 

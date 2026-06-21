@@ -2,7 +2,7 @@
 
 - **Area(s):** UI, SCSS, SVG
 - **Related files:** `packages/pwa/index.html`, `packages/pwa/src/scss/style.scss`, `packages/pwa/src/icons/*.svg`, `packages/pwa/src/ts/pwa-update.ts`, `packages/pwa/src/ts/MusicElement.ts`, `packages/pwa/index.ts`
-- **Verified against:** origin/main@17ecc54b9b873750dc828a9d6823fd677c12509c (2026-06-17)
+- **Verified against:** origin/main@92fc621b233a4fd6535d13524becbc31a19f5cb9 (2026-06-21)
 
 This page documents the user-interface shell, theming system, and inline SVG icons. It is the canonical reference for any ticket touching `packages/pwa/index.html`, `packages/pwa/src/scss/style.scss`, or `packages/pwa/src/icons/`.
 
@@ -27,7 +27,7 @@ Emitters:
 - `MusicCanvas` fires `music-canvas-click`, `music-canvas-hover`, `music-canvas-touchstart`, `music-canvas-touchmove`, and `music-canvas-touchend`.
 - `MusicScore` fires `music-score-click`, `music-score-loaded`, and `music-score-ready`.
 
-Events bubble (`bubbles: true`) and are dispatched on the emitting element. `packages/pwa/index.ts` listens for the control, score, and canvas events and routes them to `setChoir`/`setPart`/`setBar`. `packages/pwa/src/ts/MusicCanvasWatcher.ts` listens for `music-canvas-hover` to update its status line. Currently the events are typed as plain `CustomEvent`, so `e.detail` is `any` at consumers.
+Events bubble (`bubbles: true`) and are dispatched on the emitting element. `packages/pwa/index.ts` listens for the control, score, and canvas events and routes them to `setChoir`/`setPart`/`setBar`. `packages/pwa/src/ts/MusicCanvasWatcher.ts` listens for `music-canvas-hover` to update its status line. Since [#646](https://github.com/wainwmr/spem-player/issues/646) the events are fully typed: `fireEvent` takes a `MusicEventType` (the union of all `music-*` event names) and dispatches `CustomEvent<MusicEventDetail>`, and `common.ts` augments `HTMLElementEventMap` so `addEventListener` and `e.detail` are typed at consumers without a cast.
 
 ## Files in scope
 

@@ -2,7 +2,7 @@
 
 - **Area(s):** Canvas
 - **Related files:** `MusicCanvas.ts`, `MusicCanvasWatcher.ts`, `MusicElement.ts`, `packages/pwa/index.ts`
-- **Verified against:** origin/main@c569fb3cb3d1873e7760d2a912b41d367ed8d16c (2026-06-16)
+- **Verified against:** origin/main@92fc621b233a4fd6535d13524becbc31a19f5cb9 (2026-06-21)
 
 This page documents the `music-canvas` custom element and the Canvas 2D overview it renders. It is the canonical reference for any ticket touching `MusicCanvas.ts`, canvas rendering, colour theming, or the visual overview of all 40 parts.
 
@@ -97,6 +97,7 @@ The same `.bind(this)` listener leak that `MusicCanvas` used to have still exist
 
 - `draw()` renders on every `requestAnimationFrame` tick during playback. The wall-clock throttle (`secondsPassed < 0.01`) was removed by [#554](https://github.com/wainwmr/spem-player/issues/554) because it dropped frames on high-refresh displays.
 - `setBar` skips its direct draw while playing — the play loop already renders every frame, and the controls loop drives `setBar` at the same rate. `setChoir`/`setPart` stay unconditional, rate-limited by `packages/pwa/index.ts`'s current-state guard. `connectedCallback` restarts the play loop when playing with no loop (the reconnect path).
+- While paused, the shimmer loop redraws at most once per `SHIMMER_IDLE_INTERVAL_MS` (100 ms, about 10fps) and is skipped entirely when there are no false-relation hotspots to breathe, since the rest of the scene is static while paused ([#649](https://github.com/wainwmr/spem-player/issues/649)). The throttle keys off the `requestAnimationFrame` timestamp, not `Date.now()`.
 - `processLilypond()` runs inside `#init()`. Multiple canvas instances would trigger it multiple times, but because each call builds fresh Maps, stale data is overwritten rather than accumulated. See [#178](https://github.com/wainwmr/spem-player/issues/178).
 
 ## Implications for Features
