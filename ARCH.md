@@ -1524,6 +1524,11 @@ The limit is computed live, never written to `board_baseline.json`, so there is 
 scheduled write/restore to fail. The manual override is a flag file,
 `~/.tele-suppress-off` (the `~/.tele-` family): present means the window is off,
 checked inside `in_window()` so one switch stands all three guards down.
+
+The usage throttle (Item #646) is the softer sibling of this window: the
+suppression window parks **everything** (its `effective_review_limit` is 0, so
+even `high` parks on the WIP gate), whereas the throttle parks only non-`high`.
+When both are active the suppression window dominates; it is the harder stop.
 Ticket #641 pins the monthly github-actions bump to the same weekly slot so this
 one window covers both; and it works regardless of #641. Built under Item #579.
 

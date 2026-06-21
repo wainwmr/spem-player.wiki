@@ -922,7 +922,9 @@ default), `publish` step 7 parks every non-`high` candidate and the park-sweep
 unparks only `high`; Argus wakes the sweep on the throttle->OFF edge so parked
 Low resumes. Value (`high`) is the complement of cost (`expensive`). The audit
 does not track `high` (it is observe-only, like `conflict`): `ws.py` neither
-flags nor strips it.
+flags nor strips it. The signal is daily-granular (the monitor writes one
+entry per day), so the throttle acts on a read up to ~2 days old before the
+staleness guard trips, which is ample for a monthly budget.
 
 ### The `stop!` hold signal
 
