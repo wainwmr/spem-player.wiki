@@ -60,8 +60,6 @@ incident that closes the loop):
   spread causes flakes.
 - **W06** recursive deletes that may follow junctions or symlinks out of the
   tree.
-- **W07** case-sensitive `Set`/`Map` membership or `in { ... }` checks on
-  case-insensitive filesystems.
 - **W08** package-runner builtin collisions — script names like `ci` that
   shadow runner commands (`pnpm ci`).
 - **W09** renamed guarded directories (`node_modules.something`) that escape
