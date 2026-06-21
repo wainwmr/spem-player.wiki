@@ -2124,8 +2124,8 @@ pause, and the "flag on but no Monitor" split-state cannot occur).
   "Interactive only" (it needs the logged-on user's PATH for `gh`). The freshening
   half is `scripts/rebase_all_parked.py` -- a lock-free, local-only mechanical
   rebase of all parked branches (`conflict`-flags conflicts; reports `now_clean`
-  branches whose `conflict` has resolved, not auto-cleared yet -- a noted
-  follow-up); the full `rebase-parked` method keeps the judgment work (conflict
+  branches whose `conflict` has resolved and auto-clears their machine-set
+  `conflict` label); the full `rebase-parked` method keeps the judgment work (conflict
   resolution, squashing, fork push).
 - **Scripted publish (clean-case fast path):** `scripts/sweep_publish.py` is
   the publish half (parallel to the freshening half above), built to replace
