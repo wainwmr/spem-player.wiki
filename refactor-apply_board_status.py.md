@@ -82,7 +82,7 @@ None identified.
 
 **Recommended fix:** use `gh api` batch endpoint or add a small delay between calls.
 
-**BT-v2 classification:** Tech Debt, ticketable under Q5 (Performance): the sequential REST calls are a discernible slowdown for large ticket sets and create a rate-limit risk.
+**BT-v2 classification:** Tech Debt, but **not board-eligible**: `apply_board_status.py` is local tooling (`scripts/`, git-excluded, backed up to spem-tools), not tracked Spem source, so the #484 board-ticket bar does not apply (the board is `wainwmr/spem-player`). A local-script perf change is a Workbench Meta item at most. **Triage 2026-06-21 (under-filed-#484 sweep): not filed.** The script runs occasionally over a bounded ticket set, so the rate-limit risk is low in practice and a Workbench item is not worth opening now. Re-raise if a large batch ever hits the limit.
 
 ### 4. `find_tickets` regex matches ticket links anywhere in the wiki
 

@@ -264,6 +264,8 @@ Precomputing at build (parse `spem.ly` -> ship `lilyData.json` -> import/fetch i
 
 Not filed: it is an architectural change (build step, data format, runtime load path, the `barCount` / `Config` plumbing, and it touches `buildScores.mjs`) that warrants a design call, and the cold-load UX impact is unmeasured (needs a Playwright / DevTools trace on the deployed app). Surfaced as a biggie candidate 2026-06-19 (CLAUDE).
 
+**Triage 2026-06-21 (under-filed-#484 sweep): confirmed governance-pending, not filed.** A build-pipeline / architectural change needing Andrew's design call plus a confirming cold-load trace. Awaiting Andrew, not under-filed.
+
 ## 8. Investigations
 
 None remaining open. See False Positives and Resolved for closed investigations.

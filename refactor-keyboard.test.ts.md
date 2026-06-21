@@ -140,6 +140,8 @@ Because the whole suite shares one `beforeAll`, mutable state changes in one tes
 
 **Recommended fix:** consider splitting keyboard shortcut tests into pure unit tests that mock `keyboardTapped`'s dependencies (`controls`, `canvas`, `setChoir`, `setPart`, etc.) rather than booting the full app, or reset global state between tests.
 
+**Triage 2026-06-21 (under-filed-#484 sweep): not filed standalone.** Real but not broken (tests pass; the state-leak is latent, guarded by explicit per-test state), and ~7s for 48 tests is a modest, bounded cost, so it does not clear "worth a standalone ticket now". It shares a file and fix-shape with open ticket [#654](https://github.com/wainwmr/spem-player/issues/654) (add keyboard-shortcut coverage): fold this restructure in when #654 is worked rather than opening a parallel test-refactor ticket.
+
 **BT-v2 classification:** Tech Debt, ticketable under Q5 (Performance): the 7s+ run time is a discernible CI cost, and under Q7 (Maintenance): shared mutable state makes future tests easy to break.
 
 ### 5. Magic number cleanup delay

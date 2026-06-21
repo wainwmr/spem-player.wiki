@@ -89,6 +89,8 @@ No workflow currently sets `timeout-minutes`. Runaway jobs can consume GitHub Ac
 
 **BT-v2 classification:** Tech Debt, ticketable under Q5 (Performance): prevents runaway CI minutes, and Q7 (Maintenance): makes hung jobs fail fast.
 
+**Filed:** [#691](https://github.com/wainwmr/spem-player/issues/691) (tech debt, Area Tooling), 2026-06-21 under-filed-#484 sweep. Verified on `main`: all 7 workflows lack `timeout-minutes`, including `dependabot-auto-merge.yml` (absent from the list above).
+
 ### 5. `monitor-resources.mjs` hardcodes the GitHub Actions plan limit
 
 **Location:** `packages/monitor/monitor-resources.mjs`, line 430.
