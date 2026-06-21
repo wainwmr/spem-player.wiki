@@ -73,15 +73,18 @@ If matched but the doc is stale or incomplete → outcome (2) **Update-doc**.
 
 If no existing tracker captures the finding, classify on the spot:
 
-- **Fix-now** — single file, a few lines, no design call, root cause
-  understood, does not derail current task scope → outcome (1).
+- **Fix-now** — cheap and contained enough to apply inline without
+  derailing: a handful of files, a modest edit, no substantial new tests,
+  root cause understood. Kind does not gate it (a small feature qualifies as
+  readily as a repair) and a small, settled design call is fine → outcome (1).
 
 - **Update-doc** — the finding is that a method file, `ARCH.md`,
   `AGENTS-LOCAL.md`, or wiki page is stale, incomplete, or contradictory
   → outcome (2).
 
-- **File-meta** — needs design, cross-cutting change, or a decision the
-  current agent cannot make → outcome (3).
+- **File-meta** — too costly to do inline: wide blast radius, many files,
+  substantial new tests, long to write, or a design decision still open that
+  the current agent should not settle alone → outcome (3).
 
 - **Defer** — genuinely uncertain after one pass → outcome (5).
 

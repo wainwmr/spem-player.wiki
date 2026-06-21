@@ -805,7 +805,8 @@ lives in `tests-local/method-sub-update-architecture.md`.
 
 When you discover a small, self-contained **process gap**
 during another task — a failing method file, a broken helper script,
-a stale board check, an obvious lint violation in a method — **call
+a stale board check, an obvious lint violation in a method, or a small
+local-tooling improvement worth making while you are here — **call
 `fixnow`** (`tests-local/method-fixnow.md`) rather than filing a
 Workbench item for "later". `fixnow` classifies; if the outcome is
 `fix-now`, apply it immediately.
@@ -816,7 +817,7 @@ in the refactor report. Both are content, not process.
 
 Apply when all of these hold:
 
-- The fix is small (single file, a few lines, no design call).
+- The change is small and contained: a handful of files, a modest edit, no substantial new tests, reversible. Kind does not gate it (a small feature counts, not only a repair); a small settled design call is fine, an unsettled or far-reaching one is not.
 - You understand the root cause well enough to be confident.
 - It does not derail the current task or branch scope.
 - The user has not asked you to stay focused on something specific.
