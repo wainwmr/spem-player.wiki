@@ -589,7 +589,11 @@ thousands digit: odd means item, even means ticket. The prefix stays the
 default way to refer to things, and parity is the backstop, so a dropped prefix
 is recoverable from the number rather than silently wrong (no "close #345"
 misfires). Clean for numbers 1000 and above; items below 1000 are legacy. See
-Item [#1000](https://github.com/wainwright1000/spem-tools/issues/1000).
+Item [#1000](https://github.com/wainwright1000/spem-tools/issues/1000). Project
+startup enforces this: `boot_data.gather_number_boundary` warns when a repo's
+counter is 900 into its in-band thousand and shouts at 950, so a parity burn is
+flagged before the counter would cross into the wrong thousand (see ARCH §
+Startup).
 
 **Documents** (refactor reports, wiki pages, method files): use a linked
 format so `apply_board_status.py` can annotate status automatically.
@@ -689,9 +693,13 @@ GitHub native **sub-issues** group a set of tickets under an **epic parent**
 the family **minimally — no hierarchy**:
 
 - **Children are normal tickets.** Each sub-issue is a board ticket, worked,
-  specified, and published on its own. `perseus` stays flat: it returns the
-  parent and the children as unrelated board items, with no parent/child
-  relationship surfaced. (Surfacing the hierarchy is deferred — Item #447.)
+  specified, and published on its own. `perseus` surfaces the native hierarchy
+  on **board** reads (Item #1014): each item carries `content.subIssues`
+  (`total > 0` marks an epic parent) and `content.parent` (set on a child);
+  use the canonical `perseus.is_epic_parent` / `epic_family_key` accessors
+  rather than re-deriving. Board consumers (`board_stats`, `rerank_bughunt`,
+  `apply_board_status`) collapse a family by these so a parent and its children
+  are not multi-counted. Workbench hierarchy is deferred (Item #1021).
 
 - **The epic parent is an umbrella, not a unit of work.** It has no branch and
   no PR. `work` step 1 and `publish` step 2 refuse on it at entry-state and
@@ -1950,8 +1958,9 @@ method: "what's next", "what's the list", "show me the list", "what's on the
 list", "put these in order", "re-order the list", "re-plan", "what should I do
 now".
 
-**Always render the list via `TodoWrite`** — one clean line per subissue, each
-prefixed with its parent's short code (e.g. `(T18)`, `(worktree)`, `(Oppy)`).
+**Always render the list via `TodoWrite` or similar** — one clean line per
+subissue, each prefixed with its parent's short code (e.g. `(T18)`,
+`(worktree)`, `(Oppy)`).
 Never restate the backlog as a markdown wall. See
 `tests-local/method-plan-session.md`.
 
@@ -2049,8 +2058,9 @@ list
 ```
 
 Show the shortlist — promoted meta items. Equivalent to
-`workbench list --label list`. Render it the same way as `plan-session` — via
-`TodoWrite`, subissues prefixed with their parent code — never a markdown wall.
+`workbench list --label list`. Render it the same way as `plan-session` —
+via `TodoWrite` or similar, subissues prefixed with their parent code — never
+a markdown wall.
 
 ```text
 promote <issue-number>

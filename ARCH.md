@@ -380,9 +380,10 @@ The startup sequence has two layers: **boot** (cross-project) and **project star
 **Project startup** (`tests-local/method-project-startup.md`):
 
 1. Gather: `python scripts/op.py boot-data` writes
-   `temp/startup-data.json` with six read-only data sources
-   (lock_status, workbench, mark_activity, ticket_status,
-   branch_tidy, bug_hunt_next). The default gather is read-only;
+   `temp/startup-data.json` with nine read-only data sources
+   (lock_status, project_startup_marker, workbench, mark_activity,
+   ticket_status, branch_tidy, bug_hunt_next, consequences_check,
+   number_boundary). The default gather is read-only;
    opt-in flags run mutating pre-steps before it — `--sync`,
    `--update-status` (apply_board_status), `--rerank` — and `--pytest`
    runs both test suites and merges results into the artifact (steps 3
@@ -390,6 +391,14 @@ The startup sequence has two layers: **boot** (cross-project) and **project star
    monitor (`~/.local/bin/changelog_check_helper.py check --bump`): new
    Claude/Kimi/VS Code release entries since the per-platform markers are
    surfaced in the briefing; offline or fetch failures never block startup.
+   Step 1b classifies the issue/PR number boundary (`gather_number_boundary`):
+   it reads the live counter (highest issue or PR number) in each repo and,
+   against the thousands-parity scheme (items in odd thousands on spem-tools,
+   tickets in even thousands on spem-player; Item #1000), warns once a counter
+   is 900 into its in-band thousand and shouts at 950 -- so a parity burn is
+   flagged before the counter crosses into the wrong-parity thousand. Stateless
+   and fail-open (no daemon; it rides startup), it surfaces a loud line in the
+   briefing. See AGENTS-LOCAL § Ticket and item references.
 
 2. Read project documentation (`doc/CONTRIBUTING.md`, `doc/TESTING.md`,
    `doc/BUILD.md`).
@@ -2118,6 +2127,17 @@ pause, and the "flag on but no Monitor" split-state cannot occur).
   branches whose `conflict` has resolved, not auto-cleared yet -- a noted
   follow-up); the full `rebase-parked` method keeps the judgment work (conflict
   resolution, squashing, fork push).
+- **Scripted publish (clean-case fast path):** `scripts/sweep_publish.py` is
+  the publish half (parallel to the freshening half above), built to replace
+  the manual `publish` in step (b). A pure `assess_candidate` decides
+  merge-vs-bail against every park gate (open PR, epic,
+  blocked/`stop!`/`conflict`, review limit, expensive-in-review);
+  `execute_merge` then runs the full clean publish (version bump, locked
+  force-push, `gh pr create`, board-move, `ws set`, label/park-item cleanup,
+  `sweep_switch`, group-notify) and rests the worktree at detached
+  `origin/main`. It defaults to `--dry-run`; `--execute` is gated and
+  live-tested on a real sweep before wiring into the Monitor wake, so the sweep
+  still calls the manual `publish` until then (Item #1004).
 - **On / off:** the single switch is the presence of `~/.tele-sweep-on`
   (fail-safe off). The wrapper runs the detector only if it exists; TELE's
   always-on Monitor stays alive but its wakes stop acting when it is removed;
