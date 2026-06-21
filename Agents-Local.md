@@ -331,6 +331,21 @@ calls missing an explicit `encoding=` parameter.
 
 - **Exit codes**: `0` — all calls specify encoding; `1` — missing encoding found.
 
+### `scripts/channel_log.py`, `scripts/channel_read.py`, `scripts/channel_search.py`
+
+The Telegram channel-read and search tooling (Item #1002). `channel_log.py`
+is the core library (sender-from-`dir`, edit de-duplication, ID/identifier
+tokenising, fuzzy match, the in-memory index); the two CLIs sit on top.
+
+- `channel_read.py` (Component A) -- boot channel-read. Prints the recent
+  in-window slice of the channel log so a restarting agent resumes warm. Run
+  by `method-boot.md` step 10, TELE-gated. **When to run**: boot (automatic).
+- `channel_search.py "<query>" [--sender X] [--since T]` (Component B) --
+  search the full channel log. `#NNN` is first-class (with or without `#`),
+  identifiers stay whole, fuzzy matching is inbound-only. **When to run**: to
+  recall what was said about a topic or ticket without re-reading the log.
+- **Tests**: `scripts/test/test_channel_log.py`, `scripts/test/test_channel_cli.py`.
+
 ### Testing scripts
 
 Every Python script that mutates state, performs I/O, or is non-trivial must have pytest coverage, regardless of whether it lives in `scripts/`, `build/`, or `temp/`. `temp/` is not an exemption from testing; it is a staging area for scripts that may be promoted. Before writing the first test for any new script, consult `tests-local/method-test-new-script.md`. It contains a checklist of 7 recurring pytest patterns that have caused false test failures in this codebase.

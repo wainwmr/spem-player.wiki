@@ -2,6 +2,7 @@
 
 ```text
 bt-reclassify [<target>]
+bt-reclassify underfiled
 ```
 
 Re-bucket the findings in **one** refactor report under the ratified BT-v2 rules,
@@ -31,6 +32,20 @@ python ~/.local/bin/lock.py update <AGENT> --method bt-reclassify --from-step "<
 
 The opening step uses the re-init form (`--step "1 Resolve target"`, no
 `--from-step`). On failure, do not checkpoint — fix and re-run the step.
+
+## Under-filed #484 sweep (Item #1011 part 2)
+
+`scripts/bt_reclassify.py` supports a corpus-wide pass that surfaces Tech Debt
+items already rated as #484-qualifying (Performance, Simplify, Maintainable) but
+left unfiled:
+
+```console
+python scripts/bt_reclassify.py underfiled [--wiki W]
+```
+
+This is a heuristic surfacing pass, not a filing action. Each candidate still
+needs judgement through the coherent-unit gate (`method-isitabug.md` step 8.2)
+before a board ticket is raised.
 
 ## Steps
 

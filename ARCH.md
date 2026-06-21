@@ -441,7 +441,7 @@ items are the shortlist.
 
 Context compaction is the primary failure mode for long sessions. A compacted
 agent has lost continuity; a fresh-booted agent never had it. The tooling has
-five defences against compaction loss and a shared set of session-log reading
+six defences against compaction loss and a shared set of session-log reading
 tools, all governed by one principle.
 
 **Decisions made cold are worse.** An agent reasoning without the relevant
@@ -536,6 +536,26 @@ the family-name keyword, Copilot across the family's workspaces (resolved from
 each `workspace.json`, replacing the single hard-coded hash). Identity-targeted
 lookups (`--agent vera`) narrow back to that worktree's own slug. See
 § Session log tooling.
+
+### Boot channel-read and search index (#1002)
+
+`scripts/channel_read.py` (Component A) and `scripts/channel_search.py`
+(Component B), over the core library `scripts/channel_log.py`, give a
+restarting agent the recent Telegram *channel* context that step 10's
+session-log summary does not cover. Component A reads the in-window slice of
+`~/.claude/channels/telegram/logs/messages.jsonl` (window
+`min(boot_marker watermark, now - 48h)`, read before step 10's bump) and
+folds a "Recent channel context" block into the boot recent-activity report;
+it is TELE-gated (`owns-telegram-channel`) in `method-boot.md` step 10.
+Component B builds an in-memory keyword/structured index over the full log:
+`#NNN` IDs are first-class (matched with or without the `#`, never from a
+digit inside a word like `wainwright1000`), identifiers stay whole
+(`sweep_publish.py`), sender derives from `dir` (outbound is always TELE),
+edits resolve to the latest text per `message_id`, and fuzzy matching is
+restricted to inbound human messages so a typo never surfaces TELE's own
+outbound. It complements step 10 (session logs vs the channel) and the #569
+blackout check (timestamps only; cannot recover queue-flushed messages). The
+index is rebuilt in memory on each run, never persisted.
 
 ### Context-usage introspection
 

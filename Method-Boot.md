@@ -220,6 +220,22 @@ Read the summary to orient yourself; do not reproduce it in your reply.
 Then say, in a sentence or so, what happened in that period. What is
 worth mentioning, and how you put it, is your call.
 
+**TELE only: also absorb the channel (Item #1002).** The session summary
+covers what *agents* did, not what was said on the Telegram *channel*. Gate
+on the same capability as steps 4-5:
+
+```console
+python ~/.local/bin/capability.py <AGENT> owns-telegram-channel
+```
+
+Exit 0: run `python scripts/channel_read.py` **before the bump below**, so
+its window reflects the pre-boot last-active point. Read its "Recent channel
+context" block and **fold it into the same one or two sentences** as the
+session summary (open threads, decisions, any unkept "I'll file X" promise),
+rather than reporting channel and session activity separately. Exit non-zero
+(or no matrix): skip silently. Search the full log on demand with
+`python scripts/channel_search.py "<query>"`.
+
 Only **after** you have produced the summary, advance your watermark so the
 next boot starts from here. Advance-last is deliberate: if boot fails before
 this point the watermark is untouched and the window simply re-shows.
