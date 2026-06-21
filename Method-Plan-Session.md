@@ -21,13 +21,13 @@ runnable method — the doctrine layer executed, not the artifact.
 
 If context-capable, run `python ~/.local/bin/context.py`. The remaining budget
 is the constraint everything else is sorted against. Note the figure; it drives
-steps 4 and 5.
+steps 5 and 6.
 
 ### 2. Read the backlog
 
 Read three sources before fit-sorting:
 
-1. **The list** — open Workbench items labelled `list`, plus the subissues of any listed parent (see step 6):
+1. **The list** — open Workbench items labelled `list`, plus the subissues of any listed parent (see step 7):
 
    ```console
    python scripts/op.py --agent <AGENT> perseus workbench-items --refresh
@@ -53,7 +53,20 @@ the 4 h cache, so a just-promoted or just-relegated item shows at once; source 2
 reuses that fresh read. Filter the items client-side: the `list` label for the
 shortlist, open state for the backlog.
 
-### 3. Add or promote the user's named things
+### 3. Auto-close completed epics
+
+Before curating, close any epic whose children are all done, so a finished
+family drops off the list rather than lingering:
+
+```console
+python scripts/op.py epic-autoclose --close
+```
+
+This closes every epic whose `subIssuesSummary.completed == total`. plan-session
+is coordinator-run, not every-boot, so closing is gated on the coordinator being
+in the loop. Note what it closed for step 7's output.
+
+### 4. Add or promote the user's named things
 
 For each thing the user named:
 
@@ -64,7 +77,7 @@ For each thing the user named:
 Apply the naming standard (a legible imperative title naming the deliverable) to
 anything you create.
 
-### 4. Urgent scan — what the user did NOT mention
+### 5. Urgent scan — what the user did NOT mention
 
 Look for genuinely urgent work the user may have missed:
 
@@ -77,7 +90,7 @@ Look for genuinely urgent work the user may have missed:
 
 Surface these; do not silently fold them in.
 
-### 5. Fit-sort against the budget
+### 6. Fit-sort against the budget
 
 Rank by **fit = near-the-top x context-match x completes-in-remaining-budget**
 (goal 7), not by rank alone:
@@ -87,10 +100,10 @@ Rank by **fit = near-the-top x context-match x completes-in-remaining-budget**
   anti-pattern. Defer it to a fresh boot rather than half-build it into a
   compaction.
 
-### 6. Present and warn
+### 7. Present and warn
 
-Give the curated list, the fit-sorted order, the urgent finds, and a one-line
-context call: what fits now, what to defer, and the threshold at which you will
+Give the curated list, the fit-sorted order, the urgent finds, any epics the
+step-3 auto-close closed this run, and a one-line context call: what fits now, what to defer, and the threshold at which you will
 warn again (default: flag near ~72%). End with one concrete recommended next
 action.
 

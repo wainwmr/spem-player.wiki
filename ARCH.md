@@ -1370,6 +1370,12 @@ suspends a session: commit any WIP, repoint to detached `origin/main`, release t
 `resume NNN` returns: claim the lock, check out the branch for `NNN`, and
 report whether to continue `work`, run `redo-pr`, or run `publish`.
 
+**Cancel PR** (`method-cancel-pr.md`) — takes a PR out of Review by closing its
+open PR and returning the ticket to In Progress, so the branch waits parked
+rather than burning CI and Netlify previews on every push. Five T18 steps with
+an open-only guard (refuses on a closed/merged PR); the branch is kept locally,
+only the origin head and the PR go. Hands off to `specify` / `work` / `publish`.
+
 ### Vera gate
 
 Vera is the pr-review-toolkit used as a pre-publish quality gate. Five

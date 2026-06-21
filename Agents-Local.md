@@ -715,9 +715,11 @@ the family **minimally — no hierarchy**:
   ticket and links it as a native sub-issue of the epic.
 
 - **Lifecycle.** An epic parent does not move through `work`/`publish`. It is
-  closed **manually** once its children are done; `subIssuesSummary.completed ==
-  total` (`percentCompleted` 100) is the "all children done" readiness signal.
-  Auto-close on completion is deferred (Item #447).
+  closed once all its children are done (`subIssuesSummary.completed == total`,
+  `percentCompleted` 100, the "all children done" signal): `op.py epic-autoclose
+  --close` closes every such epic, and `plan-session` runs it during list
+  curation, so closure is gated on the coordinator being in the loop, not fired
+  on every boot (Item #1019).
 
 ### Board ticket fields
 

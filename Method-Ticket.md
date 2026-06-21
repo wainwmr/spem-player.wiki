@@ -1,5 +1,5 @@
 ```text
-ticket <title> [--type bug|tooling bug|feature|tech debt] [--area <area>] [--body <text>|--body-file <path>]
+ticket <title> [--type bug|tooling bug|feature|tech debt] [--area <area>] [--body <text>|--body-file <path>] [--parent <epic-NNN>]
 ```
 
 Create a new ticket on the Spem Player GitHub Project board.
@@ -127,6 +127,11 @@ Run `scripts/ticket_helper.py` with the approved title and body.
 - The script also paints the **`.WS0`** spine label (raw ticket: Todo, not yet
   specified). `specify` transitions it to `.WS1`; see
   `tests-local/spec-wait-states.md`.
+- To file the ticket as a child of an epic, pass `--parent <epic-NNN>`: the
+  script creates the ticket and links it as a **native GitHub sub-issue** of the
+  epic. The child is a normal ticket (worked, specified, and published on its
+  own); the epic parent is closed when all its children are done (see
+  `AGENTS-LOCAL.md` § Epics and sub-issues).
 
 - If step 1 identified a specific affected source file, pass `--target <file>`
   **together with `--agent <AGENT>`** (your own agent identifier). The script
