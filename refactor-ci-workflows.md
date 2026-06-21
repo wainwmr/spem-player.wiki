@@ -87,9 +87,9 @@ No workflow currently sets `timeout-minutes`. Runaway jobs can consume GitHub Ac
 
 **Recommended fix:** set conservative timeouts: `pwa-ci.yml` `test` job ~10 min, `pwa-e2e.yml` ~30 min, `scores-ci.yml` ~10 min, `monitor-run.yml` ~5 min, `monitor-ci.yml` ~5 min, `test-noop.yml` ~5 min.
 
-**BT-v2 classification:** Tech Debt, ticketable under Q5 (Performance): prevents runaway CI minutes, and Q7 (Maintenance): makes hung jobs fail fast.
+**BT-v2 classification:** Tech Debt, **RR-only** (not ticketable). On a ten-question re-run it fails Q5 — adding `timeout-minutes` removes no current waste (a normal job's minutes are unchanged); the benefit is contingent on a hung job, i.e. risk insurance, not waste removal — and Q7 is weak and further discounted as build/tooling code (area-weighting). Rides along with the next CI-workflow change.
 
-**Filed:** [#691](https://github.com/wainwmr/spem-player/issues/691) (tech debt, Area Tooling), 2026-06-21 under-filed-#484 sweep. Verified on `main`: all 7 workflows lack `timeout-minutes`, including `dependabot-auto-merge.yml` (absent from the list above).
+**History:** briefly filed as [#691](https://github.com/wainwmr/spem-player/issues/691) during the 2026-06-21 under-filed-#484 sweep, then closed `not_planned` 2026-06-22 on that re-run. Verified on `main`: all 7 workflows lack `timeout-minutes`, including `dependabot-auto-merge.yml`.
 
 ### 5. `monitor-resources.mjs` hardcodes the GitHub Actions plan limit
 
