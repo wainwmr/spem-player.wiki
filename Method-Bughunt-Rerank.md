@@ -20,6 +20,7 @@ asks for a quick deterministic sort.
   boot-data artifact looks stale. (Project-startup itself reads the
   current list but does not re-rank — rerank is mutating, and the
   read-only boot-data gather intentionally excludes it.)
+
 - After completing a bug hunt, if priorities look wrong.
 - After adding new targets.
 - Whenever the user runs `rerank list`.
@@ -29,9 +30,9 @@ asks for a quick deterministic sort.
 ### 1. Deterministic baseline
 
 Run the gadget's deterministic re-rank first. It scores every empty-`status`
-target (age, stats risk, topical signals), sorts them, rewrites all reason
-fields from canonical stats, and writes the list atomically under the list
-lock:
+target (age, stats risk, topical signals, under-filed #484-qualifying
+opportunity), sorts them, rewrites all reason fields from canonical stats,
+and writes the list atomically under the list lock:
 
 ```console
 python scripts/op.py --agent <AGENT> bughunt rerank
@@ -67,6 +68,12 @@ judgment):
 - **Time since last hunt** — older is more urgent
 - **Risk from stats** — high refactor / investigation / bug counts push up
 - **Topical activity** — open PRs, board tickets, Workbench items, git churn
+- **Under-filed #484-qualifying items** — opportunity signal: each such item in
+  the target's refactor report adds a small score bump (capped), nudging the
+  list toward targets with design / improvement candidates that have not yet
+  been ticketed. This is an opportunity, not a risk; it ranks below active
+  bugs and open Workbench items.
+
 - **Cross-file patterns** — if a recent hunt found patterns that implicate this target
 
 Be willing to override raw age if risk or topicality demands it. A target
