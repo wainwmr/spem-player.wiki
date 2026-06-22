@@ -264,7 +264,7 @@ Precomputing at build (parse `spem.ly` -> ship `lilyData.json` -> import/fetch i
 
 Not filed: it is an architectural change (build step, data format, runtime load path, the `barCount` / `Config` plumbing, and it touches `buildScores.mjs`) that warrants a design call, and the cold-load UX impact is unmeasured (needs a Playwright / DevTools trace on the deployed app). Surfaced as a biggie candidate 2026-06-19 (CLAUDE).
 
-**Triage 2026-06-21 (under-filed-#484 sweep): confirmed governance-pending, not filed.** A build-pipeline / architectural change needing Andrew's design call plus a confirming cold-load trace. Awaiting Andrew, not under-filed.
+**Filed 2026-06-22 as [#693](https://github.com/wainwmr/spem-player/issues/693)** (tech debt, Area Lily; `question` to Mark for the architecture call). The under-filed-#484 sweep first parked this; a confirming measurement (~500 ms cold parse) settled the cost, and it was filed as a question ticket carrying the design decision to Mark.
 
 ## 8. Investigations
 

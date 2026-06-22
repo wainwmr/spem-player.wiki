@@ -425,7 +425,7 @@ measured — verify with a DevTools Performance trace during playback first; the
 fix (cache + resize-invalidate) is moderate. Surfaced as a biggie candidate
 2026-06-19 (CLAUDE).
 
-**Triage 2026-06-21 (under-filed-#484 sweep): confirmed governance-pending, not filed.** The cost is inferred, not measured; this needs a confirming DevTools/Playwright trace and Andrew's design call before a ticket. Awaiting Andrew, not under-filed.
+**Filed 2026-06-22 as [#692](https://github.com/wainwmr/spem-player/issues/692)** (tech debt, Area Score). The under-filed-#484 sweep first parked this as governance-pending; a confirming benchmark (~0.37 ms/frame forced reflow, ~22 ms/s at 60 fps on the real score SVG) settled the cost, and it was filed and specified.
 
 ## Investigations
 
