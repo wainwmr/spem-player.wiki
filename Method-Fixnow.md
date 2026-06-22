@@ -8,6 +8,8 @@ patterns that lose findings.
 This method is lockless — it performs only read-only evidence gathering and
 issue filing. The caller claims the lock around any write the outcome requires.
 
+**Load ARCH (system-touching method).** Boot no longer loads `tests-local/ARCH.md`; the system-touching methods load it themselves. Read it in full before proceeding (fixnow greps ARCH for coverage and can update it).
+
 ## Principle — every finding terminates in an action
 
 No finding dangles: each routes to exactly one of the five outcomes, and **none

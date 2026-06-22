@@ -29,6 +29,8 @@ the same level of scrutiny is applied to every member of the cluster.
 Read-mostly. Claim the workspace lock only around Fix-now writes in step 8.
 Between findings the lock is free.
 
+**Load ARCH (system-touching method).** Boot no longer loads `tests-local/ARCH.md`; the system-touching methods load it themselves. Read it in full before the steps below.
+
 ## Steps
 
 ### 1. Pre-flight

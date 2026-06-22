@@ -62,8 +62,7 @@ python ~/.local/bin/lock.py update <AGENT> --method cancel-pr --from-step "1 Pre
 
 ### 3. Drop the origin head (the only locked step)
 
-Remove the origin head so `origin` lists live PRs only (`ARCH.md` § Origin
-carries live PRs; parked branches live on fork). This mutates an origin ref, so
+Remove the origin head so `origin` lists live PRs only. This mutates an origin ref, so
 claim the lock around just the push:
 
 ```console

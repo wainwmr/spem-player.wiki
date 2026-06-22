@@ -158,8 +158,7 @@ git push --force-with-lease fork <branch>
 python ~/.local/bin/lock.py release
 ```
 
-Push to **fork**, never origin: parked branches live on fork (ARCH § Origin
-carries live PRs). `--force-with-lease` refuses if the remote moved since your
+Push to **fork**, never origin: parked branches live on fork. `--force-with-lease` refuses if the remote moved since your
 last fetch; if it does, run `git fetch fork` and inspect before retrying rather
 than forcing blindly.
 

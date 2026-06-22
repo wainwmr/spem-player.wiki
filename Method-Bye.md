@@ -45,7 +45,7 @@ Ask the user about anything unclear.
 
 Then, as end-of-session housekeeping:
 
-- **Retire shipped plans and specs.** Sweep `tests-local/plan-*.md`, `tests-local/spec-*.md`, and `temp/` for documents whose work has shipped or been superseded. A plan persists only while it describes work still to do; a done or superseded one is not long-term documentation (`ARCH.md` § A plan is not long-term documentation). A plan must not be skimmed and deleted while an unactioned section or a dangling ARCH reference survives. Before deleting any shared `tests-local/` plan, run this guard (classify and migrate lock-free; claim the workspace lock only for the actual deletion after approval):
+- **Retire shipped plans and specs.** Sweep `tests-local/plan-*.md`, `tests-local/spec-*.md`, and `temp/` for documents whose work has shipped or been superseded. A plan persists only while it describes work still to do; a done or superseded one is not long-term documentation. A plan must not be skimmed and deleted while an unactioned section or a dangling ARCH reference survives. Before deleting any shared `tests-local/` plan, run this guard (classify and migrate lock-free; claim the workspace lock only for the actual deletion after approval):
 
   1. **Classify every section.** Read the plan end-to-end and tag each section as exactly one of `actioned`, `running-system-fact`, or `work-to-do`.
   2. **Migrate before deletion.** Move every `running-system-fact` to its permanent home (`ARCH.md`, `AGENTS-LOCAL.md`, the owning method, or `what-is-a-bug.md`) or to an open item. Turn every `work-to-do` into a Workbench item, a board ticket, or an update to an existing open item. `actioned` sections need no migration.
@@ -56,7 +56,7 @@ Then, as end-of-session housekeeping:
   Genuinely-incomplete plans stay in place.
 
 - **Flag open items needing an update.** For any open Workbench item whose state moved this session, note that its body or status needs refreshing.
-- **Archie and Aggie currency check.** As Archie (`ARCH.md`) and Aggie (`AGENTS-LOCAL.md`), confirm both are current given this session's changes; flag drift and fix it through step 3's doc update or a follow-up item.
+- **Archie and Aggie currency check.** If this session changed shared tooling, a method, or `ARCH.md`/`AGENTS-LOCAL.md` themselves, judge from your own changes whether `ARCH.md` (Archie) or `AGENTS-LOCAL.md` (Aggie) is now stale — you need not re-load ARCH to do this. Flag any drift and fix it through step 3's doc update or a follow-up item.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method bye --from-step "3 Sync wiki" --to-step "4 Tidy plans, specs, temp, and docs"

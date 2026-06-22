@@ -40,8 +40,7 @@ For each finding from the analyse step:
 
 **Every finding reaches an outcome line — none is left as a bare verdict.** The
 soft buckets are where threads dangle: a Refactor routes to the rr, an
-Investigation to a filed deferred-decision item. Recording either IS the action
-(ARCH § Dispose, don't assess); "leave it open" is not an
+Investigation to a filed deferred-decision item. Recording either IS the action; "leave it open" is not an
 outcome.
 
 > **fixnow boundary.** `fixnow` is for local process gaps discovered

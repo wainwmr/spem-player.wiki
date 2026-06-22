@@ -83,13 +83,18 @@ Spem-specific documents **in full**. Partial reads miss constraints that later s
 
 - If a file is longer than your default read size, continue reading until the line count matches; do not rely on a single read call.
 - `~/Spem/AGENTS-LOCAL.md`
-- `tests-local/ARCH.md`
 - `doc/CONTRIBUTING.md`
 - `tests-local/what-is-a-bug.md`
 - `~/.kimi/skills/dev-coach/SKILL.md` (Bob)
 - `~/.kimi/skills/process-coach/SKILL.md` (Fred)
 - `~/.kimi/skills/arch-coach/SKILL.md` (Archie)
 - `~/.kimi/skills/agents-coach/SKILL.md` (Aggie)
+
+(`tests-local/ARCH.md` is no longer read at boot. It is loaded only by the
+system-touching methods — metawork, fixnow, coordinate, scrutinise, audit,
+sub-update-architecture, restructure-architecture — which read it when they run;
+`AGENTS-LOCAL.md` stays universal. This removes the ~2,200-line ARCH read from
+the common workflow boot, shrinking the doc-read cost #399 targets.)
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "2 Core docs" --to-step "3 Project docs"

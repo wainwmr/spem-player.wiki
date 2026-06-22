@@ -19,7 +19,7 @@ When chained methods (`rebase-parked` in step 2, `publish` in step 6)
 attempt their own `claim`, the unified-claim auto-release fires: the
 parent's lock is released with a WARNING and exit 5; the child's
 retry then claims fresh and proceeds. The parent reclaims after the
-child returns. See ARCH § Locking Mechanism for the contract.
+child returns. See `AGENTS-LOCAL.md` § Workspace coordination for the unified-claim contract.
 
 ## When to call
 

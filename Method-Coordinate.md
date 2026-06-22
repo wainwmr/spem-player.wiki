@@ -10,7 +10,7 @@ Coordinating is a different mode from executing, and it slips the moment you sto
 
 1. Re-read the Principles below, out loud — say them back so they're live, not assumed.
 2. Read the live picture: `temp/dispatches.md` (what's out), `lock.py status` (who holds/queues), tail each agent (`recover_extract --session <path>`) for what they're really doing.
-3. Read `tests-local/method-plan-session.md` in full — the fit-function for the list.
+3. Read `tests-local/method-plan-session.md` in full — the fit-function for the list — and `tests-local/ARCH.md` in full: boot no longer loads ARCH, and the coordinator holds the system view it gives.
 4. Report it: the deltas reloaded, the live picture, plan-session loaded. That spoken handshake proves the mode loaded; without it, this section hasn't run, whatever you remember.
 
 ## Principles

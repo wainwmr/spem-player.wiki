@@ -19,6 +19,8 @@ Do not invoke for per-file bugs, local refactors, or single-function issues. Tho
 
 Follow these instructions step by step. Do not proceed until the current step is fully completed.
 
+**Load ARCH (system-touching method).** Boot no longer loads `tests-local/ARCH.md`; the system-touching methods load it themselves. Read it in full before the steps below.
+
 ## Steps
 
 ### Step 1: Assess whether the finding is cross-cutting

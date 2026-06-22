@@ -39,6 +39,8 @@ checkpoint, then stop. Step 8 is a no-op when there are no edits to commit
 (or Bob rejected them), but a no-op still records its checkpoint so the
 chain stays adjacent.
 
+**Load ARCH (system-touching method).** Boot no longer loads `tests-local/ARCH.md`; the system-touching methods load it themselves. Read it in full before the steps below.
+
 ## Steps
 
 ### 1. Diff gates

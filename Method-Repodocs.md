@@ -39,7 +39,6 @@ per-worktree copy), so read it by that absolute path.
   1,500 lines, several read windows); this is the one most often read only
   partially.
 
-- `tests-local/ARCH.md` — local tooling architecture.
 - `doc/CONTRIBUTING.md` — board workflow, ticket lifecycle, PR process.
 - `tests-local/method-isitabug.md` — the in-line triage method that routes
   findings by classification to their canonical home.

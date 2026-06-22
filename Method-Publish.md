@@ -508,7 +508,6 @@ applied by the project-startup Workbench review once the ticket is closed.
 A parked branch is a finished, preserved outcome, equal to an open PR: the
 branch is safe on fork, the ticket carries `parked`, and the Workbench item
 records the blocking PR or WIP limit. Unparking is **automatic when the park-sweep is enabled**
-(`~/.tele-sweep-on`; see `tests-local/ARCH.md` § Background components and
-Item #444), and **manual otherwise** — when Mark merges from the Review queue, project-startup surfaces
+(`~/.tele-sweep-on`; Item #444), and **manual otherwise** — when Mark merges from the Review queue, project-startup surfaces
 it as a **cue** to run `rebase-parked` and then re-`publish` the affected
 branches. A growing park is expected; the human sees the cue and actions it.

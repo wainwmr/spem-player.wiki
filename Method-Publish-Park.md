@@ -8,8 +8,7 @@ Workbench item naming the blocking PR, then closes out with the Repoint and Retr
 steps.
 
 Entry preconditions: lock FREE, workspace at its detached rest point (per publish step 7's
-exit state). For the parking concept, evolution, and unparking lifecycle
-see ARCH.md § PR parking lifecycle.
+exit state).
 
 **End-of-step checkpoints (T18).** Every step ends with a checkpoint recording
 its completion; `--method publish-park` is required. The parsed step sequence is

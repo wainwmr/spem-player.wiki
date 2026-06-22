@@ -3,7 +3,7 @@
 Bring the `doc/*.md` files into line with the code on this branch. Repo docs
 live in the same repository as the code they describe, so they ship in the
 same PR. (Contrast the wiki archidocs, which describe the released state and
-are updated after merge — see `tests-local/ARCH.md` § Repo docs vs archidocs.)
+are updated after merge.)
 
 Called in two modes, set by the caller:
 

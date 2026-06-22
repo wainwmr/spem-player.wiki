@@ -134,8 +134,7 @@ in a code commit.
 
    The "why" clause must cite the `main`-evidence checked (a grep, a
    `file:line`, a merged PR). If you cannot cite evidence the change is live,
-   record the true state instead of writing "applied/fixed/resolved". See
-   `ARCH.md` § A completion claim carries its evidence.
+   record the true state instead of writing "applied/fixed/resolved".
 
    For example: `**Resolved 2026-06-16:** False Positive. Question 1 (is the
    finding real?): No. The 0/0 coverage is a real observation but the implied

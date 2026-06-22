@@ -238,8 +238,7 @@ Principles` is per finding, but tracking is per coherent unit of work. Before
 creating a new ticket, check whether this finding and other recent or untracked
 findings in the same area share a root cause and fix shape. If so, bundle
 them into one ticket. De-duplicate against open tickets and Workbench items
-first. See ARCH § Design Principles: "Qualify per finding; one tracker per
-coherent unit".
+first.
 
 File via `python scripts/ticket_helper.py "<title>" --type tooling bug --body <body>`.
 Use the `Specification-Template-XS-S` or `Specification-Template-M-L` template.

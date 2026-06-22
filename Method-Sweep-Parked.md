@@ -171,8 +171,7 @@ a false->true edge (a drain that newly makes a sweep due), bumps a monotonic
 counter in the trigger file `~/.local/share/agents/sweep-trigger`. TELE wakes on
 a change to that counter (its content, not the file's mtime) rather than
 polling. It is **off by default**, gated by one switch: the presence of
-`~/.tele-sweep-on` (fail-safe off; see `tests-local/ARCH.md` § Background
-components).
+`~/.tele-sweep-on` (fail-safe off).
 
 **Turn on.** Normally automatic: `publish-park` runs `touch ~/.tele-sweep-on`
 whenever it parks a branch, so the switch comes on the moment there is parked

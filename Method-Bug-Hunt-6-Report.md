@@ -178,7 +178,7 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-6-report --step "1 
 #### Disposition (read, not stored)
 
 Do not tag entries. A finding's disposition is read from where it lives, not
-stored on the line (ARCH § State lives in the world):
+stored on the line:
 
 - A **ticketed** finding (Bug, Tooling Bug, or ticketed Tech Debt) carries its
   linked ticket ref `[#NNN](url)` on the marker line; `apply_board_status`
@@ -191,8 +191,7 @@ stored on the line (ARCH § State lives in the world):
 When recording a resolution in the `## Resolved` tail or in place (for example,
 "Resolved: fixed in PR #N" or "re-applied in PR #N"), cite the `main`-evidence
 that proves the change is live. If the PR is not merged, the work is
-designed-not-merged: record the true state, do not claim "fixed". See
-`ARCH.md` § A completion claim carries its evidence.
+designed-not-merged: record the true state, do not claim "fixed".
 
 Do not add the old `open` / `fixed` / `accepted:` / `resolved` tags to a new
 entry; they are retired (see `tests-local/what-is-a-bug.md`).

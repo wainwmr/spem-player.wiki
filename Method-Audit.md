@@ -47,6 +47,8 @@ Assess across these, in roughly this order of bite:
    and **recurring multi-step operations that should be a script** (the
    scriptification lens — ARCH "oppify recurring fragile operations").
 
+**Load ARCH (system-touching method).** Boot no longer loads `tests-local/ARCH.md`; the system-touching methods load it themselves. Read it in full before the steps below.
+
 ## Steps
 
 ### 1. Identify the target run and confirm the session path
