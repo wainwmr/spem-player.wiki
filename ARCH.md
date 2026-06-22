@@ -1614,9 +1614,10 @@ Two deliberate design choices shape it:
 Systematic, repeatable logic-error hunts across the Spem Player codebase. Every
 source file (or homogeneous file group) is periodically deep-scanned for bugs,
 tooling breakages, refactoring opportunities, and suspicious patterns requiring
-investigation. Findings are classified into five buckets per
-`method-bug-hunt-4-classify.md` (Bug, Tooling Bug, Refactor, Investigation,
-False Positive). A finding is classified by the two-question test in
+investigation. Findings are classified into the six terminal buckets of
+`tests-local/what-is-a-bug.md` (Bug, Tooling Bug, Ticketable Tech Debt, RR Tech
+Debt, YeahWeKnow, False Positive); Investigation is the classification-pending
+state that resolves into one of them, not a bucket itself. A finding is classified by the two-question test in
 `AGENTS-LOCAL.md` § Bug definition (canonical): real + broken + user-facing -> Bug;
 real + broken + not user-facing -> Tooling bug (both board tickets); real but not
 broken -> Tech debt / Refactor (not a defect). Tickets
@@ -1689,9 +1690,10 @@ The bug hunt method has seven submethods which run sequentially:
   - Probe writing (per-file and risk = high): one `.cjs` probe per attack
     vector in `probes/`; forces extremes (null, empty, maximum, concurrent).
 
-- **Classify** — sorts findings into the five buckets (defined in
-  `method-bug-hunt-4-classify.md`): Bug, Tooling Bug, Refactor,
-  Investigation, False Positive. A finding is a **Bug** (real + broken +
+- **Classify** — sorts findings into the six terminal buckets of
+  `tests-local/what-is-a-bug.md`: Bug, Tooling Bug, Ticketable and RR Tech Debt,
+  YeahWeKnow, False Positive (Investigation is the classification-pending state,
+  not a bucket). A finding is a **Bug** (real + broken +
   user-facing) or a **Tooling bug** (real + broken + not user-facing, Area
   `Tooling`) per `AGENTS-LOCAL.md` § Bug definition; real but not broken is
   **Refactor / tech debt**, not a defect. Bob consulted on borderline cases.
@@ -1699,7 +1701,7 @@ The bug hunt method has seven submethods which run sequentially:
 - **Ticket** — creates GitHub issues for confirmed bugs (Type `bug`) and
   tooling bugs (Type `tooling bug`, Area `Tooling`); creates Workbench items
   (type=Spem) for investigations. These Workbench items are later resolved
-  via `method-investigate.md` using the same 5-bucket taxonomy.
+  via `method-investigate.md`, which resolves each into one of those terminal buckets.
 
 - **Report** — writes or updates the per-file refactor report in `wiki/`.
 - **Tidy** — updates `bughunt-list.json` (`last_run`, clears `status`, pushes

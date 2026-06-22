@@ -91,6 +91,9 @@ incident that closes the loop):
 - **W09** renamed guarded directories (`node_modules.something`) that escape
   name-anchored ignore/exclude/watcher rules.
 
+(There is no **W07**: it was retired for producing only false positives; the
+numbering gap is deliberate — the other signatures keep their original numbers.)
+
 Record any matches in the Findings block as **investigation** items (or
 **bug**/**tooling bug** if the pattern is demonstrably reached on Windows).
 Do not record the checkpoint until the grep has run and its results are noted.
