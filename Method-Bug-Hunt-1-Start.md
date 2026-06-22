@@ -187,6 +187,21 @@ Next step: survey
 - Cross-file patterns: <count, list, or "none found">
 
 ## Findings
+<!-- Per-finding records go here in the Finding record format
+     (method-bug-hunt-3-analyse.md § Finding record format): one ### F<N> block
+     per finding (### F1, ### F2, ...), written by analyse step 10 and validated
+     by scripts/validate_findings.py at classify step 1. Shape: -->
+### F<N>
+- Kind: defect | improvement | design
+- Lens: defect-screen | Performance | Simplify | Maintainability | Reuse | Design
+- Location: file:line / function, or "cross-cutting: <area>"
+- Claim: what the code does now, or the design observation
+- Circumstance: defect — trigger + reachability; improvement/design — status-quo cost
+- Qualifier: Q5 | Q6 | Q7 | none | n/a
+- Evidence: observation + tool
+- Proposed: fix / refactor / design-change shape
+
+<!-- Category totals below are filled by classify step 2 (compaction-memory summary): -->
 - Bugs:
 - Tooling bugs:
 - Refactor items:

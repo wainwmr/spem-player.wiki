@@ -139,6 +139,14 @@ There is no escalation step: if it hits the floor, it is a bug and we fix it.
 - **Informal labels** (`defects`, `bugs`, `refactor / smell`) — colloquial names
   for *intermediate* states on the path, not buckets. `defects` = real + broken;
   `bugs` = defects we will fix; `refactor / smell` = real + not broken.
+- **Kind** — a bug-hunt finding record carries `Kind: defect | improvement |
+  design` (`method-bug-hunt-3-analyse.md` § Finding record format). A **design**
+  finding (should-this-exist? / better-shape? / build-vs-reuse, from the analyse
+  design lens) is real but **not broken**, so it travels the same tech-debt branch
+  as the improvement lenses: Q2 No -> the #484 qualifier (Q5-Q7) -> Ticketable-TD
+  if it clears #484, else RR-TD; an unsettled design question is an Investigation.
+  There is **no separate design bucket** — `Kind` records what surfaced a finding,
+  not a new terminal home.
 
 ## Classification vs disposition (and where Investigation went)
 

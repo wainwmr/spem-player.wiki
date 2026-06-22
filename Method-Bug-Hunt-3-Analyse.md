@@ -6,6 +6,32 @@ improvement lenses (Performance, Simplify, Maintainability, Reuse) — the
 universal sweep on any agent, the pr-review-toolkit reviewers gated on
 `has-vera`. Updates HANDOVER with findings.
 
+## Finding record format
+
+Every finding this method produces — a defect (step 4), an improvement-lens or
+design-lens finding (step 8) — is recorded as one **finding record** in the
+HANDOVER `## Findings` block, so classify reads named fields rather than
+inferring them from prose. One record per finding:
+
+```text
+### F<N>
+- Kind: defect | improvement | design
+- Lens: defect-screen | Performance | Simplify | Maintainability | Reuse | Design
+- Location: file:line / function, or "cross-cutting: <area>" for a design finding
+- Claim: what the code does now, or the design observation
+- Circumstance: defect — trigger + reachability (+ user-reproducible: yes/no/only-programmatically); improvement/design — the status-quo cost
+- Qualifier: Q5 | Q6 | Q7 | none | n/a
+- Evidence: the concrete observation, and the tool that supports or refutes it
+- Proposed: fix / refactor / design-change shape (if known)
+```
+
+`Kind`, `Location`, `Claim`, `Qualifier`, and `Evidence` are required and
+machine-checked by `scripts/validate_findings.py` at the analyse->classify seam
+(classify step 1). `Qualifier` is the #484 hook for a not-broken finding (Q5
+Performance / Q6 Simplify / Q7 Maintainability, or `none` if it qualifies under
+none); a defect uses `n/a` (it routes by broken-ness, not #484). Keep the field
+names exactly as above — the validator and classify both key on them.
+
 ## Steps
 
 This method is **T18-gated**: at the **end of every step**, record the
@@ -89,13 +115,16 @@ The sub-page was loaded in `1 start`.
 python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-3-analyse --from-step "2 Anti-pattern grep" --to-step "3 Scope from arch"
 ```
 
-### 4. For each finding, document
+### 4. For each defect finding, document
 
-- Category: bug / tooling bug / refactor / investigation
-- Location: file, line, function
-- Description: what the code does now
-- Circumstance: exact conditions for failure
-- User-reproducible: yes / no / only programmatically
+Record each defect using the **Finding record format** above, with
+`Kind: defect` and `Lens: defect-screen`. The defect-specific fields map in:
+`Location` is the file:line / function; `Claim` is what the code does now;
+`Circumstance` is the exact failure trigger and its reachability, ending with
+user-reproducible (yes / no / only programmatically); `Qualifier` is `n/a` (a
+defect routes by broken-ness, not the #484 qualifier). A finding that is real
+but **not broken** is not a defect — record it under the improvement or design
+lens in step 8 instead.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-3-analyse --from-step "3 Scope from arch" --to-step "4 Document findings"
@@ -183,9 +212,10 @@ low-risk target a light scan. A lens that surfaces nothing records **"none"** �
 do not manufacture a finding to fill a lens. The evidence rule below is what
 keeps this a thinking prompt, not a rote checklist.
 
-**Evidence at hunt time.** Record every improvement finding ticket-ready: name
-its **lens**, the **#484 qualifier** it satisfies (Q5 Performance / Q6 Simplify /
-Q7 Maintainability — see `doc/CONTRIBUTING.md` § Principles and
+**Evidence at hunt time.** Record every improvement finding ticket-ready using
+the **Finding record format** above, with `Kind: improvement` and the lens name
+in `Lens`: name the **#484 qualifier** it satisfies (Q5 Performance / Q6 Simplify
+/ Q7 Maintainability — see `doc/CONTRIBUTING.md` § Principles and
 `tests-local/what-is-a-bug.md`), the **concrete evidence**, and the **tool** that
 supports or refutes it. A finding that carries no qualifying evidence is
 refactor-report-only (RR-TD), not a ticket — record it as such; do not inflate it.
@@ -229,12 +259,49 @@ The four lenses:
   complexity -> Q6, safer updates -> Q7, smaller bundle -> Q5). If none applies,
   RR-only.
 
+#### The design lens (zoom out — fresh attention)
+
+The four lenses above hunt the file's lines. The design lens steps back to the
+file's **role in the system**. Run it as a deliberate, separate pass with fresh
+attention — not blended into the line-level defect screen, which is the failure
+mode that keeps design wins from surfacing. Risk-gated like coverage and probes:
+run the full design lens on a per-file target at risk >= medium; on a low-risk or
+group target, a light scan, or skip. Record each finding with `Kind: design`.
+
+Three questions:
+
+- **Should this exist?** Does this module, abstraction, or file earn its place,
+  or could it be removed, inlined, or merged? (Redundant structure at the design
+  level, not dead lines.)
+- **Better shape?** Is this the right decomposition — right boundaries, right
+  responsibilities? Should several things be one, or one be several?
+  (Re-architecture.)
+- **Strengthen via build-vs-reuse?** At the subsystem level, should a homegrown
+  reimplementation be replaced by a well-chosen library, or a heavyweight
+  dependency by a small bespoke piece? (The Reuse lens, zoomed out from a
+  function to a subsystem.)
+
+**Sprawl guard (#1012).** A design pass that proposes nothing worth its cost is a
+valid and common outcome — record `Design lens: none` and move on. Do not
+manufacture a re-architecture to fill the lens; a speculative rewrite is worse
+than none.
+
+**A broken design observation is a defect, not a design finding.** If the design
+lens surfaces a behaviour that is actually broken (the structure causes a failure
+users hit), record it as `Kind: defect` (`Lens: defect-screen`), capturing the
+design implication in `Claim` / `Proposed` — not `Kind: design`. Set the right
+`Kind` at record time so classify never has to re-route it.
+
 **Routing** follows `tests-local/what-is-a-bug.md`: a #484-qualifying improvement
-finding is Ticketable-TD (a board `tech debt` ticket); a non-qualifying one is
-RR-TD (refactor-report-only). This is the archidoc<->RR boundary (#355 /
+**or design** finding is Ticketable-TD (a board `tech debt` ticket; use the
+Architectural spec template when a design change is structural); a non-qualifying
+one is RR-TD (refactor-report-only). This is the archidoc<->RR boundary (#355 /
 principle 4) — the per-file finding lives in the refactor report; only a
-qualifying one earns a board ticket. (Defects from steps 2-7 route as before:
-real + broken -> bug / tooling bug.)
+qualifying one earns a board ticket. A design question you cannot settle in one
+pass (does anything consume this? what is the migration cost? is the library
+actually better?) is an **Investigation**, not a guess. (Defects from steps 2-7,
+and a broken observation surfaced by any lens, route as before: real + broken ->
+bug / tooling bug.)
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-3-analyse --from-step "7 Probe writing" --to-step "8 Improvement lenses"
@@ -280,11 +347,11 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-3-analyse --from-st
 
 ### 10. Update HANDOVER
 
-In the Survey block update Coverage and Probes decisions. In a Findings
-block (add if not present), list all findings by category, **including the four
-improvement lenses with their lens / #484-qualifier / evidence / tool stamp, and
-the step-9 toolkit-skip marker when it applies**. Include consumption-path notes,
-anti-pattern grep results, and coverage/probe results.
+In the Survey block update Coverage and Probes decisions. In the `## Findings`
+block, list all findings as **finding records** (the **Finding record format**
+above — one `### F<N>` block per finding, `Kind` defect / improvement / design),
+and add the step-9 toolkit-skip marker when it applies. Include consumption-path
+notes, anti-pattern grep results, and coverage/probe results.
 
 Update Submethod timings: Analyse timestamp.
 

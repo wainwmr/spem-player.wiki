@@ -22,7 +22,27 @@ fix and re-run it.
 
 ### 1. Triage each finding
 
-For each finding from the analyse step:
+**Validate the finding records first.** Analyse recorded findings in the Finding
+record format (`method-bug-hunt-3-analyse.md` § Finding record format). Gate on
+them before triaging:
+
+```console
+python scripts/validate_findings.py temp/HANDOVER-<AGENT>.md
+```
+
+Exit 0 means every `### F<N>` record carries a valid `Kind` / `Location` /
+`Claim` / `Qualifier` / `Evidence` (or the HANDOVER predates the format and has
+no records — also a pass; this no-records pass is intentional and temporary, so
+in-flight hunts are not broken — do not "fix" it by failing on empty). On a
+failure, fix the named record in the HANDOVER and re-run; do not triage against a
+malformed record.
+
+For each `### F<N>` record from the analyse step, derive the `isitabug` call from
+its fields — `Location` -> target file, `Claim` (plus `Proposed` if present) ->
+finding summary, `Evidence` -> evidence pointer. For a cross-cutting design
+finding (`Location: cross-cutting: ...`), use the primary area's representative
+file as the `isitabug` target (its refactor report holds the note), or the group
+report when the finding is genuinely group-level. Then:
 
 1. Apply the **sufficiently fishy** bar (`AGENTS-LOCAL.md` § When to call
    `isitabug`). Purely stylistic, renaming, or formatting findings are
@@ -37,6 +57,14 @@ For each finding from the analyse step:
    section (no `accepted:` tag; see `tests-local/what-is-a-bug.md`).
 
 3. Record the final outcome line (`isitabug(<target>): <outcome> — <pointer>`).
+
+**Route by `Kind`.** A `Kind: design` finding is real but not broken: route it
+through the tech-debt branch exactly as an improvement finding — `isitabug`
+records it as Tech Debt (RR-TD by default, Ticketable-TD if it clears #484), or
+Defer to an Investigation when a one-pass classification is not possible. It is
+never a Bug or Tooling bug — a broken observation is recorded as `Kind: defect`
+at analyse time, not here. `Kind: defect` and `Kind: improvement` route as
+before.
 
 **Every finding reaches an outcome line — none is left as a bare verdict.** The
 soft buckets are where threads dangle: a Refactor routes to the rr, an
@@ -65,6 +93,11 @@ Count by outcome for the HANDOVER Findings block:
 - **Investigations** — `defer` (`subtype=check`)
 - **False positives** — discarded in step 1, or `modify-rr` (False
   positive note)
+
+Design-lens findings are not a separate count — they fold into Ticketable tech
+debt or RR-TD by their `Qualifier`. Note the design subset parenthetically (for
+example "Ticketable tech debt: 2 (1 design)") so a re-architecture proposal is
+visible, not buried among line-level refactors.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-4-classify --from-step "1 Triage" --to-step "2 Aggregate"
