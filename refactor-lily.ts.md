@@ -1,6 +1,6 @@
 <!-- authoritative: true -->
 <!-- canonical_source: wiki -->
-<!-- last_reviewed: 2026-06-19 -->
+<!-- last_reviewed: 2026-06-22 -->
 
 > [!CAUTION]
 > **Authoritative source.** This refactor report is maintained in the wiki. The agent reads this page directly. Edits here affect how the agent investigates and specifies tickets.
@@ -12,22 +12,23 @@
 </div>
 
 - **Generated:** 2026-06-13 16:10 UTC
-- **Updated:** 2026-06-19
-- **Commit:** 779e912
+- **Updated:** 2026-06-22 19:48 UTC
+- **Commit:** c2ad87f
 - **Scope:** packages/pwa/src/ts/lily.ts
 - **Target file hash:** ab4989d38de33507594dce0515e45565378f073c88375dbe7a9f1a23584ca792
 
 ## Summary
 
 - Defects: 0
-- Tech Debt: 20
-- Investigations: 0
+- Tech Debt: 27
+- Investigations: 2
 - False Positives: 3
 - Known / Yeah-We-Know: 0
-- Bugs filed: 0
-- Audited: 2026-06-19
+- Bugs filed: TBD
+- Audited: 2026-06-22
 - BT-v2 reclassified: 2026-06-17
 - bh3 perf-lens pass: 2026-06-19 (CLAUDE) — surfaced one Q5 biggie candidate (build-time precompute, item 20, pending a design call); 0 new tickets
+- bh3 widened-hunt pass: 2026-06-22 (VERA, dogfood) — design lens + 5 toolkit reviewers (has-vera); +7 RR-TD (items 21-27), +2 Investigations (#1043 noteToPitchClass orphaned, #1044 parse-operation result-type vs #644); corrected items 6/7 (reached-but-inert) and 13 (branch mis-described); 0 defects, 0 new tickets (item 20 already #693)
 
 ## 1. File-level summary
 
@@ -170,6 +171,8 @@ Most items below are **RR-only Tech Debt** under BT-v2: real, not broken on a re
 
 **BT-v2 reclassification 2026-06-17:** Tech Debt (ticketable as a coherent unit with items 7–9). Q7-qualifying (removes a specific way the parser silently produces wrong pitch data if `q`/repeated-note syntax is ever used), but no `q` token occurs in the current `spem.ly`, so the path is not reachable today.
 
+**Correction (2026-06-22, VERA):** the "not reachable today" claim is wrong. silent-failure-hunter found a real repeated-note token at `spem.ly` line 1937 (`| r2 e2 e e4 4` — the trailing bare `4` parses as `repeatedNote`), so the hardcoded `""` octave **is** produced on the production path. It is **inert**, not unreachable: `grep '\.octave'` finds no consumer outside `music-classes.ts` `Note.toString` (debug-only); `noteToPitchClass`, `detectFalseRelations`, and `processLilypond` never read octave. So the finding stays Tech Debt (real, reached-but-inert), not a defect — but the rationale is "inert", not "unreachable".
+
 #### 7. `noteToPitchClass` should throw or warn on unknown notename instead of silently returning 0 (line 74) `open`
 
 **BT-v2 reclassification 2026-06-17:** Tech Debt (ticketable as a coherent unit with items 6, 8–9). Q7-qualifying (fail-fast instead of silent 0), but the current source never produces unknown notenames.
@@ -212,7 +215,9 @@ They are invariantly populated together from a single `processLilypond()` call. 
 
 #### 13. `detectFalseRelations` branch at lines 123-124 is uncovered `open`
 
-The branch where note name changes but accidental stays the same is reachable but not exercised by tests.
+The branch is reachable but not exercised by tests.
+
+**Correction (2026-06-22, VERA, via pr-test-analyzer):** the earlier description ("note name changes but accidental stays the same") mis-states the branch. The guard at 119-122 fires when `existing.notename !== note.n.notename` **OR** `existing.accidental !== note.n.accidental`; the 123-124 path is the **push-and-replace** when a key stays *involved* across positions while its own identity changes (e.g. a part sings `bes` then `b` at the next 1/16 slot while still clashing). The "merges consecutive positions" test holds both equal, so it exercises the `else` extend (132-133), never 123-124. The untested regression is a lost/merged false-relation span on a mid-clash pitch change. Two adjacent flush paths (145-148 absent-from-involved; 151-157 part-absent) are likewise untested. Bundles with items 14-15.
 
 **BT-v2 reclassification 2026-06-17:** Tech Debt (ticketable as a coherent unit with items 14–15). Q7-qualifying (pins a specific branch), small.
 
@@ -266,9 +271,60 @@ Not filed: it is an architectural change (build step, data format, runtime load 
 
 **Filed 2026-06-22 as [#693](https://github.com/wainwmr/spem-player/issues/693)** (tech debt, Area Lily; `question` to Mark for the architecture call). The under-filed-#484 sweep first parked this; a confirming measurement (~500 ms cold parse) settled the cost, and it was filed as a question ticket carrying the design decision to Mark.
 
+### Widened-hunt findings (2026-06-22 design + toolkit lenses, VERA) `RR-only`
+
+The 2026-06-22 hunt re-ran with the widened method (design lens + the five pr-review-toolkit reviewers under `has-vera`). All items below are real, not broken on the static-score path, and RR-only individually. They could bundle into a `lily.ts` typing/hygiene unit (items 22, 24, 25, 26 share the parser-typing theme).
+
+#### 21. `romanise()` is production-dead (test-only) `open`
+
+**Location:** Lines 37-62 (+ `exportedForTesting` line 399).
+
+`romanise()` has no production consumer — a repo-wide grep finds only its definition and `lily.test.ts`. It is kept alive by the test import, so knip (exit 0) and 100% function coverage both miss it. Q6 Simplify (delete ~26 lines + its test). Routed RR-TD; bundle candidate with Item [#1043](https://github.com/wainwright1000/spem-tools/issues/1043) (`noteToPitchClass`, also test-only). Deleting it would also retire the `var`/`for...in` items (1, 4) that live inside it.
+
+#### 22. `NoteEntry` and `ActiveNote` are structurally identical types `open`
+
+**Location:** Lines 11-17.
+
+Both are `{c,p,n:Note}`. Structural typing makes the two names express a distinction the compiler cannot enforce; either could flow where the other is expected. Q6/Q7. Rides with [#652](https://github.com/wainwmr/spem-player/issues/652) (LilypondData typing). Collapse to one type or add a discriminant.
+
+#### 23. `detectFalseRelations` duplicates the FRlocation literal `open`
+
+**Location:** Lines 124-131 and 136-143 build the identical `{c,p,notename,accidental,from:pos,to:pos+0.0625}`; the magic `0.0625` appears at 130/133/143.
+
+Extract `makeLoc(note, pos)`; collapses ~6 duplicated lines and reduces the `0.0625` sites (sharpens item 5). Q6. RR-TD.
+
+#### 24. `RelativeClause` returns `scores[v]` with an array key (dead/wrong return) `open`
+
+**Location:** Line 190 (`return scores[v]`); `v` is the array from `_iter`.
+
+The array coerces to a string key, and the return value is discarded by the caller (`processLilypond` reads `scores` directly), so it is latent, not broken. Triple-corroborated this hunt (code-simplifier, type-design-analyzer, silent-failure-hunter). Fix: `return scores[v[0]]` or drop the return. Q7. RR-TD; surfaces once the parse operation is typed (item 25 / Item #1044).
+
+#### 25. Parser type-safety: untyped `parse` operation + `this` double-cast `open`
+
+**Location:** `addOperation("parse", {...})` lines 182-251; `this as unknown as ohm.Node` at line 238.
+
+The operation has no result type, so call sites (`duration.parse()[0]` line 173, `durationScaled` `.duration/.dotted` 233-235, `music.parse()` as `Component[]` 188) are effectively `any`; the `fraction` action launders `this` through `unknown`. The **result-type** half is filed as Investigation Item [#1044](https://github.com/wainwright1000/spem-tools/issues/1044) — it must be confirmed distinct from closed [#644](https://github.com/wainwmr/spem-player/issues/644) (action *arity*, already checked; see FP F3). The `this`-cast half is RR-TD. Q7. type-design-analyzer rated the operation 1/10 on invariant expression.
+
+#### 26. `from <= to` interval invariant unexpressed on `Range` / `FRlocation` `open`
+
+**Location:** Lines 19-26 (`FRlocation`), 256-259 (`Range`).
+
+Both carry an ordering invariant (`from = pos`, `to = pos + 0.0625`) that no type enforces. Beyond [#652](https://github.com/wainwmr/spem-player/issues/652) (which covers deep-readonly on `Range`, not ordering). A shared interval type with a smart-constructor would guard both. Q7. RR-TD.
+
+#### 27. `readonly`-fields comment block is stale post-#598 `open`
+
+**Location:** Lines 267-275.
+
+The comment claims `canvas.test.ts` mutates `LilypondData.notesByQuant` to exercise `seek()`'s defensive path. Post-#598 that is false: the test mutates the `MusicCanvas` instance field, and `canvas.test.ts:369` records "seek no longer reads notesByQuant (#598)". A maintainer trusting it would preserve a non-readonly Map for a test that no longer exists. Q7 (misleading comment). Minor adjuncts: the unverifiable "~500-700 ms" in the cache comment (283-288) and "index of the last bar" (295) imprecision. RR-TD.
+
 ## 8. Investigations
 
-None remaining open. See False Positives and Resolved for closed investigations.
+Opened by the 2026-06-22 widened-hunt design/type lenses (VERA):
+
+- Item [#1043](https://github.com/wainwright1000/spem-tools/issues/1043) — `noteToPitchClass()` is orphaned (no production consumer; `detectFalseRelations` uses notename+accidental string comparison, not pitch class). Decide wire-into-FR vs delete; needs Mark's intent. Bundle candidate with item 21 (`romanise` dead).
+- Item [#1044](https://github.com/wainwright1000/spem-tools/issues/1044) — verify the `parse` Ohm operation's result-type safety gap (call sites `duration.parse()[0]` etc. effectively `any`). Must be confirmed **distinct from closed [#644](https://github.com/wainwmr/spem-player/issues/644)** (which was action *arity*, already type-checked — see False Positive F3) before any ticket; a `tsc` probe settles it.
+
+See False Positives and Resolved for closed investigations.
 
 ## False Positives
 
