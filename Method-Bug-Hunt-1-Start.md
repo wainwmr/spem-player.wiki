@@ -150,6 +150,14 @@ No target suffix. Also create an empty findings file
 `temp/findings-<AGENT>.md` — analyse fills it with `### F<N>` records, and an
 empty file is the clean-hunt signal (so classify's validator always has a file).
 
+**TELE / BOOT-KEEP guard.** Before writing, check whether you own the Telegram
+channel (`python ~/.local/bin/capability.py <AGENT> owns-telegram-channel`). If
+the capability is true, `temp/HANDOVER-TELE.md` is the BOOT-KEEP persistent
+handover carrying the standing on-boot instruction. Read the existing file,
+preserve every line from the `BOOT-KEEP` marker onward (or the whole file if it
+contains no hunt header), and append the new hunt handover below the preserved
+block. Do not overwrite or truncate the standing instruction.
+
 Use the template below. Fill in all fields in the Target block. Leave
 Survey, Tickets, Report, and Tidy blank for now. Get the
 timestamp from the system; do not use cached or assumed times.

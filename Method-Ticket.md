@@ -35,7 +35,10 @@ From the context in Step 1, produce a draft ticket:
 
 - **Title:** Auto-generated from the user's intent. If the user supplied a title, use it. If the user said "ticket that", generate a concise title that captures the core topic. The title does not need to be perfect; specification will refine it.
 - **Body:** Draft the body using the verbatim preference rule. If there is no body, note `(No description provided)`.
-- **Type / Area:** Only include if the user explicitly requested them. Otherwise leave blank for specification time.
+- **Type / Area:** Only include if the user explicitly requested them. Otherwise
+  leave blank for specification time. Exception: when this method is invoked as a
+  delegate from a classified finding pipeline (e.g. `method-bug-hunt-5-ticket.md`),
+  pass the already-classified Type and Area.
 
 After drafting, proceed straight to filing. Do not pause for approval.
 
@@ -121,7 +124,10 @@ Note the result.
 
 Run `scripts/ticket_helper.py` with the approved title and body.
 
-- **Only** pass `--type` or `--area` if the user explicitly requested them at creation time. Do not infer them.
+- **Only** pass `--type` or `--area` if the user explicitly requested them at
+  creation time, **or** if this call is a delegate from a classified finding
+  pipeline (e.g. `method-bug-hunt-5-ticket.md`) that has already determined Type
+  and Area. Do not infer them in the user-invoked flow.
 - Do not pass `--difficulty`. Difficulty is deferred to specification time.
 - The script always sets **Status = Todo**.
 - The script also paints the **`.WS0`** spine label (raw ticket: Todo, not yet

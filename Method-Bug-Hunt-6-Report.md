@@ -224,13 +224,15 @@ section, then write:
 - False Positives: N
 - Known / Yeah-We-Know: N
 - Bugs filed: TBD
+- Tech debt filed: TBD
 - Audited: YYYY-MM-DD
 ```
 
-`Bugs filed: TBD` is a placeholder for the count of board tickets actually filed
-this hunt; `method-bug-hunt-7-tidy.md` step 5 replaces it with the real count
-from the findings file. The Resolved tail is not counted here; the housekeeper
-(`method-audit-refactor-reports.md`) maintains it.
+`Bugs filed: TBD` is a placeholder for the count of bug/tooling-bug tickets
+actually filed this hunt; `Tech debt filed: TBD` is the placeholder for
+ticketable tech-debt tickets filed. `method-bug-hunt-7-tidy.md` step 5 replaces
+both with the real counts from the findings file. The Resolved tail is not
+counted here; the housekeeper (`method-audit-refactor-reports.md`) maintains it.
 
 If `## Summary` already exists (re-run on same report), update the counts and
 `Audited` date in place.

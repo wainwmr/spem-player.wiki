@@ -52,11 +52,11 @@ The treatment for any target is determined by `wiki/Architecture.md`. See
 
 ## HANDOVER
 
-Each session writes to your agent's handover file (`temp/HANDOVER-<AGENT>.md`;
-no target suffix — each agent runs one bug hunt at a time and has its own file).
-If context compaction occurs mid-session, read the HANDOVER to resume from
-the last completed step. The HANDOVER template is in
-`method-bug-hunt-1-start.md`.
+Each session writes a memory handover to `temp/HANDOVER-<AGENT>.md` (no target
+suffix; the template is in `method-bug-hunt-1-start.md`). The handover is
+jottings, not load-bearing state: after compaction, derive position from the T18
+step-log (`python ~/.local/bin/lock.py status` and the per-agent step-log) and
+the work product from `temp/findings-<AGENT>.md`, not from the handover.
 
 ## Reference
 

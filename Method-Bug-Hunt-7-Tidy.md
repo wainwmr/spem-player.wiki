@@ -96,8 +96,9 @@ Then update the refactor report and stats file:
 a. Open `wiki/refactor-<target>.md`. Locate the `## Summary` block
    (inserted by `method-bug-hunt-6-report.md` step 3).
 
-   If it exists: replace `Bugs filed: TBD` with `Bugs filed: N` (from the
-   findings file bug count) and update `Audited:` to today.
+   If it exists: replace `Bugs filed: TBD` with the bug/tooling-bug ticket
+   count from the findings file, replace `Tech debt filed: TBD` with the
+   ticketable tech-debt ticket count, and update `Audited:` to today.
 
    If it does not exist (older report without a Summary block): insert one
    immediately after the header bullet list, before the first `##` section:
@@ -111,6 +112,7 @@ a. Open `wiki/refactor-<target>.md`. Locate the `## Summary` block
    - False Positives: N
    - Known / Yeah-We-Know: N
    - Bugs filed: N
+   - Tech debt filed: N
    - Audited: YYYY-MM-DD
    ```
 
@@ -146,10 +148,12 @@ c. Write `tests-local/bughunt-stats.json` using the dedicated script. Do not
 
    ```console
    python scripts/update_bughunt_stats.py <target> \
-       --refactor <N> --investigation <N> --bugs <N> --hunt-date <YYYY-MM-DD>
+       --refactor <N> --investigation <N> --bugs <N> \
+       --ticketable-tech-debt <N> --hunt-date <YYYY-MM-DD>
    ```
 
-   Pass the total bug count (bugs + tooling bugs) to `--bugs`.
+   Pass the total bug count (bugs + tooling bugs) to `--bugs`. Pass the count of
+   ticketable tech-debt tickets filed to `--ticketable-tech-debt`.
 
    The script prints `OK: updated` or `OK: created` on success. If it prints
    `FAIL`, stop. Do not record the step checkpoint until the script succeeds.

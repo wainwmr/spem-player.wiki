@@ -1654,7 +1654,8 @@ This is the canonical list of all targets, with priorities and tracking metadata
 
 - **Never hunted** — maximum score (1000 points)
 - **Days since last hunt** — 10 points per day
-- **Stats risk** — refactor items (+5), investigations (+10), bugs filed (+20)
+- **Stats risk** — refactor items (+5), investigations (+10), bugs filed (+20),
+  ticketable tech-debt tickets filed (+15)
 - **Open Workbench items** mentioning the target — +15 per match
 - **Open board items** mentioning the target — +20 per match
 - **Open PRs** mentioning the target — +25 per match
@@ -1712,10 +1713,11 @@ The bug hunt method has seven submethods which run sequentially:
   `Tooling`) per `AGENTS-LOCAL.md` § Bug definition; real but not broken is
   **Refactor / tech debt**, not a defect. Bob consulted on borderline cases.
 
-- **Ticket** — creates GitHub issues for confirmed bugs (Type `bug`) and
-  tooling bugs (Type `tooling bug`, Area `Tooling`); creates Workbench items
-  (type=Spem) for investigations. These Workbench items are later resolved
-  via `method-investigate.md`, which resolves each into one of those terminal buckets.
+- **Ticket** — creates GitHub issues for confirmed bugs (Type `bug`),
+  tooling bugs (Type `tooling bug`, Area `Tooling`), and ticketable tech-debt
+  findings (Type `tech debt`); creates Workbench items (type=Spem) for
+  investigations. These Workbench items are later resolved via
+  `method-investigate.md`, which resolves each into one of those terminal buckets.
 
 - **Report** — writes or updates the per-file refactor report in `wiki/`.
 - **Tidy** — updates `bughunt-list.json` (`last_run`, clears `status`,
@@ -1742,7 +1744,8 @@ The bug hunt method has seven submethods which run sequentially:
 #### `tests-local/bughunt-stats.json`
 
 - Dict keyed by target name. Each entry has:
-  - `refactor_items`, `investigation_items`, `bugs_filed` (counts)
+  - `refactor_items`, `investigation_items`, `bugs_filed`,
+    `ticketable_tech_debt` (counts)
   - `last_audited`, `last_hunt` (dates)
   - `report_type` (`per-file` or `group`)
 - Written at tidy time. Used by rerank for reason hygiene.
@@ -1803,6 +1806,7 @@ The bug hunt method has seven submethods which run sequentially:
     "refactor_items": 8,
     "investigation_items": 4,
     "bugs_filed": 0,
+    "ticketable_tech_debt": 0,
     "last_audited": "2026-05-19",
     "last_hunt": "2026-05-19",
     "report_type": "per-file"

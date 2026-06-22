@@ -84,7 +84,7 @@ incident that closes the loop):
 - **W03** `exec`/`spawn` of an extensionless executable path — PATHEXT skips it
   on Windows.
 
-- **W04** `fileURLToPath` or `file://` strings without drive-letter handling.
+- **W04** `fileURLToPath` or `file://` strings without drive-letter handling. The canonical `fileURLToPath(import.meta.url)` is drive-letter-safe and is excluded.
 - **W05** strict `mtime` comparisons used as cache/test gates — NTFS timing
   spread causes flakes.
 
@@ -152,14 +152,27 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-3-analyse --from-st
 
 ### 6. Coverage run (per-file AND risk >= medium)
 
+Determine the package from the target path:
+
+- `packages/pwa/**` → `@spem/pwa`
+- `packages/scores/**` → `@spem/scores`
+
+Run the package's test suite with coverage:
+
 ```console
-pnpm --filter @spem/pwa exec vitest run --coverage
+pnpm --filter <package> exec vitest run --coverage
 ```
 
-Or targeted:
+To target specific test file(s), pass the package-root-relative path. The
+`--filter` changes the working directory to the package root, so repo-root paths
+do not resolve:
 
 ```console
+# @spem/pwa target
 pnpm --filter @spem/pwa exec vitest run --coverage src/test/<file>.test.ts
+
+# @spem/scores target
+pnpm --filter @spem/scores exec vitest run --coverage test/<file>.test.ts
 ```
 
 Report coverage percentages and untested branches. Categorise gaps:
