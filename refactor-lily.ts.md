@@ -21,7 +21,7 @@
 
 - Defects: 0
 - Tech Debt: 27
-- Investigations: 2
+- Investigations: 1
 - False Positives: 3
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
@@ -297,13 +297,13 @@ Extract `makeLoc(note, pos)`; collapses ~6 duplicated lines and reduces the `0.0
 
 **Location:** Line 190 (`return scores[v]`); `v` is the array from `_iter`.
 
-The array coerces to a string key, and the return value is discarded by the caller (`processLilypond` reads `scores` directly), so it is latent, not broken. Triple-corroborated this hunt (code-simplifier, type-design-analyzer, silent-failure-hunter). Fix: `return scores[v[0]]` or drop the return. Q7. RR-TD; surfaces once the parse operation is typed (item 25 / Item #1044).
+The array coerces to a string key, and the return value is discarded by the caller (`processLilypond` reads `scores` directly), so it is latent, not broken. Triple-corroborated this hunt (code-simplifier, type-design-analyzer, silent-failure-hunter). Fix: `return scores[v[0]]` or drop the return. Q7. Filed as Ticket [#700](https://github.com/wainwmr/spem-player/issues/700); surfaces once the parse operation is typed (item 25 / Item #1044).
 
-#### 25. Parser type-safety: untyped `parse` operation + `this` double-cast `open`
+#### 25. Type the `parse` operation result and remove the `this` double-cast `open`
 
 **Location:** `addOperation("parse", {...})` lines 182-251; `this as unknown as ohm.Node` at line 238.
 
-The operation has no result type, so call sites (`duration.parse()[0]` line 173, `durationScaled` `.duration/.dotted` 233-235, `music.parse()` as `Component[]` 188) are effectively `any`; the `fraction` action launders `this` through `unknown`. The **result-type** half is filed as Investigation Item [#1044](https://github.com/wainwright1000/spem-tools/issues/1044) — it must be confirmed distinct from closed [#644](https://github.com/wainwmr/spem-player/issues/644) (action *arity*, already checked; see FP F3). The `this`-cast half is RR-TD. Q7. type-design-analyzer rated the operation 1/10 on invariant expression.
+The operation has no result type, so call sites (`duration.parse()[0]` line 173, `durationScaled` `.duration/.dotted` 233-235, `music.parse()` as `Component[]` 188) are effectively `any`; the `fraction` action launders `this` through `unknown`. Investigation Item [#1044](https://github.com/wainwright1000/spem-tools/issues/1044) confirmed this is **distinct from closed [#644](https://github.com/wainwmr/spem-player/issues/644)** (action *arity*, already type-checked; see FP F3). A `tsc` probe showed deliberately wrong call-site usage passes `check:types`, so the gap is real. Filed as Ticket [#700](https://github.com/wainwmr/spem-player/issues/700). Q7 (Maintainability): removes a specific class of silent regressions when grammar rules or call sites change.
 
 #### 26. `from <= to` interval invariant unexpressed on `Range` / `FRlocation` `open`
 
@@ -323,6 +323,8 @@ Opened by the 2026-06-22 widened-hunt design/type lenses (VERA):
 
 - Item [#1043](https://github.com/wainwright1000/spem-tools/issues/1043) — `noteToPitchClass()` is orphaned (no production consumer; `detectFalseRelations` uses notename+accidental string comparison, not pitch class). Decide wire-into-FR vs delete; needs Mark's intent. Bundle candidate with item 21 (`romanise` dead).
 - Item [#1044](https://github.com/wainwright1000/spem-tools/issues/1044) — verify the `parse` Ohm operation's result-type safety gap (call sites `duration.parse()[0]` etc. effectively `any`). Must be confirmed **distinct from closed [#644](https://github.com/wainwmr/spem-player/issues/644)** (which was action *arity*, already type-checked — see False Positive F3) before any ticket; a `tsc` probe settles it.
+
+  **Resolved 2026-06-22:** Ticketable Tech Debt. Question 7 (maintenance?): Yes. The result-type gap is real and distinct from #644's arity check; a deliberately wrong `.parse()` usage probe passed `pnpm --filter @spem/pwa exec tsc --noEmit`. Disposition: filed as Ticket [#700](https://github.com/wainwmr/spem-player/issues/700) and recorded in item 25.
 
 See False Positives and Resolved for closed investigations.
 
