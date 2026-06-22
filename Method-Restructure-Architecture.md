@@ -39,7 +39,7 @@ checkpoint, then stop. Step 8 is a no-op when there are no edits to commit
 (or Bob rejected them), but a no-op still records its checkpoint so the
 chain stays adjacent.
 
-**Load ARCH (system-touching method).** Boot no longer loads `tests-local/ARCH.md`; the system-touching methods load it themselves. Read it in full before the steps below.
+**No ARCH load (despite the name).** This method documents the Spem *app* architecture (`tests-local/architecture-*.md`, `wiki/Architecture.md`), not the local-tooling `tests-local/ARCH.md`; every convention it needs is stated inline below. Do not load ARCH for this method.
 
 ## Steps
 

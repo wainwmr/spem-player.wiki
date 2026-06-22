@@ -19,7 +19,7 @@ Do not invoke for per-file bugs, local refactors, or single-function issues. Tho
 
 Follow these instructions step by step. Do not proceed until the current step is fully completed.
 
-**Load ARCH (system-touching method).** Boot no longer loads `tests-local/ARCH.md`; the system-touching methods load it themselves. Read it in full before the steps below.
+**No ARCH load (despite the name).** This method documents the Spem *app* architecture (`tests-local/architecture-*.md`, `wiki/Architecture.md`), not the local-tooling `tests-local/ARCH.md`; every convention it needs is stated inline below. Do not load ARCH for this method.
 
 ## Steps
 
