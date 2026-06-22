@@ -110,10 +110,16 @@ g. If new: create ticket via `method-ticket.md` with the classified type —
 `--type bug`, `--type "tooling bug" --area Tooling`, or `--type "tech debt"` for
 ticketable tech debt (Area = the file's area).
 
-h. Set the wait-state and trust labels: `.WS1` plus the Vera and UI decision
-   (`vera...`/`vera skip`, `UI...`/`UI skip`), as `method-specify.md` step 9 does.
-   The ticket carries `.WS0` from creation (step g); remove it as you add `.WS1`
-   so the ticket keeps exactly one spine label.
+h. Set the wait-state and trust labels as `method-specify.md` step 9 does.
+   The ticket carries `.WS0` from creation (step g); `ws.py set` clears `.WS0`
+   and computes `.WS1` from ground truth so the ticket keeps exactly one spine
+   label. Choose the Vera and UI labels per `method-specify.md` step 9.
+
+   ```console
+   gh issue edit <number> --repo wainwmr/spem-player \
+     --add-label "<vera... | vera skip>" --add-label "<UI... | UI skip>"
+   python scripts/ws.py set <number>
+   ```
 
 i. Delete any specification test code from the working tree.
 

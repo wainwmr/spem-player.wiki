@@ -100,8 +100,7 @@ incident that closes the loop):
 (There is no **W07**: it was retired for producing only false positives; the
 numbering gap is deliberate — the other signatures keep their original numbers.)
 
-Record any matches in the findings file as **investigation** items (or
-**bug**/**tooling bug** if the pattern is demonstrably reached on Windows).
+Record any matches in the findings file as finding records: use `Kind: defect` when the pattern is demonstrably broken on Windows (a bug or tooling bug), otherwise `Kind: improvement` or `Kind: design` with the appropriate `#484` Qualifier. Do not use `Kind: investigation`; the finding-record format has no such Kind. An unsettled match is recorded with the best available Kind and routed to Investigation by `isitabug` only if it cannot be classified in one pass.
 Do not record the checkpoint until the grep has run and its results are noted.
 
 ```console
@@ -318,18 +317,28 @@ bug / tooling bug.)
 python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-3-analyse --from-step "7 Probe writing" --to-step "8 Improvement lenses"
 ```
 
-### 9. Toolkit-enriched reviewers (capability-gated on `has-vera`)
+### 9. Toolkit-enriched reviewers (risk-gated, capability-gated on `has-vera`)
 
 The pr-review-toolkit reviewers sharpen three of the four lenses, but they are
 **additive, never load-bearing**: a hunt without them is lighter, not invalid.
-Gate on the capability:
+
+Read the treatment and risk level from the HANDOVER Target/Survey block (set in
+`method-bug-hunt-1-start.md` step 5 and `method-bug-hunt-2-survey.md` step 4).
+Select the reviewer set by treatment and risk, mirroring the coverage/probe gating:
+
+- **per-file AND risk = high** — run all five reviewers.
+- **per-file AND risk = low/medium** — run `pr-review-toolkit:type-design-analyzer`
+  and `pr-review-toolkit:silent-failure-hunter` only.
+
+- **group-*/shallow target** — run no reviewers.
+
+Then gate on the capability:
 
 ```console
 python ~/.local/bin/capability.py <AGENT> has-vera
 ```
 
-**Exit 0 (has-vera):** run the reviewers against the target and fold their
-findings into the findings file, with the same evidence stamp as step 8:
+**Reviewer list** (run the selected subset):
 
 - `pr-review-toolkit:code-simplifier` -> Simplify (complexity, clarity).
 - `pr-review-toolkit:comment-analyzer` -> Maintainability (comment accuracy).
@@ -340,13 +349,21 @@ findings into the findings file, with the same evidence stamp as step 8:
 
 No reviewer covers Performance — that lens stays the step-8 probe.
 
-**Exit non-zero (no `has-vera`):** skip the reviewers. The step still
-**completes** and records its checkpoint (a capability no-op), but **mark the
-skip** in the findings file so the hunt is not mistaken for full — add the single
-line:
+**Exit 0 (has-vera) and the selected set is non-empty:** run the selected
+reviewers against the target and fold their findings into the findings file,
+with the same evidence stamp as step 8.
+
+**Exit non-zero (no `has-vera`), or the selected set is empty (group/shallow
+target):** skip the reviewers. The step still **completes** and records its
+checkpoint (a capability- or risk-no-op), but **mark the skip** in the findings
+file so the hunt is not mistaken for full. Add exactly one of these single lines:
 
 ```text
-Toolkit reviewers SKIPPED (has-vera=false) — universal lenses complete; re-run on a Claude agent to add code-simplifier / comment-analyzer / type-design-analyzer / pr-test-analyzer / silent-failure-hunter.
+Toolkit reviewers SKIPPED (has-vera=false) — universal lenses complete; re-run on a Claude agent with per-file high-risk to add code-simplifier / comment-analyzer / type-design-analyzer / pr-test-analyzer / silent-failure-hunter.
+```
+
+```text
+Toolkit reviewers SKIPPED (group/shallow target) — universal lenses complete.
 ```
 
 A Kimi-family hunt is therefore always possible (every universal step runs) and

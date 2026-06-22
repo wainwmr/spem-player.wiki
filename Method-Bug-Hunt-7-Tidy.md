@@ -86,9 +86,10 @@ read as corruption (the `1 → 41 → 6` confusion, #445); the gadget's normalis
 removes that by construction.
 
 Do not set `reason` here either. The reason string is rebuilt from canonical
-stats by `rerank_bughunt.py` (now reachable as `op.py bughunt rerank`) at
-project-startup. Setting it manually creates a second source of truth that
-drifts.
+stats: `python scripts/op.py --agent <AGENT> bughunt refresh-reason <target>`
+regenerates it now at tidy time, and `rerank_bughunt.py` (reachable as
+`op.py bughunt rerank`) rebuilds all reasons at project startup. Setting it
+manually creates a second source of truth that drifts.
 
 Then update the refactor report and stats file:
 
@@ -108,6 +109,7 @@ a. Open `wiki/refactor-<target>.md`. Locate the `## Summary` block
    - Tech Debt: N
    - Investigations: N
    - False Positives: N
+   - Known / Yeah-We-Know: N
    - Bugs filed: N
    - Audited: YYYY-MM-DD
    ```
@@ -211,6 +213,7 @@ Things worth drawing on — not exhaustive:
 - Cross-file patterns from the Survey block: which other files share them?
 - Architecture knowledge built up: what else in the same area would benefit
   while that knowledge is live?
+
 - Files read during the hunt beyond the target itself
 - How long since candidate files were last hunted? (Check
   `tests-local/bughunt-stats.json`.)
@@ -232,8 +235,10 @@ Use this structure:
 
 - **Documented in refactor report** — new findings added to
   `wiki/refactor-<target>.md` for future work. These are not yet actioned.
+
 - **Confirmed pre-existing** — findings that matched an existing refactor
   item or ticket and were verified unchanged.
+
 - **Actioned this session** — only for process fixes actually applied
   during the hunt. Bugs, tooling bugs, and code refactors are never
   actioned during bug hunt; they are documented for future work.

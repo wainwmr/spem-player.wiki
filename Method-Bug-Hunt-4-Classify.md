@@ -102,18 +102,40 @@ visible, not buried among line-level refactors.
 python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-4-classify --from-step "1 Triage" --to-step "2 Aggregate"
 ```
 
-### 3. Update HANDOVER
+### 3. Write category totals and update HANDOVER
 
-Write the category totals to the findings file `temp/findings-<AGENT>.md`. In
-the handover, note any surprises and **report PCDs:** add a
+Write the category totals to the findings file `temp/findings-<AGENT>.md` as a
+`## Findings summary` block at the end of the file, after all `isitabug` outcome
+lines. Use exactly these keys and the counts from step 2:
+
+```text
+## Findings summary
+
+- Bugs: N
+- Tooling bugs: N
+- YeahWeKnow: N
+- Ticketable-TD: N
+- RR-TD: N
+- Investigations: N
+- False positives: N
+```
+
+`Bugs` and `Tooling bugs` are the board tickets of those types. `Ticketable-TD`
+is the count of qualifying tech-debt findings filed as board tickets. `RR-TD` is
+refactor-report-only tech debt. `Investigations` is deferred-decision Workbench
+items created. `False positives` is findings discarded in step 1 plus false-
+positive notes added to the rr.
+
+In the handover, note any surprises and **report PCDs:** add a
 *Potentially controversial decisions* block for borderline classification calls
 (bug vs tech debt vs false positive) where a competent agent could reasonably
 have differed — see AGENTS-LOCAL § Potentially controversial decisions.
 
 Update Submethod timings: Classify timestamp.
 
-The aggregated counts feed the report and tidy steps. Do not record the
-checkpoint until they are written to the findings file.
+The `## Findings summary` block is the machine-readable contract for
+`method-bug-hunt-6-report.md` (report Summary) and `method-bug-hunt-7-tidy.md`
+(stats and list reason). Do not record the checkpoint until it is written.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-4-classify --from-step "2 Aggregate" --to-step "3 Update HANDOVER"

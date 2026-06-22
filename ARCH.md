@@ -1791,7 +1791,7 @@ The bug hunt method has seven submethods which run sequentially:
 
 - `status` non-empty = an agent is currently hunting this target. Skip it when resolving `next`.
 - `priority` is assigned at tidy time as `max(all priorities) + 1`. This means completed hunts sink to the bottom automatically.
-- `reason` is updated at tidy time with a one-line summary from the HANDOVER Findings block.
+- `reason` is regenerated at tidy time from canonical `tests-local/bughunt-stats.json` counts via `python scripts/op.py --agent <AGENT> bughunt refresh-reason <target>`, and again at project startup by `rerank_bughunt.py`.
 - `last_run` is the date the hunt finished (tidy step), not when it started.
 - `treatment` is written at creation time (or when the list is regenerated). It should match the Architecture.md row for the target.
 

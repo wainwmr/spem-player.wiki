@@ -31,7 +31,7 @@ If every entry has a non-empty `status`, tell the user and stop.
 ## Flow
 
 ```text
-1. method-bug-hunt-1-start.md   — preflight, Architecture.md lookup, HANDOVER init
+1. method-bug-hunt-1-start.md   — preflight, Architecture.md lookup, HANDOVER and findings-file init
 2. method-bug-hunt-2-survey.md  — markers, tickets, tests, risk calibration
 3. method-bug-hunt-3-analyse.md — static analysis, coverage, probes, improvement + design lenses
 4. method-bug-hunt-4-classify.md — Bob classification pass, duplicate scan
