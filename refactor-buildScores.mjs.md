@@ -1,19 +1,52 @@
 - **Generated:** 2026-06-10 09:40 UTC
-- **Updated:** 2026-06-17
-- **Commit:** 96cfce4
+- **Updated:** 2026-06-22
+- **Commit:** c2ad87f
 - **Scope:** packages/scores/build/buildScores.mjs
-- **Target file hash:** 4228aed5e079ebd71f14442f5532425a367b25386dcc26c6d3616b68eae877fa
+- **Target file hash:** 996d4b0c86c6a269e821c692095482f81894675eae570eb29bd206e5d2fc9cfb
 
 ## Summary
 
 - Defects: 0
-- Tech Debt: 3
+- Tech Debt: 11
 - Investigations: 1
-- False Positives: 0
+- False Positives: 1
 - Known / Yeah-We-Know: 0
 - Bugs filed: 3
-- Audited: 2026-06-17
+- Audited: 2026-06-22
 - BT-v2 reclassified: 2026-06-17
+
+## 2026-06-22 hunt (TELE, Item #367 defect-path dogfood)
+
+Re-hunt on the (line-ending-only) unchanged file. **0 defects** (defect path not
+exercised — all historic defects fixed/accepted; see Resolved). The 5/2/0 toolkit
+reviewers (HIGH risk, coverage 15%) surfaced **8 new tech-debt findings** the
+2026-06-17 sweep missed, all real-but-not-broken (RR-TD; F4/F10/F11 borderline,
+surfaced to the coherent-unit gate, default RR-only per #630 build/tooling weighting):
+
+- **TD-4** `POSTPROCESS_SVG_MTIME` IIFE (lines 14-20) swallows a `statSync` error and
+  returns `0`, inverting the rebuild fail-safe: a present-but-unreadable
+  `postprocessSvg.mjs` then silently ships stale SVGs (`needsRebuild` never fires on
+  a post-processor change). Not normal-use-reachable (line-9 import would fail a
+  missing file first), so not a defect; fix: return `Infinity` (force rebuild) + warn.
+- **TD-5** dead `|| defaults.{version,outDir,srcDir}` fallbacks (lines 280-282) —
+  `options` is seeded from defaults and validated; 3 unreachable OR branches. Q6.
+- **TD-6** `parseArgs` (41-61) accepts unknown `--keys` silently (`--notaton` -> ignored,
+  builds against defaults); reject unknown keys. Q7.
+- **TD-7** stale comment (lines 248-249): "`src/scores/` is gitignored post-#318" —
+  reversed by #461 (`a01e56b`); SVGs are tracked now. Q7 comment accuracy.
+- **TD-8** `buildScores.d.mts` declares only `parseArgs`/`buildPattern` but the `.mjs`
+  exports five names; tests get `any` on the rest. Q7.
+- **TD-9** `["early","modern"]`/version value-sets duplicated 3x (lines 69, 85, 284-286);
+  hoist single consts. Q6.
+- **TD-10** (design) `options` is an untyped open bag; `validateOptions` narrows in place
+  and returns void, so the validated invariant lives in comments, not types. Split
+  RawOptions/ValidatedOptions. Q7.
+- **TD-11** `compareVersions`/`parseLilypondVersion` (the version-floor logic) are
+  unexported, so untestable in isolation; `lilypondCommand`/`validateOptions` have no
+  fast unit test. Export the two + add unit tests. Q7.
+
+**False Positive:** Windows anti-pattern grep W04 fired on `fileURLToPath(import.meta.url)`
+(lines 8/11/320) — the canonical drive-safe API; the W04 signature over-fires on correct usage.
 
 ## 1. File-level summary
 
