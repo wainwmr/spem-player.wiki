@@ -24,7 +24,7 @@
 - Investigations: 2
 - False Positives: 3
 - Known / Yeah-We-Know: 0
-- Bugs filed: TBD
+- Bugs filed: 0
 - Audited: 2026-06-22
 - BT-v2 reclassified: 2026-06-17
 - bh3 perf-lens pass: 2026-06-19 (CLAUDE) — surfaced one Q5 biggie candidate (build-time precompute, item 20, pending a design call); 0 new tickets
