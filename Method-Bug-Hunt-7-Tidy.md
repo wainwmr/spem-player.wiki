@@ -91,7 +91,7 @@ drifts.
 Then update the refactor report and stats file:
 
 a. Open `wiki/refactor-<target>.md`. Locate the `## Summary` block
-   (inserted by `method-bug-hunt-6-report.md` step 1).
+   (inserted by `method-bug-hunt-6-report.md` step 3).
 
    If it exists: replace `Bugs filed: TBD` with `Bugs filed: N` (from the
    HANDOVER Findings block bug count) and update `Audited:` to today.

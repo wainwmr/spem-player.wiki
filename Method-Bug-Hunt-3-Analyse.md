@@ -207,8 +207,9 @@ The four lenses:
   playbook (duplication, long method, large class, primitive obsession,
   switch-on-type, feature envy, data clumps). Run `knip`
   (`pnpm run check:unused`) for dead code / unused exports / unused deps, and
-  `dependency-cruiser` (`pnpm run check:deps`) for coupling. Rule of three for
-  duplication. Evidence: a countable drop — "extract the bar-lookup into one
+  `dependency-cruiser` (`pnpm run check:deps`) for coupling. Apply the rule of
+  three for duplication: copy-paste the same logic three times before extracting
+  a shared helper. Evidence: a countable drop — "extract the bar-lookup into one
   helper, removing 4 call sites and 18 lines"; "remove 3 unused exports (knip)".
 
 - **Maintainability (Q7 — name the future risk removed).** Comment accuracy

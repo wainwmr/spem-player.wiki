@@ -40,7 +40,7 @@ If every entry has a non-empty `status`, tell the user and stop.
 7. method-bug-hunt-7-tidy.md    — probe cleanup, post-mortem
 ```
 
-Step 5 is skipped if no bugs or tooling bugs were found in step 4.
+Step 5 is skipped if no bugs, tooling bugs, or ticketable tech-debt findings were found in step 4.
 
 ## Treatment types
 
