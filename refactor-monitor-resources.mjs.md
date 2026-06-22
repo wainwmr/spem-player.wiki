@@ -1,5 +1,5 @@
 - **Generated:** 2026-06-17 23:42 UTC
-- **Updated:** 2026-06-20 12:42 UTC
+- **Updated:** 2026-06-22 00:30 UTC
 - **Commit:** 17ecc54
 - **Scope:** packages/monitor/monitor-resources.mjs
 - **Target file hash:** 64c1962bb2f500692b95cae7c284968d63d0ef0550de5b3f39f8c820fbe24241
@@ -7,12 +7,13 @@
 ## Summary
 
 - Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 3
+- Tech Debt: 2
 - Investigations: 0
 - False Positives: 2
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-17
+- Audited: 2026-06-22
+- BT-v2 reclassified: 2026-06-22
 
 ## 1. File-level summary
 
@@ -63,15 +64,10 @@ None identified.
 
 ## 8. Tech Debt
 
-1. **Refactor alert dispatch and period helpers, and add API/orchestration tests** — ticketable (Simplify + Maintainable). See [#658](https://github.com/wainwmr/spem-player/issues/658). **Fixed in [#658](https://github.com/wainwmr/spem-player/issues/658)** (merged PR #679): `dispatchAlert()` + `calendarMonthPeriod()` extracted; network/orchestration coverage ~65%→~93%; the series-write-failure invariant now pinned by a test.
-   - Four near-identical alert blocks in `main()` (lines 790-797, 804-811, 844-851, 895-901) can be replaced by one helper.
-   - Three copies of calendar-month period construction (lines 252-257, 385-387, 407-414) can be extracted.
-   - Coverage for the network and orchestration paths is 0%; add mocked `fetch` tests.
-
-2. **Externalise hard-coded thresholds and GitHub limit** (RR-TD, Maintainable).
+1. **Externalise hard-coded thresholds and GitHub limit** (RR-TD, Maintainable).
    - `WATCH_THRESHOLD_PCT`, `THROTTLE_THRESHOLD_PCT`, `CRITICAL_THRESHOLD_PCT`, and the GitHub Actions 2000-minute limit are baked into the source.
 
-3. **Fix stale JSDoc** (RR-TD, Maintainable).
+2. **Fix stale JSDoc** (RR-TD, Maintainable).
    - `seedBackfillSeries` claims to convert "Telegram-reported Netlify percentages" but receives `NetlifyDailyMinutes`.
    - `buildSummary` has a duplicate/empty JSDoc block before the real one.
 
@@ -90,4 +86,9 @@ None identified.
 
 ## 12. Resolved
 
-- **Module-level JSDoc threshold drift** — the module docstring cited stale alert thresholds (50/75) against the code's `WATCH_THRESHOLD_PCT=75` / `THROTTLE_THRESHOLD_PCT=82`. **Fixed in [#664](https://github.com/wainwmr/spem-player/issues/664)** (merged PR #685): the docstring's skip/watch/throttle values now match the constants.
+1. **Refactor alert dispatch and period helpers, and add API/orchestration tests** — ticketable (Simplify + Maintainable). See [#658](https://github.com/wainwmr/spem-player/issues/658). **Fixed in [#658](https://github.com/wainwmr/spem-player/issues/658)** (merged PR #679): `dispatchAlert()` + `calendarMonthPeriod()` extracted; network/orchestration coverage ~65%→~93%; the series-write-failure invariant now pinned by a test.
+   - Four near-identical alert blocks in `main()` (lines 790-797, 804-811, 844-851, 895-901) can be replaced by one helper.
+   - Three copies of calendar-month period construction (lines 252-257, 385-387, 407-414) can be extracted.
+   - Coverage for the network and orchestration paths is 0%; add mocked `fetch` tests.
+
+2. **Module-level JSDoc threshold drift** — the module docstring cited stale alert thresholds (50/75) against the code's `WATCH_THRESHOLD_PCT=75` / `THROTTLE_THRESHOLD_PCT=82`. **Fixed in [#664](https://github.com/wainwmr/spem-player/issues/664)** (merged PR #685): the docstring's skip/watch/throttle values now match the constants.
