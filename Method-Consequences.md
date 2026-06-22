@@ -241,6 +241,12 @@ drift: <page> cites <path>, changed since its Verified-against SHA — reconcile
 page, or re-stamp if still accurate." This catches the #474-class re-architecture
 that the wiki-only restructure gate is blind to.
 
+If you verify the page is still accurate, run
+`python scripts/op.py --agent <AGENT> archidoc restamp <page>... [--to <sha>]`
+to rewrite the Verified-against line via apply-shared. The command requires an
+explicit page list and will not blanket-stamp drifted pages, so the judgement
+(whether the prose still matches the code) remains yours.
+
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method consequences --from-step "2 Walk the range" --to-step "3 Classify"
 ```

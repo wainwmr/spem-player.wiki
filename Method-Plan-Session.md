@@ -110,6 +110,15 @@ action.
 Render **the list itself via `TodoWrite`** — the VS Code-native list, one clean
 line per item, not markdown bullets with emphasis. Within the render:
 
+- **Always fill the list with an epic's open children; never collapse an epic to a
+  single line.** An epic on the list contributes each of its OPEN child sub-issues as
+  its own pickable line (board epics surface them via perseus; Workbench epics via
+  their sub-issues); closed children drop off. An epic with NO open children is shown
+  as one flagged line ("no open children: needs breakdown or closing"), never
+  silently collapsed; the emptiness is itself the signal.
+- **Flag YeahWeKnows.** Mark any list item or epic child carrying the `YeahWeKnow`
+  label (a known-shipped defect we are not fixing) so it reads as deprioritised
+  known-debt, not active work.
 - **List the subissues, not just the parents** — the actionable unit (a parent
   epic is not pickable; its current sub-task is).
 - **A listed parent lists its subissues.** The shortlist is the set of subissues of

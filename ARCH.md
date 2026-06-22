@@ -1513,8 +1513,9 @@ Three signals capture the parked state:
 Parking is not on a timer, and unparking has two modes. **Automatic** when the park-sweep is
 enabled (`~/.tele-sweep-on`; see § Background components and Item #444):
 Argus detects Review dropping below the WIP limit and TELE unparks the
-oldest **non-expensive** candidate first (falling back to the oldest `expensive`
-one only when no non-expensive parked work remains), one PR at a time, until the
+first **non-expensive** candidate in board sticky order (Mark's manual board
+POSITION arrangement; falling back to the first `expensive` one only when no
+non-expensive parked work remains), one PR at a time, until the
 queue is full. While usage is throttled the sweep unparks only `high` candidates;
 when the throttle clears, Argus bumps the sweep-trigger on the throttle->OFF edge
 (a non-merge wake) so TELE resumes the parked Low work; without it, Low parked

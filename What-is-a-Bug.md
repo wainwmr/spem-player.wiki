@@ -114,7 +114,7 @@ along in the refactor report rather than becoming a standalone ticket.
   to use the code wrongly removed (a compiler-enforced invariant; a fragile
   structure made robust). Two named cases count: replacing misleading or verbose
   comments with clear ones, and pinning a currently-unverified behaviour with a
-  fast test shown to fail if that behaviour breaks.
+  fast test shown to fail if that behaviour breaks. **Area-weighted:** maintainability is a weaker argument for ticketability in build or tooling code than in app/production code (Mark's steer, [#630](https://github.com/wainwmr/spem-player/issues/630)).
 
 ### The harm-floor (Q8–Q10)
 

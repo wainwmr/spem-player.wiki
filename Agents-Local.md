@@ -709,12 +709,12 @@ the family **minimally — no hierarchy**:
 
 - **Children are normal tickets.** Each sub-issue is a board ticket, worked,
   specified, and published on its own. `perseus` surfaces the native hierarchy
-  on **board** reads (Item #1014): each item carries `content.subIssues`
+  on **board and Workbench** reads (Item #1014 board; #1021 Workbench): each item carries `content.subIssues`
   (`total > 0` marks an epic parent) and `content.parent` (set on a child);
   use the canonical `perseus.is_epic_parent` / `epic_family_key` accessors
   rather than re-deriving. Board consumers (`board_stats`, `rerank_bughunt`,
   `apply_board_status`) collapse a family by these so a parent and its children
-  are not multi-counted. Workbench hierarchy is deferred (Item #1021).
+  are not multi-counted. The Workbench carries the same hierarchy (Item #1021): perseus surfaces it on the workbench scope too, consumed by `plan-session` (subissues listed under their listed parent).
 
 - **The epic parent is an umbrella, not a unit of work.** It has no branch and
   no PR. `work` step 1 and `publish` step 2 refuse on it at entry-state and
@@ -732,7 +732,7 @@ the family **minimally — no hierarchy**:
 - **Lifecycle.** An epic parent does not move through `work`/`publish`. It is
   closed once all its children are done (`subIssuesSummary.completed == total`,
   `percentCompleted` 100, the "all children done" signal): `op.py epic-autoclose
-  --close` closes every such epic, and `plan-session` runs it during list
+  --close` closes every such epic across the board and the Workbench in one sweep (`--repo OWNER/NAME` restricts; Item #1021), and `plan-session` runs it during list
   curation, so closure is gated on the coordinator being in the loop, not fired
   on every boot (Item #1019).
 
@@ -1704,10 +1704,10 @@ should surface the relevant rule if the user is about to violate it.
    § Background components) is self-arming: `publish-park` turns it on
    whenever it parks a branch, so the sweep may be active whenever parked
    work exists, not only when someone enabled it by hand. When on, TELE
-   auto-unparks and publishes parked tickets oldest-first. Before manually
+   auto-unparks and publishes parked tickets in board sticky order. Before manually
    parking, unparking, or publishing a parked ticket, turn it off
    (`rm ~/.tele-sweep-on`) to take manual control; the workspace lock and the
-   oldest-first + skip-already-has-PR logic handle the common races, but the
+   board-order + skip-already-has-PR logic handle the common races, but the
    switch is the clean way. A weekly pre-dependabot suppression window
    (`scripts/suppression_window.py`, default Sunday 18:00 to Monday 12:00
    UTC) additionally holds off both auto-unpark and work-mode `publish` so
