@@ -22,7 +22,9 @@ The first checkpoint uses the re-init form (`--step "1 Workbench items"`, no
 Do not write or update any section of the refactor report until this
 step is complete. Every investigation item identified during
 Analyse/Classify must have a tracking number before it is written
-into the report. No exceptions.
+into the report. No exceptions. The investigation items are the findings in
+`temp/findings-<AGENT>.md` whose classify outcome is Investigation — read them
+from there, not from memory, so this survives a compaction.
 
 For each investigation item:
 
@@ -227,7 +229,7 @@ section, then write:
 
 `Bugs filed: TBD` is a placeholder for the count of board tickets actually filed
 this hunt; `method-bug-hunt-7-tidy.md` step 5 replaces it with the real count
-from the HANDOVER Findings block. The Resolved tail is not counted here; the housekeeper
+from the findings file. The Resolved tail is not counted here; the housekeeper
 (`method-audit-refactor-reports.md`) maintains it.
 
 If `## Summary` already exists (re-run on same report), update the counts and

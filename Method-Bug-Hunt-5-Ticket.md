@@ -35,7 +35,7 @@ not add a per-finding or per-batch gate. A large batch to triage is acceptable.
 The single authoritative duplicate scan lives in `method-ticket.md` Step 5; do
 not run a separate scan here.
 
-The filing set is:
+The filing set, read from the findings file `temp/findings-<AGENT>.md`, is:
 
 - every confirmed **bug** and **tooling bug**; and
 - every **ticketable tech-debt** finding (the `method-bug-hunt-4-classify.md`

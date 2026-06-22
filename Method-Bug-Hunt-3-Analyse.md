@@ -4,14 +4,14 @@ Static defect analysis, coverage (conditional), probes (conditional),
 consumption-path verification, Windows anti-pattern screening, and the four
 improvement lenses (Performance, Simplify, Maintainability, Reuse) — the
 universal sweep on any agent, the pr-review-toolkit reviewers gated on
-`has-vera`. Updates HANDOVER with findings.
+`has-vera`. Writes findings to the findings file `temp/findings-<AGENT>.md`.
 
 ## Finding record format
 
 Every finding this method produces — a defect (step 4), an improvement-lens or
 design-lens finding (step 8) — is recorded as one **finding record** in the
-HANDOVER `## Findings` block, so classify reads named fields rather than
-inferring them from prose. One record per finding:
+findings file `temp/findings-<AGENT>.md`, so classify reads named fields rather
+than inferring them from prose. One record per finding:
 
 ```text
 ### F<N>
@@ -44,8 +44,8 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-3-analyse --from-st
 
 The first checkpoint uses the re-init form (`--step "1 Read target"`, no
 `--from-step`). This method holds **no workspace lock** — it reads source,
-runs coverage, and writes local probe and HANDOVER files, but pushes nothing
-to origin, so every checkpoint is the lockless form (`--method` is required so
+runs coverage, and writes local probe, findings, and handover files, but pushes
+nothing to origin, so every checkpoint is the lockless form (`--method` is required so
 the call records with no lock held). On a failed step, do not checkpoint — fix
 and re-run it.
 
@@ -94,7 +94,7 @@ incident that closes the loop):
 (There is no **W07**: it was retired for producing only false positives; the
 numbering gap is deliberate — the other signatures keep their original numbers.)
 
-Record any matches in the Findings block as **investigation** items (or
+Record any matches in the findings file as **investigation** items (or
 **bug**/**tooling bug** if the pattern is demonstrably reached on Windows).
 Do not record the checkpoint until the grep has run and its results are noted.
 
@@ -159,8 +159,6 @@ pnpm --filter @spem/pwa exec vitest run --coverage src/test/<file>.test.ts
 Report coverage percentages and untested branches. Categorise gaps:
 Must / Should / Skip.
 
-Update HANDOVER Current step: 6 (coverage run).
-
 If the condition (per-file AND risk >= medium) does not hold, this step is a
 no-op — still record its checkpoint.
 
@@ -196,8 +194,6 @@ For group targets where file type is executable (shell, ohm, MJS, Python):
 write probes where the runtime supports it.
 
 Record each probe result: pass/fail, ticket candidate, failure mode.
-
-Update HANDOVER Current step: 7 (probes run).
 
 If the condition (per-file AND risk = high) does not hold, this step is a
 no-op — still record its checkpoint.
@@ -321,7 +317,7 @@ python ~/.local/bin/capability.py <AGENT> has-vera
 ```
 
 **Exit 0 (has-vera):** run the reviewers against the target and fold their
-findings into the lens Findings block, with the same evidence stamp as step 8:
+findings into the findings file, with the same evidence stamp as step 8:
 
 - `pr-review-toolkit:code-simplifier` -> Simplify (complexity, clarity).
 - `pr-review-toolkit:comment-analyzer` -> Maintainability (comment accuracy).
@@ -334,7 +330,7 @@ No reviewer covers Performance — that lens stays the step-8 probe.
 
 **Exit non-zero (no `has-vera`):** skip the reviewers. The step still
 **completes** and records its checkpoint (a capability no-op), but **mark the
-skip** in the Findings block so the hunt is not mistaken for full — add the single
+skip** in the findings file so the hunt is not mistaken for full — add the single
 line:
 
 ```text
@@ -348,19 +344,21 @@ explicitly re-runnable for the toolkit enrichment.
 python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-3-analyse --from-step "8 Improvement lenses" --to-step "9 Toolkit reviewers"
 ```
 
-### 10. Update HANDOVER
+### 10. Write findings and update survey
 
-In the Survey block update Coverage and Probes decisions. In the `## Findings`
-block, list all findings as **finding records** (the **Finding record format**
-above — one `### F<N>` block per finding, `Kind` defect / improvement / design),
-and add the step-9 toolkit-skip marker when it applies. Include consumption-path
-notes, anti-pattern grep results, and coverage/probe results.
+Write all findings to the findings file `temp/findings-<AGENT>.md` as **finding
+records** (the **Finding record format** above — one `### F<N>` block per finding,
+`Kind` defect / improvement / design), and add the step-9 toolkit-skip marker when
+it applies. Include consumption-path notes, anti-pattern grep results, and
+coverage/probe results. In the handover Survey block, update the Coverage and
+Probes decisions.
 
 Update Submethod timings: Analyse timestamp.
 
-The Findings block is the whole output of analyse — classify and ticket read
-from it. Do not record the checkpoint until it is written to HANDOVER.
+The findings file is the whole output of analyse — classify, ticket, report, and
+tidy read from it. Do not record the checkpoint until it is written to the
+findings file.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-3-analyse --from-step "9 Toolkit reviewers" --to-step "10 Update HANDOVER"
+python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-3-analyse --from-step "9 Toolkit reviewers" --to-step "10 Write findings and update survey"
 ```

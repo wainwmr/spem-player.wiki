@@ -146,10 +146,12 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-1-start --from-step
 ### 8. Write HANDOVER
 
 Write HANDOVER to your agent's handover file (`temp/HANDOVER-<AGENT>.md`).
-No target suffix.
+No target suffix. Also create an empty findings file
+`temp/findings-<AGENT>.md` — analyse fills it with `### F<N>` records, and an
+empty file is the clean-hunt signal (so classify's validator always has a file).
 
 Use the template below. Fill in all fields in the Target block. Leave
-Survey, Findings, Tickets, Report, and Tidy blank for now. Get the
+Survey, Tickets, Report, and Tidy blank for now. Get the
 timestamp from the system; do not use cached or assumed times.
 
 ```console
@@ -161,11 +163,6 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-1-start --from-step
 ```markdown
 # HANDOVER — bug-hunt <target> — <YYYY-MM-DD HH:MM>
 <!-- File: temp/HANDOVER-<AGENT>.md (agent-scoped, no target suffix) -->
-
-## Status
-Last completed step: start
-Current step:
-Next step: survey
 
 ## Target
 - File(s):
@@ -186,27 +183,10 @@ Next step: survey
 - Probes: run | skipped
 - Cross-file patterns: <count, list, or "none found">
 
-## Findings
-<!-- Per-finding records go here in the Finding record format
-     (method-bug-hunt-3-analyse.md § Finding record format): one ### F<N> block
-     per finding (### F1, ### F2, ...), written by analyse step 10 and validated
-     by scripts/validate_findings.py at classify step 1. Shape: -->
-### F<N>
-- Kind: defect | improvement | design
-- Lens: defect-screen | Performance | Simplify | Maintainability | Reuse | Design
-- Location: file:line / function, or "cross-cutting: <area>"
-- Claim: what the code does now, or the design observation
-- Circumstance: defect — trigger + reachability; improvement/design — status-quo cost
-- Qualifier: Q5 | Q6 | Q7 | none | n/a
-- Evidence: observation + tool
-- Proposed: fix / refactor / design-change shape
-
-<!-- Category totals below are filled by classify step 2 (compaction-memory summary): -->
-- Bugs:
-- Tooling bugs:
-- Refactor items:
-- Investigations (count, titles):
-- False positives:
+<!-- Findings are NOT in the handover (Item #367). analyse writes the per-finding
+     ### F<N> records and classify writes the category totals to the findings
+     file temp/findings-<AGENT>.md (see method-bug-hunt-3-analyse.md § Finding
+     record format). tidy archives that file to temp/bughunt-runs/<target>-<date>.md. -->
 
 ## Tickets
 - Created:

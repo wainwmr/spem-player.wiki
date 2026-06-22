@@ -37,7 +37,9 @@ Canonical destinations for files this bug hunt created:
 - Probe scripts → deleted in step 1
 - Scratch notes, coverage dumps → delete from `temp/`
 
-Do not delete method files, `wiki/` files, `scripts/`, or `HANDOVER-*.md` files.
+Do not delete method files, `wiki/` files, `scripts/`, `HANDOVER-*.md` files, the
+findings file (`temp/findings-<AGENT>.md` — the count consumers in steps 5 and 8
+still read it; it is archived at step 9), or the `temp/bughunt-runs/` archive.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-7-tidy --from-step "1 Delete probes" --to-step "2 Session cleanup"
@@ -94,7 +96,7 @@ a. Open `wiki/refactor-<target>.md`. Locate the `## Summary` block
    (inserted by `method-bug-hunt-6-report.md` step 3).
 
    If it exists: replace `Bugs filed: TBD` with `Bugs filed: N` (from the
-   HANDOVER Findings block bug count) and update `Audited:` to today.
+   findings file bug count) and update `Audited:` to today.
 
    If it does not exist (older report without a Summary block): insert one
    immediately after the header bullet list, before the first `##` section:
@@ -111,7 +113,7 @@ a. Open `wiki/refactor-<target>.md`. Locate the `## Summary` block
    - Audited: YYYY-MM-DD
    ```
 
-   Use counts from the HANDOVER Findings block.
+   Use counts from the findings file.
 
 b. Claim the workspace lock before committing to the wiki repo:
 
@@ -157,8 +159,7 @@ d. Verify the stats entry exists and matches what you intended:
    python -c "import json; d=json.load(open('tests-local/bughunt-stats.json')); print(json.dumps(d['<target>'], indent=2))"
    ```
 
-   Check that `last_hunt` is today and the counts match the HANDOVER Findings
-   block. If they do not match, re-run step 5c before proceeding.
+   Check that `last_hunt` is today and the counts match the findings file. If they do not match, re-run step 5c before proceeding.
 
 e. Refresh this target's list reason from the stats you just wrote, so the
    list does not lie until the next rerank (#496). The `reason` field is
@@ -262,6 +263,12 @@ In the Tidy block, fill in:
 Add post-mortem notes to the Post-mortem notes section.
 
 Update Submethod timings: Tidy and End timestamps.
+
+**Archive the findings file (last action, decision B).** Now that the count
+consumers (steps 5 and 8) have run, archive it: move `temp/findings-<AGENT>.md`
+to `temp/bughunt-runs/<target>-<date>.md` (create `temp/bughunt-runs/` if needed),
+using the hunt's target and today's date. Archiving last keeps the counts
+readable throughout tidy and leaves no instruction pointing at a moved file.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-7-tidy --from-step "8 Closing report" --to-step "9 Update HANDOVER"

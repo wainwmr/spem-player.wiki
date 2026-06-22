@@ -1734,8 +1734,24 @@ The bug hunt method has seven submethods which run sequentially:
 
 #### `temp/HANDOVER-<AGENT>.md`
 
-- Session state checkpoint. Written at step 1, updated after each submethod.
-- If compaction strikes mid-hunt, the next session reads this to resume.
+- Compaction-memory jottings only (Target, Survey, Tickets, Report, Tidy,
+  post-mortem, timings), per § Design Principles "Handover is never load-bearing
+  state". No method gates its progress on it; position lives in the T18 step-log,
+  and the work product (findings) lives in the findings file below (Item #367).
+
+#### `temp/findings-<AGENT>.md`
+
+- The bug hunt's work product: one `### F<N>` finding record per finding (the
+  Finding record format, `method-bug-hunt-3-analyse.md`) plus the category totals.
+  Written by analyse and classify; read by classify (validated via
+  `scripts/validate_findings.py`), ticket, report, and tidy. An empty file means
+  the hunt found nothing (a clean-hunt pass, not a failure).
+
+#### `temp/bughunt-runs/<target>-<date>.md`
+
+- Per-target/per-run archive of the findings file. Tidy moves
+  `findings-<AGENT>.md` here at end of hunt (retained, not deleted), so each run's
+  findings are kept.
 
 ### The JSON Files
 

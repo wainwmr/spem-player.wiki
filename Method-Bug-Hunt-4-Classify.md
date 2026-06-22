@@ -1,7 +1,7 @@
 # Method: Bug Hunt — 4 Classify
 
 In-line triage via `isitabug`. Routes every finding to its canonical home.
-Updates HANDOVER with aggregated outcome counts.
+Writes aggregated outcome counts to the findings file.
 
 ## Steps
 
@@ -27,15 +27,14 @@ record format (`method-bug-hunt-3-analyse.md` § Finding record format). Gate on
 them before triaging:
 
 ```console
-python scripts/validate_findings.py temp/HANDOVER-<AGENT>.md
+python scripts/validate_findings.py temp/findings-<AGENT>.md
 ```
 
 Exit 0 means every `### F<N>` record carries a valid `Kind` / `Location` /
-`Claim` / `Qualifier` / `Evidence` (or the HANDOVER predates the format and has
-no records — also a pass; this no-records pass is intentional and temporary, so
-in-flight hunts are not broken — do not "fix" it by failing on empty). On a
-failure, fix the named record in the HANDOVER and re-run; do not triage against a
-malformed record.
+`Claim` / `Qualifier` / `Evidence` (or the findings file has no records, which
+means the hunt found nothing — a legitimate clean-hunt pass, not a failure; do
+not add a fail-on-empty). On a failure, fix the named record in the findings file
+and re-run; do not triage against a malformed record.
 
 For each `### F<N>` record from the analyse step, derive the `isitabug` call from
 its fields — `Location` -> target file, `Claim` (plus `Proposed` if present) ->
@@ -83,7 +82,7 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-4-classify --step "
 
 ### 2. Aggregate outcomes
 
-Count by outcome for the HANDOVER Findings block:
+Count by outcome and write the category totals to the findings file:
 
 - **Bugs** — `new-ticket` with `Type=bug`
 - **Tooling bugs** — `new-ticket` with `Type=tooling bug, Area=Tooling`
@@ -105,7 +104,8 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-4-classify --from-s
 
 ### 3. Update HANDOVER
 
-Fill in counts and note any surprises. **Report PCDs:** add a
+Write the category totals to the findings file `temp/findings-<AGENT>.md`. In
+the handover, note any surprises and **report PCDs:** add a
 *Potentially controversial decisions* block for borderline classification calls
 (bug vs tech debt vs false positive) where a competent agent could reasonably
 have differed — see AGENTS-LOCAL § Potentially controversial decisions.
@@ -113,7 +113,7 @@ have differed — see AGENTS-LOCAL § Potentially controversial decisions.
 Update Submethod timings: Classify timestamp.
 
 The aggregated counts feed the report and tidy steps. Do not record the
-checkpoint until they are written to HANDOVER.
+checkpoint until they are written to the findings file.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-4-classify --from-step "2 Aggregate" --to-step "3 Update HANDOVER"
