@@ -95,87 +95,89 @@ Spem-specific documents **in full**. Partial reads miss constraints that later s
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "2 Core docs" --to-step "3 Project docs"
 ```
 
-### 4. Check MCP servers, plug-ins and agents
+### 4. Gather the environment
+
+Run the read-only boot gather once and keep its JSON. In one fail-open pass it
+collects the facts boot used to gather as a string of separate shell calls: git
+state, credentials, handover and work-stack presence, the boot-relevant
+capability booleans, and the context figure.
+
+```console
+python ~/.local/bin/boot_gather.py --agent <AGENT> --json
+```
+
+(Drop `--json` for a human-readable version of the same report.) Keep the JSON
+for this boot. From it, report in a line or two:
+
+- **git** — `head` (`detached@<sha>` at rest, or the feature branch mid-work;
+  keep **detached** visible), `clean`, and position vs `origin/main`.
+
+- **credentials** — the GitHub token: `PAT for <user> (present)`, `no token`,
+  or `token unknown` when no helper answered (the probe is non-interactive and
+  timeout-bounded, so a missing or slow helper never hangs boot).
+
+- **handover / work-stack** — whether each is present (the content reads come in
+  steps 8 and 10).
+
+The gather is **read-only**: it never mutates. The stale self-lock release and
+the stale hunt-marker clear stay in the preamble above (they free a blocked peer
+and must run before this), and the effort read stays its own gated step (11) —
+both deliberately out of the gather.
+
+The JSON's `capabilities` block (`owns-telegram-channel`, `is-coordinator`,
+`can-see-effort-level`, `can-see-context-usage`) and its `context` figure drive
+the gated steps below: **read those booleans from this JSON; do not re-probe
+`capability.py` per step.**
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "3 Project docs" --to-step "4 Gather"
+```
+
+### 5. Check MCP servers, plug-ins and agents
 
 - Report which are installed and available.
 - Give a one-line summary of what each does.
-- **TELE only:** re-apply the Telegram channel's disconnect logging.
-  Only TELE enables the telegram plugin, so only TELE's launch updates
-  and wipes the patch; the other agents share the cache but never
-  disturb it, so running this on their boots is a no-op. Gate the
-  probe via the capability matrix:
-
-  ```console
-  python ~/.local/bin/capability.py <AGENT> owns-telegram-channel
-  ```
-
-  Exit 0: run `python ~/.local/bin/reinject_telegram_diaglog.py --quiet`.
-  Exit non-zero (or no matrix): skip silently.
+- **TELE only:** re-apply the Telegram channel's disconnect logging. Gate on the
+  gather JSON's `capabilities.owns-telegram-channel`. True: run
+  `python ~/.local/bin/reinject_telegram_diaglog.py --quiet`. False: skip
+  silently (the other agents share the cache but never disturb it).
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "3 Project docs" --to-step "4 MCP check"
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "4 Gather" --to-step "5 MCP check"
 ```
 
-### 5. Load the Telegram comms skill (TELE only)
+### 6. Load the Telegram comms skill (TELE only)
 
-The Telegram-hosting agent has operating rules — channel etiquette, the
-typing cue, the context-usage marker, reticence with Mark in the group —
-that the other agents must not carry. Gate on the same capability as the
-reinject above:
+The Telegram-hosting agent has operating rules — channel etiquette, the typing
+cue, the context-usage marker, reticence with Mark in the group — that the other
+agents must not carry. Gate on the gather JSON's
+`capabilities.owns-telegram-channel`.
+
+True: read `.claude/skills/telegram-comms/SKILL.md` **in full** (as with the
+skills in step 3) and follow it for the session. False: skip silently — then
+record the checkpoint as usual.
 
 ```console
-python ~/.local/bin/capability.py <AGENT> owns-telegram-channel
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "5 MCP check" --to-step "6 Telegram gate"
 ```
 
-Exit 0: read `.claude/skills/telegram-comms/SKILL.md` **in full** (as with
-the skills in step 3) and follow it for the session. Exit non-zero (or no
-matrix): skip silently — then record the checkpoint as usual.
+### 7. Copilot compaction-tracking initialisation
 
-```console
-python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "4 MCP check" --to-step "5 Telegram gate"
-```
-
-### 6. Check stored credentials
-
-Check stored credentials for external services.
-
-- On Windows: query the Windows Credential Manager via `git credential fill`.
-- Report what tokens are available (e.g. GitHub PAT for which user).
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "5 Telegram gate" --to-step "6 Credentials"
-```
-
-### 7. Check git state
-
-Check whether the workspace is a git repo.
-
-- Report repo name and origin.
-- Report the HEAD state explicitly: `detached@<sha> (origin/main)` when at
-  rest, or the feature-branch name when mid-work. Keep **detached** visible —
-  it reads as "a snapshot of `origin/main`, verify me", which is the point of
-  the resting state.
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "6 Credentials" --to-step "7 Git state"
-```
-
-### 8. Copilot compaction-tracking initialisation
-
-If you are COPILOT, run `python ~/.local/bin/compaction_check.py --init`.
-The first line of output is the 16-character secret; remember it in
-working memory. Pass it to `--check` at the start of every subsequent
-turn — the per-turn protocol is in `~/.github/copilot-instructions.md`.
+If you are COPILOT, run `python ~/.local/bin/compaction_check.py --init`. The
+first line of output is the 16-character secret; remember it in working memory.
+Pass it to `--check` at the start of every subsequent turn — the per-turn
+protocol is in `~/.github/copilot-instructions.md`.
 
 If you are not COPILOT, skip this step — then record the checkpoint as usual.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "7 Git state" --to-step "8 Copilot init"
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "6 Telegram gate" --to-step "7 Copilot init"
 ```
 
-### 9. Read your handover and work-stack
+### 8. Read your handover and work-stack
 
-Read your own handover file. Read another agent's only for a deliberate
+The gather (step 4) already reported whether each is present; now read the
+content. Read your own handover file. Read another agent's only for a deliberate
 handoff or recovery, never as your own state. Your files:
 
 - CLAUDE   → `temp/HANDOVER-CLAUDE.md`
@@ -185,78 +187,55 @@ handoff or recovery, never as your own state. Your files:
 - TELE     → `temp/HANDOVER-TELE.md`
 - ZIMI     → `temp/HANDOVER-ZIMI.md`
 
-- Note whether the file exists. Do not skip subsequent steps.
-- Also read your work-stack breadcrumb if it exists
-  (`temp/work-stack.json`) and print it ("you were N deep: …") as the
-  pop-reminder. Read-if-exists: a no-op where there is no work-stack. See
-  `tests-local/method-stack.md`.
+- If it exists, read it — the reconcile in step 10 needs the content. Do not skip
+  subsequent steps.
+
+- Also read your work-stack breadcrumb if it exists (`temp/work-stack.json`) and
+  print it ("you were N deep: …") as the pop-reminder. Read-if-exists: a no-op
+  where there is no work-stack. See `tests-local/method-stack.md`.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "8 Copilot init" --to-step "9 Handover read"
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "7 Copilot init" --to-step "8 Handover read"
 ```
 
-### 10. Session history awareness
+### 9. Session history awareness
 
-Orient yourself on what has happened across the agents working in this
-project **since your last boot**. Read the prompts and responses (not
-thinking, not tool calls) from all agents, filtered to the current project.
+Orient yourself on what has happened across the agents working in this project
+**since your last boot**. Read the prompts and responses (not thinking, not tool
+calls) from all agents, filtered to the current project.
 
-The window starts at your own last-boot watermark, floored at 05:00 the
-previous day — so a first boot or a long gap still shows the familiar
-window and never dumps weeks. `boot_marker.py` holds the per-agent
-watermark; `session_summary.py` does the read:
+**TELE only, FIRST** (before the `--boot` call below advances the watermark it
+shares): gate on the gather JSON's `capabilities.owns-telegram-channel`; if true,
+run `python scripts/channel_read.py` so its window reflects the pre-boot
+last-active point. Keep its "Recent channel context" block to fold in below.
+False: skip it.
+
+Then, every agent, one call reads the per-agent watermark, renders the window,
+and advances the watermark — in that order, fail-toward-reshowing (a crash
+mid-render leaves the marker untouched, so the next boot re-shows the window):
 
 ```console
-# Bash
-marker=$(python ~/.local/bin/boot_marker.py read <AGENT>)
-python ~/.local/bin/session_summary.py --start "$marker"
-
-# PowerShell
-$marker = python $env:USERPROFILE/.local/bin/boot_marker.py read <AGENT>
-python $env:USERPROFILE/.local/bin/session_summary.py --start $marker
+python ~/.local/bin/session_summary.py --boot <AGENT>
 ```
 
-Read the summary to orient yourself; do not reproduce it in your reply.
-Then say, in a sentence or so, what happened in that period. What is
-worth mentioning, and how you put it, is your call.
+The window starts at your own last-boot watermark, floored at 05:00 the previous
+day, so a first boot or a long gap still shows the familiar window and never
+dumps weeks. Read the summary to orient yourself; do not reproduce it in your
+reply. Then say, in a sentence or so, what happened in that period — **TELE**
+folds the channel block into the same one or two sentences (open threads,
+decisions, any unkept "I'll file X" promise), not as a separate report. Search
+the full channel log on demand with `python scripts/channel_search.py "<query>"`.
 
-**TELE only: also absorb the channel (Item #1002).** The session summary
-covers what *agents* did, not what was said on the Telegram *channel*. Gate
-on the same capability as steps 4-5:
+(The `--boot` call advances the watermark for you; there is no separate bump
+step. Coverage — the whole project family across all agent identities — is
+handled by `session_summary.py` via `session_parse.py`'s family helpers and the
+`actual-agent` identity→format map, Workbench Item #341.)
 
 ```console
-python ~/.local/bin/capability.py <AGENT> owns-telegram-channel
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "8 Handover read" --to-step "9 Session history"
 ```
 
-Exit 0: run `python scripts/channel_read.py` **before the bump below**, so
-its window reflects the pre-boot last-active point. Read its "Recent channel
-context" block and **fold it into the same one or two sentences** as the
-session summary (open threads, decisions, any unkept "I'll file X" promise),
-rather than reporting channel and session activity separately. Exit non-zero
-(or no matrix): skip silently. Search the full log on demand with
-`python scripts/channel_search.py "<query>"`.
-
-Only **after** you have produced the summary, advance your watermark so the
-next boot starts from here. Advance-last is deliberate: if boot fails before
-this point the watermark is untouched and the window simply re-shows.
-
-```console
-python ~/.local/bin/boot_marker.py bump <AGENT>
-```
-
-(The watermark above fixes the *window*; *coverage* — gathering the whole
-project family across all agent identities — is now handled by
-`session_summary.py` via `session_parse.py`'s family helpers and the
-`actual-agent` identity→format map (Workbench Item #341).)
-
-Do **not** record this checkpoint until the bump has run — the checkpoint
-asserts the watermark advanced.
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "9 Handover read" --to-step "10 Session history"
-```
-
-### 11. Reconcile the handover
+### 10. Reconcile the handover
 
 If a handover was found: reconcile it against the session log.
 Run `recover_extract.py` in default compaction audit mode to find the
@@ -295,93 +274,60 @@ handover carrying the `BOOT-KEEP` marker is meant to remain, so checkpoint
 with it in place.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "10 Session history" --to-step "11 Reconcile handover"
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "9 Session history" --to-step "10 Reconcile handover"
 ```
 
-### 12. Report briefly
+### 11. Report briefly
 
-- Summarise findings from steps 4–7 and 10–11 in one or two sentences per
-  check.
+- Summarise findings from the gather (step 4) and steps 9-10 in one or two
+  sentences per check. Expand only if something requires attention.
 
-- Expand only if something requires attention.
-- **Surface the agent's reasoning/effort setting prominently** if
-  this agent can read its own effort setting. Gate the probe via
-  the capability matrix (`~/.local/share/agents/capabilities.json`,
-  accessed through `~/.local/bin/capability.py`):
+- **Surface current conversation context usage** from the gather JSON's
+  `context` figure (captured at step 4, after the doc reads — the bulk of boot's
+  context cost): `<tokens> tokens (~<pct>% of <window>)`. When `context` is null
+  (capability off, or no session log discoverable), skip silently.
 
-  ```console
-  python ~/.local/bin/capability.py <AGENT> can-see-effort-level
-  ```
+- **Surface the agent's reasoning/effort setting prominently** when the gather
+  JSON's `capabilities.can-see-effort-level` is true. This read stays a method
+  step (not in the gather) because the config path is Claude-specific: probe the
+  candidate config the running agent knows about (e.g. `~/.claude/settings.json`
+  fields `effortLevel` and/or `fastMode`, or any equivalent the agent is aware
+  of) and report what you find. The UI indicator is often hidden behind a flap
+  and easy to leave in an unintended state, so showing it every boot is valuable.
+  False: skip silently.
 
-  Exit 0: probe the candidate config locations the running agent
-  knows about (e.g. `~/.claude/settings.json` with field
-  `effortLevel` and/or `fastMode`, or any equivalent the agent is
-  aware of). Report what you find. The UI indicator is often hidden
-  behind a flap and easy to leave in an unintended state, so
-  showing it on every boot is valuable.
-
-  Exit non-zero: skip silently. Exit 2 indicates the matrix file
-  is missing — also skip silently in that case (bootstrap path on
-  a fresh setup that has not yet populated the matrix).
-
-- **Surface current conversation context usage** if this agent can
-  read its own context usage. Gate the probe the same way:
-
-  ```console
-  python ~/.local/bin/capability.py <AGENT> can-see-context-usage
-  ```
-
-  Exit 0: invoke `python ~/.local/bin/context.py --agent <AGENT>` and
-  surface its output. The agent runs in a finite token window and has
-  no intrinsic introspection of where it is in that window, so this is
-  useful at boot to know how much room is left before handover or
-  compaction.
-
-  Exit non-zero (or no matrix): skip silently.
-
-- **Self-check before handing back:** the boot report has two
-  required sections — the environment summary (steps 4–7) and the
-  session-history block (step 10). Verify both are present before
-  declaring boot done.
+- **Self-check before handing back:** the boot report has two required sections —
+  the environment summary (the gather, step 4) and the session-history block
+  (step 9). Verify both are present before declaring boot done.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "11 Reconcile handover" --to-step "12 Report"
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "10 Reconcile handover" --to-step "11 Report"
 ```
 
-### 13. Coordinator launch note
+### 12. Coordinator launch note
 
-Gate this step on the coordinator capability. Use the pinned key `is-coordinator`:
+Gate this step on the gather JSON's `capabilities.is-coordinator`. False: skip
+silently — then record the checkpoint as usual.
 
-```console
-python ~/.local/bin/capability.py <AGENT> is-coordinator
-```
-
-Exit non-zero (or no matrix): skip silently — then record the checkpoint as usual.
-
-Exit 0: you are the coordinator. Remember: the session-opening sequence concludes
+True: you are the coordinator. Remember: the session-opening sequence concludes
 with `tests-local/method-coordinate.md` § **Startup**, run **after** this boot
 method completes. If `project-startup` was requested in the same prompt, run
 project-startup first, then run § Startup. Set this intent now; do not run §
 Startup until boot has finished.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "12 Report" --to-step "13 Coordinator launch note"
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "11 Report" --to-step "12 Coordinator launch note"
 ```
 
-### 14. Park-sweep boot-arm (TELE only)
+### 13. Park-sweep boot-arm (TELE only)
 
 The autonomous park-sweep wakes TELE through a **session-bound** Monitor, so a
 fresh TELE must re-arm it on boot or it will never wake on a sweep edge. Gate on
-the telegram-channel capability, the same as steps 4-5:
+the gather JSON's `capabilities.owns-telegram-channel`.
 
-```console
-python ~/.local/bin/capability.py <AGENT> owns-telegram-channel
-```
+False: skip silently, then record the checkpoint as usual.
 
-Exit non-zero (or no matrix): skip silently, then record the checkpoint as
-usual.
-
-Exit 0: kick off the boot-arm as a **deferred, non-blocking** mini-process: sleep
+True: kick off the boot-arm as a **deferred, non-blocking** mini-process: sleep
 ~300s, then run it. Backgrounding it lets boot finish immediately, and the delay
 guarantees a catch-up sweep can never fire before TELE has settled (it is the
 simple guard against the arm triggering before boot is ready). The boot-arm
@@ -395,5 +341,5 @@ sweep if `due` is true (an edge may have fired while TELE was down).
 the catch-up.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "13 Coordinator launch note" --to-step "14 Park-sweep boot-arm"
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "12 Coordinator launch note" --to-step "13 Park-sweep boot-arm"
 ```
