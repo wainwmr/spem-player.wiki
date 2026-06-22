@@ -115,12 +115,14 @@ reachability.
 
 ### Step 6: Classify if no match
 
-If no existing tracker captures the finding, classify on the spot using the
-5-bucket taxonomy from `method-bug-hunt-4-classify.md`.
+If no existing tracker captures the finding, classify on the spot per
+`tests-local/what-is-a-bug.md`. The on-the-spot working outcomes are
+**Bug / Tooling bug / Refactor / False positive / Defer**, which resolve into
+the six terminal buckets.
 
 **Guard trace for input-validation and invariant findings.** If the finding is
 about a missing input check, an assumed invariant, or a value that looks unsafe
-in isolation, trace the value to its consumer before choosing a bucket. A finding
+in isolation, trace the value to its consumer before choosing a working outcome. A finding
 is not a defect if an existing guard already defends the value: a runtime
 consumer that validates or handles the input, a TypeScript type that prevents
 the bad value from reaching the consumer, or a test that pins the accepted
