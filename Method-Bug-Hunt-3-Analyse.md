@@ -77,17 +77,23 @@ incident that closes the loop):
 
 - **W01** `new URL(process.argv[1], ...)` main-module check broken on Windows
   drive letters.
+
 - **W02** module-level `import ... from "virtual:*"` outside mocks — virtual
   modules leak into runtime code.
+
 - **W03** `exec`/`spawn` of an extensionless executable path — PATHEXT skips it
   on Windows.
+
 - **W04** `fileURLToPath` or `file://` strings without drive-letter handling.
 - **W05** strict `mtime` comparisons used as cache/test gates — NTFS timing
   spread causes flakes.
+
 - **W06** recursive deletes that may follow junctions or symlinks out of the
   tree.
+
 - **W08** package-runner builtin collisions — script names like `ci` that
   shadow runner commands (`pnpm ci`).
+
 - **W09** renamed guarded directories (`node_modules.something`) that escape
   name-anchored ignore/exclude/watcher rules.
 
@@ -111,6 +117,7 @@ The sub-page was loaded in `1 start`.
 - What cross-file interactions exist?
 - For group targets: read the architecture sub-page section for this group
   type to determine what cross-file consistency checks apply.
+
 - If the sub-page is missing or a stub: fall back to Architecture.md table
   notes. Flag the gap to the user — it is a signal to write the sub-page.
 
@@ -173,19 +180,22 @@ vectors come from unmapped markers and uncovered branches.
 
 Force extremes: null, empty, maximum, concurrent calls.
 
-**Probe conventions:**
+#### Probe conventions
 
 - Use `.cjs` extension for all probe scripts. The project has
   `"type": "module"` in `package.json`; `.js` files are treated as ESM
   and `require()` is unavailable. See `probes/README.md`.
+
 - Copy the appropriate template from `tests-local/`
   (`probe-template-logic.cjs` or `probe-template-jsdom.cjs`) and rename to
   `probes/probe-<vector>.cjs`.
+
 - Use jsdom where DOM is needed; note jsdom limitations inline
 - **Run jsdom probes for `packages/pwa` targets with the right `NODE_PATH`.**
   `jsdom` lives under `packages/pwa/node_modules`, not the project root. From the
   repo root run `NODE_PATH=packages/pwa/node_modules node probes/probe-<vector>.cjs`;
   alternatively run the probe from inside `packages/pwa` so `require("jsdom")` resolves.
+
 - Quantify memory findings (before/after counts, not just "leaks")
 - Clean up DOM state between probes
 - One assertion per probe; do not bundle multiple vectors
@@ -235,8 +245,8 @@ The four lenses:
 - **Simplify (Q6 — count the reduction).** Fowler's code-smell catalogue is the
   playbook (duplication, long method, large class, primitive obsession,
   switch-on-type, feature envy, data clumps). Run `knip`
-  (`pnpm run check:unused`) for dead code / unused exports / unused deps, and
-  `dependency-cruiser` (`pnpm run check:deps`) for coupling. Apply the rule of
+  (`pnpm --filter @spem/pwa run check:unused`) for dead code / unused exports / unused deps, and
+  `dependency-cruiser` (`pnpm --filter @spem/pwa run check:deps`) for coupling. Apply the rule of
   three for duplication: copy-paste the same logic three times before extracting
   a shared helper. Evidence: a countable drop — "extract the bar-lookup into one
   helper, removing 4 call sites and 18 lines"; "remove 3 unused exports (knip)".
@@ -272,9 +282,11 @@ Three questions:
 - **Should this exist?** Does this module, abstraction, or file earn its place,
   or could it be removed, inlined, or merged? (Redundant structure at the design
   level, not dead lines.)
+
 - **Better shape?** Is this the right decomposition — right boundaries, right
   responsibilities? Should several things be one, or one be several?
   (Re-architecture.)
+
 - **Strengthen via build-vs-reuse?** At the subsystem level, should a homegrown
   reimplementation be replaced by a well-chosen library, or a heavyweight
   dependency by a small bespoke piece? (The Reuse lens, zoomed out from a

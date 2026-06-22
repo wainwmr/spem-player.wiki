@@ -127,12 +127,15 @@ A complete brief carries, in order:
 1. **Mission** in one line.
 2. **Anchor** — a single worked example, fixed end to end, showing the shape
    every other case follows.
+
 3. **Map** — old-to-new translation, what is in scope, what is explicitly out,
    and what is already done so it is not redone. The map is load-bearing; its
    absence is the usual cause of a sweep that drifts.
+
 4. **Concrete commands**, not prose — exact greps, filters, runnable checks.
 5. **Disposition fork** — a decision test with every verdict pre-wired to an
    action (see Dispose, don't assess).
+
 6. **Method gates** that apply and the **hand-back shape** expected.
 
 The author of a brief is blind to its own gaps. The executor reading it cold is
@@ -845,15 +848,19 @@ coordinator's index to them, plus the few that are coordinator-specific. See
   (`spem-sauron`) and claims the workspace lock as itself, queuing against a
   live CLAUDE rather than evicting it. (The former COORD lock-identity hack is
   retired, #430.) See § Locking Mechanism and § Ecosystems.
+
 - **Dispatch ledger** — `temp/dispatches.md`: the per-session log of hermetic
   prompts issued to agents, H2 blocks with the newest at the bottom, one agent
   per dispatch. The coordinator writes a dispatch and relays it; the human
   copies it to the chosen agent.
+
 - **Peer read instruments** — `recover_extract.py` (tail a peer's session),
   `handback.py` (a peer's full last hand-back, uncapped) and `context.py` (a
   peer's context headroom). See § Session continuity.
+
 - **Context telemetry** — `agent_context_poll.py` ("Matt") snapshots every
   agent's context headroom for the coordinator. See § Session continuity.
+
 - **bughunt_check.py** (in progress) — an on-demand digest of Kimi/Zimi
   bug-hunt outputs the coordinator has not yet triaged, with a last-checked
   state file so several completed hunts can be processed in one pass without
@@ -1305,6 +1312,7 @@ call. The dividing rule (settled in #637):
   Workbench items, sub-issue summaries, and PR review state. `perseus.prs()`
   reads `repository.pullRequests`, so its normalised shape carries
   `reviewDecision` and `updatedAt`, which REST `/pulls` does not expose.
+
 - **REST** for plain resource lists: issue bodies (`issue()` / `issues()`) and
   PR touched-paths (`pr_files()`).
 
@@ -1313,6 +1321,7 @@ one reflexively):
 
 - Single-PR review / comment detail (`gh pr view <n> --json reviews,comments`):
   one call beats a perseus-plus-gh round-trip.
+
 - Issue comments.
 - Arbitrary `--search` date filters (`gh pr/issue list --search "updated:>DATE"`):
   perseus has no server-side search passthrough, and replicating it client-side
@@ -1520,7 +1529,9 @@ queue is full. While usage is throttled the sweep unparks only `high` candidates
 when the throttle clears, Argus bumps the sweep-trigger on the throttle->OFF edge
 (a non-merge wake) so TELE resumes the parked Low work; without it, Low parked
 under a throttle with no `high` in Review would never be woken (Item #646 [C]).
-**Manual**
+
+##### Manual
+
 otherwise (and the default when the sweep is off): Mark
 merging PRs in the Review queue is a **cue**, not a trigger: project-startup's
 `boot-data` gather reports new merges to main since the agent was last here,
@@ -1551,8 +1562,10 @@ UTC, covering the Monday 09:00 fire plus lag). Three guards consult it:
 
 - **Argus** (`sweep_detect.py`) forces `due=false` in-window, so there is no
   unpark and no Monitor wake.
+
 - **`publish`** reads `effective_review_limit()` (0 in-window) for its work-mode
   WIP check, so new work parks; `None` still means no limit (distinct from 0).
+
 - **`board_maintenance.py`** refuses (exit 0) in-window, so it cannot re-scrape
   Mark's column pill or churn the baseline mid-window.
 
@@ -1600,6 +1613,7 @@ Two deliberate design choices shape it:
   work is a skip-signal, not an all-clear. `method-audit.md` is the
   opportunistic consumer: it grades a run's PCDs against what it independently
   finds, which is what keeps the self-report honest rather than ritual.
+
 - **Bounded by intent.** Scope is held at the seven; session-level reflection
   stays in `review-session-errors`; a calibration bar is deliberately omitted
   unless agents miscalibrate (flagging everything, or nothing) — added then, not
@@ -1674,9 +1688,9 @@ The bug hunt method has seven submethods which run sequentially:
 - **Analyse (v3)** — the main investigation. Reads the file end to end, uses
   the architecture sub-page to identify invariants and fragile areas, then:
 
-  - Improvement-lens sweep (Performance, Simplify, Maintainability, Reuse) with
-    evidence gathered at hunt time, and a `has-vera`-gated toolkit-reviewer step
-    when available.
+  - Improvement-lens sweep (Performance, Simplify, Maintainability, Reuse) plus
+    the design lens, with evidence gathered at hunt time, and a `has-vera`-gated
+    toolkit-reviewer step when available.
 
   - Manual static analysis: boundary conditions, off-by-one, type confusion,
     range errors, error-handling patterns, and comment-density heuristics.
@@ -1704,9 +1718,10 @@ The bug hunt method has seven submethods which run sequentially:
   via `method-investigate.md`, which resolves each into one of those terminal buckets.
 
 - **Report** — writes or updates the per-file refactor report in `wiki/`.
-- **Tidy** — updates `bughunt-list.json` (`last_run`, clears `status`, pushes
-  to bottom at `max + 1`), writes `bughunt-stats.json`, assesses context
-  temperature and recommends up to three next targets.
+- **Tidy** — updates `bughunt-list.json` (`last_run`, clears `status`,
+  normalises priorities to contiguous 1..N via `op.py bughunt done <target>`),
+  writes `bughunt-stats.json`, assesses context temperature and recommends up
+  to three next targets.
 
 #### `wiki/Architecture.md`
 
@@ -1720,7 +1735,7 @@ The bug hunt method has seven submethods which run sequentially:
 
 - Array of targets with `target`, `priority`, `reason`, `status`, `last_run`, `treatment`.
 - `status` is set to `"running: <agent>"` during a hunt, cleared at tidy.
-- `priority` is an integer; lower = more urgent. Assigned at tidy time as `max(priority) + 1` (pushes completed hunts to the bottom).
+- `priority` is an integer; lower = more urgent. The `op.py bughunt done <target>` gadget re-sorts completed targets and assigns contiguous priorities 1..N.
 - `last_run` is the date of the most recent completed hunt.
 - `treatment` is `per-file`, `group-*`, or `N/A`. Set when the entry is created or updated.
 
@@ -1833,7 +1848,7 @@ Reranking is normally performed by LLM reasoning (see `method-bughunt-rerank.md`
 6. Preserves active hunts (non-empty `status`) at their current priority.
 7. Writes the list back.
 
-The tidy step (`method-bug-hunt-7-tidy.md`) still pushes completed hunts to the bottom by setting priority to `max + 1`. The next startup rerank will properly reintegrate them into the sorted list.
+The tidy step (`method-bug-hunt-7-tidy.md`) marks the target done via `op.py bughunt done <target>`, which re-sorts and assigns contiguous priorities 1..N. The next startup rerank will properly reintegrate it into the sorted list.
 
 ---
 
@@ -2109,6 +2124,7 @@ linked section.
 
 - **What:** the coordinator's daemon sampling every agent's context headroom
   (see § Session continuity).
+
 - **On:** the coordinator launches it as a background task (`--interval N`).
 - **Off / lifecycle:** no clean stop command; find it by command line (it writes
   no pid file) and kill it. It runs as a
@@ -2122,6 +2138,7 @@ linked section.
 
 - **What:** the status-bar quota display polling `usage_limits.py` (see § Usage
   monitoring).
+
 - **On / off:** VS Code extension enable/disable; `spemUsage.*` settings.
 - **Lifecycle:** activates `onStartupFinished`, dies with the window. Read-only,
   no shared state.
@@ -2130,9 +2147,11 @@ linked section.
 
 - **What:** the always-on agent owning the Telegram channel, run by a restart
   supervisor (see § Telegram channel).
+
 - **On:** run `start-tele.ps1` (or its Startup-folder shortcut).
 - **Off:** `/exit` inside TELE, or create `~/.tele-stop` and let it exit; either
   stops the supervisor. A crash auto-restarts after 3s.
+
 - **Auto-boot on restart:** each (re)start seeds the boot prompt as the
   session's first turn (the `-- "Welcome back. Load method-boot ..."`
   argument on the `claude.exe` launch), so an unattended restart (a crash, or
@@ -2140,6 +2159,7 @@ linked section.
   idle until a message arrives. The supervisor is a separate `pwsh` process
   that survives the kill and relaunches; a clean `/exit` or `~/.tele-stop`
   stops it instead.
+
 - **Lifecycle:** `~/.tele-stop` is the deliberate full stop. A `/loop` TELE runs
   is session-bound and does **not** survive a restart.
 
@@ -2172,6 +2192,7 @@ pause, and the "flag on but no Monitor" split-state cannot occur).
   branches whose `conflict` has resolved and auto-clears their machine-set
   `conflict` label); the full `rebase-parked` method keeps the judgment work (conflict
   resolution, squashing, fork push).
+
 - **Scripted publish (clean-case fast path):** `scripts/sweep_publish.py` is
   the publish half (parallel to the freshening half above), built to replace
   the manual `publish` in step (b). A pure `assess_candidate` decides
@@ -2183,6 +2204,7 @@ pause, and the "flag on but no Monitor" split-state cannot occur).
   `origin/main`. It defaults to `--dry-run`; `--execute` is gated and
   live-tested on a real sweep before wiring into the Monitor wake, so the sweep
   still calls the manual `publish` until then (Item #1004).
+
 - **On / off:** the single switch is the presence of `~/.tele-sweep-on`
   (fail-safe off). The wrapper runs the detector only if it exists; TELE's
   always-on Monitor stays alive but its wakes stop acting when it is removed;
@@ -2192,9 +2214,11 @@ pause, and the "flag on but no Monitor" split-state cannot occur).
   unpark that clears the **last** parked ticket, so it is on exactly while parked
   work exists. A `stop!`-held or `conflict`-flagged parked ticket still counts as
   parked, so it stays on for those. Manual `touch`/`rm` is the override.
+
 - **Suppression window:** Argus self-suppresses during the weekly
   pre-dependabot window (`~/.tele-suppress-off` overrides). See § PR parking
   lifecycle -> Pre-dependabot suppression window.
+
 - **Lifecycle:** the sentinel persists across restarts, and TELE's boot-arm
   re-arms the always-on Monitor UNCONDITIONALLY (running a catch-up rebase+sweep if
   the flag is on) on every boot (#562), so no manual re-arming is needed. The

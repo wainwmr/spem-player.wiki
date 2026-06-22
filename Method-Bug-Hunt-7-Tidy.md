@@ -108,7 +108,6 @@ a. Open `wiki/refactor-<target>.md`. Locate the `## Summary` block
    - Tech Debt: N
    - Investigations: N
    - False Positives: N
-   - Dispositions: open N, fixed N, accepted N, resolved N
    - Bugs filed: N
    - Audited: YYYY-MM-DD
    ```
