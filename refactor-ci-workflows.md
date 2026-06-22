@@ -1,14 +1,14 @@
 # Refactor Report: CI/CD Workflows
 
 - **Generated:** 2026-06-08 13:09 UTC
-- **Updated:** 2026-06-17
+- **Updated:** 2026-06-22
 - **Commit:** f72f115
 - **Scope:** `.github/workflows/*.yml`, `.github/dependabot.yml`, `.github/scripts/*.mjs`
 
 ## Summary
 
 - Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 3
+- Tech Debt: 6
 - Investigations: 0
 - False Positives: 1
 - Known / Yeah-We-Know: 0
@@ -100,6 +100,36 @@ The script hardcodes `limit: 2000` for GitHub Actions minutes. If the plan chang
 **Recommended fix:** query the repository or billing API to discover the current limit, or at minimum document the hardcoded assumption and validate it periodically.
 
 **BT-v2 classification:** Tech Debt, ticketable under Q7 (Maintenance): a configuration drift that silently breaks the monitor's core calculation.
+
+### 7. Stale `github-actions` block comment in `dependabot.yml`
+
+**Location:** `.github/dependabot.yml`, the `github-actions` block comment.
+
+The comment `# Keep GitHub Actions up to date (if you add workflows later)` is stale: seven workflows already exist, so the parenthetical describes a hypothetical future that is the present. A maintainer could read the block as speculative/unused and wrongly deprioritise or remove it; the [#641](https://github.com/wainwmr/spem-player/issues/641) move from monthly to weekly only sharpens the mismatch.
+
+**Recommended fix:** reword, e.g. `# Keep GitHub Actions used by our workflows up to date`. Rides along with the next `dependabot.yml` touch.
+
+**BT-v2 classification:** Tech Debt, **RR-only**. Q7 (Maintenance: replacing a misleading comment with a clear one), but a one-line reword in tooling config — area-weighted weak, below the standalone-ticket bar (cf. item 4). Surfaced by the #641 Vera gate (comment-analyzer); deliberately not folded into #641 to keep the XS schedule change clean.
+
+### 8. `github-actions` block omits `target-branch` (asymmetry with the npm block)
+
+**Location:** `.github/dependabot.yml`, the `github-actions` block.
+
+The npm block sets `target-branch: "main"`; the `github-actions` block omits it. Dependabot defaults to the repository default branch (`main`), so it is functionally correct, but the two blocks are asymmetric and `doc/CI.md`'s "targeting `main`" rests on the default rather than an explicit key.
+
+**Recommended fix:** add `target-branch: "main"` to the `github-actions` block for symmetry, or accept the default and drop the doc's "targeting `main`" phrase. Rides along with the next `dependabot.yml` touch.
+
+**BT-v2 classification:** Tech Debt, **RR-only**. Q7 (Maintenance: explicitness/symmetry), trivial + tooling-weighted — below the standalone-ticket bar. Surfaced by the #641 Vera gate (code-reviewer).
+
+### 9. No YAML-lint / actionlint guard for `.github` config
+
+**Location:** group-level (`.github/workflows/*.yml`, `.github/dependabot.yml`).
+
+Nothing in CI lints or schema-validates the `.github` YAML. A malformed workflow or dependabot config relies on GitHub's server-side validation (surfaced on the repo's Dependency-graph tab or a failing config check), with no local or PR-time signal.
+
+**Recommended fix:** a single `yamllint`/`actionlint` job would cover every workflow and the dependabot config at once — better value than a per-file check. Defence-in-depth, not a current defect.
+
+**BT-v2 classification:** Tech Debt, **RR-only**. Q7 (Maintenance: a guard making the config robust), but no current waste (Q5 fails) and GitHub already validates server-side; area-weighted weak. A future call on whether the defence-in-depth earns a standalone tooling ticket. Surfaced by the #641 Vera gate (pr-test-analyzer).
 
 ## Investigations
 
