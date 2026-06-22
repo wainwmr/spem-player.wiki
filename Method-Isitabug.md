@@ -41,13 +41,19 @@ If no rr exists:
 - **Bug-hunt scope** (`bughunt-list.json`) → recommend running `bug-hunt <target>`
   first; defer this call.
 
-- **Repo-tracked but outside bug-hunt scope** → this is a canonical gap. Create
-  the rr using the appropriate template (per-file or group). Check
-  `wiki/Architecture.md` for an architecture page mapping; if none exists,
-  create the mapping and, where warranted, extend the architecture page using
-  `method-sub-update-architecture.md`. This is the canonical-home obligation:
-  every repo-tracked finding must have both an architecture page (intent) and
-  a refactor report (reality). Once created, re-enter step 2.
+- **Repo-tracked but genuinely cross-cutting (no single file or group fits)**
+  → route to `wiki/refactor-cross-cutting.md`. Use this safety-valve only
+  when a per-file or group report is not meaningful; create the proper RR as
+  the default.
+
+- **Repo-tracked but outside bug-hunt scope, with a clear file or group** →
+  this is a canonical gap. Create the rr using the appropriate template
+  (per-file or group). Check `wiki/Architecture.md` for an architecture page
+  mapping; if none exists, create the mapping and, where warranted, extend the
+  architecture page using `method-sub-update-architecture.md`. This is the
+  canonical-home obligation: every repo-tracked finding must have both an
+  architecture page (intent) and a refactor report (reality). Once created,
+  re-enter step 2.
 
 - **Generated files, binary content, local-only directories** → rr-lookup is a
   no-op; proceed to step 2.

@@ -154,11 +154,11 @@ passes the cycle took, and whether a final re-run was skipped (and why).]
 > [Vera's finding, verbatim or close-paraphrased, quoted]
 
 **Bob's triage:** [verdict in one sentence — real defect / defensive nit /
-pre-existing / not applicable, plus address now / defer (destination) /
-reject (one-line defence)]
+pre-existing / false positive / post-merge doc-staleness, plus fix here /
+not fix here (bucket: RR-TD / ticket / YeahWeKnow / False positive)]
 
-**Resolution:** [final state — addressed (commit hash) / deferred to Item
-#NNN / rejected (reason)]
+**Resolution:** [final state — addressed (commit hash) / bucket outcome with
+pointer (RR item, ticket #NNN, WB post-merge doc item, or FP note)]
 ```
 
 Severity values: critical, important, suggestion. Only critical and
@@ -316,26 +316,51 @@ For each finding with status `open`, one at a time, labelled NNN-NN:
      agent failure mode; name it explicitly when it would otherwise
      happen.
 
-   Bob's verdict per finding: real defect | defensive nit | pre-existing |
-   not applicable. Plus: address now | defer (with destination — a
-   Workbench item or a refactor report) | reject (with one-line defence).
+   Bob's verdict per finding:
 
-3. Decide based on Bob's verdict.
+   - **Real defect, fix here** — a bug or tooling bug worth fixing in this
+     PR.
+   - **Real defect, not fix here** — real, but out of scope or too large
+     for this PR; route to its terminal bucket via `isitabug`.
+   - **Defensive nit** — class-of-bug worry with no current manifestation;
+     route via `isitabug`.
+   - **Pre-existing** — failure mode this diff exposed but did not introduce;
+     route via `isitabug`.
+   - **False positive** — not a problem on closer inspection. The old
+     `reject` verdict is narrowed to this case only, and it still routes via
+     `isitabug` to an RR note so the finding is not re-flagged.
+   - **Post-merge doc-staleness** — this diff makes repo docs or archidocs
+     stale; do not fix the doc here, queue the publish step-5 post-merge doc
+     item.
 
-   - **Reject** — record Bob's defence in the Resolution. Skip
-     `isitabug`.
+3. Route every finding to a terminal bucket and outcome.
 
-   - **Address now or defer** — branch by target scope:
-     - **Repo-tracked** (`src/`, `build/`, `.github/`, `doc/`,
-       `package.json`, etc.) → call `isitabug`.
-     - **Local-only** (`scripts/`, `tests-local/`, `AGENTS-LOCAL.md`,
-       `ARCH.md`, etc.) → call `fixnow`
-       (`tests-local/method-fixnow.md`).
+   **Bucket-complete rule:** no finding leaves step 4 without both a
+   `Bob's triage` verdict and a `Resolution` outcome line pointing to the
+   bucket.
 
-     Record the outcome line as the finding's Resolution.
+   - **Fix here** — for repo-tracked findings, call `isitabug` first so the
+     RR/ticket state is consistent; for local-only findings, call `fixnow`.
+     Then proceed to step 5 (RGR). Record the outcome line as the finding's
+     Resolution.
 
-     **Coverage gap this diff introduced (address now, always RGR).** If
-     Bob said **address now** and the finding is a missing or removed test
+   - **Not fix here** — call `isitabug`. Record the outcome line as the
+     finding's Resolution. The outcome determines the terminal bucket:
+     - `modify-rr`, `nothing-matched`, `update-doc` → RR-TD recorded in
+       the refactor report.
+     - `new-ticket` → Bug / Tooling bug / Ticketable-TD filed as a board
+       ticket.
+     - `yeahweknow` → recorded in the RR `## Known / Yeah-We-Know`
+       section.
+     - `false-positive` → RR note so it is not re-flagged.
+
+   - **Post-merge doc-staleness** — find or create the publish step-5
+     Workbench item "Post-merge: update docs for #NNN" and record the
+     intended update. The Resolution line names the Workbench item. Do not
+     edit the wiki here; archidocs update post-merge.
+
+     **Coverage gap this diff introduced (fix here, always RGR).** If
+     Bob said **fix here** and the finding is a missing or removed test
      for behaviour this diff changed or added, proceed to step 5 (RGR) and
      write the test in-gate, whatever `isitabug` returned, overriding the
      skip rule below. A missing test classifies as `modify-rr` (no
@@ -350,11 +375,11 @@ For each finding with status `open`, one at a time, labelled NNN-NN:
      `modify-rr`, `update-doc`, `file-meta`, or `defer` — skip step 5
      (RGR).
 
-     If Bob said **address now** and the outcome is `new-ticket` or
+     If Bob said **fix here** and the outcome is `new-ticket` or
      `fix-now` — file or fix as appropriate, then proceed to step 5
      (RGR).
 
-     If Bob said **defer** and the outcome is `new-ticket` or
+     If Bob said **not fix here** and the outcome is `new-ticket` or
      `fix-now` — file or fix as appropriate and skip RGR.
 
 4. Update the finding's **Bob's triage** and **Resolution** lines in
@@ -365,6 +390,12 @@ For each finding with status `open`, one at a time, labelled NNN-NN:
    git add VERA-NNN.md
    git commit -m "chore: update Vera synthesis for #NNN (cycle K)"
    ```
+
+5. **Close-out check.** Before recording the step 4 checkpoint, scan every
+   open finding in `VERA-NNN.md`. Each must carry a `Bob's triage` verdict
+   and a `Resolution` outcome line that names its bucket. If any finding is
+   missing either, route it now; do not advance past step 4 with a drifting
+   finding.
 
 Checkpoint step 4 complete:
 
