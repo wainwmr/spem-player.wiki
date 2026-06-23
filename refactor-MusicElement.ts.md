@@ -1,24 +1,28 @@
-- **Generated:** 2026-06-16 00:59 UTC
-- **Updated:** 2026-06-17
-- **Commit:** 96cfce4
+- **Generated:** 2026-06-24 00:16 UTC
+- **Updated:** 2026-06-24 00:16 UTC
+- **Commit:** 3981fb2
 - **Scope:** packages/pwa/src/ts/MusicElement.ts
-- **Target file hash:** f9f3b27b0aac73cbefd01f1fb1806d45bc8072bc5995e64001c6217585047222
+- **Target file hash:** 00f867646649280bea88edda9bf62ba91ed65135ce8602826ef71c1c4fcd2930
 
 ## Summary
 
 - Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 8
+- Tech Debt: 11
 - Investigations: 0
 - False Positives: 0
 - Known / Yeah-We-Know: 0
-- Bugs filed: 0
-- Audited: 2026-06-17
+- Bugs filed: TBD
+- Tech debt filed: TBD
+- Audited: 2026-06-24
 - BT-v2 reclassified: 2026-06-17
+- BT-v3 (2026-06-24): re-hunted post-#673 (event-detail typing). #673 typing verified SOUND (no defect; CustomEvent&lt;MusicEventDetail&gt; is a real dispatch constraint, RecordingIndex construct-don't-cast). Item 8 (var-&gt;const) resolved by #673. Items 1-7 re-confirmed RR (item 1 setBar guard verified true+complete via index.ts both-bounds clamp). +4 new RR-TD (items 9-12) from the type-design + silent-failure reviewers.
 
 ## File-level summary
 
-`packages/pwa/src/ts/MusicElement.ts` (111 lines) is the abstract base class for all
-music-related custom elements. It holds shared state (`recording`, `choir`,
+`packages/pwa/src/ts/MusicElement.ts` (119 lines) is the abstract base class for all
+music-related custom elements. Since #673 (2026-06-19), `fireEvent` dispatches a
+typed `CustomEvent<MusicEventDetail>`, the `recording` field is typed
+`RecordingIndex`, and `setRecording` constructs via `toRecordingIndex`. It holds shared state (`recording`, `choir`,
 `voicePart`, `bar`, `playing`), handles attribute changes via
 `attributeChangedCallback`, and dispatches custom events with position detail.
 
@@ -252,15 +256,49 @@ updated against current subclass state):
 provide `addListener()` / `removeAllListeners()` helpers so subclasses register
 through the base and cleanup is automatic.
 
-### 8. var position should be const
+### 9. Event dispatch and listener type-safety are hand-synced, not compile-linked
 
-**Location:** Line 93.
+**Location:** `common.ts:18-30` (`MusicEventType`) vs `common.ts:54-67` (`HTMLElementEventMap` augmentation); used at `MusicElement.ts:94,102`.
+
+PR #673 typed dispatch via `CustomEvent<MusicEventDetail>` (sound — a real dispatch-side constraint). But dispatch-side safety (`MusicEventType`) and listener-side safety (the `HTMLElementEventMap` augmentation) are two **separately maintained** lists with no compile-time link. Add a 13th event name to `MusicEventType` without the matching map key and dispatch stays typed while every `addEventListener` for that name silently degrades to the base overload (`e: Event`, detail untyped). Latent (the two lists agree today); the listener-side guarantee is only as good as manual upkeep.
+
+**Recommended fix (zero-runtime):** add an exhaustiveness assert so the build fails if a name lacks a map key:
 
 ```typescript
-var position: Position = pos ? pos : { ... };
+type _AssertMapCoversEvents = MusicEventType extends keyof HTMLElementEventMap ? true : never;
 ```
 
-`position` is never reassigned. Use `const`.
+BT-v3 (2026-06-24): RR-only. Q7 in **production** code (not area-weighted-down), names a specific future risk (silent listener-untyping on event-name drift), cheap fix — a defensible standalone ticket, but held RR-only per the worth-the-cost ride-along. Found by the type-design reviewer.
+
+### 10. value-blind typed detail and public mutable fields
+
+**Location:** `MusicElement.ts:17-21` (public fields), `66-101` (setters / `fireEvent` / `Position`).
+
+The now-typed event detail is **shape-honest but value-blind**: `voicePart: PartType` (`"all" | number`), `bar: number`, and `choir: number` are public, mutable, and unconstrained at the type level, so (a) a non-`"all"` non-numeric part string flows through `toNum` to `NaN` (a valid `number`, hence a valid `PartType`); (b) `el.bar = NaN`, `el.voicePart = -1`, `el.recording = 7 as RecordingIndex` bypass every coercion the setters/`toRecordingIndex` enforce. Not reachable as a defect (the live ingress clamps; see item 1 and Investigation A/C), but the typed `Position` detail carries unchecked values.
+
+**Recommended fix:** brand the index types (`PartIndex`, `ChoirIndex`) with constructors mirroring `toRecordingIndex`, and make the state fields `protected`/`#private` so the typed detail carries real value guarantees.
+
+BT-v3 (2026-06-24): RR-only, Q7. Same family as the recurring immutable/readonly-domain-model observation. Held. Found by the type-design reviewer (consolidates its F1/F3/F4).
+
+### 11. attributeChangedCallback parameters typed `string`, platform passes `string | null`
+
+**Location:** `MusicElement.ts:33-38`.
+
+The custom-elements spec passes `null` for `oldValue`/`newValue` on attribute add/remove, but the signature types both as `string`. Not broken now (the `==` guard handles `null`; the setters' `string | number` params accept it), but the type is dishonest — a future `newValue.trim()` would typecheck and throw.
+
+**Recommended fix:** type both params `string | null` and handle `null` explicitly.
+
+BT-v3 (2026-06-24): RR-only, Q7 minor (type-honesty). Found by the type-design reviewer.
+
+### 12. fireEvent `cancelable: true` is inert
+
+**Location:** `MusicElement.ts:102-108`.
+
+Every `music-*` `CustomEvent` is created with `cancelable: true`, but `dispatchEvent`'s return is discarded and no listener anywhere calls `preventDefault()` on a fired music event (verified: the only `preventDefault()` calls in `src/ts` are on DOM Keyboard/Pointer/Touch/Submit events). The flag implies a cancellation contract nothing enforces.
+
+**Recommended fix:** drop `cancelable: true`.
+
+BT-v3 (2026-06-24): RR-only, cosmetic. Found by the silent-failure reviewer.
 
 ## Investigations
 
@@ -333,6 +371,7 @@ Regenerated by `audit-refactor-reports`.
 
 ### Previously tracked
 
+- (resolved 2026-06-24, BT-v3) **Tech Debt 8 — `var position` should be `const`.** Resolved by #673: `fireEvent` now declares `const position` (current line 95). Verified on `main` at commit 3981fb2.
 - **[#177](https://github.com/wainwmr/spem-player/issues/177)** — setBar
   accepts invalid bars 140 and 141. *(Todo, specified)*
 - **[#184](https://github.com/wainwmr/spem-player/issues/184)** — Bar input
