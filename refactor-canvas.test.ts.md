@@ -13,8 +13,8 @@
 - Investigations: 0
 - False Positives: 0
 - Known / Yeah-We-Know: 0
-- Bugs filed: TBD
-- Tech debt filed: TBD
+- Bugs filed: 0
+- Tech debt filed: 0
 - Audited: 2026-06-23
 - BT-v2 reclassified: 2026-06-17
 - Ticketed/merged tech debt: items 10/11/12 were bundled into [#676](https://github.com/wainwmr/spem-player/issues/676) (#484 Maintainable, Tests) — **now MERGED**, the tests exist (canvas.test.ts:1434/1408/1448); item 7 into [#677](https://github.com/wainwmr/spem-player/issues/677) (#484 Performance) — **MERGED** (PR #687). All four resolved.
