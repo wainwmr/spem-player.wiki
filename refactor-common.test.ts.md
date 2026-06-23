@@ -1,22 +1,23 @@
 # Refactor Report — `packages/pwa/src/test/common.test.ts`
 
 - **Generated:** 2026-06-10 14:25 UTC
-- **Updated:** 2026-06-17
-- **Commit:** 73dbee2
+- **Updated:** 2026-06-23 15:42 UTC
+- **Commit:** 3981fb2
 - **Scope:** packages/pwa/src/test/common.test.ts
 - **Target file hash:** c1471d84b4c0b50527654330b7a80b5d2e159deec6400256b7ba0c38cc8487d8
 
-> **Note:** This report supersedes the 2026-06-10 version. The test file content is unchanged since the last audit; only the repository HEAD has moved.
+> **Note:** Re-hunted 2026-06-23 (freshness sweep). The test file is byte-identical to the 2026-06-17 audit (hash unchanged); only the repository HEAD has moved. This pass ran the has-vera reviewer insurance (pr-test-analyzer + silent-failure-hunter + type-design-analyzer) and added four test-quality tech-debt items (4-7) plus minor notes; 0 defects, 0 bugs. The source reviewers' `common.ts` findings all dedup to `refactor-common.ts.md` (already tracked).
 
 ## Summary
 
 - Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 3
+- Tech Debt: 7
 - Investigations: 0
 - False Positives: 0
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-17
+- Tech debt filed: 0
+- Audited: 2026-06-23
 - BT-v2 reclassified: 2026-06-17
 
 ## File-level summary
@@ -97,6 +98,8 @@ The two functions are inverses (up to floating-point error) for interior points,
 
 **Recommended fix:** add a midpoint interpolation test for `getTimeFromBar`, mirroring the `getBarFromTime` test at lines 98-116.
 
+**Sharpened 2026-06-23 (pr-test-analyzer):** the gap is wider than "no midpoint test". The named `getTimeFromBar` point tests (lines 191-206, 237-252) all assert against bars 1/65/140, which coincide with `config.barno` anchor points, so they exercise only the boundary lookup — the `currenttempo` division (`common.ts:268-274`) is never run for a non-anchor bar. A regression dividing by the wrong tempo term passes every existing `getTimeFromBar` test.
+
 **BT-v2 classification:** Tech Debt, RR-only. Qualifies under Q7 (Maintenance) but is small and adjacent to item 1; fold into the same coherent unit if ticketed.
 
 ### 3. `toNum` integer floor is offset by `HDSQTIME`
@@ -114,6 +117,48 @@ A choir input of `0.94` floors to `0`, but `0.95` floors to `1`. The epsilon is 
 **Recommended fix:** add tests for `toNum` at the integer boundary with small values (e.g. `toNum(0.94, true)` and `toNum(0.95, true)`) and document the rationale for applying a tempo-derived epsilon to non-temporal values.
 
 **BT-v2 classification:** Tech Debt, RR-only. The behaviour is intentional and not broken; the improvement is documentation and boundary tests, which is small enough to ride along with adjacent work.
+
+### 4. `colors()` "returns cached value when reload is false" is a vacuous test
+
+**Location:** `packages/pwa/src/test/common.test.ts:268-272`.
+
+The test calls `colors(true)` then `colors(false)` and asserts only `expect(result).toBeTypeOf("object")`. It never checks that the `reload=false` call returned the *cached* value. The assertion stays green even if the cache short-circuit `if (!reload && loadedColors) return loadedColors` (`common.ts:116`) were deleted — the recompute path also returns an object. The whole point of the branch (return the memoised singleton, skip `getComputedStyle`) is unasserted. Production caching is correct; the test simply does not pin it.
+
+**Recommended fix:** assert reference identity — `const a = colors(true); expect(colors(false)).toBe(a)` — so deleting the cache short-circuit fails the test.
+
+**BT-v2 classification:** Tech Debt, RR-only (Q7 Maintenance). Surfaced 2026-06-23 by the has-vera pr-test-analyzer (rated its single highest-value fix) and corroborated by the universal sweep. Test-code maintainability is a weak ticketing argument (#630); fold into a test-hardening pass with items 1-3. A borderline standalone-ticket candidate as part of the broader covered-but-unasserted cluster (cf. #706, #654).
+
+### 5. CSS-present `colors()` test leaves `scoreHighlight` and `choir[1..6]` unasserted
+
+**Location:** `packages/pwa/src/test/common.test.ts:254-266`.
+
+The test sets `--color-score-highlight` and `--color-c1..c8` but asserts only `background`, `highlight`, `choir[0]`, `choir[7]`. The `scoreHighlight` read (`common.ts:126`) and the middle six choir hues are covered-but-unasserted: deleting the `scoreHighlight` field or transposing a `--color-cN` index passes the test.
+
+**Recommended fix:** assert `result.scoreHighlight === "#ffffff"` and `result.choir` deep-equals `[10,20,30,40,50,60,70,80]`.
+
+**BT-v2 classification:** Tech Debt, RR-only (Q7 Maintenance). Surfaced 2026-06-23 by pr-test-analyzer.
+
+### 6. Test order / shared-state fragility (no `beforeEach` reset)
+
+**Location:** `packages/pwa/src/test/common.test.ts` (whole file) + the module singleton `loadedColors` (`common.ts:113`).
+
+No `beforeEach` resets `document.body`'s `--color-*` custom properties or the module-level `loadedColors` cache, both of which persist across `it` blocks. The cache test (item 4) is green partly by ordering accident — it relies on earlier CSS-present tests having populated `loadedColors`, and the fallback tests return without writing the cache (`common.ts:121`). A future re-order could silently change what the cache test observes.
+
+**Recommended fix:** add a `beforeEach` that clears the relevant `--color-*` properties (and resets the cache to a known state) so the tests are order-independent.
+
+**BT-v2 classification:** Tech Debt, RR-only (Q7 Maintenance). Surfaced 2026-06-23 by pr-test-analyzer.
+
+### 7. Minor test-quality notes (low severity)
+
+**Location:** `packages/pwa/src/test/common.test.ts`.
+
+Three low-severity assertion-strength notes from the 2026-06-23 pr-test-analyzer pass, recorded for completeness; each is an acceptable guard today, not a defect:
+
+- `choirHues` range test (274-282) admits a degenerate all-0 / all-360 config — a loose invariant, fine as a sanity guard but it does not pin hue values.
+- Non-finite clamp tests (139-158) cannot distinguish "clamped to first bar" from an accidental literal `return 0`, because `barno[v][0] === 0`; the docstring explicitly disclaims a 0 sentinel (`common.ts:217`).
+- Out-of-range clamp assertions (160-171, 224-235) read the expected value from the same `config` array the production code clamps to — mildly tautological, but acceptable given the data-driven design.
+
+**BT-v2 classification:** Tech Debt, RR-only (Q7 Maintenance). Ride-along only.
 
 ## Investigations
 
