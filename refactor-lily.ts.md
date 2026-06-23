@@ -342,6 +342,10 @@ The `fraction` semantic action divides numerator by denominator (`lily.ts:237-24
 
 The premise of #644 — that `lily.ts` passes an untyped action dictionary to `addOperation`, so a grammar change can silently shift action parameter positions — is false. `lyGrammar` is typed `LilypondGrammar`, so `var s = lyGrammar.createSemantics()` (`lily.ts:167`) is already `LilypondSemantics`, whose `addOperation` takes `LilypondActionDict<T>`; the dictionary is therefore type-checked against the generated grammar. A probe on `main` confirmed it: adding an extra parameter to the 7-child `note` action makes `check:types` fail (TS7006 — the wrong arity breaks contextual typing), while correct arity passes. Arity drift already breaks the build. The proposed change adds no checking (extracting the dict to a typed `const` uses the same contract; narrowing the return type touches only callers of `semantics(...)`), and would not have caught #568 (a received-but-ignored child, not arity drift). #644 closed not_planned 2026-06-19. The only residual is item 1 (`var semantics` -> `const`), which stays as RR-only tech debt.
 
+### F4. Null/undefined-duration freezes bar-position advance (defect-path candidate)
+
+The `if (comp.duration != null)` guard at `lily.ts:350,371` skips the `pos += comp.duration.sfths / barsize` advance for components with a null duration. This is correct for `BarLine`/`Command` (duration `null` by design — they do not advance time). The "freeze" failure mode silent-failure-hunter raised — a `Note` whose `getDuration` falls back to an unset `lastDuration`, yielding `undefined` duration, then stacks subsequent notes at one position — is **unreachable in production**: the only parsed input is the bundled `spem.ly` (no user-supplied LilyPond), and every part's first component carries an explicit duration (`r1`, `g''1`, `g''1.`, …), so `lastDuration` is set before any duration-less note is processed. #170 already throws on *unknown* durations to prevent a silent stall; the *omitted*-duration path is defended by the input. Not a defect. Recorded 2026-06-23 (defect-path insurance triage, VERA).
+
 ## Known / Yeah-We-Know
 
 None identified.
