@@ -11,8 +11,8 @@
 - Investigations: 0
 - False Positives: 2
 - Known / Yeah-We-Know: 0
-- Bugs filed: TBD
-- Tech debt filed: TBD
+- Bugs filed: 0
+- Tech debt filed: 0
 - Audited: 2026-06-24
 - BT-v2 reclassified: 2026-06-22
 - BT-v3 (2026-06-24): re-hunted post-#702 (merge-time `refresh()` + `selectCommand()`). #702 VERIFIED SOUND by the silent-failure + code-simplifier reviewers and an independent trace: `overallStatus` is never null (total function), the write ordering admits no partial write (proven by tests), `mergedPRs = 0` is harmless (`scripts/throttle_gate.py` reads only `summary.overallStatus` plus a date-freshness fail-safe, never `mergedPRs`), and the `refresh()`/`main()` divergence is the right shape (not extractable — divergent error policy). Coverage 93.59% line (`refresh`/`selectCommand` tested). Item 2 partly resolved (`seedBackfillSeries` JSDoc now correct). +4 new RR-TD (items 3-6).
