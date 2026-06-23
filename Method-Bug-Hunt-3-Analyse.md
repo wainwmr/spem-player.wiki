@@ -21,16 +21,20 @@ than inferring them from prose. One record per finding:
 - Claim: what the code does now, or the design observation
 - Circumstance: defect — trigger + reachability (+ user-reproducible: yes/no/only-programmatically); improvement/design — the status-quo cost
 - Qualifier: Q5 | Q6 | Q7 | none | n/a
+- Concerns: ?            # populated by classify (perf/simp/maint or data/security/crash) or `none`
 - Evidence: the concrete observation, and the tool that supports or refutes it
 - Proposed: fix / refactor / design-change shape (if known)
 ```
 
-`Kind`, `Location`, `Claim`, `Qualifier`, and `Evidence` are required and
-machine-checked by `scripts/validate_findings.py` at the analyse->classify seam
-(classify step 1). `Qualifier` is the #484 hook for a not-broken finding (Q5
-Performance / Q6 Simplify / Q7 Maintainability, or `none` if it qualifies under
-none); a defect uses `n/a` (it routes by broken-ness, not #484). Keep the field
-names exactly as above — the validator and classify both key on them.
+`Kind`, `Location`, `Claim`, `Qualifier`, `Evidence`, and `Concerns` are required
+and machine-checked by `scripts/validate_findings.py` at the analyse->classify
+seam (classify step 1). `Qualifier` is the #484 hook for a not-broken finding
+(Q5 Performance / Q6 Simplify / Q7 Maintainability, or `none` if it qualifies
+under none); a defect uses `n/a` (it routes by broken-ness, not #484).
+`Concerns` is the set of board concern labels the finding carries; at analyse
+time write `?` and let classify/ populate it from the qualifier
+(`perf`/`simp`/`maint`) or harm-floor hits (`data`/`security`/`crash`). Keep the field names
+exactly as above — the validator and classify both key on them.
 
 ## Steps
 
@@ -344,6 +348,17 @@ Select the reviewer set by treatment and risk, mirroring the coverage/probe gati
 - **per-file AND risk = high** — run all five reviewers.
 - **per-file AND risk = low/medium** — run `pr-review-toolkit:type-design-analyzer`
   and `pr-review-toolkit:silent-failure-hunter` only.
+
+- **Test-file target — always add `pr-review-toolkit:pr-test-analyzer`**, on top
+  of whatever the risk rule above selects, regardless of risk. For a test file it
+  is the load-bearing lens (test-coverage quality), but the risk calibration is
+  built around the *source* file under test, so a test file routinely lands
+  low/medium, exactly where the cascade would otherwise gate the reviewer out
+  (hand-adding it surfaced the load-bearing findings, 2026-06-23). A test file
+  matches `*.test.ts`, `*.spec.ts`, `*.test.mjs`, or a path under a test directory
+  (`packages/*/test/`, `packages/pwa/e2e/`). At high risk the full five already
+  include it, so this only changes the low/medium case (the default two, plus
+  pr-test-analyzer).
 
 - **group-*/shallow target** — run no reviewers. This skip is the group track per the insurance rule (`method-bug-hunt.md` and `ARCH.md` § Defect-detection insurance): `group-*` targets are recorded as universal-lens-only, so a zero-finding result is not an insured clean. Mark it with the `Toolkit reviewers SKIPPED (group/shallow target)` line below.
 

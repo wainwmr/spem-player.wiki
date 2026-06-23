@@ -29,6 +29,10 @@ The caller supplies, in prose:
 - **Evidence pointer** — Vera report line, static-analysis hit, observation
   during work, scrutinise audit entry, probe output.
 
+- **Concerns** (optional) — comma-separated board concern labels already
+  resolved by the caller (e.g. `perf,maint`). Use these when filing a new board
+  ticket; if omitted, derive them from the harm-floor checks in Step 7.
+
 ## Procedure
 
 ### Step 1: Identify the target's refactor report
@@ -187,9 +191,9 @@ designing the fix**
 Regardless of fix cost, do **not** accept (classify as YeahWeKnow) if the
 defect involves:
 
-- data loss
-- security
-- crash on a common user path
+- data loss  → concern `data`
+- security   → concern `security`
+- crash on a common user path → concern `crash`
 
 A harm-floor defect that looks expensive to fix is escalated to Andrew: file it
 as a Bug or Tooling bug ticket and flag it for Andrew's decision. This
@@ -248,9 +252,11 @@ findings in the same area share a root cause and fix shape. If so, bundle
 them into one ticket. De-duplicate against open tickets and Workbench items
 first.
 
-File via `python scripts/ticket_helper.py "<title>" --type tooling bug --body <body>`.
+File via `python scripts/ticket_helper.py "<title>" --type <bug|tooling bug> --body <body> --concerns <concerns>`.
 Use the `Specification-Template-XS-S` or `Specification-Template-M-L` template.
-For Tooling bug, set `Type=tooling bug` and `Area=Tooling`.
+For Tooling bug, set `Type=tooling bug` and `Area=Tooling`. Omit `--concerns`
+when the concern set is `none`; otherwise use the set passed by the caller or
+derived from the harm-floor hits in Step 7.
 
 Record the ticket as a linked ref `[#NNN](url)` on the finding's Defect entry
 in the rr (`apply_board_status` then annotates it with board status). Commit +

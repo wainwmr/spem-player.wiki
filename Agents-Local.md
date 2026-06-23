@@ -150,6 +150,18 @@ agent, so there is no per-agent subdirectory).
   multi-file set is atomic. Short-hold lock discipline by construction (Item
   #401), not by memory. See `scripts/apply_shared.py`.
 
+- **`op.py sub-issue-link <parent> <child...> [--repo OWNER/NAME]`**: link one or
+  more **existing** issues as native GitHub sub-issues of a parent epic, in batch
+  and idempotently. Exposes `ticket_helper.link_sub_issue` (the db-id lookup plus
+  `sub_issues` POST) so a consolidation sweep stops hand-rolling the `gh api`
+  dance and tripping the "may only have one parent" 422. It lists the parent's
+  current children first, so an already-linked child is skipped; a child the API
+  rejects is reported and skipped without aborting the batch (exit non-zero if any
+  fail). Defaults to the board (`wainwmr/spem-player`); pass
+  `--repo wainwright1000/spem-tools` for Workbench items. The POST is a REST
+  mutation, so hold the workspace lock. Counterpart to `ticket_helper.py --parent`
+  (which creates and links a *new* child). See `scripts/ticket_helper.py`.
+
 - **Tests**: `scripts/test/test_op.py`, `scripts/test/test_boot_data.py`,
   `scripts/test/test_apply_shared.py`.
 
@@ -732,6 +744,11 @@ the family **minimally — no hierarchy**:
 
 - **Create a child** with `ticket_helper.py --parent <epic-NNN>`, which files the
   ticket and links it as a native sub-issue of the epic.
+
+- **Link an existing issue** under a parent with
+  `op.py sub-issue-link <parent> <child...>` (batch, idempotent; `--repo` for
+  Workbench items). Use this for consolidation, where the children already exist;
+  `--parent` is for a child created fresh. See § Scripts.
 
 - **Lifecycle.** An epic parent does not move through `work`/`publish`. It is
   closed once all its children are done (`subIssuesSummary.completed == total`,

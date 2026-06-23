@@ -106,8 +106,10 @@ add is skipped by `method-ticket.md` Step 5, not commented.)
 
 f. If related: note the dependency. Proceed.
 
-g. If new: create ticket via `method-ticket.md` with the classified type —
-`--type bug`, `--type "tooling bug" --area Tooling`, or `--type "tech debt"` for
+g. If new: create ticket via `method-ticket.md` with the classified type and
+the finding's resolved `Concerns` (omit `--concerns` when the value is `none`):
+`--type bug --concerns <concerns>`, `--type "tooling bug" --area Tooling
+--concerns <concerns>`, or `--type "tech debt" --concerns <concerns>` for
 ticketable tech debt (Area = the file's area).
 
 h. Set the wait-state and trust labels as `method-specify.md` step 9 does.

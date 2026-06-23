@@ -1,5 +1,5 @@
 ```text
-ticket <title> [--type bug|tooling bug|feature|tech debt] [--area <area>] [--body <text>|--body-file <path>] [--parent <epic-NNN>]
+ticket <title> [--type bug|tooling bug|feature|tech debt] [--area <area>] [--body <text>|--body-file <path>] [--parent <epic-NNN>] [--concerns <c1,c2,...>]
 ```
 
 Create a new ticket on the Spem Player GitHub Project board.
@@ -128,6 +128,9 @@ Run `scripts/ticket_helper.py` with the approved title and body.
   creation time, **or** if this call is a delegate from a classified finding
   pipeline (e.g. `method-bug-hunt-5-ticket.md`) that has already determined Type
   and Area. Do not infer them in the user-invoked flow.
+- If the delegate supplies a resolved concern set, pass `--concerns <concerns>`;
+  omit it when the set is `none`. Do not add concern labels in the user-invoked
+  flow.
 - Do not pass `--difficulty`. Difficulty is deferred to specification time.
 - The script always sets **Status = Todo**.
 - The script also paints the **`.WS0`** spine label (raw ticket: Todo, not yet

@@ -31,7 +31,7 @@ python scripts/validate_findings.py temp/findings-<AGENT>.md
 ```
 
 Exit 0 means every `### F<N>` record carries a valid `Kind` / `Location` /
-`Claim` / `Qualifier` / `Evidence` (or the findings file has no records, which
+`Claim` / `Qualifier` / `Concerns` / `Evidence` (or the findings file has no records, which
 means the hunt found nothing — a legitimate clean-hunt pass, not a failure; do
 not add a fail-on-empty). On a failure, fix the named record in the findings file
 and re-run; do not triage against a malformed record.
@@ -41,19 +41,32 @@ its fields — `Location` -> target file, `Claim` (plus `Proposed` if present) -
 finding summary, `Evidence` -> evidence pointer. For a cross-cutting design
 finding (`Location: cross-cutting: ...`), use the primary area's representative
 file as the `isitabug` target (its refactor report holds the note), or the group
-report when the finding is genuinely group-level. Then:
+report when the finding is genuinely group-level.
+
+Populate the record's `Concerns` field before triage. At analyse time it is
+written as `?`; classify resolves it:
+
+- `Kind: defect` — read `Claim` and `Circumstance`; set to the harm-floor labels
+  that apply (`data`, `security`, `crash`), or `none` if none apply.
+- `Kind: improvement` or `Kind: design` — map `Qualifier` to its concern:
+  `Q5` -> `perf`, `Q6` -> `simp`, `Q7` -> `maint`, `none` -> `none`.
+
+Write the resolved value back into the finding record so later steps read it.
+Pass the resolved `Concerns` value to `isitabug` alongside the target, summary,
+and evidence pointer. Then:
 
 1. Apply the **sufficiently fishy** bar (`AGENTS-LOCAL.md` § When to call
    `isitabug`). Purely stylistic, renaming, or formatting findings are
    False positives by construction — discard with a one-line note and do
    not call `isitabug`.
 
-2. Call `isitabug` with the finding's target file, summary, and analysis
-   pointer. For findings classified as Bug or Tooling bug, `isitabug` runs the
-   worth-it gate (`method-isitabug.md` Step 7). The gate either keeps the
-   `new-ticket` outcome or, when the fix is not worth it, classifies the
-   finding as YeahWeKnow and records it in the rr's `Known / Yeah-We-Know`
-   section (no `accepted:` tag; see `tests-local/what-is-a-bug.md`).
+2. Call `isitabug` with the finding's target file, summary, analysis pointer,
+   and resolved `Concerns`. For findings classified as Bug or Tooling bug,
+   `isitabug` runs the worth-it gate (`method-isitabug.md` Step 7). The gate
+   either keeps the `new-ticket` outcome (and stamps the concern labels) or,
+   when the fix is not worth it, classifies the finding as YeahWeKnow and
+   records it in the rr's `Known / Yeah-We-Know` section (no `accepted:` tag;
+   see `tests-local/what-is-a-bug.md`).
 
 3. Record the final outcome line (`isitabug(<target>): <outcome> — <pointer>`).
 
