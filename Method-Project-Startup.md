@@ -35,7 +35,7 @@ python scripts/op.py --agent <AGENT> boot-data [--sync] [--update-status] [--rer
 
 Writes `temp/startup-data.json` with data sources:
 `lock_status`, `project_startup_marker`, `workbench`, `mark_activity`,
-`ticket_status`, `branch_tidy`, `bug_hunt_next`,
+`ticket_status`, `branch_tidy`, `bug_hunt_next`, `windows_test_tripwire`,
 `consequences_check`. Each source has `ok` and `error`
 fields; one failure does not abort the others. The gather itself runs
 read-only.
@@ -134,6 +134,32 @@ step is **mutating** (it repaints labels), so treat it like the
 mutate the board, not on a strictly read-only boot. Surface any anomalies in the
 step 5 briefing.
 
+#### Windows test tripwire
+
+Read `windows_test_tripwire` from the artifact. If `fire` is true:
+
+1. Print the self-describing message from `artifact["windows_test_tripwire"]["message"]`.
+2. Run the full Vitest suite on Windows:
+
+   ```console
+   pnpm test
+   ```
+
+   Confirm the repo's actual command if `pnpm test` has changed.
+
+3. Surface each red file as an **ACTION REQUIRED** line in the step 5 briefing,
+   e.g. `ACTION REQUIRED: Windows test tripwire — <file> failed (Item #411).`
+
+4. Update the marker to the current `origin/main` HEAD:
+
+   ```console
+   python scripts/windows_test_tripwire.py --update <current_sha>
+   ```
+
+If `fire` is false, record nothing; the tripwire is silent. It fires only when
+`origin/main` has advanced since the marker in `scripts/.last_windows_test`; a
+quiet week produces no output, a Mark merge fires it once.
+
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method project-startup --step "1 Gather"
 ```
@@ -222,10 +248,12 @@ judgment and context:
 1. **Last project startup** was `<last_run>` (X days ago).
 2. **Lock state.**
 3. **Actions required:** Workbench `pr` and `doc` items;
-   `consequences` if `seen` is behind.
+   `consequences` if `seen` is behind; Windows test tripwire failures if any.
+
 4. **Mark activity:** last seen `<time>` and `<activity>`;
    significant comments since startup; context counts;
    significant reviews.
+
 5. **Board / PR status changes since startup.**
 6. **Branch tidy summary.**
 7. **Workbench fix / deferred / unset items.**

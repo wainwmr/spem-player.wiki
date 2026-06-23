@@ -383,10 +383,10 @@ The startup sequence has two layers: **boot** (cross-project) and **project star
 **Project startup** (`tests-local/method-project-startup.md`):
 
 1. Gather: `python scripts/op.py boot-data` writes
-   `temp/startup-data.json` with nine read-only data sources
+   `temp/startup-data.json` with ten read-only data sources
    (lock_status, project_startup_marker, workbench, mark_activity,
-   ticket_status, branch_tidy, bug_hunt_next, consequences_check,
-   number_boundary). The default gather is read-only;
+   ticket_status, branch_tidy, bug_hunt_next, windows_test_tripwire,
+   consequences_check, number_boundary). The default gather is read-only;
    opt-in flags run mutating pre-steps before it — `--sync`,
    `--update-status` (apply_board_status), `--rerank` — and `--pytest`
    runs both test suites and merges results into the artifact (steps 3
@@ -403,18 +403,40 @@ The startup sequence has two layers: **boot** (cross-project) and **project star
    and fail-open (no daemon; it rides startup), it surfaces a loud line in the
    briefing. See AGENTS-LOCAL § Ticket and item references.
 
-2. Read project documentation (`doc/CONTRIBUTING.md`, `doc/TESTING.md`,
+   Step 1c runs the post-merge Windows test tripwire
+   (`scripts/windows_test_tripwire.py`). CI runs macOS/Linux only; the dev
+   platform is Windows, so platform-divergent defects (drive-letter paths, case
+   sensitivity, line endings) merge green on CI and surface locally days later.
+   The tripwire stores the last-tested `origin/main` SHA in
+   `scripts/.last_windows_test`, compares it to the current `origin/main` HEAD at
+   startup, and fires when `origin/main` has advanced. The agent then runs the
+   full Vitest suite on Windows, reports any red files as ACTION REQUIRED in the
+   briefing, and updates the marker. A quiet week never fires it; a Mark merge
+   fires it once, on the next boot. See `tests-local/method-project-startup.md`.
+
+### Post-merge Windows test tripwire
+
+CI runs macOS/Linux only; our dev platform is Windows. Platform-divergent
+defects (drive-letter paths, case sensitivity, line endings) merge green on CI
+and surface locally a week later. The tripwire closes the detection gap by
+comparing the current `origin/main` HEAD to the marker in
+`scripts/.last_windows_test` at every project startup. When `origin/main` has
+advanced, the agent runs the full Vitest suite on Windows, surfaces any red
+files as ACTION REQUIRED in the startup briefing, and updates the marker. A
+quiet week produces no output; a Mark merge fires it once.
+
+1. Read project documentation (`doc/CONTRIBUTING.md`, `doc/TESTING.md`,
    `doc/BUILD.md`).
 
-3. Start pytest script tests in background (two suites).
-4. Workbench triage: do-and-close PR-subtype items; list fix-subtype
+2. Start pytest script tests in background (two suites).
+3. Workbench triage: do-and-close PR-subtype items; list fix-subtype
    items oldest-first; triage unset-subtype items.
 
-5. Synthesise briefing for user (priority order: lock state →
+4. Synthesise briefing for user (priority order: lock state →
    actions required → upstream → PR status → tickets → branch tidy →
    fix items → Mark activity → bug-hunt list → unset items).
 
-6. Wait for script test results and report.
+5. Wait for script test results and report.
 
 Startup is the user's first interaction with the project in a session. It ensures the workspace is clean, the board is current, and the agent has full context before doing work.
 
