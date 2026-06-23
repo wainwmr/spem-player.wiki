@@ -1,19 +1,20 @@
 # Refactor Report — packages/pwa/index.ts
 
-- **Generated:** 2026-06-13 10:09 UTC
-- **Updated:** 2026-06-17
-- **Commit:** bb06304
+- **Generated:** 2026-06-23 19:49 UTC
+- **Updated:** 2026-06-23 19:49 UTC
+- **Commit:** 3981fb2
 - **Scope:** packages/pwa/index.ts
-- **Target file hash:** d36cd43c57eeb80b10c98d66c94bff2bb34023d75739f6f13e5d314632cf1908
+- **Target file hash:** d44ea4759d76c3dd3a767ef3063c227cd3a2cf29ab453c0f9274f3dace114d9c
 
 ## Summary
 
-- Defects: 0
-- Tech Debt: 10
+- Defects: 1 (user-facing: 1, internal: 0)
+- Tech Debt: 14
 - Investigations: 0
 - False Positives: 0
 - Known / Yeah-We-Know: 0
-- Bugs filed: 0
+- Bugs filed: TBD
+- Tech debt filed: TBD
 - Audited: 2026-06-23
 - BT-v2 reclassified: 2026-06-17
 
@@ -90,9 +91,19 @@ Uncovered regions include `handleCanvasClick` (lines 526-530) and the feedback m
 
 ## Defects
 
-None identified.
+1. **user-facing** [#709](https://github.com/wainwmr/spem-player/issues/709) — Splitter drag shows no resize cursor. `index.ts:106` (splitter `mousedown`) sets `document.body.style.cursor = "col.resize"`, which is an invalid CSS cursor value (a dot, not a hyphen), so the browser silently drops the assignment and the body cursor is never pinned for the duration of the drag. The splitter resizes **height** (`newHeight = e.clientY...`, lines 113-115), so the intended cursor is `row-resize` (the splitter's own CSS, `style.scss:341`) — the value is wrong on both the typo *and* the axis. During a drag, once the splitter clamps at its top/bottom limit (or the pointer outpaces it) the cursor reverts to the score area's `crosshair` (`style.scss:353`) instead of staying a resize cursor. Real + broken + reachable in normal splitter use → Bug (Area UI, XS). Fix: `document.body.style.cursor = "row-resize";`. Surfaced by the 2026-06-23 hunt — comment-analyzer and silent-failure-hunter flagged it independently (blind); first seen commit `ee846a52` (2026-05-04). Low severity (cosmetic; resize itself works), filed as a correct one-word fix.
 
 ## 7. Tech Debt
+
+**2026-06-23 re-hunt (post-#673, 654 lines, 5 reviewers).** The file changed since
+the prior audit via [#673](https://github.com/wainwmr/spem-player/pull/673) (typed
+`fireEvent`'s `CustomEvent` detail; runtime-identical — producers emit numeric
+`Position`s, so the typing is honest). This hunt found **one real-and-broken
+finding**, now Defect 1 / Bug [#709](https://github.com/wainwmr/spem-player/issues/709)
+(the splitter cursor) — the first broken finding here. The ten prior items remain
+not-broken RR-TD; four new RR-TD items were added (11-14). Line numbers below are
+from the prior 668-line audit and are off by ~14 except where re-verified on a
+touched item.
 
 **BT-v2 reclassification 2026-06-17.** Re-judged against current source (668 lines).
 `packages/pwa/index.ts` is the user-facing orchestrator, so a real-and-broken
@@ -120,7 +131,15 @@ verdict on both is RR-only ride-along (latent or test-only, no current user impa
 8. Remove or teardown global listeners registered in `init()` so test re-imports do not stack duplicate handlers.
 9. Remove the redundant canvas tap binding: `handleCanvasClick` is bound to both `music-canvas-touchstart` and `music-canvas-touchend` (`index.ts:580-586`), so a tap routes through it twice. The second pass is fully absorbed by downstream idempotency guards, so there is no user-facing defect; keep the touchstart commit (immediate press feedback) and drop the touchend route. Simplify: removes one binding and the "fires twice" confusion. Pin with a test asserting one commit per tap. Was Ticket [#570](https://github.com/wainwmr/spem-player/issues/570), closed not planned (not a bug under the tightened definition).
 
-10. **Centralise/strengthen the bar-bound invariant (latent, design).** The 0..139 wrap lives only in `setBar` (lines 161-165) as magic literals `140`/`139`, decoupled from the data-driven `barCount` (`lily.ts`) — the same latent magic-`140` class already tracked for the canvas in `refactor-MusicCanvas.ts.md` item 4 (correct today only because the piece is always 140 bars). `setBar` also has no `Number.isFinite` guard of its own — it relies on every caller pre-sanitising (the live NaN ingress is [#235](https://github.com/wainwmr/spem-player/issues/235)); and `handleControlChange` coerces `Number(pos.bar)` while `handleCanvasClick` (line ~537) trusts the same `Position` type un-coerced, a latent inconsistency if a canvas `Position` ever carries a string. Type-design lens: `bar` is a bare `number` everywhere, so the 0..139 invariant is enforced by convention across `index.ts`/`MusicElement`/`MusicControls` rather than a `Bar` type; the component `setBar` admits unclamped values (the decided centralisation, Item #61 closed). MVP fix: an import-time assert tying `140` to `barCount` (matching the `common.ts:176-193` fail-fast idiom) plus a `Number.isFinite` guard at the `setBar` sink; fuller fix is a `Bar` smart constructor. RR-only — latent, Q7; borderline Ticketable-TD (overlaps decided #61; a full type touches ~6 files). Surfaced by the `setbar.test.ts` bug-hunt (silent-failure + type-design reviewers), 2026-06-23.
+10. **Centralise/strengthen the bar-bound invariant (latent, design).** The 0..139 wrap lives only in `setBar` (lines 161-165) as magic literals `140`/`139`, decoupled from the data-driven `barCount` (`lily.ts`) — the same latent magic-`140` class already tracked for the canvas in `refactor-MusicCanvas.ts.md` item 4 (correct today only because the piece is always 140 bars). `setBar` also has no `Number.isFinite` guard of its own — it relies on every caller pre-sanitising (the live NaN ingress is [#235](https://github.com/wainwmr/spem-player/issues/235)); and `handleControlChange` coerces `Number(pos.bar)` while `handleCanvasClick` (line ~537) trusts the same `Position` type un-coerced, a latent inconsistency if a canvas `Position` ever carries a string. Type-design lens: `bar` is a bare `number` everywhere, so the 0..139 invariant is enforced by convention across `index.ts`/`MusicElement`/`MusicControls` rather than a `Bar` type; the component `setBar` admits unclamped values (the decided centralisation, Item #61 closed). MVP fix: an import-time assert tying `140` to `barCount` (matching the `common.ts:176-193` fail-fast idiom) plus a `Number.isFinite` guard at the `setBar` sink; fuller fix is a `Bar` smart constructor. RR-only — latent, Q7; borderline Ticketable-TD (overlaps decided #61; a full type touches ~6 files). Surfaced by the `setbar.test.ts` bug-hunt (silent-failure + type-design reviewers), 2026-06-23. **Update (#673 re-hunt, 2026-06-23):** #673 typed both handlers `CustomEvent<MusicEventDetail>` (`pos: Position`; `choir`/`bar: number`, `part: PartType`), which makes the `Number(...)` coercions in `handleControlChange` (current `index.ts:203-208`) **provably redundant** — `handleCanvasClick` (`532-538`) already reads the same typed fields raw, and `setChoir`/`setBar` coerce internally. The clean fix for the coerce/un-coerce split is to drop the `Number()` calls so both handlers are identical (type-design + silent-failure confirmed the producers emit numbers, so this is type-honesty, not a runtime fix). `var current` (item 1) is also confirmed never-reassigned, so `const` is the precise fix. RR-only.
+
+11. **Merge the identical `Enter` and `Space` keyboard branches.** `keyboardTapped` (current `index.ts:313-320`) has two `if` blocks with byte-identical bodies (`controls.isPlaying() ? controls.pause() : controls.play(); return;`). Collapse to `if (e.code === "Enter" || e.code === "Space") { ... }`. Simplify — Q6: -5 lines, -1 branch, zero behaviour risk (both already return before the switch). RR-only (trivial, rides along). code-simplifier, 2026-06-23.
+
+12. **Hoist the per-keystroke `partCodes` array and collapse its five cases.** The part-key block (current `index.ts:332-340`) allocates `["KeyS","KeyA","KeyT","KeyR","KeyB"]` on every part keypress, and the same ordered list is also the five `case` labels immediately above it. Hoist to a module constant beside `SCROLL_KEYS`/`REPEAT_EXEMPT_KEYS` (with an order comment: index -> `config.parts`, `KeyR` -> Baritone) and replace the five cases with one `if (PART_CODES.includes(e.code))`. Simplify — Q6: removes a per-keystroke allocation and ~5 lines; low risk (order is load-bearing). RR-only. code-simplifier, 2026-06-23.
+
+13. **Remove the dead/stale inline comment markers; document the `setBar` wrap.** The `// TODO:`/`// BUG:` block (current `index.ts:91-99`) is stale backlog parked in source: line 91 "Change dark mode to moon/sun icons" is **done** (`darkswitch.svg` ships `#moon-icon`/`#sun-icon`, `updateDarkIcon()` toggles them, `darkmode.test.ts` pins it) — delete it; line 99 "loop() never finishes" is closed Item [#183](https://github.com/wainwright1000/spem-tools/issues/183) (comment names neither `loop()`) — confirm and delete; the remaining wishlist (title font, scroll-jitter, SVG build, CMD-B, highlight-part, lyrics) belongs on the board, not inline. Separately, the `setBar` comment (current `index.ts:158`) documents the 0-139 range but not the wrap-and-pause-at-140 / wrap-to-139 behaviour (the non-obvious part). Maintainability — Q7: replacing misleading comments with clear ones. RR-only. comment-analyzer, 2026-06-23.
+
+14. **Pin the covered-but-unasserted `index.ts` behaviour with tests (test-hardening cluster).** `pr-test-analyzer` confirmed this file's known failure mode: code that executes during a test but is never asserted. The highest-value gaps: (a) `handleCanvasClick` (current `index.ts:532-538`) is entirely untested — no test dispatches `music-canvas-click`/`touchstart`/`touchend` through `index.ts` (this would have caught a mis-shaped `e.detail.position` from #673 — the exact class #673 touched); (b) the recording toggle (`toggleRecording`/`setRecording`/`KeyV`/`recordingswitch`) is untested — `recordinglabel.textContent` flip unasserted; (c) `handleControlChange` choir/part fan-out is covered-but-vacuous (`setbar.test.ts` dispatches `choir:0,part:"all"`, which early-return, asserting only `bar`); (d) `parseURL` only ever runs with an empty URL (the `early`/`light` deep-link branches are dead in tests); (e) `ArrowUp`/`ArrowDown` wrap + `setChoir` upper-clamp untested. Blocked on item 2 (export the core state functions). Maintainability — Q7: pinning currently-unverified behaviour. **Borderline #676-successor Tests ticket** — held RR-only per the #630 test-code steer; flagged for Andrew. pr-test-analyzer, 2026-06-23.
 
 ## 8. Investigations
 
