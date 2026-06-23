@@ -1,19 +1,21 @@
-- **Generated:** 2026-06-17 23:42 UTC
-- **Updated:** 2026-06-22 00:30 UTC
-- **Commit:** 17ecc54
+- **Generated:** 2026-06-24 00:38 UTC
+- **Updated:** 2026-06-24 00:38 UTC
+- **Commit:** 3981fb2
 - **Scope:** packages/monitor/monitor-resources.mjs
-- **Target file hash:** 64c1962bb2f500692b95cae7c284968d63d0ef0550de5b3f39f8c820fbe24241
+- **Target file hash:** a9d1ab00e7c62cf8d635ce5ce4cd2fa09a9d46649d3cf235d95e08f1ea58b24f
 
 ## Summary
 
 - Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 2
+- Tech Debt: 6
 - Investigations: 0
 - False Positives: 2
 - Known / Yeah-We-Know: 0
-- Bugs filed: 0
-- Audited: 2026-06-22
+- Bugs filed: TBD
+- Tech debt filed: TBD
+- Audited: 2026-06-24
 - BT-v2 reclassified: 2026-06-22
+- BT-v3 (2026-06-24): re-hunted post-#702 (merge-time `refresh()` + `selectCommand()`). #702 VERIFIED SOUND by the silent-failure + code-simplifier reviewers and an independent trace: `overallStatus` is never null (total function), the write ordering admits no partial write (proven by tests), `mergedPRs = 0` is harmless (`scripts/throttle_gate.py` reads only `summary.overallStatus` plus a date-freshness fail-safe, never `mergedPRs`), and the `refresh()`/`main()` divergence is the right shape (not extractable — divergent error policy). Coverage 93.59% line (`refresh`/`selectCommand` tested). Item 2 partly resolved (`seedBackfillSeries` JSDoc now correct). +4 new RR-TD (items 3-6).
 
 ## 1. File-level summary
 
@@ -67,9 +69,21 @@ None identified.
 1. **Externalise hard-coded thresholds and GitHub limit** (RR-TD, Maintainable).
    - `WATCH_THRESHOLD_PCT`, `THROTTLE_THRESHOLD_PCT`, `CRITICAL_THRESHOLD_PCT`, and the GitHub Actions 2000-minute limit are baked into the source.
 
-2. **Fix stale JSDoc** (RR-TD, Maintainable).
-   - `seedBackfillSeries` claims to convert "Telegram-reported Netlify percentages" but receives `NetlifyDailyMinutes`.
-   - `buildSummary` has a duplicate/empty JSDoc block before the real one.
+2. **Fix detached `buildSummary` JSDoc** (RR-TD, Maintainable). *(Partly resolved 2026-06-24.)*
+   - `seedBackfillSeries` JSDoc — **resolved**: it now reads correctly against the current signature (`netlifyDailyMinutes`, `filePath`); the earlier stale-param flag no longer applies.
+   - `buildSummary` — **stands**: its docblock (lines 204-212, `@param date/netlify/github/mergedPRs`) floats four declarations above the real `buildSummary` (line 241), stacked above `statusName`'s own docblock. Delete or relocate the 204-212 block (−9 lines).
+
+3. **Extract UTC-midnight helper and `MS_PER_DAY` constant** (RR-TD, Simplify; rule of three met).
+   - The idiom `Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())` is duplicated across `daysSince` (537-538), `daysInPeriod` (554-555), and `githubRunsToDailySeries` (663-672); `msPerDay = 24*60*60*1000` is redefined four times (539, 556, 662, 396). Extract `utcMidnightMs(d)` + a module-level `MS_PER_DAY`: 3 inline triples → 1 helper, 4 literals → 1 constant. BT-v3 (code-simplifier N3, the strongest new finding). RR-only (Q6 countable; small, build/tooling).
+
+4. **Replace two nested ternaries** (RR-TD, Simplify; CLAUDE.md style).
+   - `overallStatusName` (233-239) builds a name→rank map, `Math.max`es, then a 3-level nested ternary maps the rank back to a name (duplicating the name-set) — replace with an array-index inverse lookup. `computeUsageStatus` `statusPct` (195-200) is a 2-level nested ternary — convert to an if/else chain. Both violate CLAUDE.md "avoid nested ternary operators". BT-v3 (code-simplifier N1/N2). RR-only (Q6).
+
+5. **Guard `selectCommand` against unknown flags** (RR-TD, Maintainable).
+   - `selectCommand(argv)` = `argv.includes("--refresh") ? "refresh" : "main"`, so a mistyped flag (`--refesh`) silently routes to the full daily `main()` instead of erroring. Not reachable via the only callers (`monitor-refresh.yml` passes a hard-coded `--refresh`; `monitor-run.yml` passes no flag), and even if triggered `main()` writes a correct entry — so LOW severity. Optional hardening: reject unknown flags with a thrown error. BT-v3 (silent-failure reviewer Q2). RR-only.
+
+6. **Series entries carry no write-freshness marker** (RR-TD, Maintainable; design note). *(Pre-existing; #702 narrows it.)*
+   - The committed `.github/monitor-series.json` carries a per-entry `date` but no write-timestamp, so within a day a consumer cannot distinguish a fresh `overallStatus` from one left stale by repeated merge-`refresh()` failures (today's entry keeps `date = today`). Mitigated: refresh failures surface as red workflow runs (no `continue-on-error`), the daily run alerts via `dispatchAlert`, and `scripts/throttle_gate.py` has a date-based freshness fail-safe (a stale entry leaves the throttle OFF). #702 *narrows* this window (it did not create it). BT-v3 (silent-failure reviewer). A design call for the maintainer (the inherent #646/#702 trade-off); held RR-only.
 
 ## 9. Investigations
 
