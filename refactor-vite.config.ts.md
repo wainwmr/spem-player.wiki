@@ -11,8 +11,8 @@
 - Investigations: 0
 - False Positives: 4
 - Known / Yeah-We-Know: 0
-- Bugs filed: TBD
-- Tech debt filed: TBD
+- Bugs filed: 1
+- Tech debt filed: 0
 - Audited: 2026-06-23
 
 > 2026-06-23 reviewer-pass (file byte-identical to the 2026-06-17 audit): the two `silent-failure-hunter` + `type-design-analyzer` reviewers found one cross-file/cross-doc DEFECT the prior line-level audits missed — the `skipWaiting`/`prompt` contradiction now ticketed as [#710](https://github.com/wainwmr/spem-player/issues/710) — plus two new RR-TD (items 9-10). The 8 prior Tech-Debt items and 4 False Positives were re-confirmed unchanged.
