@@ -1,19 +1,21 @@
-- **Generated:** 2026-06-13 08:27 UTC
-- **Updated:** 2026-06-17 00:00 UTC
-- **Commit:** e363b75
+- **Generated:** 2026-06-23 20:13 UTC
+- **Updated:** 2026-06-23 20:13 UTC
+- **Commit:** 3981fb2
 - **Scope:** packages/pwa/e2e/smoke.spec.ts
 - **Target file hash:** 10a754a7a83f127671da4a358529097d759e449b5c8b673fd70e32169534a27e
 
 ## Summary
 
 - Defects: 0
-- Tech Debt: 6
+- Tech Debt: 9
 - Investigations: 0
 - False Positives: 0
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-17
+- Tech debt filed: 0
+- Audited: 2026-06-23
 - BT-v2 reclassified: 2026-06-17
+- 2026-06-23 re-hunt (TELE): BYTE-IDENTICAL (hash unchanged; "stale" was commit-axis #1064). 3 reviewers re-run (pr-test + silent-failure + code-simplifier; type-design dropped as poor-fit for an e2e spec), 0 defects ("an honest smoke suite"; production clamps/handlers confirmed working). +3 RR-TD (items 7-9); items 1 + 6 sharpened.
 
 ## File-level summary
 
@@ -125,6 +127,34 @@ Only digit "4" is tested. Digits 0, 1, 8 (boundaries) and 9 (out of range) are n
 The test "initial scroll lands on the target bar" asserts only `scrollLeft > 0`. It does not verify that the scroll position corresponds to bar 40.
 
 **Recommended fix:** assert that the scroll position is at least the offset of bar 40, or rename the test to reflect that it only checks for any non-zero scroll.
+
+(2026-06-23: corroborated independently by both silent-failure and pr-test reviewers — `scrollLeft > 0` is satisfied by `?bar=5` as well as `?bar=40`, so a wrong-bar scroll passes. The `expect.poll` mechanics are otherwise correct and do catch the rAF-never-runs #92 regression. Item 1 likewise sharpened, see below.)
+
+### 7. Repeated `page.goto("/")` across seven tests
+
+**Location:** Lines 5, 14, 31, 51, 78, 89, 103.
+
+Seven tests each open with `await page.goto("/")`. A `test.beforeEach(async ({ page }) => { await page.goto("/"); })` collapses them, removing ~6-12 lines. The two query-string tests (`?choir=…`, `?bar=40`) would do a redundant first load — acceptable, or have them opt out.
+
+**Tech Debt (RR-only).** Q6 simplification (countable line reduction), low risk. code-simplifier, 2026-06-23.
+
+### 8. Dark-mode test asserts the body class, not the rendered repaint
+
+**Location:** Lines 13–28.
+
+The test asserts the `light-theme` body class flips, but `toggleDark()` (`index.ts:493-501`) also calls `colors(true)`, `canvas.draw()`, and `updateDarkIcon()`. A regression that flips the class but stops recolouring the score/canvas would stay green while the singer sees a broken half-toggle. The test pins bookkeeping, not paint.
+
+**Tech Debt (RR-only).** Q7 maintainability — asserting a rendered theme effect (`getComputedStyle(body).backgroundColor` change, or the `#moon-icon`/`#sun-icon` display flip from `updateDarkIcon`, also untested) would catch a class-flip-without-repaint regression. silent-failure + pr-test (independent), 2026-06-23.
+
+### 9. Bar-clamp test hard-codes `139`, coupling the assertion to runtime `barCount`
+
+**Location:** Lines 102–115 (#184).
+
+The test expects `999 → 139`, but `139` is `barCount` (`lily.ts`), which is `0` until the lilypond data parses at runtime. If the data failed to load, the value would flow past `MusicControls.#handleControlsChanged`'s `if (barCount > 0)` clamp to `index.ts setBar`, hit `>= 140`, and pause-and-zero — so the test would fail with `0`, misreporting a *data-load* failure as a *clamp* regression. The literal also rots silently if the work's bar count ever changes. (pr-test independently rates this the *strongest* test in the file — `139` is only reachable if the input clamp works — so keep the test; just remove the literal coupling.)
+
+**Tech Debt (RR-only).** Q7 maintainability — derive the expectation from `await barInput.getAttribute("max")` (the same source the code clamps against); ties the assertion to its real source and disambiguates load-failure from clamp-failure. silent-failure (HIGH) + pr-test, 2026-06-23.
+
+(Item 1 — "smoke tests do not verify score content" — sharpened 2026-06-23: both reviewers note the page-loads test asserts host *attachment/visibility*, which passes from the static HTML even if a custom element never *upgraded* (a regressed `customElements.define` at `index.ts:29-32`, or a `connectedCallback` that threw, leaves a blank-but-present element green). Fix: assert an injected child — `music-controls #bar-field`, `music-canvas-watcher #bar-output`, `music-score .score-scroll-area` — to prove upgrade ran.)
 
 ## Investigations
 
