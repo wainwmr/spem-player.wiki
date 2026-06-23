@@ -1,6 +1,6 @@
-- **Generated:** 2026-06-12 17:48 UTC
-- **Updated:** 2026-06-23
-- **Commit:** 96cfce4
+- **Generated:** 2026-06-23 18:56 UTC
+- **Updated:** 2026-06-23 18:56 UTC
+- **Commit:** 3981fb2
 - **Scope:** packages/pwa/src/ts/config.ts
 - **Target file hash:** bf7e1b1d9bacc80b06eb719ad74f37ee4031dfbd33371fe173687c42d6afe607
 
@@ -12,9 +12,11 @@
 - False Positives: 4
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
+- Tech debt filed: 0
 - Audited: 2026-06-23
 - BT-v2 reclassified: 2026-06-17
 - bh3 (via config.test.ts hunt) 2026-06-23 (TELE): +1 Tech Debt (item 4, `as const` immutability) from the type-design reviewer. 0 defects.
+- bh12 (config.ts direct hunt) 2026-06-23 (TELE): config.ts formally hunted; reviewer insurance BANKED from the config.test.ts hunt (type-design + silent-failure ran on config.ts directly). Source byte-identical (hash bf7e1b1d) → 0 new findings, 0 defects; report confirmed current.
 
 ## File-level summary
 
