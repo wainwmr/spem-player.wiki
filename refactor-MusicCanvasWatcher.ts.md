@@ -1,20 +1,22 @@
-- **Generated:** 2026-06-12 16:52 UTC
-- **Updated:** 2026-06-17 06:27
-- **Commit:** `c569fb3`
-- **Target file hash:** 7a308b73e0bc8bccaff06e22047b3241badab76eb58ee008dd2d698717bc2e34
+- **Generated:** 2026-06-24 00:53 UTC
+- **Updated:** 2026-06-24 00:53 UTC
+- **Commit:** `3981fb2`
+- **Target file hash:** 817a4437e51318fdd195f48e4ca7c013dea36b367e7a45f2b757a006f9b13e8b
 - **Scope:** packages/pwa/src/ts/MusicCanvasWatcher.ts
 
 ## Summary
 
 - Defects: 0
-- Tech Debt: 11
+- Tech Debt: 12
 - Investigations: 0
 - False Positives: 2
 - Known / Yeah-We-Know: 0
-- Bugs filed: 0
-- Audited: 2026-06-17
+- Bugs filed: TBD
+- Tech debt filed: TBD
+- Audited: 2026-06-24
 - BT-v2 reclassified: 2026-06-16
 - bh3 lens/reviewer pass: 2026-06-17 (CLAUDE) — 5 new Tech Debt (1 surfaced ticketable-TD, cross-cutting); 0 bugs; content unchanged since prior audit (hash identical)
+- bh4 reviewer pass: 2026-06-24 (TELE) — file CHANGED via #673 (event-detail typing) since 06-17; type-design + silent-failure both productive, 0 false all-clears, ~93s each; 0 bugs; #673 VERIFIED SOUND (augmentation proven load-bearing; resolves TD7 -> Resolved); +2 RR-TD (TD12 producer-coupled-invariant maint, TD13 mutable-fields/dead-guard simplify)
 
 ## File-level summary
 
@@ -46,12 +48,12 @@ Low error proneness for a display component. The dominant risks are DOM lifecycl
 
 - **File:** `packages/pwa/src/test/canvaswatcher.test.ts`
 - **Status:** 7 tests pass; ~2.2s runtime.
-- **Coverage:** Statements 96.66%, Branches 88.88%, Functions 100%, Lines 100%.
-- **Uncovered lines:** 39 (null guard branch).
+- **Coverage:** Statements 96.66%, Branches 88.88%, Functions 100%, Lines 100% (re-run 2026-06-24; unchanged — #673 was type-only).
+- **Uncovered lines:** 40 (null-guard early-return branch; was line 39 pre-#673, shifted by one by the added `MusicEventDetail` import).
 
 ### Must test
 
-- Null guard on line 39 (defensive check for missing output elements).
+- Null guard on line 40 (defensive check for missing output elements). See Tech Debt 13 — this branch is dead defensive code forced by the nullable field type; the better fix removes it.
 
 ### Should test
 
@@ -160,21 +162,6 @@ the prior audit (hash identical), so the six items above re-confirm unchanged; t
 angles the prior defect/lifecycle pass did not raise. One is a **surfaced ticketable-TD** candidate
 (cross-cutting; its home is the event system, not this file — not filed); the rest are RR ride-alongs.
 
-### 7. Type the custom-event payload across the event system (Q7 — surfaced ticketable-TD, cross-cutting) — **Fixed in [#646](https://github.com/wainwmr/spem-player/issues/646)** (merged PR #673)
-
-From the type-design reviewer. `handleCanvasHover(e: CustomEvent)` (line 38) reads `e.detail.position`
-(line 40) off an un-generic `CustomEvent`, so `e.detail` is `any` and `pos` is effectively `any`. This
-is not local: `MusicElement.fireEvent` (`MusicElement.ts:92-107`) emits the single un-generic
-`CustomEvent` for **9 event types across 4 emitters**, so every consumer's `e.detail` is untyped and a
-`Position` shape drift would break nothing at compile time. The fix belongs at the producer: a shared
-`MusicEventDetail` (`{ position: Position }`) type in `common.ts`, `fireEvent` dispatching
-`CustomEvent<MusicEventDetail>`, and a
-`declare global { interface HTMLElementEventMap { "music-canvas-hover": CustomEvent<MusicEventDetail>; ... } }`
-augmentation so the `as (e: Event) => void` cast (line 31) can be dropped for end-to-end safety. Q7
-(compiler-enforced contract; names a real future bug — silent `Position` drift). **Surfaced for the
-coherent-unit gate; not filed here** — the right home is a MusicElement/event-system ticket, not a
-watcher-local patch. (The watcher is where it surfaced.)
-
 ### 8. Comment the unreachable `part != "all"` branch (Q7 — RR)
 
 From the comment reviewer. Line 43's `if (pos.part != "all")` reads to a cold maintainer as a possible
@@ -201,6 +188,34 @@ constant (e.g. `HOVER_HIDE_DELAY_MS`). RR-only.
 
 From the simplifier and type-design reviewers. `intId` is declared mid-class (line 36) rather than with
 the three output-span fields (lines 8-10). Cosmetic relocation, no count benefit. RR-only.
+
+### 12. Watcher trusts producer-coupled invariants it does not enforce (Q7 — RR)
+
+From the bh4 silent-failure reviewer (a sharper read of Tech Debt 4 and False Positive 2). The watcher
+reads `pos.part`, tests `pos.part != "all"` (line 44), and indexes `config.parts[pos.part]` (line 45).
+It is safe today only because the *producer* enforces the invariant: `MusicCanvas.#getMousePos` clamps
+`y` to `[0, 8]`, so `part = Math.floor((y % 1) * 5)` is always 0-4, and `"all"` is set only by
+`#getTouchPos`, which the watcher does not listen to. Post-#673, `PartType = "all" | number`
+(`common.ts:6`), so the type system now positively permits `"all"` to reach line 44 and any number to
+index `config.parts` at line 45 — the compiler no longer closes either path. A future refactor of
+`#getMousePos` would break the watcher silently (`"undefined"` text, or a stale `partoutput`) with no
+compile error. Latent, not reachable now. Q7 (names a specific future regression).
+
+**RR-only.** The area is a small display component and the fix is debatable (guard at the watcher
+boundary vs document the producer contract); area-weighted Q7 does not earn a standalone ticket. This
+item subsumes the loose-`!=` point (Tech Debt 4) and the bounds point (False Positive 2).
+
+### 13. Public mutable nullable fields force a dead null-guard (Q6 — RR)
+
+From the bh4 type-design reviewer (encapsulation rated 2/10). The three output spans
+(`choiroutput` / `partoutput` / `baroutput`, lines 9-11) are public, mutable, and typed
+`HTMLSpanElement | null`. They are set once in `connectedCallback()` and never reset, so the
+`if (!this.choiroutput || !this.partoutput || !this.baroutput) return;` guard (line 40) is dead
+defensive code — it is the single branch coverage never reaches. Making the fields `#`-private with
+definite assignment (or non-null) would remove both the guard and its uncovered branch.
+
+**RR-only.** A countable Q6 reduction, but trivial and entangled with the lifecycle items
+(Tech Debt 1-3); it rides along with that fix rather than earning a standalone ticket.
 
 ## Investigations
 
@@ -240,6 +255,7 @@ None identified.
 
 ### Previously resolved
 
+- **Tech Debt 7 (type the custom-event payload across the event system)** — resolved in PR [#673](https://github.com/wainwmr/spem-player/pull/673) (commit `3cb327b`, merged; ticket [#646](https://github.com/wainwmr/spem-player/issues/646)). `common.ts` now declares `MusicEventDetail` and a `declare global { interface HTMLElementEventMap }` augmentation (lines 54-67, including `"music-canvas-hover"`); `fireEvent` dispatches `CustomEvent<MusicEventDetail>`; the watcher types `handleCanvasHover(e: CustomEvent<MusicEventDetail>)` and drops the `as (e: Event) => void` cast. Verified sound 2026-06-24 (bh4): removing the augmentation makes `tsc` fail, proving it load-bearing — the cast-drop is not a silent widening.
 - `setInterval` used where `setTimeout` is semantically correct — fixed in PR #212.
 - `super.connectedCallback()` called twice — fixed in PR #212.
 
