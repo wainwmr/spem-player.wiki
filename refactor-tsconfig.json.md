@@ -1,7 +1,7 @@
 # Refactor Report: packages/pwa/tsconfig.json
 
 - **Generated:** 2026-06-11 00:00 UTC
-- **Updated:** 2026-06-20 12:42 UTC
+- **Updated:** 2026-06-23 17:55 UTC
 - **Commit:** 8243cfd
 - **Scope:** packages/pwa/tsconfig.json
 - **Target file hash:** 53eace63ec25210490e141adb838b7003b1f407a23f3056762635bdec880d473
@@ -14,7 +14,8 @@
 - False Positives: 2
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-17
+- Tech debt filed: 0
+- Audited: 2026-06-23
 - BT-v2 reclassified: 2026-06-17
 
 ## File-level summary
