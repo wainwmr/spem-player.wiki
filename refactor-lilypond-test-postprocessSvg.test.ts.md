@@ -1,6 +1,6 @@
 - **Generated:** 2026-06-10 13:00 UTC
-- **Updated:** 2026-06-17
-- **Commit:** c0ceb75
+- **Updated:** 2026-06-23 16:13 UTC
+- **Commit:** 3981fb2
 - **Scope:** packages/scores/test/postprocessSvg.test.ts
 - **Target file hash:** 08e9de3db33342fc3f6caa73645f600a2a6973e06e3b15fcd8a085f8ec145810
 
@@ -9,12 +9,13 @@
 ## Summary
 
 - Defects: 0
-- Tech Debt: 2
+- Tech Debt: 6
 - Investigations: 0
-- False Positives: 1
+- False Positives: 2
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-17
+- Tech debt filed: 0
+- Audited: 2026-06-23
 - BT-v2 reclassified: 2026-06-17
 
 ## File-level summary
@@ -111,6 +112,30 @@ The happy-path test still specifies a 15000 ms timeout; local runs complete in
 broken (the test passes); Q7 maintainability (tighten to ~5000 ms or rely on the
 global Vitest timeout), trivial, no ticket.
 
+### 3. Happy-path fixture straddles classify + dedup without asserting the outcome
+
+**Location:** `packages/scores/test/postprocessSvg.test.ts:72-97`.
+
+The happy-path fixture's five `<path>` elements share identical `d="M0,0 L1,1"`, so `deduplicatePaths` is reached on every run, but the test asserts nothing about `<defs>`/`<use>`. The five paths survive precisely because classification sets a distinct `data-part` on each before dedup runs (`allSame` is then false, dedup skips). The fixture silently exercises two behaviours (classify-then-dedup-skip) while asserting one; a regression in the classify/dedup ordering or the `allSame` guard would change the outcome invisibly here. Surfaced 2026-06-23 by pr-test-analyzer (MEDIUM); verified by an out-of-band node probe (7 `data-part`, no `<defs>`/`<use>`). Dedup proper is covered by the sibling `postprocessSvgDedup.test.ts`. **BT-v2:** RR-only (Q7 Maintenance). Fix: give the happy-path paths distinct `d` values (so dedup is unambiguously a no-op here), or add an explicit dedup-outcome assertion.
+
+### 4. Happy-path `data-part` assertions are bare substrings, not element-bound
+
+**Location:** `packages/scores/test/postprocessSvg.test.ts:82, 85`.
+
+Lines 82/85 assert `/data-part="0"/` and `/data-part="4"/` as bare substrings, not bound to the `<path>` element. A regression attaching `data-part` to the wrong element type in the happy path could still satisfy them. Line 138 (malformed test) already binds the assertion to `<text>`; line 92 partially compensates for the words side only. Surfaced 2026-06-23 by pr-test-analyzer (low). **BT-v2:** RR-only (Q7 Maintenance). Fix: tighten to `/<path[^>]*data-part="0"/` and `/<path[^>]*data-part="4"/`, mirroring line 138.
+
+### 5. Height/width strip does not pin that `xmlns` survives
+
+**Location:** `packages/scores/test/postprocessSvg.test.ts:95-96`.
+
+The strip assertions confirm only that height/width are absent from the root `<svg>`; they do not confirm the two `xmlns` declarations survive. The module strips by `removeAttribute`, so an over-stripping regression (e.g. removing `xmlns`) would pass these tests yet produce a broken SVG. Surfaced 2026-06-23 by pr-test-analyzer (low). **BT-v2:** RR-only (Q7 Maintenance). Fix: add one positive assertion that `xmlns="http://www.w3.org/2000/svg"` survives.
+
+### 6. Happy-path fixture hrefs are not production-shape
+
+**Location:** `packages/scores/test/postprocessSvg.test.ts:42-62`.
+
+The happy-path fixture uses bare `spem.ly:N:1:1` / `spem%20words.ly:N:1:1` hrefs; real LilyPond point-and-click emits `textedit:///spem.ly:N:c:x` scheme URIs (the malformed-href test at lines 102/105 correctly uses the real `textedit:///` form). The module classifies via `href.includes("spem.ly:")`, so both forms pass — but the happy path no longer represents production input shape. Surfaced 2026-06-23 by pr-test-analyzer (low, fixture realism). **BT-v2:** RR-only (Q7 Maintenance). Fix: align the happy-path fixture to the `textedit:///` form. (The optional 3rd-arg `wordsPath` default remains untested — see residual Must-test above; type-design also flagged the untyped `.mjs` import, acceptable for a non-shipped build script.)
+
 ## Investigations
 
 None. (Former I1 — `DEFAULT_SPEM_PATH` cwd safety — resolved as a False Positive; see below.)
@@ -118,6 +143,8 @@ None. (Former I1 — `DEFAULT_SPEM_PATH` cwd safety — resolved as a False Posi
 ## False Positives
 
 1. **`DEFAULT_SPEM_PATH` is relative to `process.cwd`** (was Investigation I1). **False Positive (BT-v2 2026-06-17; Item [#410](https://github.com/wainwright1000/spem-tools/issues/410), resolved 2026-06-15).** The report's premise rested on the old `"packages/scores/src/Hugh Keyte/spem.ly"` string. Current source resolves it module-relative — `join(__dirname, "..", "src", "Hugh Keyte", "spem.ly")`, where `__dirname` derives from `import.meta.url` — so it is independent of `process.cwd`. Verified cwd-safe by CLI runs from two directories and the unit tests.
+
+2. **`postprocessSvg` classification is runtime-dependent (node vs vitest)** — **False Positive (2026-06-23).** A pr-test-analyzer pass claimed (MEDIUM-HIGH) that running the happy-path fixture under plain `node` yields zero `data-part` + full dedup, while vitest yields classified elements + no dedup, which would mean the test does not protect the production (node) build. Disproved by replicating the test's exact happy-path fixture under plain `node` (same version): output has 7 `data-part` attributes (paths 0-4 + 2 `<text>`), 0 anchors, no `<defs>`/`<use>` — identical to vitest. There is no node-vs-vitest divergence; the reviewer's "node->0" observation was a harness artifact (its ad-hoc invocation left the `parseVariables` maps empty -> no `data-part` -> identical paths -> dedup fired). The test is environment-robust and protects production. Recorded so it is not re-flagged.
 
 ## Known / Yeah-We-Know
 
