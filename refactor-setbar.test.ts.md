@@ -1,20 +1,21 @@
 # Refactor Report: packages/pwa/src/test/setbar.test.ts
 
-- **Generated:** 2026-06-11 16:53 UTC
-- **Updated:** 2026-06-17
-- **Commit:** f72f115
+- **Generated:** 2026-06-23 17:03 UTC
+- **Updated:** 2026-06-23 17:03 UTC
+- **Commit:** 3981fb2
 - **Scope:** packages/pwa/src/test/setbar.test.ts
-- **Target file hash:** 815ff149b31fd89d1230690babdfa704d4af459ba51c6d938a87f33d9d16fa24
+- **Target file hash:** e6d79e4a4535085e5fe2ecf80d44f4fffc8c63e13cb0ae6b0bbae39067b2df9e
 
 ## Summary
 
 - Defects: 0
-- Tech Debt: 7
+- Tech Debt: 10
 - Investigations: 0
 - False Positives: 0
 - Known / Yeah-We-Know: 0
-- Bugs filed: 0
-- Audited: 2026-06-17
+- Bugs filed: TBD
+- Tech debt filed: TBD
+- Audited: 2026-06-23
 - BT-v2 reclassified: 2026-06-17
 
 ## File-level summary
@@ -66,11 +67,11 @@ None identified.
 
 ## Tech Debt
 
-1. `setbar.test.ts:79` — `await new Promise((resolve) => setTimeout(resolve, 0))` is unnecessary after a synchronous event dispatch. Remove or replace with `vi.waitFor` if async side effects are expected. BT-v2: real, not broken, RR-only Tech Debt (Maintainable — removes misleading asynchrony).
+1. `setbar.test.ts:70,88,106` — `await new Promise((resolve) => setTimeout(resolve, 0))` is unnecessary after a synchronous event dispatch. Remove or replace with `vi.waitFor` if async side effects are expected. BT-v2: real, not broken, RR-only Tech Debt (Maintainable — removes misleading asynchrony). (Line refs refreshed 2026-06-23 after #683.)
 
-2. `setbar.test.ts:64` — arbitrary 100ms delay in `afterAll`. BT-v2: real, not broken, RR-only Tech Debt (Maintainable).
+2. `setbar.test.ts:55` — arbitrary 100ms delay in `afterAll`. BT-v2: real, not broken, RR-only Tech Debt (Maintainable).
 
-3. `setbar.test.ts:59` — `beforeAll(..., 30000)` timeout is excessive for three simple tests. Reduce to the default or a smaller value. BT-v2: real, not broken, RR-only Tech Debt (Maintainable).
+3. `setbar.test.ts:50` — `beforeAll(..., 30000)` timeout is excessive for three simple tests. Reduce to the default or a smaller value. BT-v2: real, not broken, RR-only Tech Debt (Maintainable).
 
 4. Missing test: `setBar(139)` should stay at 139 (valid upper boundary). BT-v2: real, not broken, RR-only Tech Debt (Maintainable — pins boundary behaviour).
 
@@ -79,6 +80,12 @@ None identified.
 6. Missing test: direct `setBar()` call on `MusicControls` or `MusicElement` (not via event dispatch). BT-v2: real, not broken, RR-only Tech Debt (Maintainable).
 
 7. Test file imports the full application via `packages/pwa/index.ts`. Consider whether these tests could be lighter-weight unit tests of `packages/pwa/index.ts setBar()` in isolation. BT-v2: real, not broken, RR-only Tech Debt (Performance / Maintainable — slow integration test; not ticketable without a concrete refactor plan).
+
+8. **Assert the overflow `controls.pause()` side-effect (and its asymmetry).** The 140/141 tests assert only the `b=0` half of the overflow branch; `controls.pause()` (`index.ts:162`) is executed but never observed — deleting it leaves all three tests green (playback would run past the end of the work; cf. the loop-never-finishes note at `index.ts:99`). Add `vi.spyOn(controls,"pause")` and assert it fires on 140 and does NOT fire on -1 (pinning the deliberate forward-pauses / backward-no-pause asymmetry). BT-v2: real, not broken, RR-only Tech Debt (Maintainable — pins a load-bearing side-effect). (pr-test-analyzer, 2026-06-23.)
+
+9. **Add fractional and far-overflow cases.** `setBar` uses `toNum(b, false)` (integer=false), so fine-seek fractional bars (±0.0625, `index.ts:365/371`) survive — yet every test feeds whole integers. A "simplification" to `toNum(b, true)` would silently break fine-seek, uncaught. Add a fractional in-range case (e.g. `70.0625` stays) and a far-overflow (`5000`→0). BT-v2: real, not broken, RR-only Tech Debt (Maintainable). (pr-test-analyzer, 2026-06-23.)
+
+10. **Harden isolation: per-test reset + extract `setBar` for fast unit tests.** Shared mutable state across the three `it` blocks with no `beforeEach`; the heavy full-app `beforeAll` import (~4.7s; SCSS, pwa-update, icons) gives a broad blast radius — an unrelated collaborator regression fails all three bar tests with a misleading signal. Higher-leverage fix: export `setBar` via `exportedForTesting` (see `refactor-index.ts.md` Tech Debt item 2) and unit-test the wrap arithmetic fast, keeping this as one thin e2e smoke. BT-v2: real, not broken, RR-only Tech Debt (Performance / Maintainable). (pr-test-analyzer, 2026-06-23.)
 
 ## Investigations
 

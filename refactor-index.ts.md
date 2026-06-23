@@ -9,12 +9,12 @@
 ## Summary
 
 - Defects: 0
-- Tech Debt: 9
+- Tech Debt: 10
 - Investigations: 0
 - False Positives: 0
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-17
+- Audited: 2026-06-23
 - BT-v2 reclassified: 2026-06-17
 
 ## 1. File-level summary
@@ -119,6 +119,8 @@ verdict on both is RR-only ride-along (latent or test-only, no current user impa
 7. Consolidate modifier handling so `Alt` only modifies arrow-left/right seek; `Alt+Space`, `Alt+ArrowUp`, and `Alt+ArrowDown` should not be swallowed.
 8. Remove or teardown global listeners registered in `init()` so test re-imports do not stack duplicate handlers.
 9. Remove the redundant canvas tap binding: `handleCanvasClick` is bound to both `music-canvas-touchstart` and `music-canvas-touchend` (`index.ts:580-586`), so a tap routes through it twice. The second pass is fully absorbed by downstream idempotency guards, so there is no user-facing defect; keep the touchstart commit (immediate press feedback) and drop the touchend route. Simplify: removes one binding and the "fires twice" confusion. Pin with a test asserting one commit per tap. Was Ticket [#570](https://github.com/wainwmr/spem-player/issues/570), closed not planned (not a bug under the tightened definition).
+
+10. **Centralise/strengthen the bar-bound invariant (latent, design).** The 0..139 wrap lives only in `setBar` (lines 161-165) as magic literals `140`/`139`, decoupled from the data-driven `barCount` (`lily.ts`) — the same latent magic-`140` class already tracked for the canvas in `refactor-MusicCanvas.ts.md` item 4 (correct today only because the piece is always 140 bars). `setBar` also has no `Number.isFinite` guard of its own — it relies on every caller pre-sanitising (the live NaN ingress is [#235](https://github.com/wainwmr/spem-player/issues/235)); and `handleControlChange` coerces `Number(pos.bar)` while `handleCanvasClick` (line ~537) trusts the same `Position` type un-coerced, a latent inconsistency if a canvas `Position` ever carries a string. Type-design lens: `bar` is a bare `number` everywhere, so the 0..139 invariant is enforced by convention across `index.ts`/`MusicElement`/`MusicControls` rather than a `Bar` type; the component `setBar` admits unclamped values (the decided centralisation, Item #61 closed). MVP fix: an import-time assert tying `140` to `barCount` (matching the `common.ts:176-193` fail-fast idiom) plus a `Number.isFinite` guard at the `setBar` sink; fuller fix is a `Bar` smart constructor. RR-only — latent, Q7; borderline Ticketable-TD (overlaps decided #61; a full type touches ~6 files). Surfaced by the `setbar.test.ts` bug-hunt (silent-failure + type-design reviewers), 2026-06-23.
 
 ## 8. Investigations
 
