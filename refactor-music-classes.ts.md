@@ -12,14 +12,14 @@
 </div>
 
 - **Generated:** 2026-06-11 18:24 UTC
-- **Updated:** 2026-06-23 16:43 UTC
+- **Updated:** 2026-06-23 17:33 UTC
 - **Commit:** `3981fb2`
 - **Target file hash:** ce52654be70b084183b6ade86b11eeed79d3a9c31743d9c56f45a55e9db5b63e
 
 ## Summary
 
 - Defects: 0
-- Tech Debt: 9
+- Tech Debt: 10
 - Investigations: 0
 - False Positives: 1
 - Known / Yeah-We-Know: 0
@@ -33,11 +33,11 @@
 
 **Consumption path:** Imported by `packages/pwa/src/ts/lily.ts` (runtime Ohm.js parser), `packages/pwa/src/test/lily.test.ts`, and `packages/pwa/src/test/music-classes.test.ts`. Objects are instantiated by Ohm.js semantic actions during `processLilypond()`.
 
-**File size:** 136 lines, 2963 bytes.
+**File size:** 141 lines, 3363 bytes.
 
 ## 2. Code character
 
-Small, stable domain model. Last meaningful change was 2026-05-11 (knip/dead code removal). Prior change was 2026-05-03 (copyright year update). The double-dot duration formula was fixed in [#229](https://github.com/wainwmr/spem-player/issues/229).
+Small, stable domain model. Last meaningful change was [#170](https://github.com/wainwmr/spem-player/issues/170) (2026-06-12): the `Duration` constructor now throws on an unknown duration and requires the `duration` argument. Prior substantive change 2026-05-11 (knip/dead code removal); copyright-year update 2026-05-03. The double-dot duration formula was fixed in [#229](https://github.com/wainwmr/spem-player/issues/229).
 
 Style is imperative with loose equality (`!=`) in several places. No TODO, FIXME, or HACK markers.
 
@@ -52,19 +52,18 @@ Attack vectors:
 
 ## 4. Test coverage
 
-Run 2026-05-19 with `npx vitest run --coverage packages/pwa/src/test/music-classes.test.ts`:
+Run 2026-06-23 with `pnpm --filter @spem/pwa exec vitest run --coverage src/test/music-classes.test.ts`:
 
-- Statements: 98.48%
-- Branches: 100%
-- Functions: 91.66%
-- Lines: 98.33%
+- Statements: 100% (65/65)
+- Branches: 100% (36/36)
+- Functions: 100% (12/12)
+- Lines: 100% (59/59)
 
-Uncovered: line 68 (`Component.toString()` returning `"huh"`).
+Full coverage (17 tests). [#642](https://github.com/wainwmr/spem-player/issues/642) closed the prior gap — `Component.toString()` (the `"huh"` placeholder, formerly the lone uncovered line) is now exercised, so the earlier 98.48%/line-68 figure is superseded.
 
 ### Categorisation
 
-- Must: Cover `Component.toString()` — currently unreachable in tests.
-- Skip: All other branches are covered.
+- Skip: All branches covered.
 
 ## 5. Call frequency
 
@@ -197,6 +196,14 @@ Every field is public and writable, including `Duration.sfths` (the derived timi
 **Location:** `Duration` constructor (10, 54-56), `dotted: string` (6).
 
 `multiplier: number` accepts negative and zero (the `music-classes.test.ts` suite pins `*-2` → `sfths -32` as intended), and `dotted: string` accepts any string (length drives `2 - 0.5**n`; `toString` emits the literal). A negative/zero `sfths` would move or stall bar-position advance — the class the #170 throw guards against — but reachable through a typed parameter rather than the duration token. **LATENT:** the Ohm grammar never emits a zero/negative multiplier or a non-dot `dotted`, and the bundled `spem.ly` has integer multipliers only. Tighten the types only if the domain genuinely forbids these; confirm whether negative multipliers are a real requirement (the test suggests intent). (type-design + silent-failure, 2026-06-23.)
+
+### 10. `BarLine` and `Command` lack a discriminant for compile-time exhaustiveness
+
+**Location:** `BarLine` (77--84), `Command` (134--141).
+
+`BarLine` and `Command` are empty `Component` subclasses distinguished only by a `toString` literal — no state, no discriminant field. Callers must use `instanceof`, and subtype exhaustiveness over `Component` cannot be compiler-checked with `never`. Benign today (no consumer needs an exhaustive `switch`); a `readonly kind` literal discriminant would make exhaustive handling compiler-enforceable if it is ever wanted.
+
+**RR-TD 2026-06-23:** minor maintainability note (type-design-analyzer). Low priority; does not clear the standalone-ticket bar (#484, #1012 sprawl guard) — record only.
 
 ## 8. Investigations
 
