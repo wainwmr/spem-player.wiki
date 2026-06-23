@@ -1,5 +1,5 @@
 - **Generated:** 2026-06-11 16:20 UTC
-- **Updated:** 2026-06-17
+- **Updated:** 2026-06-23 17:48 UTC
 - **Commit:** f72f115
 - **Target file hash:** b8955eb89a36226320f467c18a9ea2d93e530acbeb5d57d676d38d7868c4200c
 - **Scope:** packages/pwa/index.html
@@ -7,12 +7,13 @@
 ## Summary
 
 - Defects: 0
-- Tech Debt: 5
+- Tech Debt: 7
 - Investigations: 0
 - False Positives: 1
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-17
+- Tech debt filed: 0
+- Audited: 2026-06-23
 - BT-v2 reclassified: 2026-06-17
 
 ## File-level summary
@@ -133,7 +134,19 @@ Add a concise description:
 
 **Location:** Lines 27-30.
 
-Remove `defer` from the four module script tags; it has no effect on `type="module"` scripts (deferred by default). **BT-v2:** RR-only — Q6 simplify (redundant attribute), trivial.
+Remove `defer` from the four module script tags; it has no effect on `type="module"` scripts (deferred by default). The attributes are also **inconsistent**: lines 24-26 (`common.ts`, `music-classes.ts`, `lily.ts`) are the same `type="module"` with no `defer`, so the four `defer` tokens are both redundant and inconsistent with the first three. **BT-v2:** RR-only — Q6 simplify (redundant attribute), trivial. (Inconsistency confirmed by code-simplifier, 2026-06-23.)
+
+### 6. Unclosed `<p>` before `<table>` in the help panel
+
+**Location:** Lines 81-82.
+
+The help-panel paragraph `<p><em>Spem in alium...</em><br />Thomas Tallis (1505 - 1585)` (line 81) is never closed before the `<table>` opens (line 82). The parser auto-closes the `<p>` at the block-level `<table>`, so it renders correctly, but the markup is structurally sloppy. Add `</p>` at the end of line 81. **RR-TD 2026-06-23:** Q7 maintainability (markup clarity), trivial (code-simplifier).
+
+### 7. Two adjacent `<style>` blocks in `<head>`
+
+**Location:** Lines 13-18 (FOUC guard) and 19-21 (font `@import`).
+
+Two separate adjacent `<style>` elements; the second holds only the Google Fonts `@import`. They could merge into one `<style>` block, removing one open/close pair. **RR-TD 2026-06-23:** Q6 simplify, trivial and optional — the FOUC rule and font import may be kept separate deliberately; leave if separation is preferred (code-simplifier).
 
 ## Investigations
 
