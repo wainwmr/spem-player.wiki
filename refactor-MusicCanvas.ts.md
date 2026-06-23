@@ -1,20 +1,21 @@
-- **Generated:** 2026-05-23 23:07 UTC
-- **Updated:** 2026-06-17 05:48
-- **Commit:** c569fb3
+- **Generated:** 2026-06-23 08:01 UTC
+- **Updated:** 2026-06-23 08:01 UTC
+- **Commit:** f141869
 - **Scope:** packages/pwa/src/ts/MusicCanvas.ts
-- **Target file hash:** 690b680b01d1ee979f4998555ffd4d21472e1d0e19814974e70ede44fd5e268b
+- **Target file hash:** c2d07814469611ee182a36d74d668db64375d8c9ee105044b1744eab52146c85
 
 ## Summary
 
-- Defects: 0
+- Defects: 1 (user-facing: 1, internal: 0)
 - Tech Debt: 21
 - Investigations: 0
 - False Positives: 3
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-17
+- Audited: 2026-06-23
 - BT-v2 reclassified: 2026-06-17
 - bh3 lens/reviewer pass: 2026-06-17 (CLAUDE) — 7 new Tech Debt (3 surfaced ticketable-TD), 2 new FP; 0 bugs
+- 2026-06-23 proof-hunt (TELE, blind 5-reviewer pass): surfaced the #704 pulse-quant defect (3 of 5 reviewers caught it blind — the prior passes had missed it); 0 new tickets (deduped to #704); F2-F6 confirm existing Tech Debt items / tickets #650/#651
 
 ## File-level summary
 
@@ -186,7 +187,9 @@ findings 1, 2, 3, 10, and 11 are now Resolved.
 
 ## Defects
 
-None. The former user-facing defect (`seek()` skipping section boundaries at
+`user-facing` — **`#updatePulses` drops 16th-note onsets off the 1/16 quant grid** [#704](https://github.com/wainwmr/spem-player/issues/704). `#updatePulses` (line 392) looks up note onsets at `Math.floor(this.bar * 16) / 16` (a 1/16-bar grid), but `lily.ts processLilypond` keys `notesByQuant` at the native `sfths/128` (1/128-bar) resolution. A note onsetting off the 1/16 grid — the second 16th of a pair onsets at +1/32, and the figure `a16 \ficta bes a8` is in the shipped score (`Hugh Keyte/spem.ly` ~bar 1237) — is keyed in the map but the lookup never produces that key, so `get()` returns `undefined` and the note silently never pulses on the canvas during playback. Fix: quantise to the producer's grid (`Math.floor(this.bar * 128) / 128`). Same producer/consumer grid-mismatch class as #598/`seek()` (fixed in #631), but the pulse path was left on the coarse grid — which is why the BT-v2/2026-06-17 passes missed it. **Corroborated 2026-06-23** by a blind has-vera reviewer pass: 3 of 5 reviewers (silent-failure-hunter, pr-test-analyzer, comment-analyzer) independently surfaced it with no hint; probe `probe-pulse-quant-drop.cjs` confirms (onset 0.03125 -> quant 0 -> undefined); silent-failure-hunter ruled out float-drift on on-grid onsets, bounding the fix.
+
+The former user-facing defect (`seek()` skipping section boundaries at
 fractional bars, [#598](https://github.com/wainwmr/spem-player/issues/598)) is
 **fixed and merged** in [#631](https://github.com/wainwmr/spem-player/issues/631)
 (commit e9d552f): `seek()` now walks the half-open edges of `ranges` rather than
