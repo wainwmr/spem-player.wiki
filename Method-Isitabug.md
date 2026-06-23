@@ -250,13 +250,15 @@ Principles` is per finding, but tracking is per coherent unit of work. Before
 creating a new ticket, check whether this finding and other recent or untracked
 findings in the same area share a root cause and fix shape. If so, bundle
 them into one ticket. De-duplicate against open tickets and Workbench items
-first.
+first. When bundling, the ticket's `Concerns` is the union of each bundled
+finding's concerns.
 
-File via `python scripts/ticket_helper.py "<title>" --type <bug|tooling bug> --body <body> --concerns <concerns>`.
+File via `python scripts/ticket_helper.py "<title>" --type <bug|tooling bug> --body <body> --concerns <concerns>`,
+where `<concerns>` is the union of the bundled findings' concerns, the set
+passed by the caller, or the harm-floor-derived set for a single finding.
 Use the `Specification-Template-XS-S` or `Specification-Template-M-L` template.
 For Tooling bug, set `Type=tooling bug` and `Area=Tooling`. Omit `--concerns`
-when the concern set is `none`; otherwise use the set passed by the caller or
-derived from the harm-floor hits in Step 7.
+when the concern set is `none`.
 
 Record the ticket as a linked ref `[#NNN](url)` on the finding's Defect entry
 in the rr (`apply_board_status` then annotates it with board status). Commit +

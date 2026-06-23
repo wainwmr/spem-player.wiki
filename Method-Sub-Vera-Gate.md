@@ -320,15 +320,20 @@ For each finding with status `open`, one at a time, labelled NNN-NN:
 
    - **Real defect, fix here** — a bug or tooling bug worth fixing in this
      PR.
+
    - **Real defect, not fix here** — real, but out of scope or too large
      for this PR; route to its terminal bucket via `isitabug`.
+
    - **Defensive nit** — class-of-bug worry with no current manifestation;
      route via `isitabug`.
+
    - **Pre-existing** — failure mode this diff exposed but did not introduce;
      route via `isitabug`.
+
    - **False positive** — not a problem on closer inspection. The old
      `reject` verdict is narrowed to this case only, and it still routes via
      `isitabug` to an RR note so the finding is not re-flagged.
+
    - **Post-merge doc-staleness** — this diff makes repo docs or archidocs
      stale; do not fix the doc here, queue the publish step-5 post-merge doc
      item.
@@ -346,12 +351,16 @@ For each finding with status `open`, one at a time, labelled NNN-NN:
 
    - **Not fix here** — call `isitabug`. Record the outcome line as the
      finding's Resolution. The outcome determines the terminal bucket:
+
      - `modify-rr`, `nothing-matched`, `update-doc` → RR-TD recorded in
        the refactor report.
+
      - `new-ticket` → Bug / Tooling bug / Ticketable-TD filed as a board
        ticket.
+
      - `yeahweknow` → recorded in the RR `## Known / Yeah-We-Know`
        section.
+
      - `false-positive` → RR note so it is not re-flagged.
 
    - **Post-merge doc-staleness** — find or create the publish step-5
@@ -536,6 +545,18 @@ python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "5
 
    ```console
    python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "6 Re-run the toolkit" --to-step "7 Close out"
+   ```
+
+   **Reconcile concern labels (Item #1052).** The ticket carries the union of the concerns of all findings synthesised in this cycle. For each finding in `VERA-NNN.md`, read its `Bob's triage` and `Resolution` to determine its bucket and concerns:
+
+   - A finding routed to a **tech-debt** outcome contributes {`perf`, `simp`, `maint`} matching its qualifier.
+   - A finding routed to a **bug** or **tooling-bug** outcome contributes {`data`, `security`, `crash`} matching any harm-floor hit.
+   - False positives, pre-existing findings with no new ticket, and post-merge doc items contribute nothing.
+
+   Take the union, then use `gh issue edit` to add the corresponding `~` labels to the ticket. Preserve existing concern labels that are not contradicted; the union rule says a ticket accumulates concerns from every component. If the cycle produced no findings with identifiable concerns, leave the labels unchanged.
+
+   ```console
+   gh issue edit <NNN> --repo wainwmr/spem-player --add-label "~<concern>" ...
    ```
 
 ### 8. Squash the gate's scaffolding
