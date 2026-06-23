@@ -340,10 +340,12 @@ tokenising, fuzzy match, the in-memory index); the two CLIs sit on top.
 - `channel_read.py` (Component A) -- boot channel-read. Prints the recent
   in-window slice of the channel log so a restarting agent resumes warm. Run
   by `method-boot.md` step 10, TELE-gated. **When to run**: boot (automatic).
+
 - `channel_search.py "<query>" [--sender X] [--since T]` (Component B) --
   search the full channel log. `#NNN` is first-class (with or without `#`),
   identifiers stay whole, fuzzy matching is inbound-only. **When to run**: to
   recall what was said about a topic or ticket without re-reading the log.
+
 - **Tests**: `scripts/test/test_channel_log.py`, `scripts/test/test_channel_cli.py`.
 
 ### Testing scripts
@@ -490,8 +492,10 @@ the UI before reaching for this. Spem-friendly Python port of the retired
 
 - **Usage**: `python ~/.local/bin/killfix.py <kimi|zimi> [--force] [--json]`.
   Previews the target PIDs by default; `--force` actually kills.
+
 - **Exit codes**: `0` preview shown or kill+respawn done; `1` no matching agent;
   `2` bad arguments.
+
 - **Tests**: `~/.local/bin/test_killfix.py` (20 cases; process enumeration,
   killing, and sleeping all injected).
 
@@ -792,9 +796,11 @@ where the record lives.
 - **Tooling bug** → board ticket, Type `tooling bug`, Area `Tooling`.
 - **Tech Debt** → refactor report by default; a board `tech debt` ticket only
   when it qualifies under a #484 category. Same category, two homes.
+
 - **YeahWeKnow** → the rr's `Known / Yeah-We-Know` section: a known defect we
   ship (real, broken, not worth fixing, clears the harm-floor). Visibility is
   that it is listed in the rr.
+
 - **False positive** → discarded or noted in the rr.
 
 **Investigation is not a bucket** — it is the classification-pending state for a
@@ -899,6 +905,7 @@ The agent performs status transitions at the following points:
 
 - `work` moves an item from Todo (`.WS1`, formerly the `specified` label) to
   In Progress, painting the `.WS2` spine at branch creation.
+
 - Publishing a PR moves an item from In Progress to Review.
 - Mark's merge of the PR to `main` moves an item to Done.
 
@@ -910,8 +917,10 @@ them):
 
 - **Spine** — exactly one `.WSx` (`.WS0`/`.WS1`/`.WS2`/`.WS3`/`.WS4`/`.WS9`), a
   *computed* projection of ground truth (column / branch / open PR / close-reason).
+
 - **Trust** — two *decided* enums: Vera (`vera...`/`vera skip`/`vera done`) and UI
   (`UI...`/`UI done`/`UI skip`), both set at `specify`.
+
 - **Flags** — `ready`, `parked`, `rework!`, the `expensive` and `high` scheduling
   flags, plus the holds (`stop!`, `question`, `needs-triage`, `conflict`).
 
@@ -1020,7 +1029,7 @@ When an agent discovers a related finding during specification, investigation, o
 - **Filed** — turned into a new ticket or Workbench item, with the number recorded in the current ticket.
 - **Rejected** — explicitly declined, with a one-sentence reason recorded in the current ticket.
 
-The agent must not write "a separate ticket should cover X" or equivalent breadcrumb constructions. A sentence is not an action. If the agent cannot decide the disposition, it must ask the user explicitly; silence is not consent.
+The agent must not write "a separate ticket should cover X" or equivalent breadcrumb constructions. A sentence is not an action. If the agent cannot decide the disposition, it must ask the user explicitly; silence is not consent. If no related findings are discovered, record nothing — do not post a "Close the Loop: none" comment, ticket note, or step-log entry.
 
 ### Closing-comment convention
 

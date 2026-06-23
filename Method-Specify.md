@@ -459,7 +459,7 @@ python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "11 Post
 
 ### 13. Close the Loop
 
-Before declaring the session complete, scan the specification for implicit actions — any additional work, risk, or dependency not covered by the Recommended fix or Test plan. Resolve each into Folded, Filed, or Rejected before ending the session. Record the resolution in the ticket body or a comment. If none are found, record "Close the Loop: none" in the ticket body or a comment.
+Before declaring the session complete, scan the specification for implicit actions — any additional work, risk, or dependency not covered by the Recommended fix or Test plan. Resolve each into Folded, Filed, or Rejected before ending the session. Record the resolution in the ticket body or a comment. If none are found, record nothing.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "12 Tidy" --to-step "13 Close the Loop"
