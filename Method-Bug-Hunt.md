@@ -52,7 +52,7 @@ The treatment for any target is determined by `wiki/Architecture.md`. See
 
 ## Defect-detection insurance (has-vera)
 
-The reviewer step is the defect-detection insurance, and it requires has-vera. Therefore: (a) defect-finding hunts run on has-vera agents, and the every-target loop is has-vera-only. (b) A non-has-vera hunt that returns zero findings has NOT cleared the target — record it un-insured and re-hunt on a has-vera agent before trusting the zero.
+The reviewer step is the defect-detection insurance, and it is **per-file only**: it requires both `has-vera` and a `per-file` target. Therefore: (a) defect-finding hunts run on has-vera agents, and the every-target loop is has-vera-only. (b) A non-has-vera hunt that returns zero findings has NOT cleared the target — record it un-insured and re-hunt on a has-vera agent before trusting the zero. (c) `group-*` targets run no reviewers by design (`method-bug-hunt-3-analyse.md` step 9); they are hunted by the universal cross-file lens alone and are a **recorded group-track result**. A group hunt that finds nothing has NOT been reviewer-insured, so it must not be banked as an insured clean; treat it as the same status as a non-has-vera zero. This is an accepted design, not a gap: the cross-file consistency lens is the right tool for a homogeneous group. Do not add reviewers for group targets — the code-oriented toolkit reviewers do not map to `.ly`/`.svg`/`.json` sources. No special scores or musical-correctness track is in scope.
 
 ## HANDOVER
 

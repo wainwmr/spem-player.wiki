@@ -345,7 +345,7 @@ Select the reviewer set by treatment and risk, mirroring the coverage/probe gati
 - **per-file AND risk = low/medium** — run `pr-review-toolkit:type-design-analyzer`
   and `pr-review-toolkit:silent-failure-hunter` only.
 
-- **group-*/shallow target** — run no reviewers.
+- **group-*/shallow target** — run no reviewers. This skip is the group track per the insurance rule (`method-bug-hunt.md` and `ARCH.md` § Defect-detection insurance): `group-*` targets are recorded as universal-lens-only, so a zero-finding result is not an insured clean. Mark it with the `Toolkit reviewers SKIPPED (group/shallow target)` line below.
 
 Then gate on the capability:
 
