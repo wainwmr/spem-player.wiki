@@ -1,18 +1,19 @@
-- **Generated:** 2026-06-11 18:26 UTC
-- **Updated:** 2026-06-11 18:26 UTC
-- **Commit:** f72f115
+- **Generated:** 2026-06-23 16:43 UTC
+- **Updated:** 2026-06-23 16:43 UTC
+- **Commit:** 3981fb2
 - **Scope:** packages/pwa/src/test/music-classes.test.ts
-- **Target file hash:** 76a4785a0fe5b7325c34ce70eb8d6ae52d77a1a57412cd9586ac9cc03de9465b
+- **Target file hash:** 580005949af714034a91af0bafe578ceaf939353e1f95e270676ac85eafe8d74
 
 ## Summary
 
 - Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 7
+- Tech Debt: 6
 - Investigations: 0
 - False Positives: 0
 - Known / Yeah-We-Know: 0
-- Bugs filed: 1
-- Audited: 2026-06-17
+- Bugs filed: TBD
+- Tech debt filed: TBD
+- Audited: 2026-06-23
 - BT-v2 reclassified: 2026-06-17
 
 ## File-level summary
@@ -41,20 +42,19 @@ Attack vectors:
 
 When run in isolation:
 
-- `music-classes.ts`: 98.48% statements, 100% branch, 91.66% functions, 98.33% lines
+- `music-classes.ts`: 100% statements, 100% branch, 100% functions, 100% lines (run 2026-06-23, `pnpm --filter @spem/pwa exec vitest run --coverage src/test/music-classes.test.ts`; 17 tests)
 
-Uncovered line: 68 (`Component.toString()` returning `"huh"`). **Coverage gaps closed in [#642](https://github.com/wainwmr/spem-player/issues/642)** (merged): added cases pinning the `Component`-subclass `toString` overrides, `Note.toString` field order, `Rest.toString` null-duration guard, and `Duration` negative-multiplier formatting. (Summary count refresh at next audit.)
+The prior 98.48% / uncovered-line-68 gap is closed: [#642](https://github.com/wainwmr/spem-player/issues/642) (merged) added cases pinning the `Component`-subclass `toString` overrides and the base `"huh"` placeholder, `Note.toString` field order, `Rest.toString` null-duration guard, and `Duration` negative-multiplier formatting. Line and branch coverage is now complete; the remaining gaps below are assertion-quality (covered-but-unasserted paths) which coverage cannot see.
 
 Must test:
 
-- `Component.toString()` behaviour (currently untested)
-- `Duration` with empty string input (default case)
+- None — line and branch coverage are complete.
 
-Should test:
+Should test (assertion-quality, 2026-06-23):
 
-- `Note.toString()` with all fields present (notename + accidental + octave + duration + slur)
-- `Rest.toString()` with null duration
-- `Duration` with negative multiplier
+- `Duration` zero / fractional multiplier (`*0` → `sfths` 0 silently; `*1/3`) — see Tech Debt 4
+- `Note.toString` empty-string fields (the `!= undefined` guard) — Tech Debt 5
+- `Rest.toString(false)` with a null duration (left-operand short-circuit) — Tech Debt 6
 
 Skip:
 
@@ -85,31 +85,29 @@ None identified.
 
 All subclasses override `toString()`, so the base implementation is unreachable. Making `Component` abstract would remove the footgun. Folds into Workbench Item [#512](https://github.com/wainwright1000/spem-tools/issues/512).
 
+**2026-06-23 note:** #642 added `new Component(null).toString() === "huh"`, which now *pins* the placeholder. Making `Component` abstract (Item #512) therefore requires changing or removing that test in the same change — the test and the proposed fix are in tension.
+
 ### 2. Replace `var` with `let`/`const` in `music-classes.ts`
 
 **Location:** Lines 54, 102, 121.
 
 The rest of the project uses `let` and `const`; update for consistency.
 
-### 4. Add test for `Component.toString()`
+### 4. Pin the zero / fractional multiplier cases in `Duration`
 
-Tracked as part of Ticket [#642](https://github.com/wainwmr/spem-player/issues/642).
+`new Duration("4","",0)` yields `sfths = 0` and `toString` `"4*0"` silently — the same timing-stall value the unknown-duration `default` throws to avoid — and a fractional multiplier (`*1/3`) is untested; the suite covers only `1`/`2`/`-2`. A refactor that special-cased `0` (e.g. `if (multiplier)` instead of `!== 1`) would pass unnoticed. Add a `*0` case asserting both `sfths` and `toString`, plus one fractional multiplier. (pr-test-analyzer, 2026-06-23.)
 
-### 5. Add test for `Duration` with empty string input
+### 5. Pin empty-string `Note` fields
 
-Tracked as part of Ticket [#642](https://github.com/wainwmr/spem-player/issues/642).
+`Note.toString` guards fields with `!= undefined`; the existing cases pass a value or `null`, never `""`, so the guard cannot be distinguished from `!= null` or a truthiness check. Add `new Note("c","","",d,"")`. (pr-test-analyzer, 2026-06-23.)
 
-### 6. Add test for `Note` with all fields combined
+### 6. Cover `Rest.toString(false)` with a null duration
 
-Tracked as part of Ticket [#642](https://github.com/wainwmr/spem-player/issues/642).
+The null-duration test calls `toString()` (default `true`), exercising only the right operand of `showDuration && this.duration != null`. `toString(false)` + null duration (the left-operand short-circuit) is uncovered; a `&&`→`||` regression would throw and stay green. (pr-test-analyzer, 2026-06-23.)
 
-### 7. Add test for `Rest` with null duration
+### 7. Strengthen `toString` field-ordering pins
 
-Tracked as part of Ticket [#642](https://github.com/wainwmr/spem-player/issues/642).
-
-### 8. Add test for `Duration` with negative multiplier
-
-Tracked as part of Ticket [#642](https://github.com/wainwmr/spem-player/issues/642).
+Ordering is proven by one combined `Note` case (`cis'4(`); the duration-before-slur order and `Rest` ordering rest on it. A second case with a multi-char duration would harden it. Low priority. (pr-test-analyzer, 2026-06-23.)
 
 ## Investigations
 
@@ -128,6 +126,7 @@ Regenerated by `audit-refactor-reports`.
 ### Previously tracked
 
 - Item [#55](https://github.com/wainwright1000/spem-tools/issues/55) — (closed — completed) lastNote and lastDuration closure state (Spem, Todo) — relates to `lily.ts` usage of these classes, not the classes themselves
+- [#642](https://github.com/wainwmr/spem-player/issues/642) — (merged) closed the former test gaps 4-8 (Component.toString incl. base placeholder, Duration empty-string, Note all-fields, Rest null-duration, Duration negative-multiplier). Coverage now 100%/100%; the 2026-06-23 hunt re-scoped the open Tech Debt to assertion-quality gaps (new items 4-7).
 
 ### Reclassified to Resolved
 

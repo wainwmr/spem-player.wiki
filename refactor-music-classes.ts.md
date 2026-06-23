@@ -12,19 +12,19 @@
 </div>
 
 - **Generated:** 2026-06-11 18:24 UTC
-- **Updated:** 2026-06-17
-- **Commit:** `f72f115`
-- **Target file hash:** 224e7dba83cff62c3be12d5094152a12f8423913b35ce2f8c0c1cdf7448a3ef9
+- **Updated:** 2026-06-23 16:43 UTC
+- **Commit:** `3981fb2`
+- **Target file hash:** ce52654be70b084183b6ade86b11eeed79d3a9c31743d9c56f45a55e9db5b63e
 
 ## Summary
 
 - Defects: 0
-- Tech Debt: 6
+- Tech Debt: 9
 - Investigations: 0
 - False Positives: 1
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-17
+- Audited: 2026-06-23
 - BT-v2 reclassified: 2026-06-17
 
 ## 1. File-level summary
@@ -177,6 +177,26 @@ constructor(duration = "", dotted = "", multiplier = 1) {
 Parameters are implicitly typed. Add explicit types: `constructor(duration: string = "", dotted: string = "", multiplier: number = 1)`.
 
 **BT-v2 reclassification 2026-06-16:** Tech Debt (RR-only). Real; the `duration` parameter is now explicit in `main` but `dotted` and `multiplier` remain implicit. A trivial typing cleanup that rides along in the report.
+
+### 7. Domain classes are fully mutable — no `readonly`/`private` fields
+
+**Location:** all classes (`Duration` 4-8, `Component` 67-68, `Note`/`Rest`/`BarLine`/`Command`).
+
+Every field is public and writable, including `Duration.sfths` (the derived timing value). `sfths` is computed once in the constructor but can be overwritten (`d.sfths = 999`), and the inputs (`duration`/`dotted`/`multiplier`) reassigned, leaving `sfths` stale while `toString` emits a value that no longer matches. The construction-time `switch`/throw guard (the #170 protection) has no equivalent after construction. §5 confirms these objects are referenced but never mutated post-parse, so this is **not broken** — but `readonly` fields would make the corruption-by-mutation class unrepresentable at near-zero behavioural cost.
+
+**Borderline Ticketable-TD (Q7, production code):** the strongest standalone candidate in this file — a single coherent "make the domain model immutable" change. Held RR-TD pending a maintainer call (2026-06-23 sweep: not filed unattended). (type-design-analyzer.)
+
+### 8. Base-field nullability erases the per-subclass `duration` invariant
+
+**Location:** `Component.duration: Duration | null` (68); `Note` (86-116); `Rest` (118-132).
+
+`Component` declares `duration` once as `Duration | null`, so every subclass inherits the loosest contract. `Note`'s constructor narrows the parameter to non-null `Duration`, but the field stays nullable, so consumers still null-check (the dead guard at `lily.ts:350`). `Rest`'s constructor types `duration: Duration` (non-null) yet `toString` guards `this.duration != null` (129) and the `music-classes.test.ts` null-duration test passes `null as unknown as Duration` — the type contradicts the runtime behaviour and its own test. Making `Component` abstract (Item [#512](https://github.com/wainwright1000/spem-tools/issues/512)) with a per-subclass `readonly duration` type would make "notes always have a duration; bar lines never do" a compile-time fact. Pairs with item 7 and #512. (type-design-analyzer, 2026-06-23.)
+
+### 9. `multiplier` and `dotted` accept out-of-domain values
+
+**Location:** `Duration` constructor (10, 54-56), `dotted: string` (6).
+
+`multiplier: number` accepts negative and zero (the `music-classes.test.ts` suite pins `*-2` → `sfths -32` as intended), and `dotted: string` accepts any string (length drives `2 - 0.5**n`; `toString` emits the literal). A negative/zero `sfths` would move or stall bar-position advance — the class the #170 throw guards against — but reachable through a typed parameter rather than the duration token. **LATENT:** the Ohm grammar never emits a zero/negative multiplier or a non-dot `dotted`, and the bundled `spem.ly` has integer multipliers only. Tighten the types only if the domain genuinely forbids these; confirm whether negative multipliers are a real requirement (the test suggests intent). (type-design + silent-failure, 2026-06-23.)
 
 ## 8. Investigations
 
