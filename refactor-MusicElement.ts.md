@@ -11,8 +11,8 @@
 - Investigations: 0
 - False Positives: 0
 - Known / Yeah-We-Know: 0
-- Bugs filed: TBD
-- Tech debt filed: TBD
+- Bugs filed: 0
+- Tech debt filed: 0
 - Audited: 2026-06-24
 - BT-v2 reclassified: 2026-06-17
 - BT-v3 (2026-06-24): re-hunted post-#673 (event-detail typing). #673 typing verified SOUND (no defect; CustomEvent&lt;MusicEventDetail&gt; is a real dispatch constraint, RecordingIndex construct-don't-cast). Item 8 (var-&gt;const) resolved by #673. Items 1-7 re-confirmed RR (item 1 setBar guard verified true+complete via index.ts both-bounds clamp). +4 new RR-TD (items 9-12) from the type-design + silent-failure reviewers.
