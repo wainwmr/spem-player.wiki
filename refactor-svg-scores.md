@@ -1,6 +1,6 @@
-- **Generated:** 2026-06-15 23:08 local time
-- **Updated:** 2026-06-15 23:08 local time
-- **Commit:** `96cfce4`
+- **Generated:** 2026-06-23 23:58 UTC
+- **Updated:** 2026-06-23 23:58 UTC
+- **Commit:** 3981fb2
 - **Scope:** packages/pwa/src/scores/Hugh Keyte/**/*.svg
 
 ## Summary
@@ -10,8 +10,9 @@
 - Investigations: 0
 - False Positives: 0
 - Known / Yeah-We-Know: 0
-- Bugs filed: 0
-- Audited: 2026-06-17
+- Bugs filed: TBD
+- Tech debt filed: TBD
+- Audited: 2026-06-23
 - BT-v2 reclassified: 2026-06-17
 
 ## Group-level summary
@@ -20,7 +21,7 @@ The repository contains 16 generated score SVGs for the active Hugh Keyte editio
 
 All 16 committed SVGs are well-formed UTF-8 XML without BOM. They have been post-processed: root `height` and `width` attributes are absent, `viewBox` is present, and `data-part` attributes identify the five voice parts. `<use href="#id">` references from path deduplication (PR #284) all resolve.
 
-Two structural observations are worth tracking: the generated SVGs use CRLF line terminators on Windows, and the SVG numeric bar labels run 2–138 rather than the full 0–139 range implied by `State.bar`. The latter has been filed as a deferred investigation and is now resolved (see Resolved section).
+Two structural observations are worth tracking: the generated SVGs appear with CRLF line terminators in the Windows working tree, **but git stores all 16 blobs as LF** (`core.autocrlf=true` normalises on commit; verified 2026-06-23, all 16 blobs have 0 CR bytes, `git status` clean), so there is no committed-CRLF or churn — see Tech Debt 1 for the corrected framing. The second observation: the SVG numeric bar labels run 2–138 rather than the full 0–139 range implied by `State.bar`; that was filed as a deferred investigation and is now resolved (see Resolved section).
 
 ## File inventory
 
@@ -69,7 +70,7 @@ Sample root element:
 
 ## Cross-file inconsistencies
 
-- **Line endings:** All generated SVGs use CRLF line terminators. This is a Windows build artefact that may cause git churn if `.gitattributes` normalisation slips.
+- **Line endings:** All 16 SVGs show CRLF in the Windows working tree but are **stored LF in git** (verified 2026-06-23: every blob has 0 CR bytes; `core.autocrlf=true` normalises CRLF→LF on commit). There is no committed-CRLF and no churn. The residual is a robustness gap, not a defect: `.gitattributes` has `eol=lf` for `.ts`/`.md`/`.json`/etc but no `*.svg` rule, so the LF-in-repo invariant rests on each clone's `autocrlf` config rather than a committed rule (see Tech Debt 1).
 - **ViewBox height:** Early notation files have `viewBox` height ~60.46; modern notation files have height ~63.17. This is expected given the different layout settings.
 - **Naming convention:** Hugh Keyte uses Roman numerals with part letters (`Choir I A.svg`); the app expects these names for the ALC recording. CotE names (`Choir 1.svg` ... `Choir 8.svg`) do not exist.
 - **Edition divergence:** Only Hugh Keyte SVGs are committed. OUP source files exist but are not built or loaded.
@@ -86,10 +87,12 @@ None identified.
 
 ## Tech Debt
 
-1. **Normalise generated SVG line endings to LF.**
-   `file` reports the committed SVGs as `with CRLF line terminators`. The post-processor or build script should emit LF to avoid cross-platform git churn.
+1. **Add a `*.svg` line-ending rule to `.gitattributes` (re-scoped).**
+   The original framing ("the committed SVGs are CRLF; the post-processor should emit LF to avoid churn") was based on `file` reading the **working-tree** CRLF. That misread the `core.autocrlf=true` checkout artefact as the committed state. The committed blobs are already LF (all 16 verified at 0 CR bytes, `git status` clean), so there is no churn to remove. The real residual is a robustness gap: `.gitattributes` carries `eol=lf` for the code file types but no `*.svg` rule, so the LF-in-repo invariant depends on each clone's `autocrlf` config. A clone with `autocrlf=false` that regenerates the SVGs could commit CRLF.
 
-   **BT-v2 reclassification 2026-06-17:** Tech Debt (ticketable). Real, not broken. Q5-qualifying (removes discernible cross-platform git churn) and Q7-qualifying (makes `.gitattributes` normalisation less fragile). Worth surfacing for the coherent-unit gate; filing a standalone `tech debt` ticket is defensible, though the fix is small.
+   **Recommended fix:** add `*.svg text eol=lf` to `.gitattributes` (one line; makes the LF-in-repo invariant explicit and config-independent, and incidentally normalises the working tree to LF too).
+
+   **BT-v3 reclassification 2026-06-23:** Tech Debt (RR-only). Real, not broken. The Q5 "removes git churn" basis is **removed** — there is no churn (blobs are LF). Q7 stands (makes the LF invariant robust against autocrlf config drift), but it is **area-weighted** (tooling/config, [#630](https://github.com/wainwmr/spem-player/issues/630) steer) and not broken now, so it rides along RR-only rather than earning a standalone ticket. Held; noted for the maintainer.
 
 2. **Add SVG generation timestamp.**
    `needsRebuild()` in `buildScores.mjs` uses `.ly` vs `.svg` mtime comparison to determine freshness. This only works for files that are actually rebuilt; adding a generation timestamp to the SVG would make freshness visible without inspecting mtime.
