@@ -1,19 +1,21 @@
-- **Generated:** 2026-05-24 13:50 UTC
-- **Updated:** 2026-06-17 03:32 UTC
-- **Commit:** c569fb3
+- **Generated:** 2026-06-23 21:16 UTC
+- **Updated:** 2026-06-23 21:16 UTC
+- **Commit:** 3981fb2
 - **Scope:** packages/pwa/vite.config.ts
 - **Target file hash:** c5215d06f724475459ee691ef299272491dc5c63d99983df926316e48b3d1898
 
 ## Summary
 
-- Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 8
+- Defects: 1 (user-facing: 1, internal: 0)
+- Tech Debt: 10
 - Investigations: 0
 - False Positives: 4
 - Known / Yeah-We-Know: 0
-- Bugs filed: 0
-- Audited: 2026-06-17
-- BT-v2 reclassified: 2026-06-17
+- Bugs filed: TBD
+- Tech debt filed: TBD
+- Audited: 2026-06-23
+
+> 2026-06-23 reviewer-pass (file byte-identical to the 2026-06-17 audit): the two `silent-failure-hunter` + `type-design-analyzer` reviewers found one cross-file/cross-doc DEFECT the prior line-level audits missed — the `skipWaiting`/`prompt` contradiction now ticketed as [#710](https://github.com/wainwmr/spem-player/issues/710) — plus two new RR-TD (items 9-10). The 8 prior Tech-Debt items and 4 False Positives were re-confirmed unchanged.
 
 ## 1. File-level summary
 
@@ -61,7 +63,11 @@ No markers (TODO, HACK, BUG). No console output. No commented-out code.
 
 ## 7. Defects
 
-None identified.
+### 1. `skipWaiting`/`clientsClaim` contradict the `registerType: "prompt"` update model — user-facing — [#710](https://github.com/wainwmr/spem-player/issues/710)
+
+**Location:** Lines 165-166 (`clientsClaim: true`, `skipWaiting: true`), contradicting line 119 (`registerType: "prompt"`).
+
+The workbox config bakes `self.skipWaiting()` + `clients.claim()` into the generated service worker, so a new SW activates immediately on install and claims open tabs — it does **not** wait. But the app is built on prompt-to-refresh: `pwa-update.ts` shows an "Update available" toast and activates only on the user's Refresh click via `updateSW(true)`; `pwa-update-toast.test.ts` asserts that contract; and `doc/BUILD.md:189` documents it verbatim ("new service workers wait in the background; the app surfaces a toast for the user to refresh"). `skipWaiting: true` deterministically defeats the wait, so updates apply without/before the user's consent — and, with `clientsClaim`, mid-session against a live tab. `skipWaiting`/`clientsClaim` belong to the **autoUpdate** recipe, not **prompt**; added with `registerType:"prompt"` in one commit (db117a33, a workbox-boilerplate copy-paste). Reachable on every deploy after first install. Fix: set both `false` (the prompt defaults; `updateSW(true)` performs the skip-waiting handshake). Caught by the 2026-06-23 silent-failure reviewer; the exact user-visible symptom warrants a two-deploy confirmation, but the config-vs-contract contradiction is established.
 
 ## 8. Tech Debt
 
@@ -140,6 +146,18 @@ None identified.
    The plugin assumes the output directory is always `dist/`. Use the `dir` argument supplied to the `writeBundle` hook so the plugin tracks the actual build output directory.
 
    BT-v2 (2026-06-17): re-confirmed RR-only. `dist` is the actual (default, unchanged) outDir, so the hardcode matches reality. Not broken. Trivial robustness.
+
+9. `pkg` is `any`; the version string is unchecked end to end
+
+   **Location:** Lines 14-16 (`const pkg = JSON.parse(...)`), consumed L30, L99, L114.
+
+   `JSON.parse` returns `any`, so `pkg.version` is `any`, `versionWithBranch` infers `any`, and the `escapeHtml(versionWithBranch)` call (L99) has its `(str: string)` constraint silently satisfied. If `package.json`'s `version` were ever missing/renamed/mistyped, the failure is silent: a non-main branch yields `"undefined-<branch>"`; main sets `versionWithBranch = undefined`, flowing to `manifest.version = undefined` (JSON null) and the HTML. Not broken now (`version` is always present; repo tooling bumps it) — a latent footgun. New 2026-06-23 (type-design reviewer; `vite.config.ts` is in tsconfig `include`, `strict: true`). RR-only, Q7: 1-line `as { version: string }` propagates `string` to `versionWithBranch`, re-arms the L99 check, and turns a future regression into a compile error. Trivial + tooling-side ([#630](https://github.com/wainwmr/spem-player/issues/630)) → rides along. (The L113 `manifest` parse is the same pattern but locally scoped/self-set — not worth a typed shape.)
+
+10. Audio `CacheFirst` + `statuses: [0, 200]` + 1-year expiry pins a bad-but-200 body
+
+    **Location:** Lines 124-137 (audio `runtimeCaching`).
+
+    If the server ever returns HTTP 200 with corrupt/truncated audio (a transient glitch that still yields 200), `CacheFirst` + 1-year `maxAgeSeconds` pins that body for up to a year with no revalidation — the user hears corrupt audio, no error surfaced. Not broken in normal use: audio is **same-origin** (`/audio/`, `HTMLAudioElement.src`, no `crossOrigin`), so the `status:0` opaque-cache path is unreachable for audio, and a same-origin 404/500 returns a non-`[0,200]` status and is not cached; the `[0,200]` on `google-fonts-static` is the documented workbox recipe (gstatic is legitimately cross-origin). New 2026-06-23 (silent-failure reviewer), theoretical-leaning, LOW. RR-only, Q7: a `StaleWhileRevalidate` or shorter audio `maxAge` would self-heal a bad-200, but it is a genuine edge — note, do not ticket.
 
 ## 9. Investigations
 
