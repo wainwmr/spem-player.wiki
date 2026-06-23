@@ -1,21 +1,23 @@
 # Refactor Report — packages/pwa/src/test/controls.test.ts
 
-- **Generated:** 2026-06-15 23:33 UTC
-- **Updated:** 2026-06-15 23:33 UTC
-- **Commit:** 96cfce4
+- **Generated:** 2026-06-23 21:31 UTC
+- **Updated:** 2026-06-23 21:31 UTC
+- **Commit:** 3981fb2
 - **Scope:** packages/pwa/src/test/controls.test.ts
-- **Target file hash:** dd5e6b57642bcca797a464c172313c6b879a78aeab0f89f2b2fab87087a40ada
+- **Target file hash:** 9c3de19628444664d571fac000b9098da6ec930d9b4bb0d9e3671c8d26bc62a5
 
 ## Summary
 
 - Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 7
+- Tech Debt: 10
 - Investigations: 0
 - False Positives: 0
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-17
-- BT-v2 reclassified: 2026-06-17
+- Tech debt filed: 0
+- Audited: 2026-06-23
+
+> 2026-06-23 reviewer pass (file CHANGED since 2026-06-17 via #643/#672 in-house play/pause icons + #634 button; line numbers in older items shifted). All 3 reviewers (pr-test + silent-failure + type-design) productive, 0 false all-clears, **0 production defects** — the suite is mostly sound but carries a test-quality cluster. Items 8-10 are new; item 5 sharpened with the confirmed live wrong-value instance. The two changed/new tests (#634 `<button>`/aria-label assertion, #643 attribution) are sound — the #643 `not-svgrepo` half is a weak, evadable compliance tripwire. The helpers.ts/event cluster (items 1, 5, 8, 9, 10) is a candidate test-hardening ticket (cf. canvas→[#706](https://github.com/wainwmr/spem-player/issues/706)) or a fold into open Item [#270](https://github.com/wainwright1000/spem-tools/issues/270)'s `waitForEvent` redesign.
 
 ## 1. File-level summary
 
@@ -129,6 +131,8 @@ The `if` guards treat `0` as falsy, so assertions for `choir === 0`, `part === 0
 
 **Tracked:** Ticket [#545](https://github.com/wainwmr/spem-player/issues/545) was closed as tech debt under the bug-tightening cleanup ([#483](https://github.com/wainwmr/spem-player/issues/483) / Epic [#481](https://github.com/wainwmr/spem-player/issues/481)); the finding is captured in this refactor item.
 
+**Sharpened 2026-06-23 (all 3 reviewers, confirmed live):** the guards are now at lines ~273-275; the canonical live instance is the "Changing choirs" test (~line 240-245), which passes `expectedChoir = 0` for a choir actually set to `2`. So the assertion is both **silently skipped** (0 is falsy) **and carries a wrong expected value** — the named test verifies only that *an* event fires, never the choir. It bites exactly this one assertion today (all other call sites pass truthy/`undefined`), but it is a latent trap for any future `0`-expecting case. Fix: guard `!== undefined` **and** correct that call site to `2`.
+
 ### 6. Event-helper tidy-ups (Vera gate finding 541-03, cycle 1)
 
 **Location:** `handleAudioStarted` (~line 146), `handleChange` (~line 247), `packages/pwa/src/test/helpers.ts` `waitForEvent`.
@@ -150,6 +154,24 @@ The bar input `max` is set to `String(barCount)`. Item [#121](https://github.com
 **Tracked:** Item [#121](https://github.com/wainwright1000/spem-tools/issues/121) (closed-completed).
 
 **BT-v2 reclassification 2026-06-17:** Tech Debt (RR-only). Real, not broken. Q7-qualifying (pins the resolved barCount behaviour), but a single attribute assertion is trivial and rides along with item 4.
+
+### 8. `waitForEvent` has no timeout — a dropped-event regression becomes an opaque flake (new 2026-06-23)
+
+**Location:** `packages/pwa/src/test/helpers.ts` `waitForEvent` (~lines 22-34); exercised by every `await waitingfor*` in `controls.test.ts`.
+
+`waitForEvent` returns a promise that settles only inside the event listener — no timeout, no rejection if the event never arrives. If a `MusicControls` regression stops dispatching an awaited event, the `await` blocks until Vitest's generic 5s test timeout and is reported as "test timed out", not "expected `music-controls-changed` to fire, it did not". The named assertion on the next line never runs. Highest-leverage of the cluster: one fix protects every event test. Real, **not broken** today (events fire in normal runs) — a diagnostic-quality footgun on a future regression. Q7. **Recommended fix:** add a `setTimeout` that rejects with a named error (`Timed out waiting for "<event>"`), clearing it in the listener. Part of the Item [#270](https://github.com/wainwright1000/spem-tools/issues/270) redesign. (silent-failure-hunter, 2026-06-23.)
+
+### 9. `expect(d).not.toBeNull()` is structurally vacuous (new 2026-06-23)
+
+**Location:** `packages/pwa/src/test/controls.test.ts` `handleAudioStarted` (~line 170) and `handleChange` (~line 272).
+
+`fireEvent` (`MusicElement.ts:94-108`) always constructs a non-null `detail: { position }`, so `expect(d).not.toBeNull()` can never fail — it reads as a payload-shape check but checks nothing reachable, inflating the apparent assertion count. Real, not broken (a vacuous assertion). Q7. **Recommended fix:** replace with a real shape assertion, e.g. `expect(d.position).toMatchObject({ choir, part, bar })`, which also subsumes item 5's skipped checks. (silent-failure-hunter, 2026-06-23.)
+
+### 10. The event handlers discard the existing `#646` typed event contract (new 2026-06-23)
+
+**Location:** `packages/pwa/src/test/controls.test.ts` (~lines 170, 271) + `helpers.ts:14` (`handler: (event: Event) => Promise<any>`).
+
+`(event as CustomEvent).detail` yields `any`, so `d.position.choir/part/bar` is unchecked. Production already ships a complete typed contract — `Position` / `MusicEventDetail` / `MusicEventType` plus an `HTMLElementEventMap` augmentation (`common.ts:8-67`, added under #646) — so a listener added via `addEventListener("music-controls-changed", …)` receives `CustomEvent<MusicEventDetail>` with no cast. Renaming a `Position` field breaks production consumers (e.g. `MusicCanvasWatcher`) at compile time, but this test keeps passing against the stale shape — a maintainability regression against a deliberately-built type surface. Real, not broken. Q7. **Recommended fix:** type the handler `(event: CustomEvent<MusicEventDetail>)` (import from `../ts/common`) and generic `waitForEvent`'s `handler` param so callers get the narrow type end to end. (type-design-analyzer, 2026-06-23.)
 
 ## 9. Investigations
 
