@@ -24,6 +24,7 @@
 - False Positives: 1
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
+- Tech debt filed: 0
 - Audited: 2026-06-23
 - BT-v2 reclassified: 2026-06-17
 
