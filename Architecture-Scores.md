@@ -38,13 +38,16 @@ Omitting either run leaves the other notation variant stale. A single `--choir` 
 
 ### Key LilyPond settings
 
-`packages/scores/src/Hugh Keyte/layout.ly`:
+Layout is split per notation: `packages/scores/src/Hugh Keyte/modern/layout.ly` and `packages/scores/src/Hugh Keyte/early/layout.ly` (the OUP edition has its own pair, present-but-unused). Shared settings:
 
 - `page-breaking = #ly:one-line-breaking` — forces the entire score onto one long horizontal line
-- `paper-height = 110\mm` — fixed height
 - `top-margin = 0`, `bottom-margin = 0`, `left-margin = 0`, `right-margin = 0` — no margins
-- `\override VerticalAxisGroup.default-staff-staff-spacing.basic-distance = #15` — staff spacing
 - `\override SpacingSpanner.base-shortest-duration = #(ly:make-moment 1/16)` — note density
+
+Notation-specific differences:
+
+- **modern** — `paper-height = 111\mm`; staff-staff spacing `basic-distance`/`minimum-distance = #15`; `\pointAndClickOn`; modern clefs (treble / treble_8 / bass) with `Completion_heads_engraver`.
+- **early** — `paper-height = 85\mm` with `#(set-global-staff-size 16)`; staff spacing `#13`; mensural clefs, `NoteHead.style = #'petrucci`, `Rest.style`/`Flag.style = #'mensural`, `\autoBeamOff`, hidden bar lines, larger accidental/note fonts; `\time 4/2` set in the `\Score` context here rather than inline.
 
 The `one-line-breaking` setting is why each SVG is a single long strip (4,500+ units wide) rather than a paginated score.
 
