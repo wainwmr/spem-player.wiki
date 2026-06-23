@@ -1,14 +1,14 @@
 # Refactor Report — common.ts
 
 - **Generated:** 2026-06-15 18:50 UTC
-- **Updated:** 2026-06-19
+- **Updated:** 2026-06-23
 - **Commit:** 779e912
 - **Target file hash:** 170c5ce2f2c040a67a601ef01e7291f5e15e53d9e3586ae0fde911aa09555860
 
 ## Summary
 
 - Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 17
+- Tech Debt: 18
 - Investigations: 0
 - False Positives: 0
 - Known / Yeah-We-Know: 0
@@ -343,6 +343,32 @@ CSS-present branch stores and returns a single shared object.
 **Recommended fix:** return a shallow copy from the cached branch as well, e.g.
 `return { ...loadedColors, choir: [...loadedColors.choir] };`, or freeze the
 cached object with `Object.freeze` after construction.
+
+### 20. No compile-time link between `MusicEventType` and the `HTMLElementEventMap` augmentation
+
+**Location:** Lines 18-30 (the `MusicEventType` union) and 54-67 (the
+`HTMLElementEventMap` augmentation).
+
+The 12-member event-name union and the 12-key event-map augmentation are two
+hand-kept lists with no type-level cross-check. Adding a name to the union but
+not the map compiles on the `fireEvent` side (`MusicElement.ts:94`), and only
+fails at a consumer's `addEventListener`, where the listener silently falls back
+to `Event` and loses `.detail` typing — an impossible-state-representable gap
+(a "valid" event whose listener is untyped). The reverse drift (map key absent
+from the union) is also unguarded. The lists match exactly today, so this is a
+latent maintainability risk, not a current defect. The author's comment notes the
+DRY `Record<MusicEventType, ...>` form is blocked by `eslint no-empty-object-type`.
+
+Surfaced 2026-06-23 by the `musicelement.test.ts` bug-hunt (type-design reviewer,
+empirically verified: removing the `music-controls-changed` map entry produced
+`TS2339` at the test listener and at `index.ts:567`). Q7 — a compiler-enforced
+invariant that removes a specific way to use the event system wrongly; RR-only
+ride-along, consistent with this report's convention.
+
+**Recommended fix:** one module-scope compile assertion, e.g.
+`type _AssertEventMapCoverage = MusicEventType extends keyof HTMLElementEventMap ? true : never; const _c: _AssertEventMapCoverage = true;` — converts a silent
+drift into an immediate `tsc` failure at the definition site, with no eslint
+conflict.
 
 ## Investigations
 
