@@ -1,19 +1,20 @@
 # Refactor Report — SVG Icons
 
 - **Generated:** 2026-06-12 09:09 UTC
-- **Updated:** 2026-06-17
+- **Updated:** 2026-06-23 18:03 UTC
 - **Commit:** `22085b1`
 - **Scope:** `packages/pwa/src/icons/*.svg`, `packages/pwa/public/master-icon.svg`
 
 ## Summary
 
 - Defects: 0
-- Tech Debt: 7
+- Tech Debt: 6
 - Investigations: 0
 - False Positives: 1
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-17
+- Tech debt filed: 0
+- Audited: 2026-06-23
 - BT-v2 reclassified: 2026-06-17
 
 ## Group-level summary
@@ -46,11 +47,11 @@ for theme adaptability.
 - `loading.svg` (276 bytes, UTF-8, last modified 2026-04-29) — Imported by
   `MusicControls.ts`. Circle with `class="path"` for CSS animation.
 
-- `pause.svg` (321 bytes, UTF-8, last modified 2026-04-29) — Imported by
-  `MusicControls.ts`. Two vertical bars.
+- `pause.svg` (186 bytes, UTF-8) — Imported by `MusicControls.ts`. Two vertical
+  bars. In-house since [#643](https://github.com/wainwmr/spem-player/issues/643) (PR #672).
 
-- `play.svg` (725 bytes, UTF-8, last modified 2026-04-29) — Imported by
-  `MusicControls.ts`. Single right-pointing triangle.
+- `play.svg` (183 bytes, UTF-8) — Imported by `MusicControls.ts`. Single
+  right-pointing triangle. In-house since [#643](https://github.com/wainwmr/spem-player/issues/643) (PR #672).
 
 - `recordingswitch.svg` (2 352 bytes, UTF-8, last modified 2026-04-30) — Injected
   into `#recordingswitch` by `packages/pwa/index.ts`. Complex path with excessive coordinate
@@ -146,10 +147,12 @@ changes:** old item 8 (delete `bits.svg`/`spem.svg`) is **Resolved** — no
 recommendation to drop the `moon-icon`/`sun-icon` IDs is a **False Positive** —
 they are load-bearing (`index.ts` toggles dark mode via
 `getElementById("moon-icon")` / `getElementById("sun-icon")`). **Surfaced for the
-coherent-unit gate:** items 1-6 form one "icon markup cleanup" unit; item 7
-carries a separate licensing dimension (below). My verdict on all is RR-only
-ride-along. (Inventory note: an eighth icon, `help.svg`, now exists — see File
-inventory.)
+coherent-unit gate:** items 1-6 form one "icon markup cleanup" unit. (Former item 7
+— pause/play licensing — is now **Resolved** by
+[#643](https://github.com/wainwmr/spem-player/issues/643) (PR #672): both icons are
+in-house and the SVG-Repo comment is gone; moved to Resolved.) My verdict on the
+remaining items is RR-only ride-along. (Inventory note: an eighth icon, `help.svg`,
+now exists — see File inventory.)
 
 1. **Unify colour strategy.** Rely on parent CSS (like `recordingswitch.svg`) or `currentColor` for `pause.svg`, `play.svg`, and `loading.svg` instead of hardcoded `stroke`/`fill`. **BT-v2:** RR-only — not broken (the icons render correctly; play/pause depend on `#playpausebutton`'s fixed white background, consistent across themes). Stripping the hardcoded stroke naively would break dark mode, so the refactor is design-level, not a pure tidy; no ticket.
 
@@ -163,27 +166,11 @@ inventory.)
 
 6. **Add `aria-hidden="true"` to decorative icons.** The toggle and playback icons are decorative; their parents carry the text context via tooltips/position. **BT-v2:** RR-only — Q7 a11y, trivial.
 
-7. **Replace `pause.svg` / `play.svg` with clearly-licensed alternatives.** Both still carry the SVG Repo attribution comment (verified 2026-06-17), whose provenance does not trace to a specific licence page. **BT-v2:** RR-only per the prior triage (Investigation → refactor; Item [#186](https://github.com/wainwright1000/spem-tools/issues/186) closed) — but this is a **licensing / compliance** dimension, not a code defect, and the replacement has not happened (the comment and `stroke="#000000"` remain). Surfaced so Andrew/Mark can weigh the legal risk if RR-only undersells it.
+(Former item 7 — replace `pause.svg`/`play.svg` with clearly-licensed alternatives — is **Resolved** by [#643](https://github.com/wainwmr/spem-player/issues/643) (PR #672); see Resolved. The residual hardcoded `stroke="#000000"` on those icons is the colour-strategy point of item 1, not a licensing matter.)
 
 ## Investigations
 
-None. (Former I1 — SVG Repo licence provenance — resolved; see below.)
-
-1. **SVG Repo licence provenance for `pause.svg` and `play.svg`.**
-   These files carry an SVG Repo attribution comment. The SVG Repo licence terms
-   for the specific assets must be verified to ensure compliance with the
-   project's MIT licence. If the assets require attribution or have restrictions,
-   the project documentation or source comments should be updated accordingly.
-
-   **Resolved 2026-05-29:** Refactor — replace both icons with original or
-   clearly-licensed alternatives. The SVG Repo comment does not identify the
-   original author or a specific licence page, so provenance cannot be verified.
-   Tracked as Item [#186](https://github.com/wainwright1000/spem-tools/issues/186).
-
-   **BT-v2 2026-06-17:** Item #186 is closed; the disposition is the RR-only
-   refactor recorded as Tech Debt 7. Note the replacement has **not** landed — both
-   icons still carry the SVG Repo comment on `main` — so Tech Debt 7 remains
-   genuinely open RR-only work.
+None. (Former I1 — SVG Repo licence provenance for `pause.svg`/`play.svg` — is resolved: [#643](https://github.com/wainwmr/spem-player/issues/643)/PR #672 replaced both with in-house icons, so there is no SVG-Repo provenance to verify. See Resolved.)
 
 ## False Positives
 
@@ -197,6 +184,7 @@ Regenerated by `audit-refactor-reports`.
 
 ### Previously tracked
 
+- **Replace `pause.svg`/`play.svg` with clearly-licensed alternatives** (was Tech Debt 7) — **Resolved** by [#643](https://github.com/wainwmr/spem-player/issues/643) (PR #672, commit `1743b00`): both icons replaced with in-house graphics. No SVG-Repo attribution comment remains in any icon on `main` (verified 2026-06-23; files shrank to 186/183 bytes). The licensing/provenance concern is closed; the residual hardcoded `stroke="#000000"` is tracked under Tech Debt 1 (colour strategy), not licensing.
 - **Delete unused SVGs** (was Tech Debt 8) — **Resolved**: `src/svg/bits.svg` and `src/svg/spem.svg` (the latter ~1.7 MB) removed in PR #213; no `src/svg/` directory remains on `main` (verified 2026-06-17).
 - [#90](https://github.com/wainwmr/spem-player/issues/90) — (closed — completed) "Better font/graphic for Spem Player title" (Done).
 - [#155](https://github.com/wainwmr/spem-player/issues/155) — (closed — completed) "Add Prettier for automatic code formatting" (Done).
