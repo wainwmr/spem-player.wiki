@@ -11,8 +11,8 @@
 - Investigations: 0
 - False Positives: 3
 - Known / Yeah-We-Know: 0
-- Bugs filed: TBD
-- Tech debt filed: TBD
+- Bugs filed: 0
+- Tech debt filed: 0
 - Audited: 2026-06-23
 - BT-v2 reclassified: 2026-06-17
 - bh3 reviewer pass: 2026-06-23 (TELE, has-vera) — pr-test + silent-failure + type-design, 3/3 productive, 0 false all-clears. 0 defects (file byte-identical, hash d90c9399). pr-test confirmed no vacuous/self-referential assertions. Net effect: TD1 broadened (choirHues entirely untested), TD2/TD3 sharpened (barno/bartime not value-pinned), FP1/FP2 reconfirmed (value-pin tests defend the source-guard angle too, #554 root). 0 new tickets; F6 (config.ts `as const` immutability) recorded in refactor-config.ts.md, held for Andrew.
