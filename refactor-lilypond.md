@@ -93,6 +93,8 @@ None identified.
 
 Item [#1056](https://github.com/wainwright1000/spem-tools/issues/1056) — Investigate inconsistent `\shiftFirstNote` across Hugh Keyte modern choir scores (only Choir I A applies it). Filed 2026-06-23 (bug-hunt lilypond). Needs rendered-SVG / intent evidence to settle whether the 7 non-shifted modern choirs are defective (propagate the shift — a Bug) or Choir I A is a cosmetic outlier (remove it — tech debt / FP).
 
+**Resolved 2026-06-23:** Tech Debt (RR-only). Question 2 (broken?): No. The inconsistency is real (grep: `\shiftFirstNote` ×5 in `modern/Choir I A.ly`, ×0 in the other 7 modern choirs; all 8 *early* choirs apply it; defined in `modern/layout.ly`), but it was reviewed previously and confirmed to produce no perceptible first-note defect — no actual issue. Fixing it re-renders every score (`expensive`) and is not worth it. Disposition: RR-only, no ticket; Item #1056 closed.
+
 (The 7 earlier investigations — #408, #410, #420, #502, #503, #504, #505 — are all closed; rolled to Resolved below. They covered lily.ts and the build scripts, now owned by their own per-file reports.)
 
 ## Known / Yeah-We-Know
