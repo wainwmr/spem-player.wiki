@@ -1,20 +1,21 @@
 # Refactor Report — packages/pwa/playwright.config.ts
 
-- **Generated:** 2026-06-15 23:46 UTC
-- **Updated:** 2026-06-17 04:03 UTC
-- **Commit:** c569fb3
+- **Generated:** 2026-06-23 22:46 UTC
+- **Updated:** 2026-06-23 22:46 UTC
+- **Commit:** 3981fb2
 - **Scope:** packages/pwa/playwright.config.ts
 - **Target file hash:** e6c1f8689a348d537337290ad4865e2b7f3c3f381a9c5f1471360318e2327629
 
 ## Summary
 
 - Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 5
+- Tech Debt: 6
 - Investigations: 0
-- False Positives: 0
+- False Positives: 1
 - Known / Yeah-We-Know: 0
-- Bugs filed: 0
-- Audited: 2026-06-17
+- Bugs filed: TBD
+- Tech debt filed: TBD
+- Audited: 2026-06-23
 - BT-v2 reclassified: 2026-06-17
 
 ## 1. File-level summary
@@ -51,6 +52,8 @@ Imported by the Playwright CLI on every e2e test run. Not imported by applicatio
 1. `workers: 1` and `fullyParallel: false` force serial execution across all test files and browser projects. This significantly slows e2e runs.
 2. `trace: "on-first-retry"` only captures traces when a test fails and is retried. First-failure debugging requires manual reproduction.
 3. `webServer.command` uses `npm run preview` inside a pnpm workspace. While `npm` is available, this is inconsistent with the rest of the toolchain.
+4. **Cross-file (CI wiring, not this file):** this config's only CI-awareness (`retries: process.env.CI ? 1 : 0`, line 9) effectively never gates a PR, because the e2e suite runs only on a nightly cron + `workflow_dispatch` (`.github/workflows/pwa-e2e.yml`); `pwa-ci.yml` (push/PR) runs no e2e. A PR that breaks e2e-asserted behaviour merges green and surfaces only in the next nightly run. Real but not broken — a deliberate CI-cost choice (3-browser e2e per PR is expensive; build usage is actively managed). Held as a design observation for the maintainer (candidate: a chromium-only e2e subset on `pull_request`, full matrix nightly). 2026-06-23 BT-v3.
+5. **Reviewer-confirmed sound (2026-06-23):** the type-design reviewer proved the `PREVIEW_PORT` seam is non-`undefined`/non-`NaN` by construction (`parseOffset` guards) and consistent with the Vite bind side (`strictPort: true`), so a port collision fails loud (EADDRINUSE), not silently against a wrong server.
 
 ## 7. Defects
 
@@ -129,13 +132,38 @@ The project uses pnpm workspaces, but the Playwright web server command invokes 
 
 BT-v2 (2026-06-17): re-confirmed RR-only. Not broken — `npm run preview` resolves the package.json script and runs `vite preview` fine (CI and local both have npm; the script needs no pnpm-workspace resolution). A one-word consistency tidy that rides along; no Q5–Q7 qualifier.
 
+BT-v3 (2026-06-23): re-confirmed RR-only, and the attempt to upgrade it to a defect was **refuted** — see False Positives. The last 8 nightly e2e runs (2026-06-16 to 23) all passed while running `npm run preview`, so the resolution works in CI (pnpm symlinks `node_modules/.bin/vite` for the direct dep; `npm run` puts `.bin` on PATH).
+
+### 6. `reporter` array entries bypass Playwright's typed reporter union
+
+**Location:** Line 10.
+
+```typescript
+reporter: [["html"], ["github"]],
+```
+
+In the array form, each entry is typed `ReporterDescription`, which Playwright defines as the builtin reporter tuples unioned with a catch-all `[string] | [string, any]`. So the reporter-name literals get no closed-set checking and the options slot is `any`: a misspelt reporter (e.g. `[["githb"]]`) typechecks and fails only at runtime by producing **no report**, and reporter options are unchecked.
+
+**Recommended fix:** pin the element type so a typo widens visibly, or guard it with a local literal union:
+
+```typescript
+type BuiltinReporter = "html" | "github" | "list" | "dot" | "line" | "json" | "junit" | "blob" | "null";
+const reporter: [BuiltinReporter][] = [["html"], ["github"]];
+```
+
+BT-v3 (2026-06-23): RR-only. Latent (both names valid now); surfaces on a future edit to this line. Clears Q7 (a compile guard catches a typo that silently produces no report), but **area-weighted** (config/tooling, [#630](https://github.com/wainwmr/spem-player/issues/630) steer = weaker ticketability) and the literal-union fix is a hand-maintained set that drifts across Playwright upgrades. Held RR-only; surfaced for the gate. Found by the type-design reviewer.
+
 ## 9. Investigations
 
 None identified.
 
 ## 10. False Positives
 
-None identified.
+### 1. `npm run preview` is a present CI defect (resolution failure under pnpm's isolated linker)
+
+The silent-failure reviewer (2026-06-23) re-classified Tech Debt item 5 from a consistency wart to a present defect, arguing that under pnpm's default isolated linker (no `.npmrc` sets `node-linker`) `npm run preview` cannot resolve the `vite` binary, surfacing as a generic Playwright "webServer did not start" timeout.
+
+**Refuted.** The last 8 nightly `pwa-e2e.yml` runs (2026-06-16 to 23) all passed, each running `npm run preview` → `vite preview` against `PREVIEW_PORT`. If the resolution failed, every run would time out at webServer startup. pnpm creates a `node_modules/.bin/vite` symlink for the direct dependency (`vite ^8.0.16` in `@spem/pwa`) even under the isolated linker, and `npm run` prepends `node_modules/.bin` to `PATH`, so `vite` resolves. The item stays RR-only (Tech Debt item 5), not a defect.
 
 ## 11. Known / Yeah-We-Know
 
