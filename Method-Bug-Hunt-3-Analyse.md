@@ -192,6 +192,8 @@ vectors come from unmapped markers and uncovered branches.
 
 Force extremes: null, empty, maximum, concurrent calls.
 
+**Covered-but-unasserted blind spot.** Probes derive from UNCOVERED branches and are structurally blind to COVERED-but-unasserted code; that class is caught by the `has-vera` reviewers, not the probe. Do not build mutation-style probing to close it — that is explicitly out of scope.
+
 #### Probe conventions
 
 - Use `.cjs` extension for all probe scripts. The project has

@@ -50,6 +50,10 @@ Step 5 is skipped if no bugs, tooling bugs, or ticketable tech-debt findings wer
 The treatment for any target is determined by `wiki/Architecture.md`. See
 `method-bug-hunt-1-start.md` for lookup rules and tiebreaker.
 
+## Defect-detection insurance (has-vera)
+
+The reviewer step is the defect-detection insurance, and it requires has-vera. Therefore: (a) defect-finding hunts run on has-vera agents, and the every-target loop is has-vera-only. (b) A non-has-vera hunt that returns zero findings has NOT cleared the target — record it un-insured and re-hunt on a has-vera agent before trusting the zero.
+
 ## HANDOVER
 
 Each session writes a memory handover to `temp/HANDOVER-<AGENT>.md` (no target

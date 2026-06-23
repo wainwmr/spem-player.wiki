@@ -1656,6 +1656,7 @@ This is the canonical list of all targets, with priorities and tracking metadata
 - **Days since last hunt** — 10 points per day
 - **Stats risk** — refactor items (+5), investigations (+10), bugs filed (+20),
   ticketable tech-debt tickets filed (+15)
+
 - **Open Workbench items** mentioning the target — +15 per match
 - **Open board items** mentioning the target — +20 per match
 - **Open PRs** mentioning the target — +25 per match
@@ -1725,6 +1726,10 @@ The bug hunt method has seven submethods which run sequentially:
   writes `bughunt-stats.json`, assesses context temperature and recommends up
   to three next targets.
 
+#### Defect-detection insurance (has-vera)
+
+The reviewer step is the defect-detection insurance, and it requires has-vera. Therefore: (a) defect-finding hunts run on has-vera agents, and the every-target loop is has-vera-only. (b) A non-has-vera hunt that returns zero findings has NOT cleared the target — record it un-insured and re-hunt on a has-vera agent before trusting the zero.
+
 #### `wiki/Architecture.md`
 
 - Table maps files → architecture pages → bug hunt treatment (`per-file`, `group-*`).
@@ -1746,6 +1751,7 @@ The bug hunt method has seven submethods which run sequentially:
 - Dict keyed by target name. Each entry has:
   - `refactor_items`, `investigation_items`, `bugs_filed`,
     `ticketable_tech_debt` (counts)
+
   - `last_audited`, `last_hunt` (dates)
   - `report_type` (`per-file` or `group`)
 - Written at tidy time. Used by rerank for reason hygiene.
