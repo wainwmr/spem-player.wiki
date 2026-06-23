@@ -1,21 +1,23 @@
 # Refactor Report: packages/pwa/src/test/score.test.ts
 
-- **Generated:** 2026-06-13 19:26 UTC
-- **Updated:** 2026-06-13 19:26 UTC
-- **Commit:** 5b25a8c
+- **Generated:** 2026-06-23 20:04 UTC
+- **Updated:** 2026-06-23 20:04 UTC
+- **Commit:** 3981fb2
 - **Scope:** packages/pwa/src/test/score.test.ts
 - **Target file hash:** 65762f8dafba2b805a95d1f7891e602a56d8c74ba796ca125aac57bdda09d023
 
 ## Summary
 
 - Defects: 0
-- Tech Debt: 6
+- Tech Debt: 8
 - Investigations: 0
 - False Positives: 0
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-17
+- Tech debt filed: 0
+- Audited: 2026-06-23
 - BT-v2 reclassified: 2026-06-17
+- 2026-06-23 re-hunt (TELE): file BYTE-IDENTICAL (hash unchanged; "stale" was commit-axis only, #1064). 3 reviewers re-run, 0 defects (silent-failure verified the MusicScore guards empirically vs all 16 real SVGs). +2 RR-TD (items 7-8) from pr-test; the 6 prior items stand.
 
 ## 1. File-level summary
 
@@ -119,6 +121,16 @@ None identified.
    Three defensive branches in `MusicScore.ts` are uncovered by this test file. All guard against input the application never generates in normal use and degrade gracefully without throwing.
 
    **BT-v2 reclassification 2026-06-17:** Tech Debt (RR-only). Real, not broken. Q7-qualifying in principle (pinning the branches would make future changes safer), but the branches are defensive against hand-edited URLs and malformed SVGs, not normal-use paths, so the coverage value is low. Optional low-value defensive coverage; not worth a standalone ticket.
+
+7. **Vacuous "load works" tests — `music-score-loaded` fires before the SVG is validated.**
+   `MusicScore.ts` fires `music-score-loaded` on raw-content arrival (lines 201/212), *before* `innerHTML` is written and the `<svg>` is queried/validated (line 236). So the "Changing score type works" (lines 264-285) and "...to a bad one works" (287-308) tests assert only that an event fired and *some* `<svg>` exists in the document — which can be the previous score's SVG. The bad-score-type test never asserts the production fallback (`expect(elem.scoreType).toBe(config.scores[0])`), so the one test of that fallback verifies none of its stated behaviour.
+
+   **Tech Debt (RR-only).** Real, not broken (production fallback works; `setScoreType` clamps). Q7-qualifying: adding `expect(elem.scoreType).toBe(config.scores[0])` and asserting post-load state would pin the real behaviour rather than event-fired-ness. Sharpens item 5 (the fixture-fallback masking). pr-test + silent-failure, 2026-06-23.
+
+8. **Covered-but-unasserted rendering geometry (clef-overlay width, fractional-bar opacity, scroll position).**
+   Three pieces of real rendering logic execute under test but no test checks their output: the clef-overlay width fallback (`overlayWidth < 10 → 100`, `MusicScore.ts:488-490`) — the test (470-490) asserts the overlay exists but never reads `overlay.style.width`; the `highlight` fractional-bar branch (`bar > 1 ? "0.05" : "0"`, `MusicScore.ts:368-370`) — never exercised (the "When playing" test never sets a fractional bar); and `scrollSmooth`'s computed position-x / `scrollLeft` (`MusicScore.ts:333-345`) — `elem.scrollTo` is mocked to `vi.fn()` in every test, so the position-indicator placement a singer sees while playing has zero value-coverage.
+
+   **Tech Debt (RR-only).** Real, not broken. Q7-qualifying: asserting the overlay width, the fractional-bar opacity, and the scroll x would catch a regression in the rendering math. pr-test, 2026-06-23.
 
 ## 8. Investigations
 

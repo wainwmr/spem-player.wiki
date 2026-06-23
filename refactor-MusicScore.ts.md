@@ -1,5 +1,5 @@
 - **Generated:** 2026-06-12 17:12 UTC
-- **Updated:** 2026-06-19
+- **Updated:** 2026-06-23
 - **Commit:** `779e912`
 - **Scope:** packages/pwa/src/ts/MusicScore.ts
 - **Target file hash:** 8063863e64db594ad63e0ed68883b289fc306afd1900ad7f11994ec18fd5a6e4
@@ -7,12 +7,12 @@
 ## Summary
 
 - Defects: 0
-- Tech Debt: 12
+- Tech Debt: 13
 - Investigations: 0
 - False Positives: 0
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-19
+- Audited: 2026-06-19 (item 13 added 2026-06-23 from the score.test.ts hunt)
 - BT-v2 reclassified: 2026-06-17
 - bh3 perf-lens pass: 2026-06-19 (CLAUDE) — surfaced one Q5 biggie candidate (per-frame scroll reflow, item 12, pending a design call/trace); 0 new tickets
 
@@ -426,6 +426,22 @@ fix (cache + resize-invalidate) is moderate. Surfaced as a biggie candidate
 2026-06-19 (CLAUDE).
 
 **Filed 2026-06-22 as [#692](https://github.com/wainwmr/spem-player/issues/692)** (tech debt, Area Score). The under-filed-#484 sweep first parked this as governance-pending; a confirming benchmark (~0.37 ms/frame forced reflow, ~22 ms/s at 60 fps on the real score SVG) settled the cost, and it was filed and specified.
+
+### Type design (2026-06-23, surfaced by the score.test.ts hunt — type-design reviewer)
+
+#### 13. Type-honesty cluster: `scoreType` bare string, dead/wrong `Config` type, `maskRect!` definite-assignment
+
+Three type-design points (none broken; runtime guards hold):
+
+- **`scoreType: string` should be `ScoreType`.** `MusicScore.ts:29`/`:464` type the field and `setScoreType(s)` as bare `string`, yet `common.ts` already defines `ScoreType = "early" | "modern"` (used by `State.period`). The runtime guard in `setScoreType` (item 9) holds, but the field admits any string at the type level and feeds an import path (`:210`). Fix: type the field `ScoreType`, type `config.scores` as `readonly ScoreType[]`, and add a `toScoreType` narrowing helper in `common.ts` mirroring `toRecordingIndex` (the single home for the one needed cast).
+
+- **The `Config` type in `common.ts` is dead and wrong (the genuinely-new catch).** `common.ts` declares `Config = { choirs: number; parts: string[]; ... }`, but `config.ts` exports an object literal with **no `: Config` annotation** whose `choirs` is `string[][]` and which carries fields `Config` never mentions (`recording`, `barno`, `bartime`, `choirHues`, …). So `Config` never constrains `config`, and `MusicScore.ts:208`'s `config.choirs[this.recording][this.choir]` double-index is valid only against the *true* (inferred) shape — a future "fix" making `config` satisfy the declared `Config` (`choirs: number`) would break it. Fix: either delete `Config` (grep consumers first) or make it accurate and annotate `const config: Config` so config edits are type-checked.
+
+- **`maskRect!`/`maskLine!` definite-assignment.** `MusicScore.ts:56-57` use `!` because they are assigned in `connectedCallback` (`:80`/`:87`), asserting a lifecycle invariant the compiler can't see. They need no DOM/connection (plain `createElementNS`), so initialise them at declaration like their sibling highlight elements and drop the `!` — converts a hand-asserted invariant into a compiler-checked one at zero cost.
+
+**Tech Debt (RR-only).** Real, not broken. Q7-qualifying (maintainability: a wrong unused type misleads; bare `string` admits an invalid score-type at the type level). Encapsulation 5/10, invariant-expression 4/10, enforcement 7/10. Surfaced by the score.test.ts bug-hunt (type-design reviewer), 2026-06-23.
+
+(Also confirmed 2026-06-23, silent-failure lens: the `recording` attribute is set in production but omitted from `observedAttributes`, so `config.choirs[this.recording]` is dead-by-construction at index 0 — latent, harmless today, **already tracked** via [#237](https://github.com/wainwmr/spem-player/issues/237) and Architecture-Controls. Not re-filed.)
 
 ## Investigations
 
