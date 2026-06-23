@@ -1,20 +1,21 @@
 # refactor-lily.test.ts.md
 
 - **Generated:** 2026-05-18 16:07 UTC
-- **Updated:** 2026-06-17
-- **Commit:** 5b25a8c
+- **Updated:** 2026-06-23 00:23 UTC
+- **Commit:** c2ad87f
 - **Scope:** packages/pwa/src/test/lily.test.ts
 - **Target file hash:** 4fc0816c89736102146478dfbf4651064ba05f6670b768f8b19b905c7972eba6
 
 ## Summary
 
 - Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 7
+- Tech Debt: 14
 - Investigations: 0
-- False Positives: 0
+- False Positives: 1
 - Known / Yeah-We-Know: 0
-- Bugs filed: 0
-- Audited: 2026-06-17
+- Bugs filed: TBD
+- Tech debt filed: TBD
+- Audited: 2026-06-23
 - BT-v2 reclassified: 2026-06-17
 
 ## File-level summary
@@ -70,17 +71,32 @@ None identified.
 
 ## Tech Debt
 
-1. Add `noteToPitchClass` tests for accidentals on D, F, G, and A. (Coverage gap; RR-only — small, rides along with adjacent work.)
-2. Add `noteToPitchClass` test for invalid/null note name (defensive path). (Coverage gap; RR-only — small, rides along with adjacent work.)
-3. Add `detectFalseRelations` test for note pitch-class change during consecutive false relations (cover lily.ts:123-124). *(Probe confirmed 2026-06-10: the branch behaves correctly — when pitch class changes mid-span, the old location is closed and a new one opened.)* (Coverage gap; RR-only — small, rides along with adjacent work.)
-4. Document `romanise` truncation behaviour in test name or inline comment. (Test clarity; RR-only — trivial.)
-5. Replace `var` with `const`/`let` throughout the test file. (Style consistency; RR-only — trivial.)
-6. Split "check lilypond parses OK" into positive-case and negative-case tests with descriptive names. (Test organisation; RR-only — small.)
-7. Align `processLilypond` test API usage: the test at line 71 couples to the module-level `barCount` global (line 74) while the newer test at line 85 uses the result object (`result.barCount`). Migrate the older test to the result-object API for consistency. (Test consistency; RR-only — small.)
+1. Add `noteToPitchClass` tests for accidentals on D, F, G, and A. *(Narrowed 2026-06-23: the naturals test now covers all seven letters incl. D/F/G/A; the remaining gap is those letters WITH accidentals.)* (Coverage gap; RR-only — small.)
+2. Add `noteToPitchClass` test for invalid/null note name (defensive path). (Coverage gap; RR-only — small.)
+3. Add `detectFalseRelations` test for note pitch-class change during consecutive false relations (cover lily.ts:123-124). *(Probe confirmed 2026-06-10: the branch behaves correctly.)* (Coverage gap; RR-only — small.)
+4. Document `romanise` truncation in the test name or a comment — `romanise(9.2) -> "IX"`. Mechanism: `romanise` never coerces to int; 9.2 works only because the residual 0.2 is below every lookup value, so `romanise(0.5)` returns `""` (also untested, arguably surprising). (Test clarity; RR-only — trivial.)
+5. Split "check lilypond parses OK" into positive-case and negative-case tests with descriptive names. (Test organisation; RR-only — small.)
+6. Migrate the `processLilypond` test at line 71 off the module-level `barCount` global to the result object (the line-85 test already uses `result.barCount`). (Test consistency; RR-only — small.)
+7. **(Headline, 2026-06-23) Add value-level assertions to the LilyPond parser test suite.** The parser's semantic-action outputs are never value-asserted — only the two `fraction` tests (lines 62, 68) check a parsed value; the note/rest/barline/duration/octave handlers are exercised only transitively via `processLilypond`, which asserts solely `.size`/counts/`barCount`. A handler returning structurally-wrong-but-non-crashing output (swapped notename/accidental, dropped octave, mis-computed `sfths`, wrong range split) would pass the entire suite. Concrete untested branches to cover: rest-driven range split (lily.ts:365-372); `detectFalseRelations` close-out branches (lily.ts:145-148, 151-157); `repeatedNote` (lily.ts:201-207 — also a latent `lastNote` null-deref if a repeatedNote is the first component, unreachable from normal `spem.ly`, so not a defect). Clears #484 Q7 in the abstract; kept RR-only per Mark's [#630](https://github.com/wainwmr/spem-player/issues/630) steer (maintainability ticketability is weaker for non-production/test code) and this report's RR-TD convention. (Test quality; RR-only — the headline gap.)
+8. The two `noteToPitchClass` tests (lines 131-174) pin a function with no production caller (confirmed: only its definition and `exportedForTesting` export; `detectFalseRelations` does not call it). Their fate follows [#703](https://github.com/wainwmr/spem-player/issues/703) — delete with the function if removed as dead code, or keep as the future-API guard. (Design/coverage; RR-only.)
+9. `NoteEntry` and `ActiveNote` (lily.ts:11,17) are byte-identical structural twins, so TypeScript treats them as interchangeable and the role distinction is unenforced (surfaced via the test importing only `ActiveNote`). Folds into the source typing tickets [#700](https://github.com/wainwmr/spem-player/issues/700) / #652. (Type design; RR-only.)
+10. The single-position false-relation test (lines 184-187) asserts `result[0].c===0`/`result[1].c===1`, an ordering that is an artefact of `Map` insertion order + the terminal `activeLocs` flush (lily.ts:160), not a contracted invariant; a semantics-preserving flush-order change would break it. Assert on a sorted/set view or document the ordering contract. (Test brittleness; RR-only.)
+11. The `a.p === b.p` half of the same-part false-relation guard (lily.ts:102) is never exercised with a differing `p` — every `ActiveNote` literal uses `p:0`, so the guard could weaken to `a.c === b.c` alone and 3 of 4 tests still pass. Add a `{c:0,p:0}` vs `{c:0,p:1}` case. (Behaviour-pinning gap; RR-only.)
+12. The "throws on parse failure" test (lines 94-109) proves only that `processLilypond` threw and that a later call returns non-empty data (`size>0`); it does NOT prove the cache stayed un-poisoned, despite its name/comment (`size>0` passes whether or not the cache is poisoned). Strengthen to a reference-inequality (`not.toBe` a captured pre-throw object) or an invariant (`barCount===139`). (Weak assertion / false confidence; RR-only.)
+13. The `setupLilypondParser` test (lines 54-57) asserts only `toBeTruthy()` — it would pass on a misconfigured semantics object. Low value (the parser is exercised functionally elsewhere). (Test strength; RR-only — low.)
+14. The `isis`/`eses` assertions in the accidentals test (lines 163-167) pin input shapes the grammar can never produce (`accidental?` allows at most one; `aisis` fails to parse), so they test dead branches of an orphaned function — compounds [#703](https://github.com/wainwmr/spem-player/issues/703). (Overfit; RR-only.)
+
+Cross-reference: courtesy accidentals (`?`) have no test, and lily.ts has no `courtesy` semantic action though the grammar accepts the token (ly-grammar.ohm:30,46) — they are parsed-then-dropped. This is the test-side of bug [#568](https://github.com/wainwmr/spem-player/issues/568); the regression test belongs to #568's fix, not a separate RR item.
 
 ## Investigations
 
 None identified.
+
+## False Positives
+
+- `var` vs `const`/`let` in the test file (lines 37, 55, 76, 77). Previously tracked as a Tech Debt item (old #5); reclassified 2026-06-23 to False-Positive-by-construction — `doc/CONTRIBUTING.md § Code Style` holds to existing patterns rather than re-standardising legacy code, so `var`-vs-`let` is not a lens finding.
+- `new Duration("4")` in the note constructors is logically irrelevant to what `noteToPitchClass`/`detectFalseRelations` assert, but is required for `Note` construction not to throw; `"4"` is valid, so it is safe. Verified, not a defect.
+- `mockReturnValueOnce` (line 102) correctly targets the single cold-path `lyGrammar.match` call and `restoreAllMocks` ordering is correct; safe (fragile only to a hypothetical second match call, which would fail noisily, not silently). Verified.
 
 ## Known / Yeah-We-Know
 
