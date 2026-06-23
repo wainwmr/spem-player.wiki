@@ -11,8 +11,8 @@
 - Investigations: 1
 - False Positives: 4
 - Known / Yeah-We-Know: 0
-- Bugs filed: TBD
-- Tech debt filed: TBD
+- Bugs filed: 0
+- Tech debt filed: 0
 - Audited: 2026-06-23
 - BT-v2 reclassified: 2026-06-17
 - bh3 reviewer pass 2026-06-23 (TELE, has-vera) — type-design + silent-failure + code-simplifier, 3/3 productive, 0 false all-clears. 0 defects. Hash changed (`92f409f0`→`6ade4988`) but LOGIC-IDENTICAL: the #600 move (lilypond/→packages/scores/build/) altered only a relative path / line-endings; report line-numbers still match, so the 12 prior TD stand. Coverage re-run confirmed 78.75% stmt / 62.06% branch (unchanged). +4 new RR-only TD (13 href-dedup, 14 wordsLyPath-dedup, 15 PART_INDICES/regex single-source, 16 named tuple type); TD5+TD8 sharpened (paired destructive parse/write hazard, MEDIUM, latent). Reviewers also confirmed the careful spots (findPartIndex strict !==null, URI-catch, dedup conservative skip, isMainModule ENOENT-only) are correctly done. 0 new tickets (#630 build-tooling + sweep default RR-TD).
