@@ -1,26 +1,27 @@
 # refactor-canvas.test.ts.md
 
-- **Generated:** 2026-06-13 11:35 UTC
-- **Updated:** 2026-06-20
-- **Commit:** 92fc621
+- **Generated:** 2026-06-23 09:54 UTC
+- **Updated:** 2026-06-23 09:54 UTC
+- **Commit:** f141869
 - **Scope:** packages/pwa/src/test/canvas.test.ts
-- **Target file hash:** 2007428eb1554b09986084fff50416f3c00898e02235199b9d4fd17a390cb27d
+- **Target file hash:** 4abf1810e0871fee055faa00ae9285874e507133f8c1dececab3f2b7406ab821
 
 ## Summary
 
 - Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 11
+- Tech Debt: 14
 - Investigations: 0
 - False Positives: 0
 - Known / Yeah-We-Know: 0
-- Bugs filed: 0
-- Audited: 2026-06-19
+- Bugs filed: TBD
+- Tech debt filed: TBD
+- Audited: 2026-06-23
 - BT-v2 reclassified: 2026-06-17
-- Ticketed tech debt (2026-06-19): items 10/11/12 bundled into [#676](https://github.com/wainwmr/spem-player/issues/676) (#484 Maintainable, Tests); item 7 into [#677](https://github.com/wainwmr/spem-player/issues/677) (#484 Performance).
+- Ticketed/merged tech debt: items 10/11/12 were bundled into [#676](https://github.com/wainwmr/spem-player/issues/676) (#484 Maintainable, Tests) — **now MERGED**, the tests exist (canvas.test.ts:1434/1408/1448); item 7 into [#677](https://github.com/wainwmr/spem-player/issues/677) (#484 Performance) — **MERGED** (PR #687). All four resolved.
 
 ## File-level summary
 
-`packages/pwa/src/test/canvas.test.ts` contains Vitest unit tests for `packages/pwa/src/ts/MusicCanvas.ts`, the Canvas 2D overview custom element. It tests DOM lifecycle, `draw()` rendering, playback state, `seek()` navigation, mouse/touch event handling, and false-relation shimmer initialisation. The test file is 1,293 lines with 40 tests. Consumed via `npm test`, `npm run test:unit`, `npm run coverage`, and CI.
+`packages/pwa/src/test/canvas.test.ts` contains Vitest unit tests for `packages/pwa/src/ts/MusicCanvas.ts`, the Canvas 2D overview custom element. It tests DOM lifecycle, `draw()` rendering, playback state, `seek()` navigation, mouse/touch event handling, and false-relation shimmer initialisation. The test file is 1,473 lines with 45 tests. Consumed via `npm test`, `npm run test:unit`, `npm run coverage`, and CI.
 
 ## Code character
 
@@ -39,16 +40,15 @@ Attack vectors:
 
 ## Test coverage
 
-Coverage from isolated run (`npx vitest run --coverage packages/pwa/src/test/canvas.test.ts`):
+Coverage from isolated run (`pnpm --filter @spem/pwa exec vitest run --coverage src/test/canvas.test.ts`, 2026-06-23):
 
-- `MusicCanvas.ts`: 96.61% statements, 82.35% branch, 92.5% functions, 97.62% lines.
-- Uncovered: `setChoir`/`setPart` (lines 148-155), `#preventVerticalScroll` (lines 136-140), and the `play()` loop stop branch (line 314).
+- `MusicCanvas.ts`: 98.93% statements, 86.6% branch, 100% functions, 100% lines.
+- The 2026-06-19 Must gaps are now CLOSED: `setChoir`/`setPart`, `#preventVerticalScroll`, and the `play()` loop-stop branch are covered (the #676 tests merged — canvas.test.ts:1434/1408/1448). 100% line coverage.
+- Remaining uncovered branches (source): 273-291, 372-377, 396, 410-411, 493, 551-558, 654.
 
-Branch coverage gaps (Must/Should/Skip):
+Coverage gap that matters (Must) — **covered-but-unasserted**, not uncovered:
 
-- Must: `setChoir`/`setPart` direct render paths.
-- Must: `#preventVerticalScroll` wheel-event guard.
-- Should: `play()` animation loop stop branch (`playLoopId = 0` when `playing` becomes false).
+- Must: the rendering/pulse half of `MusicCanvas.ts` (~250 lines: `#updatePulses` quant + envelope, `#drawVoiceParts` colour branches, light/dark constants, `#getHotspotLightness`, `#drawBarHighlight`/`#drawSelectionHighlight` geometry) runs under `draw()` at ~100% line coverage but **no test asserts the output** — see Tech Debt 13. This is the class coverage cannot detect and reviewers do; it is why the #704 pulse-drop shipped untested.
 - Skip: `getBoundingClientRect` null/undefined defensives (jsdom always returns a value).
 
 ## Call frequency
@@ -76,9 +76,15 @@ None identified.
 7. canvas.test.ts:1101-1195 residual timer waits in disconnect/reconnect tests. **Resolved / Fixed in [#677](https://github.com/wainwmr/spem-player/issues/677) (merged via PR #687, 2026-06-20):** the six waits (three 500 ms first-connect, three 100 ms reconnect) were removed, each disconnect/reconnect cycle now yielding with a single `await Promise.resolve()`. (Suite speed; #484 Performance.)
 8. Extract duplicated `getBoundingClientRect` mock into a test helper. It is repeated across click, mousemove, touch, and padding tests. (DRY; RR-only — small.)
 9. Inconsistent assertion style (`toBeNull()` vs `not.toBe(null)`) at lines 21-22. Standardise on `toBeNull()`. (Style; RR-only — trivial.)
-10. Missing test: `setChoir` and `setPart` trigger `draw()` (MusicCanvas.ts lines 148-155). (Coverage gap; **ticketed (bundled) [#676](https://github.com/wainwmr/spem-player/issues/676)** — #484 Maintainable, Tests. Confirmed uncovered by live coverage 2026-06-19: lines 148-155.)
-11. Missing test: `#preventVerticalScroll` calls `preventDefault()` on wheel events with non-zero `deltaY` (MusicCanvas.ts lines 136-140). (Coverage gap; **ticketed (bundled) [#676](https://github.com/wainwmr/spem-player/issues/676)** — #484 Maintainable, Tests. Confirmed uncovered by live coverage 2026-06-19: lines 136-140.)
-12. Missing test: the `play()` loop sets `playLoopId = 0` when `playing` becomes false during the rAF callback (MusicCanvas.ts line 344; was line 314 in the prior audit — drifted after #631). (Coverage gap; **ticketed (bundled) [#676](https://github.com/wainwmr/spem-player/issues/676)** — #484 Maintainable, Tests. Confirmed uncovered by live coverage 2026-06-19: line 344.)
+10. Missing test: `setChoir` and `setPart` trigger `draw()`. **RESOLVED — [#676](https://github.com/wainwmr/spem-player/issues/676) merged; test exists at canvas.test.ts:1434 ("setChoir and setPart redraw the overview"); live coverage 2026-06-23 confirms covered.**
+11. Missing test: `#preventVerticalScroll` calls `preventDefault()` on wheel events with non-zero `deltaY`. **RESOLVED — [#676](https://github.com/wainwmr/spem-player/issues/676) merged; test exists at canvas.test.ts:1408 ("prevents default on vertical wheel events…"); covered.**
+12. Missing test: the `play()` loop sets `playLoopId = 0` when `playing` becomes false during the rAF callback. **RESOLVED — [#676](https://github.com/wainwmr/spem-player/issues/676) merged; test exists at canvas.test.ts:1448 ("play() rAF loop stops itself…"); covered.**
+13. **MusicCanvas rendering/pulse maths is covered-but-unasserted** (the headline of the 2026-06-23 hunt). ~250 lines of `MusicCanvas.ts` run under unasserted `draw()` calls: `#updatePulses` quantisation `Math.floor(this.bar*16)/16` + envelope (388-434), false-relation pulse `sqrt(1-t)` (421-433), `#drawVoiceParts` four-branch colour state (518-538), light/dark constants across `#updatePulses`/`#drawVoiceParts`/`#drawDev`/`#getHotspotLightness`, the `(baseLight+50)%100` wrap (650-661), `#drawBarHighlight` guard boundaries (441-442), `#drawSelectionHighlight` all-vs-single geometry (460-474), `#getMousePos` exact part derivation (680). Inputs are plain public fields, outputs observable (`pulses`, `falseRelationPulses`, ctx spies). **This is why [#704](https://github.com/wainwmr/spem-player/issues/704) (the 16th-note pulse-drop) shipped untested — the pulse-quant line has no assertion.** (Coverage gap, Q7 Maintainable, Tests; surfaced by pr-test-analyzer P1/P2, 2026-06-23. RR-TD here — a #676-successor board ticket is defensible; held back per the #630 test-code steer, flagged to Andrew. Pulse-quant subset folds into #704's TDD fix.)
+14. canvas.test.ts:312 — dead `setTimeout(r, 500)` wait in the #649 empty-frLocations test. `#init` is synchronous (sibling throttle test at 250-259 reads `frLocations` immediately after `appendChild`; beforeAll comment 11-13), so the wait does nothing but add 500ms per suite run. Sole remaining `setTimeout` in the file — a residual the [#677](https://github.com/wainwmr/spem-player/issues/677) suite-speed sweep missed. Replace with `await Promise.resolve()` or drop. (Q5 Performance; RR-TD trivial — ride along.)
+15. canvas.test.ts:36-40, 175-181, 222-226 — three `draw()` "smoke" tests assert nothing about the render (only not-null preconditions); `draw()` could be gutted to a no-op and they pass. canvas.test.ts:42-49 (`draw() early returns when dict/ranges are empty`) likewise asserts nothing AND tests the wrong guard (its own comment concedes it hits `!this.canvas`, not the `ranges.size===0` guard at MusicCanvas.ts:372, which is therefore untested). Add a `ctx` spy assertion (the throttle/FPS tests show the pattern). (Test precision/false confidence, Q7; RR-TD per #630. Flagged independently by all three 2026-06-23 reviewers.)
+16. canvas.test.ts:359-365 (`seek() finds next section change forward from bar 1`) asserts only `result >= 0 && result <= barCount` — a tautology against `seek()`'s own clamp, so it cannot fail on a wrong-but-in-range return. Assert an exact expected edge (the 388-441 tests show the pattern). (Test precision, Q7; RR-TD.)
+17. canvas.test.ts:668/712/756/853/896/940/984/1031/1080 — bare `as CustomEvent` casts on event-listener params widen `detail` to `any`, discarding the `CustomEvent<MusicEventDetail>` typing the global `HTMLElementEventMap` augmentation (common.ts:54-67) already provides; `event.detail.position` becomes unchecked (a `positon` typo would compile). Drop the casts and let the map type the param — strictly safer and shorter. (Q7 Maintainable; RR-TD. From type-design-analyzer.)
+18. canvas.test.ts:443-477/479-513/515-582 — click/hover/touch "fires the event" tests await the CustomEvent and assert nothing about the position payload; redundant-but-weaker than the exact-value math tests (661-1121). And canvas.test.ts:1333-1406 asserts listener REMOVAL by event name via `expect.any(Function)`, not by bound-reference identity, so a regression passing a fresh `.bind(this)` to `removeEventListener` (the leak the `#bound*` fields guard against) would pass — strengthen to a post-disconnect dispatch-sees-no-handler assertion. (Q7 Maintainable; RR-TD. From silent-failure-hunter and pr-test-analyzer.)
 
 ## Investigations
 
