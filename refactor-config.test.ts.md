@@ -1,6 +1,6 @@
-- **Generated:** 2026-06-12 09:32 UTC
-- **Updated:** 2026-06-17
-- **Commit:** 75a9071
+- **Generated:** 2026-06-23 18:44 UTC
+- **Updated:** 2026-06-23 18:44 UTC
+- **Commit:** 3981fb2
 - **Scope:** packages/pwa/src/test/config.test.ts
 - **Target file hash:** d90c9399c977614bbe6f43a8013c5163898c699a37d54545669d01f872e64f36
 
@@ -11,9 +11,11 @@
 - Investigations: 0
 - False Positives: 3
 - Known / Yeah-We-Know: 0
-- Bugs filed: 0
-- Audited: 2026-06-17
+- Bugs filed: TBD
+- Tech debt filed: TBD
+- Audited: 2026-06-23
 - BT-v2 reclassified: 2026-06-17
+- bh3 reviewer pass: 2026-06-23 (TELE, has-vera) — pr-test + silent-failure + type-design, 3/3 productive, 0 false all-clears. 0 defects (file byte-identical, hash d90c9399). pr-test confirmed no vacuous/self-referential assertions. Net effect: TD1 broadened (choirHues entirely untested), TD2/TD3 sharpened (barno/bartime not value-pinned), FP1/FP2 reconfirmed (value-pin tests defend the source-guard angle too, #554 root). 0 new tickets; F6 (config.ts `as const` immutability) recorded in refactor-config.ts.md, held for Andrew.
 
 ## File-level summary
 
@@ -34,7 +36,7 @@ No markers, no console output, no commented-out code.
 - **Placeholder:** None.
 - **Cross-array desynchronisation:** `recording_label` and `intro_beats` must have the same length as `recording`. The test does not assert this directly, but the invariant is guard-defended — `common.ts` forces `recording.length === 2` (throws) and the test value-pins both arrays to length 2. (BT-v2 2026-06-17: reclassified as False Positives 1-2.)
 - **Choir array asymmetry:** `choirs[0].length` is tested but `choirs[1].length` is not. A mismatch between ALC and CotE choir counts would go undetected. (Tracked by [#504](https://github.com/wainwmr/spem-player/issues/504).)
-- **Choir hue asymmetry:** `choirHues` must have the same length as `choirs[0]`. The test does not assert this.
+- **Choir hue asymmetry:** `choirHues` is **entirely untested** — not length, not values, not existence (bh3 2026-06-23; Tech Debt 1). It is the only config array neither value-pinned by a `toEqual` nor runtime-guarded in `common.ts`.
 - **Monotonicity gap:** `barno` and `bartime` must be strictly increasing for binary search in `getBarFromTime` and `getTimeFromBar`. The test checks array lengths but not ordering.
 - **Boundary gap:** The test does not verify that `barno[i][0]` is 0, `bartime[i][0]` is 0, or that the final `barno` value is 139.
 
@@ -90,19 +92,21 @@ genuinely-unguarded invariant (Q7 test-hardening), but is a one-assertion change
 so the whole cluster is RR-only ride-along, not ticketable; surfaced to the
 coherent-unit gate for completeness only.
 
-### 1. Missing `choirHues` length parity test
+### 1. `choirHues` is entirely untested
 
-**Location:** Lines 20–21.
+**Location:** Lines 4–22 (the "has expected structure" test).
 
-`config.choirHues` is documented as having one entry per `choirs[*]` entry (eight). The test checks `choirs[0].length` but never checks `choirHues.length`. A desync would break colour assignment in `colors()` without failing the unit suite. **BT-v2:** RR-only — genuinely unguarded (neither `config.test.ts`, `common.ts`, nor the TS type `number[]` pins the length); Q7, one assertion, no ticket.
+`config.choirHues` is never referenced by any test — not its length, not its values, not its range, not even its existence. This is **broader than the original "length parity" framing** (bh3 pr-test 2026-06-23, rated HIGH): the test asserts `choirs[0].length` but says nothing about `choirHues`, so a hand-sync slip (a wrong hue, a value >360, or a dropped/duplicated entry that still leaves length 8) renders choir colours wrong in the PWA with no failing test. It is the **only** config array that is neither value-pinned by a `toEqual` nor runtime-guarded in `common.ts` (`recording`/`recording_label`/`intro_beats` are value-pinned — see False Positives 1–2; `barno`/`bartime` length is thrown on in `common.ts`). Verified current: SCSS `--color-c1..c8` (`style.scss:54-61`) match `choirHues` exactly today. **BT-v2 / bh3:** RR-only — genuinely unguarded; Q7, no ticket (#504 precedent).
 
-**Recommended fix:** add `expect(config.choirHues.length).toBe(config.choirs[0].length)`.
+**Recommended fix:** assert `config.choirHues.length === config.choirs[0].length`, plus a range/value check. The defence-in-depth alternative (or complement) is a runtime `choirHues.length === choirs[0].length` assert in the `common.ts` import-time guard block, matching the existing fail-fast pattern for `barno`/`bartime` — see `refactor-common.ts.md` (the test pins it for CI; the runtime guard catches non-CI consumers).
 
 ### 2. No monotonicity check on `barno` and `bartime`
 
 **Location:** Lines 25–31.
 
 `getBarFromTime()` and `getTimeFromBar()` assume `barno` and `bartime` are strictly increasing. Corrupted values would break seeking but tests pass because only lengths are checked. **BT-v2:** RR-only — `common.ts` guards equal *length* (throws, line 151) but not ordering; the values are correct now, so a test pins them against future edits. Q7, no ticket.
+
+**bh3 2026-06-23 (pr-test, sharpening).** Unlike `recording`/`recording_label`/`intro_beats`, the `barno`/`bartime` arrays are **not value-pinned** — the test asserts only their lengths, never their contents (`toEqual`). So the `it("has matching bar arrays for each recording")` title oversells: it checks internal length consistency, not per-recording correspondence. A simultaneous swap of both `barno` rows and both `bartime` rows would mislabel which recording each describes and still pass every current assertion (here the rows differ in length, 14 vs 4, so a swap happens to break the per-row length cross-check — but a swap between two equal-length recordings would not). The monotonicity (this item) and boundary (item 3) assertions are the real defence and are exactly what is missing.
 
 **Recommended fix:** add a loop that verifies `barno[i][j] < barno[i][j+1]` and `bartime[i][j] < bartime[i][j+1]` for every recording and valid index.
 
@@ -131,6 +135,8 @@ None. (Former I1 — v8 0% coverage for `config.ts` — resolved as a False Posi
 1. **`recording` / `recording_label` parity assertion missing** (was Tech Debt 1). **Guard-defended → False Positive (BT-v2 2026-06-17).** A length desync is impossible: `common.ts` throws at import if `config.recording.length !== 2` (line 139), and `config.test.ts` value-pins `recording_label` to its exact 2-element array (`toEqual`). Both are independently forced to length 2, so the parity the test would add is already guaranteed. Consistent with `refactor-config.ts.md` F3.
 
 2. **`intro_beats` / `recording` parity assertion missing** (was Tech Debt 2). **Guard-defended → False Positive (BT-v2 2026-06-17).** Same mechanism: `recording` is forced to length 2 (the `common.ts` throw) and `intro_beats` is value-pinned to `[2, 4]` (`toEqual`), so a length desync cannot occur. Consistent with `refactor-config.ts.md` F3.
+
+   **bh3 reconfirmation 2026-06-23.** The silent-failure reviewer independently re-raised FP1/FP2 from the **source-guard** angle ("`common.ts` has no runtime fail-fast tying `recording_label`/`intro_beats` length to `recording`"). Reconfirmed False Positive: the value-pin tests (`toEqual` the exact literals) already make any divergence fail CI loudly — adding a recording fails the `recording` `toEqual`, and editing a label fails that label's `toEqual`, so the desync is caught at test, never silent. A runtime guard would be redundant defence-in-depth, not a fix for a real gap. This is exactly the under-weighting of an existing guard that `refactor-config.ts.md` documents as the #554 root.
 
 3. **v8 coverage reports 0% for `config.ts` despite active tests** (was Investigation I1). **False Positive (Item [#476](https://github.com/wainwright1000/spem-tools/issues/476), closed; classifier verdict FP).** `config.ts` is an object-literal-only module (one `import`, one `export default { literal }`, no executable statements), so under `@vitest/coverage-v8 4.1.8` its `coverage-final.json` entry has empty `statementMap`/`fnMap`/`branchMap` — nothing to count. The text reporter omits zero-entity files (earlier rounded to `0%`); the historical `100% (0/0)` was an older renderer of the same fact. Not a coverage gap; `config.ts` is verified by the `toEqual` data assertions. (Cross-report note: `refactor-config.ts.md` still records this "pending #476" — stale, since #476 is now closed.)
 

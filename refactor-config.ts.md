@@ -1,5 +1,5 @@
 - **Generated:** 2026-06-12 17:48 UTC
-- **Updated:** 2026-06-17
+- **Updated:** 2026-06-23
 - **Commit:** 96cfce4
 - **Scope:** packages/pwa/src/ts/config.ts
 - **Target file hash:** bf7e1b1d9bacc80b06eb719ad74f37ee4031dfbd33371fe173687c42d6afe607
@@ -7,13 +7,14 @@
 ## Summary
 
 - Defects: 0
-- Tech Debt: 3
+- Tech Debt: 4
 - Investigations: 0
 - False Positives: 4
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-17
+- Audited: 2026-06-23
 - BT-v2 reclassified: 2026-06-17
+- bh3 (via config.test.ts hunt) 2026-06-23 (TELE): +1 Tech Debt (item 4, `as const` immutability) from the type-design reviewer. 0 defects.
 
 ## File-level summary
 
@@ -115,6 +116,14 @@ All three items qualify under Q7 (Maintainable) because each pins or documents a
 **Recommended fix:** add the explanatory comment (rides along with items 1–2).
 
 **BT-v2 reclassification 2026-06-17:** Tech Debt (RR-only). Q7-qualifying (clear comment removes ambiguity for future editors), but a one-line comment is trivial and not worth a standalone ticket.
+
+### 4. Config export is a mutable singleton (no `as const` / `readonly`)
+
+**Location:** Line 6 (the `export default { ... }`).
+
+`config` is exported as a mutable object of mutable arrays, so any importer can reassign a field or mutate an array (`config.choirHues.push(...)`, `config.barno[0].length = 0`) and corrupt a module-level singleton that `common.ts` reads at import (`defaultColors`, line 111) and on every `getBarFromTime`/`getTimeFromBar` call. The authors already defend against exactly this **by hand**: `common.ts:111` clones with `[...config.choirHues]` and `common.ts:121` rebuilds the fallback array on every call specifically "so callers cannot mutate the canonical config array". A single `export default { ... } as const` (optionally `satisfies` a corrected `Config`) makes `readonly` propagate, turning those defensive clones into compiler-guaranteed immutability and making the clone-comments unnecessary. Not broken now (no consumer mutates it).
+
+**bh3 2026-06-23 (TELE, type-design reviewer — "the one win worth taking").** Real + not broken → tech-debt branch. **Qualifier: Q7** (a specific way to use the code wrongly — mutating the shared singleton — removed by a compiler-enforced invariant) **and Q6** (removes the two hand-written defensive clones in `common.ts`). **Borderline Ticketable-TD; held RR-TD by default** (sweep rule) and flagged for Andrew, because it is the same immutable-domain-model theme as the music-classes `readonly` finding and the setbar `Bar` smart-constructor finding already held for his call — a coherent cross-file readonly hardening, not three isolated one-liners. The `Config` type at `common.ts:90-97` is unused and incorrect (tracked: `refactor-common.ts.md` item 10), so a `satisfies` would need that type corrected first.
 
 ## Investigations
 
