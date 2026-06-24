@@ -11,8 +11,8 @@
 - Investigations: 0
 - False Positives: 4
 - Known / Yeah-We-Know: 1
-- Bugs filed: TBD
-- Tech debt filed: TBD
+- Bugs filed: 0
+- Tech debt filed: 0
 - Audited: 2026-06-24
 - BT-v2 reclassified: 2026-06-18
 - Bug-hunt (bh 2026-06-24, has-vera, TELE): byte-identical re-hunt; type-design + silent-failure RAN, both productive, 0 false all-clears. 0 new defects, report stands (TD1-3 / FP1-4 / YeahWeKnow1 all re-confirmed; W02 = FP4). +2 RR-TD: TD4 focus-not-restored-on-dismiss (WCAG 2.4.3, companion to #518/#524), TD5 no-log on the updateSW(true) failure path (observability on the YeahWeKnow).
