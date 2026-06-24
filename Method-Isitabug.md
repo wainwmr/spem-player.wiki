@@ -249,8 +249,10 @@ artifacts. No separate `isitabug` commit.
 Principles` is per finding, but tracking is per coherent unit of work. Before
 creating a new ticket, check whether this finding and other recent or untracked
 findings in the same area share a root cause and fix shape. If so, bundle
-them into one ticket. De-duplicate against open tickets and Workbench items
-first. When bundling, the ticket's `Concerns` is the union of each bundled
+them into one ticket. Bundle, too, **same-file same-class RR tech-debt findings**
+(for example two Simplify findings in one file) into a single ticket rather than
+one each (the #716/#717 lesson). De-duplicate against open tickets and Workbench
+items first. When bundling, the ticket's `Concerns` is the union of each bundled
 finding's concerns.
 
 File via `python scripts/ticket_helper.py "<title>" --type <bug|tooling bug> --body <body> --concerns <concerns>`,

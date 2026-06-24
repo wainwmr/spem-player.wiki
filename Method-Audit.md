@@ -11,10 +11,13 @@ slip that a better method or a script would have prevented is a system finding,
 not a reprimand. A natural counterpart to `scrutinise` — scrutinise audits a
 *file or tool*; audit audits a *run*.
 
-**Auditor ≠ author (entry gate).** The auditing agent must be a **different**
-agent from the one audited. Self-audit is compromised by construction — the same
-blind spots that produced a miss hide it from review. If you are the agent who
-did the run, stop and hand the audit to another agent.
+**Auditor and author (a caution, not a gate).** A different auditor usually
+reads less biased: the blind spots that produced a miss tend to hide it from the
+agent that made it. So prefer one, most of all for a **quality judgement**, where
+bias distorts most. Self-audit is permitted; weigh it case by case. It costs
+least for a **process-fact RCA** (the record, not the reader, carries the
+finding) and most for a quality judgement. When you audit your own run, say so,
+and lean harder on world-state evidence (step 3) than on recollection.
 
 **Read-only audit, routed fixes.** The audit *proper* — reading the session,
 re-deriving state, forming findings — is read-only and lockless; it mutates

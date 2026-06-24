@@ -103,6 +103,11 @@ claim-late / release-early; for a **non-file** shared mutation (a push, a board
 move), the same short claim around that one mutation. Do **not** claim once and
 hold across several writes.
 
+**An `apply-shared` call is a write, not a checkpoint.** It records no T18 step
+state; its lock claim/release is the write, not the bell. Ring the step-4
+checkpoint once, after the last burst and before any step-5 work. Do not ring it
+per burst, and do not read a burst's claim as the checkpoint.
+
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method metawork --from-step "3 Consult personas" --to-step "4 Write via apply-shared"
 ```

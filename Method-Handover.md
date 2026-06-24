@@ -178,6 +178,18 @@ and pushes. This method does not commit the handover itself.
    The line reports peer-queued-while-held (the discipline metric) and max hold
    (a secondary stall signal). Total hold time is deliberately not reported.
 
+   **Spem only - checkpoint audit (if a T18 method was mid-flight).** If this
+   session was running a T18-gated method (metawork, branch-tidy, a bug-hunt
+   child, ...) when the handover fell, record which steps actually checkpointed,
+   so the next session resumes from the truth rather than memory:
+
+   ```console
+   python ~/.local/bin/session_audit.py --check-checkpoints <method> --session <path>
+   ```
+
+   Note any uncheckpointed steps in the handover. Skip when no T18 method was in
+   flight.
+
    Always report to the user at the end of this step — a compaction event may
    cut the session without warning. Use your judgement:
 

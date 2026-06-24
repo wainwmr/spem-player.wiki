@@ -1963,10 +1963,11 @@ audit <agent> <ticket | item | named-run>
 
 Review how an agent performed on a run by reading its session, then report
 what it did well and where the system (method, process, tooling) let it down.
-The auditor must be a different agent from the one audited; the audit is
-read-only, and findings are routed (`fixnow` / `ticket` / Workbench).
-Counterpart to `scrutinise` (which audits a file or tool). See
-`tests-local/method-audit.md`.
+Prefer a different auditor from the agent audited; it usually reads less biased,
+most of all for a quality judgement. Self-audit is permitted when needed (lean on
+world-state evidence). The audit is read-only, and findings are routed
+(`fixnow` / `ticket` / Workbench). Counterpart to `scrutinise` (which audits a
+file or tool). See `tests-local/method-audit.md`.
 
 ```text
 audit-refactor-reports

@@ -1,5 +1,5 @@
 ```text
-branch-tidy [--confirm] [--include-origin]
+branch-tidy [--dry-run] [--include-origin] [--include-fork]
 ```
 
 Tidy stale branches by cross-referencing local and origin branches against GitHub PRs.
@@ -10,14 +10,34 @@ This method covers branch pruning for the Spem Player repository. Branches are p
 
 ## Algorithm
 
-The source of truth is GitHub PR state. For each branch found locally or on `origin`:
+branch-tidy classifies each branch found locally, on `origin`, or on `fork`
+from three signals — the **board ticket's state** (via `perseus.issues`), the
+branch's **PR(s)**, and its **hold labels** — applied in this precedence:
 
-1. Find the PR whose `headRefName` matches the branch name.
-2. If the PR state is `MERGED` and all commits are reachable from `origin/main` → **safe to delete**.
-3. If the PR state is `CLOSED` without `mergedAt` and all commits are reachable from `origin/main` → **safe to delete**.
-4. If the PR state is `OPEN` → **keep**.
-5. If no PR is found and the branch matches the owner prefix → **anomaly** (orphan branch).
-6. If the branch does not match the owner prefix → **skip** (someone else's branch).
+1. **`stop!` on the ticket → skip.** A human hold always wins; the branch is
+   never touched whatever its other signals say.
+2. **Any open PR → keep.** A branch may carry an old closed PR *and* a new
+   open one, so the open PR wins (`find_pr_for_branch` prefers it) and live
+   work is never deleted.
+3. **Ticket closed (any reason), no open PR → safe to delete** (local, origin
+   and fork). A closed board ticket means the work is done or dropped, so the
+   branch is cruft — this beats a Workbench park (a park whose ticket has
+   closed is stale).
+4. **PR merged** (or closed with `mergedAt`) → **safe to delete**, *unless* the
+   branch has commits dated after the merge (unreviewed work → **anomaly**).
+5. **PR closed without merge, every commit already in `origin/main` → safe to
+   delete.**
+6. **Parked in Workbench (open ticket, cancelled PR) → parked**, left for the
+   drain in step 7.
+7. **No PR, owner-prefixed, ticket open → anomaly** (orphan branch).
+8. **Branch does not match the owner prefix → skip** (someone else's branch).
+
+On deleting a closed-ticket branch, branch-tidy also clears the now-stale
+`parked` label and reports it; for a kept branch whose `parked` label is
+missing or wrong, it reports the mismatch rather than silently changing it. It
+does not touch the `.WSx` spine (`ws.py` owns it) or the `conflict` label
+(`rebase-parked` owns it — a `conflict` is moot at the tidy stage and never
+blocks a delete).
 
 ## Safeguards
 
@@ -67,9 +87,11 @@ python ~/.local/bin/lock.py update <AGENT> --method branch-tidy --from-step "<n-
 ```
 
 The first checkpoint uses the re-init form (`--step "1 Pre-flight"`, no
-`--from-step`). Most steps are lockless; only the shared-state steps (5, 7)
-claim the workspace lock, and only around the mutation itself — the checkpoint
-`update` runs lockless after release.
+`--from-step`). Most steps are lockless; the shared-state steps (5, 7) claim the
+workspace lock only around the mutation itself. Step 5 rings its 4->5 checkpoint
+**before** the claim (the claim and deletion are step 5's work, so the step-log
+must show step 5 in flight while they run); the other checkpoints run lockless in
+the usual end-of-step position.
 
 ### 1. Pre-flight
 
@@ -132,6 +154,16 @@ python ~/.local/bin/lock.py update <AGENT> --method branch-tidy --from-step "3 C
 
 ### 5. Execute deletions
 
+The claim and the deletions are step 5's work, so ring the 4->5 checkpoint
+**before** the lock claim, not after the release. (The default is end-of-step;
+the exception here is that this step's work is a shared mutation under lock, so
+record the move into step 5 before that mutation. The step-log then shows step 5
+in flight, and a crash mid-deletion is attributed to step 5, not step 4.)
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method branch-tidy --from-step "4 Review report" --to-step "5 Execute deletions"
+```
+
 Deleting **origin/fork** branches mutates shared state, so claim the
 workspace lock around the deletion:
 
@@ -147,12 +179,6 @@ Release the lock once the deletions are done:
 
 ```console
 python ~/.local/bin/lock.py release
-```
-
-End-of-step checkpoint (lockless, after release):
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --method branch-tidy --from-step "4 Review report" --to-step "5 Execute deletions"
 ```
 
 ### 6. Post-execution verify
