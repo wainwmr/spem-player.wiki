@@ -1,6 +1,6 @@
 <!-- authoritative: true -->
 <!-- canonical_source: wiki -->
-<!-- last_reviewed: 2026-06-22 -->
+<!-- last_reviewed: 2026-06-24 -->
 
 > [!CAUTION]
 > **Authoritative source.** This refactor report is maintained in the wiki. The agent reads this page directly. Edits here affect how the agent investigates and specifies tickets.
@@ -12,8 +12,8 @@
 </div>
 
 - **Generated:** 2026-06-13 16:10 UTC
-- **Updated:** 2026-06-22 19:48 UTC
-- **Commit:** c2ad87f
+- **Updated:** 2026-06-24 04:21 UTC
+- **Commit:** 3981fb2
 - **Scope:** packages/pwa/src/ts/lily.ts
 - **Target file hash:** ab4989d38de33507594dce0515e45565378f073c88375dbe7a9f1a23584ca792
 
@@ -25,8 +25,9 @@
 - False Positives: 3
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-22
+- Audited: 2026-06-24
 - BT-v2 reclassified: 2026-06-17
+- bh fast-path re-confirm: 2026-06-24 (TELE) — byte-identical to 06-22 (target hash unchanged); 2 reviewers (type-design + silent-failure) re-run, both productive, 0 false all-clears, no #359 stall; both blind-rediscovered the documented items -> 0 new findings, 0 defects; #1043 verified still open; item 17 sharpened (fail-loud-assert suggestion)
 - bh3 perf-lens pass: 2026-06-19 (CLAUDE) — surfaced one Q5 biggie candidate (build-time precompute, item 20, pending a design call); 0 new tickets
 - bh3 widened-hunt pass: 2026-06-22 (VERA, dogfood) — design lens + 5 toolkit reviewers (has-vera); +7 RR-TD (items 21-27), +2 Investigations (#1043 noteToPitchClass orphaned, #1044 parse-operation result-type vs #644); corrected items 6/7 (reached-but-inert) and 13 (branch mis-described); 0 defects, 0 new tickets (item 20 already #693)
 
@@ -246,6 +247,8 @@ If `detectFalseRelations` ever throws, the global reflects the current parse but
 Across the single production parse this is latent because every voice block in `spem.ly` opens with an explicit duration, but a source edit (or a test snippet) whose first note omits a duration would silently inherit the prior block's value. The intended behaviour for a durationless leading note is undecided (see item 14).
 
 **BT-v2 reclassification 2026-06-17:** Tech Debt (RR-only). Q7-qualifying only after item 14 pins the intended behaviour; a reset without that design call swaps one latent failure for another.
+
+**Hardening (2026-06-24, TELE):** both reviewers independently flagged that the authoring invariant — a part's first component must carry an explicit duration — is enforced nowhere (`var lastDuration: Duration` is uninitialised), so a future `spem.ly` edit breaking it would propagate `undefined` -> `NaN` into `pos` silently. A cheap, design-call-free improvement is a fail-loud assert/comment at `getDuration` (`lily.ts:172-180`) that throws if `lastDuration` is consulted while unset, making the invariant explicit and loud rather than silent. (Independent of item 14's design call.)
 
 #### 18. `activeNotes` 1/16 quantization drops sub-eighth onsets (`lily.ts:354-364`) `open`
 
