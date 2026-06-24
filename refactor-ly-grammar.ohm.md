@@ -24,8 +24,8 @@
 - Investigations: 0
 - False Positives: 3
 - Known / Yeah-We-Know: 0
-- Bugs filed: TBD
-- Tech debt filed: TBD
+- Bugs filed: 0
+- Tech debt filed: 0
 - Audited: 2026-06-24
 - BT-v2 reclassified: 2026-06-17
 - Bug-hunt (bh3 full path, has-vera): 2026-06-17 — toolkit reviewers (code-simplifier / comment-analyzer / type-design-analyzer) RAN
