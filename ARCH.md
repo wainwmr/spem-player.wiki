@@ -1483,7 +1483,7 @@ re-render of every score) is held to one in Review at a time so expensive merges
 never stack. A further concern is **external spend**: when Netlify/GitHub build usage is
 throttled (the monitor's `overallStatus`, Item #646), only `high`-priority work
 enters Review and the rest parks: value-based rationing, the complement of
-`expensive`'s cost-based batching. Park on any of five triggers: a blocked-by
+`expensive`'s cost-based batching. The series behind the monitor's `overallStatus` is refreshed intra-day at merge by `monitor-refresh.yml` (push to `main`, capped to one series-changing refresh per hour via a `git log --grep`, `[skip ci]` self-commit, 5m timeout), not only by the daily `monitor-run`, so the throttle gate reacts within the day (#699/#702). Park on any of five triggers: a blocked-by
 open dependency (the ticket has an open blocker), a conflict, a Review queue
 already at its limit, an `expensive` candidate when an `expensive` PR is already
 in Review, or a **usage throttle** (a non-`high` candidate while usage is
