@@ -40,7 +40,7 @@ Invoked daily by `.github/workflows/monitor-run.yml`. Imports `packages/monitor/
 
 `node --test --experimental-test-coverage packages/monitor/monitor-resources.test.mjs packages/monitor/render-burndown.test.mjs`:
 
-- `monitor-resources.mjs`: 65.26% line / 95.05% branch / 70.27% function.
+- `monitor-resources.mjs`: 93.59% line (post-#658/#702; `refresh`/`selectCommand` now covered, per the BT-v3 2026-06-24 re-hunt). The earlier 65.26% line / 95.05% branch / 70.27% function predated #658's network/orchestration tests.
 - `render-burndown.mjs`: 97.79% line / 87.50% branch / 100.00% function.
 
 Untouched paths (Must for future work):

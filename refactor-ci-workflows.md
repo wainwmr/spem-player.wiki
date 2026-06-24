@@ -36,9 +36,11 @@ The group comprises six workflow files, one Dependabot configuration, and one mo
 
 6. **`monitor-run.yml`** — Daily resource monitor (02:29 UTC). Runs `packages/monitor/monitor-resources.mjs` to check Netlify and GitHub Actions usage quotas, post a burndown chart to Telegram, and open a critical issue near quota. See `doc/MONITOR.md` for the canonical monitor documentation.
 
-7. **`dependabot.yml`** — Dependabot configuration. Weekly npm updates (grouped) and monthly GitHub Actions updates.
+7. **`dependabot.yml`** — Dependabot configuration. Weekly npm updates (grouped) and weekly GitHub Actions updates (both Monday 09:00 UTC).
 
 8. **`monitor-resources.mjs`** — Node.js script under `packages/monitor/` invoked by `monitor-run.yml`. Queries Netlify and GitHub APIs, computes usage percentages, renders a burndown chart, and opens a critical issue at 90% quota. **Burn-rate status model landed in [#536](https://github.com/wainwmr/spem-player/issues/536)** (merged f72f115): `computeUsageStatus` does the minutes-to-percentage conversion once and projects from the unrounded percentage; `validatePeriod` guards the getters' alert path; `formatCriticalIssue` attributes the critical from `statusPct`; and `shouldSkipReport` combines the cross-service actual/projected maxima in one place. Two criticals from the Vera gate were fixed pre-merge; see the Vera reports on #536 for the full finding set. Follow-on: [#553](https://github.com/wainwmr/spem-player/issues/553) (day-one projection damping, closed — shipped). See `doc/MONITOR.md` for current thresholds, workflow permissions, and runbook.
+
+9. **`monitor-refresh.yml`** — Merge-time refresh of the build-usage series (#699, PR #702). Runs on push to `main`, capped to one series-changing refresh per hour via `git log --grep` (`fetch-depth: 0`), with a 5-minute timeout and Netlify + GitHub env only. Calls `monitor-resources.mjs --refresh` so the usage series refreshes intra-day rather than only on `monitor-run.yml`'s daily cron, letting the throttle gate ([#646](https://github.com/wainwmr/spem-player/issues/646)) react within the day; the `[skip ci]` self-commit keeps it loop-safe.
 
 Entry points: All workflows are event-driven (GitHub Actions triggers). The monitoring script is invoked only by its workflow. No local developer calls these files directly.
 
