@@ -349,6 +349,10 @@ The premise of #644 — that `lily.ts` passes an untyped action dictionary to `a
 
 The `if (comp.duration != null)` guard at `lily.ts:350,371` skips the `pos += comp.duration.sfths / barsize` advance for components with a null duration. This is correct for `BarLine`/`Command` (duration `null` by design — they do not advance time). The "freeze" failure mode silent-failure-hunter raised — a `Note` whose `getDuration` falls back to an unset `lastDuration`, yielding `undefined` duration, then stacks subsequent notes at one position — is **unreachable in production**: the only parsed input is the bundled `spem.ly` (no user-supplied LilyPond), and every part's first component carries an explicit duration (`r1`, `g''1`, `g''1.`, …), so `lastDuration` is set before any duration-less note is processed. #170 already throws on *unknown* durations to prevent a silent stall; the *omitted*-duration path is defended by the input. Not a defect. Recorded 2026-06-23 (defect-path insurance triage, VERA).
 
+### F5. Courtesy accidentals are dropped by the note semantic action (was Ticket #568)
+
+The grammar recognises `courtesy = "?"` (`ly-grammar.ohm:30,46`), but the `note` action captures it as the throwaway `_` (`lily.ts:208`) and never passes it to `Note`, which has no `courtesy` field (`music-classes.ts:86-104`). Real, but **not broken**: a courtesy `?` is a print-reminder accidental that changes neither pitch nor duration, so `fis?4` still parses to the correct note (only the reminder flag is dropped, not the note); audio is unaffected, and the courtesy marks users see are rendered by the pre-built LilyPond SVG, not this parser. A grep confirms nothing in the codebase consumes `courtesy`. It clears none of the #484 qualifier (Q5-Q7): not performance, not a simplification (the fix adds a field and a constructor argument), and the maintainability case is purely speculative — the ticket defers any consumer ("no current requirement"). RR-only Tech Debt; rides along if a feature that genuinely reads `Note.courtesy` is ever built. #568 closed not_planned 2026-06-24 (VERA).
+
 ## Known / Yeah-We-Know
 
 None identified.
@@ -357,7 +361,7 @@ None identified.
 
 ### Previously tracked
 
-- [#568](https://github.com/wainwmr/spem-player/issues/568) — (Todo) Courtesy accidentals are silently dropped during LilyPond parsing.
+- [#568](https://github.com/wainwmr/spem-player/issues/568) — (closed — not_planned) Courtesy accidentals are silently dropped during LilyPond parsing. RR-only Tech Debt (see F5).
 - [#644](https://github.com/wainwmr/spem-player/issues/644) — (closed — not_planned) Engage the typed Ohm action dict: type safety already present (see F3).
 - [#321](https://github.com/wainwmr/spem-player/issues/321) — (closed — completed) Restore fraction denominator parsing. Fixed in PR [#346](https://github.com/wainwmr/spem-player/pull/346); two regression tests added.
 - [#105](https://github.com/wainwmr/spem-player/issues/105) — (closed — completed) `dict` global in `lily.ts` has vague name and opaque nested-array type.
