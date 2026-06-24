@@ -13,8 +13,8 @@
 - Investigations: 0
 - False Positives: 0
 - Known / Yeah-We-Know: 0
-- Bugs filed: TBD
-- Tech debt filed: TBD
+- Bugs filed: 0
+- Tech debt filed: 0
 - Audited: 2026-06-24
 - BT-v2 reclassified: 2026-06-17
 - bh3 perf-lens pass: 2026-06-19 (CLAUDE) — no biggie: `colors()` is memoised (cheap per-frame), `getBarFromTime`/`getTimeFromBar` are O(tempo-anchor-points) linear scans (cheap); the colors-robustness + type bundles are already filed (#653); 0 new tickets.
