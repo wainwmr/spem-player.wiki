@@ -1,18 +1,19 @@
-- **Generated:** 2026-05-18 03:50 UTC
-- **Updated:** 2026-06-23
-- **Commit:** 779e912
+- **Generated:** 2026-06-24 01:26 UTC
+- **Updated:** 2026-06-24 01:26 UTC
+- **Commit:** 3981fb2
 - **Scope:** packages/pwa/src/ts/MusicControls.ts
-- **Target file hash:** fa5ace830a8ead8487132f5c5bb3c50ceab79d80ff3deb8f55f1b2f848261f84
+- **Target file hash:** 451067e1ccc08f54b207a551c42a198f1c2dce3326f69673637478cdbcb234bc
 
 ## Summary
 
 - Defects: 0
-- Tech Debt: 11
+- Tech Debt: 17
 - Investigations: 0
 - False Positives: 1
 - Known / Yeah-We-Know: 0
-- Bugs filed: 0
-- Audited: 2026-06-19
+- Bugs filed: TBD
+- Tech debt filed: TBD
+- Audited: 2026-06-24
 - BT-v2 reclassified: 2026-06-17
 - bh3 lens pass: 2026-06-19 (CLAUDE) — #634 button change verified clean (0 defects); 1 ticketable-TD filed (#682), 2 new RR-only
 
@@ -146,6 +147,79 @@ RR-only suggestions raised during the #682 Vera gate. They describe pre-existing
 
 3. **The `isSameAudio` comment near line 205 is ungrammatical.** RR-only — Q6 tidy.
 
+### 2026-06-24 hunt (TELE) — type-honesty + observability
+
+Per-file MEDIUM-risk hunt (type-design + silent-failure reviewers; the only source
+change since the 06-19 hunt is #682's `#showIcon` extraction, verified sound). 0
+defects. Six new RR-only items; the recurring theme is type-honesty asymmetry.
+
+1. **Type-honesty asymmetry: `bar`/`choir`/`voicePart` are bare primitives while
+   `recording` is branded.** `recording` is `RecordingIndex` (0|1) with a smart
+   constructor (`toRecordingIndex`) and an import-time length assertion — exemplary.
+   But `setBar` (line 323, `this.bar = Number(b)`, no clamp) widens `bar` past
+   `[0, barCount]` while `#handleControlsChanged` clamps; and `getMP3filename`
+   bound-checks `choir` (`>=0 && <choirs[0].length`, line 219-220) but NOT
+   `voicePart` (`config.parts[this.voicePart]` after only a `!= "all"` narrow). The
+   file already contains the cure (`RecordingIndex`) and hasn't applied it to its
+   other index fields. RR-only — latent (every production caller pre-clamps in
+   `index.ts`/`MusicElement`; the unclamped paths are the closed-#61 guard-defended
+   class). Q7. type-design reviewer. The strongest new item.
+
+2. **`this.bar` conflates a continuous playback position and a discrete bar index.**
+   The rAF loop writes `getBarFromTime()` (an interpolated float, line 268); readers
+   re-floor defensively (`Math.floor`, lines 270, 326). The `number` type lost the
+   information, so a future reader forgetting to floor gets a subtle bug. RR-only —
+   no wrong result today. Q7. type-design reviewer.
+
+3. **Redundant playback-state representation.** Four un-tied representations of "are
+   we playing": the `#showIcon("play"|"pause"|"loading")` argument, `this.playing`
+   (boolean), `this.audio.paused`, and `#isLooping`. `common.ts:70` defines
+   `Status = "playing"|"paused"|"loading"` but it is unused here. The four can drift
+   out of sync. RR-only — a single `Status`-driven state machine is larger than this
+   leaf component justifies. Q7. type-design reviewer. (`#showIcon` itself, the #682
+   union, is a genuine improvement that closes the icon-state subset.)
+
+4. **`play()` empty catch conflates failure causes** (lines 250-256). `catch { ... }`
+   binds nothing and resets identically whether `audio.play()` rejected from an
+   autoplay-policy block (`NotAllowedError` — the dominant real cause, correctly
+   handled) or a real load failure (404 MP3, decode error). The cause is destroyed
+   before any branch can inspect it; no `logError`/error-id, so a production 404
+   leaves the button silently flipping back to play with no trace. RR-only —
+   observability gap, not a normal-use break (the app ships its own MP3s, so 404 is
+   an ops fault); this is the deliberate #180 fix, the weakness is the conflation.
+   Q7. silent-failure reviewer. Fix: `catch (e)` and branch (silent retry for
+   `NotAllowedError`, `logError` + a "couldn't load audio" signal otherwise — the
+   `index.ts:642` `showFeedbackResult` pattern exists).
+
+5. **rAF `loop()` lacks a `try/finally` to clear `#isLooping`** (lines 267-281). If
+   anything inside `loop()` ever throws, the throw escapes the rAF callback, the
+   chain dies, and `#isLooping` is left `true`, so a later `play()` hits
+   `if (#isLooping) return` (line 262) and never restarts — a swallow-and-wedge.
+   RR-only — LATENT: all current throw sources are defused (`getBarFromTime` clamps
+   non-finite; the changed-event consumers don't throw on finite clamped values).
+   Q7. silent-failure reviewer. Fix: a `try/finally` clearing `#isLooping` on exit.
+
+6. **Repeated `DOMParser` parse-SVG + guarded append** (lines 56-73). Three
+   near-identical `new DOMParser().parseFromString(xSVG,"image/svg+xml")
+   .querySelector("svg")` blocks then three `if (this.svgX) ...append(...)` guards.
+   Rule-of-three duplication; a small `parseSvg(raw)` helper + a loop over the three
+   icons removes ~12 lines and one place to get the parse wrong. RR-only. Q6.
+
+**Loop-never-finishes (cross-file, disposed not re-filed):** the silent-failure
+reviewer flagged the `index.ts:99` `// BUG: loop() never finishes` marker — the
+`index.ts:161` `if (b >= 140) controls.pause()` end-of-piece auto-pause never fires
+because `getBarFromTime` now clamps at 139. Verified: this is **closed Item #183**
+(fixed by #402's audio-`ended` handling, `MusicControls.ts:155`, which stops the
+loop); the stale inline marker is already tracked for deletion in
+`refactor-index.ts.md` item 13. The rAF loop is confirmed to terminate correctly.
+Cross-reference only.
+
+**Architecture-Controls page staleness (flagged for a sub-update-architecture pass —
+the page is a mirror of `tests-local/architecture-controls.md`):** line 43
+("Error handling gap: ... There is no try/catch") is STALE — the live code has a
+try/catch (250-256) via #180; line 90 ("both functions return 0 at boundary values")
+is STALE — `getBarFromTime`/`getTimeFromBar` now clamp (#104/#176).
+
 ## Investigations
 
 **BT-v2 reclassification 2026-06-17.** All three investigations are now **resolved**
@@ -162,7 +236,7 @@ and #446 as open; that is stale. Entries retained as the analysis record.
 
 **Status:** resolved — code smell, not bug. Tracked as Item [#61](https://github.com/wainwright1000/spem-tools/issues/61).
 
-`MusicControls.setBar()` does not clamp `intbar` to the valid range before assigning it to `this.bar` and calling `getTimeFromBar()`. A value of 140 or 141 reaches `getTimeFromBar()`, which returns 0, silently resetting the audio to the start. The bar input shows the invalid value.
+`MusicControls.setBar()` does not clamp `intbar` to the valid range before assigning it to `this.bar` and calling `getTimeFromBar()`. **Symptom corrected 2026-06-24:** post-#104/#176, `getTimeFromBar()` now CLAMPS an out-of-range bar to the last anchor time rather than returning 0, so a value of 140/141 SEEKS TO THE END of the piece (it no longer silently resets to the start). A non-numeric `setBar("foo")` reaches `getTimeFromBar(NaN)`, which clamps to `bartime[0]`; `barinput.value = String(Math.floor(NaN))` is `"NaN"`, which an `<input type=number>` rejects and stores as `""` (the field clears). Both paths are guard-defended upstream (index.ts `setBar` pre-clamps), so this remains the closed-#61 latent class — only the symptom description was stale.
 
 However, all user-facing entry points clamp before reaching the component: `packages/pwa/index.ts setBar()` wraps 140+ to 0 (fixed in Ticket #177); `#handleControlsChanged()` clamps input to `[0, barCount-1]` (fixed in Ticket #184); and the bar input keydown handler rejects non-digit keys. The out-of-range path is only reachable via direct programmatic calls bypassing `packages/pwa/index.ts`.
 
