@@ -13,8 +13,8 @@
 - Investigations: 0
 - False Positives: 0
 - Known / Yeah-We-Know: 0
-- Bugs filed: TBD
-- Tech debt filed: TBD
+- Bugs filed: 0
+- Tech debt filed: 0
 - Audited: 2026-06-24 (byte-identical reviewers-only fast-path, TELE — code-simplifier + comment-analyzer, 0 false all-clears, 0 bugs; +5 RR-TD items 6-10; height-override escalation verified not-a-bug = item 1)
 - BT-v2 reclassified: 2026-06-17
 - bh3 perf-lens pass: 2026-06-19 (CLAUDE) — no continuous-repaint biggie; the only `infinite` animations are the load spinner (`#spinner` / `.path`), dormant while `display:none`. 5 items confirmed RR-only; 0 new tickets.
