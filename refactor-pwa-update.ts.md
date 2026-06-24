@@ -1,19 +1,21 @@
-- **Generated:** 2026-06-18 00:29 UTC
-- **Updated:** 2026-06-18 00:29 UTC
-- **Commit:** 17ecc54
+- **Generated:** 2026-06-24 01:26 UTC
+- **Updated:** 2026-06-24 01:26 UTC
+- **Commit:** 3981fb2
 - **Scope:** packages/pwa/src/ts/pwa-update.ts
 - **Target file hash:** 03c5334d9be10ed11f1a394d887169d8001e48f3292ccca1f78662dcae30d286
 
 ## Summary
 
 - Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 3
+- Tech Debt: 5
 - Investigations: 0
 - False Positives: 4
 - Known / Yeah-We-Know: 1
-- Bugs filed: 0
-- Audited: 2026-06-18
+- Bugs filed: TBD
+- Tech debt filed: TBD
+- Audited: 2026-06-24
 - BT-v2 reclassified: 2026-06-18
+- Bug-hunt (bh 2026-06-24, has-vera, TELE): byte-identical re-hunt; type-design + silent-failure RAN, both productive, 0 false all-clears. 0 new defects, report stands (TD1-3 / FP1-4 / YeahWeKnow1 all re-confirmed; W02 = FP4). +2 RR-TD: TD4 focus-not-restored-on-dismiss (WCAG 2.4.3, companion to #518/#524), TD5 no-log on the updateSW(true) failure path (observability on the YeahWeKnow).
 
 ## File-level summary
 
@@ -182,6 +184,41 @@ reviewer, 2026-06-18 hunt.)
 with `role="status"`, updating the a11y test to match. Worth doing only if the
 toast is next touched, or if the cross-AT announcement-priority risk is judged
 user-facing.
+
+### 4. Focus is not restored when the toast is dismissed
+
+**Location:** Lines 30-33 (`removeToast`), with line 54 (`refreshBtn.focus()`).
+
+`showUpdateToast` moves focus into the toast (line 54), but `removeToast` only detaches the keydown
+listener and calls `toast.remove()` — it never records or restores the element that held focus before
+the toast appeared. After Dismiss or Escape, `document.activeElement` falls back to `<body>`, so a
+keyboard / screen-reader user loses their place in the tab order. Reachable in normal use, but a
+degradation, not a functional break (WCAG 2.4.3 Focus Order, advisory here). It is the natural
+companion to the focus-IN work #518/#524 added (line 54 set focus-in but not focus-out).
+
+**Classification (BT-v2):** real, not broken; same a11y severity tier as Tech Debt 3. RR-only.
+(Surfaced by the type-design reviewer, 2026-06-24 hunt.)
+
+**Recommended fix:** capture `const prev = document.activeElement as HTMLElement | null` at the top of
+`showUpdateToast`, and call `prev?.focus()` inside `removeToast`. Worth doing when the toast is next touched.
+
+### 5. No logging on the `updateSW(true)` failure path
+
+**Location:** Lines 42-44 (refresh handler).
+
+`updateSW(true)` returns a `Promise<void>`, but line 43 neither awaits it nor attaches `.catch`, so a
+rejection (bad SW state / hang) becomes an unhandled rejection swallowed by default — and `removeToast()`
+on line 44 has already removed the only feedback. The shipped Known/Yeah-We-Know failure is therefore not
+just degraded UX but **undiagnosable**: there is no log. A one-line `.catch(logError)` / `.finally`
+converts the silent failure into an observable one without changing the shipped UX, and would reveal
+whether the "uncommon" path is actually uncommon in the field.
+
+**Classification (BT-v2):** real, not broken (the success path works); observability gap against the
+never-silently-fail charter. Q7 Maintainable, RR-only — a smaller change than the YeahWeKnow UX fix and
+independent of it. (Surfaced by the silent-failure reviewer, 2026-06-24 hunt.)
+
+**Recommended fix:** `updateSW(true).catch(logError)` (or `.finally`) before/around `removeToast()`.
+Observability only; does not re-open the YeahWeKnow UX decision.
 
 ## Investigations
 
