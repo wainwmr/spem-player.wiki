@@ -1,30 +1,37 @@
 # Refactor Report — common.ts
 
-- **Generated:** 2026-06-15 18:50 UTC
-- **Updated:** 2026-06-23
-- **Commit:** 779e912
-- **Target file hash:** 170c5ce2f2c040a67a601ef01e7291f5e15e53d9e3586ae0fde911aa09555860
+- **Generated:** 2026-06-24 01:03 UTC
+- **Updated:** 2026-06-24 01:03 UTC
+- **Commit:** 3981fb2
+- **Scope:** packages/pwa/src/ts/common.ts
+- **Target file hash:** f4382179ca9469e72658f474de85af245f107f3350118f3b28846cfb35fc4b97
 
 ## Summary
 
 - Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 18
+- Tech Debt: 26
 - Investigations: 0
 - False Positives: 0
 - Known / Yeah-We-Know: 0
-- Bugs filed: 0
-- Audited: 2026-06-19
+- Bugs filed: TBD
+- Tech debt filed: TBD
+- Audited: 2026-06-24
 - BT-v2 reclassified: 2026-06-17
 - bh3 perf-lens pass: 2026-06-19 (CLAUDE) — no biggie: `colors()` is memoised (cheap per-frame), `getBarFromTime`/`getTimeFromBar` are O(tempo-anchor-points) linear scans (cheap); the colors-robustness + type bundles are already filed (#653); 0 new tickets.
 
 ## File-level summary
 
-`packages/pwa/src/ts/common.ts` (243 lines) is a utility module providing shared types,
+`packages/pwa/src/ts/common.ts` (281 lines) is a utility module providing shared types,
 constants, and helper functions used across the application. It defines the
-central `State` interface, `Position`, `Colors`, and `Config` types, plus three
-runtime functions: `colors()` (reads CSS custom properties for theming),
-`toNum()` (string-to-number parsing with clamping), and `getBarFromTime()` /
-`getTimeFromBar()` (bidirectional audio-to-bar mapping).
+central `State` interface plus `Position`, `PartType`, `Colors`, `Status`,
+`RecordingIndex`, `Brightness`, `ScoreType`, `TestSvgLoader`, the (dead) `Config`
+type, and the `MusicEventType` union + `MusicEventDetail` + `HTMLElementEventMap`
+augmentation that type every `music-*` event (#646/#673). Runtime members:
+`colors()` (reads CSS custom properties for theming), `toNum()` (string-to-number
+parse + optional clamp + `HDSQTIME` floor-snap), `toRecordingIndex()` (narrows to
+`RecordingIndex` 0|1, construct-don't-cast), `getBarFromTime()` /
+`getTimeFromBar()` (bidirectional audio-to-bar mapping), and the `HDSQTIME`
+constant.
 
 The module has no internal state beyond a cached `loadedColors` object. It
 depends on `./config` for tempo arrays and on the DOM for CSS custom properties.
@@ -39,24 +46,29 @@ Low error proneness for a utility file. The dominant risk categories are:
 between tempo-change boundaries using linear interpolation. Off-by-one or
 exact-boundary conditions are the main risk.
 
-- **Type coercion:** `toNum` uses `Number(s)` and an `undefined` check on `max`
-  (previously a truthy check, fixed in Item #157). Edge values are now clamped
-  correctly.
+- **Type coercion:** `toNum` uses `Number(s)` and a **truthy** check on `max`
+  (`if (max)`, line 156), so `max = 0` silently skips clamping (Tech Debt item 1).
+  The claimed Item #157 fix to `if (max !== undefined)` was **never merged**; the
+  defect is latent (no caller passes `max = 0`). (Corrected 2026-06-24: an earlier
+  revision of this summary wrongly stated the fix had been applied.)
 
 - **DOM dependency:** `colors()` assumes `document.body` exists and CSS custom
 properties are populated. In test environments without full DOM setup, this path
 falls back to defaults.
 
-Emotional indicators: one TODO (line 63) and one HACK (line 79). No console.logs,
-no commented-out code.
+Emotional indicators: one TODO (line 127, the `choirHues`->CSS sync note). The
+former line-79 HACK marker is gone; the `HDSQTIME` derivation (line 144) is a
+plain comment, not a HACK. No console.logs, no commented-out code.
 
 ## Markers and attack vectors
 
-- **Mapped: Line 63 TODO** — "Need to use config to load the hues for each choir"
-— mapped to [#101](https://github.com/wainwmr/spem-player/issues/101).
-
-- **Mapped: Line 79 HACK** — "needs to be time of a 64th note" — mapped to
-[#102](https://github.com/wainwmr/spem-player/issues/102).
+- **Mapped: Line 127 TODO** — "hues here are still read from --color-c1..c8 in
+style.scss, not from config.choirHues" — its tracker
+[#101](https://github.com/wainwmr/spem-player/issues/101) is **CLOSED** but the
+CSS-present branch still reads CSS, so the TODO's substance stands (Tech Debt
+item 24). The former line-79 HACK ("needs to be time of a 64th note",
+[#102](https://github.com/wainwmr/spem-player/issues/102), closed) is no longer a
+marker; see Tech Debt item 23 for the `HDSQTIME` comment accuracy.
 
 - **Item #130** — HDSQTIME hardcodes ALC tempo calculation for all recordings.
 - **Unmapped:** `colors()` returns the cached `loadedColors` object directly (line 79),
@@ -70,9 +82,12 @@ no commented-out code.
 - **File:** `packages/pwa/src/test/common.test.ts`
 - **Status:** 23 tests pass.
 - **Coverage:** Statements 91.66%, Branches 95.23%, Functions 100%, Lines 89.18%.
-- **Uncovered:** Lines 140, 152, 204, 242 (error-throw paths guarded by
-  module-load validation and input clamping). Line 57 (CSS fallback path when
-  `getComputedStyle` returns empty custom properties).
+- **Uncovered:** Lines 177, 189, 241, 279 — all four are defensive `throw`
+  statements (the two module-load validations and the two "unreachable" throws),
+  intentionally hard to reach. The CSS fallback path is now **covered**
+  (`common.test.ts:284-308`), as are the `toRecordingIndex` NaN/negative cases and
+  the #369-series — the previous "should test" gaps here are closed in the live
+  test file.
 
 ### Must test
 
@@ -81,8 +96,12 @@ values. Already ticketed as [#176](https://github.com/wainwmr/spem-player/issues
 
 ### Should test
 
-- `toNum` with `max = 0` to verify clamping behaviour.
-- `colors()` CSS fallback path — currently uncovered.
+- `toNum` floor-vs-round divergence band `[0.058, 0.5)` (item 18) and the
+  non-numeric->`NaN` / `max = 0` contracts (item 29) — currently unpinned.
+- `getTimeFromBar` interior-interpolation + just-below-final-boundary pins,
+  mirroring `getBarFromTime` (item 27).
+- A real `colors()` cache-identity pin (item 28) and the partial-CSS `NaN` path
+  (items 11/12).
 
 ### Skip
 
@@ -179,11 +198,11 @@ semicolons to match the loaded-colour format.
 
 ### 6. `colors()` default colours incomplete
 
-**Location:** Lines 45-50.
-
-The default `choir` array has only one hue (`[360]`), but the app expects 8. If
-CSS custom properties are missing (e.g. in tests or early page load),
-`colors().choir[c]` returns `undefined` for `c > 0`.
+**Status:** RESOLVED 2026-06-24. `defaultColors.choir` is now
+`[...config.choirHues]` (8 elements, `common.ts:111`), so the fallback no longer
+yields `undefined` for `c > 0`. Fixed by the #101 choir-hue centralisation
+(commit 11b6b13); pinned by `common.test.ts:284-308`. (Was: default `choir`
+array had only one hue `[360]`.)
 
 ### 9. `colors()` uses `var` instead of `let`
 
@@ -204,7 +223,10 @@ consistency.
 The `Config` type defines `choirs: number`, `parts: string[]`, etc., which does
 not match the actual runtime config shape (which includes `recording`,
 `recording_label`, `intro_beats`, `bartime`, `barno`, and `choirs` as a
-`string[][]`). The type is not imported by any module.
+`string[][]`). It also declares `lilypond: string`, a **phantom field with no key
+in the real config at all**, and omits 7 real keys. The type is not imported by
+any module (knip cannot detect it here: `knip.json` globs every src file as an
+entry, so it reads all exports as reachable — confirmed by grep instead).
 
 **Status:** unresolved — type still present. Confirmed 2026-05-28: no source
 file imports or uses the `Config` type. It should be removed. Related:
@@ -369,6 +391,148 @@ ride-along, consistent with this report's convention.
 `type _AssertEventMapCoverage = MusicEventType extends keyof HTMLElementEventMap ? true : never; const _c: _AssertEventMapCoverage = true;` — converts a silent
 drift into an immediate `tsc` failure at the definition site, with no eslint
 conflict.
+
+### 21. Missing module-load guard: choirHues.length vs choirs[0].length
+
+**Location:** Lines 107-112 (`defaultColors`), alongside the two existing
+module-load guards (176-193).
+
+The module fails fast at import on `config.recording.length !== 2` and on
+`bartime[v].length !== barno[v].length`, but there is **no** parallel assert that
+`config.choirHues.length === config.choirs[0].length`. `defaultColors.choir` is
+`[...config.choirHues]` and consumers index `colors().choir[c]` up to
+`choirs[0].length - 1`. Add a 9th choir without extending `choirHues` and the
+fallback silently yields `colors().choir[8] === undefined`, so `hsla(undefined, ...)`
+renders transparent with no error. Latent (shipped config has `8 === 8`).
+**Borderline-ticketable** (completes a fail-fast invariant the file already
+commits to twice) but held RR-TD per the sweep default (latent + area-weighting, #630). Surfaced 2026-06-24 by the type-design reviewer (the strongest new finding).
+
+**Recommended fix:** a third module-load `throw` in the established style:
+`if (config.choirHues.length !== config.choirs[0].length) throw new Error(...)`.
+
+### 22. State/Position choir/part carry no range invariant
+
+**Location:** Lines 73-81 (`State`), 8-12 (`Position`).
+
+`recording` was narrowed to `RecordingIndex` (0|1), but `choir`/`part` are left as
+bare `number` / `PartType`; nothing ties them to `config.choirs[0].length` /
+`config.parts.length`. An out-of-range `choir` reaches `colors().choir[choir]` and
+`config.choirs[recording][choir]`, yielding `undefined`. Latent: callers clamp at
+the input boundary via `toNum(..., choirs[0].length - 1)` (`MusicElement.ts:62`),
+so out-of-range values are not produced in normal use; the type does not enforce
+it. Same illegal-state-representable class as item 16 (the `v` narrowing), applied
+to `choir`/`part`. Low value given the boundary clamps already hold. Surfaced
+2026-06-24 (type-design reviewer).
+
+### 23. HDSQTIME "64th note" comment is an approximation resting on an unstated assumption
+
+**Location:** Line 144.
+
+The comment calls `HDSQTIME` "the time of a hemidemisemiquaver (64th note) ...
+derived from the default recording tempo". The arithmetic is
+`bartime[0][last] / barno[0][last] / 64 = 512 / 139 / 64`, about 0.0576 s, i.e.
+1/64 of the **average** bar duration (about 3.68 s/bar), which equals a 64th note
+only if every bar is exactly one semibreve, an unstated and unverified assumption.
+"default recording tempo" is also loose: it is the ALC whole-recording average,
+not a tempo. The test (`common.test.ts:12-17`) pins only `HDSQTIME == formula`, not
+the interpretation, so it gives false reassurance. Surfaced 2026-06-24
+(comment-analyzer reviewer).
+
+**Recommended fix:** comment to state what it does ("about 1/64 of the average bar
+duration of the default (ALC) recording, used as a flooring epsilon"); if the
+64th-note intent is real, state the semibreve-per-bar assumption explicitly.
+
+### 24. TODO (line 127) tracker #101 is closed; this report dual-listed #101
+
+**Location:** Line 127-129 (the TODO).
+
+The line-127 TODO ("hues still read from `--color-c1..c8` in style.scss, not
+config") cites no ticket; its tracker
+[#101](https://github.com/wainwmr/spem-player/issues/101) is **CLOSED**. #101
+closed the *fallback*-from-config work (`defaultColors`, line 111) but left the
+*CSS-present branch*-from-config work undone: `style.scss:54-61` still hardcodes
+`--color-c1..c8` (= `config.choirHues` by hand) and the live branch (130-139)
+still reads CSS, not config. This report previously dual-listed #101 as both the
+live marker mapping and Resolved, internally contradictory; reconciled here.
+Surfaced 2026-06-24 (comment-analyzer reviewer).
+
+**Recommended fix:** either refile a ticket for the CSS-branch-from-config residual
+and cite it in the TODO, or downgrade the TODO to a plain NOTE.
+
+### 25. JSDoc over-statements: getTimeFromBar trigger + closed-#368 citation
+
+**Location:** Lines 252-253 (`getTimeFromBar` JSDoc), 211-212 (`getBarFromTime`).
+
+`getTimeFromBar`'s JSDoc says its non-finite guard is "Reachable from
+`MusicControls.setBar` when a user types a non-numeric value", but
+`MusicControls.#handleControlsChanged` (`:185`) coerces non-numeric/empty to 0
+before `this.bar` is set, so a finite number always reaches the function and the
+stated trigger does not occur (the guard is still correct defence). Separately,
+`getBarFromTime` cites [#368](https://github.com/wainwmr/spem-player/issues/368) as
+"tracked in" though #368 is closed (reads as live). Surfaced 2026-06-24
+(silent-failure + comment-analyzer reviewers).
+
+**Recommended fix:** correct the `getTimeFromBar` trigger wording; change #368
+"tracked in" to "decided in".
+
+### 26. Event-map augmentation does not check per-event detail type
+
+**Location:** Lines 54-67 (`HTMLElementEventMap` augmentation),
+`MusicElement.ts:102` (the `CustomEvent` constructor).
+
+The augmentation narrows `addEventListener` for all 12 `music-*` events to one
+uniform `CustomEvent<MusicEventDetail>` detail type; the `CustomEvent` constructor
+is not keyed by event name, so TypeScript never checks that a given event's detail
+matches a per-event declaration (the map gives one detail type to all 12 names).
+The intended payoff is partly unrealised: `canvas.test.ts:621-625` still casts
+`as CustomEvent<{position:Position}>`. Adjacent to item 20 (union/map drift); a
+per-event keyed map or generic `fireEvent<K>` would close it, but the eslint
+`no-empty-object-type` block constrains the DRY form. Low priority. Surfaced
+2026-06-24 (type-design reviewer).
+
+### 27. getTimeFromBar lacks the interpolation pins getBarFromTime has
+
+**Location:** `common.test.ts` (`getTimeFromBar` tests, around 208-235).
+
+`getBarFromTime` has dedicated interior-interpolation tests plus an explicit
+`not.toBe(clamp)` "just below final boundary" test; `getTimeFromBar` has only the
+boundary sweep plus brittle magic-number spot checks (about 234.3, about 251.631).
+Its reciprocal-tempo interior path (lines 268-273) is a distinct code path: a
+degenerate implementation returning the lower anchor would pass the boundary sweep.
+Surfaced 2026-06-24 (pr-test reviewer).
+
+**Recommended fix:** add the mirror of `getBarFromTime`'s two interpolation tests
+for `getTimeFromBar`.
+
+### 28. colors() cached-value test is near-vacuous
+
+**Location:** `common.test.ts:268-272`.
+
+The "returns cached value when reload is false" test asserts only
+`expect(result).toBeTypeOf("object")`, trivially true of the fallback object too;
+it does not verify caching (no identity check, no "CSS change not re-read while
+`reload=false`"). Caching is the one piece of mutable state in the module and is
+currently unpinned. Surfaced 2026-06-24 (pr-test reviewer).
+
+**Recommended fix:** set CSS, `a = colors(true)`; mutate a CSS var;
+`b = colors(false)`; `expect(b).toBe(a)` and assert `b` still holds the old value.
+
+### 29. toNum NaN / floor-vs-round / max=0 contracts unpinned
+
+**Location:** `common.test.ts` (`toNum` tests), `common.ts:155-157`.
+
+`toNum("foo")` returns `NaN` (both branches) and `toNum(5, true, 0)` returns 5 (the
+truthy `if (max)` skips the clamp); neither is pinned, and the floor-vs-round band
+`[0.058, 0.5)` (item 18) is unpinned. `toNum` is the parse boundary for
+choir/part/bar/recording inputs; a later change (throw, coerce-to-0, `Math.round`)
+would pass green while changing the contract. The defects themselves are latent
+(items 1/2/3, fenced upstream); the gap is the missing *assertions*. Surfaced
+2026-06-24 (pr-test reviewer).
+
+**Recommended fix:** pin the contracts: `expect(toNum("foo", false)).toBeNaN()`;
+the item-18 floor-vs-round band (`toNum(5.5, true) === 5`, `toNum(0.5, true) === 0`,
+`toNum(0.057, true) === 0`, `toNum(0.943, true) === 1`); and `toNum(5, true, 0) === 5`
+pinning the current truthy-skip.
 
 ## Investigations
 
