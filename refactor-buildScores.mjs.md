@@ -1,19 +1,20 @@
 - **Generated:** 2026-06-10 09:40 UTC
-- **Updated:** 2026-06-22
-- **Commit:** c2ad87f
+- **Updated:** 2026-06-24
+- **Commit:** 3981fb2
 - **Scope:** packages/scores/build/buildScores.mjs
 - **Target file hash:** 996d4b0c86c6a269e821c692095482f81894675eae570eb29bd206e5d2fc9cfb
 
 ## Summary
 
 - Defects: 0
-- Tech Debt: 11
+- Tech Debt: 12
 - Investigations: 1
 - False Positives: 1
 - Known / Yeah-We-Know: 0
 - Bugs filed: 3
-- Audited: 2026-06-22
+- Audited: 2026-06-24
 - BT-v2 reclassified: 2026-06-17
+- bh fast-path re-confirm: 2026-06-24 (TELE) -- byte-identical to 06-22 (target hash unchanged); 2 reviewers (silent-failure + code-simplifier, .mjs fit) re-run, both productive, 0 false all-clears; +1 NEW RR-TD (Section 7 item 4, the strict-`>` mtime gate / W05 stale-SVG, missed by 06-22); 0 defects; W04 re-confirmed FP
 
 ## 2026-06-22 hunt (TELE, Item #367 defect-path dogfood)
 
@@ -118,6 +119,8 @@ under the worth-the-cost rule (#484) — none earns a standalone ticket.
 2. **Unused `version` parameter in `checkLilypond` (line 140)** (was static finding 3, unbucketed). `checkLilypond(version)` takes the edition name (`"Hugh Keyte"`/`"OUP"`) but never references it; the caller passes it at line 283. Dead parameter — drop it and the argument. **BT-v2:** RR-only — real, not broken (harmless); Q6 simplify (remove dead code), one-line, no ticket.
 
 3. **Entry-point guard runs `realpathSync(argv[1])` unguarded at module scope (line 321)** (was static finding 5, unbucketed). `process.argv[1] && realpathSync(process.argv[1]) === realpathSync(__filename)` throws ENOENT if `argv[1]` is truthy but names a non-existent path (preload via `--import`, embedders, argv-rewriting wrappers), crashing the importer. The sibling `postprocessSvg.mjs` fixed the same exposure in [#555](https://github.com/wainwmr/spem-player/issues/555) by extracting an exported `isMainModule(argv1, importMetaUrl)` (ENOENT caught as not-main, other errors rethrown); reuse it here rather than duplicating the pattern. **BT-v2:** RR-only — real, not broken in normal use (`node buildScores.mjs` and vitest imports both have an existing `argv[1]`, so the throw is unreachable on every real invocation); Q7 maintainability + Q6 simplify (reuse the existing helper, remove the duplicated fragile guard). **Borderline ticketable** — coherent unit with #555's `isMainModule` — surfaced to the coherent-unit gate; my verdict is RR-only ride-along (unreachable harm, ~3-line fix), not a standalone ticket.
+
+4. **`needsRebuild` strict-`>` mtime gate can silently skip a rebuild on equal mtimes (line 220; dependency at line 201)** (silent-failure-hunter, 2026-06-24). `needsRebuild` returns `maxLyMtime > svgMtime || POSTPROCESS_SVG_MTIME > svgMtime`; on an *equal* mtime it returns false, so `buildScore` logs "SVG is up to date" and skips -- a genuinely changed source then ships a stale SVG with a green exit. Reachable only when a `.ly`'s mtime equals the SVG's: on coarse filesystems (FAT/exFAT, 2s granularity -- USB checkouts, some CI/container mounts) or a `.ly` edited inside the LilyPond-render -> postprocess-in-place-rewrite window. **BT-v2:** RR-only -- real, not broken on a normal-use filesystem (NTFS/ext4/APFS are fine-grained, so edit-then-build always has the `.ly` newer than the prior SVG); the project's own **W05** anti-pattern (strict mtime as a cache gate) names exactly this class, and `buildScores.integration.test.ts` uses explicit `+2000ms` offsets to dodge it. Q7 maintainability (build-tooling-weighted per #630). Fix: change `>` to `>=` (force rebuild on tie, matching the file's over-approximation philosophy and TD-4's force-rebuild-on-doubt direction), or document the strict-`>` as a deliberate W05 acceptance. **Borderline ticketable** -- a one-char fix that closes a W05 stale-SVG gap -- but latent (coarse-FS only), so RR-only ride-along by default.
 
 ## 8. Investigations
 
