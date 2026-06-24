@@ -175,7 +175,12 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
 
    - **Skipped instructions:** Did you violate user skill rules?
    - **Method violations:** Did you skip steps in the task you were doing when
-     compacted?
+     compacted? If it was a T18-gated method (boot, metawork, branch-tidy, ...),
+     answer objectively, not from memory: run
+     `python ~/.local/bin/session_audit.py --check-checkpoints <method> --session <path>`.
+     It lists any of the method's `### N. Title` steps whose checkpoint never
+     fired in the session. Advisory and read-only: treat a missing checkpoint as
+     a flag to verify, not proof the step's work was skipped.
 
    - **Corrupted files:** Did you write or edit a file with non-ASCII content
      without verifying bytes? Did you use `Out-File` or `>` and produce
