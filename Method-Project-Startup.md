@@ -160,6 +160,22 @@ If `fire` is false, record nothing; the tripwire is silent. It fires only when
 `origin/main` has advanced since the marker in `scripts/.last_windows_test`; a
 quiet week produces no output, a Mark merge fires it once.
 
+#### Playwright browser install
+
+Heal the machine-global Playwright browser cache. A `@playwright/test` bump
+leaves the cached `firefox`/`webkit` binaries mismatched, and they then fail to
+launch silently (only `chromium` runs), so the e2e suite passes a false partial.
+Kick off the install unconditionally: it is idempotent, a fast no-op when the
+browsers already match, and a download only after a bump.
+
+```console
+pnpm --filter @spem/pwa exec playwright install
+```
+
+Run it in the background (your harness's background-run mechanism) and report one
+line; do **not** block startup on the download. The cache is machine-global, so
+one install heals it for every agent and worktree. See Item #1081.
+
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method project-startup --step "1 Gather"
 ```

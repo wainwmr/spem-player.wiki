@@ -155,12 +155,15 @@ claims the lock (claim, push to fork, release):
 ```console
 python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method rebase-parked --step "3 Process branches" --interval 1 --timeout 290
 git push --force-with-lease fork <branch>
+# If the ticket for <branch> carries the `conflict` label, the clean rebase resolved it.
+# Extract <NNN> from the branch name (`andrew/NNN-...`) and clear the label while the push lock is held.
+gh issue edit <NNN> --repo wainwmr/spem-player --remove-label conflict
 python ~/.local/bin/lock.py release
 ```
 
 Push to **fork**, never origin: parked branches live on fork. `--force-with-lease` refuses if the remote moved since your
 last fetch; if it does, run `git fetch fork` and inspect before retrying rather
-than forcing blindly.
+than forcing blindly. Only clear the `conflict` label after a successful push; if the rebase aborted or the push failed, leave the label in place.
 
 Record step 3's checkpoint once, after the loop has run for every branch (this
 holds even when step 2 found no parked branches, because the step still

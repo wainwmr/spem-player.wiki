@@ -2205,6 +2205,19 @@ Operational notes based on analysis of recent session failures.
 For the full list of shell pitfalls and Windows encoding guidance,
 see the user skill.
 
+### Windows-only knip flake: `Array buffer allocation failed`
+
+On Windows, the `check:unused` step (so `pnpm run check` and `pnpm run ci`)
+intermittently dies with `RangeError: Array buffer allocation failed`. **Re-run
+the check** (or run `pnpm --filter @spem/pwa run check:unused` standalone when
+peers are idle); it is the known oxc-parser raw-transfer flake, not a real
+failure. The parser reserves a ~6 GiB buffer per parse and Windows (no
+overcommit) throws when commit headroom is short under the multi-agent load, so
+it is local-Windows-only; Linux CI has overcommit and is unaffected. Do **not**
+"fix" it with a repo change (patching knip, pinning Node), which would burden
+the healthy Linux CI and is upgrade-fragile. See Item
+[#1081](https://github.com/wainwright1000/spem-tools/issues/1081).
+
 ### Shell
 
 **Default: Bash.** Use Bash for all shell commands. PowerShell is available
