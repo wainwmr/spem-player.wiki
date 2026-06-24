@@ -1,8 +1,8 @@
 # Refactor Report — JSON Configuration Files
 
 - **Generated:** 2026-05-10 09:18 local time
-- **Updated:** 2026-06-17
-- **Commit:** f72f115
+- **Updated:** 2026-06-24
+- **Commit:** 3981fb2
 - **Scope:** packages/pwa/public/spem.json, .postcssrc.json, packages/pwa/tsconfig.json, package.json, pnpm-lock.yaml, packages/pwa/knip.json, .markdownlint.json
 
 ## Summary
@@ -13,7 +13,7 @@
 - False Positives: 0
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Audited: 2026-06-17
+- Audited: 2026-06-24 (this run re-verified the `public/*.json` glob scope = `spem.json` only, hunt 32; the other six files were last audited 2026-06-17 and are hunted under their own targets, e.g. `tsconfig.json` per-file)
 - BT-v2 reclassified: 2026-06-17
 
 ## Group-level summary
@@ -102,7 +102,7 @@ The repository contains seven JSON configuration files in two categories.
 
 ### spem.json duplicates config.ts but is never consumed
 
-`packages/pwa/public/spem.json` and `packages/pwa/src/ts/config.ts` define identical values for `parts`, `scores`, `audio_prefix`, and `svg_prefix`. However, no TypeScript source file imports or fetches `spem.json`. The application uses the hardcoded `packages/pwa/src/ts/config.ts` module instead. The JSON file is served into the void. Confirmed dead by prior investigation (Item #53).
+`packages/pwa/public/spem.json` and `packages/pwa/src/ts/config.ts` define identical values for `parts`, `scores`, `audio_prefix`, and `svg_prefix`. However, no TypeScript source file imports or fetches `spem.json`. The application uses the hardcoded `packages/pwa/src/ts/config.ts` module instead. The JSON file is served into the void. Confirmed dead by prior investigation (Item #53). **Re-verified 2026-06-24 (hunt 32):** still zero consumers (no import or fetch in `packages/pwa/src`, `index.ts`, `vite.config.ts`, `packages/scores`; not referenced by `site.webmanifest` or `netlify.toml`), and `parts`/`scores`/`audio_prefix`/`svg_prefix` still match `config.ts` (no drift). Tech Debt 2 stands.
 
 ### package.json "ci" script shadows pnpm builtin
 
