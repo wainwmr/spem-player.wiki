@@ -1,20 +1,21 @@
 # Refactor Report: `packages/pwa/src/scss/style.scss`
 
 - **Generated:** 2026-06-11 21:28 UTC
-- **Updated:** 2026-06-19
-- **Commit:** `779e912`
+- **Updated:** 2026-06-24 03:52 UTC
+- **Commit:** `3981fb2`
 - **Scope:** `packages/pwa/src/scss/style.scss`
 - **Target file hash:** `c82a47790cdcef1e3df2ff071b728e9546ca20650873365c7a35b293d25af618`
 
 ## Summary
 
 - Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 5
+- Tech Debt: 10
 - Investigations: 0
 - False Positives: 0
 - Known / Yeah-We-Know: 0
-- Bugs filed: 0
-- Audited: 2026-06-19
+- Bugs filed: TBD
+- Tech debt filed: TBD
+- Audited: 2026-06-24 (byte-identical reviewers-only fast-path, TELE — code-simplifier + comment-analyzer, 0 false all-clears, 0 bugs; +5 RR-TD items 6-10; height-override escalation verified not-a-bug = item 1)
 - BT-v2 reclassified: 2026-06-17
 - bh3 perf-lens pass: 2026-06-19 (CLAUDE) — no continuous-repaint biggie; the only `infinite` animations are the load spinner (`#spinner` / `.path`), dormant while `display:none`. 5 items confirmed RR-only; 0 new tickets.
 
@@ -81,6 +82,17 @@ None identified.
 3. Remove stale `// BUG` comment. Line 377 references [#99](https://github.com/wainwmr/spem-player/issues/99), closed as "Can't reproduce". The comment is misleading. (Clarity; RR-only — trivial.)
 4. Remove redundant `class="header"`. The `<header>` element in `packages/pwa/index.html` has `class="header"` but the SCSS uses the element selector `header`. Remove the unused class. (Clarity; RR-only — trivial.)
 5. Remove commented-out `.button` block. Lines 444-463 contain a large block of commented-out CSS for an old play/pause button design. Delete it. (Dead code; RR-only — small.)
+6. Reword the stale `// adds a saturation of 50%` comment. Line 55: the comment states the JS consuming `--color-c1..c8` applies a fixed 50% saturation, but `MusicScore.ts:293` uses 80% (score border) and `MusicCanvas.ts` uses 80% for selected/playing parts and 50% only for the dull/unselected case (hotspots use their own). The "only define hue" half is correct; the "50% saturation" half misleads. Reword to "JS adds a context-dependent saturation (80% selected, 50% dull) and modifies lightness". (Clarity; RR-only — Q7 maintainability. comment-analyzer.)
+
+7. Remove commented-out `.footer` `position:fixed` block. Lines 379-382 (`// position: fixed; // left: 0; // bottom: 0; // right: 0;`) are an abandoned fixed-position layout; the footer is now a flex child (`flex-basis: 50px`). Tied to the stale `// BUG` marker on 377 (item 3). Delete. (Dead code; RR-only — trivial. Both reviewers.)
+
+8. Remove commented-out `// animation: pulse` line. Line 426 inside `#spinner` references a `pulse` animation with no `@keyframes pulse` defined anywhere in the file (only `rotator`/`colors`/`dash`), so it is inert even uncommented. Delete. (Dead code; RR-only — trivial. Both reviewers.)
+
+9. Shorten redundant `padding` value on `music-score`. Lines 295-297: `padding: 0 0.2rem 0 0.2rem` reduces to `padding: 0 0.2rem` with no rendered change. (Style; RR-only — trivial; borderline house-style. code-simplifier.)
+
+10. (Decline-leaning) Merge the three plain `body { }` blocks. Lines 11-18, 49-63, 65-68 set distinct properties on `body` and could merge into one (the `body.light-theme` override at 42 and `body[data-branch]` at 20 are different selectors and stay). code-simplifier flags this BORDERLINE: it brushes the house "keep existing patterns, don't re-standardise" rule, and the split may be deliberate (dark defaults, then theme override at 42, then theme-independent tokens at 49). Recommend decline. (Q6; RR-only, likely decline.)
+
+_Reviewer pass (2026-06-24, byte-identical reviewers-only fast-path, TELE): code-simplifier + comment-analyzer re-run, 0 false all-clears, 0 bugs. Items 6-10 are new this pass. The one escalation — code-simplifier read item 1's same-rule `height` override as a candidate bug ("350px silently defeats 50%") — failed verify-before-file: `index.ts:115` sets `score.style.height` inline on splitter drag, so 350px is the shipped initial height and the score is resizable; the 50% on line 291 is dead, exactly item 1._
 
 ## Investigations
 
