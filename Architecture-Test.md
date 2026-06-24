@@ -106,6 +106,6 @@ E2E tests require a production build (`npm run build`). Running against a stale 
 
 ### Shared test setup drift
 
-Four integration test files (`darkmode.test.ts`, `feedback.test.ts`, `keyboard.test.ts`, `setbar.test.ts`) share near-identical `beforeAll` blocks: DOM fixture construction, `matchMedia` mock, `requestAnimationFrame` mock, `HTMLMediaElement` prototype mocks, and custom element imports. The `matchMedia` mock is dead code — `packages/pwa/index.ts` does not use it — propagated by copy-paste across all four files.
+Four integration test files (`darkmode.test.ts`, `feedback.test.ts`, `keyboard.test.ts`, `setbar.test.ts`) share near-identical `beforeAll` blocks: DOM fixture construction, `requestAnimationFrame` mock, `HTMLMediaElement` prototype mocks, and custom element imports. (The dead `matchMedia` mock that `packages/pwa/index.ts` never consulted was removed from all four files in #683, 2026-06-22.)
 
-Implication: duplicated setup is a maintenance liability. Changes to the app bootstrap (new DOM elements, changed mock requirements) must be updated in four places. Extracting shared setup into a helper would reduce drift and surface unnecessary mocks.
+Implication: duplicated setup is a maintenance liability. Changes to the app bootstrap (new DOM elements, changed mock requirements) must be updated in four places. Extracting shared `beforeAll` setup into a helper would reduce drift; tracked as [#694](https://github.com/wainwmr/spem-player/issues/694).

@@ -114,7 +114,6 @@ The Shell tool runs Git Bash; use bash directly. Two exceptions:
 - No Python one-liners in any shell. Write a script.
 - No free text via inline `--body`, `--message`, or `--description`. Use `--body-file`.
 - No `findstr` on JSON or UTF-8 files. Filter in Python.
-- No comma-separated `--json` fields for `gh pr list`. Use space-separated, double-quoted fields.
 - After a pipe, `$?` is the rightmost command's status, not the original command's. `cmd | tail; echo $?` shows `tail`'s status (usually 0), masking a failure in `cmd`. Use `${PIPESTATUS[0]}` in bash, or `set -o pipefail`.
 
 #### Safe patterns

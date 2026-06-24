@@ -209,9 +209,7 @@ python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "4 Dupli
 
 Run `method-ensure-board-fields.md` for the ticket. If Type, Area, or Difficulty are missing, infer them from the context gathered in steps 1-5 and set them before proceeding.
 
-#### 6b. Reconcile concern labels
-
-Concern labels surface the ticket's classification onto the issue itself (Item #1052). Derive the set from the ticket Type and the assessment in Step 5:
+**Reconcile concern labels.** Concern labels surface the ticket's classification onto the issue itself (Item #1052). Derive the set from the ticket Type and the assessment in Step 5:
 
 - **tech-debt** → 1-3 of {`perf`, `simp`, `maint`} (the #484 qualifiers that justify the ticket).
 - **bug | tooling-bug** → 0-3 of {`data`, `security`, `crash`} (the harm-floor hits; most bugs carry none).

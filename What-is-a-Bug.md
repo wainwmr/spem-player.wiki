@@ -83,6 +83,7 @@ Each is a written rule, not a process. The ratified criteria live in
   normal use). The one widening: for a **security** finding, "reachable" includes
   reach by an attacker, beyond normal use. No means real but not broken:
   **refactor / smell** (the tech-debt branch). Yes means it is a **defect**.
+  - **Evidence caveat (computed CSS):** for a finding that turns on a *computed* CSS property or the cascade (cursor, `display`/`opacity` visibility, specificity, `!important`, inheritance), this "detectably wrong" is established only by a **real-browser computed-style check** (Playwright `getComputedStyle`/`elementFromPoint`/`toHaveCSS`). A jsdom `style.*`-string assertion reads the inline write, not the rendered result, so a clean jsdom test is **not** evidence the behaviour is not broken (it was falsely green in #709). jsdom stays fine for logic and wiring.
 - **Q3 is it worth it?** Weigh the **fix's cost** (new abstraction,
   infrastructure, complexity, ongoing maintenance, `gh`/Netlify fees, expensive
   rebuilds) against the **harm** (likelihood times severity), applying the

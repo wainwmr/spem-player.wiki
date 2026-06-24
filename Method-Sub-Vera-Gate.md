@@ -219,6 +219,8 @@ correct whether the workspace is at its detached rest point or the branch.
 
 Reviewers must also **write no files to disk — return prose only**, and never create worktrees, run installs, or delete `node_modules`; ref-based reads only. Under pnpm, `node_modules` contains junctions and links into the shared global store, and a recursive delete can follow them out of the worktree (pnpm #10707); the gate has no need to touch dependency trees at all.
 
+**Computed-CSS findings need a real-browser proof.** Cue the reviewers (pr-test-analyzer especially): when a finding or fix turns on a *computed* CSS property or the cascade (cursor, `display`/`opacity` visibility, specificity, `!important`, inheritance), a jsdom `style.*`-string assertion does **not** prove it. jsdom stores the inline string and does not compute the cascade, so it is falsely green (#709). The proof of record is a real-browser read; see step 4's *test of record*.
+
 Collect each reviewer as it returns, and apply the **15-minute batch cap**
 (`AGENTS-LOCAL.md` § Cap parallel subagent batches): `TaskStop` any reviewer still
 running at ~15 min and re-run that one once; if it stalls again, proceed and record
@@ -379,6 +381,8 @@ For each finding with status `open`, one at a time, labelled NNN-NN:
      behaviour and passes on first run; the value is the regression it
      catches later. A pre-existing gap the diff merely exposed still takes
      `modify-rr` and skips RGR.)
+
+     **Test of record (computed CSS).** When the fix-here finding turns on a *computed* CSS property or the cascade (cursor, `display`/`opacity` visibility, specificity, `!important`, inheritance), the 5a/5b proof is a real-browser computed-style assertion: Playwright `getComputedStyle`, `elementFromPoint` (the element under the pointer), or `toHaveCSS`. A jsdom `style.*`-string assertion is **not** sufficient and must not be accepted as green; it reads the inline write, not the rendered result, and was falsely green for this class (#709). A jsdom *wiring* test (an inline-`style`/`classList` toggle) is a fine complement but does not stand in for the cascade proof.
 
      If the outcome is `nothing-matched`, `comment-existing`,
      `modify-rr`, `update-doc`, `file-meta`, or `defer` — skip step 5

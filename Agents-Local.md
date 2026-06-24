@@ -32,7 +32,7 @@ Never flag items as overdue or use deadline language.
 
 ```text
 workbench list [--type Spem|Meta] [--state OPEN|CLOSED] [--all]
-workbench add <title> --type Spem|Meta [--embargo YYYY-MM-DD] [--body BODY] [--ticket TICKET]
+workbench add <title> --type Spem|Meta --subtype fix|feat|check|doc|pr [--embargo YYYY-MM-DD] [--body BODY] [--ticket TICKET]
 workbench close <issue-number>
 workbench show <issue-number>
 ```
@@ -2089,7 +2089,7 @@ manual review (not deleted). `--include-origin` also removes the remote copies.
 ```text
 item
 item show <topic-or-date>
-item add <topic> [--type Spem|Meta] [--source <method>] [--embargo YYYY-MM-DD]
+item add <topic> [--type Spem|Meta] --subtype fix|feat|check|doc|pr [--source <method>] [--embargo YYYY-MM-DD]
 item process <topic-or-date>
 reminder <title> [--embargo YYYY-MM-DD]
 ```
