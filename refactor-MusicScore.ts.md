@@ -11,8 +11,8 @@
 - Investigations: 0
 - False Positives: 1
 - Known / Yeah-We-Know: 0
-- Bugs filed: TBD
-- Tech debt filed: TBD
+- Bugs filed: 0
+- Tech debt filed: 0
 - Audited: 2026-06-24 (byte-identical reviewers-only fast-path, TELE — 5/5 reviewers, 0 false all-clears, 0 reachable defects; +9 RR-TD items 14-22; item 13 added 2026-06-23 from the score.test.ts hunt)
 - BT-v2 reclassified: 2026-06-17
 - bh3 perf-lens pass: 2026-06-19 (CLAUDE) — surfaced one Q5 biggie candidate (per-frame scroll reflow, item 12, pending a design call/trace); 0 new tickets
