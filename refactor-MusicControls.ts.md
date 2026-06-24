@@ -11,8 +11,8 @@
 - Investigations: 0
 - False Positives: 1
 - Known / Yeah-We-Know: 0
-- Bugs filed: TBD
-- Tech debt filed: TBD
+- Bugs filed: 0
+- Tech debt filed: 0
 - Audited: 2026-06-24
 - BT-v2 reclassified: 2026-06-17
 - bh3 lens pass: 2026-06-19 (CLAUDE) — #634 button change verified clean (0 defects); 1 ticketable-TD filed (#682), 2 new RR-only
