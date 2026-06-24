@@ -1,18 +1,19 @@
 - **Generated:** 2026-06-12 17:12 UTC
-- **Updated:** 2026-06-23
-- **Commit:** `779e912`
+- **Updated:** 2026-06-24 03:15 UTC
+- **Commit:** `3981fb2`
 - **Scope:** packages/pwa/src/ts/MusicScore.ts
 - **Target file hash:** 8063863e64db594ad63e0ed68883b289fc306afd1900ad7f11994ec18fd5a6e4
 
 ## Summary
 
 - Defects: 0
-- Tech Debt: 13
+- Tech Debt: 22
 - Investigations: 0
-- False Positives: 0
+- False Positives: 1
 - Known / Yeah-We-Know: 0
-- Bugs filed: 0
-- Audited: 2026-06-19 (item 13 added 2026-06-23 from the score.test.ts hunt)
+- Bugs filed: TBD
+- Tech debt filed: TBD
+- Audited: 2026-06-24 (byte-identical reviewers-only fast-path, TELE — 5/5 reviewers, 0 false all-clears, 0 reachable defects; +9 RR-TD items 14-22; item 13 added 2026-06-23 from the score.test.ts hunt)
 - BT-v2 reclassified: 2026-06-17
 - bh3 perf-lens pass: 2026-06-19 (CLAUDE) — surfaced one Q5 biggie candidate (per-frame scroll reflow, item 12, pending a design call/trace); 0 new tickets
 
@@ -139,6 +140,22 @@ no dead code. One detailed comment block explaining the SVG parsing strategy
 - `#loadSvg()` error path for missing SVG files — covered by #575.
 - Malformed `viewBox` handling in production — LilyPond generates valid
   viewBox strings; this is a defensive gap only.
+
+**Covered-but-unasserted cluster (pr-test reviewer, 2026-06-24).** The
+load-bearing domain arithmetic runs in `score.test.ts` but is asserted only for
+non-null/non-zero/changed-ness: (a) the shared `handleScoreLoaded` helper passes
+falsy `expected*` (`c=0, p=null, b=0`) on every call, so its `if(expected*)`
+payload checks never run — only `not.toBeNull()`, which is non-null by
+construction (systemic; a wrong `choir`/`bar` in the emitted payload stays
+green); (b) `getBars` dirty-input filters (empty/whitespace tspan, the tenor-clef
+`>6` drop, the `substring(10)` parse) are never exercised against an input that
+trips them (the fixture is too clean); (c) the `clusters.length !== 5` guard and
+the staff-index→`y`/`height` mapping are unasserted; (d) `scrollSmooth` scroll
+math (`scrollLeft`, position `x`, mask `x1`/`x2`) is unasserted. These belong to
+`refactor-src-test-score.test.ts.md` (score.test.ts was separately hunted
+2026-06-23); recorded here as a cross-reference. Held RR-TD per the #630
+test-code steer; the systemic `handleScoreLoaded`/`getBars` gaps are the
+candidates worth a Tests-ticket (the #676 family).
 
 ## Call frequency
 
@@ -443,9 +460,73 @@ Three type-design points (none broken; runtime guards hold):
 
 (Also confirmed 2026-06-23, silent-failure lens: the `recording` attribute is set in production but omitted from `observedAttributes`, so `config.choirs[this.recording]` is dead-by-construction at index 0 — latent, harmless today, **already tracked** via [#237](https://github.com/wainwmr/spem-player/issues/237) and Architecture-Controls. Not re-filed.)
 
+### Reviewer pass (2026-06-24, byte-identical reviewers-only fast-path — TELE)
+
+Source byte-identical to this report (hash `8063863e`); all 5 toolkit reviewers re-run (0 false all-clears). 0 reachable defects (confirms the 0-defects verdict). Items 1-13 re-verified real-and-tracked; the type-honesty cluster (item 13) re-confirmed by the type-design reviewer. Two reviewer "candidate bugs" failed verify-before-file: `scoreClicked` `if(result)` (item 20, unreachable) and a malformed-`viewBox` NaN (= item 10, LilyPond emits a valid viewBox). One reviewer premise refuted: `console.error`→`logError`/Sentry — the package has no logger convention (see False Positives). New RR-TD below.
+
+### 14. `svg` field typed wider than its assignment (`SVGGraphicsElement` vs `SVGSVGElement`)
+
+**Location:** field line 25; clone cast line 478.
+
+`svg: SVGGraphicsElement | null` is assigned `this.scrollArea?.querySelector("svg")` (line 234, `SVGSVGElement | null`) and the clef-overlay clone is cast `as SVGSVGElement` (line 478). The widened type loses `SVGSVGElement` members and forces the cast; narrowing the field to `SVGSVGElement | null` removes it. The `| null` half is correctly guarded (160/236/316/385/473). Q6 simplify. (type-design reviewer.)
+
+### 15. SVG namespace literal repeated at 7 `createElementNS` sites
+
+**Location:** lines 41, 45, 49, 53, 81, 88, 393.
+
+The literal `"http://www.w3.org/2000/svg"` is hand-typed at 7 call sites; a module-level `const SVG_NS` (or a typed `createSvgEl<T>(tag)` helper) collapses all 7 (~12 lines) and removes the silent wrong-namespace-on-typo risk. Q6 simplify (countable: 7 → 1). Strongest simplify of this pass; trivial one-const change, rides along RR-only. (code-simplifier reviewer.)
+
+### 16. `maskLine` x1/x2 compute the same expression twice per frame
+
+**Location:** lines 344-345 (`scrollSmooth`, per-frame during playback).
+
+`maskLine` x1 and x2 are both `String(xPos + indicatorWidth / 2)` — evaluated and stringified twice each animation frame. Hoist `const lineX = ...` and reuse. Q6 (per-frame, trivially small). (code-simplifier reviewer.)
+
+### 17. `highlightPosition` / `highlightBar` setup blocks near-duplicate
+
+**Location:** lines 69-76, 100-106.
+
+Both rects set the same 6 attribute/style lines (x=0, width=0, height=0, fill, fillOpacity=0, strokeWidth), diverging only in id, the hPos-only y=0, and the hPos-only mask wiring. An `initHighlightRect(rect, id)` helper folds the shared lines. Marginal — the divergence makes it not a clean extraction; low priority. Q6 simplify. (code-simplifier reviewer.)
+
+### 18. `scrollSmooth()` NaN-guard asymmetry
+
+**Location:** lines 333, 341-345 vs the guard at 363.
+
+The bar-width branch guards a NaN `this.bar` (`isNaN(width) ? this.svgWidth : width`, line 363), but the sibling writes in the same method — `scrollArea.scrollLeft = idealPos` (333) and `highlightPosition`/`maskRect`/`maskLine` x (341-345) — are not. **Latent:** a NaN bar reaches here only via a direct non-numeric `bar` attribute set; in normal use `MusicControls` sanitises (finite, clamped `[0,139]`). The line-363 half-guard is the tell the author already met NaN here; close the inconsistency (guard the bar once at entry). Q7 maintainability. (silent-failure reviewer; verified latent.)
+
+### 19. `bars` field JSDoc bar-N↔`bars[N]` rule is imprecise
+
+**Location:** field JSDoc line 36.
+
+The trailing clause "numbered bar N's label sits at `bars[N]`" reads as a reusable indexing rule, but the code treats `bars[N]` as a bar **boundary**: `scrollSmooth` (324/326) and `scoreClicked` (174-179) span bar `intbar` as `[bars[intbar-1], bars[intbar])`, and the array-index↔musical-bar mapping is offset by the intro bar and LilyPond's label omissions. The earlier JSDoc clauses (bars[0]=0, bars[last]=svgWidth, interior=label x-coords, intro=[0,bars[1])) are accurate. Reword the trailing clause to the span convention rather than the off-by-one-prone "bar N at bars[N]". Q7 maintainability; borderline (the precise rule is subtle). (comment-analyzer reviewer.)
+
+### 20. `scoreClicked()` uses truthiness on a `find` result that can be `0`
+
+**Location:** lines 174-181.
+
+`const result = this.bars.find((x) => x > cursorpt.x); if (result) { ... }` — `find` returns the value, and `bars[0] === 0` is falsy, so a `0` result silently drops the click. **Latent:** `result` is `0` only when `cursorpt.x < 0` (a click left of the score's own left edge, unreachable: a click on the element gives `cursorpt.x >= 0`, even on the null-CTM identity path). Use `if (result !== undefined)` to handle a 0-valued first bar cleanly. Q7 maintainability. (pr-test reviewer; verified unreachable.)
+
+### 21. `PartType` number arm not bounded to the staff range
+
+**Location:** cross-cutting — `PartType` (`common.ts`) vs lines 442-447.
+
+`PartType = "all" | number` admits any integer; the staff-index invariant `partIndex ∈ 0..4` is enforced three times at runtime (`setPart` clamp; `clusters.length !== 5` at 435; `!cluster` at 444) and zero times in the type. Narrowing the number arm to `0|1|2|3|4` would make it compiler-checked, but `PartType` is shared subsystem-wide so the change ripples — low priority, RR-only. Q7 maintainability (design lens). (type-design reviewer.)
+
+### 22. Architecture-Scores opacity value is stale (doc)
+
+**Location:** `wiki/Architecture-Scores.md` lines 250-251 (source `tests-local/architecture-scores.md`).
+
+The architecture page states the highlight opacity is "0.1" in both the playing/fractional and paused/integer branches; the code uses `fillOpacity = "0.05"` (lines 370, 376, 459) and has since [#96](https://github.com/wainwmr/spem-player/issues/96) (commit `85b89cb`, "reduce opacity to 0.05"). The page reads "Verified against 06-21" yet carries the pre-#96 value. **Architecture update needed:** correct "opacity 0.1" → "opacity 0.05" on both lines in the `tests-local/architecture-scores.md` source, then `update_wiki`. Documented here (not breadcrumbed) pending a `sub-update-architecture` pass. Q7 maintainability (doc). (own read, 2026-06-24.)
+
 ## Investigations
 
 None identified.
+
+## False Positives
+
+### `console.error` should be a project `logError`/Sentry sink (refuted 2026-06-24)
+
+The silent-failure reviewer recommended routing `#loadSvg`/`#loadScore`/`#updatePartHighlight` `console.error`/`console.warn` (lines 215, 237, 436) through a project `logError`/`logForDebugging` with error IDs to Sentry. **Refuted:** the package has no such logger — a grep finds no logger/Sentry module and only 3 `console.error`/`warn` in the whole package (all in this file). `console.error` **is** the codebase convention; the recommendation imports a convention that does not exist. False positive (verify-reviewer-premises).
 
 ## Known / Yeah-We-Know
 
