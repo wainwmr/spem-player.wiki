@@ -793,7 +793,7 @@ returns only a structured summary. The main window sees no intermediate output.
 ## Usage monitoring
 
 The usage widget reports subscription quota — distinct from `context.py`
-(§ Session continuity), which reports conversation-token room before compaction.
+(§ Session continuity), which reports conversation-token room before compaction. It is also distinct from the build-resource **Monitor** (`packages/monitor/`, `doc/MONITOR.md`), which tracks Netlify and GitHub build-minute quota and drives the publish throttle (#646); that monitor is repo code, not this widget.
 Both are glance-introspection tools; this one answers "how much quota is left",
 not "how much room before compaction". Two artifacts plus tests:
 
@@ -1483,7 +1483,7 @@ re-render of every score) is held to one in Review at a time so expensive merges
 never stack. A further concern is **external spend**: when Netlify/GitHub build usage is
 throttled (the monitor's `overallStatus`, Item #646), only `high`-priority work
 enters Review and the rest parks: value-based rationing, the complement of
-`expensive`'s cost-based batching. The series behind the monitor's `overallStatus` is refreshed intra-day at merge by `monitor-refresh.yml` (push to `main`, capped to one series-changing refresh per hour via a `git log --grep`, `[skip ci]` self-commit, 5m timeout), not only by the daily `monitor-run`, so the throttle gate reacts within the day (#699/#702). Park on any of five triggers: a blocked-by
+`expensive`'s cost-based batching. The series behind the monitor's `overallStatus` refreshes intra-day (at merge as well as the daily run), so the throttle gate reacts within the day rather than lagging up to a day; the monitor itself and its workflows are repo code in `packages/monitor/`, documented in `doc/MONITOR.md` and `doc/CI.md` (#646/#699). Park on any of five triggers: a blocked-by
 open dependency (the ticket has an open blocker), a conflict, a Review queue
 already at its limit, an `expensive` candidate when an `expensive` PR is already
 in Review, or a **usage throttle** (a non-`high` candidate while usage is
