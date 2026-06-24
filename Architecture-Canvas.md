@@ -2,7 +2,7 @@
 
 - **Area(s):** Canvas
 - **Related files:** `MusicCanvas.ts`, `MusicCanvasWatcher.ts`, `MusicElement.ts`, `packages/pwa/index.ts`
-- **Verified against:** origin/main@92fc621b233a4fd6535d13524becbc31a19f5cb9 (2026-06-21)
+- **Verified against:** origin/main@663d2a16aea898dd8a044f52e2e860ea42bcd955 (2026-06-24)
 
 This page documents the `music-canvas` custom element and the Canvas 2D overview it renders. It is the canonical reference for any ticket touching `MusicCanvas.ts`, canvas rendering, colour theming, or the visual overview of all 40 parts.
 
@@ -18,7 +18,7 @@ For state management, event flow, keyboard input, and URL parameter handling, se
 
 The canvas consumes data produced by `lily.ts`:
 
-- **`notesByQuant`** — a `Map<number, NoteEntry[]>` keyed by bar number (quantised to hemidemisemiquaver resolution). `notesByQuant.get(intbar)` returns all notes and rests at that position, tagged with choir and part indices.
+- **`notesByQuant`** — a `Map<number, NoteEntry[]>` keyed by bar number at 1/128-bar resolution (`sfths / 128`, where `barsize = 128`). `notesByQuant.get(bar)` returns all notes and rests at that exact position, tagged with choir and part indices.
 - **`ranges`** — a `Map<string, Range[]>` keyed by `"choir-part"` strings. `ranges.get("${c}-${p}")` returns the singing sections for that choir and part, each with `{ from, to }` bar boundaries.
 
 Both are populated by `processLilypond()`, which parses the LilyPond source. `MusicCanvas` copies references to these globals during `#init()`. See `Architecture-Scores` for how `processLilypond()` works.
