@@ -2251,6 +2251,7 @@ pause, and the "flag on but no Monitor" split-state cannot occur).
   pre-dependabot window (`~/.tele-suppress-off` overrides). See § PR parking
   lifecycle -> Pre-dependabot suppression window.
 
+- **Throttle wake (the signal is the repo Monitor's, not Argus's):** besides PR-merge edges, Argus bumps the sweep-trigger on the throttle->OFF edge so parked Low-priority work resumes when usage recovers (see § publish park-gate). The throttle state is *decided* by the repo build-resource Monitor (`overallStatus`, `packages/monitor/`, `doc/MONITOR.md`); Argus and the sweep only *react* to it.
 - **Lifecycle:** the sentinel persists across restarts, and TELE's boot-arm
   re-arms the always-on Monitor UNCONDITIONALLY (running a catch-up rebase+sweep if
   the flag is on) on every boot (#562), so no manual re-arming is needed. The
