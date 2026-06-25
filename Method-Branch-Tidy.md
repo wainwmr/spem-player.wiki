@@ -88,10 +88,11 @@ python ~/.local/bin/lock.py update <AGENT> --method branch-tidy --from-step "<n-
 
 The first checkpoint uses the re-init form (`--step "1 Pre-flight"`, no
 `--from-step`). Most steps are lockless; the shared-state steps (5, 7) claim the
-workspace lock only around the mutation itself. Step 5 rings its 4->5 checkpoint
-**before** the claim (the claim and deletion are step 5's work, so the step-log
-must show step 5 in flight while they run); the other checkpoints run lockless in
-the usual end-of-step position.
+workspace lock only around the mutation itself. Steps 5 and 7 ring their
+checkpoint **before** the lock claim (step 7's claim is conditional) — the claim
+and the step's work happen under it, so the step-log must show that step in
+flight while they run; the other checkpoints run lockless in the usual
+end-of-step position.
 
 ### 1. Pre-flight
 
@@ -193,6 +194,18 @@ python ~/.local/bin/lock.py update <AGENT> --method branch-tidy --from-step "5 E
 
 ### 7. Parked PR drain
 
+Ring the 6->7 checkpoint **first**, before the conditional work below. Step 7's
+drain may claim the lock and open PRs, or skip entirely (no parked items, or
+Review already at its WIP limit); either way the step completes, and a
+conditional / no-op step still records its checkpoint (as in `method-boot`,
+`method-bug-hunt-3-analyse`, and `method-project-startup`). Recording the move
+into step 7 up front means the step-log shows step 7 in flight during the drain,
+so a crash mid-drain is attributed to step 7, not step 6.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method branch-tidy --from-step "6 Post-execution verify" --to-step "7 Parked PR drain"
+```
+
 - List Workbench items with title prefix "PR ready:":
 
   ```console
@@ -201,7 +214,7 @@ python ~/.local/bin/lock.py update <AGENT> --method branch-tidy --from-step "5 E
 
   Filter for items whose title starts with "PR ready:".
 
-- If none exist, skip the drain (still record the checkpoint below).
+- If none exist, skip the drain (the step-7 checkpoint above has already recorded the step).
 
 - If any exist:
   - Read the current Review WIP limit from the board baseline:
@@ -235,12 +248,6 @@ python ~/.local/bin/lock.py update <AGENT> --method branch-tidy --from-step "5 E
     ```console
     python ~/.local/bin/lock.py release
     ```
-
-End-of-step checkpoint (lockless, after release):
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --method branch-tidy --from-step "6 Post-execution verify" --to-step "7 Parked PR drain"
-```
 
 ### 8. Triggered items check
 

@@ -517,7 +517,7 @@ mismatch the agent reports it and asks the user rather than guessing.
 `tests-local/method-recover.md` is the post-compaction audit procedure:
 
 1. Locate the current session file (Kimi: `~/.kimi/sessions/*/wire.jsonl`).
-2. Detect the compaction marker (Kimi: `CompactionEnd`; Claude: `compact_boundary`; Copilot: `turn_id_reset` — a `turnId` reset to 0 in `assistant.turn_start`).
+2. Detect the compaction marker (Kimi: `CompactionEnd`; Claude: `compact_boundary`; Copilot: `command == "compact"` in a request's response-result metadata in the rich `chatSessions` log; the thin-transcript `turnId`-reset heuristic is unreliable, see § Copilot session format).
 3. Reconstruct the interrupted operation from pre-compaction tool calls.
 4. Scan post-compaction activity for mutating tool calls.
 5. Audit for errors (abandoned tasks, corrupted files, skipped instructions, stale plans).
@@ -741,13 +741,27 @@ Both methods are built on two shared scripts:
   distinct sessions; names are matched case-insensitively so `--agent kimi`
   is the KIMI identity, not a format-wide most-recent fallback.
 
-- Copilot: `%APPDATA%\Code\User\workspaceStorage\<workspace-hash>\GitHub.copilot-chat\transcripts\<uuid>.jsonl`.
+- Copilot: `%APPDATA%\Code\User\workspaceStorage\<workspace-hash>\` holds four
+  Copilot directories, not one:
+  - `chatSessions\<uuid>.jsonl`: the **rich** session log (snapshot-replay, a
+    kind-0 full snapshot then kind-1/2 incremental patches; one request per
+    prompt with its response parts and tool invocations). **The substrate's
+    Copilot driver reads this one.**
+  - `GitHub.copilot-chat\transcripts\<uuid>.jsonl`: the **thin** flat
+    event-stream log (`session_parse` / `recover_extract` historically read
+    this; it omits tool-result bodies).
+  - `GitHub.copilot-chat\chat-session-resources\<sessionId>\<callId>__vscode-<ts>\content.txt`:
+    tool-output sidecars (the result bodies the thin transcript drops; the
+    rich driver joins them back in).
+  - `chatEditingSessions\<id>\`: edit-apply checkpoint state, **not** a
+    conversation log (see § Copilot session format).
+
   For the `spem-copilot` worktree the hash is `82d121a7285a832a3e25fa22306ef28b`
   (the pre-restructure multi-root `Spem.code-workspace` was
-  `df4023500fa3f75a28701365415513ec`, where older Copilot transcripts still live).
-  Compaction does not create a new file — the same `.jsonl` continues after
-  the compaction pause. Old sessions accessed via VS Code history are
-  read-only; the history feature is display-only, not a new session.
+  `df4023500fa3f75a28701365415513ec`, where older Copilot sessions still live).
+  Compaction does not create a new file; the same logs continue after the
+  compaction pause. Old sessions accessed via VS Code history are read-only;
+  the history feature is display-only, not a new session.
 
 ### Mutating tool sets
 
@@ -764,21 +778,35 @@ files. The full set: `Edit`, `Write`, `WriteFile`, `StrReplaceFile`,
 
 ### Copilot session format
 
-Copilot transcripts use a flat event stream — every line is `{type, data, id, parentId, timestamp}`.
+Copilot keeps two logs (see § Session file locations): the **rich** `chatSessions` snapshot-replay (the substrate's source) and the **thin** transcript described here. The thin transcript uses a flat event stream, every line `{type, data, id, parentId, timestamp}`.
 Seven event types: `session.start`, `user.message`, `assistant.turn_start`,
 `assistant.turn_end`, `assistant.message`, `tool.execution_start`,
 `tool.execution_complete`.
 
-**Compaction detection:** Copilot has no dedicated compaction event type.
-Instead, compaction is detectable via a `turnId` reset: `assistant.turn_start`
-events have a `turnId` that increments (1, 2, 3…). After compaction a new
-`assistant.turn_start` appears with `turnId: 0`, with no intervening
-`turn_end` for the previous turn. This is deterministic. The transcript file
-freezes during compaction (no events written) and resumes in the same file.
+**Compaction detection:** the reliable marker lives in the **rich**
+`chatSessions` log, not the thin transcript: a request whose response-result
+metadata carries `command == "compact"` (alongside
+`agentId: "github.copilot.editsAgent"`) is a compaction (ground-truth
+confirmed, 12/248 sessions). The thin-transcript `turnId`-reset heuristic
+(`assistant.turn_start` with `turnId: 0`) is **not reliable** and must not be
+used: `turnId` does not track compaction. It was observed both incrementing
+monotonically through a session that did compact (missing it) and resetting
+per prompt (firing spuriously). The logs freeze during compaction (no events
+written) and resume in the same file.
 
 `tool.execution_start.data` carries `{toolCallId, toolName, arguments}` where
 `arguments` is already a parsed JSON object (not a string). `tool.execution_complete.data`
-carries only `{toolCallId, success}` — no result body.
+carries only `{toolCallId, success}`; the result body lives in the
+`chat-session-resources` sidecar (see § Session file locations).
+
+**`chatEditingSessions\` is not a session log.** Each `<id>\` holds a
+`state.json` (`version`, `initialFileContents`, a `timeline` of `checkpoints`
+keyed by `requestId`/epoch with `fileBaselines` and `operations`, and a
+`recentSnapshot`) plus a `contents\` directory of file-version snapshot
+blobs: the accept/reject/undo checkpoint state for AI-applied file edits. It
+references `requestId`s into `chatSessions` but holds no prompt/response/tool
+content, so it is **not** a candidate substrate adapter (the substrate models
+conversational entries).
 
 ### Why a subagent for search
 
@@ -1917,7 +1945,12 @@ directly via `sys.path.insert`.
 - Also launched at project startup (step 3, or via the `--pytest` flag on step 1's gather) as a background task:
   `python -m pytest "C:/Users/Andrew/.local/bin/" -q`
 
-- No shared conftest; each file is self-contained.
+- A shared `~/.local/bin/conftest.py` provides the session-log **substrate**
+  test fixtures (synthetic Claude/Kimi/Copilot logs: `claude_log`, `kimi_log`,
+  `copilot_log`, and the like) plus the `sys.path` setup that lets the
+  substrate modules under test win over a same-named script already in
+  `~/.local/bin`. Test files that do not use those fixtures stay
+  self-contained, each adding `~/.local/bin/` to `sys.path` itself.
 
 ### Before writing the first test for a new script
 
