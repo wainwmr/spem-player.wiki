@@ -742,6 +742,21 @@ Both methods are built on two shared scripts:
   - Report headers show the full session path (not just the filename) so the
     path can be copied directly for follow-up commands.
 
+  **Substrate-backed, agent-agnostic (#1086 B1).** ``recover_extract`` routes
+  every format through the session-log substrate
+  (``session_store.entries_for_session`` / ``compactions``) instead of its own
+  per-format parsers: one uniform walk builds the record stream for Claude, Kimi
+  and Copilot (Copilot via the rich ``chatSessions`` driver, not the thin
+  transcript), with no per-format parsing left in the consumer. The legacy
+  per-format streamers remain only as the auto-fallback, retired once the bake-in
+  shows zero real fallbacks. The store path is opt-in (``--store`` /
+  ``SESSION_STORE_RECOVER=1``); the default stays legacy until the bake-in
+  (``recover_extract.py --telemetry-report``) proves it, then flips. The active
+  path is reported on stderr (mirrors the Hand-back cutover above). It also fixes
+  a latent legacy bug -- ``_stream_claude`` silently dropped string-content user
+  messages -- so the store path surfaces real typed prompts the legacy parser
+  missed.
+
 - `~/.local/bin/session_parse.py` — lower-level library used by
   `recover_extract.py` and directly by method files when fine-grained access
   is needed. Handles format detection, compaction marker extraction, prompt
