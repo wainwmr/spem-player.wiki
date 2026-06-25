@@ -627,6 +627,14 @@ member of that read-only session-log trio, and lives in `~/.local/bin/`
 because the stores are cross-project. The operational flags are in
 `AGENTS-LOCAL.md` § Scripts in `~/.local/bin`.
 
+**Substrate-backed, per-turn (#1086).** Selection runs through the substrate
+(`session_store.gather_last_responses`) by default, joining response blocks per
+`group_id` so `--last 1` returns a whole turn, not a fragment (D3). Legacy is a
+safety net only: it runs on `--legacy` / `SESSION_STORE_HANDBACK=0` or when the
+store raises; an honestly-empty store result is reported as-is (never masked by
+legacy), and the cutover is instrumented via `handback --telemetry-report`.
+Copilot is store-only.
+
 ### Agent context telemetry (the coordinator's peer view)
 
 `~/.local/bin/agent_context_poll.py` ("Matt") extends the per-agent probe above
@@ -902,10 +910,13 @@ coordinator's index to them, plus the few that are coordinator-specific. See
 - **Dispatch ledger** — `temp/dispatches.md`: the per-session log of hermetic
   prompts issued to agents, H2 blocks with the newest at the bottom, one agent
   per dispatch. The coordinator writes a dispatch and relays it; the human
-  copies it to the chosen agent.
+  copies it to the chosen agent. Its durable successor, the jobs table
+  (`jobs_store.py`, a SQLite store), is being baked in alongside it -- see
+  § Jobs table (View B).
 
 - **Peer read instruments** — `recover_extract.py` (tail a peer's session),
-  `handback.py` (a peer's full last hand-back, uncapped) and `context.py` (a
+  `handback.py` (a peer's full last hand-back, uncapped, substrate-backed and
+  per-turn) and `context.py` (a
   peer's context headroom). See § Session continuity.
 
 - **Context telemetry** — `agent_context_poll.py` ("Matt") snapshots every
@@ -915,6 +926,55 @@ coordinator's index to them, plus the few that are coordinator-specific. See
   bug-hunt outputs the coordinator has not yet triaged, with a last-checked
   state file so several completed hunts can be processed in one pass without
   waiting. To be documented here once built and tested.
+
+## Jobs table (View B)
+
+The coordinator's dispatch/handback queue as a SQLite store: `jobs_store.py`
+(`~/.local/bin/`), View B of the #1086 substrate and #444's queue given a store.
+It is the durable successor to the `temp/dispatches.md` ledger (§ Coordinator
+tooling). It is built and baked in **alongside** the live ledger; the cutover
+(migrating the ledger and wiring `method-coordinate`) is a later, separate step.
+
+### Storage split: source of truth, not a cache
+
+The jobs DB is **source of truth**: `~/.local/share/agents/jobs.db`, which
+`sync_tools` backs up (it mirrors that directory). The dispatch text and
+hand-backs live **only** here -- there is no underlying log to rebuild from -- so
+it must be durable and backed up. This is the deliberate inverse of the session
+sidecars (`~/.cache/spem-session-store/`, disposable, never backed up because
+they re-parse from the vendor logs; § Session continuity). One rule sets the
+home: rebuildable -> cache; irreplaceable -> the backed-up agents dir.
+
+### Concurrency: lock-free (D5)
+
+The jobs table takes **no workspace lock**. The workspace lock guards file edits,
+which have no transactional substrate; a SQLite DB has one natively (§ Locking
+Mechanism). The model is **per-row ownership**:
+
+- the **coordinator creates** a job FOR an agent (one row, `to_agent`);
+- that **agent updates only its own row** (status, hand-back);
+- the **coordinator reads** (lists statuses).
+
+Different rows never contend. A genuine same-row clash is settled by an **atomic
+guarded write**: `UPDATE jobs SET status=? ... WHERE id=? AND status=?`. SQLite
+serialises writers, so exactly one wins (one row changed) and the loser matches
+zero rows and learns it lost -- no lock, no lost update. The DB runs **WAL +
+`busy_timeout`** so concurrent owner-writes queue rather than error.
+
+### Shape
+
+- `jobs` -- the **immutable head** (`from_agent`, `to_agent`, `label`, `title`,
+  `prompt` verbatim, origin `(session, lineno)`, `created`) plus the mutable,
+  atomic-guarded `status` and the owner-filled `started` / `ended` / `response` /
+  `ctx_before` / `ctx_after`. `id` is the monotonic sequence (newest-last).
+- `job_events` -- the **append-delta history**: every status change and hand-back
+  appended (`job_id`, monotonic `seq`, `ts`, `kind`, `payload`), never edited in
+  place. The head is immutable; change is recorded by appending.
+
+The API is CRUD plus atomic status: `create` / `get` / `list` / `update_status`
+(the guarded transition) / `handback` / `check`. `ctx_before` / `ctx_after` and
+the dispatch-relay wiring are stubbed this phase; context is read through
+`context.py`'s probe at cutover, never re-derived here.
 
 ## Wiki
 
