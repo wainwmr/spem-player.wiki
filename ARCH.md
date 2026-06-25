@@ -610,6 +610,17 @@ falls back to the most-recently-modified session only when the cwd has none.
 `--agent <name>` forces a specific agent's session, resolved to its log format
 via the matrix's `actual-agent` field.
 
+**Canonical window in the substrate (#1086 D4).** The per-format window logic
+lives in `drivers/base` (`claude_window_for_model`, `kimi_window`) -- the one
+source the drivers' `context_level`, `context.py` and `agent_context_poll` all
+consume, so the Claude model map and the Kimi `max_context_size` read are no
+longer duplicated or able to diverge. `context.py`'s probes read the canonical
+tokens+window from the driver's `context_level`; `_claude_window_for_model` and
+`_kimi_effective_window` remain as thin re-exports. The map living *below* the
+driver removes the old `claude_driver -> context` import cycle. The `at=` lookup
+is per-format: Claude honours it (at-or-before a line), Kimi ignores it (returns
+the latest), Copilot returns None.
+
 The point is to give the agent an answer to "how much room do I have
 before compaction?" that does not depend on the user looking at the UI
 widget and pasting a percentage. The other defences exist to restore or
