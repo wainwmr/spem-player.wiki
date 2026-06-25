@@ -42,12 +42,18 @@ Kimi (`~/.kimi/sessions/`), Claude (`~/.claude/projects/`), and Copilot
 (`%APPDATA%/Code/User/workspaceStorage/.../GitHub.copilot-chat/transcripts/`):
 
 ```console
-python C:/Users/Andrew/.local/bin/session_audit.py --hours N --agent <kimi|claude|copilot|all>
+python C:/Users/Andrew/.local/bin/session_audit.py --strict --session <your session path>
 ```
 
-- `--agent` defaults to `all`; pass your own agent name to scope the scan.
-- `--hours` defaults to 72; widen it for low-traffic agents (Copilot is
-  often used less; a week (168) is typical).
+- For this method's own-run review use `--strict --session <path>` (above):
+  it scopes to exactly one run and trusts only real errors. Get the path
+  with `recover_extract.py --current-session`.
+- `--agent` takes a **format** (`kimi`/`claude`/`copilot`/`all`, default
+  `all`), not an identity: `--agent claude` scans the whole Claude family
+  (claude, vera, tele, sauron) and `--agent vera|tele|sauron` is rejected.
+  It is for a broader cross-agent sweep, not your own run.
+- `--hours N` sets the lookback for the `--agent` sweep (default 72; widen
+  for low-traffic agents, e.g. Copilot a week, 168).
 
 The script pairs tool calls with tool results across the agent-specific
 log format, flags failures (`is_error: true` for any tool; output keyword
