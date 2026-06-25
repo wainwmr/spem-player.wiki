@@ -1038,6 +1038,25 @@ evaluate, not commands to obey. Before implementing feedback:
 
 3. Do not implement feedback you believe is incorrect just to avoid friction.
 
+**Establish the premise's facts before you push, defer, or ask.** Name the
+factual premise under Mark's objection and establish it with evidence (read the
+code, compute, measure on the deploy preview). The decision follows from the
+facts, not from the authority of his framing; overreacting to perceived
+authority in either direction, capitulating or resisting, is the same failure.
+Measure the quantitative shape: a 1px impossibility, a 5%-of-taps risk, and a
+pervasive ~100% infeasibility are three different decisions. Language tells: a
+weak "I'd rather X" invites pushback when we hold information he lacks; a strong
+"...unless there's a good reason why not" explicitly invites that reason.
+
+**Mark's tickets are his to dispose of.** Assignment is the owner signal:
+"Mark's" means assigned to Mark, "ours" means assigned to us, and an unassigned
+ticket takes no possessive (name it neutrally, by number). Never close or
+otherwise dispose of a ticket assigned to Mark; post an evidence-backed
+recommendation and leave it open. Reversing a wrong close means reopen, restore
+the Status column, and un-archive (close to Done auto-archives off the board).
+When Mark is actively grabbing tickets, self-assign before starting so the
+assignee field stays honest.
+
 ### Close the Loop
 
 When an agent discovers a related finding during specification, investigation, or bug-hunt that is not covered by the current ticket's scope or test plan, the agent must resolve it before ending the session. Permitted dispositions:
@@ -1182,11 +1201,21 @@ The manual claim/release described below is the mechanism apply-shared is built
 on, and stays the path for the **non-edit** shared mutations — a push to
 `origin`, a board move, a backup — where there is no file content to anchor.
 
+**`~/.local/bin/*.py` counts as a shared file.** A cross-project helper script
+is shared state too (mirrored by `sync_tools`, editable by any agent), so its
+location outside the repo is not an exemption. Edit it via `apply-shared` (or a
+claim/edit/release), never freehand, even for a user-driven one-off.
+
 ### Workspace conventions
 
 - **Claim late, release early, hold briefly.** Claim immediately before
   a workspace mutation; release immediately after. No method holds the
   lock across a stop, a yield, a handoff, or a user-input wait.
+
+- **Guard mutating sequences with `&&`.** Chain git mutations and a lock
+  release/update with `&&`, never `;` or a bare newline. A `;`-chain runs the
+  release after a failed checkout (dropping the lock mid-recovery), or a commit
+  after a refused `lock.py update`. Always `git checkout <ref> && lock.py release`.
 
 - **Lock-FREE-at-rest between methods.** Every method ends with the
   lock released and the workspace detached at `origin/main`. The next method claims
@@ -2226,6 +2255,10 @@ for Windows-specific operations only when Bash cannot do the job.
 
 - Use forward slashes in paths: `c:/Users/Andrew/...` not `c:\Users\Andrew\...`.
 - Paths with spaces must be quoted: `"packages/pwa/src/scores/Hugh Keyte/modern"`.
+- Forward slashes matter most in **JSON-embedded command strings**
+  (settings.json hooks, `statusLine.command`, MCP `command` arrays): the
+  dispatching shell (bash or pwsh) is unpredictable, so backslashes get
+  reinterpreted and the command silently fails.
 - `~` is not expanded in Git Bash arguments; use absolute paths or `$USERPROFILE`.
 - `findstr` fails on UTF-8 BOM files. Filter with Python instead.
 - `subprocess.run(..., text=True)` on Windows defaults to `cp1252`. Always pass
@@ -2239,6 +2272,14 @@ for Windows-specific operations only when Bash cannot do the job.
   #454). Their output is terse by default; run them bare. If you must trim,
   use `set -o pipefail` or check `${PIPESTATUS[0]}`. (`update_wiki.py --verbose`
   restores the diagnostic footer.)
+
+- **Kill runaway background tasks; check disk on a mystery stall.** A
+  backgrounded bash task keeps running with no output cap, so a misfiring one
+  can write gigabytes and fill the (chronically ~95%-full) disk; an `ENOSPC`
+  then write-stalls a live agent holding the lock. `TaskStop` a superseded or
+  misbehaving background task rather than routing around it, and check `df -h`
+  early when an agent stalls with no progress. Never feed `python -` a heredoc
+  through `xargs` (the heredoc feeds xargs's stdin, not python's, looping a REPL).
 
 - **Verification reads must be complete.** For any check of the form "is X present / how many / list all / does the code do Z", never bound the read with `head`, `tail`, or a small cap and then treat the truncated slice as the whole. Use the Grep tool in `count` mode or with `head_limit: 0`, or a full Read of the region. Truncation is for browsing, not for verifying: a `head -N` peek that misses a later match yields a false "that is all there is" verdict (it cost a false divergence call on 2026-06-16). This is the read-side of `tests-local/ARCH.md` § A completion claim carries its evidence.
 

@@ -70,6 +70,8 @@ hinge: one category with two homes.
 Each is a written rule, not a process. The ratified criteria live in
 `doc/CONTRIBUTING.md § Principles`; the glosses below are operational.
 
+A severity label from a reviewer or bug hunt is an **input** to these questions, not a verdict: run the finding through Q1-Q3 yourself before escalating it, and escalate only the residue that turns on product appetite (a worth-it call genuinely above the agent's remit), never the classification itself.
+
 - **Q1 real?** Is the finding a true statement about the system as it stands? If
   not, it is a **False Positive**. Stop.
 - **Q2 broken?** Does it produce a **detectably wrong result on a path reachable

@@ -2016,6 +2016,13 @@ checkout are yours alone.
 - **Terminal agents** (any extra Claude/Kimi) — a terminal whose cwd *is* the
   worktree; the CLI uses process cwd directly, no patch needed.
 
+- **Two instances of one agent.** Avoid this for the Claude family: a second
+  instance shares the first's session slug and the one shared memory pool, and a
+  closed window leaves the process running but unreachable (a zombie). The safe
+  pattern is one executor per worktree under a read-only coordinator; two VERAs in
+  the single `spem-vera` tree are tolerable that way, two CLAUDEs are not. COPILOT
+  is emergency-only (shallow Spem depth).
+
 - **TELE** — runs outside VS Code entirely; see Telegram channel below.
 
 ### Vera and Zimi: second instances via renamed clones
