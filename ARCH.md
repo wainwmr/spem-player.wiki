@@ -1034,18 +1034,21 @@ recover_extract, the jobs table and this index are the views).
   `search_index.py ingest|query|stats`. The one-time initial ingest measured ~30s
   for 445 sessions / 67k entries / ~80MB; incremental re-ingest ~0.3s.
 
-- **Refresh: on-search, throttled, serialised (built).** The CLI `query` runs a
-  throttled incremental `refresh()` first (skipped when the last refresh was
-  within `DEFAULT_THROTTLE_SECONDS`), so a live search is current without an
-  every-boot cost or a scheduler -- the index is refreshed exactly when used.
-  Concurrent ingests are serialised by a per-session `BEGIN IMMEDIATE` + an
-  in-transaction cursor re-check, wrapped in `_retry_locked` for the
-  same-process WAL/lock contention that SQLite's `busy_timeout` deliberately does
-  not cover (it returns SQLITE_BUSY at once to avoid deadlock). The production
-  index is built; a deleted cache rebuilds on the next `ingest` or first `query`
-  (~30s one-time). An every-boot `ingest_all()` step was considered and rejected:
-  it adds the one-time cost and concurrent-boot contention for no gain when no
-  one searches.
+- **Refresh: at boot, serialised (built; #1086 B2 boot-only).** The
+  `method-boot` step runs `search_index.py boot-refresh` -- a fail-open
+  incremental `refresh()` -- so the index is current at session start; `search` /
+  `query` is a pure read. Boot-only is the chosen design (Andrew's call,
+  reversing the earlier on-search choice): the index serves what happened
+  *before* a boot, an agent's own post-boot work is already in its context, and
+  the index is shared, so every agent's boot keeps it current across the team
+  without a mid-session path -- the on-search refresh added almost nothing and
+  was removed for one clean path. Concurrent boots are serialised by a
+  per-session `BEGIN IMMEDIATE` + an in-transaction cursor re-check, wrapped in
+  `_retry_locked` for the same-process WAL/lock contention SQLite's
+  `busy_timeout` deliberately does not cover. The every-boot cost once flagged
+  does not apply: the index already exists, so a boot does the sub-second
+  incremental, not the ~30s build (`boot-refresh` skips a never-built index; a
+  one-off `search_index.py ingest` builds it).
 
 ## Wiki
 

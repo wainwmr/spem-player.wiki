@@ -348,3 +348,28 @@ the catch-up.
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "12 Coordinator launch note" --to-step "13 Park-sweep boot-arm"
 ```
+
+### 14. Refresh the cross-session search index
+
+Bring the shared FTS5 search index (#1086 View C) up to date so this session can
+find what the team did before the boot. The index serves pre-boot history; your
+own post-boot work is already in context, and because the index is shared every
+agent's boot keeps it current.
+
+Run the boot refresh. It is **fail-open by construction** -- like
+`boot_refresh.py` it always exits 0 and degrades to a one-line notice, so a
+missing, empty, locked, or corrupt index can never block boot:
+
+```console
+python ~/.local/bin/search_index.py boot-refresh
+```
+
+Report its one line. A populated index does a sub-second incremental (only
+sessions created since the last run); a never-built index is skipped (a one-off
+`python ~/.local/bin/search_index.py ingest` builds it). A `skipped` / `not
+built` line is the designed degraded path, **not** a failure -- do not
+investigate or retry it.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "13 Park-sweep boot-arm" --to-step "14 Refresh search index"
+```
