@@ -1002,6 +1002,42 @@ The API is CRUD plus atomic status: `create` / `get` / `list` / `update_status`
 the dispatch-relay wiring are stubbed this phase; context is read through
 `context.py`'s probe at cutover, never re-derived here.
 
+## Search index (View C)
+
+The cross-session full-text index (#1086 View C): an SQLite **FTS5** index over
+the substrate store's **prompt and response** entries, so a rebooted agent can
+find anything the team ever did across every session. `search_index.py`
+(`~/.local/bin/`) consumes the store read-only (`entries_for_session`) and never
+parses a log itself -- agent-agnostic, one ingest path for Claude, Kimi and
+Copilot. It is View C of the #1086 substrate (the store is the model; handback,
+recover_extract, the jobs table and this index are the views).
+
+- **Disposable cache, never backed up.** The DB is
+  `~/.cache/spem-session-index/session-index.db` -- rebuildable from the logs and
+  carrying prompt/response text, so it stays off every backup path (the store
+  sidecar rule, and the deliberate inverse of the backed-up jobs DB).
+
+- **#NNN is first-class.** The FTS tokenizer adds `#` to the token set
+  (`tokenchars '#'`), so `#1234` is its own token and `wainwright1000` stays
+  whole; the query layer expands an id term to `("#1234" OR 1234)`, so a search
+  matches the reference with or without the `#`, but never a digit run inside a
+  word (the Telegram index's id rule, realised in FTS5).
+
+- **Incremental at session granularity.** A per-session cursor (size + mtime)
+  skips unchanged sessions, so a re-ingest is a near-no-op; a changed session is
+  deleted and re-inserted whole (correct for append-only Claude/Kimi and Copilot
+  snapshot-replay alike, mirroring the store's full-reparse-on-growth). Two
+  tables -- `entry_meta` (retrievable columns, indexed by session) and a
+  text-only `entry_fts` keyed by the same rowid -- keep delete-by-session fast.
+
+- **API and cost.** `ingest_sessions` / `ingest_all` / `search`; the CLI is
+  `search_index.py ingest|query|stats`. The one-time initial ingest measured ~30s
+  for 445 sessions / 67k entries / ~80MB; incremental re-ingest ~0.3s.
+
+- **Boot hook (pending).** `method-boot` is to call `ingest_all()` once per boot
+  (cheap after the first) so the index stays current; until that lands, run
+  `search_index.py ingest` by hand.
+
 ## Wiki
 
 The wiki is a separate git repository at `wiki/`, cloned from `wainwright1000/spem-player.wiki`. It is not a subdirectory of the main repo; it is a sibling directory that happens to live inside the project tree.
