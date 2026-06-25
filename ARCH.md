@@ -1034,9 +1034,18 @@ recover_extract, the jobs table and this index are the views).
   `search_index.py ingest|query|stats`. The one-time initial ingest measured ~30s
   for 445 sessions / 67k entries / ~80MB; incremental re-ingest ~0.3s.
 
-- **Boot hook (pending).** `method-boot` is to call `ingest_all()` once per boot
-  (cheap after the first) so the index stays current; until that lands, run
-  `search_index.py ingest` by hand.
+- **Refresh: on-search, throttled, serialised (built).** The CLI `query` runs a
+  throttled incremental `refresh()` first (skipped when the last refresh was
+  within `DEFAULT_THROTTLE_SECONDS`), so a live search is current without an
+  every-boot cost or a scheduler -- the index is refreshed exactly when used.
+  Concurrent ingests are serialised by a per-session `BEGIN IMMEDIATE` + an
+  in-transaction cursor re-check, wrapped in `_retry_locked` for the
+  same-process WAL/lock contention that SQLite's `busy_timeout` deliberately does
+  not cover (it returns SQLITE_BUSY at once to avoid deadlock). The production
+  index is built; a deleted cache rebuilds on the next `ingest` or first `query`
+  (~30s one-time). An every-boot `ingest_all()` step was considered and rejected:
+  it adds the one-time cost and concurrent-boot contention for no gain when no
+  one searches.
 
 ## Wiki
 
