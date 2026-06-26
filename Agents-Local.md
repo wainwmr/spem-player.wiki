@@ -511,6 +511,19 @@ the UI before reaching for this. Spem-friendly Python port of the retired
 - **Tests**: `~/.local/bin/test_killfix.py` (20 cases; process enumeration,
   killing, and sleeping all injected).
 
+#### `~/.local/bin/jobs_store.py` (and `scripts/dispatch_jobs.py`)
+
+The dispatch jobs table (#1086 View B): a lock-free SQLite queue at
+`~/.local/share/agents/jobs.db`. `jobs_store.py` is the store; `dispatch_jobs.py`
+is the `op.py job` surface (record / check / running / finished / reject / cancel
+/ processed / handbacks / reset). Jobs are a **transient** dispatch medium (ids
+recycle via `op.py job reset`); a durable `job_stats` row is written per processed
+job for runway-cost calibration and survives the reset. The executor drill is
+§ Working a dispatched job; the coordinator loop is `method-coordinate.md`
+§ Jobs table; the architecture is `ARCH.md` § Jobs table (View B).
+
+- **Tests**: `~/.local/bin/test_jobs_store.py`, `scripts/test/test_dispatch_jobs.py`.
+
 ## Local Testing
 
 ### Probe templates
@@ -1039,7 +1052,7 @@ When a dispatch you receive ends with the token `sharpen-then-run`, first **impr
 
 When you are handed a **job** (a jobs-table id; `op.py job`), you are the executor (**B**) and you drive its lifecycle — never leave a job you are working on `fresh`:
 
-- **Take it.** `op.py job check <you>` shows the oldest fresh job addressed to you; run `op.py job running <id>` before you start (it stamps your context %).
+- **Take it.** `op.py job check <you>` shows the oldest fresh job addressed to you; run `op.py job running <id>` before you start (it stamps your context % and session position).
 - **Run it.** The dispatch body is the work — run whatever method it calls for (`work`, `metawork`, and so on), honouring `sharpen-then-run`.
 - **Hand back.** `op.py job finished <id> --response "<handback>"` on completion. A job that *ran* goes `finished` even if it produced errors.
 - **Or decline.** `op.py job reject <id> --reason "<why>"` (you will not take it; the reason is required, fresh only) or `op.py job fail <id>` (you could not run it at all).

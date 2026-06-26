@@ -966,12 +966,16 @@ loop). The ledger is kept as a **dual-write backup** during early cutover
 (`op.py job record` still appends it); dropping the dual-write follows once the
 cutover has settled.
 
-### Storage split: source of truth, not a cache
+### Storage split: a transient queue with a durable stats tail
 
-The jobs DB is **source of truth**: `~/.local/share/agents/jobs.db`, which
-`sync_tools` backs up (it mirrors that directory). The dispatch text and
-hand-backs live **only** here -- there is no underlying log to rebuild from -- so
-it must be durable and backed up. This is the deliberate inverse of the session
+The jobs themselves are a **transient dispatch medium**, not a permanent record:
+ids recycle (`job reset`, below) so they stay small and clear of live ticket /
+item numbers, and a processed job is wiped at the next reset. What persists is the
+`job_stats` table -- one durable row per processed job (§ Shape). Both live in
+`~/.local/share/agents/jobs.db`, which `sync_tools` backs up (it mirrors that
+directory) -- covering in-flight jobs (whose prompt and hand-back live only here)
+and, the irreplaceable part, `job_stats`. This is the deliberate inverse of the
+session
 sidecars (`~/.cache/spem-session-store/`, disposable, never backed up because
 they re-parse from the vendor logs; § Session continuity). One rule sets the
 home: rebuildable -> cache; irreplaceable -> the backed-up agents dir.
@@ -1003,27 +1007,47 @@ from `finished`); the executor **B** writes `running` (from `fresh`), `finished`
 source of the guard (`_ALLOWED_PRIOR` in `jobs_store.py`), so a move wins only
 from a legitimate prior and a terminal row is immutable. `finished` is B's
 hand-off; `processed` is A's close -- a job awaiting `processed` is at rest, not
-stalled. The states are canonical in #1086 (comment 4804881847 + addendum); the
-executor drill is `AGENTS-LOCAL.md` § Working a dispatched job.
+stalled. `reject` and `cancel` carry a **reason** (stored in `response`);
+`running` also captures B's session position (`b_session` / `b_lineno`); reaching
+`processed` writes the durable `job_stats` row (§ Shape). The states are canonical
+in #1086 (comment 4804881847 + addendum); the executor drill is `AGENTS-LOCAL.md`
+§ Working a dispatched job.
 
 ### Shape
 
 - `jobs` -- the **immutable head** (`from_agent`, `to_agent`, `label`, `title`,
   `prompt` verbatim, origin `(session, lineno)`, `created`) plus the mutable,
   atomic-guarded `status` and the owner-filled `started` / `finished_at` /
-  `processed_at` / `response` / `ctx_before` / `ctx_after`. `id` is the monotonic
-  sequence (newest-last).
-- `job_events` -- the **append-delta history**: every status change and hand-back
-  appended (`job_id`, monotonic `seq`, `ts`, `kind`, `payload`), never edited in
-  place. The head is immutable; change is recorded by appending.
+  `processed_at` / `response` / `ctx_before` / `ctx_after` / `b_session` /
+  `b_lineno` (B's execution session and its line at pick-up). `id` is the
+  monotonic sequence, recycled by `job reset` (below).
+- `job_stats` -- the **durable analytics**, one row per **processed** job, written
+  at `processed` and **never wiped by the reset**: `from`/`to_agent`, `label`,
+  `title`, the four lifecycle timestamps, `ctx_before` / `ctx_after`, and B's
+  `session` / `lineno`. Its own autoincrement `stat_id` is independent of the
+  recycling job `id`. Derived on read: cost = `ctx_after - ctx_before`, duration,
+  and process delay = `processed_at - finished_at`. This is the calibration data
+  for a future "will this job fit agent X's runway?" judgement (expected vs
+  actual cost). (The old `job_events` append-log is retired: jobs are a transient
+  medium, not an audit record.)
 
 The `op.py job` CLI is the surface: A runs `record` / `handbacks` (its `finished`
-jobs) / `processed` / `cancel`; B runs `check` (its oldest `fresh`) / `running` /
-`finished --response` / `reject` / `fail`; plus `show` / `list`. (`jobs_store.py`
-is the library underneath: `create` / `update_status` / `handback` / `get` /
-`list` / `check`.) `ctx_before` / `ctx_after` are now live, not stubbed -- B's
-context as the **UI-visible percentage** (e.g. 71.5, from `context.py`'s
-`percent`), captured at `running` and `finished`, not tokens.
+jobs) / `processed` / `cancel --reason` / `reset`; B runs `check` (its oldest
+`fresh`) / `running` / `finished --response` / `reject --reason` / `fail`; plus
+`show` / `list`. (`jobs_store.py` is the library underneath: `create` /
+`update_status` / `handback` / `reject` / `cancel` / `reset_jobs` / `stats` /
+`get` / `list` / `check`.) `ctx_before` / `ctx_after` are live -- B's context as
+the **UI-visible percentage** (e.g. 71.5, from `context.py`'s `percent`), captured
+at `running` and `finished`, not tokens; alongside them `running` records B's
+session position so a costly job can be traced to the point in B's trace that
+explains it.
+
+**`job reset` (the recycle).** Job ids climb; `op.py job reset` wipes the `jobs`
+table and restarts ids at 1 (keeping them small and clear of live ticket / item
+numbers). It **refuses while any job is in flight** (`fresh` / `running` /
+`finished`) and leaves `job_stats` untouched, so the recycle loses nothing
+analytic. Run it at a quiet point; there is no deadline. The coordinator-facing
+note is `method-coordinate.md` § Jobs table -- the consume loop.
 
 ## Search index (View C)
 
