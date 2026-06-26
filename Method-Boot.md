@@ -373,3 +373,30 @@ investigate or retry it.
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "13 Park-sweep boot-arm" --to-step "14 Refresh search index"
 ```
+
+### 15. Wake-Monitor boot-arm (Claude-family wake consumers)
+
+The D1 wake channel wakes you through a **session-bound** Monitor, so a fresh
+session must re-arm it on boot or a job recorded for you will not wake you (you
+fall back to a manual `op.py job check`). Gate on the gather JSON's
+`capabilities.wake-via-monitor`.
+
+False: skip silently (a Kimi consumer wakes via the #1099 `kimi acp` adapter, not
+a Monitor; Copilot has no independent loop), then record the checkpoint as usual.
+
+True: arm an **always-on Monitor** (the `Monitor` tool, `persistent: true`)
+watching your own doorbell `~/.local/share/agents/wake/<AGENT>` by its **content**
+(the counter, not mtime; the Argus pattern, #562 / #602). It emits a line when the
+counter increases; on that wake, run `op.py job check <AGENT>` and work the
+surfaced job. The watch command:
+
+```console
+prev=$(cat ~/.local/share/agents/wake/<AGENT> 2>/dev/null || echo 0); while true; do cur=$(cat ~/.local/share/agents/wake/<AGENT> 2>/dev/null || echo 0); [ "$cur" != "$prev" ] && { echo "wake <AGENT>: doorbell $prev -> $cur; run op.py job check <AGENT>"; prev=$cur; }; sleep 2; done
+```
+
+This is the consumer half of the channel whose producer is `op.py job record`; the
+architecture is `ARCH.md` § Background components -> Wake channel.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "14 Refresh search index" --to-step "15 Wake-Monitor boot-arm"
+```

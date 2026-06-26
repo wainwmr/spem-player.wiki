@@ -2434,10 +2434,11 @@ a producer rings, a consumer's always-on Monitor wakes it to check its sources.
 - **On (the boot-arm):** a consumer arms an always-on Monitor on its own doorbell
   (its content, not mtime; the Argus pattern, #562 / #602) with handler
   `op.py job check <self>`, re-armed every boot because a Monitor is
-  session-bound -- exactly TELE's sweep-Monitor pattern. **Not yet an enforced
-  `method-boot` step** (Item #1102, the live-arming task); until then the executor
-  drill (`AGENTS-LOCAL.md` § Working a dispatched job) documents arming it, with a
-  manual `op.py job check` fallback.
+  session-bound -- exactly TELE's sweep-Monitor pattern. **`method-boot` step 15
+  arms it** for every Claude-family consumer (gated on the `wake-via-monitor`
+  capability; Item #1102); a Kimi consumer is armed externally by the #1099
+  `kimi acp` launcher. The executor drill (`AGENTS-LOCAL.md` § Working a dispatched
+  job) carries the same, with a manual `op.py job check` fallback.
 
 - **Off / lifecycle:** an unarmed consumer falls back to the manual check; the
   doorbell is durable but inert, so a ring with no live watcher is a no-op the
