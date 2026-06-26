@@ -958,7 +958,8 @@ coordinator's index to them, plus the few that are coordinator-specific. See
 The coordinator's dispatch/handback queue as a SQLite store: `jobs_store.py`
 (`~/.local/bin/`), View B of the #1086 substrate and #444's queue given a store.
 It is the durable successor to the `temp/dispatches.md` ledger (§ Coordinator
-tooling) and, post-cutover, the **live dispatch channel**: A records a job, the
+tooling) and, post-cutover, the **live dispatch channel**: A records a job (which rings the
+executor's **wake doorbell**; § Background components -> Wake channel), the
 executor pulls it, and both ends drive the lifecycle. Three pieces: the store
 (here), the executor drill (`AGENTS-LOCAL.md` § Working a dispatched job), and
 the coordinator consume loop (`method-coordinate.md` § Jobs table -- the consume
@@ -2415,6 +2416,33 @@ linked section.
 
 - **Lifecycle:** `~/.tele-stop` is the deliberate full stop. A `/loop` TELE runs
   is session-bound and does **not** survive a restart.
+
+### Wake channel (`wake.py`, #1086 D1)
+
+The per-consumer doorbell that closes the jobs cutover's manual-detection gap:
+a producer rings, a consumer's always-on Monitor wakes it to check its sources.
+
+- **What:** a content-counter doorbell file per consumer at
+  `~/.local/share/agents/wake/<AGENT>` (a decimal integer incremented on each
+  ring). `wake.py bump <agent>` is the producer API; the first producer hook is
+  `op.py job record` (recording a job for B rings B's doorbell). Doorbell-only:
+  the counter is the whole payload, job detail stays in the jobs row, and rings
+  coalesce. The path + integer format is the shared contract every consumer
+  adapter watches; only the watch primitive differs per family (Claude via the
+  `Monitor` tool, Kimi via the `kimi acp` adapter, #1099).
+
+- **On (the boot-arm):** a consumer arms an always-on Monitor on its own doorbell
+  (its content, not mtime; the Argus pattern, #562 / #602) with handler
+  `op.py job check <self>`, re-armed every boot because a Monitor is
+  session-bound -- exactly TELE's sweep-Monitor pattern. **Not yet an enforced
+  `method-boot` step** (Item #1102, the live-arming task); until then the executor
+  drill (`AGENTS-LOCAL.md` § Working a dispatched job) documents arming it, with a
+  manual `op.py job check` fallback.
+
+- **Off / lifecycle:** an unarmed consumer falls back to the manual check; the
+  doorbell is durable but inert, so a ring with no live watcher is a no-op the
+  next check absorbs. Out of scope so far: Argus / Telegram as producers, the
+  Copilot consumer.
 
 ### Autonomous park-sweep (Argus + TELE)
 
