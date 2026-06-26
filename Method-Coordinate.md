@@ -43,6 +43,28 @@ The tools the moves run on (the rules for using them are in Principles).
 - **The ledger** — `temp/dispatches.md`: the in-flight record of what's out, to whom (format in Principles).
 - **Capture** — items and memory: a finding written down outlives the next compaction.
 
+## Jobs table — the consume loop (View B, bake-in)
+
+The dispatch jobs table (`op.py job`, #1086 View B) is being baked in alongside
+the ledger: record and consume each dispatch through it as well as the chat
+relay. The coordinator (A) drives the `fresh -> running -> finished -> processed`
+lifecycle from both ends; the executor (B) owns the middle.
+
+- **Record at relay.** As you relay a dispatch, run `op.py job record --to <B>
+  --from SAURON --title "<t>" --prompt "<body>"` — it creates the job `fresh` and
+  dual-writes the ledger. Record when the dispatch is final and sent, not at draft.
+- **Collect what is back.** `op.py job handbacks SAURON` lists your dispatched
+  jobs now `finished`. Detection is manual for now (you are told a job finished);
+  a notify/poll mechanism comes later.
+- **Process each, do not just read it.** Read the hand-back (`op.py job show
+  <id>`, or the agent's session), verify the work yourself (a live test, a second
+  read), then `op.py job processed <id>` and action the follow-up. `finished` is
+  B's hand-off; `processed` is your close — a job is not done until you have
+  processed it.
+
+The ledger (`temp/dispatches.md`) runs until cutover; the jobs table replaces it
+then (the agent-side convention lands in AGENTS-LOCAL at that point, not before).
+
 ## Sprints
 
 A coordinator-led focused push that drives a messy area — a cluster of tickets, items and half-finished plans no one can hold — to a tracked, parallelised, closing state. Reach for one when an area has decayed into cross-referencing half-done work, the topic is bounded and worth finishing (not open-ended BAU), and idle agents are free. The sprint-specific moves (the rest is Principles):

@@ -50,9 +50,13 @@ The opening step (1) uses the re-init form (`--step "1 Pre-flight"`, no
 
 ### 1. Pre-flight
 
-- Read the item in full: `python scripts/workbench.py show <NNN>` (or
-  `op.py --agent <AGENT> perseus workbench-items`). Confirm it is a **Meta**
-  item and that the work edits local tooling. If it is a board ticket or edits
+- Identify what tracks the work. Usually a discrete **Workbench Meta item**:
+  read it in full (`python scripts/workbench.py show <NNN>`, or
+  `op.py --agent <AGENT> perseus workbench-items`) and confirm it is Meta. When
+  the work is one phase of a multi-phase **epic**, or is otherwise dispatched
+  with **no discrete item**, there is nothing to `show` or later `close` —
+  confirm the work-**class** instead. Either way the gate is the same: the work
+  must **edit local tooling**. If it is a board ticket or edits
   tracked Spem source (`src/`, `doc/`, `.github/`, `package.json`), stop — that
   is `work`, not metawork.
 - `git status --short` clean; detached at `origin/main`. No lock is claimed here
@@ -151,10 +155,14 @@ python ~/.local/bin/lock.py update <AGENT> --method metawork --from-step "6 Deli
 decisions* block for this implementation's calls (see AGENTS-LOCAL §
 Potentially controversial decisions).
 
-Update the item with what was delivered and close it
-(`python scripts/workbench.py close <NNN>`) when the work is complete; the goal
-is zero open items. If the work spawned follow-ups, file them and cross-
-reference. Repoint to detached `origin/main` if you ever left it.
+Update whatever tracks the work, then leave the loop closed. A discrete
+**Workbench Meta item**: record what was delivered and close it
+(`python scripts/workbench.py close <NNN>`) when the work is complete — the
+goal is zero open items. An **epic** or otherwise dispatch-tracked task with no
+discrete item: post a progress note carrying the delivered-state evidence and
+hand back; **never `close` an epic parent** (it has no unit-of-work lifecycle —
+see AGENTS-LOCAL § Epics and sub-issues). If the work spawned follow-ups, file
+them and cross-reference. Repoint to detached `origin/main` if you ever left it.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method metawork --from-step "7 Sync" --to-step "8 Close the item"
