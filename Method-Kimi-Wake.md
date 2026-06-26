@@ -1,0 +1,60 @@
+# Method: Kimi wake adapter
+
+```text
+kimi-wake
+```
+
+Start, stop, and inspect the long-lived `kimi acp` wake adapters for
+Kimi-family agents (KIMI, ZIMI). This is the Kimi consumer side of the D1
+wake/push channel (Item #1099).
+
+## Why
+
+Kimi has no equivalent of Claude's Monitor. An external dispatcher must watch
+the per-agent doorbell file and inject a prompt into a warm `kimi acp` session.
+
+## What it does
+
+- `~/.local/bin/kimi_acp_adapter.py` keeps one warm ACP session open for a
+  single agent, watches `~/.local/share/agents/wake/<AGENT>`, and sends
+  `session/prompt` when the doorbell counter increases.
+- `~/.local/bin/kimi_wake_launcher.py` starts/stops adapters for the configured
+  Kimi-family agents and is called by `spem-launch.ps1` at boot.
+
+## Commands
+
+```console
+# Start adapters for KIMI and ZIMI (called from spem-launch.ps1)
+python ~/.local/bin/kimi_wake_launcher.py start
+
+# Start a single adapter manually
+python ~/.local/bin/kimi_acp_adapter.py --agent ZIMI run
+
+# Stop all adapters
+python ~/.local/bin/kimi_wake_launcher.py stop
+
+# Stop one adapter
+python ~/.local/bin/kimi_acp_adapter.py --agent ZIMI stop
+
+# Status
+python ~/.local/bin/kimi_wake_launcher.py status
+python ~/.local/bin/kimi_acp_adapter.py --agent ZIMI status
+```
+
+## Doorbell contract
+
+The core channel bumps a monotonic integer in `~/.local/share/agents/wake/<AGENT>`.
+The adapter polls the file (default 0.5 s) and fires on a counter increase.
+
+## Logs and state
+
+- Logs: `~/.local/share/agents/wake/<AGENT>.log`
+- Pid files: `~/.local/share/agents/wake/<AGENT>.pid`
+
+## Troubleshooting
+
+- If the adapter is running but the agent never wakes, check the log for ACP
+  errors (e.g. `protocolVersion` mismatch, `session/prompt` field name) and
+  confirm the agent is already logged in (`kimi login`).
+- If the adapter dies, the launcher will start a fresh one at the next boot;
+  a manual restart is `python ~/.local/bin/kimi_wake_launcher.py start`.
