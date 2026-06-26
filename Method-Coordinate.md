@@ -56,6 +56,10 @@ in `AGENTS-LOCAL.md` § Working a dispatched job). The coordinator (A) drives th
   `op.py job check <B>` to pull it. Record when the dispatch is final, not at
   draft. *Transition:* until an agent has booted with the convention, paste the
   prompt in chat too — do not assume a running agent knows to check.
+- **Cancel only before B takes it.** `op.py job cancel <id> --reason "<why>"`
+  withdraws a dispatch while it is still `fresh`; the reason is required and
+  recorded. Once B has set it `running` you cannot pull it, so coordinate the
+  stand-down with B instead.
 - **Collect what is back.** `op.py job handbacks SAURON` lists your dispatched
   jobs now `finished`. Detection is manual for now (you are told); a notify/poll
   mechanism comes later (D1).

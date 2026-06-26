@@ -1031,7 +1031,7 @@ When you are handed a **job** (a jobs-table id; `op.py job`), you are the execut
 - **Take it.** `op.py job check <you>` shows the oldest fresh job addressed to you; run `op.py job running <id>` before you start (it stamps your context %).
 - **Run it.** The dispatch body is the work — run whatever method it calls for (`work`, `metawork`, and so on), honouring `sharpen-then-run`.
 - **Hand back.** `op.py job finished <id> --response "<handback>"` on completion. A job that *ran* goes `finished` even if it produced errors.
-- **Or decline.** `op.py job reject <id>` (you will not take it — give a reason; fresh only) or `op.py job fail <id>` (you could not run it at all).
+- **Or decline.** `op.py job reject <id> --reason "<why>"` (you will not take it; the reason is required, fresh only) or `op.py job fail <id>` (you could not run it at all).
 - **Stay in lane.** You write only `running` / `finished` / `rejected` / `failed`; `fresh` / `cancelled` / `processed` are the dispatcher's (**A**, who reads `op.py job handbacks <A>` and sets `processed`). A `finished` job awaiting `processed` is the expected resting state, not a stall.
 
 Lock-free; no workspace lock (`ARCH.md` § Jobs table (View B), D5). The jobs table is the dispatch channel: A records a `fresh` job addressed to you and tells you to check. **Detection stays manual** for now, so run `op.py job check <you>` at boot or when idle rather than waiting for a notification. The full lifecycle, the A/B owner split, and the stats fields live on Item [#1086](https://github.com/wainwright1000/spem-tools/issues/1086) and `ARCH.md` § Jobs table (View B); this entry is just the executor's drill.
