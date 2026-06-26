@@ -48,7 +48,7 @@ The tools the moves run on (the rules for using them are in Principles).
 The jobs table (`op.py job`, #1086 View B) is the dispatch channel. The send-side commands and lifecycle are in `AGENTS-LOCAL.md` § Dispatching a job; the receive-side drill is `AGENTS-LOCAL.md` § Working a dispatched job. What belongs in this method is the coordinator judgement around them:
 
 - **Record only final dispatches.** Do not use the table as a scratchpad; record when the dispatch is ready to relay.
-- **Cancel before take-off.** Withdraw a job only while it is still `fresh`.
+- **Cancel before take-off.** Withdraw a job only while it is still `fresh`; once it is `running` you normally coordinate the stand-down with B, but `op.py job cancel <id> --force` lets A cancel a running job when B is dead/compacted (orphaned-job recovery).
 - **Process, don't just read.** Verify the hand-back before marking it `processed`.
 - **Recycle when quiet.** Reset ids once every job is terminal.
 

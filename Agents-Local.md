@@ -1058,7 +1058,7 @@ When a dispatch you receive ends with the token `sharpen-then-run`, first **impr
 The jobs table is the dispatch channel for any agent, not only the coordinator. If you need another agent to do work, record a job and tell them to check.
 
 - **Record when the dispatch is final.** `op.py job record --to <target> --from <AGENT> --title "<t>" --prompt "<body>"` creates the job `fresh`. Record when the dispatch is final, not while drafting. *Fallback:* until the target agent has booted with the convention, paste the prompt in chat too.
-- **Cancel only before the taker starts.** `op.py job cancel <id> --reason "<why>"` withdraws a `fresh` job. Once it is `running`, coordinate the stand-down with the executor instead.
+- **Cancel only before the taker starts.** `op.py job cancel <id> --reason "<why>"` withdraws a `fresh` job. Once it is `running`, coordinate the stand-down with the executor instead, or pass `--force` to cancel it anyway when the executor is dead/compacted and cannot close it (orphaned-job recovery).
 - **Collect what is back.** `op.py job handbacks <AGENT>` lists jobs you dispatched that are now `finished`.
 - **Process each hand-back.** Read it (`op.py job show <id>` or the agent's session), verify the work yourself, then `op.py job processed <id>`. A job is not done until it is processed.
 - **Recycle when quiet.** `op.py job reset` wipes the table and restarts ids at 1 once every job is terminal. Per-job cost stats persist in `job_stats`.
@@ -2151,7 +2151,11 @@ full paths, start/end times, and durations. Use it to identify which session
 file to audit without guessing from opaque filenames.
 `recover_extract.py --current-session` prints only the full path of the most
 recent session — useful for passing directly to `--session` or copying without
-fishing through a list. For "what is agent X doing, and what did they
+fishing through a list. `--list-sessions` spans the whole agent family by
+default; an explicit `--agent X` scopes it to X (#341). After a reboot the
+work-based modes (`--current-session` / `--tail` / `--responses`) skip the fresh
+boot stub to the last work session and say so on stderr; pass `--live` to read
+the newest session (boot stub included) instead. For "what is agent X doing, and what did they
 conclude?" queries use `recover_extract.py --tail N --agent <identity>`
 (it interleaves their responses with tool calls); identity names such as `kimi`, `zimi`, `claude`, `vera`, `tele`, `sauron`, or `copilot` are resolved to their session format via the capability matrix's `actual-agent` field. Keyword search
 misses the session tail on large files because matches are returned in file

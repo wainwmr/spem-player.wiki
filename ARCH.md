@@ -640,10 +640,11 @@ because the stores are cross-project. The operational flags are in
 
 **Substrate-backed, per-turn (#1086).** Selection runs through the substrate
 (`session_store.gather_last_responses`) by default, joining response blocks per
-`group_id` so `--last 1` returns a whole turn, not a fragment (D3). Legacy is a
-safety net only: it runs on `--legacy` / `SESSION_STORE_HANDBACK=0` or when the
-store raises; an honestly-empty store result is reported as-is (never masked by
-legacy), and the cutover is instrumented via `handback --telemetry-report`.
+`group_id` so `--last 1` returns a whole turn, not a fragment (D3). The legacy per-format
+parser was retired (#1101): the store is the sole reader. A genuine store
+read error fails loudly rather than being masked, and an honestly-empty
+result is reported as-is; `--legacy` / `SESSION_STORE_HANDBACK=0` now error.
+`handback --telemetry-report` still prints the historical cutover bake-in.
 Copilot is store-only.
 
 ### Agent context telemetry (the coordinator's peer view)
@@ -732,11 +733,19 @@ Both methods are built on two shared scripts:
     only the spoken conclusions without the surrounding tool calls.
 
   - `--list-sessions`: enumerates recent session files with full paths,
-    start/end times, and durations.
+    start/end times, and durations. A bare run lists the whole project
+    family; an explicit `--agent X` scopes the list to X's own worktree
+    (#341).
 
   - `--current-session`: prints only the full path of the most recent session
     and exits — useful for passing directly to `--session` without fishing
     through the list output.
+
+  - `--live`: makes `--current-session` / `--tail` / `--responses` resolve to
+    the newest session regardless of substance (a fresh boot stub included),
+    rather than skipping stubs to the last work session. Without it, those
+    modes skip a just-booted stub and print a one-line stderr notice naming
+    the work session shown, so a post-reboot read does not look stale (#341).
 
   - `--agent <identity>` selects the agent identity or session format; identity names (`kimi`, `zimi`, `claude`, `vera`, `tele`, `sauron`, `copilot`) are resolved to their format via the capability matrix's `actual-agent` field (default: `claude`).
   - Report headers show the full session path (not just the filename) so the
@@ -748,14 +757,13 @@ Both methods are built on two shared scripts:
   per-format parsers: one uniform walk builds the record stream for Claude, Kimi
   and Copilot (Copilot via the rich ``chatSessions`` driver, not the thin
   transcript), with no per-format parsing left in the consumer. The legacy
-  per-format streamers remain only as the auto-fallback, retired once the bake-in
-  shows zero real fallbacks. The store path is opt-in (``--store`` /
-  ``SESSION_STORE_RECOVER=1``); the default stays legacy until the bake-in
-  (``recover_extract.py --telemetry-report``) proves it, then flips. The active
-  path is reported on stderr (mirrors the Hand-back cutover above). It also fixes
-  a latent legacy bug -- ``_stream_claude`` silently dropped string-content user
-  messages -- so the store path surfaces real typed prompts the legacy parser
-  missed.
+  per-format streamers were retired (#1101): the store is the sole reader. A
+  genuine store read error propagates loudly rather than falling back or
+  silently mis-reading; ``--legacy`` / ``SESSION_STORE_RECOVER=0`` now error. A
+  Kimi compaction logs a ``CompactionBegin``/``CompactionEnd`` pair, so recover
+  counts one boundary per compaction (End) -- matching the retired parser --
+  rather than double-counting. The active path is reported on stderr, and
+  ``recover_extract.py --telemetry-report`` still prints the historical bake-in.
 
 - `~/.local/bin/session_parse.py` — lower-level library used by
   `recover_extract.py` and directly by method files when fine-grained access
@@ -1000,7 +1008,7 @@ zero rows and learns it lost -- no lock, no lost update. The DB runs **WAL +
 
 Normal path `fresh -> running -> finished -> processed`, with abnormal terminals
 `cancelled` / `rejected` / `failed`. Two owners: the dispatcher **A** writes
-`fresh` (on create), `cancelled` (from `fresh` only) and `processed` (the close,
+`fresh` (on create), `cancelled` (from `fresh`, or `running` via `--force` for orphaned-job recovery) and `processed` (the close,
 from `finished`); the executor **B** writes `running` (from `fresh`), `finished`
 (from `running`), `rejected` (from `fresh`) and `failed` (could-not-run, from
 `fresh` or `running`). Each target status's allowed prior state(s) are the single

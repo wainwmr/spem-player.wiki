@@ -20,6 +20,8 @@ the per-agent doorbell file and inject a prompt into a warm `kimi acp` session.
   `session/prompt` when the doorbell counter increases.
 - `~/.local/bin/kimi_wake_launcher.py` starts/stops adapters for the configured
   Kimi-family agents and is called by `spem-launch.ps1` at boot.
+- `spem-launch.ps1` starts the launcher in `watchdog` mode, so dead adapters are
+  restarted automatically without waiting for the next boot.
 
 ## Commands
 
@@ -56,5 +58,5 @@ The adapter polls the file (default 0.5 s) and fires on a counter increase.
 - If the adapter is running but the agent never wakes, check the log for ACP
   errors (e.g. `protocolVersion` mismatch, `session/prompt` field name) and
   confirm the agent is already logged in (`kimi login`).
-- If the adapter dies, the launcher will start a fresh one at the next boot;
-  a manual restart is `python ~/.local/bin/kimi_wake_launcher.py start`.
+- If the adapter dies, the watchdog restarts it automatically. A manual restart
+  is `python ~/.local/bin/kimi_wake_launcher.py start`.
