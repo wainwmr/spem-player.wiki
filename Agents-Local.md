@@ -978,6 +978,17 @@ flags nor strips it. The signal is daily-granular (the monitor writes one
 entry per day), so the throttle acts on a read up to ~2 days old before the
 staleness guard trips, which is ample for a monthly budget.
 
+### Reading a ticket's board state
+
+Judge an In-Progress ticket from its `parked` label and its linked PR's state, not
+from branch presence or how the PR link looks. Most In-Progress tickets are
+**parked**: a `parked` label, branch on **`fork`** (not `origin`), tracked by a
+Workbench item, so an In-Progress ticket with **no `origin` branch is normal, not
+anomalous**. A lingering **`origin` branch usually means a cancelled PR**: its
+linked PR was **closed without merging** (the board shows that PR link as closed),
+leaving the branch behind, also not active work. Genuine work-in-progress has an
+open PR, or an active branch you can name.
+
 ### The `stop!` hold signal
 
 A `stop!` label on a PR (and, belt-and-braces, on its ticket) is the
@@ -1086,6 +1097,34 @@ closing comment cites the `main`-evidence checked (a grep, a `file:line`, a
 merged PR). Do not close an item as "completed" when the work is only
 designed-not-merged or half-done; record the true state instead. The evidence
 is the deliverable: see `ARCH.md` § A completion claim carries its evidence.
+
+### Design calls are the user's: surface, don't bank or delegate
+
+Before settling a decision about *how the system works*, surface it to Andrew
+first. The line is **consequence, not size**:
+
+- **His call (surface first):** a decision that creates or changes a mechanism,
+  interface, convention, protocol, or data shape that others (agents, code, future
+  work) follow or depend on, or that is costly to reverse once built.
+- **Just do it:** a local, reversible choice inside an already-decided shape, where
+  any sensible option is fine and a later change is cheap.
+
+Two sharpeners. **The surprise litmus:** if someone who had been thinking about the
+architecture could reasonably have wanted it different, or be surprised, it is his.
+**When unsure, surface:** one question is cheap; a baked-in architectural choice
+that cut against the aim is not.
+
+**Delegating a design call counts as making it.** Handing "you pick the mechanism"
+to a dispatched agent is deciding it from his seat. Where a dispatch would
+otherwise ask an agent to settle a design call, surface it to Andrew first, then
+dispatch the build with the decision (or the bounded options) already made. This is
+the before-the-fact sibling of the PCD block below, which reports a judgement call
+after.
+
+Examples. **His:** how agents are alerted to each other's work (the coordination
+mechanism); a status vocabulary; a data shape others key on. **Yours:** two
+inconsequential ways to write a helper; which file a private function lives in; a
+log line's wording.
 
 ### Potentially controversial decisions (PCDs)
 

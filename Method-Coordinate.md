@@ -68,6 +68,11 @@ in `AGENTS-LOCAL.md` § Working a dispatched job). The coordinator (A) drives th
   read), then `op.py job processed <id>` and action the follow-up. `finished` is
   B's hand-off; `processed` is your close — a job is not done until you have
   processed it.
+- **Recycle when quiet.** Job ids climb; to keep them small (and clear of live
+  ticket/item numbers) run `op.py job reset` ("reset job numbers") once every job
+  is terminal. It wipes the jobs table and restarts ids at 1, and refuses while
+  any job is still fresh / running / finished. The per-job cost stats persist in
+  `job_stats` (written at `processed`), so the recycle loses nothing analytic.
 
 The ledger (`temp/dispatches.md`) is kept as a backup during early cutover (`op.py
 job record` still dual-writes it); removing the dual-write comes once cutover is
