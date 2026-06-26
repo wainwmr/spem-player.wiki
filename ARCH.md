@@ -937,8 +937,8 @@ coordinator's index to them, plus the few that are coordinator-specific. See
   prompts issued to agents, H2 blocks with the newest at the bottom, one agent
   per dispatch. Post-cutover the **jobs table** (`jobs_store.py`, § Jobs table (View B)) is the
   dispatch channel; the ledger is kept as a **dual-write backup** during early
-  cutover (`op.py job record` still appends it). The coordinator drill is
-  `method-coordinate.md` § Jobs table -- the consume loop.
+  cutover (`op.py job record` still appends it). The send-side drill is
+  `AGENTS-LOCAL.md` § Dispatching a job.
 
 - **Peer read instruments** — `recover_extract.py` (tail a peer's session),
   `handback.py` (a peer's full last hand-back, uncapped, substrate-backed and
@@ -962,8 +962,7 @@ tooling) and, post-cutover, the **live dispatch channel**: A records a job (whic
 executor's **wake doorbell**; § Background components -> Wake channel), the
 executor pulls it, and both ends drive the lifecycle. Three pieces: the store
 (here), the executor drill (`AGENTS-LOCAL.md` § Working a dispatched job), and
-the coordinator consume loop (`method-coordinate.md` § Jobs table -- the consume
-loop). The ledger is kept as a **dual-write backup** during early cutover
+the send-side drill (`AGENTS-LOCAL.md` § Dispatching a job). The ledger is kept as a **dual-write backup** during early cutover
 (`op.py job record` still appends it); dropping the dual-write follows once the
 cutover has settled.
 
@@ -1048,7 +1047,7 @@ table and restarts ids at 1 (keeping them small and clear of live ticket / item
 numbers). It **refuses while any job is in flight** (`fresh` / `running` /
 `finished`) and leaves `job_stats` untouched, so the recycle loses nothing
 analytic. Run it at a quiet point; there is no deadline. The coordinator-facing
-note is `method-coordinate.md` § Jobs table -- the consume loop.
+note is `AGENTS-LOCAL.md` § Dispatching a job.
 
 ## Search index (View C)
 

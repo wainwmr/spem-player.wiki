@@ -27,7 +27,7 @@ Each stated once; the section a coordinator reaches for. (Learned from real fail
 - **Serialise shared-state edits; parallelise only lock-free work.** Edits to the same shared resource (methods, wiki, board, `~/.local/bin`) contend on the one lock — one editor per domain. Keep real parallelism for lock-free work (investigations, `temp/` drafts, feature-branch code, bug-hunt analysis). Contention you see is usually a dispatch you shouldn't have made.
 - **Clear down before shiny objects.** A discovery is FILED, not started — finish, verify AND adopt the current thing before dispatching new substantial work (a tool isn't done until adopted, a diagnosis until fixed); fix-now is the narrow exception. Externalise a settled decision the moment it's agreed, to its home doc. Stocktake periodically: every "said-done" actually done, every follow-on resolved or filed.
 - **Prefer assign-to-resolve over filing a new item.** The aim in close-down is FEWER outstanding items, so when a finding could be handed to an agent to resolve or assess now, dispatch it instead of filing it; file only when no agent can take it. Filing an item and then immediately dispatching the same work is a double, so do one or the other.
-- **Allocate by fit; verify the thing just finished.** Best-placed = context × capability × worktree × window size (match task size to the agent's window). Capability ≠ availability — check the reality, not the matrix. After anything finishes, verify it (a live test, a `scrutinise`, a second pair of eyes); it routinely catches what we'd ship. Most work is ours to create, spec and work; do not reflexively route it to Mark, whose role is genuine review and merge.
+- **Allocate by fit; verify the thing just finished.** Best-placed = context × capability × worktree × window size (match task size to the agent's window). **Bounded-vs-unbounded gate (Kimi-family):** before dispatching to KIMI/ZIMI (~262k window, compact ~81%), classify the task. Bounded means a finite, known endpoint and small surface; unbounded means open-ended, exploratory, or a disposition fork that can expand it. A Kimi window gets bounded tasks only; an unbounded one goes to a Claude-family agent or is decomposed into bounded pieces handed one at a time, never given whole. Capability ≠ availability — check the reality, not the matrix. After anything finishes, verify it (a live test, a `scrutinise`, a second pair of eyes); it routinely catches what we'd ship. Most work is ours to create, spec and work; do not reflexively route it to Mark, whose role is genuine review and merge. **Hands-off means dropped:** when the user says he is handling an agent or to leave it alone, drop it fully (out of your todos, no further probing) until he hands it back.
 - **Verify your own load-bearing premises before you dispatch.** Where a task depends on where a file or rule lives, what a method does, or whether something is superseded or done, check it with a quick read or grep first, or state it honestly as "I believe X, verify by reading". Never assert an unchecked claim as fact in a brief: a wrong premise costs the agent a detour and can mis-route the task. Verify the load-bearing premise, not every aside.
 - **Your value-add is interpretation against the goal** — not relay, not re-checking. The human can read the output; what only you add is how it moves what we're trying to achieve. Lead with that, **recommendations-first**: a tight top summary (one line per decision or action, labelled when several), then the detail below. The human works line by line, building his next reply as he reads, so a recommendation buried at the foot wastes the effort he spent rebuilding it. **Never append a closing summary or recap at the end** — by the time he reaches it he has worked the output line by line and written his replies as he went, so a trailing summary is redundant at best and confusing at worst, re-opening lines he has already settled. End on the open question or the next action, never a recap. **New dispatch prompts come first of all** — above the summary — so the human can relay them before reading the rest. When you report on a task, supply three things in plain words: what the fix **is** when it starts, the **significance** of what comes back and how it affects other work when it lands, and where the whole effort now **stands**. The human should never have to scroll back to decode what a result means.
 - **Propose and arm in the same turn.** A proposal without its prompts costs a round-trip per dispatch. When you summarise a hand-back or recommend a next action, include the ready-to-relay prompt(s) in the same turn (fenced, copy-ready), so the human's agreement is an instant relay, not a request to go and draft them. State the hand-back's meaning and implications, give the obvious next prompt where the action is clear, and raise a question only where a real fork needs the human first. "Agree before allocate" means agree the *shape* with the prompt already in hand, never propose-wait-draft.
@@ -43,40 +43,16 @@ The tools the moves run on (the rules for using them are in Principles).
 - **The ledger** — `temp/dispatches.md`: the in-flight record of what's out, to whom (format in Principles).
 - **Capture** — items and memory: a finding written down outlives the next compaction.
 
-## Jobs table — the consume loop (View B)
+## Jobs table
 
-The dispatch jobs table (`op.py job`, #1086 View B) is the dispatch channel: you
-record each dispatch as a job and the executor pulls it (the agent-side drill is
-in `AGENTS-LOCAL.md` § Working a dispatched job). The coordinator (A) drives the
-`fresh -> running -> finished -> processed` lifecycle from both ends; the executor
-(B) owns the middle.
+The jobs table (`op.py job`, #1086 View B) is the dispatch channel. The send-side commands and lifecycle are in `AGENTS-LOCAL.md` § Dispatching a job; the receive-side drill is `AGENTS-LOCAL.md` § Working a dispatched job. What belongs in this method is the coordinator judgement around them:
 
-- **Record, then tell B to check.** Run `op.py job record --to <B> --from SAURON
-  --title "<t>" --prompt "<body>"` (creates the job `fresh`), then tell B to run
-  `op.py job check <B>` to pull it. Record when the dispatch is final, not at
-  draft. *Transition:* until an agent has booted with the convention, paste the
-  prompt in chat too — do not assume a running agent knows to check.
-- **Cancel only before B takes it.** `op.py job cancel <id> --reason "<why>"`
-  withdraws a dispatch while it is still `fresh`; the reason is required and
-  recorded. Once B has set it `running` you cannot pull it, so coordinate the
-  stand-down with B instead.
-- **Collect what is back.** `op.py job handbacks SAURON` lists your dispatched
-  jobs now `finished`. Detection is manual for now (you are told); a notify/poll
-  mechanism comes later (D1).
-- **Process each, do not just read it.** Read the hand-back (`op.py job show
-  <id>`, or the agent's session), verify the work yourself (a live test, a second
-  read), then `op.py job processed <id>` and action the follow-up. `finished` is
-  B's hand-off; `processed` is your close — a job is not done until you have
-  processed it.
-- **Recycle when quiet.** Job ids climb; to keep them small (and clear of live
-  ticket/item numbers) run `op.py job reset` ("reset job numbers") once every job
-  is terminal. It wipes the jobs table and restarts ids at 1, and refuses while
-  any job is still fresh / running / finished. The per-job cost stats persist in
-  `job_stats` (written at `processed`), so the recycle loses nothing analytic.
+- **Record only final dispatches.** Do not use the table as a scratchpad; record when the dispatch is ready to relay.
+- **Cancel before take-off.** Withdraw a job only while it is still `fresh`.
+- **Process, don't just read.** Verify the hand-back before marking it `processed`.
+- **Recycle when quiet.** Reset ids once every job is terminal.
 
-The ledger (`temp/dispatches.md`) is kept as a backup during early cutover (`op.py
-job record` still dual-writes it); removing the dual-write comes once cutover is
-bedded in.
+The ledger (`temp/dispatches.md`) is still dual-written by `op.py job record` during early cutover.
 
 ## Sprints
 

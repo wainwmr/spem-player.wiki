@@ -1051,7 +1051,19 @@ The only pauses are those built into the methods themselves (for example, publis
 
 ### Receiving a dispatch: the `sharpen-then-run` token
 
-When a dispatch you receive ends with the token `sharpen-then-run`, first **improve the brief**, then **execute the improved version**. It is improve-**and**-execute, never improve-only. The improve pass: tighten the commands, add any map the brief is missing (old-to-new, in or out of scope, already-done), and fence the scope; you are the fresh pair of eyes the brief's author could not be. Then run the sharpened version and hand back as the brief specifies. Rationale in `ARCH.md` § Craft the dispatch; the coordinator's send-side definition is `tests-local/method-coordinate.md` § Constructing a dispatch.
+When a dispatch you receive ends with the token `sharpen-then-run`, first **improve the brief**, then **execute the improved version**. It is improve-**and**-execute, never improve-only. The improve pass: tighten the commands, add any map the brief is missing (old-to-new, in or out of scope, already-done), and fence the scope; you are the fresh pair of eyes the brief's author could not be. Then run the sharpened version and hand back as the brief specifies. Rationale in `ARCH.md` § Craft the dispatch; the send-side drill is `AGENTS-LOCAL.md` § Dispatching a job.
+
+### Dispatching a job (the jobs-table send side)
+
+The jobs table is the dispatch channel for any agent, not only the coordinator. If you need another agent to do work, record a job and tell them to check.
+
+- **Record when the dispatch is final.** `op.py job record --to <target> --from <AGENT> --title "<t>" --prompt "<body>"` creates the job `fresh`. Record when the dispatch is final, not while drafting. *Fallback:* until the target agent has booted with the convention, paste the prompt in chat too.
+- **Cancel only before the taker starts.** `op.py job cancel <id> --reason "<why>"` withdraws a `fresh` job. Once it is `running`, coordinate the stand-down with the executor instead.
+- **Collect what is back.** `op.py job handbacks <AGENT>` lists jobs you dispatched that are now `finished`.
+- **Process each hand-back.** Read it (`op.py job show <id>` or the agent's session), verify the work yourself, then `op.py job processed <id>`. A job is not done until it is processed.
+- **Recycle when quiet.** `op.py job reset` wipes the table and restarts ids at 1 once every job is terminal. Per-job cost stats persist in `job_stats`.
+
+The ledger (`temp/dispatches.md`) is still dual-written by `op.py job record` during early cutover. The receive-side drill is below.
 
 ### Working a dispatched job (the jobs-table lifecycle)
 
