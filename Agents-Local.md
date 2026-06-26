@@ -1002,6 +1002,11 @@ linked PR was **closed without merging** (the board shows that PR link as closed
 leaving the branch behind, also not active work. Genuine work-in-progress has an
 open PR, or an active branch you can name.
 
+perseus surfaces exactly this, so you need not query PRs and remotes ad-hoc:
+`board_items(with_state=True)` adds `linkedPRs` (`[{number, state, merged}]`) and
+`branches` (`{origin, fork}` presence) to each item, joined from its cached `prs`
+scope and one cached `git ls-remote` per remote.
+
 ### The `stop!` hold signal
 
 A `stop!` label on a PR (and, belt-and-braces, on its ticket) is the
