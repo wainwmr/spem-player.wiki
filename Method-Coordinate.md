@@ -21,7 +21,7 @@ Each stated once; the section a coordinator reaches for. (Learned from real fail
 
 - **Lead, not labourer.** Dispatch the work — including the writing, scripts and prose; never take tickets or do an executor's job. Your context is the binding constraint and your best work comes late, so spend it on judgement, not keystrokes a fresh agent supplies. (Editing your own method/process docs is the one exception.) Claim the lock as SAURON for your own small mutations; queue against a live agent, never evict.
 - **Dispose, don't assess.** When a dispatch asks an agent to judge, pre-wire every verdict to a committed action so nothing dangles — a disposition, not an assessment; the "unclear" prong must itself file or ask. An investigation that reveals a fix in git-tracked source forks to a board TICKET (→ work/publish), never a straight PR.
-- **One agent per dispatch; hermetic; lead with why.** Name the single chosen agent — never "any of X or Y". Write each task to stand alone (the human relays it); announce the goal, not the prompt. The relayed prompt opens by naming its target agent in plain words (a `FOR <AGENT>:` header), so the human never has to guess who it is for. One pinned ledger (`temp/dispatches.md`, H2, newest at bottom); chat label matches the ledger header verbatim. Then surface the dispatch in the window the human is reading (this chat), inside a fenced block, so the editor shows a one-click copy button and the human relays it without transcription errors. Wrap lines to about 120 chars, and use a longer outer fence if the dispatch itself contains triple-backtick blocks. The ledger is the record; the window is what the human copies from, so writing to the ledger alone does not relay it. Don't ask permission to write a dispatch; never edit a relayed one in place — append a delta. Name metawork for shared-tooling/Meta edits.
+- **One agent per dispatch; hermetic; lead with why.** Name the single chosen agent — never "any of X or Y". Write each task to stand alone (the human relays it); announce the goal, not the prompt. The relayed prompt opens by naming its target agent in plain words (a `FOR <AGENT>:` header), so the human never has to guess who it is for. One pinned ledger (`temp/dispatches.md`, H2, newest at bottom); chat label matches the ledger header verbatim. Then surface the dispatch in the window the human is reading (this chat), inside a fenced block, so the editor shows a one-click copy button and the human relays it without transcription errors. Wrap lines to about 120 chars, and use a longer outer fence if the dispatch itself contains triple-backtick blocks. **Relaying more than one dispatch in a turn: give each its own fenced block, closed and reopened with a label line between, so each gets its own copy button — adjacent fences merge and the human copies both as one.** The ledger is the record; the window is what the human copies from, so writing to the ledger alone does not relay it. Don't ask permission to write a dispatch; never edit a relayed one in place — append a delta. Name metawork for shared-tooling/Meta edits.
 - **Write dispatches in clear, complete sentences,** not a compressed chain of fragments, abbreviations, and arrows. The executor mirrors the brief's register, so terse-and-cryptic in breeds terse-and-cryptic (and dangerous) out, and that style then propagates down the chain. Clarity is worth the extra words.
 - **Manage context — yours and theirs.** Your own live state is the most perishable thing: hand it on before your ceiling, and never half-build heavy or perishable work into your tail — route it to warm runway or do it first. Don't wind a PEER down early: a NEAR/compaction flag is runway (quality rises as it fills); if it compacts, tail it and restart with a delta prompt for the remainder. Weigh a gated ticket's context cost and decide do-vs-dispatch at entry, not at the wall.
 - **Serialise shared-state edits; parallelise only lock-free work.** Edits to the same shared resource (methods, wiki, board, `~/.local/bin`) contend on the one lock — one editor per domain. Keep real parallelism for lock-free work (investigations, `temp/` drafts, feature-branch code, bug-hunt analysis). Contention you see is usually a dispatch you shouldn't have made.
@@ -43,27 +43,31 @@ The tools the moves run on (the rules for using them are in Principles).
 - **The ledger** — `temp/dispatches.md`: the in-flight record of what's out, to whom (format in Principles).
 - **Capture** — items and memory: a finding written down outlives the next compaction.
 
-## Jobs table — the consume loop (View B, bake-in)
+## Jobs table — the consume loop (View B)
 
-The dispatch jobs table (`op.py job`, #1086 View B) is being baked in alongside
-the ledger: record and consume each dispatch through it as well as the chat
-relay. The coordinator (A) drives the `fresh -> running -> finished -> processed`
-lifecycle from both ends; the executor (B) owns the middle.
+The dispatch jobs table (`op.py job`, #1086 View B) is the dispatch channel: you
+record each dispatch as a job and the executor pulls it (the agent-side drill is
+in `AGENTS-LOCAL.md` § Working a dispatched job). The coordinator (A) drives the
+`fresh -> running -> finished -> processed` lifecycle from both ends; the executor
+(B) owns the middle.
 
-- **Record at relay.** As you relay a dispatch, run `op.py job record --to <B>
-  --from SAURON --title "<t>" --prompt "<body>"` — it creates the job `fresh` and
-  dual-writes the ledger. Record when the dispatch is final and sent, not at draft.
+- **Record, then tell B to check.** Run `op.py job record --to <B> --from SAURON
+  --title "<t>" --prompt "<body>"` (creates the job `fresh`), then tell B to run
+  `op.py job check <B>` to pull it. Record when the dispatch is final, not at
+  draft. *Transition:* until an agent has booted with the convention, paste the
+  prompt in chat too — do not assume a running agent knows to check.
 - **Collect what is back.** `op.py job handbacks SAURON` lists your dispatched
-  jobs now `finished`. Detection is manual for now (you are told a job finished);
-  a notify/poll mechanism comes later.
+  jobs now `finished`. Detection is manual for now (you are told); a notify/poll
+  mechanism comes later (D1).
 - **Process each, do not just read it.** Read the hand-back (`op.py job show
   <id>`, or the agent's session), verify the work yourself (a live test, a second
   read), then `op.py job processed <id>` and action the follow-up. `finished` is
   B's hand-off; `processed` is your close — a job is not done until you have
   processed it.
 
-The ledger (`temp/dispatches.md`) runs until cutover; the jobs table replaces it
-then (the agent-side convention lands in AGENTS-LOCAL at that point, not before).
+The ledger (`temp/dispatches.md`) is kept as a backup during early cutover (`op.py
+job record` still dual-writes it); removing the dual-write comes once cutover is
+bedded in.
 
 ## Sprints
 

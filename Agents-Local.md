@@ -1024,6 +1024,18 @@ The only pauses are those built into the methods themselves (for example, publis
 
 When a dispatch you receive ends with the token `sharpen-then-run`, first **improve the brief**, then **execute the improved version**. It is improve-**and**-execute, never improve-only. The improve pass: tighten the commands, add any map the brief is missing (old-to-new, in or out of scope, already-done), and fence the scope; you are the fresh pair of eyes the brief's author could not be. Then run the sharpened version and hand back as the brief specifies. Rationale in `ARCH.md` § Craft the dispatch; the coordinator's send-side definition is `tests-local/method-coordinate.md` § Constructing a dispatch.
 
+### Working a dispatched job (the jobs-table lifecycle)
+
+When you are handed a **job** (a jobs-table id; `op.py job`), you are the executor (**B**) and you drive its lifecycle — never leave a job you are working on `fresh`:
+
+- **Take it.** `op.py job check <you>` shows the oldest fresh job addressed to you; run `op.py job running <id>` before you start (it stamps your context %).
+- **Run it.** The dispatch body is the work — run whatever method it calls for (`work`, `metawork`, and so on), honouring `sharpen-then-run`.
+- **Hand back.** `op.py job finished <id> --response "<handback>"` on completion. A job that *ran* goes `finished` even if it produced errors.
+- **Or decline.** `op.py job reject <id>` (you will not take it — give a reason; fresh only) or `op.py job fail <id>` (you could not run it at all).
+- **Stay in lane.** You write only `running` / `finished` / `rejected` / `failed`; `fresh` / `cancelled` / `processed` are the dispatcher's (**A**, who reads `op.py job handbacks <A>` and sets `processed`). A `finished` job awaiting `processed` is the expected resting state, not a stall.
+
+Lock-free; no workspace lock (`ARCH.md` § Jobs table (View B), D5). The jobs table is the dispatch channel: A records a `fresh` job addressed to you and tells you to check. **Detection stays manual** for now, so run `op.py job check <you>` at boot or when idle rather than waiting for a notification. The full lifecycle, the A/B owner split, and the stats fields live on Item [#1086](https://github.com/wainwright1000/spem-tools/issues/1086) and `ARCH.md` § Jobs table (View B); this entry is just the executor's drill.
+
 ### Evaluating Mark's Feedback
 
 Mark's review comments and `CHANGES_REQUESTED` decisions are hypotheses to

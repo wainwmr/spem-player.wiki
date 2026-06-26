@@ -935,10 +935,10 @@ coordinator's index to them, plus the few that are coordinator-specific. See
 
 - **Dispatch ledger** — `temp/dispatches.md`: the per-session log of hermetic
   prompts issued to agents, H2 blocks with the newest at the bottom, one agent
-  per dispatch. The coordinator writes a dispatch and relays it; the human
-  copies it to the chosen agent. Its durable successor, the jobs table
-  (`jobs_store.py`, a SQLite store), is being baked in alongside it -- see
-  § Jobs table (View B).
+  per dispatch. Post-cutover the **jobs table** (`jobs_store.py`, § Jobs table (View B)) is the
+  dispatch channel; the ledger is kept as a **dual-write backup** during early
+  cutover (`op.py job record` still appends it). The coordinator drill is
+  `method-coordinate.md` § Jobs table -- the consume loop.
 
 - **Peer read instruments** — `recover_extract.py` (tail a peer's session),
   `handback.py` (a peer's full last hand-back, uncapped, substrate-backed and
@@ -958,8 +958,13 @@ coordinator's index to them, plus the few that are coordinator-specific. See
 The coordinator's dispatch/handback queue as a SQLite store: `jobs_store.py`
 (`~/.local/bin/`), View B of the #1086 substrate and #444's queue given a store.
 It is the durable successor to the `temp/dispatches.md` ledger (§ Coordinator
-tooling). It is built and baked in **alongside** the live ledger; the cutover
-(migrating the ledger and wiring `method-coordinate`) is a later, separate step.
+tooling) and, post-cutover, the **live dispatch channel**: A records a job, the
+executor pulls it, and both ends drive the lifecycle. Three pieces: the store
+(here), the executor drill (`AGENTS-LOCAL.md` § Working a dispatched job), and
+the coordinator consume loop (`method-coordinate.md` § Jobs table -- the consume
+loop). The ledger is kept as a **dual-write backup** during early cutover
+(`op.py job record` still appends it); dropping the dual-write follows once the
+cutover has settled.
 
 ### Storage split: source of truth, not a cache
 
@@ -982,25 +987,43 @@ Mechanism). The model is **per-row ownership**:
 - the **coordinator reads** (lists statuses).
 
 Different rows never contend. A genuine same-row clash is settled by an **atomic
-guarded write**: `UPDATE jobs SET status=? ... WHERE id=? AND status=?`. SQLite
+guarded write**: `UPDATE jobs SET status=? ... WHERE id=? AND status IN (...)` (the target's allowed prior states). SQLite
 serialises writers, so exactly one wins (one row changed) and the loser matches
 zero rows and learns it lost -- no lock, no lost update. The DB runs **WAL +
 `busy_timeout`** so concurrent owner-writes queue rather than error.
+
+### Lifecycle (A and B own the transitions)
+
+Normal path `fresh -> running -> finished -> processed`, with abnormal terminals
+`cancelled` / `rejected` / `failed`. Two owners: the dispatcher **A** writes
+`fresh` (on create), `cancelled` (from `fresh` only) and `processed` (the close,
+from `finished`); the executor **B** writes `running` (from `fresh`), `finished`
+(from `running`), `rejected` (from `fresh`) and `failed` (could-not-run, from
+`fresh` or `running`). Each target status's allowed prior state(s) are the single
+source of the guard (`_ALLOWED_PRIOR` in `jobs_store.py`), so a move wins only
+from a legitimate prior and a terminal row is immutable. `finished` is B's
+hand-off; `processed` is A's close -- a job awaiting `processed` is at rest, not
+stalled. The states are canonical in #1086 (comment 4804881847 + addendum); the
+executor drill is `AGENTS-LOCAL.md` § Working a dispatched job.
 
 ### Shape
 
 - `jobs` -- the **immutable head** (`from_agent`, `to_agent`, `label`, `title`,
   `prompt` verbatim, origin `(session, lineno)`, `created`) plus the mutable,
-  atomic-guarded `status` and the owner-filled `started` / `ended` / `response` /
-  `ctx_before` / `ctx_after`. `id` is the monotonic sequence (newest-last).
+  atomic-guarded `status` and the owner-filled `started` / `finished_at` /
+  `processed_at` / `response` / `ctx_before` / `ctx_after`. `id` is the monotonic
+  sequence (newest-last).
 - `job_events` -- the **append-delta history**: every status change and hand-back
   appended (`job_id`, monotonic `seq`, `ts`, `kind`, `payload`), never edited in
   place. The head is immutable; change is recorded by appending.
 
-The API is CRUD plus atomic status: `create` / `get` / `list` / `update_status`
-(the guarded transition) / `handback` / `check`. `ctx_before` / `ctx_after` and
-the dispatch-relay wiring are stubbed this phase; context is read through
-`context.py`'s probe at cutover, never re-derived here.
+The `op.py job` CLI is the surface: A runs `record` / `handbacks` (its `finished`
+jobs) / `processed` / `cancel`; B runs `check` (its oldest `fresh`) / `running` /
+`finished --response` / `reject` / `fail`; plus `show` / `list`. (`jobs_store.py`
+is the library underneath: `create` / `update_status` / `handback` / `get` /
+`list` / `check`.) `ctx_before` / `ctx_after` are now live, not stubbed -- B's
+context as the **UI-visible percentage** (e.g. 71.5, from `context.py`'s
+`percent`), captured at `running` and `finished`, not tokens.
 
 ## Search index (View C)
 
