@@ -32,7 +32,7 @@ re-run it.
 
 ### 8. Push to origin and open the PR
 
-#### 8a. Push to origin
+### 8a. Push to origin
 
 ```console
 python ~/.local/bin/lock.py claim <AGENT> <branch> --method publish-merge --step "8a Push to origin"
@@ -50,7 +50,7 @@ Checkpoint the completed push (re-init entry — 8a is this method's first step)
 python ~/.local/bin/lock.py update <AGENT> --method publish-merge --step "8a Push to origin"
 ```
 
-#### 8b. Open or update the PR
+### 8b. Open or update the PR
 
 Work mode: `gh pr create`, source `wainwmr/spem-player:<branch>`, target
 `main`. The body includes `Fixes #NNN`, so the PR links to the board item and

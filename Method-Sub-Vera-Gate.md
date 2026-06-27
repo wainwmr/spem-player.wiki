@@ -420,7 +420,7 @@ python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "3
 
 For each finding being addressed:
 
-#### 5a. Red
+### 5a. Red
 
 ```console
 git checkout <branch>
@@ -432,7 +432,7 @@ Write a failing test that catches the defect.
 python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "4 Evaluate findings" --to-step "5a Red"
 ```
 
-#### 5b. Green
+### 5b. Green
 
 Write the minimal fix and run the full test suite for regressions.
 
@@ -440,7 +440,7 @@ Write the minimal fix and run the full test suite for regressions.
 python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "5a Red" --to-step "5b Green"
 ```
 
-#### 5c. Commit fix
+### 5c. Commit fix
 
 Commit the fix:
 
@@ -455,7 +455,7 @@ Checkpoint:
 python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "5b Green" --to-step "5c Commit fix"
 ```
 
-#### 5d. Update synthesis
+### 5d. Update synthesis
 
 Set the finding's Resolution to `addressed (commit <hash>)` in
 `VERA-NNN.md`.

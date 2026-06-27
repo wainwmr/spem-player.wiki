@@ -230,7 +230,7 @@ If a sub-step's tests fail, treat the failure as a new TDD cycle (back to step 9
 with the regression test as the new red) and do **not** checkpoint the failed
 sub-step — re-running an unrecorded step is always allowed.
 
-#### 10a. Tight-loop test
+### 10a. Tight-loop test
 
 ```console
 pnpm --filter @spem/pwa exec vitest run <test-file-relative-to-packages/pwa>
@@ -246,7 +246,7 @@ loop is the point. Checkpoint only once the affected tests pass:
 python ~/.local/bin/lock.py update <AGENT> --method work --from-step "9 Write fix" --to-step "10a Tight test"
 ```
 
-#### 10a.5 Fold-review (RR-fold Pass 2)
+### 10a.5 Fold-review (RR-fold Pass 2)
 
 With the ticket's own tests green, review the **actual diff** (`git diff origin/main...HEAD` plus any uncommitted change) for RR-fold opportunities — adjacency is only now judgeable against real hunks, which often go wider than `specify` anticipated. For each open tech-debt (Refactor) item in the refactor report(s) of the changed files, apply the **fold rule** (`method-specify` step 7); here the enclosing unit is the actual diff hunks plus the function/block they sit in. Fold the adjacent ones; leave the rest.
 
@@ -256,7 +256,7 @@ Each fold is RGR'd on the fast 10a loop and committed at **step 12** as its own 
 python ~/.local/bin/lock.py update <AGENT> --method work --from-step "10a Tight test" --to-step "10a.5 Fold-review"
 ```
 
-#### 10b. Full unit tests
+### 10b. Full unit tests
 
 ```console
 pnpm test:unit
@@ -268,7 +268,7 @@ Catches unit-test regressions outside the affected file. Fast (~10–30s).
 python ~/.local/bin/lock.py update <AGENT> --method work --from-step "10a.5 Fold-review" --to-step "10b Full unit"
 ```
 
-#### 10c. Full CI gate
+### 10c. Full CI gate
 
 ```console
 pnpm run ci

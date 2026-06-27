@@ -130,7 +130,7 @@ transition if your recorded step is not that one, catching a missed sub-step.
 All lockless — the work here is local to your worktree. See AGENTS-LOCAL §
 Workspace coordination for the full contract.
 
-#### 6a. Implement (test-first)
+### 6a. Implement (test-first)
 
 Make the minimal changes the valid feedback requires. Test-first: a new
 test Mark wants is written failing first; a test he wants rewritten is
@@ -148,7 +148,7 @@ decide. Local-only findings go through `fixnow`
 python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "5 Prepare branch" --to-step "6a Implement"
 ```
 
-#### 6b. Tight-loop test
+### 6b. Tight-loop test
 
 ```console
 pnpm --filter @spem/pwa exec vitest run <changed-file relative to packages/pwa>
@@ -160,7 +160,7 @@ Iterate on the affected test file(s) until green.
 python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "6a Implement" --to-step "6b Tight test"
 ```
 
-#### 6c. Full CI gate
+### 6c. Full CI gate
 
 ```console
 pnpm run ci
@@ -186,7 +186,7 @@ intermediate fast-feedback step less valuable, and `pnpm run ci` runs
 python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "6b Tight test" --to-step "6c Full CI"
 ```
 
-#### 6d. Review repo docs
+### 6d. Review repo docs
 
 Run `tests-local/method-sub-doc-review.md` in **update** mode: for each
 `doc/*.md` the rework's changes map to (per `AGENTS-LOCAL.md` § Repo-doc
@@ -198,7 +198,7 @@ the edits uncommitted — 6e commits them with the code. If nothing maps, record
 python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "6c Full CI" --to-step "6d Review repo docs"
 ```
 
-#### 6e. Commit + repoint to detached origin/main
+### 6e. Commit + repoint to detached origin/main
 
 New commits on top — do not amend pushed commits. One commit per
 coherent thought; a `fix:` or `refactor:` prefix, imperative mood. Each push
