@@ -809,7 +809,10 @@ Both methods are built on two shared scripts:
   `fdfa1ced…`, spem-zimi → `4369bb45…`); `session_parse.py` computes the
   mapping, which is what lets `--agent KIMI` / `--agent ZIMI` resolve to
   distinct sessions; names are matched case-insensitively so `--agent kimi`
-  is the KIMI identity, not a format-wide most-recent fallback.
+  is the KIMI identity, not a format-wide most-recent fallback. The headless
+  `kimi acp` worker and the VS Code panel both write under this one hash dir, so
+  resolution prefers the worker's live `.session` marker over mtime to tell them
+  apart (`wake_marker.py`; see Background components -> Wake channel, #1102).
 
 - Copilot: `%APPDATA%\Code\User\workspaceStorage\<workspace-hash>\` holds four
   Copilot directories, not one:
@@ -2477,6 +2480,23 @@ a producer rings, a consumer's always-on Monitor wakes it to check its sources.
   `kimi acp` launcher. The executor drill (`AGENTS-LOCAL.md` § Working a dispatched
   job) carries the same, with a manual `op.py job check` fallback.
 
+- **Kimi worker control (#1102).** The headless `kimi acp` worker is a separate
+  process from the VS Code panel sharing one session hash dir. The adapter
+  publishes its session uuid to a marker (`<AGENT>.session`, beside the doorbell;
+  stale when its `.pid` is dead); session resolution prefers the live marker so
+  `context.py`/Matt track the worker, not the panel, across restarts
+  (`wake_marker.py`; see Session file locations). Two refresh levers: **soft** --
+  `op.py job refresh <AGENT>` (or launcher `refresh`) queues a `/compact` the live
+  adapter injects on its next wake (recover runway in place, same uuid; bounded,
+  it drifts back toward the ~40% boot floor); **hard** -- launcher `restart`
+  (fresh session/uuid, a true reset; boots itself, A1). Delivery is
+  **turn-synchronous**: the adapter blocks on each prompt's RESULT before
+  delivering the next wake, so a wake never lands mid-turn (bumps coalesce and
+  deliver when the worker is idle); a worker silent past the inactivity backstop
+  (default 30 min, reset on any ACP output) is treated as hung -> loud log +
+  reconnect. The soft control rides the jobs substrate (a refresh flag the
+  adapter consumes on wake), not a bespoke channel. Built + reviewed (VERA + KIMI).
+
 - **Off / lifecycle:** an unarmed consumer falls back to the manual check; the
   doorbell is durable but inert, so a ring with no live watcher is a no-op the
   next check absorbs. Out of scope so far: Argus / Telegram as producers, the
@@ -2543,6 +2563,18 @@ pause, and the "flag on but no Monitor" split-state cannot occur).
   re-arms the always-on Monitor UNCONDITIONALLY (running a catch-up rebase+sweep if
   the flag is on) on every boot (#562), so no manual re-arming is needed. The
   heartbeat lets "flag on but heartbeat stale" be spotted as a dropped wake.
+
+### Spine-on-close GitHub Action (`reset-spine-on-close.yml`, #674)
+
+- **What:** a repo-side GitHub Action triggered on `issues: closed` that paints the
+  terminal `.WSx` spine at close time -- `COMPLETED -> .WS4`, any other close reason
+  `-> .WS9`. The first repo-side (GitHub-hosted) automation of the spine, distinct
+  from the agent-side `ws set` and complementing the retroactive `ws audit
+  --fix-computed`: it closes the terminal transition at the moment of close rather
+  than leaving it to drift until the next audit runs.
+
+- **On / off:** lives in `.github/workflows/reset-spine-on-close.yml`; disable by
+  removing or disabling the workflow. No local state; see `doc/CI.md` for the entry.
 
 ## Maintaining this document
 

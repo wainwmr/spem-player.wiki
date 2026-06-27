@@ -531,6 +531,26 @@ job for runway-cost calibration and survives the reset. The executor drill is
 
 - **Tests**: `~/.local/bin/test_jobs_store.py`, `scripts/test/test_dispatch_jobs.py`.
 
+#### `~/.local/bin/wake_marker.py` and the kimi-worker control verbs
+
+The shared wake-marker convention (#1102): the `kimi acp` adapter publishes its
+live ACP session uuid to `~/.local/share/agents/wake/<AGENT>.session`;
+`session_parse` reads it so context resolution tracks the headless worker, not
+the VS Code panel (they share one session hash dir). A marker whose paired
+`.pid` is dead is stale and ignored. Refresh or restart a worker:
+
+- `op.py job refresh <AGENT>` (or `kimi_wake_launcher.py refresh --agents X`):
+  **soft** -- queue a `/compact` the live adapter injects on its next wake;
+  recovers runway in place (same session), bounded (drifts back toward the ~40%
+  boot floor).
+- `kimi_wake_launcher.py restart --agents X`: **hard** -- stop and respawn a
+  fresh session (new uuid; auto-boots). The real full-runway reset.
+- Wake delivery is turn-synchronous (a wake never lands mid-turn), with an
+  inactivity backstop that self-heals a silent-but-alive worker via reconnect;
+  the model is in `ARCH.md` Background components -> Wake channel.
+
+- **Tests**: `~/.local/bin/test_wake_marker.py`.
+
 ## Local Testing
 
 ### Probe templates
@@ -954,6 +974,10 @@ them):
 
 - **Spine** — exactly one `.WSx` (`.WS0`/`.WS1`/`.WS2`/`.WS3`/`.WS4`/`.WS9`), a
   *computed* projection of ground truth (column / branch / open PR / close-reason).
+  The terminal spine (`.WS4` on a `COMPLETED` close, else `.WS9`) is now painted at
+  close time by the `reset-spine-on-close` GitHub Action (#674), so a terminal close
+  no longer drifts until an `ws audit --fix-computed` catches it; non-terminal
+  transitions stay agent-painted and audit-corrected.
 
 - **Trust** — two *decided* enums: Vera (`vera...`/`vera skip`/`vera done`) and UI
   (`UI...`/`UI done`/`UI skip`), both set at `specify`.

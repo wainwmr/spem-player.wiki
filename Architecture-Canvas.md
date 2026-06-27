@@ -77,8 +77,6 @@ During playback, a vertical line advances across the canvas at the current bar p
 
 **Narrow viewport handling (was [#204](https://github.com/wainwmr/spem-player/issues/204), fixed in PR #526):** `#getMousePos`/`#getTouchPos` scale the canvas padding into CSS pixels (`cssPadding = canvasPadding * rect.width / canvas.width`) before mapping, so bar indices stay correct at narrow viewport widths.
 
-**Short viewport handling (the Y-twin of #204, [#650](https://github.com/wainwmr/spem-player/issues/650), merged dd3c6c7):** `#getMousePos` and `#getTouchPos` now share a single `#projectToPosition` helper that scales padding into CSS pixels on **both** axes (`cssPaddingX` and `cssPaddingY`), so the choir/part row mapping stays consistent at short viewport heights, not just narrow widths. A degenerate zero-area canvas (collapsed `getBoundingClientRect`) returns the origin rather than `NaN`.
-
 ### Wheel events
 
 Wheel events scroll the score horizontally. The canvas listens for `wheel` events and dispatches `music-canvas-scroll` to `packages/pwa/index.ts`, which updates the bar position.
