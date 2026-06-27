@@ -1,0 +1,71 @@
+```text
+pinch <Item #NNN>
+```
+
+Before-the-fact coordination handshake for **self-selected list work**.
+Use it when you see a Workbench item you believe is ready and design-free
+and want to start it. Ask SAURON first; wait for a real yes or no.
+
+This protects SAURON's allocator role and gives a cheap refusal point before
+you spend effort.
+
+## When it applies
+
+- **Self-selected list work only.** You pick an item you read as ready and
+design-free.
+- **Does NOT apply to** Andrew-directed work or to work SAURON already
+dispatched. Those proceed as today.
+
+## The handshake
+
+### Step 1: Record the intent job
+
+Record a job to SAURON with a yes/no question and your reasoning:
+
+```console
+python scripts/op.py job record --to SAURON --from <AGENT> --title "Pinch: Item #NNN" --prompt "I intend to do Item #NNN. I read it as ready and free of design decisions: <one-line reasoning>. Okay to proceed?"
+```
+
+The question must be answerable with a bare yes or no. Do **not** bundle an
+alternative ("ok, or shall I do X instead?") — that is the OR-trap; a "yes"
+cannot resolve it.
+
+### Step 2: Wait for SAURON's reply
+
+SAURON replies via the job lifecycle. Read the returned job:
+
+```console
+python scripts/op.py job check <AGENT>
+python scripts/op.py job show <id>
+```
+
+## Outcomes
+
+- **Yes** — proceed. Mark the work running, do it, hand back.
+- **No** — do **not** proceed. Record SAURON's reason and route the item as
+SAURON directs.
+- **No reply** — do **not** proceed. **Hold and surface the non-response to
+Andrew.** A silent coordinator pauses the bench; it does not license you to
+freelance. There is **no timeout-proceed**.
+
+## Example
+
+Good prompt:
+
+```text
+I intend to do Item #1113 (off-the-shelf vs bespoke probe). I read it as ready and free of design decisions: the probe is scoped to scripts/ only and the acceptance criteria are listed. Okay to proceed?
+```
+
+Bad prompt (OR-trap):
+
+```text
+I intend to do Item #1113, or should I finish Item #1112 first?
+```
+
+## Relation to other methods
+
+- `method-coordinate` — SAURON's allocation role. `pinch` defers to it.
+- `method-stack` — if you are mid-task, `stack push` the current frame before
+  you `pinch` a new item.
+- `AGENTS-LOCAL.md` § "Design calls are the user's: surface, don't bank or
+  delegate" — the agent asserts no design call; SAURON is the catch-point.

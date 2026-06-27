@@ -1969,6 +1969,14 @@ model is the inverse of `work`'s: read and draft lock-free, then write via
 move). See `tests-local/method-metawork.md`.
 
 ```text
+pinch <Item #NNN>
+```
+
+Before-the-fact coordination handshake. When you self-select a list item you
+read as ready and design-free, ask SAURON for permission before starting.
+Yes proceeds; no or no-reply halts. See `tests-local/method-pinch.md`.
+
+```text
 pause work
 ```
 
@@ -2334,6 +2342,7 @@ The methods standardise common activities. Match the activity, not the wording:
 - About to specify a ticket → `specify`
 - About to edit tracked source or create a branch → `work`
 - About to implement a Meta item or edit shared local tooling (`scripts/`, method files, `AGENTS-LOCAL`, `ARCH`) → `metawork`
+- About to self-select a list item to work → `pinch`
 - About to open or update a PR → `publish`
 - About to take a PR out of Review (cancel it for rework or to clear the queue) → `cancel-pr`
 
