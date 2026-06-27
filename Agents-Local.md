@@ -522,8 +522,8 @@ the UI before reaching for this. Spem-friendly Python port of the retired
 
 The dispatch jobs table (#1086 View B): a lock-free SQLite queue at
 `~/.local/share/agents/jobs.db`. `jobs_store.py` is the store; `dispatch_jobs.py`
-is the `op.py job` surface (record / check / running / returned / reject / cancel
-/ processed / handbacks / reset). Jobs are a **transient** dispatch medium (ids
+is the `op.py job` surface (record / check / claim / running / returned / reject /
+cancel / processed / handbacks / reset). Jobs are a **transient** dispatch medium (ids
 recycle via `op.py job reset`); a durable `job_stats` row is written per processed
 job for runway-cost calibration and survives the reset. The executor drill is
 § Working a dispatched job; the coordinator loop is `method-coordinate.md`
@@ -1076,7 +1076,7 @@ The ledger (`temp/dispatches.md`) is still dual-written by `op.py job record` du
 
 When you are handed a **job** (a jobs-table id; `op.py job`), you are the executor (**B**) and you drive its lifecycle — never leave a job you are working on `fresh`:
 
-- **Take it.** `op.py job check <you>` shows the oldest fresh job addressed to you; run `op.py job running <id>` before you start (it stamps your context % and session position).
+- **Take it.** `op.py job claim <you>` atomically takes the oldest fresh job addressed to you and marks it `running` in one guarded step (preferred). The older two-step form still works: `op.py job check <you>` shows the oldest fresh job, then `op.py job running <id>` before you start (it stamps your context % and session position).
 - **Run it.** The dispatch body is the work — run whatever method it calls for (`work`, `metawork`, and so on), honouring `sharpen-then-run`.
 - **Hand back.** `op.py job returned <id> --response "<handback>"` on completion (`op.py job finished` remains as a deprecated alias). A job that *ran* goes `returned` even if it produced errors.
 - **Or decline.** `op.py job reject <id> --reason "<why>"` (you will not take it; the reason is required, fresh only) or `op.py job fail <id>` (you could not run it at all).
@@ -2457,10 +2457,13 @@ Scripts in `~/.local/bin/` are shared across projects.
 
 #### Reading another agent's thinking from wire.jsonl
 
-`recover_extract.py` and `session_parse.py` cover spoken output and tool
-calls but do NOT surface `ContentPart` entries of type `think` — the
-private reasoning bubbles. To inspect those, parse `wire.jsonl` directly
-in Python.
+The canonical reader is `recover_extract.py --thinking` (Item #1095): it
+surfaces `think` entries for every format (Kimi `payload.think`, Claude
+`thinking` content-blocks, Copilot rich-`chatSessions` `thinking` parts),
+honouring `--agent` / `--session` and a last-N window like `--responses`.
+`session_parse.py` does not surface `think`; to inspect the raw bubbles ad
+hoc, or to understand the underlying shape, parse `wire.jsonl` directly in
+Python.
 
 **Field-name pitfall.** A `ContentPart` with `payload.type == 'think'`
 stores its text in `payload.think`, NOT `payload.text`. (`payload.text`

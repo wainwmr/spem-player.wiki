@@ -764,8 +764,9 @@ Both methods are built on two shared scripts:
 
 - `~/.local/bin/session_parse.py` — lower-level library used by
   `recover_extract.py` and directly by method files when fine-grained access
-  is needed. Handles format detection, compaction marker extraction, prompt
-  extraction, and tool call pairing for Claude Code, Kimi, and Copilot.
+  is needed. Handles format detection, prompt extraction, and session/identity
+  resolution for Claude Code, Kimi, and Copilot; compaction-marker detection
+  and tool-call pairing now live in the substrate store and drivers.
 
 ### Session file locations
 
