@@ -278,6 +278,36 @@ one-off. Never oppify `git` (the escape valve).
 
 **Wrapper fidelity.** An `op.py` subcommand that wraps a script which also has its own CLI must delegate to that script's canonical entry (call its `main`, or subprocess it), never re-assemble the script's internals; otherwise the wrapper and the direct CLI silently drift. The `bughunt validate` wrapper missed `arch_groups` that way (#432) and is now pinned by a wrapper-vs-direct contract test. Sweep 2026-06-13 found it the only offender: `perseus` and `apply_shared` have no CLI (op.py is the sole interface), `rerank` is subprocessed, and `boot_data` calls its own `main`, so no class remains. (`sub-issue-link`, added 2026-06-23, reuses the shared `ticket_helper.link_sub_issue` primitive rather than duplicating a CLI, so it composes batch and idempotency on top with no direct CLI to drift from.)
 
+### Capabilities live behind a Driver Contract
+
+A capability that must work across agent formats (Claude, Kimi, Copilot) is built
+as **one Agent-Agnostic Surface** backed by **one Driver per format**, each
+conforming to a shared **Driver Contract** (a Protocol) that a **Conformance
+Test** enforces. This is ports and adapters: the agent-agnostic call is the
+*port*, each per-format Driver is an *adapter*, the Conformance Test is the
+enforced boundary. Consumers call the Surface and never branch on format; all
+format knowledge lives in the Drivers. The **Substrate** (#1086) is the first
+instance, the session-log data layer, and the model generalises: applying it to a
+new capability is **contracting** that capability (session-log reading is
+contracted, #44; wake is next, #1110).
+
+Its purpose is not elegance, it is **erosion resistance**. A rebooting agent has
+lost the thread of the design and, under pressure, reaches for the local patch: an
+`if fmt == "copilot"` branch in a consumer, a second parallel reader, a per-format
+special case. Each is individually defensible and collectively fatal, the clean
+module silting up into format-branching kludges that no one owns. The Contract is
+the guard rail. A new format is a new Driver the Conformance Test refuses until it
+satisfies the Surface; a consumer that branches on format is visibly reaching
+around the Surface instead of through it. The Test makes erosion fail loudly rather
+than accrete silently.
+
+The reflex for an agent at the keyboard: **when you are about to add a per-format
+branch outside a Driver, stop** and extend the adapter or the Contract instead.
+That reflex is the principle; the Capitalised vocabulary (the Substrate, a Driver,
+the Driver Contract, the Conformance Test, the Agent-Agnostic Surface) exists so a
+cold-booted agent can name the parts and find where format knowledge is meant to
+live, rather than re-deriving a fuzzier answer under pressure.
+
 ### Context is the scarce resource
 
 An agent full of *relevant* context is at its most capable; an agent near its
