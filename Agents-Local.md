@@ -1977,6 +1977,16 @@ read as ready and design-free, ask SAURON for permission before starting.
 Yes proceeds; no or no-reply halts. See `tests-local/method-pinch.md`.
 
 ```text
+update
+```
+
+After-the-fact, non-blocking coordination report. When you complete work
+that bypassed SAURON's allocation (Andrew-directed, or emergent / fix-now)
+but bears on what he is coordinating, push a done-report with
+`op.py job update`. Fire-and-forget; SAURON processes it asynchronously. The
+after-the-fact sibling of `pinch`. See `tests-local/method-update.md`.
+
+```text
 pause work
 ```
 
@@ -2343,6 +2353,7 @@ The methods standardise common activities. Match the activity, not the wording:
 - About to edit tracked source or create a branch → `work`
 - About to implement a Meta item or edit shared local tooling (`scripts/`, method files, `AGENTS-LOCAL`, `ARCH`) → `metawork`
 - About to self-select a list item to work → `pinch`
+- About to report completed off-allocation work that bears on SAURON's coordination → `update`
 - About to open or update a PR → `publish`
 - About to take a PR out of Review (cancel it for rework or to clear the queue) → `cancel-pr`
 
