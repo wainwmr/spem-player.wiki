@@ -1005,14 +1005,14 @@ zero rows and learns it lost -- no lock, no lost update. The DB runs **WAL +
 
 ### Lifecycle (A and B own the transitions)
 
-Normal path `fresh -> running -> finished -> processed`, with abnormal terminals
+Normal path `fresh -> running -> returned -> processed`, with abnormal terminals
 `cancelled` / `rejected` / `failed`. Two owners: the dispatcher **A** writes
 `fresh` (on create), `cancelled` (from `fresh`, or `running` via `--force` for orphaned-job recovery) and `processed` (the close,
-from `finished`); the executor **B** writes `running` (from `fresh`), `finished`
+from `returned`); the executor **B** writes `running` (from `fresh`), `returned`
 (from `running`), `rejected` (from `fresh`) and `failed` (could-not-run, from
 `fresh` or `running`). Each target status's allowed prior state(s) are the single
 source of the guard (`_ALLOWED_PRIOR` in `jobs_store.py`), so a move wins only
-from a legitimate prior and a terminal row is immutable. `finished` is B's
+from a legitimate prior and a terminal row is immutable. `returned` is B's
 hand-off; `processed` is A's close -- a job awaiting `processed` is at rest, not
 stalled. `reject` and `cancel` carry a **reason** (stored in `response`);
 `running` also captures B's session position (`b_session` / `b_lineno`); reaching
@@ -1024,7 +1024,7 @@ in #1086 (comment 4804881847 + addendum); the executor drill is `AGENTS-LOCAL.md
 
 - `jobs` -- the **immutable head** (`from_agent`, `to_agent`, `label`, `title`,
   `prompt` verbatim, origin `(session, lineno)`, `created`) plus the mutable,
-  atomic-guarded `status` and the owner-filled `started` / `finished_at` /
+  atomic-guarded `status` and the owner-filled `started` / `returned_at` /
   `processed_at` / `response` / `ctx_before` / `ctx_after` / `b_session` /
   `b_lineno` (B's execution session and its line at pick-up). `id` is the
   monotonic sequence, recycled by `job reset` (below).
@@ -1033,26 +1033,26 @@ in #1086 (comment 4804881847 + addendum); the executor drill is `AGENTS-LOCAL.md
   `title`, the four lifecycle timestamps, `ctx_before` / `ctx_after`, and B's
   `session` / `lineno`. Its own autoincrement `stat_id` is independent of the
   recycling job `id`. Derived on read: cost = `ctx_after - ctx_before`, duration,
-  and process delay = `processed_at - finished_at`. This is the calibration data
+  and process delay = `processed_at - returned_at`. This is the calibration data
   for a future "will this job fit agent X's runway?" judgement (expected vs
   actual cost). (The old `job_events` append-log is retired: jobs are a transient
   medium, not an audit record.)
 
-The `op.py job` CLI is the surface: A runs `record` / `handbacks` (its `finished`
+The `op.py job` CLI is the surface: A runs `record` / `handbacks` (its `returned`
 jobs) / `processed` / `cancel --reason` / `reset`; B runs `check` (its oldest
-`fresh`) / `running` / `finished --response` / `reject --reason` / `fail`; plus
+`fresh`) / `running` / `returned --response` / `reject --reason` / `fail`; plus
 `show` / `list`. (`jobs_store.py` is the library underneath: `create` /
 `update_status` / `handback` / `reject` / `cancel` / `reset_jobs` / `stats` /
 `get` / `list` / `check`.) `ctx_before` / `ctx_after` are live -- B's context as
 the **UI-visible percentage** (e.g. 71.5, from `context.py`'s `percent`), captured
-at `running` and `finished`, not tokens; alongside them `running` records B's
+at `running` and `returned`, not tokens; alongside them `running` records B's
 session position so a costly job can be traced to the point in B's trace that
 explains it.
 
 **`job reset` (the recycle).** Job ids climb; `op.py job reset` wipes the `jobs`
 table and restarts ids at 1 (keeping them small and clear of live ticket / item
 numbers). It **refuses while any job is in flight** (`fresh` / `running` /
-`finished`) and leaves `job_stats` untouched, so the recycle loses nothing
+`returned`) and leaves `job_stats` untouched, so the recycle loses nothing
 analytic. Run it at a quiet point; there is no deadline. The coordinator-facing
 note is `AGENTS-LOCAL.md` § Dispatching a job.
 

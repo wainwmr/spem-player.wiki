@@ -522,7 +522,7 @@ the UI before reaching for this. Spem-friendly Python port of the retired
 
 The dispatch jobs table (#1086 View B): a lock-free SQLite queue at
 `~/.local/share/agents/jobs.db`. `jobs_store.py` is the store; `dispatch_jobs.py`
-is the `op.py job` surface (record / check / running / finished / reject / cancel
+is the `op.py job` surface (record / check / running / returned / reject / cancel
 / processed / handbacks / reset). Jobs are a **transient** dispatch medium (ids
 recycle via `op.py job reset`); a durable `job_stats` row is written per processed
 job for runway-cost calibration and survives the reset. The executor drill is
@@ -1066,7 +1066,7 @@ The jobs table is the dispatch channel for any agent, not only the coordinator. 
 
 - **Record when the dispatch is final.** `op.py job record --to <target> --from <AGENT> --title "<t>" --prompt "<body>"` creates the job `fresh`. Record when the dispatch is final, not while drafting. *Fallback:* until the target agent has booted with the convention, paste the prompt in chat too.
 - **Cancel only before the taker starts.** `op.py job cancel <id> --reason "<why>"` withdraws a `fresh` job. Once it is `running`, coordinate the stand-down with the executor instead, or pass `--force` to cancel it anyway when the executor is dead/compacted and cannot close it (orphaned-job recovery).
-- **Collect what is back.** `op.py job handbacks <AGENT>` lists jobs you dispatched that are now `finished`.
+- **Collect what is back.** `op.py job handbacks <AGENT>` lists jobs you dispatched that are now `returned`.
 - **Process each hand-back.** Read it (`op.py job show <id>` or the agent's session), verify the work yourself, then `op.py job processed <id>`. A job is not done until it is processed.
 - **Recycle when quiet.** `op.py job reset` wipes the table and restarts ids at 1 once every job is terminal. Per-job cost stats persist in `job_stats`.
 
@@ -1078,9 +1078,9 @@ When you are handed a **job** (a jobs-table id; `op.py job`), you are the execut
 
 - **Take it.** `op.py job check <you>` shows the oldest fresh job addressed to you; run `op.py job running <id>` before you start (it stamps your context % and session position).
 - **Run it.** The dispatch body is the work — run whatever method it calls for (`work`, `metawork`, and so on), honouring `sharpen-then-run`.
-- **Hand back.** `op.py job finished <id> --response "<handback>"` on completion. A job that *ran* goes `finished` even if it produced errors.
+- **Hand back.** `op.py job returned <id> --response "<handback>"` on completion (`op.py job finished` remains as a deprecated alias). A job that *ran* goes `returned` even if it produced errors.
 - **Or decline.** `op.py job reject <id> --reason "<why>"` (you will not take it; the reason is required, fresh only) or `op.py job fail <id>` (you could not run it at all).
-- **Stay in lane.** You write only `running` / `finished` / `rejected` / `failed`; `fresh` / `cancelled` / `processed` are the dispatcher's (**A**, who reads `op.py job handbacks <A>` and sets `processed`). A `finished` job awaiting `processed` is the expected resting state, not a stall.
+- **Stay in lane.** You write only `running` / `returned` / `rejected` / `failed`; `fresh` / `cancelled` / `processed` are the dispatcher's (**A**, who reads `op.py job handbacks <A>` and sets `processed`). A `returned` job awaiting `processed` is the expected resting state, not a stall.
 
 Lock-free; no workspace lock (`ARCH.md` § Jobs table (View B), D5). The jobs table is the dispatch channel: A records a `fresh` job addressed to you and `op.py job record` rings your **wake doorbell** (#1086 D1). `method-boot` step 15 arms this Monitor for you (a Claude-family consumer, gated on `wake-via-monitor`): an always-on Monitor on `~/.local/share/agents/wake/<you>` by its content (not mtime; the Argus pattern, #562 / #602), and on the wake you run `op.py job check <you>`. A Kimi consumer is armed externally by the #1099 `kimi acp` launcher instead; if the Monitor is not armed, fall back to `op.py job check <you>`. The full lifecycle, the A/B owner split, and the stats fields live on Item [#1086](https://github.com/wainwright1000/spem-tools/issues/1086) and `ARCH.md` § Jobs table (View B); this entry is just the executor's drill.
 
