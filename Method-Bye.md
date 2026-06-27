@@ -45,6 +45,8 @@ Ask the user about anything unclear.
 
 Then, as end-of-session housekeeping:
 
+- **Sweep your own temp.** Run `python scripts/temp_tidy.py temp --agent <AGENT> --apply` to clear stale scratch from this worktree's `temp/`. The rule is mechanical: it deletes bulky artifacts (`.dmp`, `.pml`, `.exe`, `.zip`, `.vsix`) and anything older than 7 days, while keeping your own `HANDOVER-<AGENT>.md`, `work-stack.json`, `dispatches.md`, and `compaction-state.json`. Because it is age-gated (recent scratch is never touched) it needs **no go/veto gate**, unlike plan retirement below, so apply it directly and report the one-line summary. It touches only this worktree's `temp/`, never a peer's.
+
 - **Retire shipped plans and specs.** Sweep `tests-local/plan-*.md`, `tests-local/spec-*.md`, and `temp/` for documents whose work has shipped or been superseded. A plan persists only while it describes work still to do; a done or superseded one is not long-term documentation. A plan must not be skimmed and deleted while an unactioned section or a dangling ARCH reference survives. Before deleting any shared `tests-local/` plan, run this guard (classify and migrate lock-free; claim the workspace lock only for the actual deletion after approval):
 
   1. **Classify every section.** Read the plan end-to-end and tag each section as exactly one of `actioned`, `running-system-fact`, or `work-to-do`.

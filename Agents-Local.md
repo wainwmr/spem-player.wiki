@@ -360,6 +360,13 @@ tokenising, fuzzy match, the in-memory index); the two CLIs sit on top.
 
 - **Tests**: `scripts/test/test_channel_log.py`, `scripts/test/test_channel_cli.py`.
 
+### `scripts/temp_tidy.py`
+
+Mechanical temp-dir tidy for one worktree. Deletes bulky artifacts (`.dmp`/`.pml`/`.exe`/`.zip`/`.vsix`) and files older than `--stale-days` (default 7), keeping the worktree's own `HANDOVER-<AGENT>.md`, `work-stack.json`, `dispatches.md`, and `compaction-state.json`. Operates only on the temp directory it is given, never a peer's. Dry-run by default; `--apply` to delete.
+
+- **When to run**: `bye` step 4 (on your own worktree `temp/`), or standalone to preview or clear stale scratch.
+- **Tests**: `scripts/test/test_temp_tidy.py`.
+
 ### Testing scripts
 
 Every Python script that mutates state, performs I/O, or is non-trivial must have pytest coverage, regardless of whether it lives in `scripts/`, `build/`, or `temp/`. `temp/` is not an exemption from testing; it is a staging area for scripts that may be promoted. Before writing the first test for any new script, consult `tests-local/method-test-new-script.md`. It contains a checklist of 7 recurring pytest patterns that have caused false test failures in this codebase.
