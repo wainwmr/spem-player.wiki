@@ -1410,7 +1410,9 @@ end-of-step form, including `boot`, `bye`, and all seven `bug-hunt` children
 (`1-start` to `7-tidy`). The earlier mixed regime, and its "fail-open until
 converted" caveat for the bug-hunt children, no longer applies; an authored
 method's `## Steps` must still use parser-clean `### N. Title` headings (a
-numbered list or `####` sub-steps do not parse) for the gate to read it.
+numbered list does not parse). A checkpointed sub-step is a letter-suffixed
+`### Nx.` heading (level-3, e.g. `### 8a.`), not a `####` heading; the parser
+drops the numeric `### N` container and keeps the `Nx` children (#1080).
 
 `--from-step` is the step-transition assertion (see below). Pass the step you
 just completed. On the **first** checkpoint of a run there is no prior step:
