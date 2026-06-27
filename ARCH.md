@@ -643,9 +643,7 @@ because the stores are cross-project. The operational flags are in
 `group_id` so `--last 1` returns a whole turn, not a fragment (D3). The legacy per-format
 parser was retired (#1101): the store is the sole reader. A genuine store
 read error fails loudly rather than being masked, and an honestly-empty
-result is reported as-is; `--legacy` / `SESSION_STORE_HANDBACK=0` now error.
-`handback --telemetry-report` still prints the historical cutover bake-in.
-Copilot is store-only.
+result is reported as-is. Copilot is store-only.
 
 ### Agent context telemetry (the coordinator's peer view)
 
@@ -759,11 +757,10 @@ Both methods are built on two shared scripts:
   transcript), with no per-format parsing left in the consumer. The legacy
   per-format streamers were retired (#1101): the store is the sole reader. A
   genuine store read error propagates loudly rather than falling back or
-  silently mis-reading; ``--legacy`` / ``SESSION_STORE_RECOVER=0`` now error. A
-  Kimi compaction logs a ``CompactionBegin``/``CompactionEnd`` pair, so recover
-  counts one boundary per compaction (End) -- matching the retired parser --
-  rather than double-counting. The active path is reported on stderr, and
-  ``recover_extract.py --telemetry-report`` still prints the historical bake-in.
+  silently mis-reading. A Kimi compaction logs a
+  ``CompactionBegin``/``CompactionEnd`` pair, so recover counts one boundary
+  per compaction (End) -- matching the retired parser -- rather than
+  double-counting. The active path is reported on stderr.
 
 - `~/.local/bin/session_parse.py` — lower-level library used by
   `recover_extract.py` and directly by method files when fine-grained access
