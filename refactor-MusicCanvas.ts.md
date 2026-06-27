@@ -1,8 +1,8 @@
 - **Generated:** 2026-06-23 08:01 UTC
-- **Updated:** 2026-06-24 15:43 UTC
-- **Commit:** f141869
+- **Updated:** 2026-06-27 (post-merge: #650 dd3c6c7, #651 3fb6957 resolves)
+- **Commit:** 3fb6957
 - **Scope:** packages/pwa/src/ts/MusicCanvas.ts
-- **Target file hash:** c2d07814469611ee182a36d74d668db64375d8c9ee105044b1744eab52146c85
+- **Target file hash:** 5d4f4b28cdc535caa6231a4d2caf78b2c4d02294a9e87f49314e9899f85cbf2e
 
 ## Summary
 
@@ -23,7 +23,11 @@
 Canvas 2D overview of all 8 choirs by 5 voice parts across 140 bars. It displays
 singing ranges as coloured rectangles, animates pulses during playback, and
 handles mouse, touch, and wheel input. It consumes `dict`, `ranges`, `barCount`,
-and `frLocations` produced by `lily.ts`.
+and `frLocations` produced by `lily.ts`. Coordinate and draw logic share three
+helpers extracted in #650/#651: `#projectToPosition` (clamp-and-project, both
+`#getMousePos` and `#getTouchPos`, padding scaled on both axes), `#drawFalseRelationGlow`
+(the 3-stop radial-gradient idiom), `#partRowCenterY` (the part-row Y formula), and
+`#attachListeners` (the six event-listener registrations, called from both `#init` paths).
 
 Consumption path: instantiated by `packages/pwa/index.ts`, rendered in the DOM between
 `music-score` and `music-controls`.
@@ -243,11 +247,13 @@ still RR-only as the offset is a few CSS pixels and not a wrong-result.
 
 11. **Restart the shimmer loop on reconnect-while-playing (Vera 554-25).** `connectedCallback` (line 95) only restarts the shimmer loop when `!playing`, so reconnect-while-playing then pause leaves no draw loop (cosmetic: false-relation breathing freezes). RR-only.
 
-12. **Scale Y padding consistently in canvas coordinate helpers.** `#getMousePos` (650-653) and `#getTouchPos` (699-702) clamp Y with the unscaled `this.canvasPadding`, while X uses the scaled `cssPadding`; on narrow viewports the effective drawable height shifts by a few CSS pixels. RR-only — possible minor mobile-touch offset, but not a wrong-result; align Y with X (`cssPaddingY = this.canvasPadding * (rect.height / this.canvas.height)`).
+12. **Scale Y padding consistently in canvas coordinate helpers.** `#getMousePos` (650-653) and `#getTouchPos` (699-702) clamp Y with the unscaled `this.canvasPadding`, while X uses the scaled `cssPadding`; on narrow viewports the effective drawable height shifts by a few CSS pixels. RR-only — possible minor mobile-touch offset, but not a wrong-result; align Y with X (`cssPaddingY = this.canvasPadding * (rect.height / this.canvas.height)`). **Fixed in [#650](https://github.com/wainwmr/spem-player/issues/650)** (merged dd3c6c7): the shared `#projectToPosition` now scales padding on both axes (`cssPaddingX`/`cssPaddingY`), so the row mapping stays consistent on short viewports (the Y-twin of #204); a degenerate zero-area canvas returns the origin rather than NaN. Resolved.
 
 13. **`seek()` with no target teleports to the piece end/start.** With no further section boundary ahead (or a choir silent for the whole piece) `seek()` returns `barCount`/`0` (lines 327, 330) rather than staying put. Confirmed still present in the #631 rewrite. RR-only — real-but-not-broken: normal section navigation is correct, the no-target case is an edge with no stated stay-put contract (no floor defect). Surfaced by the #598 Vera gate (598-01).
 
 14. **Replace `var` with `let`/`const`.** Loop counters and locals in `#init()` (232, 236), `#updatePulses()` (375, 384, 385), `#drawSelectionHighlight()` (441, 496), `#drawVoiceParts()` (479, 480) and `#getTouchPos()` (684) use `var`. RR-only — Q6, matches project conventions.
+
+15. **Symmetric `#detachListeners()` (Vera 651-08 / silent-failure-hunter, deferred from #651).** After #651 the *add* side of the six listeners is centralised in `#attachListeners()`, but the *remove* side stays inline in `disconnectedCallback`. Extracting a mirror `#detachListeners()` called from `disconnectedCallback` would make the add/remove pair symmetric and retire the "change both together" comment. RR-only — Q7 maintainability, out of #651's registration-only scope.
 
 ### 2026-06-17 bh3 lens/reviewer pass (CLAUDE)
 
@@ -279,7 +285,7 @@ the rest are RR-only ride-alongs. Each carries lens / #484 qualifier / evidence 
     `#drawFalseRelationPulses` (584-624) share the 3-stop radial-gradient + arc + fill idiom
     (~18 lines); (c) the part-row Y formula `canvasPadding + c*choirHeight + p*partHeight (+ partHeight/2)`
     repeats 3-4× (481-482, 555-557, 592-594) → a `#partRowCenterY(c,p)` helper. Q6 (countable net
-    reduction). Tool: code read + code-simplifier (F1/F2/F3). One ticket if taken. **Filed:** [#650](https://github.com/wainwmr/spem-player/issues/650).
+    reduction). Tool: code read + code-simplifier (F1/F2/F3). One ticket if taken. **Filed:** [#650](https://github.com/wainwmr/spem-player/issues/650). **Fixed in [#650](https://github.com/wainwmr/spem-player/issues/650)** (merged dd3c6c7): all three duplications extracted — `#projectToPosition` (shared clamp-and-project for `#getMousePos`/`#getTouchPos`, also removing the `offsetX` vs `clientX-rect.left` inconsistency), `#drawFalseRelationGlow` (the shared 3-stop radial-gradient idiom), and `#partRowCenterY(c,p)` (the part-row Y formula). Resolved.
 
 3. **`#init` registers all six listeners twice (code-simplifier, Q6 — surfaced ticketable-TD,
     test-first).** The early-return branch (182-200) and the create branch (206-219) register the
@@ -287,7 +293,7 @@ the rest are RR-only ride-alongs. Each carries lens / #484 qualifier / evidence 
     re-attaches listeners on reconnect without re-running `processLilypond` — so a merge
     (`create-if-absent; register once; data-load only on first init`) must be guarded by a
     **reconnect test** first: this is the #554/#485 reconnect path. Q6. Separate from item 16 because
-    of the blast radius. Tool: code-simplifier + code read. **Filed:** [#651](https://github.com/wainwmr/spem-player/issues/651).
+    of the blast radius. Tool: code-simplifier + code read. **Filed:** [#651](https://github.com/wainwmr/spem-player/issues/651). **Fixed in [#651](https://github.com/wainwmr/spem-player/issues/651)** (merged 3fb6957): the six registrations are now in one `#attachListeners(canvas)` helper called from both `#init` paths; the early-return (reconnect) path carries zero non-null assertions, and a reconnect test guards the merge. Resolved.
 
 4. **Collapse parallel arrays into per-element records (type-design-analyzer, Q7 — RR-TD,
     dormant).** `pulses`/`lastNoteStart`/`lastNoteDuration` (`number[][]`, 19-21) and

@@ -1,15 +1,15 @@
 # Refactor Report — `packages/pwa/src/test/keyboard.test.ts`
 
 - **Generated:** 2026-06-23 10:11 UTC
-- **Updated:** 2026-06-23 10:11 UTC
-- **Commit:** f141869
+- **Updated:** 2026-06-27 (post-merge #654, 51ca83a: items 1/2/3/7 resolved)
+- **Commit:** 51ca83a
 - **Scope:** packages/pwa/src/test/keyboard.test.ts
-- **Target file hash:** 71f6965b8613c6d7ea03cbcf656799a98f0279d0086ba8525f27caf1fe282476
+- **Target file hash:** 2c9d0d36071ef91047c966664b6b6addbacec975f80a9d85658a17b39de244fc
 
 ## Summary
 
 - Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 12
+- Tech Debt: 8
 - Investigations: 0
 - False Positives: 0
 - Known / Yeah-We-Know: 0
@@ -109,9 +109,11 @@ The `keyboardTapped` function handles approximately 20 distinct keyboard shortcu
 
 **Recommended fix:** expand `keyboard.test.ts` to cover the Must test list above, or add dedicated e2e tests for shortcuts that require full browser interaction.
 
-**BT-v2 classification:** Tech Debt, ticketable under Q7 (Maintenance): pins currently-unverified shortcut behaviour on a user-facing hot path. **Filed:** [#654](https://github.com/wainwmr/spem-player/issues/654).
+**BT-v2 classification:** Tech Debt, ticketable under Q7 (Maintenance): pins currently-unverified shortcut behaviour on a user-facing hot path. **Filed:** [#654](https://github.com/wainwmr/spem-player/issues/654). **RESOLVED in [#654](https://github.com/wainwmr/spem-player/issues/654)** (merged 51ca83a): this is the ticket itself — `keyboard.test.ts` now covers the Must-test shortcut list.
 
 ### 2. `control` class blocking is not tested
+
+**Status:** RESOLVED by [#654](https://github.com/wainwmr/spem-player/issues/654) (51ca83a) — now covered by the "control-class element blocks shortcuts" guard test.
 
 **Location:** `packages/pwa/index.ts`, line 255.
 
@@ -122,6 +124,8 @@ The `keyboardTapped` function handles approximately 20 distinct keyboard shortcu
 **BT-v2 classification:** Tech Debt, RR-only. Qualifies under Q7 but is small; fold into the same coherent unit as item 1 if ticketed.
 
 ### 3. Text composition guard is not tested
+
+**Status:** RESOLVED by [#654](https://github.com/wainwmr/spem-player/issues/654) (51ca83a) — now covered by the `isComposing` and `keyCode === 229` guard tests.
 
 **Location:** `packages/pwa/index.ts`, lines 259–261.
 
@@ -166,6 +170,8 @@ Because the whole suite shares one `beforeAll`, mutable state changes in one tes
 **BT-v2 classification:** Tech Debt, RR-only. Cross-file dead code, but the fix is deletion; no active harm. **RESOLVED — removed by c8b6b0f ([#683](https://github.com/wainwmr/spem-player/issues/683), PR #689, 2026-06-22) from keyboard.test.ts and the other three files.**
 
 ### 7. Misleading top-level describe block
+
+**Status:** RESOLVED by [#654](https://github.com/wainwmr/spem-player/issues/654) (51ca83a) — the top-level block was renamed `describe("Space bar play/pause")` -> `describe("keyboard shortcuts")`.
 
 **Location:** `packages/pwa/src/test/keyboard.test.ts`, line 4.
 

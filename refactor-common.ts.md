@@ -1,15 +1,15 @@
 # Refactor Report — common.ts
 
 - **Generated:** 2026-06-24 01:03 UTC
-- **Updated:** 2026-06-24 01:03 UTC
-- **Commit:** 3981fb2
+- **Updated:** 2026-06-27 (post-merge #653, 60cda8b: items 5/9/11/13/14/19/21 resolved, items 30-32 added)
+- **Commit:** 60cda8b
 - **Scope:** packages/pwa/src/ts/common.ts
-- **Target file hash:** f4382179ca9469e72658f474de85af245f107f3350118f3b28846cfb35fc4b97
+- **Target file hash:** 5c5ece1c75f9d6ef6f2edcf6a294321684c44f5ec7927229fcb06a4f9c0ff2c2
 
 ## Summary
 
 - Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 26
+- Tech Debt: 22
 - Investigations: 0
 - False Positives: 0
 - Known / Yeah-We-Know: 0
@@ -188,6 +188,8 @@ by the investigation of Item [#47](https://github.com/wainwright1000/spem-tools/
 
 ### 5. `colors()` default colours contain trailing semicolons
 
+**Status:** RESOLVED by [#653](https://github.com/wainwmr/spem-player/issues/653) (60cda8b) — trailing semicolons stripped from `defaultColors`.
+
 **Location:** Lines 45-50.
 
 `defaultColors.background` is `"hsl(210, 65%, 100%);"` with a trailing semicolon.
@@ -205,6 +207,8 @@ yields `undefined` for `c > 0`. Fixed by the #101 choir-hue centralisation
 array had only one hue `[360]`.)
 
 ### 9. `colors()` uses `var` instead of `let`
+
+**Status:** RESOLVED by [#653](https://github.com/wainwmr/spem-player/issues/653) (60cda8b) — now `let`/`const`.
 
 **Location:** Lines 51 and 55.
 
@@ -240,6 +244,8 @@ refactor-json.md item B). The type remains in code (lines 53–60) as of
 
 ### 11. `colors()` silently produces `NaN` for missing CSS hue properties
 
+**Status:** RESOLVED by [#653](https://github.com/wainwmr/spem-player/issues/653) (60cda8b) — each hue is now finite/empty-guarded, substituting `config.choirHues[i]` for a missing or blank value (defensive; the partial-load state is unreachable in normal production).
+
 **Location:** Lines 64-77 (the live CSS-present branch).
 
 `Number(getPropertyValue("--color-cN"))` returns `NaN` when the property is
@@ -273,6 +279,8 @@ missing) so at least the partial-CSS path is covered. Surfaced by Vera 101-05.
 
 ### 13. `Colors.choir` should be `readonly number[]` (or a fixed-length tuple)
 
+**Status:** RESOLVED by [#653](https://github.com/wainwmr/spem-player/issues/653) (60cda8b) — `Colors.choir` is now `readonly number[]`, `colors()` returns `Readonly<Colors>`, and an import-time assertion enforces the eight-entry invariant (the fixed-length tuple was deliberately declined). See item 21.
+
 **Location:** Line 32.
 
 `choir: number[]` is mutable; nothing in the codebase mutates it, but the
@@ -283,6 +291,8 @@ let TypeScript check the 8-element literal in the CSS-present branch
 (lines 68-77). Surfaced by Vera 101-08.
 
 ### 14. `Colors.choir` field comment under-specifies the contract
+
+**Status:** RESOLVED by [#653](https://github.com/wainwmr/spem-player/issues/653) (60cda8b) — comment reworded to record the HSL-hue range and the index-matches-choir ordering.
 
 **Location:** Line 32.
 
@@ -353,6 +363,8 @@ expect(toNum(0.943, true)).toBe(1);
 
 ### 19. `colors()` returns the mutable cached `loadedColors` object
 
+**Status:** RESOLVED by [#653](https://github.com/wainwmr/spem-player/issues/653) (60cda8b) — the cached object and its `choir` array are now frozen, so a caller can no longer corrupt the shared cache.
+
 **Location:** Lines 79-105.
 
 `colors()` returns the module-level `loadedColors` object directly on subsequent
@@ -393,6 +405,8 @@ drift into an immediate `tsc` failure at the definition site, with no eslint
 conflict.
 
 ### 21. Missing module-load guard: choirHues.length vs choirs[0].length
+
+**Status:** RESOLVED by [#653](https://github.com/wainwmr/spem-player/issues/653) (60cda8b) — the third module-load guard (`config.choirHues.length === config.choirs[0].length`) was added in the established throw style, with a test pinning the 8-finite-entry invariant. (This is the same guard board ticket #717 proposed independently; #717 closed as superseded.)
 
 **Location:** Lines 107-112 (`defaultColors`), alongside the two existing
 module-load guards (176-193).
@@ -533,6 +547,36 @@ would pass green while changing the contract. The defects themselves are latent
 the item-18 floor-vs-round band (`toNum(5.5, true) === 5`, `toNum(0.5, true) === 0`,
 `toNum(0.057, true) === 0`, `toNum(0.943, true) === 1`); and `toNum(5, true, 0) === 5`
 pinning the current truthy-skip.
+
+### 30. Dead `!style` guard in `colors()`
+
+**Location:** the CSS-present gate in `colors()`.
+
+`getComputedStyle(document.body)` never returns `null` (it throws if `document.body`
+is itself `null`), so the `!style` disjunct in `colors()`'s gate is unreachable. Drop
+it, or replace it with the condition that can actually occur. RR-only — Q6 (dead
+branch removed). Surfaced during the #653 Vera gate; pre-existing, not introduced by
+the diff.
+
+### 31. Sibling colour strings (`highlight`/`scoreHighlight`) unhardened
+
+**Location:** the CSS-present branch of `colors()`.
+
+The `--color-background` presence gate decides the whole branch; on a partial load
+`highlight` and `scoreHighlight` are assigned the raw (possibly blank) CSS strings with
+no validation — the same silent-blank class the choir hues are now guarded against
+(item 11). Either give them consistent finite/empty treatment or add an explicit
+"deliberately raw" comment. RR-only — Q7 maintainability. Surfaced during the #653 Vera
+gate; pre-existing.
+
+### 32. `config.choirs[0]` non-empty assumption in the new import-time guard
+
+**Location:** the module-load assertion added by #653.
+
+The new import-time assertion reads `config.choirs[0].length`; an empty `config.choirs`
+would throw a bare `TypeError` ahead of the descriptive `Error`. Pre-existing config-shape
+fragility, shared with the `bartime`/`barno` loop (items 15-17). RR-only — Q7, latent
+(the shipped config is non-empty). Surfaced during the #653 Vera gate.
 
 ## Investigations
 
