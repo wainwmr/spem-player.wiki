@@ -787,7 +787,7 @@ Both methods are built on two shared scripts:
     prompt with its response parts and tool invocations). **The substrate's
     Copilot driver reads this one.** The shared `session_parse` identity
     resolvers also return this rich log for Copilot (#1104), so store-backed
-    helpers (handback, substrate_verify) read the same source the substrate does.
+    helpers (handback) read the same source the substrate does.
   - `GitHub.copilot-chat\transcripts\<uuid>.jsonl`: the **thin** flat
     event-stream log (`session_parse` / `recover_extract` historically read
     this; it omits tool-result bodies).
