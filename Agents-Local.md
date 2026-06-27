@@ -1102,7 +1102,7 @@ When you are handed a **job** (a jobs-table id; `op.py job`), you are the execut
 
 - **Take it.** `op.py job claim <you>` atomically takes the oldest fresh job addressed to you and marks it `running` in one guarded step (preferred). The older two-step form still works: `op.py job check <you>` shows the oldest fresh job, then `op.py job running <id>` before you start (it stamps your context % and session position).
 - **Run it.** The dispatch body is the work — run whatever method it calls for (`work`, `metawork`, and so on), honouring `sharpen-then-run`.
-- **Hand back.** `op.py job returned <id> --response "<handback>"` on completion (`op.py job finished` remains as a deprecated alias). A job that *ran* goes `returned` even if it produced errors.
+- **Hand back.** `op.py job returned <id> --response "<handback>"` on completion. A job that *ran* goes `returned` even if it produced errors.
 - **Or decline.** `op.py job reject <id> --reason "<why>"` (you will not take it; the reason is required, fresh only) or `op.py job fail <id>` (you could not run it at all).
 - **Stay in lane.** You write only `running` / `returned` / `rejected` / `failed`; `fresh` / `cancelled` / `processed` are the dispatcher's (**A**, who reads `op.py job handbacks <A>` and sets `processed`). A `returned` job awaiting `processed` is the expected resting state, not a stall.
 
