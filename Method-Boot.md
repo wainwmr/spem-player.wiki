@@ -401,6 +401,14 @@ monitor armed before it survives; this guard makes the next boot replace that
 survivor instead of adding a second monitor that double-fires the doorbell (it
 also clears one left by a crash). Do not strip it.
 
+**Then check the inbox once.** A freshly-armed monitor fires only on the *next* doorbell increment, so a job dispatched while you were down (a crash, a panel-kill, or simply between sessions) rang the doorbell with no one home and will not re-fire. Immediately after arming, run the wake handler once to catch it:
+
+```console
+python scripts/op.py job check <AGENT>; python scripts/op.py job handbacks <AGENT>
+```
+
+Work anything it surfaces, exactly as for a live wake.
+
 This is the consumer half of the channel whose producers are `op.py job record` (rings the executor) and `op.py job returned` (rings the dispatcher); the
 architecture is `ARCH.md` § Background components -> Wake channel.
 

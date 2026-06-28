@@ -2480,6 +2480,16 @@ a producer rings, a consumer's always-on Monitor wakes it to check its sources.
   `kimi acp` launcher. The executor drill (`AGENTS-LOCAL.md` § Working a dispatched
   job) carries the same, with a manual `op.py job check` fallback.
 
+- **Singleton + cold-inbox (Claude-family, #1125 follow-on).** The Monitor
+  survives a `/clear` (which resets context, not background tasks), so a naive
+  re-arm would stack duplicates. The watch command is **singleton-safe**: it
+  records its PID in `<doorbell>.monitor.pid` and kills any monitor it
+  previously recorded (the pidfile is the discoverable handle for any teardown
+  -- `ps` shows the loop only as a bare `bash`). Boot also runs the handler
+  **once at arm time**, because a fresh monitor baselines to the current counter
+  and fires only on the next increment -- so a job rung while the agent was down
+  (crash/panel-kill/between sessions) is caught, not lost.
+
 - **Kimi worker control (#1102).** The headless `kimi acp` worker is a separate
   process from the VS Code panel sharing one session hash dir. The adapter
   publishes its session uuid to a marker (`<AGENT>.session`, beside the doorbell;
