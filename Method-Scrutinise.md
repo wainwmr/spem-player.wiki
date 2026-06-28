@@ -136,11 +136,12 @@ For each member, look for (for example, not exhaustive):
     the CLI exposes as exit 5 + caller retry; in-process callers do the
     retry inline by calling `claim()` next.
 
-### Two additional lenses
+### Four additional lenses
 
-Beyond the checklist above, also look for two recurring opportunities that
-feed the Oppy epic (Item [#323](https://github.com/wainwright1000/spem-tools/issues/323))
-and the subagent epic (Item [#422](https://github.com/wainwright1000/spem-tools/issues/422)).
+Beyond the checklist above, also look for four recurring opportunities. The
+first two feed the Oppy epic (Item [#323](https://github.com/wainwright1000/spem-tools/issues/323))
+and the subagent epic (Item [#422](https://github.com/wainwright1000/spem-tools/issues/422)); the last two route to a
+Clive-gated rewording and the efficiency epic (Item [#1122](https://github.com/wainwright1000/spem-tools/issues/1122)).
 
 **Scriptification lens: would this step be better as a gadget?**
 
@@ -169,8 +170,35 @@ A "yes" is a signal, not a verdict.
 5. Does the method warn this step is large, perishable, or compaction-risky?
 6. Does a subagent wrapper already exist for this task but go unused?
 
-Route scriptification signals to the Oppy epic and subagent signals to the
-subagent epic.
+**Followability lens: is a correct instruction one an agent will actually obey?**
+
+A "yes" is a signal, not a verdict.
+
+1. Is a load-bearing instruction phrased as optional ("you can", "the
+   wrapper exists", "if useful") rather than as a requirement?
+2. Does the default path read as a fallback, while the cheaper-looking
+   direct path is left un-named as the anti-pattern?
+3. Is a gate buried in prose rather than given its own step or a "do not
+   proceed until X"?
+
+**Reuse lens: should this work happen at all?**
+
+Distinct from scriptify (automate *how*) and subagent (offload *where*):
+this asks whether the step redoes work already in hand. A "yes" is a
+signal, not a verdict.
+
+1. Does it re-read or re-parse a file or log already read this run?
+2. Does it recompute a value an existing index, cache, flag, or field
+   already holds (the FTS index, a schema-version flag, a StatusUpdate
+   figure, a model already resolved in the driver)?
+3. Does it read a whole large artifact for a small, targeted need?
+4. Does a hot-path step re-open a connection or re-shell a subprocess when
+   the result is already in hand?
+
+Route scriptification signals to the Oppy epic, subagent signals to the
+subagent epic, followability signals to a Clive-gated rewording (make the
+instruction obligatory and name the anti-pattern -- the #458/#459/#460 fix
+shape), and reuse signals to the efficiency epic (Item #1122).
 
 Run `comment-analyzer` (from `pr-review-toolkit`) on every code member of
 the cluster as a default step. Brief it for scrutinise rather than PR
