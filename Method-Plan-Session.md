@@ -120,29 +120,42 @@ line per item, not markdown bullets with emphasis. Within the render:
   (prefer `listed` first); it does not gate, readiness decides what can move and
   `listed` only how it sorts.
 
+- **Surface every `undecided` item, even unlisted.** The flag above marks
+  readiness on the listed shortlist; additionally pull the full needs-Andrew set
+  with `python scripts/op.py --agent <AGENT> perseus undecided` (the computed
+  sibling of `dispatchable`) and render any item not already shown, tagged
+  `needs Andrew`. A decision Andrew owes surfaces whether or not it is `listed`:
+  listing is curation, it does not gate what reaches his eye.
+
 - **Always fill the list with an epic's open children; never collapse an epic to a
   single line.** An epic on the list contributes each of its OPEN child sub-issues as
   its own pickable line (board epics surface them via perseus; Workbench epics via
   their sub-issues); closed children drop off. An epic with NO open children is shown
   as one flagged line ("no open children: needs breakdown or closing"), never
   silently collapsed; the emptiness is itself the signal.
+
 - **Flag YeahWeKnows.** Mark any list item or epic child carrying the `YeahWeKnow`
   label (a known-shipped defect we are not fixing) so it reads as deprioritised
   known-debt, not active work.
+
 - **List the subissues, not just the parents** — the actionable unit (a parent
   epic is not pickable; its current sub-task is).
+
 - **A listed parent lists its subissues.** The shortlist is the set of subissues of
   every `listed`-labelled item: labelling a parent lists all its subissues by
   inheritance, each rendered as its own pickable line. A subissue stays on the list
   unless explicitly relegated (delisted), which is a per-subissue override of the
   inherited listing. Give a subissue its own `listed` label only when it has no listed
   parent.
+
 - **Prefix each subissue with `Item #NNN` then its parent's short, stable code**
   so the grouping reads at a glance: `Item #342` (T18), `Item #317` (worktree),
   `Item #323` (Oppy), and so on. Reuse a parent's code; coin a short one for a
   new parent.
+
 - **Refer to Workbench items as `Item #NNN`**, board tickets as `Ticket #NNN`
   (the reference convention).
+
 - Keep one item `in_progress` (the live sub-task); done items drop off (no
   history).
 
