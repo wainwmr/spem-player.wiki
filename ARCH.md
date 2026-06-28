@@ -518,11 +518,11 @@ Handover backup is handled by `sync_tools.py`, which copies each worktree's
 
 **Persistent handover (opt-in).** An agent whose continuity must survive a
 restart, not just a single boot, appends the marker `BOOT-KEEP` on its own
-line. Boot step 11 then preserves the file instead of deleting it, and the
-agent overwrites it with current state next session. TELE uses this for
+line. Boot step 10 then preserves the file instead of deleting it, and the
+agent overwrites it with current state next session. TELE and SAURON use this for
 cross-restart continuity; the staleness risk (a kept handover left
 unrefreshed) is the writer's to manage by keeping it dated. See
-`method-boot.md` step 11 and `method-handover.md`.
+`method-boot.md` step 10 and `method-handover.md`.
 
 ### Re-deriving git state — the lock claim as checkpoint
 

@@ -136,6 +136,42 @@ For each member, look for (for example, not exhaustive):
     the CLI exposes as exit 5 + caller retry; in-process callers do the
     retry inline by calling `claim()` next.
 
+### Two additional lenses
+
+Beyond the checklist above, also look for two recurring opportunities that
+feed the Oppy epic (Item [#323](https://github.com/wainwright1000/spem-tools/issues/323))
+and the subagent epic (Item [#422](https://github.com/wainwright1000/spem-tools/issues/422)).
+
+**Scriptification lens: would this step be better as a gadget?**
+
+A "yes" is a signal, not a verdict.
+
+1. Does the same command sequence appear in two or more methods or scripts?
+2. Does it contain shell pitfalls the project already tracks (pagination,
+   `--jq` paths, BOM/encoding, GraphQL quoting, credential-fill heredocs)?
+3. Does it require the agent to transcribe an exact format (header, timestamp,
+   cycle counter, section order)?
+4. Does the agent copy counts, hashes, or IDs from tool output into another
+   file by hand?
+5. Has this command class produced repeated session errors?
+6. Would every competent agent produce the same output from the same world
+   state?
+
+**Subagent lens: would this step be better in a cheaper subagent window?**
+
+A "yes" is a signal, not a verdict.
+
+1. Does it read a large artifact but return a small structured summary?
+2. Can it run without the parent agent's current task state, handover, or
+   work-stack?
+3. Is most of the work mechanical search, count, grep, or validation?
+4. Is it a natural fan-out over files, reviewers, or search terms?
+5. Does the method warn this step is large, perishable, or compaction-risky?
+6. Does a subagent wrapper already exist for this task but go unused?
+
+Route scriptification signals to the Oppy epic and subagent signals to the
+subagent epic.
+
 Run `comment-analyzer` (from `pr-review-toolkit`) on every code member of
 the cluster as a default step. Brief it for scrutinise rather than PR
 review: full file content, look for comments that contradict code,
