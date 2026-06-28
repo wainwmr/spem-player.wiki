@@ -2222,9 +2222,10 @@ method: "what's next", "what's the list", "show me the list", "what's on the
 list", "put these in order", "re-order the list", "re-plan", "what should I do
 now".
 
-**Always render the list via `TodoWrite` or similar** — one clean line per
-subissue, each prefixed with its parent's short code (e.g. `(T18)`,
-`(worktree)`, `(Oppy)`).
+**Always render via the two-section `TodoWrite` format** defined in
+`method-plan-session.md` § 7 (`ALLOCATE-NOW` then `NEEDS YOU`; each line
+`Item #NNN (code): title`) — the same shape for every trigger, never improvised,
+never a markdown wall.
 Never restate the backlog as a markdown wall. See
 `tests-local/method-plan-session.md`.
 
@@ -2325,9 +2326,11 @@ list
 ```
 
 Show the shortlist — promoted meta items. Equivalent to
-`workbench list --label listed`. Render it the same way as `plan-session` —
-via `TodoWrite` or similar, subissues prefixed with their parent code — never
-a markdown wall.
+`workbench list --label listed`. Render via the **two-section `TodoWrite` format** defined in `plan-session`
+§ 7 — `ALLOCATE-NOW` (buildable) then `NEEDS YOU` (undecided), each line
+`Item #NNN (code): title`. That format is **mandatory for every list render** —
+this command and every plan-session trigger ("show me the list", "what's next",
+...); never improvise a different shape or a markdown wall.
 
 ```text
 promote <issue-number>

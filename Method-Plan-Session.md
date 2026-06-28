@@ -107,25 +107,33 @@ step-3 auto-close closed this run, and a one-line context call: what fits now, w
 warn again (default: flag near ~72%). End with one concrete recommended next
 action.
 
-Render **the list itself via `TodoWrite`** — the VS Code-native list, one clean
-line per item, not markdown bullets with emphasis. Within the render:
+Render the list via **`TodoWrite`** (the VS Code-native list, never a markdown
+wall) as **two sections**, each opened by a divider row that is itself a todo (it
+renders with a checkbox -- that is intentional). **This two-section shape is the
+default for every list render** -- the `list` command and every plan-session
+trigger ("show me the list", "what's next", ...); do not improvise a different
+one. The shape:
 
-- **Flag each line by readiness, dispatchable first.** Compute the allocate-now
-  set with `python scripts/op.py --agent <AGENT> perseus dispatchable` (the #1046
-  readiness model; do not re-derive it from raw labels), then mark each item: a
-  **dispatchable** item is allocate-now and reads clean; an **`undecided`** item is
-  tagged `needs Andrew` (his decision gates it before it can move); a **`blocked`**
-  item is tagged `waiting` (gated on a dependency). Order the dispatchable items
-  first so the allocate-now set reads at the top. `listed` orders within a band
-  (prefer `listed` first); it does not gate, readiness decides what can move and
-  `listed` only how it sorts.
+```text
+━━━ ALLOCATE-NOW (buildable) ━━━
+  Item #NNN (code): short title          <- the live sub-task is in_progress
+  ...
+━━━ NEEDS YOU (undecided) ━━━
+  Item #NNN (code): short title
+  ...
+```
 
-- **Surface every `undecided` item, even unlisted.** The flag above marks
-  readiness on the listed shortlist; additionally pull the full needs-Andrew set
-  with `python scripts/op.py --agent <AGENT> perseus undecided` (the computed
-  sibling of `dispatchable`) and render any item not already shown, tagged
-  `needs Andrew`. A decision Andrew owes surfaces whether or not it is `listed`:
-  listing is curation, it does not gate what reaches his eye.
+- **ALLOCATE-NOW** is the computed `dispatchable` set (`python scripts/op.py
+  --agent <AGENT> perseus dispatchable`; the #1046 model, never re-derived from
+  raw labels). Lines read clean -- readiness is the *section*, not a per-line tag.
+  Mark the one live sub-task `in_progress`, the rest `pending`. `listed` orders
+  within the section (prefer listed first); it does not gate.
+
+- **NEEDS YOU** is the full computed `undecided` set (`python scripts/op.py
+  --agent <AGENT> perseus undecided`), **including unlisted items** -- a decision
+  Andrew owes surfaces whether or not it is `listed`. Add a third
+  **WAITING (blocked)** section only if blocked items are relevant; omit it when
+  empty.
 
 - **Always fill the list with an epic's open children; never collapse an epic to a
   single line.** An epic on the list contributes each of its OPEN child sub-issues as
