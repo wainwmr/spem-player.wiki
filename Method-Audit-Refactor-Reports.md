@@ -18,8 +18,16 @@ list.
    ls wiki/refactor-*.md
    ```
 
-2. For each report, read the full file. Do not rely on regex to count items —
-   read each section as written and count by understanding the content.
+2. Fan out the per-report read across haiku subagents (the default path).
+
+   Each report is a large read returning a small structured result, and there are
+   30+ reports per run, so never read them in the main window. Spawn one `Agent`
+   tool subagent per report (or a small batch per subagent) with
+   `subagent_type="Explore"` and `model="haiku"`, each reading ONE report and
+   returning only its counts and audit flags. Do not rely on regex to count items:
+   they vary (`1.` vs `###` vs prose), which is exactly why this is haiku-shaped
+   read-and-understand work, not a script (#422). Each subagent reads its sections
+   as written, counts by understanding the content, and returns:
 
    a. Identify report type from the header:
 
@@ -42,9 +50,20 @@ list.
 
    d. Note the `Generated` date from the header (used as `last_hunt` in stats).
 
+   e. Audit flags for that report: the step-3 issue list (MISSING SECTION, EMPTY
+      SECTION, NO LINE REF, VAGUE INVESTIGATION, NO ITEM REF, STALE STATUS,
+      SUMMARY PRESENT). The subagent flags these as it reads; only the flags,
+      never the report bodies, return to the parent.
+
+   Fan-out is a #359 batch: spawn with `run_in_background`, treat any subagent past
+   ~15 minutes as a stall and `TaskStop` it, and on a stopped member re-run it once
+   then proceed without it (the gap rule), recording the skipped report. Collect the
+   structured returns; only these compact results enter the main window.
+
 3. Quality audit pass.
 
-   While reading, note these issues in a flat list:
+   These flags are the vocabulary each report's subagent returns (step 2e) as it
+   reads; the parent collects them into a flat list:
 
    - `MISSING SECTION` — a required section heading is absent.
    - `EMPTY SECTION` — section heading present but body is only "None identified."
