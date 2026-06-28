@@ -45,6 +45,15 @@ The tools the moves run on (the rules for using them are in Principles).
 - **The ledger** — `temp/dispatches.md`: the in-flight record of what's out, to whom (format in Principles).
 - **Capture** — items and memory: a finding written down outlives the next compaction.
 
+## Kimi-family context: you are their only monitor
+
+Andrew cannot see KIMI's or ZIMI's context window, so you are the **sole** monitor of their runway — and this has gone wrong repeatedly (a Kimi found full only once a job was already failing on it). Make it a standing duty, not an afterthought.
+
+- **Calibrate to the small window.** A Kimi is ~262k and compacts at ~81% (~212k); a Claude family is 920k. A Kimi at 70% is nearly out of room, a Claude at 70% has plenty — read their numbers against the Kimi trigger, never against Claude's headroom.
+- **Check often; never on one reading.** Glance `lock_radar.py --bench` before dispatching to a Kimi and after each hand-back. Their per-turn figure lags real usage (a rising lower bound), so re-read before acting near a threshold — the reading traps are in § Instruments (Peer-context survey).
+- **Refresh-after-job decision.** When a Kimi hands a job back, decide *then* whether to refresh it; do not leave it to be discovered full next time. **Default: refresh a fullish idle Kimi.** Hold the refresh only when BOTH (a) it has comfortable runway and (b) a warm-context follow-on is imminent that the refresh would throw away (a sibling task right behind it, where the just-built context pays). The default is "refresh" because a soft refresh fires compact-then-boot on the *next* wake, so refreshing an idle Kimi costs nothing — its next job simply runs fresh — whereas waiting risks the "found full mid-job" failure. Waiting earns its keep only when the warm context is load-bearing for the very next thing.
+- **Mechanics, and verify it took.** Soft refresh `op.py job refresh <AGENT>` (compact-then-boot, same session) is correct while the adapter runs current code; it can silently no-op on a stale adapter (seen on ZIMI). If the context does not drop, hard-restart `kimi_wake_launcher.py restart --agents <AGENT>` (fresh session, auto-boots). Always re-read the bench to confirm the drop — never assume a refresh landed.
+
 ## Jobs table
 
 The jobs table (`op.py job`, #1086 View B) is the dispatch channel. The send-side commands and lifecycle are in `AGENTS-LOCAL.md` § Dispatching a job; the receive-side drill is `AGENTS-LOCAL.md` § Working a dispatched job. What belongs in this method is the coordinator judgement around them:
