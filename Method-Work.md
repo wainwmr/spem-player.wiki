@@ -230,6 +230,21 @@ If a sub-step's tests fail, treat the failure as a new TDD cycle (back to step 9
 with the regression test as the new red) and do **not** checkpoint the failed
 sub-step — re-running an unrecorded step is always allowed.
 
+**Wide multi-cluster failure: fan out the triage.** When a green-gate rerun (10b
+or 10c) returns many failures spanning *several distinct clusters* (different
+files or subsystems, not one cluster's cascade), triage them in parallel rather
+than in-window: spawn one haiku `Agent` subagent (`subagent_type="Explore"`,
+`model="haiku"`) per cluster, each returning a one-line root cause for its
+cluster. A single-cluster failure stays in-window; do not fan out on a narrow
+failure. The fan-out is a #359 batch: spawn with `run_in_background`, treat any
+subagent past ~15 minutes as a stall and `TaskStop` it, and on a stopped member
+re-run it once then proceed without it (the gap rule), recording the skipped
+cluster. The per-cluster root-cause lines return to the parent, which confirms
+each and acts; the frontier judgement (which fix, whether a failure is a real
+defect, the back-to-step-9 TDD cycle) stays with the parent. Same shape as the #458/#459
+fan-outs (#422); `redo-pr` and bug-hunt coverage triage are the other
+consumers.
+
 ### 10a. Tight-loop test
 
 ```console
