@@ -2317,7 +2317,7 @@ list
 ```
 
 Show the shortlist — promoted meta items. Equivalent to
-`workbench list --label list`. Render it the same way as `plan-session` —
+`workbench list --label listed`. Render it the same way as `plan-session` —
 via `TodoWrite` or similar, subissues prefixed with their parent code — never
 a markdown wall.
 
@@ -2326,7 +2326,7 @@ promote <issue-number>
 relegate <issue-number>
 ```
 
-Add or remove the `list` label on a Workbench item. The curation verb for
+Add or remove the `listed` label on a Workbench item. The curation verb for
 "this is now on my plate" / "this is off my plate".
 
 ```text

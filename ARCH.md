@@ -478,7 +478,7 @@ Four related concepts; the shipped shortlist and stack are detailed in § Work
 tracking below, and the unbuilt dashboard in `tests-local/plan-dashboard.md`.
 
 - **Backlog** — all open Workbench items (Meta and Spem).
-- **Shortlist ("the list")** — promoted subset (`label:list`). Curated,
+- **Shortlist ("the list")** — promoted subset (`label:listed`). Curated,
   doc-backed, no history. The answer to "what's on the list?"
 
 - **Dashboard** — awareness view over self-refreshing queues (board, PR-parked,
@@ -941,7 +941,7 @@ Work is tracked and resumed through three small artifacts and one method, built
 They are the data half of the context doctrine in the Design Principles above.
 
 - **The list** — a curated view over the one shared Workbench store: items
-  labelled `list` are the promoted current work; everything else is backstage.
+  labelled `listed` are the promoted current work; everything else is backstage.
   "List it" promotes; relegate removes. Because there is one store, there is no
   copy to drift (the failure the redesign set out to kill). Spem work is BAU on
   the board; the list is mostly the meta side.
