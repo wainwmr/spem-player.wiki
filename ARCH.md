@@ -289,7 +289,7 @@ enforced boundary. Consumers call the Surface and never branch on format; all
 format knowledge lives in the Drivers. The **Substrate** (#1086) is the first
 instance, the session-log data layer, and the model generalises: applying it to a
 new capability is **contracting** that capability (session-log reading is
-contracted, #44; wake is contracted, #1110).
+contracted, #44; wake is contracted, #1110). The full contract registry is in `architecture-contracts.md`.
 
 Its purpose is not elegance, it is **erosion resistance**. A rebooting agent has
 lost the thread of the design and, under pressure, reaches for the local patch: an
