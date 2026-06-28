@@ -31,7 +31,7 @@ the same level of scrutiny is applied to every member of the cluster.
 Read-mostly. Claim the workspace lock only around Fix-now writes in step 8.
 Between findings the lock is free.
 
-**Load ARCH (system-touching method).** Boot no longer loads `tests-local/ARCH.md`; the system-touching methods load it themselves. Read it in full before the steps below.
+**Load ARCH (system-touching method).** Boot no longer loads `tests-local/ARCH.md`; the system-touching methods load it themselves. You do not need the whole file up front: step 2 scans its section headings for the cluster and step 3 pulls the sections relevant to the target. Read *Design Principles* now (the drift checks in step 4 lean on it); load the cluster sections as steps 2 and 3 select them.
 
 ## Steps
 
@@ -92,6 +92,11 @@ For each member, look for (for example, not exhaustive):
   commands, dead links.
 - Comment rot: comments that contradict the code, or describe an older
   version.
+- Capability assumptions: does the method or script assume an agent can do
+  something the capability matrix says it cannot
+  (`~/.local/bin/capability.py`)? An instruction that silently requires a
+  capability some agents lack is a finding (mirrors `audit`'s
+  capability-boundary check).
 - Tone drift: agent-specific language (`CLAUDE` / `KIMI` / `COPILOT` / `VERA` / `TELE` / `ZIMI`
   hardcoded) that should be agent-agnostic; voice inconsistencies.
 - Step-numbering and structural drift: parallel methods that adopted
@@ -210,6 +215,25 @@ and markers older than the surrounding code's last change. Skip style
 nits. The first scrutinise trial (lock.py, 2026-05-26) confirmed it
 surfaces real findings that manual reading misses.
 
+### 4a. Verify against reality (the headline check)
+
+Documentation describes intent; reality is what the code or method actually
+does. Check the two against each other. Drift between them is itself a finding,
+and often the most valuable one.
+
+- **For a script:** run `--help`, a `--dry-run`, or a representative invocation
+  and compare the observed behaviour to its docstring and to the method that
+  drives it. A flag that does not exist, output that does not match the help, or
+  a docstring that overstates what runs is a finding.
+- **For a method file:** sample recent session logs for real invocations
+  (`recover_extract.py`, the search index) and check whether agents actually
+  follow the prescribed steps. A step routinely skipped, reordered, or worked
+  around in practice is method-to-practice drift: treat it as a finding, not an
+  agent fault (the method, or its followability, is the cause).
+
+This is a required check, not an optional one: a clean read of the prose proves
+nothing about the behaviour.
+
 ### 5. Audit documentation
 
 For every cluster member, check it is correctly documented in:
@@ -225,7 +249,9 @@ it. Updating `ARCH.md`, `AGENTS-LOCAL.md`, or `doc/` is a valid fix.
 ### 6. Consult Bob, Clive, and Fred
 
 Bring all three in early enough to shape the response, not just to rubber-stamp
-fixes.
+fixes. **Timing:** consult after the cluster read and documentation audit
+(steps 3 to 5) and before the Pass A presentation (step 7), not as a late
+rubber-stamp on fixes already chosen.
 
 - **Bob** on scope and methodology: are the Fix-now candidates correctly
   sized? Are tests required for any of them? Is anything being deferred
@@ -242,18 +268,23 @@ recommendation, handback. Do not collapse them to inline conclusions.
 
 ### 7. Present and classify findings
 
-Only three buckets. Do not import other taxonomies (in particular,
-bug-hunt's "Refactor" / "Investigation" / "False positive" do not apply
-here). Force every finding into one of:
+Classify by **action**, using the same vocabulary `audit` uses: `fixnow`'s
+outcome set (do not import bug-hunt's "Refactor" / "Investigation" / "False
+positive" here). Force every finding into one of:
 
-- **Fix-now** — small, safe, self-contained. Single-file edit, obvious
-  correctness, no design call required.
-- **File** — needs design, larger scope, or cross-cutting change. Becomes
-  a Workbench Meta item, or a board ticket if it is a user-visible bug in
-  the application.
-- **Defer-with-note** — judgment call where the user should weigh in.
-  Call `fixnow` (`tests-local/method-fixnow.md`); the user can override
-  the classification during Pass B.
+- **fix-now** — small, safe, self-contained; obvious correctness, no design call.
+- **update-doc** — the finding is that a method, `ARCH.md`, `AGENTS-LOCAL.md`, or
+  a wiki page is stale, incomplete, or contradictory.
+- **file-meta** — needs design, larger scope, or a cross-cutting change; becomes
+  a Workbench Meta item (or a board ticket via `ticket` if it is a user-visible
+  app or tooling bug).
+- **defer** — a judgement call the user should weigh in on; `fixnow` files the
+  deferred-decision item, and the user can override the classification in Pass B.
+
+Always present a **positives** list alongside the findings: what the cluster
+gets right, so the report is not purely critical (mirrors `audit`). **No findings
+is a valid result**: if the cluster is sound, say so and name the positives
+rather than manufacturing findings to look thorough.
 
 Present in two passes.
 
@@ -327,6 +358,7 @@ When reporting completion, say:
 Scrutinise <target> complete.
 Cluster: <N> members (<list>).
 Findings: F fix-now applied, I items filed, D deferred.
+Positives: P (what the cluster gets right).
 Notable: <one-line headline for anything material, or "nothing material".>
 ```
 
@@ -343,3 +375,10 @@ Notable: <one-line headline for anything material, or "nothing material".>
   discipline). The boundary: bug-hunt targets a source file for
   user-visible bugs; investigate resolves a single suspicion; scrutinise
   audits a method file or helper for drift across its ecosystem.
+- **Saturation is a valid stop.** Scrutiny need not be exhaustive: when two
+  consecutive passes over the cluster surface nothing new, stop. Further passes
+  on a quiet cluster are waste, not thoroughness.
+- **Hand off to `audit`.** If a method file turns out to be repeatedly
+  mis-executed in practice (the verify-against-reality check in 4a keeps
+  surfacing the same drift), call `audit` on a recent run of it: scrutinise
+  audits the file, audit grades the run.

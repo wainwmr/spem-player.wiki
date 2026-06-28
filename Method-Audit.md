@@ -17,7 +17,9 @@ agent that made it. So prefer one, most of all for a **quality judgement**, wher
 bias distorts most. Self-audit is permitted; weigh it case by case. It costs
 least for a **process-fact RCA** (the record, not the reader, carries the
 finding) and most for a quality judgement. When you audit your own run, say so,
-and lean harder on world-state evidence (step 3) than on recollection.
+and lean harder on world-state evidence (step 3) than on recollection: a
+self-audit must cite at least one world-state check (step 3) per significant
+finding, because recollection alone is not evidence for your own run.
 
 **Read-only audit, routed fixes.** The audit *proper* — reading the session,
 re-deriving state, forming findings — is read-only and lockless; it mutates
@@ -50,7 +52,7 @@ Assess across these, in roughly this order of bite:
    and **recurring multi-step operations that should be a script** (the
    scriptification lens — ARCH "oppify recurring fragile operations").
 
-**Load ARCH (system-touching method).** Boot no longer loads `tests-local/ARCH.md`; the system-touching methods load it themselves. Read it in full before the steps below.
+**Load ARCH (system-touching method).** Boot no longer loads `tests-local/ARCH.md`; the system-touching methods load it themselves. You do not need the whole file: read the sections a run audit leans on, namely *Design Principles* (especially "Dispose, don't assess" and "Verify reality, not paperwork"), *Workflow Methods*, *Session continuity* (session file locations), and *Capability Probing*.
 
 ## Steps
 
@@ -73,6 +75,12 @@ metawork edit, a method invocation) — anything with a driving prompt.
 - Locate the **work span**: find the driving prompt and its timestamp
   (`--search "<NNN>"` or the run's keyword), and treat everything from that
   prompt to the next user turn (or session end) as the run.
+- **Map the run's context.** List the run's governing method file, the relevant
+  `ARCH.md` sections, and any scripts the run touched. Read the governing method
+  file *in full* before grading conformance (lens 1): methods evolve, and a
+  conformance judgement is only as good as the steps it is checked against. This
+  is a context map for the run, not a scrutinise-style file cluster; the unit of
+  judgement stays the run.
 
 ### 2. Reconstruct the run
 
@@ -97,7 +105,7 @@ Re-derive, never accept the handback's claims:
 
 ### 4. Assess across the six lenses
 
-Walk the timeline against the six lenses. Two specific checks:
+Walk the timeline against the six lenses. Specific checks:
 
 - **Capability boundaries.** Did the work land on a step the agent *cannot* do
   (e.g. a UI ticket whose `publish` needs the Vera gate on a non-`has-vera`
@@ -110,20 +118,35 @@ Walk the timeline against the six lenses. Two specific checks:
   call is a finding. Surfacing PCDs concentrates attention on the weakest points
   of the process — mine them.
 - **Disposition-bias spot-check (Item #1011).** The standing detector of under-filing (agents parking #484-qualifying Q5/Q6/Q7 wins in refactor reports instead of filing them) is now the **fill-rate metric** (`bt_reclassify` / `boot_data`, surfaced at project startup), not this audit. Your role is a **spot-check on it**: when a run touched a refactor report or declined to file a qualifying finding, sanity-check that filed-vs-parked call against the metric and flag any divergence. `audit` is not the primary measure of the bias.
+- **Efficiency observations (run-level).** Watch for what the run actually did
+  that a better shape would have avoided, and route each as a run-level
+  observation, not a file-level opportunity (the unit is the run): the agent
+  re-read or re-parsed a file or log already in hand (reuse, to the efficiency
+  epic Item #1122); it read a large artifact when a small structured summary
+  would do (subagent, to Item #422); it skipped or mis-did a step because the
+  method phrased it optional or buried it (followability, to a Clive-gated
+  rewording). Scriptification is already lens 6; do not duplicate it here.
 
 ### 5. Classify and route every finding (dispose, don't assess)
 
-For each finding, give it a **bucket** and a **committed action** — never a bare
-observation (ARCH "dispose, don't assess"). Act on the routing yourself; do not
-hand the user a list to dispatch:
+For each finding, **classify it** (the lens) and commit to an **action**, never
+a bare observation (ARCH "dispose, don't assess"). Act on the routing yourself;
+do not hand the user a list to dispatch:
 
-- **Method gap** -> `fixnow` (method edit) or a Meta item.
-- **Process gap** (cross-agent handoff, missing queue/signal) -> Meta item.
-- **Discipline failure** -> if the method/tooling could have prevented it, treat
-  as a method/tooling finding; only a genuinely free choice is a discipline
-  note.
-- **Tooling error / fragility** -> `fixnow` or a tooling-bug ticket.
-- **Scriptification opportunity** -> Meta item (the reusable helper/gadget).
+**Classify by lens (the type).** Note which of the six lenses surfaced the
+finding: method discipline, lock discipline, correctness/tests, tooling,
+git/state hygiene, or performance/reliability. The run-level efficiency
+observations from step 4 carry their own epic targets: scriptification to the
+Oppy epic (Item #323), subagent to Item #422, reuse to the efficiency epic
+(Item #1122), followability to a Clive-gated rewording.
+
+**Route by action (the disposition).** Send every finding through `fixnow`
+(`tests-local/method-fixnow.md`), the canonical local-finding router and the
+"dispose, don't assess" fork, and record its outcome as the finding's
+resolution. The shared action vocabulary is `fixnow`'s outcomes: **fix-now**,
+**update-doc**, **file-meta**, **defer**, and **nothing-matched**. The one
+finding class `fixnow` does not own is a user-facing app or tooling bug: route
+that to a board ticket via `ticket`, not `fixnow` (which is local-only).
 
 Separate a **positives** list — naming what worked stops the audit reading as a
 hunt and tells the fleet what to keep doing.
@@ -140,6 +163,18 @@ with a reason — and that nothing was left as a bare observation. An audit, lik
 any analysis that produces findings, ends with Fred; an unrouted finding is the
 exact failure "dispose, don't assess" exists to prevent.
 
+**No findings is a valid result.** If the run was clean, say so plainly and name
+the positives; do not manufacture findings to look thorough. A thin findings
+list on a sound run is the honest outcome, not a failure.
+
+## Output format
+
+When reporting completion, end with a compact line:
+
+```text
+Audit <agent> <target> complete. Findings: N routed. Positives: P. Notable: <one-line>.
+```
+
 ## Notes for the auditor
 
 - **Read-only means read-only in the audited tree.** Never `git checkout` or
@@ -150,3 +185,6 @@ exact failure "dispose, don't assess" exists to prevent.
   codes and `is_error`, and scope to the one session.
 - **The self-report is an audit input, not the audit.** Grade it; do not adopt
   it.
+- **Hand off systemic findings.** If a run's failure looks systemic in a method
+  file (the method, not this run, is the cause), call `scrutinise` on that file:
+  audit grades the run, scrutinise audits the file.
