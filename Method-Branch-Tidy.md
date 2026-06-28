@@ -209,7 +209,7 @@ python ~/.local/bin/lock.py update <AGENT> --method branch-tidy --from-step "6 P
 - List Workbench items with title prefix "PR ready:":
 
   ```console
-  python scripts/workbench.py list --type Meta --state OPEN
+  python scripts/workbench.py list --type Local --state OPEN
   ```
 
   Filter for items whose title starts with "PR ready:".

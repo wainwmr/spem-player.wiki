@@ -106,7 +106,7 @@ Manage local Workbench items. See [Method-Item](Method-Item).
 ```text
 item
 item show <topic-or-date>
-item add <topic> [--type Spem|Meta] [--source <method>] [--embargo YYYY-MM-DD]
+item add <topic> [--type Spem|Local] [--source <method>] [--embargo YYYY-MM-DD]
 item process <topic-or-date>
 reminder <title> [--embargo YYYY-MM-DD]
 ```

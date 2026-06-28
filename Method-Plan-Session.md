@@ -33,7 +33,7 @@ Read three sources before fit-sorting:
    python scripts/op.py --agent <AGENT> perseus workbench-items --refresh
    ```
 
-2. **Open Meta items** — the full Workbench backlog, not just the promoted `listed` subset:
+2. **Open Local items** — the full Workbench backlog, not just the promoted `listed` subset:
 
    ```console
    python scripts/op.py --agent <AGENT> perseus workbench-items
@@ -72,7 +72,7 @@ For each thing the user named:
 
 - Already a backlog item → **promote** it (add the `listed` label).
 - Not yet tracked → **create** it (`python scripts/workbench.py add ... --type
-  Meta`), then promote.
+  Local`), then promote.
 
 Apply the naming standard (a legible imperative title naming the deliverable) to
 anything you create.

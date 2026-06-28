@@ -13,7 +13,7 @@ issue filing. The caller claims the lock around any write the outcome requires.
 ## Principle — every finding terminates in an action
 
 No finding dangles: each routes to exactly one of the five outcomes, and **none
-is "leave it open".** Updating a stale doc, or filing a deferred-decision Meta
+is "leave it open".** Updating a stale doc, or filing a deferred-decision Local
 item, is itself the committed action — a dead thread closed, not abandoned. The
 outcome line is the deliverable, not the classification: do not stop at a verdict
 without executing its outcome. (ARCH § Dispose, don't assess.)
@@ -45,12 +45,12 @@ if synced; wiki-native if not).
 If no canonical home exists, the finding is about a documentation gap.
 Proceed to step 4 with classification **Update-doc**.
 
-### Step 2: Match against open Workbench Meta items
+### Step 2: Match against open Workbench Local items
 
-Scan open Meta items:
+Scan open Local items:
 
 ```console
-python scripts/workbench.py list --type Meta
+python scripts/workbench.py list --type Local
 ```
 
 Look for existing entries that cover the same file, same root cause, and same
@@ -92,7 +92,7 @@ If no existing tracker captures the finding, classify on the spot:
 
 Step 4 is where the evidence budget bites. If one pass does not yield a
 confident classification, defer — do not guess. Defer is the fuzzy third prong,
-and it is itself a committed action: it files the deferred-decision Meta item in
+and it is itself a committed action: it files the deferred-decision Local item in
 5.5 (with mandatory fields, refused if empty), it does not leave the finding
 open.
 
@@ -127,7 +127,7 @@ Return a pointer to the updated doc section.
 
 ### 5.3 File-meta
 
-File via `python scripts/workbench.py add "<title>" --type Meta --source
+File via `python scripts/workbench.py add "<title>" --type Local --source
 method-fixnow --body <body>`. See `tests-local/method-item.md` for the full
 procedure.
 
@@ -141,8 +141,8 @@ Optionally close a stale Workbench item that should have been resolved already.
 
 ### 5.5 Defer
 
-File a deferred-decision Workbench Meta item with `subtype=check` and these
-mandatory body fields:
+File a deferred-decision Workbench Local item (`--type Local --undecided`, no
+subtype) with these mandatory body fields:
 
 ```markdown
 **Question:** <one-paragraph statement of what needs to be decided>
@@ -167,10 +167,10 @@ fixnow(<target>): <outcome> — <pointer to artifact>
 
 Examples:
 
-- `fixnow(tests-local/method-work.md): nothing-matched — Meta item 147`
+- `fixnow(tests-local/method-work.md): nothing-matched — Local item 147`
 - `fixnow(scripts/boot_data.py): fix-now — commit a1b2c3d`
 - `fixnow(AGENTS-LOCAL.md): update-doc — updated § Workspace coordination`
-- `fixnow(tests-local/ARCH.md): file-meta — filed Meta #412`
-- `fixnow(scripts/queue_check.py): defer — filed Meta #413 (check)`
+- `fixnow(tests-local/ARCH.md): file-meta — filed Local #412`
+- `fixnow(scripts/queue_check.py): defer — filed Local #413 (check)`
 
 The caller records this line as the finding's Resolution.

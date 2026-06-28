@@ -129,7 +129,7 @@ controversial decisions.
 
 Bob reviews the session for process gaps: was anything a one-off glitch or a
 repeatable gap; does any finding warrant retooling a script, method, or skill.
-Create a Meta Workbench item only if retooling is genuinely needed; the goal
+Create a Local Workbench item only if retooling is genuinely needed; the goal
 is zero open items. Fred backstop: any gap Bob surfaces leaves this step either
 filed or explicitly declined with a reason — none left dangling.
 

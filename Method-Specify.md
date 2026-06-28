@@ -27,7 +27,7 @@ At the end of each **phase**, append a structured summary to the handover docume
 2. Evaluation complete (after Step 5)
 3. Bob consultation complete (after Step 7)
 4. Specification posted (after Step 8)
-5. Session wrap-up (after Step 12)
+5. Session wrap-up (after Step 13)
 
 If context compaction occurs, re-derive the current step from your T18 step-log (the per-step checkpoints below) and the ticket/board state, not from the handover -- the handover is compaction memory, not load-bearing state.
 
@@ -131,7 +131,7 @@ python ~/.local/bin/lock.py update <AGENT> --method specify --step "1 Verify tic
 
 ### 2. Determine spec vs re-spec
 
-**The spine label is decisive.** Whether this is a fresh specification or a re-specification is read from the wait-state spine, not from how rich the body looks. Only `specify` paints `.WS1` (step 9), and only a prior `specify` posts a **Re-specification** comment — so those are the durable records that specify has run before.
+**The spine label is decisive.** Whether this is a fresh specification or a re-specification is read from the wait-state spine, not from how rich the body looks. Only `specify` paints `.WS1` (step 13), and only a prior `specify` posts a **Re-specification** comment — so those are the durable records that specify has run before.
 
 - **`.WS1` (or a prior `Re-specification` comment) → re-specification.** Read the existing specification; you will later post a delta comment showing only what is new, corrected, or withdrawn.
 - **`.WS0`, or no spine label and no posted specification → fresh specification** — *regardless of how rich the creation body is*. A ticket filed with a draft Description, Recommended fix, or Test plan in its body has still never been specified; the fresh-spec path (step 8) verifies and integrates that creation body. Routing it as a re-spec would post a delta against a specification that does not exist (the #656 trap).
@@ -148,7 +148,7 @@ python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "1 Verif
 
 - For every file the ticket touches, consult [File Mappings](File-Mappings) to find the group's refactor report, then read that report first. The refactor report is the canonical prior investigation. Do not re-discover what is already documented.
 - **Fold candidates (RR-fold Pass 1).** From that report, also note its open tech-debt (Refactor) items for the files the ticket will touch — not False Positives or YeahWeKnows. These are candidates to **fold** into this ticket, so adjacent tech debt rides along with the fix (`doc/CONTRIBUTING.md` Principles: tech debt "rides along with adjacent real work"). You decide each at step 7 with Bob via the fold rule there, and record folds at step 8.
-- **Open investigations (live, not just documented).** The report lists investigations with Workbench back-links, but those can be stale. Query the **live** open Workbench Spem `check` items overlapping this ticket's files (`python scripts/op.py --agent <AGENT> perseus workbench-items`, keep open `subtype == check` items matching the touched files or Area). For each: resolve it now if this spec settles it (close it, citing the spec), fold its evidence into the Recommended fix / Test plan, or record why it stays open. Confirm the disposition at step 13 (Close the Loop).
+- **Open investigations (live, not just documented).** The report lists investigations with Workbench back-links, but those can be stale. Query the **live** open Workbench Spem `investigate` items overlapping this ticket's files (`python scripts/op.py --agent <AGENT> perseus workbench-items`, keep open `subtype == investigate` items matching the touched files or Area). For each: resolve it now if this spec settles it (close it, citing the spec), fold its evidence into the Recommended fix / Test plan, or record why it stays open. Confirm the disposition at step 12 (Close the Loop).
 - After reading refactor reports, check `wiki/Architecture.md` for architecture pages relevant to the ticket's Area. If an architecture page exists for the Area, read it before proceeding with source code analysis. Architecture pages contain cross-cutting knowledge that refactor reports do not cover.
 - Then read the ticket, any existing comments, and the relevant source files. Do not skim; read enough to understand the context:
   - For **application areas** (UI, Score, Canvas, Controls, Lily, Config): understand data structures, control flow, and rendering behaviour.
@@ -173,7 +173,7 @@ Specify now holds richer evidence than ticket creation did: the deep code read (
 
 **Re-classify from scratch (the six-bucket gate).** Re-run Q1 real?, then Q2 broken?, then Q3 worth-it? (with the #484 Q5-7 tech-debt qualifier and the Q8-10 harm-floor), then Q4 user-facing?, reaching one of the six buckets. Do **not** treat the creation-time bucket as a baseline to adjust: that judgement may have been made under the old disposition bias (#1010), and re-testing it is the point. The verdict is bidirectional. It can **downgrade** (a ticket now stale, unreal, or over-filed, so recommend close, or re-bucket to rr-only / YeahWeKnow / False Positive) and it can **upgrade** (a real fix the creation step under-valued, so confirm it is a ticketable Bug, Tooling bug, or #484 tech debt). These calls matter; do not scrimp on the evidence.
 
-**Re-classify, then act on the verdict.** The richer evidence can confirm the bucket, upgrade an under-valued finding, or downgrade a stale or over-filed one. Carry the verdict into the work: set Type, Area, and labels to match (steps 6, 9) and write the spec accordingly; where it means the ticket should be closed or materially re-scoped, act on that too, flagging a PCD when the call is a genuine judgement one, and not closing or re-scoping silently. Bob (step 7) cross-checks a borderline verdict.
+**Re-classify, then act on the verdict.** The richer evidence can confirm the bucket, upgrade an under-valued finding, or downgrade a stale or over-filed one. Carry the verdict into the work: set Type, Area, and labels to match (steps 6, 13) and write the spec accordingly; where it means the ticket should be closed or materially re-scoped, act on that too, flagging a PCD when the call is a genuine judgement one, and not closing or re-scoping silently. Bob (step 7) cross-checks a borderline verdict.
 
 Then check the ticket's claims against the actual source code (the evidence the re-classification rests on):
 
@@ -326,11 +326,113 @@ repost unchanged sections.
 python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "7 Consult Bob" --to-step "8 Write spec"
 ```
 
-### 9. Set the wait-state and trust labels
+### 9. Architecture knowledge capture
 
-Set the spine label (computed from ground truth) and the two trust labels. The **Vera decision**
-and the **UI decision** are made here; they used to live in `publish`, but both
-are decided at specify now and `publish` only reads them and obeys.
+Review the specification for cross-cutting architectural knowledge:
+
+- Does the specification reveal system-level mechanisms, data flows, or integration patterns not already documented in an architecture page?
+- Would a future agent working on a different ticket in the same area need to know this?
+
+Only invoke `method-sub-update-architecture.md` for knowledge that describes the current system on `main`. Do not document proposed fixes or future changes; those are handled in later methods. Record in the handover document whether architecture docs were updated.
+
+If no, record "No architecture update needed" and proceed.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "8 Write spec" --to-step "9 Architecture capture"
+```
+
+### 10. Post-mortem and item capture
+
+**Report PCDs.** In your handback, include a *Potentially controversial
+decisions* block for the specification calls you made (scope, test-plan choices,
+ambiguities resolved by judgement) — see AGENTS-LOCAL § Potentially controversial
+decisions.
+
+After the specification is posted and the label is applied, review the session for process gaps before deciding whether any item is needed.
+
+#### Consult Bob
+
+The agent plays both roles.
+
+Bob gives recommendations on:
+
+- Whether anything went wrong during the session: tool failures, script errors, method ambiguities, or unexpected behaviour.
+- Whether any errors were one-off glitches or indicate a repeatable process gap.
+- Whether the specify method itself has gaps: unclear steps, missing verification gates, or inadequate guidance.
+- Whether any finding warrants retooling a script, method, or skill.
+
+The agent translates Bob's recommendations into concrete actions:
+
+- One-off glitches → record in the handover document only; no persistent item.
+- Repeatable process gaps or method gaps → create a Workbench item via `python scripts/workbench.py add "<title>" --type Local --source method-specify`.
+
+#### Decision gate
+
+Create a Workbench item **only** if the session reveals a tool, script, or method that needs retooling. An item is a todo, not a historical record. The goal is zero open items.
+
+If no retooling is needed, write session continuity notes to the handover document only and skip the persistent item.
+
+If a persistent item is needed:
+
+1. Run `python scripts/workbench.py add "<title>" --type Local --source method-specify --body <body>`. See `tests-local/method-item.md` for the procedure.
+2. Also write session continuity notes to the handover document.
+
+#### Session continuity notes
+
+Write to the handover document:
+
+```markdown
+### Lesson
+
+- **File insight:** <what was learned about the file or pattern>
+- **Specification surprise:** <anything that deviated from the ticket's original claims>
+- **Method gap:** <where the specify method was unclear or inadequate>
+- **Retooling needed:** yes / no
+```
+
+Include enough detail to survive compaction. Link the lesson to the ticket number so future `work` or `bug-hunt` sessions can trace the context.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "9 Architecture capture" --to-step "10 Post-mortem"
+```
+
+### 11. Tidy
+
+1. Delete all temporary files created during specification (draft specs in `temp/`, working data dumps, scratch scripts).
+2. Verify `git status --short` shows no unexpected changes. Specify does not modify source code; any changes indicate an error.
+3. Record in the handover document:
+
+```markdown
+### Tidy
+- Temp files deleted: yes / no
+- Working tree clean: yes / no
+```
+
+If the ticket is assigned to Mark, still assess and specify it unless Mark has explicitly asked you not to. Do not claim it or move it to In Progress.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "10 Post-mortem" --to-step "11 Tidy"
+```
+
+### 12. Close the Loop
+
+Before declaring the session complete, scan the specification for implicit actions — any additional work, risk, or dependency not covered by the Recommended fix or Test plan. Resolve each into Folded, Filed, or Rejected before ending the session. Record the resolution in the ticket body or a comment. If none are found, record nothing.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "11 Tidy" --to-step "12 Close the Loop"
+```
+
+### 13. Set the wait-state and trust labels
+
+This is deliberately the **final** step of `specify`. The spine label `.WS1` is the
+"specify complete, ready for work" signal, and `ws.py set` **computes** it from the
+presence of the trust labels -- so writing the trust labels (and setting the spine) is
+the **last thing specify does**. Set them any earlier and `.WS1` asserts readiness
+before the specification is finished, which lets a watcher hand the ticket to `work`
+mid-specify (the failure behind Item #1130). Making the **Vera** and **UI** decisions
+here, after Close the Loop (step 12), also keeps a late fold or re-scope from leaving
+the decision stale. Both decisions used to live in `publish`; they are decided at
+specify now and `publish` only reads them and obeys.
 
 **Vera decision (code-review gate).** Choose `vera...` (a gate is owed) or
 `vera skip` (deliberately not gated). **Default: `vera...`.** Vera has caught
@@ -378,103 +480,7 @@ whose work has already begun (e.g. a ticket worked without a spec, or a spec
 revised mid-PR after Mark's feedback).
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "8 Write spec" --to-step "9 Set wait-state and trust labels"
-```
-
-### 10. Architecture knowledge capture
-
-Review the specification for cross-cutting architectural knowledge:
-
-- Does the specification reveal system-level mechanisms, data flows, or integration patterns not already documented in an architecture page?
-- Would a future agent working on a different ticket in the same area need to know this?
-
-Only invoke `method-sub-update-architecture.md` for knowledge that describes the current system on `main`. Do not document proposed fixes or future changes; those are handled in later methods. Record in the handover document whether architecture docs were updated.
-
-If no, record "No architecture update needed" and proceed.
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "9 Set wait-state and trust labels" --to-step "10 Architecture capture"
-```
-
-### 11. Post-mortem and item capture
-
-**Report PCDs.** In your handback, include a *Potentially controversial
-decisions* block for the specification calls you made (scope, test-plan choices,
-ambiguities resolved by judgement) — see AGENTS-LOCAL § Potentially controversial
-decisions.
-
-After the specification is posted and the label is applied, review the session for process gaps before deciding whether any item is needed.
-
-#### Consult Bob
-
-The agent plays both roles.
-
-Bob gives recommendations on:
-
-- Whether anything went wrong during the session: tool failures, script errors, method ambiguities, or unexpected behaviour.
-- Whether any errors were one-off glitches or indicate a repeatable process gap.
-- Whether the specify method itself has gaps: unclear steps, missing verification gates, or inadequate guidance.
-- Whether any finding warrants retooling a script, method, or skill.
-
-The agent translates Bob's recommendations into concrete actions:
-
-- One-off glitches → record in the handover document only; no persistent item.
-- Repeatable process gaps or method gaps → create a Workbench item via `python scripts/workbench.py add "<title>" --type Meta --source method-specify`.
-
-#### Decision gate
-
-Create a Workbench item **only** if the session reveals a tool, script, or method that needs retooling. An item is a todo, not a historical record. The goal is zero open items.
-
-If no retooling is needed, write session continuity notes to the handover document only and skip the persistent item.
-
-If a persistent item is needed:
-
-1. Run `python scripts/workbench.py add "<title>" --type Meta --source method-specify --body <body>`. See `tests-local/method-item.md` for the procedure.
-2. Also write session continuity notes to the handover document.
-
-#### Session continuity notes
-
-Write to the handover document:
-
-```markdown
-### Lesson
-
-- **File insight:** <what was learned about the file or pattern>
-- **Specification surprise:** <anything that deviated from the ticket's original claims>
-- **Method gap:** <where the specify method was unclear or inadequate>
-- **Retooling needed:** yes / no
-```
-
-Include enough detail to survive compaction. Link the lesson to the ticket number so future `work` or `bug-hunt` sessions can trace the context.
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "10 Architecture capture" --to-step "11 Post-mortem"
-```
-
-### 12. Tidy
-
-1. Delete all temporary files created during specification (draft specs in `temp/`, working data dumps, scratch scripts).
-2. Verify `git status --short` shows no unexpected changes. Specify does not modify source code; any changes indicate an error.
-3. Record in the handover document:
-
-```markdown
-### Tidy
-- Temp files deleted: yes / no
-- Working tree clean: yes / no
-```
-
-If the ticket is assigned to Mark, still assess and specify it unless Mark has explicitly asked you not to. Do not claim it or move it to In Progress.
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "11 Post-mortem" --to-step "12 Tidy"
-```
-
-### 13. Close the Loop
-
-Before declaring the session complete, scan the specification for implicit actions — any additional work, risk, or dependency not covered by the Recommended fix or Test plan. Resolve each into Folded, Filed, or Rejected before ending the session. Record the resolution in the ticket body or a comment. If none are found, record nothing.
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "12 Tidy" --to-step "13 Close the Loop"
+python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "12 Close the Loop" --to-step "13 Set wait-state and trust labels"
 ```
 
 ## Specification Quality Feedback Loop

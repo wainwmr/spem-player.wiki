@@ -19,20 +19,26 @@ Local fork: `wainwright1000/spem-player`.
 
 ## Workbench
 
-Local work (Spem and Meta items) is tracked on the
+Local work (Spem and Local items) is tracked on the
 **Workbench** GitHub Project:
 `https://github.com/users/wainwright1000/projects/3`.
 
 Use `python scripts/workbench.py` to query and manage items.
 
-A due date is a soft embargo: "do not think about this until at least XXX". It
-is not a deadline. There is no concept of "overdue". A past due date simply
-means the item is no longer embargoed. Items with no due date are immediate.
-Never flag items as overdue or use deadline language.
+Each item carries a **Type** (`Spem` for repo/code artifacts — parked PRs,
+post-merge docs, code investigations; `Local` for tooling, process, ideas) and
+exactly one **readiness label**: `buildable` (has a plan, dispatchable),
+`blocked` (waiting on a dependency: a native `blockedBy` issue, or a non-issue
+block such as a throttle or an external real-world dependency, recorded in a body
+note), or `undecided` (needs a decision first). To **defer** an item, make it
+`blocked` — there is no embargo/date gate; it clears when the blocker resolves.
+The computed **Dispatchable** set (`op.py perseus dispatchable`) is open +
+`buildable` + not `blocked`/`undecided` + no live job. Full model:
+`tests-local/spec-workbench-readiness.md`.
 
 ```text
-workbench list [--type Spem|Meta] [--state OPEN|CLOSED] [--all]
-workbench add <title> --type Spem|Meta --subtype fix|feat|check|doc|pr [--embargo YYYY-MM-DD] [--body BODY] [--ticket TICKET]
+workbench list [--type Spem|Local] [--state OPEN|CLOSED] [--all]
+workbench add <title> --type Spem|Local [--subtype investigate|doc|pr] [--buildable | --undecided | --blocked-by REF] [--body BODY] [--ticket TICKET]
 workbench close <issue-number>
 workbench show <issue-number>
 ```
@@ -543,8 +549,10 @@ the VS Code panel (they share one session hash dir). A marker whose paired
   **soft** -- queue a `/compact` the live adapter injects on its next wake;
   recovers runway in place (same session), bounded (drifts back toward the ~40%
   boot floor).
+
 - `kimi_wake_launcher.py restart --agents X`: **hard** -- stop and respawn a
   fresh session (new uuid; auto-boots). The real full-runway reset.
+
 - Wake delivery is turn-synchronous (a wake never lands mid-turn), with an
   inactivity backstop that self-heals a silent-but-alive worker via reconnect;
   the model is in `ARCH.md` Background components -> Wake channel.
@@ -746,7 +754,7 @@ Every ticket is a GitHub issue, but not every issue is a ticket.
   board. The board is the canonical register.
 
 - Item — an issue in wainwright1000/spem-tools tracked on the Workbench
-  project. Items are local work: tooling changes (Meta) and code investigations
+  project. Items are local work: tooling changes (Local) and code investigations
   (Spem). Items are not tickets.
 
 In conversation, an unqualified "items" defaults to Workbench items. Say
@@ -827,7 +835,7 @@ real → **False Positive**.
 
 **Local process gaps** (broken method files, stale local scripts, agent-
 infrastructure failures) are NOT tooling bugs. They are handled by `fixnow` or
-Workbench Meta items, never the board.
+Workbench Local items, never the board.
 
 ### When to call `isitabug`
 
@@ -862,7 +870,7 @@ where the record lives.
 
 **Investigation is not a bucket** — it is the classification-pending state for a
 finding you cannot yet place. It is tracked as a Workbench Spem item
-(`--type Spem --subtype check`), lives in the rr's Investigations section, and
+(`--type Spem --subtype investigate`), lives in the rr's Investigations section, and
 is resolved by `method-investigate.md` into one of the six buckets.
 
 Workbench Spem items exist for that one purpose. A Workbench Spem item with
@@ -873,7 +881,7 @@ that can never be actioned directly — the actual fix needs a board ticket.
 
 **Local process gaps** (broken method files, stale local scripts, agent-
 infrastructure failures) are NOT tooling bugs. They are handled by `fixnow`
-or Workbench Meta items, never the board.
+or Workbench Local items, never the board.
 
 Repository code-quality findings with no current user-facing impact are
 rr-only Tech Debt by default (canonical: *What is a Bug* + the rules above).
@@ -930,7 +938,7 @@ Default destinations, in order of preference:
    tests, or doc/) → ticket via `tests-local/method-ticket.md`.
 
 2. **Local tooling, process, research question, embedded reminder** →
-   Workbench Meta item via `python scripts/workbench.py add ... --type Meta`.
+   Workbench Local item via `python scripts/workbench.py add ... --type Local`.
 
 3. **Cross-cutting agent behaviour** (something every agent should know
    in future, or a personal reflex to correct) → memory entry
@@ -1064,11 +1072,11 @@ Agents must:
 
 First arose on PR #557 / Ticket #551 (2026-06-11).
 
-### Meta work and the shortlist
+### Local work and the shortlist
 
-Meta work defaults to the Workbench (backstage). Promote an item to the
+Local work defaults to the Workbench (backstage). Promote an item to the
 shortlist when it is current and actionable. Spem BAU stays on Mark's board.
-When the user asks "what's on the list?", they mean promoted Meta items, not
+When the user asks "what's on the list?", they mean promoted Local items, not
 the full backlog or board tickets.
 
 ### Method chaining
@@ -1167,6 +1175,7 @@ first. The line is **consequence, not size**:
 - **His call (surface first):** a decision that creates or changes a mechanism,
   interface, convention, protocol, or data shape that others (agents, code, future
   work) follow or depend on, or that is costly to reverse once built.
+
 - **Just do it:** a local, reversible choice inside an already-decided shape, where
   any sensible option is fine and a later change is cheap.
 
@@ -2003,7 +2012,7 @@ hands to `publish`.
 metawork <item-number>
 ```
 
-Implement a Workbench Meta item whose edits land in shared local tooling
+Implement a Workbench Local item whose edits land in shared local tooling
 (`scripts/`, method files, `AGENTS-LOCAL`, `ARCH`, `~/.local/bin/`). The lock
 model is the inverse of `work`'s: read and draft lock-free, then write via
 `apply-shared` bursts (a short claim-late/release-early only for a push or board
@@ -2305,12 +2314,11 @@ manual review (not deleted). `--include-origin` also removes the remote copies.
 ```text
 item
 item show <topic-or-date>
-item add <topic> [--type Spem|Meta] --subtype fix|feat|check|doc|pr [--source <method>] [--embargo YYYY-MM-DD]
+item add <topic> [--type Spem|Local] [--subtype investigate|doc|pr] [--source <method>]
 item process <topic-or-date>
-reminder <title> [--embargo YYYY-MM-DD]
 ```
 
-Manage local Workbench items — Spem (code anomalies) and Meta (tooling, process, reminders). See `tests-local/method-item.md`.
+Manage local Workbench items — Spem (code anomalies, parked PRs, post-merge docs) and Local (tooling, process, ideas). See `tests-local/method-item.md`.
 
 ```text
 list
@@ -2401,7 +2409,7 @@ The methods standardise common activities. Match the activity, not the wording:
 - About to create a board ticket → `ticket`
 - About to specify a ticket → `specify`
 - About to edit tracked source or create a branch → `work`
-- About to implement a Meta item or edit shared local tooling (`scripts/`, method files, `AGENTS-LOCAL`, `ARCH`) → `metawork`
+- About to implement a Local item or edit shared local tooling (`scripts/`, method files, `AGENTS-LOCAL`, `ARCH`) → `metawork`
 - About to self-select a list item to work → `pinch`
 - About to report completed off-allocation work that bears on SAURON's coordination → `update`
 - About to open or update a PR → `publish`
@@ -2447,6 +2455,7 @@ for Windows-specific operations only when Bash cannot do the job.
   (settings.json hooks, `statusLine.command`, MCP `command` arrays): the
   dispatching shell (bash or pwsh) is unpredictable, so backslashes get
   reinterpreted and the command silently fails.
+
 - `~` is not expanded in Git Bash arguments; use absolute paths or `$USERPROFILE`.
 - `findstr` fails on UTF-8 BOM files. Filter with Python instead.
 - `subprocess.run(..., text=True)` on Windows defaults to `cp1252`. Always pass

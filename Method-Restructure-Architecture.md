@@ -156,7 +156,7 @@ python ~/.local/bin/lock.py update <AGENT> --method restructure-architecture --f
 
 If Step 5 found genuine gaps, overlaps, or mismatches that would improve clarity if resolved:
 
-1. Create a Workbench item via `python scripts/workbench.py add "<title>" --type Meta --source method-restructure-architecture --body <body>`. See `tests-local/method-item.md` for the procedure.
+1. Create a Workbench item via `python scripts/workbench.py add "<title>" --type Local --source method-restructure-architecture --body <body>`. See `tests-local/method-item.md` for the procedure.
 2. The item should contain:
    - The current area mapping
    - The proposed change (merge, split, rename, or create)

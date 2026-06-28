@@ -236,16 +236,15 @@ Read `workbench` from the artifact and act:
   documentation updates (created by `publish` step 5). Apply the update
   and close the item.
 
-- **`open_subtype_fix` items** — list, sorted oldest-first. Aim for
-  zero open; the list is the visibility, the action is on this
-  session's capacity.
-
-- **`deferred_decisions` items** — list, sorted oldest-first. These are
-  open `check`-subtype items (Spem or Meta) that `isitabug` deferred.
+- **`open_subtype_investigate` items** — list, sorted oldest-first.
   Pick one and run `investigate <N>` if time and context allow.
 
-- **`unset_subtype` items** — triage each: read title/body, assign a
-  subtype (`fix`/`feat`/`check`/`doc`/`pr`).
+- **`undecided_items`** — list, sorted oldest-first. These are items
+  (any Type) whose labels include `undecided`. Route each to Andrew
+  for a decision.
+
+- **`local_items`** — Local items with no subtype. Triage each: read
+  title/body, assign a subtype (`investigate`/`doc`/`pr`).
 
 Sub-step (a) is mandatory if any PR-subtype items exist; (b)–(e)
 are list-and-decide; the user may want to act in this session or

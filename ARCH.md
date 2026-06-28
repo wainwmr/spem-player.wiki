@@ -213,7 +213,7 @@ prepared while the implementing context is warm and applied post-merge, so it
 is neither premature nor lost.
 
 **Mechanism:** `publish` step 5 writes the intended update into a Workbench
-`Meta/doc` item (`Post-merge: update docs for #NNN`). `method-sub-update-architecture.md`
+`Local/doc` item (`Post-merge: update docs for #NNN`). `method-sub-update-architecture.md`
 is for current-system updates discovered during specification or bug-hunt; it
 does not handle post-merge updates. The project-startup Workbench review applies
 the item to the wiki once the ticket closes.
@@ -232,7 +232,7 @@ different repositories.
 
 - **Archidocs** (refactor reports, architecture pages) live in the separate
   `wiki/` repository and cannot merge atomically with code; they describe the
-  released state and are updated **post-merge** via the Workbench `Meta/doc`
+  released state and are updated **post-merge** via the Workbench `Local/doc`
   item, per the principle above.
 
 The test is the repository, not the content: same repo as the code means it
@@ -289,7 +289,7 @@ enforced boundary. Consumers call the Surface and never branch on format; all
 format knowledge lives in the Drivers. The **Substrate** (#1086) is the first
 instance, the session-log data layer, and the model generalises: applying it to a
 new capability is **contracting** that capability (session-log reading is
-contracted, #44; wake is next, #1110).
+contracted, #44; wake is contracted, #1110).
 
 Its purpose is not elegance, it is **erosion resistance**. A rebooting agent has
 lost the thread of the design and, under pressure, reaches for the local patch: an
@@ -477,7 +477,7 @@ Startup is the user's first interaction with the project in a session. It ensure
 Four related concepts; the shipped shortlist and stack are detailed in § Work
 tracking below, and the unbuilt dashboard in `tests-local/plan-dashboard.md`.
 
-- **Backlog** — all open Workbench items (Meta and Spem).
+- **Backlog** — all open Workbench items (Local and Spem).
 - **Shortlist ("the list")** — promoted subset (`label:listed`). Curated,
   doc-backed, no history. The answer to "what's on the list?"
 
@@ -487,7 +487,7 @@ tracking below, and the unbuilt dashboard in `tests-local/plan-dashboard.md`.
 - **Stack** — LIFO breadcrumb of suspended work. See AGENTS-LOCAL `stack`
   command.
 
-Spem BAU lives on Mark's board. Meta work lives on the Workbench; promoted
+Spem BAU lives on Mark's board. Local work lives on the Workbench; promoted
 items are the shortlist.
 
 ---
@@ -2511,6 +2511,10 @@ a producer rings, a consumer's always-on Monitor wakes it to check its sources.
   doorbell is durable but inert, so a ring with no live watcher is a no-op the
   next check absorbs. Out of scope so far: Argus / Telegram as producers, the
   Copilot consumer.
+
+#### Wake-consumer contract (`wake_adapters/`, #1110)
+
+The three mechanisms above are unified behind an agent-agnostic **wake-consumer contract** -- the *react* sibling of the session-log **Driver Contract**. The Driver covers *reading* a log (its P4 is "read, not react"); this covers being *woken to act* on it, so the two never overlap. A `WakeAdapter` Protocol plus a `WakeCaps` typed capability (`~/.local/bin/wake_adapters/`), one adapter per mechanism (`monitor`/`acp`/`none`), enforced by `test_wake_contract.py` -- the wake analogue of the driver conformance test. The capability is `wake-mechanism` (`monitor` | `acp` | `none`; `sidecar` deliberately out), with the legacy `wake-via-monitor` boolean kept as a mapped alias (true == monitor) during migration. The load-bearing case the conformance test adds: a `monitor` watcher that is alive but never surfaces a ring (the 2026-06-28 Bash-loop bug) FAILS the executable probe, so a silently-broken wake path is caught instead of leaving its agent unwoken. Built so far: the contract, the conformance gate, and the matrix key. Follow-on: source the live step-15 boot-arm and the `acp` launcher commands from the adapters (today they reproduce them).
 
 ### Autonomous park-sweep (Argus + TELE)
 

@@ -60,10 +60,10 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-7-tidy --from-step 
 ### 4. Process gap review
 
 Review the session for steps that were unclear, missing, or caused
-backtracking. For each gap, create a Workbench Meta item:
+backtracking. For each gap, create a Workbench Local item:
 
 ```console
-python scripts/workbench.py add "<title>" --type Meta --source method-bug-hunt-7-tidy
+python scripts/workbench.py add "<title>" --type Local --source method-bug-hunt-7-tidy
 ```
 
 ```console

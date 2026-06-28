@@ -296,14 +296,16 @@ File a deferred-decision Workbench item with these mandatory body fields:
 Refuse the defer if any field is empty. Default back to step 6 and classify
 with what's there.
 
-Subtype routing:
+Type/subtype routing:
 
-- Code question (`src/`, `build/`, etc.) → `--type Spem --subtype check`
-- Repo-tooling question (CI, build script, package config) → `--type Spem --subtype check`
-- Local-tooling question (local script, method file, agent infra) → `--type Meta --subtype check`
+- Code question (`src/`, `build/`, etc.) → `--type Spem --subtype investigate`
+- Repo-tooling question (CI, build script, package config) → `--type Spem --subtype investigate`
+- Local-tooling question (local script, method file, agent infra) is **not** a
+  Spem investigation — it is a local process gap. Hand it to `fixnow`, which
+  fixes it now or files a Local item; do not file an investigation here.
 
-Both are resolved later by `investigate`, which calls `isitabug` with
-additional evidence.
+The Spem investigations are resolved later by `investigate`, which calls
+`isitabug` with additional evidence.
 
 #### 8.6 Record as YeahWeKnow
 

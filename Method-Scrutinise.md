@@ -276,7 +276,7 @@ positive" here). Force every finding into one of:
 - **update-doc** — the finding is that a method, `ARCH.md`, `AGENTS-LOCAL.md`, or
   a wiki page is stale, incomplete, or contradictory.
 - **file-meta** — needs design, larger scope, or a cross-cutting change; becomes
-  a Workbench Meta item (or a board ticket via `ticket` if it is a user-visible
+  a Workbench Local item (or a board ticket via `ticket` if it is a user-visible
   app or tooling bug).
 - **defer** — a judgement call the user should weigh in on; `fixnow` files the
   deferred-decision item, and the user can override the classification in Pass B.

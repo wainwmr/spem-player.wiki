@@ -107,7 +107,7 @@ Beyond plugging gaps, Fred also asks what tooling *addition* the session was cry
 - **A new command on an existing gadget** — an `op.py`, `perseus`, or `workbench` subcommand that would collapse a recurring multi-step `gh`/git/JSON dance into one call, or kill a pagination / encoding / shell-trap class (the "Oppify recurring fragile operations" principle, `ARCH § Design Principles`). The signal is an operation that recurred this session, or hit such a trap.
 - **A new script** — a bounded, reusable tool that does not yet exist and would have saved real effort or prevented a class of error.
 
-Each candidate is a finding: note what it would do, which gadget it extends (or that it is new), and the error or friction it removes. Route it via Step 5 — a Meta item, or `fixnow` if it is small and clear enough to build now.
+Each candidate is a finding: note what it would do, which gadget it extends (or that it is new), and the error or friction it removes. Route it via Step 5 — a Local item, or `fixnow` if it is small and clear enough to build now.
 
 **Decision gate:** Process gaps and tooling-opportunity candidates become Workbench items (or `fixnow` if small enough to build now). Agent discipline issues are recorded in the handover document only unless they recur across three sessions. One-off glitches are discarded.
 
@@ -115,7 +115,7 @@ Each candidate is a finding: note what it would do, which gadget it extends (or 
 
 For each process gap or tooling-opportunity candidate:
 
-1. Run `python scripts/workbench.py add "<title>" --type Meta --source method-review-session-errors --body <body>`. See `tests-local/method-item.md` for the procedure.
+1. Run `python scripts/workbench.py add "<title>" --type Local --source method-review-session-errors --body <body>`. See `tests-local/method-item.md` for the procedure.
 2. The body must contain:
    - **Finding:** what failed and why.
    - **Action:** what to change (script fix, method update, new verification gate).

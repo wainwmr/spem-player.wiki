@@ -2,11 +2,11 @@
 metawork <item-number>
 ```
 
-Implement a Workbench **Meta** item — work whose edits land in **shared local
+Implement a Workbench **Local** item — work whose edits land in **shared local
 tooling**: `scripts/`, `tests-local/` method files, `AGENTS-LOCAL.md`, `ARCH.md`,
 wiki-native pages, `~/.local/bin/`. This is the local-tooling counterpart of
 `work`; use it when the user says "build / implement item #NNN" and the item is
-Meta, not a board ticket.
+Local, not a board ticket.
 
 **Building a method step? Consider the subagent offload.** When the step you
 wire does a large read or wide fan-out that returns a small structured result,
@@ -56,9 +56,9 @@ The opening step (1) uses the re-init form (`--step "1 Pre-flight"`, no
 
 ### 1. Pre-flight
 
-- Identify what tracks the work. Usually a discrete **Workbench Meta item**:
+- Identify what tracks the work. Usually a discrete **Workbench Local item**:
   read it in full (`python scripts/workbench.py show <NNN>`, or
-  `op.py --agent <AGENT> perseus workbench-items`) and confirm it is Meta. When
+  `op.py --agent <AGENT> perseus workbench-items`) and confirm it is Local. When
   the work is one phase of a multi-phase **epic**, or is otherwise dispatched
   with **no discrete item**, there is nothing to `show` or later `close` —
   confirm the work-**class** instead. Either way the gate is the same: the work
@@ -162,7 +162,7 @@ decisions* block for this implementation's calls (see AGENTS-LOCAL §
 Potentially controversial decisions).
 
 Update whatever tracks the work, then leave the loop closed. A discrete
-**Workbench Meta item**: record what was delivered and close it
+**Workbench Local item**: record what was delivered and close it
 (`python scripts/workbench.py close <NNN>`) when the work is complete — the
 goal is zero open items. An **epic** or otherwise dispatch-tracked task with no
 discrete item: post a progress note carrying the delivered-state evidence and
