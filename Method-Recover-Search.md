@@ -46,13 +46,20 @@ use `method-recover.md` instead.
    discussed X"). If unclear, start with the most recent and repeat the
    method on older sessions if the first search returns nothing.
 
-2. Spawn a search subagent.
+2. Spawn a search subagent (the default path, always).
 
-   Call the `Agent` tool with `subagent_type="Explore"`. Construct the prompt
-   using the template below, substituting `SESSION_PATH` and `QUERY`.
+   Run the keyword-search loop in a subagent, never inline in the main window:
+   call the `Agent` tool with `subagent_type="Explore"` and `model="haiku"`. The
+   search is now FTS5-index-backed (~100ms per query, #1123), so the loop is cheap
+   haiku-tier work; running `recover_extract --search` directly in the parent is the
+   main-window-cost anti-pattern this method exists to remove (#422). Construct the
+   prompt using the template below, substituting `SESSION_PATH` and `QUERY`.
 
-   The subagent's iteration cost stays inside its own context window. Only its
-   structured return enters the parent window.
+   The subagent's iteration cost stays inside its own context window; only its
+   ~500-token structured return enters the parent. If you fan out across several
+   sessions at once rather than one at a time, apply the #359 batch guard: spawn with
+   `run_in_background`, treat a run past ~15 minutes as a stall and `TaskStop` it,
+   then re-run a stopped member once before proceeding (the gap rule).
 
    ### Prompt template
 
