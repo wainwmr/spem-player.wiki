@@ -388,7 +388,7 @@ True: arm an **always-on Monitor** (the `Monitor` tool, `persistent: true`)
 watching your own doorbell `~/.local/share/agents/wake/<AGENT>` by its **content**
 (the counter, not mtime; the Argus pattern, #562 / #602). It emits a line when the
 counter increases; on that wake, run `op.py job check <AGENT>` (a fresh job dispatched to you) **and** `op.py job handbacks <AGENT>` (a job you dispatched that has been handed back) -- a wake can mean either -- and work the
-surfaced job. The watch command:
+surfaced job. Run the watch command below with the **`Monitor` tool** (it turns each stdout line into a wake notification), **not** a **`Bash`** call with `run_in_background`. A backgrounded `while true` loop notifies only on *completion*, so it would fill its output file but never wake you. The watch command:
 
 ```console
 PF=~/.local/share/agents/wake/<AGENT>.monitor.pid; [ -f "$PF" ] && kill -0 "$(cat "$PF" 2>/dev/null)" 2>/dev/null && kill "$(cat "$PF")" 2>/dev/null; echo $$ > "$PF"; prev=$(cat ~/.local/share/agents/wake/<AGENT> 2>/dev/null || echo 0); while true; do cur=$(cat ~/.local/share/agents/wake/<AGENT> 2>/dev/null || echo 0); [ "$cur" != "$prev" ] && { echo "wake <AGENT>: doorbell $prev -> $cur; run op.py job check <AGENT> + op.py job handbacks <AGENT>"; prev=$cur; }; sleep 2; done
