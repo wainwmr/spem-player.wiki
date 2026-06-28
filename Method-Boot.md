@@ -391,8 +391,15 @@ counter increases; on that wake, run `op.py job check <AGENT>` (a fresh job disp
 surfaced job. The watch command:
 
 ```console
-prev=$(cat ~/.local/share/agents/wake/<AGENT> 2>/dev/null || echo 0); while true; do cur=$(cat ~/.local/share/agents/wake/<AGENT> 2>/dev/null || echo 0); [ "$cur" != "$prev" ] && { echo "wake <AGENT>: doorbell $prev -> $cur; run op.py job check <AGENT> + op.py job handbacks <AGENT>"; prev=$cur; }; sleep 2; done
+PF=~/.local/share/agents/wake/<AGENT>.monitor.pid; [ -f "$PF" ] && kill -0 "$(cat "$PF" 2>/dev/null)" 2>/dev/null && kill "$(cat "$PF")" 2>/dev/null; echo $$ > "$PF"; prev=$(cat ~/.local/share/agents/wake/<AGENT> 2>/dev/null || echo 0); while true; do cur=$(cat ~/.local/share/agents/wake/<AGENT> 2>/dev/null || echo 0); [ "$cur" != "$prev" ] && { echo "wake <AGENT>: doorbell $prev -> $cur; run op.py job check <AGENT> + op.py job handbacks <AGENT>"; prev=$cur; }; sleep 2; done
 ```
+
+The command is **singleton-safe**: it records its own PID in
+`~/.local/share/agents/wake/<AGENT>.monitor.pid` and first kills any monitor it
+previously recorded. `/clear` clears context but not background tasks, so a
+monitor armed before it survives; this guard makes the next boot replace that
+survivor instead of adding a second monitor that double-fires the doorbell (it
+also clears one left by a crash). Do not strip it.
 
 This is the consumer half of the channel whose producers are `op.py job record` (rings the executor) and `op.py job returned` (rings the dispatcher); the
 architecture is `ARCH.md` § Background components -> Wake channel.
