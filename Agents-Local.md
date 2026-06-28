@@ -1889,6 +1889,31 @@ Guard a batch with three things, not a polling loop:
 - **Gap rule.** A stopped member is a gap, not a result: re-run that one once; if
   it stalls again, proceed and record the missing member rather than hanging.
 
+### Watch helpers
+
+For a transition not already wired to the wake doorbell, use the thin watch
+helpers in `~/.local/bin/` rather than hand-rolling a background loop (a loop with
+no timeout or singleton guard is the runaway-background-task hazard).
+
+- `watch_until.py --command "..."` — one-shot: wakes when a shell check first
+  returns true. Use for a peer's job row reaching `running`/`returned`, the
+  workspace lock freeing, or `gh pr checks` going green.
+- `watch_change.py --command "..."` — wakes when the command's stdout changes
+  against a baseline. Use for a counter bumping, a file appearing, or a list
+  changing.
+
+Both bake in a poll interval, a hard total timeout, a clean `wake:` message, and a
+PID-singleton guard: a second arm with the same command kills the first watcher,
+so they never stack (re-arming `watch_change` reuses the baseline file; delete it
+to reset). Launch via Bash `run_in_background` for a one-shot wake, or via the
+`Monitor` tool for recurring checks. Never use either for pure time: a one-off
+backgrounded `sleep` or a recurring `CronCreate` covers that.
+
+The wake doorbell (`~/.local/bin/wake.py`) is the canonical live instance of a
+`watch_change`-style content watch. Windows caveat: the helpers poll through
+`bash -c` (no `inotifywait` dependency); a PowerShell `FileSystemWatcher` is the
+alternative for a local directory needing sub-second latency.
+
 ### Concurrent-action rules
 
 Rules enforced by convention, not code. Any agent reading these
