@@ -73,6 +73,10 @@ use `method-recover.md` instead.
    2. For each keyword, run this exact command:
       python "C:/Users/Andrew/.local/bin/recover_extract.py" --search KEYWORD --session "SESSION_PATH" --agent AGENT
 
+      --search is index-backed (FTS5 BM25, ~100ms): it matches prompt and
+      response text. To also match tool-call and tool-result bodies (a full
+      re-parse, slower), add --deep.
+
    3. Evaluate the results:
       - 0 matches: try a variant or synonym and continue.
       - More than 15 matches: try a more specific sub-term.
