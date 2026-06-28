@@ -1813,6 +1813,47 @@ taking over needs to know what to do:
 Principle for the agent taking over: **`git status` is authoritative
 for source state; everything else, rebuild it if you need it.**
 
+### Using subagents: when to reach for one
+
+A subagent runs a slice of work in its own context window and returns only a
+compact result, so the parent never pays the iteration cost. Reach for one when
+the shape fits; do not spawn one reflexively.
+
+**The shape that fits.** A large read or a wide fan-out (many files, sessions,
+clusters, reports) returning a small, structured result (counts, flags,
+root-cause lines, a ~500-token summary), where the per-unit work needs
+understanding so it cannot be reduced to a regex or a script. The win is
+small-result-from-big-input: the heavy reading stays in the subagent, only the
+conclusion enters the parent.
+
+**Tier: cheapest that does the job.** Use **haiku** when the per-unit judgement
+is shallow (count, classify, extract, search-and-report, summarise). Escalate
+the tier only when the per-unit reasoning is genuinely hard (design, adversarial
+verification, nuanced trade-offs). Pass the tier explicitly at the spawn point
+(`model="haiku"`); do not leave it to the agent's default.
+
+**The frontier judgement stays with the parent.** The subagent returns evidence
+and structured data; the parent decides (which fix, merge or not, is-it-a-bug,
+the next TDD cycle). Never delegate the call that needs the whole context to a
+subagent that holds only a slice.
+
+**Artifact-shaped return.** The subagent returns a compact, structured result the
+parent can spot-check (counts, a flag list, one line per unit), never a wall of
+raw content. If the result is itself large, the offload has not paid for itself.
+
+**Fan-outs are batches; guard them.** One subagent per unit in parallel is a
+batch: apply the #359 guard (next subsection), spawn with `run_in_background`,
+treat a member past ~15 minutes as a stall and `TaskStop` it, and on a stopped
+member re-run once then proceed and record the gap.
+
+**When NOT to.** Narrow or single-unit work stays in-window; the spawn overhead
+is not worth it. Latency-critical paths, and any work whose result is itself
+large, are not subagent-shaped either. One file to read, one ticket to classify,
+a single-cluster test failure: do it in the parent.
+
+Worked instances: recover-search (#458), audit-refactor-reports counting (#459),
+and wide test-failure triage in `work` step 10 (#460), the #422 P2 trio.
+
 ### Cap parallel subagent batches
 
 A parallel `Agent`/`Task` batch **blocks on the slowest member, and the tool

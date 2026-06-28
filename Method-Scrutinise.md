@@ -1,8 +1,10 @@
 # Method: Scrutinise
 
 Audit a single method file or script (and its ecosystem) for bugs,
-inconsistencies, gaps, tone drift, and stale documentation. Fix immediate
-issues; file the rest.
+inconsistencies, gaps, tone drift, stale documentation, and subagent-offload
+opportunities (a main-window big-read or fan-out that could move to a haiku
+subagent, the `AGENTS-LOCAL.md` § Using subagents shape; the fuller lens is
+tracked as Item #428). Fix immediate issues; file the rest.
 
 ## Invocation
 

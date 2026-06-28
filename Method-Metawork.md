@@ -8,6 +8,12 @@ wiki-native pages, `~/.local/bin/`. This is the local-tooling counterpart of
 `work`; use it when the user says "build / implement item #NNN" and the item is
 Meta, not a board ticket.
 
+**Building a method step? Consider the subagent offload.** When the step you
+wire does a large read or wide fan-out that returns a small structured result,
+prescribe a (haiku) subagent at the spawn point rather than leaving the work in
+the main window. See `AGENTS-LOCAL.md` § Using subagents; the #458/#459/#460
+builds are the worked examples.
+
 **The lock model is the inverse of `work`'s, and that inversion is the whole
 point.** `work` holds **no** lock because a feature branch is isolated — your
 edits collide with no peer. metawork's edits are to a **single shared copy
