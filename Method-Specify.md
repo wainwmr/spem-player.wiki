@@ -215,10 +215,10 @@ Run `method-ensure-board-fields.md` for the ticket. If Type, Area, or Difficulty
 - **bug | tooling-bug** → 0-3 of {`data`, `security`, `crash`} (the harm-floor hits; most bugs carry none).
 - **feature** → none by default; add `data`/`security`/`crash` only if one genuinely applies.
 
-Read the current labels with `python scripts/op.py --agent <AGENT> perseus issue <number>`, then use `gh issue edit` to add missing `~` labels and remove any mis-set ones. A mis-set label is one the Type does not permit (for example, a tech-debt ticket carrying `~data`, or a bug carrying `~perf`). Do not remove a label just because its concern is not obvious from the title; Step 5's assessment is the source of truth. If the assessment leaves a concern genuinely unclear, leave the ticket as-is and note it for review.
+Read the current labels with `python scripts/op.py --agent <AGENT> perseus issue <number>`, then use `op.py issue-label` to add missing `~` labels and remove any mis-set ones. A mis-set label is one the Type does not permit (for example, a tech-debt ticket carrying `~data`, or a bug carrying `~perf`). Do not remove a label just because its concern is not obvious from the title; Step 5's assessment is the source of truth. If the assessment leaves a concern genuinely unclear, leave the ticket as-is and note it for review.
 
 ```console
-gh issue edit <number> --repo wainwmr/spem-player --add-label "~<concern>" [--remove-label "~<concern>" ...]
+python scripts/op.py issue-label <number> --repo wainwmr/spem-player --add "~<concern>" [--remove "~<concern>" ...]
 ```
 
 ```console
@@ -356,8 +356,8 @@ when nothing user-visible changes.
 and add `gh` in the same call:
 
 ```console
-gh issue edit <number> --repo wainwmr/spem-player \
-  --add-label "<vera... | vera skip>" --add-label "<UI... | UI skip>"
+python scripts/op.py issue-label <number> --repo wainwmr/spem-player \
+  --add "<vera... | vera skip>" --add "<UI... | UI skip>"
 ```
 
 Then set the spine with `ws.py set`, which **computes** it from ground truth and
@@ -484,7 +484,7 @@ A specification is a hypothesis. If a PR based on it is later rejected because t
 If blocked by a question for Mark:
 
 - Post a comment with the question. End it with a blank line followed by your agent signature (`- <Agent>`).
-- Add "question" label (`gh issue edit --add-label question`).
+- Add "question" label (`python scripts/op.py issue-label <NNN> --add question`).
 - At-mention Mark (`@wainwmr`).
 - Leave Status as **Todo**.
 

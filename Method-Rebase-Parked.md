@@ -157,7 +157,7 @@ python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method rebase-parked --step 
 git push --force-with-lease fork <branch>
 # If the ticket for <branch> carries the `conflict` label, the clean rebase resolved it.
 # Extract <NNN> from the branch name (`andrew/NNN-...`) and clear the label while the push lock is held.
-gh issue edit <NNN> --repo wainwmr/spem-player --remove-label conflict
+python scripts/op.py issue-label <NNN> --repo wainwmr/spem-player --remove conflict
 python ~/.local/bin/lock.py release
 ```
 

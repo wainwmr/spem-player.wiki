@@ -153,7 +153,7 @@ claim fresh:
 2. Commit any pending workspace changes on the feature branch.
 3. Set the `ready` label so the hand-off is visible on the board (work is
    complete, awaiting the gate):
-   `gh issue edit <NNN> --repo wainwmr/spem-player --add-label "ready"`
+   `python scripts/op.py issue-label <NNN> --repo wainwmr/spem-player --add "ready"`
 
 4. `git push --force-with-lease origin <branch>` to push, so the capable
    agent can fetch.
@@ -199,7 +199,7 @@ whether a human visual check is still owed:
   review in a browser and reply "sign off" or describe fixes. Wait for
   explicit sign-off. If fixes are requested, make them as new commits, rerun
   tests, and re-present this step. On sign-off, flip `UI...` to `UI done`
-  (`gh issue edit <NNN> --repo wainwmr/spem-player --add-label "UI done" --remove-label "UI..."`).
+  (`python scripts/op.py issue-label <NNN> --repo wainwmr/spem-player --add "UI done" --remove "UI..."`).
 
 If the ticket has no UI trust label, fall back to the Area test: pause for
 sign-off when the Area is UI/Score/Canvas/Controls/Audio, otherwise skip.

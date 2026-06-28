@@ -557,10 +557,10 @@ python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "5
    - A finding routed to a **bug** or **tooling-bug** outcome contributes {`data`, `security`, `crash`} matching any harm-floor hit.
    - False positives, pre-existing findings with no new ticket, and post-merge doc items contribute nothing.
 
-   Take the union, then use `gh issue edit` to add the corresponding `~` labels to the ticket. Preserve existing concern labels that are not contradicted; the union rule says a ticket accumulates concerns from every component. If the cycle produced no findings with identifiable concerns, leave the labels unchanged.
+   Take the union, then use `op.py issue-label` to add the corresponding `~` labels to the ticket. Preserve existing concern labels that are not contradicted; the union rule says a ticket accumulates concerns from every component. If the cycle produced no findings with identifiable concerns, leave the labels unchanged.
 
    ```console
-   gh issue edit <NNN> --repo wainwmr/spem-player --add-label "~<concern>" ...
+   python scripts/op.py issue-label <NNN> --repo wainwmr/spem-player --add "~<concern>" ...
    ```
 
 ### 8. Squash the gate's scaffolding

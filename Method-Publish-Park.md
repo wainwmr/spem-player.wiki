@@ -54,7 +54,7 @@ re-run it.
   conflict gate, so an owed gate here is the #598 mongrel, not a normal state.
 - Set `parked` and `ready` on the candidate's ticket (parked work is complete
   and queue-held, so it carries both):
-  `gh issue edit <NNN> --add-label "parked" --add-label "ready" --repo wainwmr/spem-player`.
+  `python scripts/op.py issue-label <NNN> --add "parked" --add "ready" --repo wainwmr/spem-player`.
 - Create a Workbench item (subtype=pr) naming the park reason — one of
   `PR ready: <branch> (#NNN) — conflict with PR #<R_num>` (conflict gate),
   `PR ready: <branch> (#NNN) — Review WIP limit reached (<count> >= <limit>)`

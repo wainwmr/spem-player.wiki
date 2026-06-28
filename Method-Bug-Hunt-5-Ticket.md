@@ -121,8 +121,8 @@ h. Set the wait-state and trust labels as `method-specify.md` step 9 does.
    label. Choose the Vera and UI labels per `method-specify.md` step 9.
 
    ```console
-   gh issue edit <number> --repo wainwmr/spem-player \
-     --add-label "<vera... | vera skip>" --add-label "<UI... | UI skip>"
+   python scripts/op.py issue-label <number> --repo wainwmr/spem-player \
+     --add "<vera... | vera skip>" --add "<UI... | UI skip>"
    python scripts/ws.py set <number>
    ```
 

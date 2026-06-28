@@ -344,10 +344,10 @@ git diff --name-only origin/main...HEAD | python scripts/expensive_check.py
 
 - `expensive` (the diff touches the score build — `packages/scores/build/**` or
   `.github/workflows/scores-ci.yml`) → add the label:
-  `gh issue edit <NNN> --repo wainwmr/spem-player --add-label "expensive"`.
+  `python scripts/op.py issue-label <NNN> --repo wainwmr/spem-player --add "expensive"`.
 - otherwise → if the ticket carries a stale `expensive` (e.g. from an earlier
   `specify` prediction that the real diff no longer matches), remove it:
-  `gh issue edit <NNN> --repo wainwmr/spem-player --remove-label "expensive"`.
+  `python scripts/op.py issue-label <NNN> --repo wainwmr/spem-player --remove "expensive"`.
 
 The label is the cheap board projection; `publish` step 7 re-derives the class
 from the actual diff at routing time, so a wrong label here cannot misroute —

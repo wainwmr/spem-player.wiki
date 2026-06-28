@@ -93,7 +93,7 @@ until it is re-published; `publish-park` re-adds them when the reworked branch
 re-parks (`ready` must mean genuinely-ready, not was-ready-before-we-reopened-it):
 
 ```console
-gh issue edit <NNN> --repo wainwmr/spem-player --remove-label "ready" --remove-label "parked"
+python scripts/op.py issue-label <NNN> --repo wainwmr/spem-player --remove "ready" --remove "parked"
 ```
 
 ```console

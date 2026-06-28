@@ -91,7 +91,7 @@ across steps and easy to skip):
   `ready` (from a non-Vera-capable `work` hand-off), plus `rework!` if this was
   a redo-pr re-publish (the reworked PR is back in Review). Remove only the ones
   actually on the ticket so `gh` does not object:
-  `gh issue edit <NNN> --repo wainwmr/spem-player --remove-label "parked" --remove-label "ready" --remove-label "rework!"`.
+  `python scripts/op.py issue-label <NNN> --repo wainwmr/spem-player --remove "parked" --remove "ready" --remove "rework!"`.
 - **Close the park Workbench item** if the ticket was parked (had `parked`): find
   the `PR ready: <branch> (#NNN)` item and run
   `python scripts/workbench.py close <ITEM-NNN>`. Its job is done now the ticket
