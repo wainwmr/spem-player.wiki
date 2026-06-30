@@ -376,6 +376,18 @@ python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "13 Park-sw
 
 ### 15. Wake-Monitor boot-arm (Claude-family wake consumers)
 
+**First, reap background-task strays (every agent, ungated).** Run the global
+background-task reaper once at boot to cull orphaned or runaway registered tasks
+and known unregistered strays (the #463 boot-reap adoption). This is independent
+of the wake gate below -- every agent reaps, not only the monitor-armers.
+Reap-only: do **not** register the wake Monitor as a bgtask (a harness Monitor is
+out of the registry, and its singleton is the generation token below, not a
+bgtask row):
+
+```console
+python ~/.local/bin/bgtask.py reap
+```
+
 The D1 wake channel wakes you through a **session-bound** Monitor, so a fresh
 session must re-arm it on boot or a job recorded for you will not wake you (you
 fall back to a manual `op.py job check`). Gate on the gather JSON's
@@ -391,15 +403,18 @@ counter increases; on that wake, run `op.py job check <AGENT>` (a fresh job disp
 surfaced job. Run the watch command below with the **`Monitor` tool** (it turns each stdout line into a wake notification), **not** a **`Bash`** call with `run_in_background`. A backgrounded `while true` loop notifies only on *completion*, so it would fill its output file but never wake you. The watch command:
 
 ```console
-PF=~/.local/share/agents/wake/<AGENT>.monitor.pid; [ -f "$PF" ] && kill -0 "$(cat "$PF" 2>/dev/null)" 2>/dev/null && kill "$(cat "$PF")" 2>/dev/null; echo $$ > "$PF"; prev=$(cat ~/.local/share/agents/wake/<AGENT> 2>/dev/null || echo 0); while true; do cur=$(cat ~/.local/share/agents/wake/<AGENT> 2>/dev/null || echo 0); [ "$cur" != "$prev" ] && { echo "wake <AGENT>: doorbell $prev -> $cur; run op.py job check <AGENT> + op.py job handbacks <AGENT>"; prev=$cur; }; sleep 2; done
+GF=~/.local/share/agents/wake/<AGENT>.monitor.gen; GEN=$(python ~/.local/bin/wake_marker.py bump-gen "$GF"); prev=$(cat ~/.local/share/agents/wake/<AGENT> 2>/dev/null || echo 0); while true; do g=$(cat "$GF" 2>/dev/null || echo "$GEN"); [ "$g" = "$GEN" ] || exit 0; cur=$(cat ~/.local/share/agents/wake/<AGENT> 2>/dev/null || echo 0); [ "$cur" != "$prev" ] && { echo "wake <AGENT>: doorbell $prev -> $cur; run op.py job check <AGENT> + op.py job handbacks <AGENT>"; prev=$cur; }; sleep 2; done
 ```
 
-The command is **singleton-safe**: it records its own PID in
-`~/.local/share/agents/wake/<AGENT>.monitor.pid` and first kills any monitor it
-previously recorded. `/clear` clears context but not background tasks, so a
-monitor armed before it survives; this guard makes the next boot replace that
-survivor instead of adding a second monitor that double-fires the doorbell (it
-also clears one left by a crash). Do not strip it.
+The command is **singleton-safe** via a content **generation token** (#1137): on
+arm it bumps `~/.local/share/agents/wake/<AGENT>.monitor.gen`, and each loop
+carries the generation it armed with and `exit`s the moment it sees a newer one.
+`/clear` clears context but not background tasks, so a monitor armed before it
+survives; arming a fresh one bumps the token, so the survivor self-terminates on
+its next tick instead of double-firing the doorbell (it also clears one left by a
+crash). Pid-free, so immune to the ephemeral-pid false-dead (a second monitor
+stacking) and the pid-reuse false-kill of the retired `.monitor.pid` guard. Do
+not strip the guard line (`[ "$g" = "$GEN" ] || exit 0`).
 
 **Then check the inbox once.** A freshly-armed monitor fires only on the *next* doorbell increment, so a job dispatched while you were down (a crash, a panel-kill, or simply between sessions) rang the doorbell with no one home and will not re-fire. Immediately after arming, run the wake handler once to catch it:
 

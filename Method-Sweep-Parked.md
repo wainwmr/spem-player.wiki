@@ -192,7 +192,12 @@ for a change in its integer counter (its content, not its mtime, #602). The loop
 runs for the whole session and does NOT exit when ~/.tele-sweep-on goes -- the flag
 only gates whether a wake ACTS, not whether the Monitor lives. (That is what lets
 one flag double as on/off and as rebase-parked's pause, and it kills the "flag on
-but no Monitor" split-state.) Read the counter (e.g. `cat`), keep the baseline
+but no Monitor" split-state.) Make the Monitor singleton-safe with the #1137
+generation token (the same mechanism as method-boot step 15's wake Monitor), keyed
+on ~/.local/share/agents/sweep-trigger.monitor.gen: arming bumps it via
+`wake_marker.py bump-gen`, and the loop exits once a newer gen has armed, so a
+re-arm makes the older sweep Monitor self-terminate (pid-free, no kill-by-pid
+stacking). Read the counter (e.g. `cat`), keep the baseline
 current, and on an increase: if ~/.tele-sweep-on is PRESENT, touch
 ~/.local/share/agents/sweep-heartbeat, then (a) run `python
 scripts/rebase_all_parked.py` to re-freshen every parked branch's local copy, then
