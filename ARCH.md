@@ -363,11 +363,14 @@ keep it local. See § PR parking lifecycle.
 The local tooling has two organising axes. **Functional groups** (vertical) follow the stages of work: Session, Ticket Workflow, Inspection, Tooling. **Ecosystems** (horizontal) are cross-cutting concerns that several methods and scripts consume. The functional groups appear as sections below (Startup, Workflow Methods, Bug Hunt System). The horizontal ecosystems are listed here and detailed in the sections that follow. A piece of code is typically interested in one vertical group and one or more horizontal ecosystems; the mapping is thematic, not strict.
 
 - **Agents** — the roster of automated workers that operate this repo.
-  Seven agents operate across dedicated worktrees: **CLAUDE**
-  (`spem-claude`), **KIMI** (`spem-kimi`), **COPILOT**
-  (`spem-copilot`), **VERA** (`spem-vera`), **TELE**
-  (`spem-tele`), **ZIMI** (`spem-zimi`), and **SAURON**
-  (`spem-sauron`). SAURON is the coordinator — a full agent with its
+  Nine agents operate across dedicated worktrees: **CLAUDE**
+  (`spem-claude`), **VERA** (`spem-vera`), **JACKIE** (`spem-jackie`),
+  **YASMIN** (`spem-yasmin`), **TELE** (`spem-tele`), **COPILOT**
+  (`spem-copilot`), and **SAURON** (`spem-sauron`), plus the two headless
+  Kimi-family ACP workers **KIMI** (`spem-kimi`) and **ZIMI** (`spem-zimi`).
+  JACKIE and YASMIN are the interactive Kimi-family panels (renamed clones; see
+  § Second instances via renamed clones); KIMI and ZIMI run headless since the
+  #1121 roster split. SAURON is the coordinator — a full agent with its
   own worktree, boot, handover, and capabilities (`is-coordinator` in
   the matrix, resolving to the claude session format); it claims the
   lock as itself and queues against a live CLAUDE rather than evicting
