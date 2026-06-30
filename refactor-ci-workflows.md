@@ -1,8 +1,8 @@
 # Refactor Report: CI/CD Workflows
 
 - **Generated:** 2026-06-08 13:09 UTC
-- **Updated:** 2026-06-22
-- **Commit:** f72f115
+- **Updated:** 2026-06-30 (post-merge #727, c94ba81: added push-with-rebase helper and push-helper-test workflow to inventory)
+- **Commit:** c94ba81
 - **Scope:** `.github/workflows/*.yml`, `.github/dependabot.yml`, `.github/scripts/*.mjs`
 
 ## Summary
@@ -41,6 +41,10 @@ The group comprises six workflow files, one Dependabot configuration, and one mo
 8. **`monitor-resources.mjs`** — Node.js script under `packages/monitor/` invoked by `monitor-run.yml`. Queries Netlify and GitHub APIs, computes usage percentages, renders a burndown chart, and opens a critical issue at 90% quota. **Burn-rate status model landed in [#536](https://github.com/wainwmr/spem-player/issues/536)** (merged f72f115): `computeUsageStatus` does the minutes-to-percentage conversion once and projects from the unrounded percentage; `validatePeriod` guards the getters' alert path; `formatCriticalIssue` attributes the critical from `statusPct`; and `shouldSkipReport` combines the cross-service actual/projected maxima in one place. Two criticals from the Vera gate were fixed pre-merge; see the Vera reports on #536 for the full finding set. Follow-on: [#553](https://github.com/wainwmr/spem-player/issues/553) (day-one projection damping, closed — shipped). See `doc/MONITOR.md` for current thresholds, workflow permissions, and runbook.
 
 9. **`monitor-refresh.yml`** — Merge-time refresh of the build-usage series (#699, PR #702). Runs on push to `main`, capped to one series-changing refresh per hour via `git log --grep` (`fetch-depth: 0`), with a 5-minute timeout and Netlify + GitHub env only. Calls `monitor-resources.mjs --refresh` so the usage series refreshes intra-day rather than only on `monitor-run.yml`'s daily cron, letting the throttle gate ([#646](https://github.com/wainwmr/spem-player/issues/646)) react within the day; the `[skip ci]` self-commit keeps it loop-safe.
+
+10. **`push-with-rebase.sh`** — Shared helper under `.github/scripts/` (landed in [#727](https://github.com/wainwmr/spem-player/issues/727), commit c94ba81). Bot-commit steps call it in place of a bare `git push` to main. On non-fast-forward rejection it fetches the current main tip, rebases the single bot commit onto `FETCH_HEAD` with `--autostash -X theirs`, and retries, bounded by `PUSH_RETRIES` (default 5). The rebase preserves concurrent changes to other files; `-X theirs` resolves conflicts on the rewritten file in favour of the replayed commit. Used by the score-SVG regeneration and monitor-series refresh jobs.
+
+11. **`push-helper-test.yml`** — Regression workflow for `push-with-rebase.sh` (landed in [#727](https://github.com/wainwmr/spem-player/issues/727), commit c94ba81). Runs `bash .github/scripts/push-with-rebase.test.sh` on pushes to `main` and on pull requests that touch `.github/scripts/**` or this workflow. Added because changes under `.github/scripts/` otherwise only triggered `test-noop`, leaving the helper unexercised.
 
 Entry points: All workflows are event-driven (GitHub Actions triggers). The monitoring script is invoked only by its workflow. No local developer calls these files directly.
 

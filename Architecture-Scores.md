@@ -2,7 +2,7 @@
 
 - **Area(s):** Lily, Score
 - **Related files:** `packages/scores/src/**/*.ly`, `MusicScore.ts`, `MusicElement.ts`, `packages/pwa/index.ts`, `packages/pwa/src/scores/Hugh Keyte/**/*.svg`
-- **Verified against:** origin/main@92fc621b233a4fd6535d13524becbc31a19f5cb9 (2026-06-21)
+- **Verified against:** origin/main@8acb303e3f7600234d417593ccb45ef5cb5e583a (2026-06-30)
 
 This page documents how the Spem Player generates, loads, and renders musical scores — the LilyPond-to-SVG build, the SVG file structure, and `MusicScore.ts` rendering. It is the canonical reference for any ticket touching `MusicScore.ts`, the SVG scores, or the score-generation pipeline.
 
@@ -251,6 +251,12 @@ this.svg.prepend(this.highlightBar);
 - While paused at integer bar positions: `hBar` is visible (opacity 0.1), `hPos` is hidden
 
 `scrollSmooth()` calculates the ideal scroll position to keep the current bar at 25% of the viewport width.
+
+Since [#692](https://github.com/wainwmr/spem-player/issues/692) (PR [#739](https://github.com/wainwmr/spem-player/pull/739), commit 8acb303) this is the follow-on optimisation to #92's rAF deferral (Item [#237](https://github.com/wainwright1000/spem-tools/issues/237)): `scrollSmooth()` no longer reads `offsetWidth` and `svg.getBoundingClientRect().width` every playback frame, which forced a layout reflow of the large score SVG. Both widths are cached:
+
+- `#frameWidth` (the visible frame width) is measured at connect and refreshed by a `ResizeObserver` on the element.
+- `#scoreWidth` (the rendered SVG width, which is height-driven because the SVG is `height:100%` with no width) is refreshed on score load and on resize, and **invalidated on score change** (the SVG is swapped in `#loadScore`).
+- Both are `number | null` and fall back to a live read while unmeasured; a zero-width read is never cached, so the cache cannot poison a pre-layout scroll.
 
 ## Score Switching and Wiggle
 

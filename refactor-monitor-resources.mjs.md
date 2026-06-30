@@ -1,13 +1,13 @@
 - **Generated:** 2026-06-24 00:38 UTC
-- **Updated:** 2026-06-24 00:38 UTC
-- **Commit:** 3981fb2
-- **Scope:** packages/monitor/monitor-resources.mjs
-- **Target file hash:** a9d1ab00e7c62cf8d635ce5ce4cd2fa09a9d46649d3cf235d95e08f1ea58b24f
+- **Updated:** 2026-06-30 (post-merge #724, d405cd2: items 2 and 4 partial resolved; new constants.mjs; items 724-02/07/08/09/13/14/16/17/P2-04 added)
+- **Commit:** d405cd2
+- **Scope:** packages/monitor/monitor-resources.mjs, packages/monitor/constants.mjs
+- **Target file hash:** a4124d56f7f876d4b702db1fce6b47fe733dea0a314c190ba170c299a95c9950
 
 ## Summary
 
 - Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 6
+- Tech Debt: 14
 - Investigations: 0
 - False Positives: 2
 - Known / Yeah-We-Know: 0
@@ -16,6 +16,7 @@
 - Audited: 2026-06-24
 - BT-v2 reclassified: 2026-06-22
 - BT-v3 (2026-06-24): re-hunted post-#702 (merge-time `refresh()` + `selectCommand()`). #702 VERIFIED SOUND by the silent-failure + code-simplifier reviewers and an independent trace: `overallStatus` is never null (total function), the write ordering admits no partial write (proven by tests), `mergedPRs = 0` is harmless (`scripts/throttle_gate.py` reads only `summary.overallStatus` plus a date-freshness fail-safe, never `mergedPRs`), and the `refresh()`/`main()` divergence is the right shape (not extractable — divergent error policy). Coverage 93.59% line (`refresh`/`selectCommand` tested). Item 2 partly resolved (`seedBackfillSeries` JSDoc now correct). +4 new RR-TD (items 3-6).
+- **BT-v4 (2026-06-30):** post-merge #724 (PR #725, commit d405cd2). Rate-relative throttle curve landed: `statusFromCurve(actualRemaining, t)` in `monitor-resources.mjs` + alpha constants in new `packages/monitor/constants.mjs`. Coverage re-run: `monitor-resources.mjs` 93.83% line / 93.30% branch / 91.49% function; `constants.mjs` 100% line/branch/function; `render-burndown.mjs` 100% line / 93.18% branch.
 
 ## 1. File-level summary
 
@@ -29,7 +30,7 @@ Invoked daily by `.github/workflows/monitor-run.yml`. Imports `packages/monitor/
 - Pure helper functions are well tested; API/network and `main()` orchestration paths are uncovered.
 - Error handling is explicit but duplicated: the same "send Telegram + open issue + log failure" pattern appears four times.
 - Date/period construction is homegrown and repeated in three places.
-- Comments are mostly accurate, but `seedBackfillSeries` and `buildSummary` have stale or duplicate JSDoc blocks.
+- Comments are mostly accurate; `seedBackfillSeries` and `buildSummary` JSDoc issues were resolved in #724. New `constants.mjs` shares throttle alphas between the status logic and the chart renderer.
 
 ## 3. Markers and attack vectors
 
@@ -40,8 +41,9 @@ Invoked daily by `.github/workflows/monitor-run.yml`. Imports `packages/monitor/
 
 `node --test --experimental-test-coverage packages/monitor/monitor-resources.test.mjs packages/monitor/render-burndown.test.mjs`:
 
-- `monitor-resources.mjs`: 93.59% line (post-#658/#702; `refresh`/`selectCommand` now covered, per the BT-v3 2026-06-24 re-hunt). The earlier 65.26% line / 95.05% branch / 70.27% function predated #658's network/orchestration tests.
-- `render-burndown.mjs`: 97.79% line / 87.50% branch / 100.00% function.
+- `monitor-resources.mjs`: 93.83% line / 93.30% branch / 91.49% function (post-#724 re-run, 2026-06-30).
+- `render-burndown.mjs`: 100% line / 93.18% branch / 100% function (post-#724 re-run).
+- `constants.mjs`: 100% line / 100% branch / 100% function (new file in #724).
 
 Untouched paths (Must for future work):
 
@@ -66,24 +68,54 @@ None identified.
 
 ## 8. Tech Debt
 
-1. **Externalise hard-coded thresholds and GitHub limit** (RR-TD, Maintainable).
-   - `WATCH_THRESHOLD_PCT`, `THROTTLE_THRESHOLD_PCT`, `CRITICAL_THRESHOLD_PCT`, and the GitHub Actions 2000-minute limit are baked into the source.
+1. **Externalise hard-coded thresholds and GitHub limit** (RR-TD, Maintainable). *(Partially resolved 2026-06-30 by #724.)*
+   - `THROTTLE_THRESHOLD_PCT` and `PROJECTION_CAP_PCT` are gone; the throttle alphas now live in `packages/monitor/constants.mjs`.
+   - `WATCH_THRESHOLD_PCT`, `CRITICAL_THRESHOLD_PCT`, and the GitHub Actions 2000-minute limit remain inline. Item stays open until these are also externalised.
 
-2. **Fix detached `buildSummary` JSDoc** (RR-TD, Maintainable). *(Partly resolved 2026-06-24.)*
-   - `seedBackfillSeries` JSDoc — **resolved**: it now reads correctly against the current signature (`netlifyDailyMinutes`, `filePath`); the earlier stale-param flag no longer applies.
-   - `buildSummary` — **stands**: its docblock (lines 204-212, `@param date/netlify/github/mergedPRs`) floats four declarations above the real `buildSummary` (line 241), stacked above `statusName`'s own docblock. Delete or relocate the 204-212 block (−9 lines).
+2. **Fix detached `buildSummary` JSDoc** (RR-TD, Maintainable). *(Resolved 2026-06-30 by #724, commit d405cd2.)*
+   - `seedBackfillSeries` JSDoc — **resolved** 2026-06-24.
+   - `buildSummary` — **resolved**: the floating docblock was relocated directly above `buildSummary`, and `statusName`'s docblock was removed with the function.
 
 3. **Extract UTC-midnight helper and `MS_PER_DAY` constant** (RR-TD, Simplify; rule of three met).
    - The idiom `Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())` is duplicated across `daysSince` (537-538), `daysInPeriod` (554-555), and `githubRunsToDailySeries` (663-672); `msPerDay = 24*60*60*1000` is redefined four times (539, 556, 662, 396). Extract `utcMidnightMs(d)` + a module-level `MS_PER_DAY`: 3 inline triples → 1 helper, 4 literals → 1 constant. BT-v3 (code-simplifier N3, the strongest new finding). RR-only (Q6 countable; small, build/tooling).
 
-4. **Replace two nested ternaries** (RR-TD, Simplify; CLAUDE.md style).
-   - `overallStatusName` (233-239) builds a name→rank map, `Math.max`es, then a 3-level nested ternary maps the rank back to a name (duplicating the name-set) — replace with an array-index inverse lookup. `computeUsageStatus` `statusPct` (195-200) is a 2-level nested ternary — convert to an if/else chain. Both violate CLAUDE.md "avoid nested ternary operators". BT-v3 (code-simplifier N1/N2). RR-only (Q6).
+4. **Replace two nested ternaries** (RR-TD, Simplify; CLAUDE.md style). *(Partially resolved 2026-06-30 by #724.)*
+   - `computeUsageStatus` `statusPct` nested ternary — **resolved**: replaced by `statusFromCurve` + a single guard ternary.
+   - `overallStatusName` 3-level nested ternary — **stands**: still builds a name→rank map, `Math.max`es, then maps the rank back to a name. Replace with an array-index inverse lookup. RR-only (Q6).
 
 5. **Guard `selectCommand` against unknown flags** (RR-TD, Maintainable).
    - `selectCommand(argv)` = `argv.includes("--refresh") ? "refresh" : "main"`, so a mistyped flag (`--refesh`) silently routes to the full daily `main()` instead of erroring. Not reachable via the only callers (`monitor-refresh.yml` passes a hard-coded `--refresh`; `monitor-run.yml` passes no flag), and even if triggered `main()` writes a correct entry — so LOW severity. Optional hardening: reject unknown flags with a thrown error. BT-v3 (silent-failure reviewer Q2). RR-only.
 
 6. **Series entries carry no write-freshness marker** (RR-TD, Maintainable; design note). *(Pre-existing; #702 narrows it.)*
    - The committed `.github/monitor-series.json` carries a per-entry `date` but no write-timestamp, so within a day a consumer cannot distinguish a fresh `overallStatus` from one left stale by repeated merge-`refresh()` failures (today's entry keeps `date = today`). Mitigated: refresh failures surface as red workflow runs (no `continue-on-error`), the daily run alerts via `dispatchAlert`, and `scripts/throttle_gate.py` has a date-based freshness fail-safe (a stale entry leaves the throttle OFF). #702 *narrows* this window (it did not create it). BT-v3 (silent-failure reviewer). A design call for the maintainer (the inherent #646/#702 trade-off); held RR-only.
+
+### Vera-gate #724 follow-ups (deferred from cycle 1, Item #1126)
+
+These findings were surfaced during the Vera gate on [#724](https://github.com/wainwmr/spem-player/issues/724) and left as RR-TD; they are pre-existing or out of #724 scope.
+
+- **TD 7.** **`formatCriticalIssue` projected-wording branch is dead** (RR-TD, Simplify).
+  - Under the rate model `status === "stop"` implies `pct >= 90` (the #553 guard caps any sub-90 curve-stop to throttle), so `actualBreach` is always true for the stop service and the `projected N%` wording branch is unreachable in production. The test "names the projection-driven service with projected wording" pins an unreachable input. Either drop the dead branch + test, or keep it as a labelled defensive test.
+
+- **TD 8.** **`formatCriticalIssue` neither-stop fallthrough** (RR-TD, Maintainable).
+  - `status === "stop" ? "Netlify" : "GitHub"` attributes to GitHub when neither is stop. Safe at the only call site (guarded by `overallStatus === "stop"`); defensive nit on the exported function.
+
+- **TD 9.** **Boundary inputs to the curve** (RR-TD, Maintainable).
+  - A NaN `t` (unguarded period) yields `good`; `t <= 0` (now before period start, clock skew) yields a false `throttle`. Latent — `validatePeriod` guards live paths. Consider a guard in `computeUsageStatus` or `curveRemaining`.
+
+- **TD 10.** **Stringly-typed status union** (RR-TD, Maintainable).
+  - `"good"|"watch"|"throttle"|"stop"` is repeated at ~10 sites with no `MonitorStatus` typedef and no type-checker on the package. A rename must be hand-edited everywhere.
+
+- **TD 11.** **Unknown-status fallbacks degrade to least-severe** (RR-TD, Maintainable).
+  - `overallStatusName` -> good on NaN; `statusColor` -> green on unknown. Wrong direction for an alerter.
+
+- **TD 12.** **`UsageRecord.current` typed `{number}` but effectively `number|null`** (RR-TD, Maintainable).
+  - `buildBackfillSeries` constructs `current: null`; `buildSummary` special-cases it.
+
+- **TD 13.** **`COLORS.diagonal` identifier is stale** (RR-TD, Simplify).
+  - It now colours the throttle curve, not a diagonal. Rename for clarity.
+
+- **TD 14.** **Chart `t` vs status `t` convention differ** (RR-TD, Maintainable).
+  - `render-burndown.mjs` samples the reference curve at `i/SAMPLES` (day 0 -> t=0) while the status uses `daysSince/period` (day 0 -> t=1/period). They converge at period end but differ by up to one day mid-period. Cosmetic on a status image; align if exactness is wanted.
 
 ## 9. Investigations
 

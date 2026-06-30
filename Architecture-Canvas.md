@@ -2,7 +2,7 @@
 
 - **Area(s):** Canvas
 - **Related files:** `MusicCanvas.ts`, `MusicCanvasWatcher.ts`, `MusicElement.ts`, `packages/pwa/index.ts`
-- **Verified against:** origin/main@92fc621b233a4fd6535d13524becbc31a19f5cb9 (2026-06-21)
+- **Verified against:** origin/main@aa6457b09b5b9bbeafd3cd7e4312c65788075e32 (2026-06-30)
 
 This page documents the `music-canvas` custom element and the Canvas 2D overview it renders. It is the canonical reference for any ticket touching `MusicCanvas.ts`, canvas rendering, colour theming, or the visual overview of all 40 parts.
 
@@ -18,10 +18,13 @@ For state management, event flow, keyboard input, and URL parameter handling, se
 
 The canvas consumes data produced by `lily.ts`:
 
-- **`notesByQuant`** — a `Map<number, NoteEntry[]>` keyed by bar number (quantised to hemidemisemiquaver resolution). `notesByQuant.get(intbar)` returns all notes and rests at that position, tagged with choir and part indices.
-- **`ranges`** — a `Map<string, Range[]>` keyed by `"choir-part"` strings. `ranges.get("${c}-${p}")` returns the singing sections for that choir and part, each with `{ from, to }` bar boundaries.
+- **`lilyData: LilypondData | null`** — a single nullable field populated by one `processLilypond()` call in `#init()`. It replaces the previous four separate instance fields (`notesByQuant`, `ranges`, `barCount`, `frLocations`). All canvas code that reads parsed data destructures from `this.lilyData` and guards on `lilyData == null` at entry points (`draw`, shimmer, `seek`).
+- **`lilyData.notesByQuant`** — `NotesByQuant = ReadonlyMap<number, readonly NoteEntry[]>`, keyed by bar number (quantised to hemidemisemiquaver resolution). `notesByQuant.get(intbar)` returns all notes and rests at that position, tagged with choir and part indices.
+- **`lilyData.ranges`** — `SingingRanges = ReadonlyMap<string, readonly Range[]>`, keyed by `"choir-part"` strings. `ranges.get("${c}-${p}")` returns the singing sections for that choir and part, each with `{ from, to }` bar boundaries.
+- **`lilyData.barCount`** — total bar count, used for scaling and position mapping.
+- **`lilyData.frLocations`** — false-relation hotspots, used by the shimmer animation.
 
-Both are populated by `processLilypond()`, which parses the LilyPond source. `MusicCanvas` copies references to these globals during `#init()`. See `Architecture-Scores` for how `processLilypond()` works.
+`processLilypond()` parses the LilyPond source. `MusicCanvas` stores the returned `LilypondData` reference in `this.lilyData` during `#init()`. See `Architecture-Lily` for the `LilypondData` shape and `Architecture-Scores` for the parsing pipeline.
 
 ## Rendering
 

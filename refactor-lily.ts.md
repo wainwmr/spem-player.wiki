@@ -12,10 +12,10 @@
 </div>
 
 - **Generated:** 2026-06-13 16:10 UTC
-- **Updated:** 2026-06-24 04:21 UTC
-- **Commit:** 3981fb2
+- **Updated:** 2026-06-30 (post-merge #700, 59dd7cc: items 24/25 resolved; items 700-01 to 700-06 added)
+- **Commit:** 59dd7cc
 - **Scope:** packages/pwa/src/ts/lily.ts
-- **Target file hash:** ab4989d38de33507594dce0515e45565378f073c88375dbe7a9f1a23584ca792
+- **Target file hash:** 0c70745709675fa52585e2cf959a494c2e2019361f140f8b2d2edc4ac5c420e8
 
 ## Summary
 
@@ -50,12 +50,12 @@
 
 ## 3. Markers and attack vectors
 
-**Markers:**
+### Markers
 
 - **HACK** (line ~235): fraction denominator handling in `durationScaled`/`fraction`.
 - **HACK** (`barCount` export): backward-compat global for `MusicControls.ts`.
 
-**Attack vectors:**
+### Attack vectors
 
 - `lastNote`/`lastDuration` closure state is invisible to callers.
 - Fraction parsing is fixed on `main` but the HACK comment remains.
@@ -74,7 +74,7 @@ New tests added 2026-05-22 (PR #107):
 - `processLilypond() returns a result object with notesByQuant, ranges, barCount, frLocations`.
 - `processLilypond() is idempotent — repeated calls give same dict length`.
 
-**Categorisation:**
+### Categorisation
 
 - Must:
   - Parse error path (lines 310-313).
@@ -95,7 +95,7 @@ New tests added 2026-05-22 (PR #107):
 
 `setupLilypondParser()` runs once at module load (eager init, line 35). The previous `if (!semantics)` fallback inside `processLilypond` was unreachable given eager init and has been removed.
 
-**Import sites:**
+### Import sites
 
 - `MusicCanvas.ts`: imports `processLilypond`, `Dictionary`, `Range`, `FRlocation` (uses return value; `notesByQuant`, `ranges`, `frLocations`, `barCount` now instance properties).
 - `MusicControls.ts`: imports `barCount` (global backward-compat export).
@@ -192,25 +192,25 @@ A missing voice key (e.g. from a variable name change in `spem.ly`) produces a c
 
 ### Type-safety / data-shape bundle (ticketable as a coherent unit)
 
-**Filed as [#652](https://github.com/wainwmr/spem-player/issues/652)** (items 10-12; #593 recovery sweep).
+**Resolved by [#652](https://github.com/wainwmr/spem-player/issues/652)** (PR [#737](https://github.com/wainwmr/spem-player/pull/737), commit aa6457b; items 10-12 below).
 
-#### 10. Introduce named aliases for `Dictionary[][]` and `Range[][][]` in `LilypondData` `open`
+#### 10. Introduce named aliases for the collection shapes in `LilypondData` `RESOLVED`
 
-**Location:** `LilypondData` type definition, lines 276-281.
+**Location:** `LilypondData` type definition, lines 306-326.
 
-**BT-v2 reclassification 2026-06-17:** Tech Debt (ticketable as a coherent unit with items 11–12). Q7-qualifying (expresses choir/part indexing semantics at the type level). Previously blocked on #105 and #106, both now closed, but still a non-trivial type refactor.
+**Status:** RESOLVED by [#652](https://github.com/wainwmr/spem-player/issues/652) (PR [#737](https://github.com/wainwmr/spem-player/pull/737), commit aa6457b). `LilypondData` now uses `NotesByQuant = ReadonlyMap<number, readonly NoteEntry[]>` and `SingingRanges = ReadonlyMap<string, readonly Range[]>`. The aliases express the choir/part indexing semantics at the type level and make the readonly contract explicit.
 
-#### 11. `MusicCanvas` stores `notesByQuant`, `ranges`, `barCount`, and `frLocations` as four separate instance fields `open`
+#### 11. Collapse `MusicCanvas`'s four parsed-data instance fields into one `lilyData` field `RESOLVED`
 
-They are invariantly populated together from a single `processLilypond()` call. Collapsing them into a single `lilyData: LilypondData | null = null` field would make the uninitialised state explicit and prevent partial population.
+**Location:** `packages/pwa/src/ts/MusicCanvas.ts`.
 
-**BT-v2 reclassification 2026-06-17:** Tech Debt (ticketable as a coherent unit with items 10, 12). Q6-qualifying (fewer fields, explicit null state), but touches `MusicCanvas.ts` as well as `lily.ts`.
+**Status:** RESOLVED by [#652](https://github.com/wainwmr/spem-player/issues/652) (PR [#737](https://github.com/wainwmr/spem-player/pull/737), commit aa6457b). `MusicCanvas` now stores a single `lilyData: LilypondData | null` field, populated by one `processLilypond()` call in `#init()`. All consumers destructure from `this.lilyData` and guard on null at entry points. The uninitialised state is now explicit and partial population is impossible.
 
-#### 12. Extend ranges immutability one collection level `open`
+#### 12. Extend `ranges` immutability one collection level `RESOLVED`
 
-`readonly ranges: ReadonlyMap<string, readonly Range[]>` on `LilypondData` (and the matching `MusicCanvas.ranges` field). #551 compiler-enforces the `Range` leaf fields; the Map and array levels remain convention-only.
+**Location:** `LilypondData` type definition and `processLilypond()`.
 
-**BT-v2 reclassification 2026-06-17:** Tech Debt (ticketable as a coherent unit with items 10–11). Q7-qualifying (compiler-enforced invariant), but requires a coordinated change in `MusicCanvas.ts` and possibly tests.
+**Status:** RESOLVED by [#652](https://github.com/wainwmr/spem-player/issues/652) (PR [#737](https://github.com/wainwmr/spem-player/pull/737), commit aa6457b). `LilypondData.ranges` is now typed `SingingRanges = ReadonlyMap<string, readonly Range[]>`; `Range` leaves were already readonly (since #551), and the Map and array levels are now compiler-enforced readonly. `processLilypond()` also freezes the `ranges` and `notesByQuant` arrays at runtime so the shared cache cannot be mutated.
 
 ### Test-coverage bundle (ticketable as a coherent unit)
 
@@ -228,11 +228,11 @@ When a note omits its duration before any `lastDuration` has been set, `getDurat
 
 **BT-v2 reclassification 2026-06-17:** Tech Debt (ticketable as a coherent unit with items 13, 15). Q7-qualifying (pins durationless-leading-note behaviour), but the intended behaviour is undecided.
 
-#### 15. `draw() early returns` test in `canvas.test.ts` exercises the wrong guard `open`
+#### 15. `draw() early returns` test exercised the wrong guard `RESOLVED`
 
-The test exercises the `!this.canvas` guard (element not in DOM) rather than the `ranges.length === 0` guard it names. The `ranges.length` guard is untested.
+**Location:** `packages/pwa/src/test/canvas.test.ts`.
 
-**BT-v2 reclassification 2026-06-17:** Tech Debt (ticketable as a coherent unit with items 13–14, but lives mainly in `canvas.test.ts`). Q7-qualifying (test name matches tested guard).
+**Status:** RESOLVED by [#652](https://github.com/wainwmr/spem-player/issues/652) (PR [#737](https://github.com/wainwmr/spem-player/pull/737), commit aa6457b). The test is renamed to name the `!this.canvas` guard it actually covers, and a sibling test now exercises the new `lilyData == null` guard (and the `notesByQuant.size === 0` empty-parse short-circuit).
 
 ### State-coupling items (RR-only)
 
@@ -258,7 +258,7 @@ Across the single production parse this is latent because every voice block in `
 
 #### 19. `MusicCanvas.connectedCallback()` does not catch the throw from `processLilypond()` `open`
 
-A parse failure produces an unhandled promise rejection and a frozen loading spinner with no user feedback. Parse failure is not reachable under normal user interaction (static well-formed source).
+A parse failure throws inside `processLilypond()`; the rejection is unhandled, `MusicCanvas.lilyData` stays `null`, and the canvas leaves a frozen "Loading…" screen with no user-facing error. Not reachable in normal use (the bundled `spem.ly` always parses), so RR-only. Pre-existing, not introduced by [#652](https://github.com/wainwmr/spem-player/issues/652); the new `lilyData == null` guard simply makes the failure mode explicit.
 
 **BT-v2 reclassification 2026-06-17:** Tech Debt (RR-only). Previously reclassified from Bug by the 2026-05-30 note; confirmed under BT-v2. Q7-qualifying (user-visible error state), but the trigger path is not reachable.
 
@@ -296,17 +296,19 @@ Both are `{c,p,n:Note}`. Structural typing makes the two names express a distinc
 
 Extract `makeLoc(note, pos)`; collapses ~6 duplicated lines and reduces the `0.0625` sites (sharpens item 5). Q6. RR-TD.
 
-#### 24. `RelativeClause` returns `scores[v]` with an array key (dead/wrong return) `open`
+#### 24. `RelativeClause` returns `scores[v]` with an array key (dead/wrong return) `RESOLVED`
 
 **Location:** Line 190 (`return scores[v]`); `v` is the array from `_iter`.
 
-The array coerces to a string key, and the return value is discarded by the caller (`processLilypond` reads `scores` directly), so it is latent, not broken. Triple-corroborated this hunt (code-simplifier, type-design-analyzer, silent-failure-hunter). Fix: `return scores[v[0]]` or drop the return. Q7. Filed as Ticket [#700](https://github.com/wainwmr/spem-player/issues/700); surfaces once the parse operation is typed (item 25 / Item #1044).
+**Status:** RESOLVED by [#700](https://github.com/wainwmr/spem-player/issues/700) (PR [#741](https://github.com/wainwmr/spem-player/pull/741), commit 59dd7cc). The return was changed to `scores[v[0]]`, using the string key. The return value is still discarded by `processLilypond` (which reads `scores` directly), so the change is behaviourally inert but no longer coerces an array key.
 
-#### 25. Type the `parse` operation result and remove the `this` double-cast `open`
+#### 25. Type the `parse` operation result and remove the `this` double-cast `RESOLVED`
 
 **Location:** `addOperation("parse", {...})` lines 182-251; `this as unknown as ohm.Node` at line 238.
 
-The operation has no result type, so call sites (`duration.parse()[0]` line 173, `durationScaled` `.duration/.dotted` 233-235, `music.parse()` as `Component[]` 188) are effectively `any`; the `fraction` action launders `this` through `unknown`. Investigation Item [#1044](https://github.com/wainwright1000/spem-tools/issues/1044) confirmed this is **distinct from closed [#644](https://github.com/wainwmr/spem-player/issues/644)** (action *arity*, already type-checked; see FP F3). A `tsc` probe showed deliberately wrong call-site usage passes `check:types`, so the gap is real. Filed as Ticket [#700](https://github.com/wainwmr/spem-player/issues/700). Q7 (Maintainability): removes a specific class of silent regressions when grammar rules or call sites change.
+**Status:** RESOLVED by [#700](https://github.com/wainwmr/spem-player/issues/700) (PR [#741](https://github.com/wainwmr/spem-player/pull/741), commit 59dd7cc). `setupLilypondParser()` now returns `LilypondSemantics`; the operation is declared as `addOperation<ParseValue>("parse", {...})` where `ParseValue` is a union of the scalar/vector return shapes. The `fraction` action dropped the `this as unknown as ohm.Node` cast. Call sites now route through `parseMatch(match)`, which returns `ParseValue`; per-rule arity and `this` typing are compile-checked by the generated `LilypondActionDict<ParseValue>`.
+
+**Residual:** the `ParseValue` union still contains `any`-shaped escapes because `ohm.Node` is `[index:string]: any`; the casts are individually sound but the type does not fully eliminate them. See items 700-03 / 700-04 below.
 
 #### 26. `from <= to` interval invariant unexpressed on `Range` / `FRlocation` `open`
 
@@ -320,6 +322,34 @@ Both carry an ordering invariant (`from = pos`, `to = pos + 0.0625`) that no typ
 
 The comment claims `canvas.test.ts` mutates `LilypondData.notesByQuant` to exercise `seek()`'s defensive path. Post-#598 that is false: the test mutates the `MusicCanvas` instance field, and `canvas.test.ts:369` records "seek no longer reads notesByQuant (#598)". A maintainer trusting it would preserve a non-readonly Map for a test that no longer exists. Q7 (misleading comment). Minor adjuncts: the unverifiable "~500-700 ms" in the cache comment (283-288) and "index of the last bar" (295) imprecision. RR-TD.
 
+### Vera-gate #700 follow-ups (deferred from cycle 1, Item #1054)
+
+These findings were surfaced during the Vera gate on [#700](https://github.com/wainwmr/spem-player/issues/700) and left as RR-TD; they are not introduced by the PR but are the residual work the PR deliberately did not do.
+
+#### 700-01. The anti-regression test does not pin `ParseValue`
+
+**Location:** `packages/pwa/src/test/lily.test.ts`.
+
+The new test guards against a future `any`-regression by asserting the parse result is not `any`, but it does not positively pin that `parseMatch(m)` returns `ParseValue`. Tighten it with `expectTypeOf(parseMatch(m)).toEqualTypeOf<ParseValue>()` and migrate the two `fraction` tests (`lily.test.ts:64,70`) off the untyped `semantics().parse()` path onto `parseMatch`.
+
+#### 700-02. `parseMatch()` return type is imprecise for the root
+
+**Location:** `packages/pwa/src/ts/lily.ts`, `parseMatch(match: ohm.MatchResult): ParseValue`.
+
+`parseMatch` types the root as `ParseValue`, but the root of a successful match returns `ParseValue[]` (the `music` action returns an array of components). The honest return type is `ParseValue | ParseValue[]` (or `void`, since the return is discarded by the only caller). The current type is not wrong at call sites but is misleading about the root shape.
+
+#### 700-03 / 700-04. `ParseValue` union + `as` casts relocate `any`, not remove it
+
+**Location:** `packages/pwa/src/ts/lily.ts`, the `ParseValue` union and the semantic actions that cast child nodes.
+
+`ohm.Node` is typed with `[index:string]: any`, so the `ParseValue` union and the `as` / `as unknown as` casts do not eliminate `any`; they move it around. The casts are individually sound against the grammar, but the type system does not prove that. The fuller fix is per-rule return typing so that each action's `this` and children are narrowed to the concrete node type, removing the need for casts. This is a larger typing pass, not a local cleanup.
+
+#### 700-06. `RelativeClause` dead return can be removed
+
+**Location:** `packages/pwa/src/ts/lily.ts`, `RelativeClause` action.
+
+The `RelativeClause` action returns `scores[v[0]]`, but that return value is discarded by `processLilypond` (it reads `scores` directly). The action can be reduced to an optional `return;` or no return at all. Behaviourally inert; Q6 Simplify.
+
 ## 8. Investigations
 
 Opened by the 2026-06-22 widened-hunt design/type lenses (VERA):
@@ -327,7 +357,7 @@ Opened by the 2026-06-22 widened-hunt design/type lenses (VERA):
 - Item [#1043](https://github.com/wainwright1000/spem-tools/issues/1043) — `noteToPitchClass()` is orphaned (no production consumer; `detectFalseRelations` uses notename+accidental string comparison, not pitch class). Decide wire-into-FR vs delete; needs Mark's intent. Bundle candidate with item 21 (`romanise` dead).
 - Item [#1044](https://github.com/wainwright1000/spem-tools/issues/1044) — verify the `parse` Ohm operation's result-type safety gap (call sites `duration.parse()[0]` etc. effectively `any`). Must be confirmed **distinct from closed [#644](https://github.com/wainwmr/spem-player/issues/644)** (which was action *arity*, already type-checked — see False Positive F3) before any ticket; a `tsc` probe settles it.
 
-  **Resolved 2026-06-22:** Ticketable Tech Debt. Question 7 (maintenance?): Yes. The result-type gap is real and distinct from #644's arity check; a deliberately wrong `.parse()` usage probe passed `pnpm --filter @spem/pwa exec tsc --noEmit`. Disposition: filed as Ticket [#700](https://github.com/wainwmr/spem-player/issues/700) and recorded in item 25.
+  **Resolved 2026-06-30:** Ticket [#700](https://github.com/wainwmr/spem-player/issues/700) merged (PR [#741](https://github.com/wainwmr/spem-player/pull/741), commit 59dd7cc). The parse operation is now typed with `ParseValue`; residual gaps are recorded as items 700-01 to 700-06.
 
 See False Positives and Resolved for closed investigations.
 
