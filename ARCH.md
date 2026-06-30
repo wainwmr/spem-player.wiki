@@ -2230,10 +2230,15 @@ checkout are yours alone.
   window is opened on `spem-copilot`. No CLI; cannot be pointed elsewhere.
 
 - **Claude / Kimi panels** — the extension launches its CLI with `cwd` = the
-  workspace folder by default. A per-window setting (`claudeCode.workDirOverride`
-  / `kimi.workDirOverride`) overrides that to the agent's own worktree, so one
-  window hosts Claude-in-`spem-claude` and Kimi-in-`spem-kimi` alongside
-  Copilot-in-`spem-copilot`.
+  workspace folder by default. A per-window setting (`claudeCode.workDirOverride`,
+  `veraCode.workDirOverride`, or `<name>.workDirOverride` for a Kimi clone)
+  overrides that to the agent's own worktree, so one window hosts
+  Claude-in-`spem-claude`, Vera-in-`spem-vera`, and the Kimi-family panels
+  Jackie-in-`spem-jackie` / Yasmin-in-`spem-yasmin`, alongside
+  Copilot-in-`spem-copilot`. KIMI and ZIMI no longer run as panels: since the
+  #1121 roster split they run **headless** in `spem-kimi` / `spem-zimi` as ACP
+  workers, launched by `kimi_wake_launcher.py --work-dir`, not by a
+  `workDirOverride`.
 
 - **Terminal agents** (any extra Claude/Kimi) — a terminal whose cwd *is* the
   worktree; the CLI uses process cwd directly, no patch needed.
@@ -2247,7 +2252,7 @@ checkout are yours alone.
 
 - **TELE** — runs outside VS Code entirely; see Telegram channel below.
 
-### Vera and Zimi: second instances via renamed clones
+### Second instances via renamed clones (Vera; the Kimi-family panels)
 
 A window gives one native panel per extension, so a second Claude panel (Vera,
 in spem-vera) needs a second *extension identity*. Vera is a renamed clone of the
@@ -2274,9 +2279,12 @@ The rename is surgical, not global — told apart by string form:
   API fields; **bare** `claude-code` (`anthropics/claude-code`, the SDK); model
   names; `.claude*` paths; `api.anthropic.com`; `code.claude.com`.
 
-**Zimi** is the same move for Kimi — a second Kimi panel in spem-zimi
-(`clone_zimi_extension.py`, `Zimi.zimi-code`, override `zimi.workDirOverride`).
-Two architectural differences from Vera. Kimi registers **no**
+**The Kimi-family panels** (Jackie in spem-jackie, Yasmin in spem-yasmin) are the
+same move for Kimi, built with the generic `clone_kimi_extension.py --target/--display`
+plus `register_clone.py` (override `<name>.workDirOverride`). Zimi was the first such
+clone, and `clone_zimi_extension.py` is now a thin wrapper over the generic engine;
+KIMI and ZIMI themselves run headless as ACP workers (see § Where each agent runs),
+not panels. Two architectural differences from Vera. Kimi registers **no**
 `registerFileSystemProvider` schemes, so there is no scheme-collision class. And
 the bare brand `kimi` is **overloaded** — it is the config section *and* the CLI
 binary/protocol name, and also appears in filenames (`kimi.json`/`exe`/`bat`),
