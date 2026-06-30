@@ -98,7 +98,7 @@ None identified.
 
 ### Previously tracked
 
-- [#598](https://github.com/wainwmr/spem-player/issues/598) — (In Progress) `MusicCanvas.seek()` skips section boundaries at fractional bar positions
+- [#598](https://github.com/wainwmr/spem-player/issues/598) — (closed — completed) `MusicCanvas.seek()` skips section boundaries at fractional bar positions
 - [#570](https://github.com/wainwmr/spem-player/issues/570) — (closed — not_planned) Canvas tap triggers duplicate state updates from touchstart + touchend
 - [#203](https://github.com/wainwmr/spem-player/issues/203) — (closed — completed) `disconnectedCallback` leaves canvas listeners and breaks reconnect
 - [#204](https://github.com/wainwmr/spem-player/issues/204) — (closed — completed) Canvas click and touch return wrong bar on narrow viewports

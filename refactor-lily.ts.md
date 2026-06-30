@@ -354,8 +354,8 @@ The `RelativeClause` action returns `scores[v[0]]`, but that return value is dis
 
 Opened by the 2026-06-22 widened-hunt design/type lenses (VERA):
 
-- Item [#1043](https://github.com/wainwright1000/spem-tools/issues/1043) — `noteToPitchClass()` is orphaned (no production consumer; `detectFalseRelations` uses notename+accidental string comparison, not pitch class). Decide wire-into-FR vs delete; needs Mark's intent. Bundle candidate with item 21 (`romanise` dead).
-- Item [#1044](https://github.com/wainwright1000/spem-tools/issues/1044) — verify the `parse` Ohm operation's result-type safety gap (call sites `duration.parse()[0]` etc. effectively `any`). Must be confirmed **distinct from closed [#644](https://github.com/wainwmr/spem-player/issues/644)** (which was action *arity*, already type-checked — see False Positive F3) before any ticket; a `tsc` probe settles it.
+- Item [#1043](https://github.com/wainwright1000/spem-tools/issues/1043) — (closed — completed) `noteToPitchClass()` is orphaned (no production consumer; `detectFalseRelations` uses notename+accidental string comparison, not pitch class). Decide wire-into-FR vs delete; needs Mark's intent. Bundle candidate with item 21 (`romanise` dead).
+- Item [#1044](https://github.com/wainwright1000/spem-tools/issues/1044) — (closed — completed) verify the `parse` Ohm operation's result-type safety gap (call sites `duration.parse()[0]` etc. effectively `any`). Must be confirmed **distinct from closed [#644](https://github.com/wainwmr/spem-player/issues/644)** (which was action *arity*, already type-checked — see False Positive F3) before any ticket; a `tsc` probe settles it.
 
   **Resolved 2026-06-30:** Ticket [#700](https://github.com/wainwmr/spem-player/issues/700) merged (PR [#741](https://github.com/wainwmr/spem-player/pull/741), commit 59dd7cc). The parse operation is now typed with `ParseValue`; residual gaps are recorded as items 700-01 to 700-06.
 
@@ -394,16 +394,16 @@ None identified.
 - [#568](https://github.com/wainwmr/spem-player/issues/568) — (closed — not_planned) Courtesy accidentals are silently dropped during LilyPond parsing. RR-only Tech Debt (see F5).
 - [#644](https://github.com/wainwmr/spem-player/issues/644) — (closed — not_planned) Engage the typed Ohm action dict: type safety already present (see F3).
 - [#321](https://github.com/wainwmr/spem-player/issues/321) — (closed — completed) Restore fraction denominator parsing. Fixed in PR [#346](https://github.com/wainwmr/spem-player/pull/346); two regression tests added.
-- [#105](https://github.com/wainwmr/spem-player/issues/105) — (closed — completed) `dict` global in `lily.ts` has vague name and opaque nested-array type.
-- [#106](https://github.com/wainwmr/spem-player/issues/106) — (closed — completed) `ranges` triple-nested array in `lily.ts` lacks semantic type.
+- [#105](https://github.com/wainwmr/spem-player/issues/105) — (closed — completed, child of #508) `dict` global in `lily.ts` has vague name and opaque nested-array type.
+- [#106](https://github.com/wainwmr/spem-player/issues/106) — (closed — completed, child of #508) `ranges` triple-nested array in `lily.ts` lacks semantic type.
 - [#107](https://github.com/wainwmr/spem-player/issues/107) — (closed — completed) `processLilypond()` mutates global variables instead of returning parsed data.
 - [#170](https://github.com/wainwmr/spem-player/issues/170) — (closed — completed) Protect against grammar/switch divergence in Duration parsing.
 - [#176](https://github.com/wainwmr/spem-player/issues/176) — (closed — completed) `getBarFromTime` and `getTimeFromBar` return 0 at final boundary, breaking audio sync at end of piece.
 - [#178](https://github.com/wainwmr/spem-player/issues/178) — (closed — completed) `processLilypond()` accumulates duplicate entries in `dict` on repeated calls.
 - [#217](https://github.com/wainwmr/spem-player/issues/217) — (closed — not_planned) Split out Lilypond into separate repo.
 - [#315](https://github.com/wainwmr/spem-player/issues/315) — (closed — completed) bar input clamps to 137 but valid maximum is 139.
-- [#414](https://github.com/wainwmr/spem-player/issues/414) — (closed — completed) Surface parse errors to user.
-- [#415](https://github.com/wainwmr/spem-player/issues/415) — (closed — completed) Complete `barCount` migration away from module-level global.
+- [#414](https://github.com/wainwmr/spem-player/issues/414) — (closed — not_planned) Surface parse errors to user.
+- [#415](https://github.com/wainwmr/spem-player/issues/415) — (closed — not_planned) Complete `barCount` migration away from module-level global.
 - Item [#55](https://github.com/wainwright1000/spem-tools/issues/55) — (closed — completed) `lastNote` and `lastDuration` closure state.
 - Item [#65](https://github.com/wainwright1000/spem-tools/issues/65) — (closed — completed) `#(...)` lexification edge cases.
 - Item [#138](https://github.com/wainwright1000/spem-tools/issues/138) — (closed — completed) `barCount` uses `Math.floor(barCount) - 1` in `processLilypond`.

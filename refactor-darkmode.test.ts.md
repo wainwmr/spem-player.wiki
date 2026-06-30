@@ -82,7 +82,7 @@ None identified.
 
 ## Resolved
 
-- [#683](https://github.com/wainwmr/spem-player/issues/683) — (closed — completed, 2026-06-22) dead `window.matchMedia` mock removed from this and three sibling integration test files (commit c8b6b0f). Verified on `main`: 0 `matchMedia` references in `packages/pwa` source. (Was Tech Debt 1.)
+- [#683](https://github.com/wainwmr/spem-player/issues/683) — (closed — completed) dead `window.matchMedia` mock removed from this and three sibling integration test files (commit c8b6b0f). Verified on `main`: 0 `matchMedia` references in `packages/pwa` source. (Was Tech Debt 1.)
 - [#542](https://github.com/wainwmr/spem-player/issues/542) — (closed — completed) test ordering dependency (merged c1ba558). Verified on `main`: `beforeEach` resets body class and icon state; test 1 captures `defaultHadLightTheme` at load time.
 
 ## Related (cross-referenced elsewhere)

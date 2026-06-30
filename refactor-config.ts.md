@@ -177,4 +177,4 @@ None identified.
 - [#504](https://github.com/wainwmr/spem-player/issues/504) — (closed — not_planned) config.choirs: add length-parity assertion. Closed as tech debt under #483 / Epic #481; captured in refactor item 2 above.
 - Item [#130](https://github.com/wainwright1000/spem-tools/issues/130) — (closed — completed) HDSQTIME hardcodes ALC tempo calculation for all recordings.
 - Item [#119](https://github.com/wainwright1000/spem-tools/issues/119) — (closed — completed) CotE sparse tempo mapping may reduce interpolation precision.
-- Item [#476](https://github.com/wainwright1000/spem-tools/issues/476) — (closed-completed) v8 coverage 0% for config.ts confirmed false positive (static object literal not counted by v8).
+- Item [#476](https://github.com/wainwright1000/spem-tools/issues/476) — (closed — completed) v8 coverage 0% for config.ts confirmed false positive (static object literal not counted by v8).
