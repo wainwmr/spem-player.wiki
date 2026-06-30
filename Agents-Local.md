@@ -2408,17 +2408,22 @@ Claude version, so Vera runs as a second native Claude panel pointed at
 `spem-vera`. See `~/.local/bin/method-clone-vera.md`.
 
 ```text
-clone-zimi
+clone-kimi <name> [--display <Display>]
 ```
 
-Re-create the Zimi extension (a renamed clone of Kimi Code) from the current
-Kimi version, so Zimi runs as a second native Kimi panel pointed at `spem-zimi`.
-See `~/.local/bin/method-clone-zimi.md`.
+Re-create a Kimi-family panel clone (Zimi, Jackie, Yasmin, or a new one) from the
+current Kimi version, so `<name>` runs as a native Kimi panel pointed at
+`spem-<name>`. Identity-parameterised: the clone engine
+(`clone_kimi_extension.py --target/--display`) and registration
+(`register_clone.py`) take the identity as arguments, so a new kimi-family agent
+needs no per-identity script. `clone-zimi` is just `clone-kimi zimi`. See
+`~/.local/bin/method-clone-kimi.md`.
 
-Both clones are normally refreshed **automatically** by the Spem launcher
-(`spem-launch.ps1`), which re-clones and re-registers a clone only when its
-source extension has updated past it. Run either command by hand only to force a
-re-clone or to recover from a failed launcher run.
+Both `clone-vera` and the `clone-kimi` clones are normally refreshed
+**automatically** by the Spem launcher (`spem-launch.ps1`), which re-clones and
+re-registers a clone only when its source extension has updated past it. Run a
+clone command by hand only to force a re-clone or to recover from a failed
+launcher run.
 
 ```text
 killfix <kimi|zimi>
@@ -2442,6 +2447,7 @@ The methods standardise common activities. Match the activity, not the wording:
 - About to report completed off-allocation work that bears on SAURON's coordination → `update`
 - About to open or update a PR → `publish`
 - About to take a PR out of Review (cancel it for rework or to clear the queue) → `cancel-pr`
+- About to stand up or refresh a Kimi-family panel agent (Zimi/Jackie/Yasmin) → `clone-kimi`
 
 If the next action touches tracked source or mutates shared state and you cannot name the method, stop and ask.
 

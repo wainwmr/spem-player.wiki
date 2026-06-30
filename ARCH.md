@@ -2298,7 +2298,7 @@ respawns the CLI on the same session, so it is an unstick, not a clean stop
 
 Both clones are frozen at their build version, and a source update wipes the
 cwd-patch, so after each update: re-patch the new version, then re-clone from it
-(`method-clone-vera.md` / `method-clone-zimi.md`). The Spem launcher now does
+(`method-clone-vera.md` / `method-clone-kimi.md`). The Spem launcher now does
 this **conditionally on startup** — re-cloning and re-registering (via the shared
 `register_clone.py`, which both `register_vera.py` and `register_zimi.py` wrap)
 only when the source extension has moved past the existing clone — so it is
