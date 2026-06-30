@@ -2425,19 +2425,45 @@ above tend to omit: how to turn it on and off, and what happens at startup and
 shutdown. Each entry is the control surface only; the mechanism lives in the
 linked section.
 
+### Background-task registry + reaper
+
+The lifecycle layer over the components below. Agent-launched background processes
+have no OS-guaranteed owner (Windows does not reliably reap detached
+grandchildren), so they orphan, run away, or leak. Each registers in one file,
+`~/.local/share/agents/bgtasks.json`, via `bgtask.py`; a single global reaper --
+run at every agent's boot and by hand -- kills the orphans (owner dead, task
+alive), runaways (past a runtime or output cap), and leaks no per-task pid-file
+singleton can see across lineages (the 2026-06-30 three-day orphan poller). It
+consolidates the formerly scattered pid conventions (the wake monitors'
+`<AGENT>.monitor.pid`, the ACP `<AGENT>.pid`, the poller's `matt.pid`) behind one
+inventory, and reuses `wake_marker` liveness rather than reforking it.
+
+The load-bearing invariant: **the reaper never kills a live, registered Monitor**
+-- a reaped wake/sweep Monitor is a silent doorbell loss. So a Monitor registers
+additively (the in-command singleton guard still owns the kill), and the pattern
+backstop -- which culls unregistered strays by specific command-line signature --
+never touches a registered pid. Argus and any OS-scheduled task stay out: they
+have their own lifecycle owner. Verbs and the agent-facing rules are in
+`AGENTS-LOCAL.md` § Background-task registry; the build is Item #463, with
+per-launcher adoption (boot wake-monitor, ACP worker, poller) rolling out
+incrementally.
+
 ### Matt: context telemetry poller (`agent_context_poll.py`)
 
 - **What:** the coordinator's daemon sampling every agent's context headroom
   (see § Session continuity).
 
-- **On:** the coordinator launches it as a background task (`--interval N`).
-- **Off / lifecycle:** no clean stop command; find it by command line (it writes
-  no pid file) and kill it. It runs as a
-  **parent + worker pair**, so two `agent_context_poll` PIDs is ONE instance, not a
-  duplicate; kill the parent (the worker follows), never dedup on PID count. It survives compaction and is **not** self-managed,
-  so it must be stopped explicitly at session end, or it lingers into the next
-  session. A left-over poller from a closed VS Code window is the recurring
-  symptom.
+- **On:** the VS Code agent-context-widget extension starts it on activation; the
+  coordinator can also launch it standalone (`--interval N`).
+- **Off / lifecycle:** the extension stops it on deactivation, and it writes a
+  singleton pidfile (`~/.local/share/agents/matt.pid`; a re-activation replaces the
+  prior poller). It runs as a **parent + worker pair**, so two `agent_context_poll`
+  PIDs is ONE instance, not a duplicate; kill the parent (the worker follows),
+  never dedup on PID count. A crash that bypasses deactivation can still orphan it
+  (the recurring symptom: a left-over poller from a closed window) -- the
+  background-task reaper's pattern backstop culls the unregistered stray (§
+  Background-task registry + reaper). Until the poller registers itself (a #463
+  follow-on), the registry tracks it only via that backstop.
 
 ### Usage widget (`spem-usage-widget` VS Code extension)
 

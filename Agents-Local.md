@@ -1914,6 +1914,46 @@ The wake doorbell (`~/.local/bin/wake.py`) is the canonical live instance of a
 `bash -c` (no `inotifywait` dependency); a PowerShell `FileSystemWatcher` is the
 alternative for a local directory needing sub-second latency.
 
+### Background-task registry
+
+Going forward, every agent-launched background process (a `Monitor`, a `bash
+run_in_background` loop, a poller, an ACP worker) registers in one file,
+`~/.local/share/agents/bgtasks.json`, via `bgtask.py` — never hand-edit it. A
+single global reaper, run at boot and by hand, then finds and kills the orphans,
+runaways, and leaks that no per-task pid-file singleton can see across lineages
+(the 2026-06-30 three-day orphan poller was exactly such a cross-lineage stray).
+It consolidates the formerly scattered pid conventions behind one inventory and
+reuses `wake_marker` liveness. Adoption is incremental: the existing launchers
+(boot wake-monitor, ACP worker, poller) are wired in as #463 follow-ups.
+
+Verbs:
+
+- `bgtask run --purpose P --owner-agent A [--expires S] -- <cmd>` — spawn a shell
+  task detached, output-capped, and registered in one step. Use where you launch
+  via a shell (ad-hoc loops, pollers); registration is the launch path, so it
+  cannot be forgotten.
+- `bgtask register --pid N --purpose P --owner-agent A [--owner-session S]
+  [--pidfile F] [--monitor]` — record a task spawned by something you do not
+  control as a shell (the harness `Monitor` tool, the VS Code extension, the ACP
+  launcher). Register where you can `run`; register-by-pid where you cannot.
+- `bgtask reap [--dry-run]` — kill + deregister strays; run at boot (globally) and
+  by hand. `--dry-run` lists what it would kill; every kill is logged.
+- `bgtask ls` / `bgtask done <id>` — the inventory; deregister on clean exit.
+
+Two rules an agent must NOT "simplify" away:
+
+- **For a `Monitor`, `register --monitor` is additive — do NOT drop the in-command
+  singleton guard** (`<AGENT>.monitor.pid`). The guard kills the prior monitor
+  before the new one starts watching; moving that kill into `register` would
+  reopen the double-fire window.
+- **The reaper never pattern-kills a registered pid.** The backstop culls only
+  UNREGISTERED strays matching a specific command-line signature, or it would kill
+  the live wake/sweep Monitors whose own `sleep` loops resemble one.
+
+Argus and any OS-scheduled task stay OUT of the registry — they have their own
+lifecycle owner. The registry is for agent-launched processes only. See `ARCH.md`
+§ Background-task registry + reaper; the build is Item #463.
+
 ### Concurrent-action rules
 
 Rules enforced by convention, not code. Any agent reading these
