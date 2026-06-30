@@ -2438,14 +2438,19 @@ consolidates the formerly scattered pid conventions (the wake monitors'
 `<AGENT>.monitor.pid`, the ACP `<AGENT>.pid`, the poller's `matt.pid`) behind one
 inventory, and reuses `wake_marker` liveness rather than reforking it.
 
-The load-bearing invariant: **the reaper never kills a live, registered Monitor**
--- a reaped wake/sweep Monitor is a silent doorbell loss. So a Monitor registers
-additively (the in-command singleton guard still owns the kill), and the pattern
-backstop -- which culls unregistered strays by specific command-line signature --
-never touches a registered pid. Argus and any OS-scheduled task stay out: they
-have their own lifecycle owner. Verbs and the agent-facing rules are in
-`AGENTS-LOCAL.md` § Background-task registry; the build is Item #463, with
-per-launcher adoption (boot wake-monitor, ACP worker, poller) rolling out
+The load-bearing reaper rule: **the pattern backstop never kills a registered
+pid** -- it culls only unregistered strays by specific command-line signature, or
+it would kill live tasks whose own loops resemble one. **Harness Monitors are OUT**
+(like Argus and any OS-scheduled task): a harness Monitor has no stable handle --
+its `<AGENT>.monitor.pid` is ephemeral and even recycles (measured dead, then
+alive), and the Claude Code harness owns its lifecycle via a task id bgtask cannot
+invoke. bgtask therefore covers only stable-handle tasks (ACP `.session`+pid,
+pollers, `run` loops). The Monitor singleton is instead a content **generation
+token** (the Argus pattern; #463 follow-on, replacing the unreliable kill-by-pid
+`<AGENT>.monitor.pid` guard), and `bgtask ls` folds the per-agent monitor gen-files
+in read-only so the inventory stays unified without bgtask managing what it cannot
+reap. Verbs and the agent-facing rules are in `AGENTS-LOCAL.md` § Background-task
+registry; the build is Item #463, adoption (ACP worker, poller) rolling out
 incrementally.
 
 ### Matt: context telemetry poller (`agent_context_poll.py`)

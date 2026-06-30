@@ -1942,17 +1942,22 @@ Verbs:
 
 Two rules an agent must NOT "simplify" away:
 
-- **For a `Monitor`, `register --monitor` is additive — do NOT drop the in-command
-  singleton guard** (`<AGENT>.monitor.pid`). The guard kills the prior monitor
-  before the new one starts watching; moving that kill into `register` would
-  reopen the double-fire window.
+- **Harness `Monitor`s are NOT registered — they are out of scope.** A harness
+  Monitor has no stable handle: its `<AGENT>.monitor.pid` is ephemeral and even
+  recycles (measured dead, then alive minutes later), and the harness owns the
+  Monitor's lifecycle via a task id `bgtask` cannot invoke. Register only
+  stable-handle tasks (ACP workers, pollers, `run` loops). The Monitor singleton
+  is the harness's job — a content generation token (#463 follow-on), not
+  `register`.
 - **The reaper never pattern-kills a registered pid.** The backstop culls only
   UNREGISTERED strays matching a specific command-line signature, or it would kill
-  the live wake/sweep Monitors whose own `sleep` loops resemble one.
+  live tasks whose own `sleep` loops resemble one.
 
-Argus and any OS-scheduled task stay OUT of the registry — they have their own
-lifecycle owner. The registry is for agent-launched processes only. See `ARCH.md`
-§ Background-task registry + reaper; the build is Item #463.
+Argus, any OS-scheduled task, and harness Monitors stay OUT of the registry —
+each has its own lifecycle owner. `bgtask ls` folds the per-agent monitor
+gen-files in read-only, so the inventory stays unified without bgtask managing
+what it cannot reap. See `ARCH.md` § Background-task registry + reaper; the build
+is Item #463.
 
 ### Concurrent-action rules
 
