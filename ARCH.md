@@ -2392,9 +2392,9 @@ warns against. Two are load-bearing, so a new environment must replicate them:
   the full 1M auto-compact window, overriding a sticky server-side experiment
   that otherwise pins a session to ~500k (it hit TELE around 30 Jun 2026). It
   is the top-priority window source, so it wins; set it wherever the ~500k cap
-  appears. (context.py still assumes 920k for Opus, per the Context-usage
-  introspection section, so its percentage over-reads at the forced 1M until
-  that separate fix lands.)
+  appears. (context.py reports against the empirical ~920k fold point, not the
+  1M window ceiling; a fold fires at roughly 93% of the window, so ~920-930k is
+  the practical limit either way.)
 
 The gotcha: **`env` blocks REPLACE across scopes, they do not merge** (unlike
 `permissions`). A per-worktree block shadows the global one entirely; only
