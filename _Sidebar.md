@@ -43,7 +43,6 @@
 - [Scores](Architecture-Scores)
 - [SVG](Architecture-Svg)
 - [Test](Architecture-Test)
-- [Contracts](Architecture-Contracts)
 
 **Reports**
 
