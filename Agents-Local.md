@@ -1933,8 +1933,8 @@ Verbs:
   via a shell (ad-hoc loops, pollers); registration is the launch path, so it
   cannot be forgotten.
 - `bgtask register --pid N --purpose P --owner-agent A [--owner-session S]
-  [--pidfile F] [--monitor]` — record a task spawned by something you do not
-  control as a shell (the harness `Monitor` tool, the VS Code extension, the ACP
+  [--pidfile F]` — record a task spawned by something you do not
+  control as a shell (the VS Code extension, the ACP
   launcher). Register where you can `run`; register-by-pid where you cannot.
 - `bgtask reap [--dry-run]` — kill + deregister strays; run at boot (globally) and
   by hand. `--dry-run` lists what it would kill; every kill is logged.

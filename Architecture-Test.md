@@ -2,7 +2,7 @@
 
 - **Area(s):** Test
 - **Related files:** `packages/pwa/src/test/*.test.ts`, `packages/pwa/e2e/*.spec.ts`
-- **Verified against:** origin/main@01ec2cdfb115a80fdba26f1dab8c7c2d32508b9f (2026-06-30)
+- **Verified against:** origin/main@92fc621b233a4fd6535d13524becbc31a19f5cb9 (2026-06-21)
 
 This page documents the test architecture — unit tests via Vitest, end-to-end tests via Playwright, and shared dependencies. It is the canonical reference for any ticket touching `packages/pwa/src/test/`, `packages/pwa/e2e/`, or the test configuration.
 
@@ -40,7 +40,6 @@ jsdom limitations matter for custom-element tests. `music-canvas` requires the `
 
 - `waitForEvent(element, eventName, handler, c?, p?, b?)` — Promise-based event-wait helper used by ~30 call sites across `controls.test.ts` and `score.test.ts`. Resolves with the handler's return value, removes the listener on resolve/reject.
 - `expectedBar`, `expectedChoir`, `expectedPart` — module-level vars set as a side-effect of every `waitForEvent` call and read by callers' event handlers.
-- `setupIntegrationFixture(configure?)` — shared jsdom fixture + app bootstrap for the four integration suites (`darkmode.test.ts`, `feedback.test.ts`, `keyboard.test.ts`, `setbar.test.ts`). Introduced by PR [#740](https://github.com/wainwmr/spem-player/pull/740) (ticket [#694](https://github.com/wainwmr/spem-player/issues/694)). The optional `configure()` hook lets a suite inject file-specific markup (for example, the feedback modal) before the app boots.
 
 The mutable-globals pattern is fragile (two overlapping `waitForEvent` calls race on the `expected*` vars) but matches the pre-extraction behaviour. Item [#270](https://github.com/wainwright1000/spem-tools/issues/270) tracks the redesign to closure-based expectations; the extraction by itself does not fix it.
 
@@ -107,6 +106,6 @@ E2E tests require a production build (`npm run build`). Running against a stale 
 
 ### Shared test setup drift
 
-**Resolved by PR [#740](https://github.com/wainwmr/spem-player/pull/740) (ticket [#694](https://github.com/wainwmr/spem-player/issues/694)).** The four integration test files (`darkmode.test.ts`, `feedback.test.ts`, `keyboard.test.ts`, `setbar.test.ts`) now call `setupIntegrationFixture()` from `helpers.ts` instead of duplicating `beforeAll` bootstrap code. The helper constructs the DOM fixture, mocks `requestAnimationFrame` and `HTMLMediaElement`, imports the custom elements, and boots the app; an optional `configure()` hook injects file-specific markup before bootstrap. Net -85 lines; behaviour unchanged.
+Four integration test files (`darkmode.test.ts`, `feedback.test.ts`, `keyboard.test.ts`, `setbar.test.ts`) share near-identical `beforeAll` blocks: DOM fixture construction, `requestAnimationFrame` mock, `HTMLMediaElement` prototype mocks, and custom element imports. (The dead `matchMedia` mock that `packages/pwa/index.ts` never consulted was removed from all four files in #683, 2026-06-22.)
 
-The `matchMedia` mock was removed from all four files in #683 (2026-06-22) before the extraction; the helper carries no `matchMedia` mock.
+Implication: duplicated setup is a maintenance liability. Changes to the app bootstrap (new DOM elements, changed mock requirements) must be updated in four places. Extracting shared `beforeAll` setup into a helper would reduce drift; tracked as [#694](https://github.com/wainwmr/spem-player/issues/694).

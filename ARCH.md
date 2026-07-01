@@ -819,18 +819,22 @@ Both methods are built on two shared scripts:
 
 - Copilot: `%APPDATA%\Code\User\workspaceStorage\<workspace-hash>\` holds four
   Copilot directories, not one:
+
   - `chatSessions\<uuid>.jsonl`: the **rich** session log (snapshot-replay, a
     kind-0 full snapshot then kind-1/2 incremental patches; one request per
     prompt with its response parts and tool invocations). **The substrate's
     Copilot driver reads this one.** The shared `session_parse` identity
     resolvers also return this rich log for Copilot (#1104), so store-backed
     helpers (handback) read the same source the substrate does.
+
   - `GitHub.copilot-chat\transcripts\<uuid>.jsonl`: the **thin** flat
     event-stream log (`session_parse` / `recover_extract` historically read
     this; it omits tool-result bodies).
+
   - `GitHub.copilot-chat\chat-session-resources\<sessionId>\<callId>__vscode-<ts>\content.txt`:
     tool-output sidecars (the result bodies the thin transcript drops; the
     rich driver joins them back in).
+
   - `chatEditingSessions\<id>\`: edit-apply checkpoint state, **not** a
     conversation log (see § Copilot session format).
 
@@ -1065,6 +1069,7 @@ in #1086 (comment 4804881847 + addendum); the executor drill is `AGENTS-LOCAL.md
   `processed_at` / `response` / `ctx_before` / `ctx_after` / `b_session` /
   `b_lineno` (B's execution session and its line at pick-up). `id` is the
   monotonic sequence, recycled by `job reset` (below).
+
 - `job_stats` -- the **durable analytics**, one row per **processed** job, written
   at `processed` and **never wiped by the reset**: `from`/`to_agent`, `label`,
   `title`, the four lifecycle timestamps, `ctx_before` / `ctx_after`, and B's
@@ -1588,7 +1593,8 @@ call. The dividing rule (settled in #637):
   reads `repository.pullRequests`, so its normalised shape carries
   `reviewDecision` and `updatedAt`, which REST `/pulls` does not expose.
 
-- **REST** for plain resource lists: issue bodies (`issue()` / `issues()`) and
+- **REST** for plain resource lists: issue bodies **and comments**
+  (`issue()` attaches the issue's `comments`; `issues()` lists bodies) and
   PR touched-paths (`pr_files()`).
 
 Some reads **stay raw `gh` by design** (perseus has no equivalent; do not build
@@ -1597,7 +1603,6 @@ one reflexively):
 - Single-PR review / comment detail (`gh pr view <n> --json reviews,comments`):
   one call beats a perseus-plus-gh round-trip.
 
-- Issue comments.
 - Arbitrary `--search` date filters (`gh pr/issue list --search "updated:>DATE"`):
   perseus has no server-side search passthrough, and replicating it client-side
   means fetching the whole list.
@@ -2458,17 +2463,20 @@ incrementally.
 - **What:** the coordinator's daemon sampling every agent's context headroom
   (see § Session continuity).
 
-- **On:** the VS Code agent-context-widget extension starts it on activation; the
-  coordinator can also launch it standalone (`--interval N`).
-- **Off / lifecycle:** the extension stops it on deactivation, and it writes a
-  singleton pidfile (`~/.local/share/agents/matt.pid`; a re-activation replaces the
-  prior poller). It runs as a **parent + worker pair**, so two `agent_context_poll`
-  PIDs is ONE instance, not a duplicate; kill the parent (the worker follows),
-  never dedup on PID count. A crash that bypasses deactivation can still orphan it
-  (the recurring symptom: a left-over poller from a closed window) -- the
-  background-task reaper's pattern backstop culls the unregistered stray (§
-  Background-task registry + reaper). Until the poller registers itself (a #463
-  follow-on), the registry tracks it only via that backstop.
+- **On:** the VS Code agent-context-widget extension starts it on activation,
+  passing its own session as `--owner-pid`; the coordinator can also launch it
+  standalone (`--interval N`).
+
+- **Off / lifecycle:** the extension stops it on deactivation. Matt registers in
+  the bgtask registry (`owner_agent=MATT`, `purpose=context-poller`, `--owner-pid`
+  = the launching window): a re-register kill-replaces a live predecessor (the
+  singleton, which replaced the old `matt.pid`), and the reaper's registry pass
+  culls Matt when its owner window exits -- so the recurring orphan (a left-over
+  poller from a closed window) is cleaned without the pattern backstop. That
+  signature backstop (§ Background-task registry + reaper) stays as a second line
+  for a Matt that died before registering. Matt is a single persistent worker, so
+  the registered pid is `os.getpid()`; the Windows python launcher exits in
+  seconds (the old parent+worker-pair note was wrong). #463 OQ2.
 
 ### Usage widget (`spem-usage-widget` VS Code extension)
 
@@ -2524,10 +2532,14 @@ a producer rings, a consumer's always-on Monitor wakes it to check its sources.
 
 - **Singleton + cold-inbox (Claude-family, #1125 follow-on).** The Monitor
   survives a `/clear` (which resets context, not background tasks), so a naive
-  re-arm would stack duplicates. The watch command is **singleton-safe**: it
-  records its PID in `<doorbell>.monitor.pid` and kills any monitor it
-  previously recorded (the pidfile is the discoverable handle for any teardown
-  -- `ps` shows the loop only as a bare `bash`). Boot also runs the handler
+  re-arm would stack duplicates. The watch command is **singleton-safe** via a
+  content **generation token** (the Argus pattern, #1137 -- the same mechanism
+  as `method-boot` step 15 -- retiring the unreliable kill-by-pid
+  `<doorbell>.monitor.pid` guard): on arm it bumps `<doorbell>.monitor.gen`, and
+  each loop carries the generation it armed with and exits the moment it reads a
+  newer one. A fresh re-arm bumps the token and the older survivor
+  self-terminates -- no kill-by-pid; `bgtask ls` folds the gen-file in read-only
+  as the discoverable handle. Boot also runs the handler
   **once at arm time**, because a fresh monitor baselines to the current counter
   and fires only on the next increment -- so a job rung while the agent was down
   (crash/panel-kill/between sessions) is caught, not lost.

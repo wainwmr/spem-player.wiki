@@ -79,7 +79,9 @@ python scripts/op.py --agent <AGENT> perseus issue <number>
 python scripts/op.py --agent <AGENT> perseus board-items
 ```
 
-`perseus issue` returns the normalised issue as a JSON object (`number`, `title`, `body`, `state`, `labels`, `author`, `url`). Use it wherever a later step needs the issue body, title, or labels; it replaces `gh issue view`.
+`perseus issue` returns the normalised issue as a JSON object (`number`, `title`, `body`, `state`, `labels`, `author`, `url`, and `comments` -- each comment `{author, body, createdAt, url}`). Use it wherever a later step needs the issue body, title, labels, or comments; it replaces `gh issue view`.
+
+**Read the `comments`, not just the `body`.** A maintainer or the user answers open questions, supersedes claims, and changes scope in comments -- Mark's decisions land there, not in the body. Scan the `comments` array now, and never carry a body question forward as unresolved, or re-ask it, without first checking whether a comment already answers it. Reading the body alone and re-pinging Mark on a question he had already answered was the #703 misfire.
 
 Perseus paginates internally and returns the complete board, so there is no
 partial-page check to make. Do not trust `refactor-*.md` for issue numbers. These files may contain stale,
@@ -489,6 +491,7 @@ A specification is a hypothesis. If a PR based on it is later rejected because t
 
 If blocked by a question for Mark:
 
+- **First confirm it is not already answered.** Re-read the `comments` from the step-1 `perseus issue` read; if Mark (or the user) has already answered, act on that answer and do not post the question (#703).
 - Post a comment with the question. End it with a blank line followed by your agent signature (`- <Agent>`).
 - Add "question" label (`python scripts/op.py issue-label <NNN> --add question`).
 - At-mention Mark (`@wainwmr`).
