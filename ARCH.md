@@ -2590,8 +2590,7 @@ pause, and the "flag on but no Monitor" split-state cannot occur).
   (`scripts/argus_tick.cmd`). Flag: `~/.local/share/agents/sweep-due.json`;
   trigger (a monotonic counter bumped on any confirmed PR-merge, watched by TELE's
   always-on Monitor on its content, not mtime, #602):
-  `~/.local/share/agents/sweep-trigger`; heartbeat:
-  `~/.local/share/agents/sweep-heartbeat`; edge-diagnostic log (last 50 edges, for
+  `~/.local/share/agents/sweep-trigger`; edge-diagnostic log (last 50 edges, for
   diagnosing a false wake): `~/.local/share/agents/sweep-edge-log.json`. The task is
   "Interactive only" (it needs the logged-on user's PATH for `gh`). The freshening
   half is `scripts/rebase_all_parked.py` -- a lock-free, local-only mechanical
@@ -2629,8 +2628,9 @@ pause, and the "flag on but no Monitor" split-state cannot occur).
 - **Throttle wake (the signal is the repo Monitor's, not Argus's):** besides PR-merge edges, Argus bumps the sweep-trigger on the throttle->OFF edge so parked Low-priority work resumes when usage recovers (see § publish park-gate). The throttle state is *decided* by the repo build-resource Monitor (`overallStatus`, `packages/monitor/`, `doc/MONITOR.md`); Argus and the sweep only *react* to it.
 - **Lifecycle:** the sentinel persists across restarts, and TELE's boot-arm
   re-arms the always-on Monitor UNCONDITIONALLY (running a catch-up rebase+sweep if
-  the flag is on) on every boot (#562), so no manual re-arming is needed. The
-  heartbeat lets "flag on but heartbeat stale" be spotted as a dropped wake.
+  the flag is on) on every boot (#562), so no manual re-arming is needed. Argus's
+  liveness is the freshness of sweep-due.json, which it rewrites every tick: while
+  the switch is on, a sweep-due.json older than ~2 minutes means Argus has stopped.
 
 ### Spine-on-close GitHub Action (`reset-spine-on-close.yml`, #674)
 

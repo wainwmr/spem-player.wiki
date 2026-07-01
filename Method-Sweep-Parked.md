@@ -198,8 +198,7 @@ on ~/.local/share/agents/sweep-trigger.monitor.gen: arming bumps it via
 `wake_marker.py bump-gen`, and the loop exits once a newer gen has armed, so a
 re-arm makes the older sweep Monitor self-terminate (pid-free, no kill-by-pid
 stacking). Read the counter (e.g. `cat`), keep the baseline
-current, and on an increase: if ~/.tele-sweep-on is PRESENT, touch
-~/.local/share/agents/sweep-heartbeat, then (a) run `python
+current, and on an increase: if ~/.tele-sweep-on is PRESENT, (a) run `python
 scripts/rebase_all_parked.py` to re-freshen every parked branch's local copy, then
 (b) read sweep-due.json and, if `due` is true, run the sweep-parked method
 repeatedly until it bails (merge queue at its WIP limit, or nothing parked),
@@ -228,5 +227,6 @@ no longer act (the flag gates action). TELE keeps answering Telegram.
 
 **Restart note:** the Monitor is session-bound, but the boot-arm above re-arms it
 UNCONDITIONALLY (and runs the catch-up if the flag is on) on every TELE boot, so
-no manual re-arming is needed. The heartbeat file lets "flag on but heartbeat
-stale" be spotted as a dropped wake.
+no manual re-arming is needed. Argus's liveness is the freshness of
+sweep-due.json, which it rewrites every tick: while the switch is on, a
+sweep-due.json older than ~2 minutes means Argus has stopped.
