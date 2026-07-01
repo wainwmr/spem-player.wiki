@@ -306,6 +306,21 @@ picks up the ticket needs the context you built. If the specification is so
 long that it would bury the original description, post it as a top-level
 comment instead and add a summary to the issue body.
 
+**Write the body once, signature included.** Compose the whole body -- the
+specification and your `- <Agent>` signature -- into a single file and post
+it with one `gh issue edit --body-file`. Do **not** post the body and then
+re-post to append the signature: a second body write can clobber the first.
+In #726 a `cat >> file <<'EOF' ... - ZIMI ... EOF` append-and-repost reduced
+the body to just the signature, and the whole specification was lost.
+
+**Then read the body back (gate).** After posting, read it back with
+`op.py --agent <AGENT> perseus issue <number>` and confirm the `body`
+carries the full specification -- not empty, not a bare signature. A failed
+or clobbered `gh issue edit` is silent, so this read-back is the only thing
+that catches it. Do not proceed to the trust labels and `.WS1` (step 13)
+until the body is verified present: a `.WS1` painted over a spec-less body
+is the #726 false "ready to work".
+
 **Title handling:** The template's section 1 (Title) is for the GitHub issue title field, not the body. Before posting the specification:
 
 1. Update the issue title via `gh issue edit <number> --title "<specification title>"`.
@@ -435,6 +450,11 @@ mid-specify (the failure behind Item #1130). Making the **Vera** and **UI** deci
 here, after Close the Loop (step 12), also keeps a late fold or re-scope from leaving
 the decision stale. Both decisions used to live in `publish`; they are decided at
 specify now and `publish` only reads them and obeys.
+
+**Precondition:** the trust labels assert the ticket is specified, and `.WS1`
+computes from them -- so do not set them unless step 8's read-back confirmed
+the body carries the spec. A false `.WS1` over an empty body sends `work` at
+a ticket with nothing to build (#726).
 
 **Vera decision (code-review gate).** Choose `vera...` (a gate is owed) or
 `vera skip` (deliberately not gated). **Default: `vera...`.** Vera has caught
