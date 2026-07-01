@@ -1196,6 +1196,8 @@ mechanism); a status vocabulary; a data shape others key on. **Yours:** two
 inconsequential ways to write a helper; which file a private function lives in; a
 log line's wording.
 
+This principle is applied procedurally in `tests-local/method-specify.md` (design-call gate, Step 8 verification): a Recommended fix that creates or changes such a mechanism must surface the choice to Andrew before `.WS1` is set.
+
 ### Potentially controversial decisions (PCDs)
 
 When a method asks you to report PCDs, add a short **Potentially controversial
@@ -1898,6 +1900,7 @@ no timeout or singleton guard is the runaway-background-task hazard).
 - `watch_until.py --command "..."` — one-shot: wakes when a shell check first
   returns true. Use for a peer's job row reaching `running`/`returned`, the
   workspace lock freeing, or `gh pr checks` going green.
+
 - `watch_change.py --command "..."` — wakes when the command's stdout changes
   against a baseline. Use for a counter bumping, a file appearing, or a list
   changing.
@@ -1932,12 +1935,15 @@ Verbs:
   task detached, output-capped, and registered in one step. Use where you launch
   via a shell (ad-hoc loops, pollers); registration is the launch path, so it
   cannot be forgotten.
+
 - `bgtask register --pid N --purpose P --owner-agent A [--owner-session S]
   [--pidfile F]` — record a task spawned by something you do not
   control as a shell (the VS Code extension, the ACP
   launcher). Register where you can `run`; register-by-pid where you cannot.
+
 - `bgtask reap [--dry-run]` — kill + deregister strays; run at boot (globally) and
   by hand. `--dry-run` lists what it would kill; every kill is logged.
+
 - `bgtask ls` / `bgtask done <id>` — the inventory; deregister on clean exit.
 
 Two rules an agent must NOT "simplify" away:
@@ -1949,6 +1955,7 @@ Two rules an agent must NOT "simplify" away:
   stable-handle tasks (ACP workers, pollers, `run` loops). The Monitor singleton
   is the harness's job — a content generation token (#463 follow-on), not
   `register`.
+
 - **The reaper never pattern-kills a registered pid.** The backstop culls only
   UNREGISTERED strays matching a specific command-line signature, or it would kill
   live tasks whose own `sleep` loops resemble one.
