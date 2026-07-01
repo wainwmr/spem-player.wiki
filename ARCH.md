@@ -289,7 +289,7 @@ enforced boundary. Consumers call the Surface and never branch on format; all
 format knowledge lives in the Drivers. The **Substrate** (#1086) is the first
 instance, the session-log data layer, and the model generalises: applying it to a
 new capability is **contracting** that capability (session-log reading is
-contracted, #44; wake is contracted, #1110). The full contract registry is in `architecture-contracts.md`.
+contracted, #44; wake is contracted, #1110). The two contracted capabilities are catalogued in **the contract registry** below.
 
 Its purpose is not elegance, it is **erosion resistance**. A rebooting agent has
 lost the thread of the design and, under pressure, reaches for the local patch: an
@@ -307,6 +307,35 @@ That reflex is the principle; the Capitalised vocabulary (the Substrate, a Drive
 the Driver Contract, the Conformance Test, the Agent-Agnostic Surface) exists so a
 cold-booted agent can name the parts and find where format knowledge is meant to
 live, rather than re-deriving a fuzzier answer under pressure.
+
+**The contract registry.** Two capabilities are contracted today; the pattern
+above is their shared shape.
+
+- **Driver Contract (read side, #1086)** -- agent-agnostic session-log reading.
+  Protocol `Driver` and typed `FormatCaps` in `~/.local/bin/drivers/base.py`
+  (`@runtime_checkable`); `drivers/__init__.py` registers `claude`, `kimi`,
+  `copilot`; conformance `~/.local/bin/test_driver_contract.py`, parametrised over
+  every registered format. Covers reading a log, not live wake -- the "read, not
+  react" boundary.
+
+- **Wake-consumer Contract (react side, #1110)** -- being woken to act on a
+  dispatched job. Protocol `WakeAdapter` and typed `WakeCaps` in
+  `~/.local/bin/wake_adapters/base.py`; `wake_adapters/__init__.py` registers
+  `monitor`, `acp`, `none`; conformance `~/.local/bin/test_wake_contract.py`.
+  Covers being woken, not reading -- the sibling boundary; detailed under
+  § Background components -> Wake-consumer contract.
+
+To contract a new capability: define the agent-agnostic Surface; write the
+Protocol plus a typed per-format capability; one adapter per format in a central
+registry; a parametrised conformance test over every format (required members and
+declared-versus-reality, including the failure mode the contract prevents); then
+record the instance here and add any new capability keys to the agent matrix.
+
+This registry is **local agent-infrastructure** (`~/.local/bin/` code, versioned
+in spem-tools), so it lives here in ARCH, not in the app-archidoc namespace
+(`tests-local/architecture-*.md`, which is spem-player app architecture verified
+against `origin/main`). `archidoc_freshness` now fails a page whose Related files
+are all outside the repo, so the same misfiling cannot recur silently.
 
 ### Context is the scarce resource
 
