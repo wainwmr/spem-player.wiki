@@ -2460,23 +2460,22 @@ incrementally.
 
 ### Matt: context telemetry poller (`agent_context_poll.py`)
 
-- **What:** the coordinator's daemon sampling every agent's context headroom
+- **What:** the coordinator's view of every agent's context headroom
   (see § Session continuity).
 
-- **On:** the VS Code agent-context-widget extension starts it on activation,
-  passing its own session as `--owner-pid`; the coordinator can also launch it
-  standalone (`--interval N`).
+- **On:** a Windows Scheduled Task (`spem-matt-poll`) runs every 60s via a
+  windowless `wscript` launcher (`scripts/matt_launch.vbs`) calling
+  `scripts/matt_tick.cmd`, which invokes
+  `python ~/.local/bin/agent_context_poll.py --once`.
 
-- **Off / lifecycle:** the extension stops it on deactivation. Matt registers in
-  the bgtask registry (`owner_agent=MATT`, `purpose=context-poller`, `--owner-pid`
-  = the launching window): a re-register kill-replaces a live predecessor (the
-  singleton, which replaced the old `matt.pid`), and the reaper's registry pass
-  culls Matt when its owner window exits -- so the recurring orphan (a left-over
-  poller from a closed window) is cleaned without the pattern backstop. That
-  signature backstop (§ Background-task registry + reaper) stays as a second line
-  for a Matt that died before registering. Matt is a single persistent worker, so
-  the registered pid is `os.getpid()`; the Windows python launcher exits in
-  seconds (the old parent+worker-pair note was wrong). #463 OQ2.
+- **Off / lifecycle:** disable or delete the scheduled task. Each invocation is
+  short-lived: it polls every agent, writes the telemetry snapshot only when a
+  reading moves (write-on-change, #1136), stamps
+  `~/.local/share/agents/matt.heartbeat`, and exits. The VS Code
+  agent-context widget is read-only: it renders the snapshot and watches the
+  heartbeat, but no longer starts or stops Matt. Because the task is OS-managed,
+  Matt does not register in the bgtask registry (it stays out, like Argus).
+  Boot's `matt_check.py` warns when the heartbeat is older than 180s.
 
 ### Usage widget (`spem-usage-widget` VS Code extension)
 

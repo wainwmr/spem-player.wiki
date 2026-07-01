@@ -388,6 +388,16 @@ bgtask row):
 python ~/.local/bin/bgtask.py reap
 ```
 
+**Then check Matt liveness (every agent, ungated).** Matt
+(`~/.local/bin/agent_context_poll.py`) writes a heartbeat to
+`~/.local/share/agents/matt.heartbeat` after each poll. A stale or missing
+heartbeat means the coordinator's context view is frozen. Run the check and
+surface any warning, but never block boot — the check is fail-open:
+
+```console
+python ~/.local/bin/matt_check.py
+```
+
 The D1 wake channel wakes you through a **session-bound** Monitor, so a fresh
 session must re-arm it on boot or a job recorded for you will not wake you (you
 fall back to a manual `op.py job check`). Gate on the gather JSON's
