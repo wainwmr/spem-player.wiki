@@ -220,7 +220,7 @@ and advances the watermark — in that order, fail-toward-reshowing (a crash
 mid-render leaves the marker untouched, so the next boot re-shows the window):
 
 ```console
-python ~/.local/bin/session_summary.py --boot <AGENT>
+python ~/.local/bin/session_summary.py --boot <AGENT> --readable
 ```
 
 The window starts at your own last-boot watermark, floored at 05:00 the previous

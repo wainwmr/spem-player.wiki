@@ -1666,8 +1666,12 @@ narration before the shell gives up. 300s sits comfortably under every agent's
 foreground cap (tightest is Claude's 600s; Kimi/Zimi run 24h since the 1.47
 migration).
 
-Do not rely on your harness's default. Each agent controls its shell
-TTL per call; harness defaults are typically too short (60s–300s).
+Claude-family agents now set `BASH_DEFAULT_TIMEOUT_MS=300000` in
+`settings.json` (global, so CLAUDE/VERA/SAURON inherit it; repeated in TELE's
+local block because env blocks replace, not merge), so the >=300s floor is
+automatic. Setting the TTL per call stays the fallback where that default is
+absent (Kimi/Zimi, which run 24h anyway). See `tests-local/ARCH.md`
+§ Per-worktree Claude config.
 
 These are fallbacks for the rare case the lock is held for nearly the
 full 290s. In normal operation, holds last seconds to a few minutes;
@@ -1867,15 +1871,22 @@ and wide test-failure triage in `work` step 10 (#460), the #422 P2 trio.
 
 ### Cap parallel subagent batches
 
-A parallel `Agent`/`Task` batch **blocks on the slowest member, and the tool
-has no per-subagent timeout** — so one runaway subagent hangs the whole turn
-indefinitely. This bit hard once (Item #359): a Vera-gate reviewer stalled
-~2h18m on a trivial diff while the other four returned in ~8 min, freezing the
-turn for over two hours. It is not agent- or clone-specific — any agent doing
-fan-out (the Vera gate's five reviewers, `Explore`, `recover-search`, bug-hunt
-probes) is exposed. This is upstream bug `anthropics/claude-code#65423` (open);
-the missing per-subagent timeout (`#49150`) was closed *not-planned*, so the cap
-below is the durable mitigation, not a stopgap.
+A parallel `Agent`/`Task` batch **blocks on the slowest member**, so guard
+every fan-out with the 15-minute TaskStop rule below; the harness will not do
+it for you. Its only per-subagent timer is an **idle** watchdog
+(`CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS`, 10-min default) that resets on any
+streamed output and is fully suppressed while a tool call is in flight, with
+**no total-runtime cap** (only a turn count). So it fires only on genuine
+silence; a runaway that keeps trickling output or sits in a long tool call is
+never caught, and the batch then hangs the whole turn indefinitely. This bit
+hard once (Item #359): a Vera-gate reviewer stalled ~2h18m on a trivial diff
+while the other four returned in ~8 min, freezing the turn for over two hours,
+the stuck-in-tool stall the idle watchdog does not catch. It is not agent- or
+clone-specific: any agent doing fan-out (the Vera gate's five reviewers,
+`Explore`, `recover-search`, bug-hunt probes) is exposed. Upstream bug
+`anthropics/claude-code#65423` (open) tracks the batch-blocks-on-slowest gap;
+the missing per-subagent **total-runtime** timeout (`#49150`) was closed
+*not-planned*, so the cap below is the durable mitigation, not a stopgap.
 
 Guard a batch with three things, not a polling loop:
 

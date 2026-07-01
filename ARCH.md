@@ -2380,6 +2380,28 @@ worktree's `settings.json` to `windows/claude-settings/<worktree>.json` in
 spem-tools (only `settings.json`, not the rest of `.claude/`), so a lost worktree
 config is restored from there.
 
+The `env` block in these files sets variables Claude Code injects into the
+agent and its tool-spawned shells at launch: its own reliable delivery
+(verified in-process), not the ambient/profile environment the section above
+warns against. Two are load-bearing, so a new environment must replicate them:
+
+- `BASH_DEFAULT_TIMEOUT_MS=300000` (global, so CLAUDE/VERA/SAURON inherit it)
+  makes the >=300s `lock.py`-claim floor automatic; the harness default is
+  120000 (2 min).
+- `CLAUDE_CODE_AUTO_COMPACT_WINDOW=1000000` (currently `spem-tele` only) forces
+  the full 1M auto-compact window, overriding a sticky server-side experiment
+  that otherwise pins a session to ~500k (it hit TELE around 30 Jun 2026). It
+  is the top-priority window source, so it wins; set it wherever the ~500k cap
+  appears. (context.py still assumes 920k for Opus, per the Context-usage
+  introspection section, so its percentage over-reads at the forced 1M until
+  that separate fix lands.)
+
+The gotcha: **`env` blocks REPLACE across scopes, they do not merge** (unlike
+`permissions`). A per-worktree block shadows the global one entirely; only
+`spem-tele` has one, and it repeats `BASH_DEFAULT_TIMEOUT_MS` for exactly this
+reason, so adding a var to a worktree block means re-adding every global var
+that worktree still needs, or it silently loses them.
+
 ### Reading diagnostics (the Problems tab)
 
 Three channels, by necessity: **Copilot** uses the in-process VS Code API;
