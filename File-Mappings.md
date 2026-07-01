@@ -103,6 +103,21 @@ Group refactor report covering configuration JSON, runtime data, and board dumps
 
 Report: [refactor-json](refactor-json)
 
+## Monitor
+
+Architecture page for the build-resource monitor package.
+
+- `packages/monitor/monitor-resources.mjs`
+- `packages/monitor/render-burndown.mjs`
+- `packages/monitor/constants.mjs`
+- `packages/monitor/package.json`
+- `.github/workflows/monitor-ci.yml`
+- `.github/workflows/monitor-run.yml`
+- `.github/workflows/monitor-refresh.yml`
+- `.github/monitor-series.json`
+
+Report: [Architecture-Monitor](Architecture-Monitor)
+
 ## Files Without Refactor Reports
 
 The following files have no dedicated refactor report. Investigation context for these files is accumulated in the relevant per-file reports of the modules that consume them, or in working notes that are deleted after the session.
