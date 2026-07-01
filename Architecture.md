@@ -20,6 +20,7 @@ Agents should read the relevant architecture page before specifying or working o
 - SVG - [UI](Architecture-UI) - `packages/pwa/src/icons/*.svg` - group-svg
 - Test - [Test](Architecture-Test) - `packages/pwa/src/test/*.test.ts`, `packages/pwa/e2e/*.spec.ts` - per-file
 - Tooling - [Tooling](Architecture-Tooling) - `packages/pwa/vite.config.ts`, `packages/pwa/playwright.config.ts`, `packages/pwa/tsconfig.json`, `packages/pwa/eslint.config.js`, `packages/pwa/index.html`, `package.json`, `.nvmrc` - per-file
+- Tooling - [Monitor](Architecture-Monitor) - `packages/monitor/**/*.mjs`, `.github/workflows/monitor-*.yml`, `.github/monitor-series.json` - group-monitor
 - UI - [UI](Architecture-UI) - `packages/pwa/index.html`, `packages/pwa/src/scss/style.scss`, `packages/pwa/src/icons/*.svg`, `packages/pwa/src/ts/pwa-update.ts` - per-file
 
 ### Bug hunt treatment values

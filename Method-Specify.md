@@ -273,7 +273,7 @@ Before writing the specification (Step 8), verify:
 - [ ] Ticket claims are evaluated (no stale references or contradictions).
 - [ ] Bob consultation is recorded in the handover document (if conducted).
 - [ ] Title was updated via `gh issue edit` if Step 5 flagged it as poor.
-- [ ] Design-call gate passed. The Recommended fix does not create or change a mechanism, interface, convention, protocol, or data shape that others follow or depend on without surfacing the choice to Andrew first. If it does, stop and post the design call as a question to Andrew (see `AGENTS-LOCAL.md` § "Design calls are the user's: surface, don't bank or delegate"); do not embed the chosen mechanism in the specification.
+- [ ] Design-call gate passed. The Recommended fix does not create or change a mechanism, interface, convention, protocol, or data shape that others follow or depend on without surfacing the choice to Andrew first. If it does, stop and **surface** the design call to Andrew — raise it with the user (one question is cheap; a baked-in mechanism that cut against the aim is not), per `AGENTS-LOCAL.md` § "Design calls are the user's: surface, don't bank or delegate". Do not embed the chosen mechanism in the specification.
 
 If any are missing, return to the missing step. Do not write the specification until the analysis is solid.
 
