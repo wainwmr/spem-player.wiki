@@ -105,7 +105,7 @@ Report: [refactor-json](refactor-json)
 
 ## Monitor
 
-Architecture page for the build-resource monitor package.
+Build-resource monitor package. Architecture and reusable-alert mechanism: [Architecture-Monitor](Architecture-Monitor).
 
 - `packages/monitor/monitor-resources.mjs`
 - `packages/monitor/render-burndown.mjs`
@@ -116,7 +116,7 @@ Architecture page for the build-resource monitor package.
 - `.github/workflows/monitor-refresh.yml`
 - `.github/monitor-series.json`
 
-Report: [Architecture-Monitor](Architecture-Monitor)
+Report: [refactor-monitor-resources.mjs](refactor-monitor-resources.mjs) for the `.mjs` sources; the workflows ride under [refactor-ci-workflows](refactor-ci-workflows).
 
 ## Files Without Refactor Reports
 
