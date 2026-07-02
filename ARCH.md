@@ -308,6 +308,21 @@ the Driver Contract, the Conformance Test, the Agent-Agnostic Surface) exists so
 cold-booted agent can name the parts and find where format knowledge is meant to
 live, rather than re-deriving a fuzzier answer under pressure.
 
+**A contract's consumers are code; a prose consumer binds differently.** The
+Surface is imported and called, so a consumer must be *code* (a script, a driver,
+the conformance test). A prose method an agent runs (e.g. `method-boot` step 15's
+wake-arm) is not a code consumer: it cannot import the Surface, only shell out to
+fetch-and-eval it at runtime, which puts a code-fetch on a critical path where a
+broken import fails *silently* (no wake, no error), the exact failure the Contract
+exists to prevent, inverted. So a prose consumer binds to the contract by a
+**test** (an anti-drift check pinning the method's literal command to the
+adapter's) or by **build-time generation** (the adapter is the source; a sync step
+writes the literal command into the method), never by runtime sourcing. The
+command stays literal and readable in the method (`method files describe
+procedure`); only its origin is the adapter. Item #1129 is the worked case: the
+`acp` launcher (code) sources from `acp_adapter`; boot step 15 (prose) stays
+test-bound.
+
 **The contract registry.** Two capabilities are contracted today; the pattern
 above is their shared shape.
 
@@ -2618,7 +2633,7 @@ a producer rings, a consumer's always-on Monitor wakes it to check its sources.
 
 #### Wake-consumer contract (`wake_adapters/`, #1110)
 
-The three mechanisms above are unified behind an agent-agnostic **wake-consumer contract** -- the *react* sibling of the session-log **Driver Contract**. The Driver covers *reading* a log (its P4 is "read, not react"); this covers being *woken to act* on it, so the two never overlap. A `WakeAdapter` Protocol plus a `WakeCaps` typed capability (`~/.local/bin/wake_adapters/`), one adapter per mechanism (`monitor`/`acp`/`none`), enforced by `test_wake_contract.py` -- the wake analogue of the driver conformance test. The capability is `wake-mechanism` (`monitor` | `acp` | `none`; `sidecar` deliberately out), with the legacy `wake-via-monitor` boolean kept as a mapped alias (true == monitor) during migration. The load-bearing case the conformance test adds: a `monitor` watcher that is alive but never surfaces a ring (the 2026-06-28 Bash-loop bug) FAILS the executable probe, so a silently-broken wake path is caught instead of leaving its agent unwoken. Built so far: the contract, the conformance gate, and the matrix key. Follow-on: source the live step-15 boot-arm and the `acp` launcher commands from the adapters (today they reproduce them).
+The three mechanisms above are unified behind an agent-agnostic **wake-consumer contract** -- the *react* sibling of the session-log **Driver Contract**. The Driver covers *reading* a log (its P4 is "read, not react"); this covers being *woken to act* on it, so the two never overlap. A `WakeAdapter` Protocol plus a `WakeCaps` typed capability (`~/.local/bin/wake_adapters/`), one adapter per mechanism (`monitor`/`acp`/`none`), enforced by `test_wake_contract.py` -- the wake analogue of the driver conformance test. The capability is `wake-mechanism` (`monitor` | `acp` | `none`; `sidecar` deliberately out), with the legacy `wake-via-monitor` boolean kept as a mapped alias (true == monitor) during migration. The load-bearing case the conformance test adds: a `monitor` watcher that is alive but never surfaces a ring (the 2026-06-28 Bash-loop bug) FAILS the executable probe, so a silently-broken wake path is caught instead of leaving its agent unwoken. Built: the contract, the conformance gate, the matrix key, and (#1129) the `acp` path sourced from the adapter -- `acp_adapter.ring`/`detect_ring` is the single ring-decision both the live `DoorbellWatcher` uses and the conformance test probes behaviourally (a `_BlindAcp` guard mirrors `_BlindMonitor`). Boot step 15 stays **test-bound** to `monitor_adapter.boot_watch_command` via the anti-drift check, deliberately NOT runtime-sourced: it is a prose method, not a code consumer, and runtime-sourcing its command would put a silent-failure code-fetch on every Claude agent's critical wake path (see the code-vs-prose consumer note under Capabilities live behind a Driver Contract).
 
 ### Autonomous park-sweep (Argus + TELE)
 
