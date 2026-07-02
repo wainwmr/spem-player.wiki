@@ -18,7 +18,7 @@ Agents should read the relevant architecture page before specifying or working o
 - Score - [Scores and SVG Rendering](Architecture-Scores) - `packages/pwa/src/scores/Hugh Keyte/**/*.svg` - group-svg-scores
 - SCSS - [UI](Architecture-UI) - `packages/pwa/src/scss/style.scss` - per-file
 - SVG - [UI](Architecture-UI) - `packages/pwa/src/icons/*.svg` - group-svg
-- Test - [Test](Architecture-Test) - `packages/pwa/src/test/*.test.ts`, `packages/pwa/e2e/*.spec.ts`, `packages/scores/test/*.test.ts`, `packages/monitor/*.test.mjs` - per-file
+- Test - [Test](Architecture-Test) - `packages/pwa/src/test/*.test.ts`, `packages/pwa/src/test/helpers.ts`, `packages/pwa/e2e/*.spec.ts`, `packages/scores/test/*.test.ts`, `packages/monitor/*.test.mjs` - per-file
 - Tooling - [Tooling](Architecture-Tooling) - `packages/pwa/vite.config.ts`, `packages/pwa/playwright.config.ts`, `packages/pwa/tsconfig.json`, `packages/pwa/eslint.config.js`, `packages/pwa/index.html`, `package.json`, `.nvmrc` - per-file
 - Tooling - [Monitor](Architecture-Monitor) - `packages/monitor/monitor-resources.mjs`, `packages/monitor/render-burndown.mjs` - per-file
 - Tooling - [Monitor](Architecture-Monitor) - `packages/monitor/constants.mjs`, `.github/workflows/monitor-*.yml`, `.github/monitor-series.json` - group-monitor
