@@ -255,7 +255,7 @@ one each (the #716/#717 lesson). De-duplicate against open tickets and Workbench
 items first. When bundling, the ticket's `Concerns` is the union of each bundled
 finding's concerns.
 
-File via `python scripts/ticket_helper.py "<title>" --type <bug|tooling bug> --body <body> --concerns <concerns>`,
+File via `python scripts/ticket_helper.py "<title>" --type <bug|tooling bug> --body-file <path> --concerns <concerns>`,
 where `<concerns>` is the union of the bundled findings' concerns, the set
 passed by the caller, or the harm-floor-derived set for a single finding.
 Use the `Specification-Template-XS-S` or `Specification-Template-M-L` template.
@@ -270,8 +270,7 @@ Return the ticket number in the outcome line.
 
 #### 8.3 Comment on existing ticket
 
-Add a comment via `gh issue comment <N> --repo wainwmr/spem-player --body-file
-<path>`. The comment adds new evidence, not restatement. Sign as the agent.
+Add a comment via `python "$USERPROFILE/.local/bin/gh_safe_post.py" issue-comment --repo wainwmr/spem-player <N> <path>` (the mandatory safe-post wrapper; issue number and body-file are positional). The comment adds new evidence, not restatement. Sign as the agent.
 
 No rr modification needed.
 

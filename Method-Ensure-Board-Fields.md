@@ -56,7 +56,7 @@ field is separate metadata; this step sets and verifies the actual field.
    The agent translates Bob's recommendations into concrete actions mapped to subsequent steps:
    - Field value recommendation → exact values for Type, Area, or Difficulty (feeds Step 5: apply values).
 
-   The agent verifies that every topic Bob advised on has a corresponding concrete action, records the mapping in the handover document under `## Step 4 — Consult Bob`, and then proceeds with Step 5.
+   The agent verifies that every topic Bob advised on has a corresponding concrete action, optionally jotting the mapping as a continuity note (the handover is optional jotting, never required state), and then proceeds with Step 5.
 
 5. Apply values.
 
