@@ -41,7 +41,7 @@ python scripts/op.py job show <id>
 
 ## Outcomes
 
-- **Yes** — proceed. Do the work through its normal method and record the outcome on the item. The granted handshake (now `processed`) plus the item's own terminal state is the coordination record; do **not** open a further `update` job to report completion.
+- **Yes** — proceed. Do the work through its normal method, then close the item. The granted handshake (now `processed`) plus the closed item is the coordination record; do **not** open a further `update` job to report completion.
 - **No** — do **not** proceed. Record SAURON's reason and route the item as
 SAURON directs.
 - **No reply** — do **not** proceed. **Hold and surface the non-response to
