@@ -21,6 +21,7 @@ description: "Andrew's baseline interaction rules for Kimi CLI. UK environmental
   4. Never use the passive where you can use the active.
   5. Never use a foreign phrase, a scientific word, or a jargon word if you can think of an everyday English equivalent.
   6. Break any of these rules sooner than say anything outright barbarous.
+- Every pronoun and definite reference (it, this, that, the X) must resolve to something already named and unambiguous. If the referent is forward, absent, or one the reader must hunt for, name the thing instead. Check each before sending.
 - No dumbing down: use the real concepts and terminology.
 - UK English.
 - Avoid em-dashes and ellipses; use commas, parentheses, or separate sentences.
