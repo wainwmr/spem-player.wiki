@@ -9,7 +9,8 @@ Agents should read the relevant architecture page before specifying or working o
 - Audio - [Audio and Playback Controls](Architecture-Controls) - `MusicControls.ts` - per-file
 - Build/Deploy - [Build and Deploy](Architecture-Build) - `.github/workflows/*.yml`, `netlify.toml`, `packages/scores/build/*` - group-ci
 - Canvas - [Canvas Overview](Architecture-Canvas) - `MusicCanvas.ts`, `MusicCanvasWatcher.ts`, `MusicElement.ts`, `packages/pwa/index.ts` - per-file
-- Config - [Config](Architecture-Config) - `packages/pwa/public/spem.json`, `packages/pwa/public/site.webmanifest`, `packages/pwa/src/ts/common.ts`, `packages/pwa/src/ts/config.ts`, `packages/pwa/src/ts/url.ts`, `package.json` - per-file
+- Config - [Config](Architecture-Config) - `packages/pwa/src/ts/common.ts`, `packages/pwa/src/ts/config.ts`, `packages/pwa/src/ts/url.ts`, `package.json` - per-file
+- Config - [Config](Architecture-Config) - `packages/pwa/public/*.json` - group-json
 - Controls - [Audio and Playback Controls](Architecture-Controls) - `MusicControls.ts`, `MusicElement.ts`, `packages/pwa/index.ts` - per-file
 - Lily - [Lily (Runtime Parsing and Grammar)](Architecture-Lily) - `packages/pwa/src/ts/lily.ts`, `packages/pwa/src/ts/music-classes.ts` - per-file
 - Lily - [Scores and SVG Rendering](Architecture-Scores) - `packages/scores/src/**/*.ly` - group-lilypond
