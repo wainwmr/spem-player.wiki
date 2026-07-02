@@ -368,7 +368,7 @@ tokenising, fuzzy match, the in-memory index); the two CLIs sit on top.
 
 ### `scripts/temp_tidy.py`
 
-Mechanical temp-dir tidy for one worktree. Deletes bulky artifacts (`.dmp`/`.pml`/`.exe`/`.zip`/`.vsix`) and files older than `--stale-days` (default 7), keeping the worktree's own `HANDOVER-<AGENT>.md`, `work-stack.json`, `dispatches.md`, and `compaction-state.json`. Operates only on the temp directory it is given, never a peer's. Dry-run by default; `--apply` to delete.
+Mechanical temp-dir tidy for one worktree. Deletes bulky artifacts (`.dmp`/`.pml`/`.exe`/`.zip`/`.vsix`) and files older than `--stale-days` (default 7), keeping the worktree's own `HANDOVER-<AGENT>.md`, `work-stack.json`, and `compaction-state.json`. Operates only on the temp directory it is given, never a peer's. Dry-run by default; `--apply` to delete.
 
 - **When to run**: `bye` step 4 (on your own worktree `temp/`), or standalone to preview or clear stale scratch.
 - **Tests**: `scripts/test/test_temp_tidy.py`.
@@ -1102,7 +1102,7 @@ The jobs table is the dispatch channel for any agent, not only the coordinator. 
 - **Process each hand-back.** Read it (`op.py job show <id>` or the agent's session), verify the work yourself, then `op.py job processed <id>`. A job is not done until it is processed.
 - **Recycle when quiet.** `op.py job reset` wipes the table and restarts ids at 1 once every job is terminal. Per-job cost stats persist in `job_stats`.
 
-The ledger (`temp/dispatches.md`) is still dual-written by `op.py job record` during early cutover. The receive-side drill is below.
+The receive-side drill is below.
 
 ### Working a dispatched job (the jobs-table lifecycle)
 

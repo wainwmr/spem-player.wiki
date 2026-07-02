@@ -386,6 +386,21 @@ shipped machinery — the shortlist and work-stack — is described in § Work
 tracking below, and the one unbuilt piece, the dashboard, in
 `tests-local/plan-dashboard.md`.)
 
+### Two costs to minimise: agent tokens and local CPU
+
+Every design choice is weighed against two real costs, each measured per unit of
+work done: the **runtime agent cost** (the tokens a task spends) and the **local
+CPU load** it imposes on the machine. Keep both low. Build and CI time are a
+lower priority than either.
+
+This is the cost complement of "Context is the scarce resource" above, which
+governs context *quality*: use the runway freely for quality, but do not spend
+tokens or CPU wastefully per unit of work. The reflexes are to prefer a cached
+read over a recompute, an on-change file-watch over a blind poll, one long-lived
+process over a per-refresh spawn, and a narrow subagent fan-out over a broad one.
+Do not excuse a steady local loop with "it is only a few percent": a few percent
+times every open window is real load.
+
 ### Origin carries live PRs; parked branches live on fork
 
 A feature branch triggers builds only while it has an open PR. CI runs on
@@ -1025,12 +1040,11 @@ coordinator's index to them, plus the few that are coordinator-specific. See
   live CLAUDE rather than evicting it. (The former COORD lock-identity hack is
   retired, #430.) See § Locking Mechanism and § Ecosystems.
 
-- **Dispatch ledger** — `temp/dispatches.md`: the per-session log of hermetic
-  prompts issued to agents, H2 blocks with the newest at the bottom, one agent
-  per dispatch. Post-cutover the **jobs table** (`jobs_store.py`, § Jobs table (View B)) is the
-  dispatch channel; the ledger is kept as a **dual-write backup** during early
-  cutover (`op.py job record` still appends it). The send-side drill is
-  `AGENTS-LOCAL.md` § Dispatching a job.
+- **Dispatch channel** — the **jobs table** (`jobs_store.py`, § Jobs table
+  (View B)) is the dispatch channel. The former `temp/dispatches.md` markdown
+  ledger, kept as a dual-write backup during cutover, was retired once the
+  cutover settled (#1164); the jobs DB (backed up by `sync_tools`) is the sole
+  dispatch record. The send-side drill is `AGENTS-LOCAL.md` § Dispatching a job.
 
 - **Peer read instruments** — `recover_extract.py` (tail a peer's session),
   `handback.py` (a peer's full last hand-back, uncapped, substrate-backed and
@@ -1054,9 +1068,9 @@ tooling) and, post-cutover, the **live dispatch channel**: A records a job (whic
 executor's **wake doorbell**; § Background components -> Wake channel), the
 executor pulls it, and both ends drive the lifecycle. Three pieces: the store
 (here), the executor drill (`AGENTS-LOCAL.md` § Working a dispatched job), and
-the send-side drill (`AGENTS-LOCAL.md` § Dispatching a job). The ledger is kept as a **dual-write backup** during early cutover
-(`op.py job record` still appends it); dropping the dual-write follows once the
-cutover has settled.
+the send-side drill (`AGENTS-LOCAL.md` § Dispatching a job). The former
+`temp/dispatches.md` dual-write was retired once cutover settled (#1164); the
+jobs DB is the sole dispatch record.
 
 ### Storage split: a transient queue with a durable stats tail
 
