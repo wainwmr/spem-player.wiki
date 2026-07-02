@@ -1124,12 +1124,15 @@ in #1086 (comment 4804881847 + addendum); the executor drill is `AGENTS-LOCAL.md
   actual cost). (The old `job_events` append-log is retired: jobs are a transient
   medium, not an audit record.)
 
-The `op.py job` CLI is the surface: A runs `record` / `handbacks` (its `returned`
-jobs) / `processed` / `cancel --reason` / `reset`; B runs `check` (its oldest
-`fresh`) / `running` / `returned --response` / `reject --reason` / `fail`; plus
-`show` / `list`. (`jobs_store.py` is the library underneath: `create` /
-`update_status` / `handback` / `reject` / `cancel` / `reset_jobs` / `stats` /
-`get` / `list` / `check`.) `ctx_before` / `ctx_after` are live -- B's context as
+The `op.py job` CLI is the surface: A runs `record` / `update` (an after-the-fact
+report, born `returned`) / `handbacks` (its `returned` jobs) / `processed` /
+`cancel --reason` / `refresh` (a soft /compact for a worker) / `reset`; B runs
+`check` (its oldest `fresh`) or `claim` (check + running atomically) / `running` /
+`returned --response` / `reject --reason` / `fail`; plus `show` / `list`.
+(`jobs_store.py` is the library underneath: `create` / `create_update` /
+`update_status` / `handback` / `reject` / `cancel` / `claim` / `reset_jobs` /
+`request_refresh` / `take_refresh` / `live_job_for_item` / `stats` / `get` /
+`list` / `check`.) `ctx_before` / `ctx_after` are live -- B's context as
 the **UI-visible percentage** (e.g. 71.5, from `context.py`'s `percent`), captured
 at `running` and `returned`, not tokens; alongside them `running` records B's
 session position so a costly job can be traced to the point in B's trace that
