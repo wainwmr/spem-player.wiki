@@ -107,6 +107,8 @@ step-3 auto-close closed this run, and a one-line context call: what fits now, w
 warn again (default: flag near ~72%). End with one concrete recommended next
 action.
 
+**Generate the render, do not rebuild it (#1132).** Run `python scripts/op.py --agent <AGENT> list-render` and pass its JSON output straight to `TodoWrite`. Coin a short `(code)` per parent yourself and pass them as `--codes '{"NNN":"code"}'`; mark the live sub-task with `--live <NNN>`; add `--listed` for the shortlist (the `list` command). The shape below is the reference for what the generator emits, not a format to reconstruct by hand.
+
 Render the list via **`TodoWrite`** (the VS Code-native list, never a markdown
 wall) as **two sections**, each opened by a divider row that is itself a todo (it
 renders with a checkbox -- that is intentional). **This two-section shape is the

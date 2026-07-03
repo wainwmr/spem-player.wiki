@@ -386,12 +386,15 @@ shipped machinery — the shortlist and work-stack — is described in § Work
 tracking below, and the one unbuilt piece, the dashboard, in
 `tests-local/plan-dashboard.md`.)
 
-### Two costs to minimise: agent tokens and local CPU
+### Three costs to minimise: agent tokens, local CPU, and the reader's attention
 
-Every design choice is weighed against two real costs, each measured per unit of
-work done: the **runtime agent cost** (the tokens a task spends) and the **local
-CPU load** it imposes on the machine. Keep both low. Build and CI time are a
-lower priority than either.
+Every design choice is weighed against three real costs, each measured per unit of
+work done: the **runtime agent cost** (the tokens a task spends), the **local
+CPU load** it imposes on the machine, and the **reader's attention** (the time and
+effort a report or interaction costs Andrew to read and act on). Keep all three
+low. Build and CI time are a lower priority than any. These are local costs; the
+Spem app's own operational budgets (GitHub query points, Netlify build minutes)
+are a separate cost restriction, not part of this principle.
 
 This is the cost complement of "Context is the scarce resource" above, which
 governs context *quality*: use the runway freely for quality, but do not spend
@@ -2449,6 +2452,7 @@ warns against. Two are load-bearing, so a new environment must replicate them:
 - `BASH_DEFAULT_TIMEOUT_MS=300000` (global, so CLAUDE/VERA/SAURON inherit it)
   makes the >=300s `lock.py`-claim floor automatic; the harness default is
   120000 (2 min).
+
 - `CLAUDE_CODE_AUTO_COMPACT_WINDOW=1000000` (currently `spem-tele` only) forces
   the full 1M auto-compact window, overriding a sticky server-side experiment
   that otherwise pins a session to ~500k (it hit TELE around 30 Jun 2026). It
@@ -2626,7 +2630,7 @@ a producer rings, a consumer's always-on Monitor wakes it to check its sources.
   and fires only on the next increment -- so a job rung while the agent was down
   (crash/panel-kill/between sessions) is caught, not lost.
 
-- **Resume/liveness re-arm (Claude-family, #1169).** A `/clear` keeps the Monitor alive (the gen token above dedups the re-arm), but a **process teardown** (reload / restart / dormancy) kills it and a resume does not re-run boot, so it stays dead and a job rung meanwhile is missed (#1159). Three triggers re-arm + drain: the harness `stopped` task-notification (primary, behavioural -- `AGENTS-LOCAL.md` § Working a dispatched job), a `SessionStart(resume)` hook, and a `UserPromptSubmit` liveness backstop. A shell hook cannot arm the harness Monitor (that is an agent tool-call), so the two hooks (`wake_rearm_hook.py`) only drain the inbox and inject an `additionalContext` telling the agent to re-arm. The `UserPromptSubmit` one gates on a **heartbeat** the watch loop stamps each tick (`<doorbell>.monitor.heartbeat`) and no-ops while it is fresh -- the gen token cannot signal liveness (a dead loop never changes it). Registered `SessionStart` globally, `UserPromptSubmit` per Claude-monitor worktree; Claude hooks merge additively across scopes, so a project block never drops the global one.
+- **Resume/liveness re-arm (Claude-family, #1169).** A `/clear` keeps the Monitor alive (the gen token above dedups the re-arm), but a **process teardown** (reload / restart / dormancy) kills it and a resume does not re-run boot, so it stays dead and a job rung meanwhile is missed (#1159). Three triggers re-arm + drain: the harness `stopped` task-notification (primary, behavioural -- `AGENTS-LOCAL.md` § Working a dispatched job), a `SessionStart(resume)` hook, and a `UserPromptSubmit` liveness backstop. A shell hook cannot arm the harness Monitor (that is an agent tool-call), so the two hooks (`wake_rearm_hook.py`) only drain the inbox and inject an `additionalContext` telling the agent to re-arm. The `UserPromptSubmit` one gates on a **heartbeat** the watch loop stamps each tick (`<doorbell>.monitor.heartbeat`) and no-ops while it is fresh (a fork-free shell pre-check, `wake_rearm_precheck.sh`, does the freshness compare so the common per-prompt path spawns no Python, invoking `wake_rearm_hook.py` only when the heartbeat is stale; the #1169 trigger-3 cost fix) -- the gen token cannot signal liveness (a dead loop never changes it). Registered `SessionStart` globally, `UserPromptSubmit` per Claude-monitor worktree; Claude hooks merge additively across scopes, so a project block never drops the global one.
 
 - **Kimi worker control (#1102).** The headless `kimi acp` worker is a separate
   process from the VS Code panel sharing one session hash dir. The adapter

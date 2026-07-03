@@ -1108,10 +1108,10 @@ The receive-side drill is below.
 
 When you are handed a **job** (a jobs-table id; `op.py job`), you are the executor (**B**) and you drive its lifecycle — never leave a job you are working on `fresh`:
 
-- **Take it.** `op.py job claim <you>` atomically takes the oldest fresh job addressed to you and marks it `running` in one guarded step (preferred). The older two-step form still works: `op.py job check <you>` shows the oldest fresh job, then `op.py job running <id>` before you start (it stamps your context % and session position).
+- **Take it.** A job addressed to you is an instruction, not an offer. When `op.py job check <you>` finds a fresh job (including when you are told to check for jobs), claim it immediately with `op.py job claim <you>` (or the older `op.py job running <id>` two-step form) and begin the work. Do not ask the user for permission to pick it up.
 - **Run it.** The dispatch body is the work — run whatever method it calls for (`work`, `metawork`, and so on), honouring `sharpen-then-run`.
 - **Hand back.** `op.py job returned <id> --response "<handback>"` for short safe text, or `op.py job returned <id> --response-file <path>` for anything with backticks, newlines, or fences. A job that *ran* goes `returned` even if it produced errors.
-- **Or decline.** `op.py job reject <id> --reason "<why>"` (you will not take it; the reason is required, fresh only) or `op.py job fail <id>` (you could not run it at all).
+- **Or decline.** Only if the job is genuinely impossible or outside your scope: `op.py job reject <id> --reason "<why>"` (you will not take it; the reason is required, fresh only) or `op.py job fail <id>` (you could not run it at all).
 - **Stay in lane.** You write only `running` / `returned` / `rejected` / `failed`; `fresh` / `cancelled` / `processed` are the dispatcher's (**A**, who reads `op.py job handbacks <A>` and sets `processed`). A `returned` job awaiting `processed` is the expected resting state, not a stall.
 
 Lock-free; no workspace lock (`ARCH.md` § Jobs table (View B), D5). The jobs table is the dispatch channel: A records a `fresh` job addressed to you and `op.py job record` rings your **wake doorbell** (#1086 D1). `method-boot` step 15 arms this Monitor for you (a Claude-family consumer, gated on `wake-via-monitor`): an always-on Monitor on `~/.local/share/agents/wake/<you>` by its content (not mtime; the Argus pattern, #562 / #602), and on the wake you run `op.py job check <you>` (a fresh job for you) **and** `op.py job handbacks <you>` (a job you dispatched, now handed back -- `op.py job returned` rings the dispatcher's doorbell too). A Kimi consumer is armed externally by the #1099 `kimi acp` launcher instead; if the Monitor is not armed, fall back to `op.py job check <you>`. The full lifecycle, the A/B owner split, and the stats fields live on Item [#1086](https://github.com/wainwright1000/spem-tools/issues/1086) and `ARCH.md` § Jobs table (View B); this entry is just the executor's drill.
@@ -2420,7 +2420,7 @@ Show the shortlist — promoted meta items. Equivalent to
 § 7 — `ALLOCATE-NOW` (buildable) then `NEEDS YOU` (undecided), each line
 `Item #NNN (code): title`. That format is **mandatory for every list render** —
 this command and every plan-session trigger ("show me the list", "what's next",
-...); never improvise a different shape or a markdown wall.
+...); never improvise a different shape or a markdown wall. Generate it with `op.py list-render --listed` and pass the output to `TodoWrite` (#1132); do not reconstruct the shape by hand.
 
 ```text
 promote <issue-number>
