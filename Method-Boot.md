@@ -413,7 +413,7 @@ counter increases; on that wake, run `op.py job check <AGENT>` (a fresh job disp
 surfaced job. Run the watch command below with the **`Monitor` tool** (it turns each stdout line into a wake notification), **not** a **`Bash`** call with `run_in_background`. A backgrounded `while true` loop notifies only on *completion*, so it would fill its output file but never wake you. The watch command:
 
 ```console
-GF=~/.local/share/agents/wake/<AGENT>.monitor.gen; GEN=$(python ~/.local/bin/wake_marker.py bump-gen "$GF"); prev=$(cat ~/.local/share/agents/wake/<AGENT> 2>/dev/null || echo 0); while true; do g=$(cat "$GF" 2>/dev/null || echo "$GEN"); [ "$g" = "$GEN" ] || exit 0; cur=$(cat ~/.local/share/agents/wake/<AGENT> 2>/dev/null || echo 0); [ "$cur" != "$prev" ] && { echo "wake <AGENT>: doorbell $prev -> $cur; run op.py job check <AGENT> + op.py job handbacks <AGENT>"; prev=$cur; }; sleep 2; done
+GF=~/.local/share/agents/wake/<AGENT>.monitor.gen; GEN=$(python ~/.local/bin/wake_marker.py bump-gen "$GF"); prev=$(cat ~/.local/share/agents/wake/<AGENT> 2>/dev/null || echo 0); while true; do g=$(cat "$GF" 2>/dev/null || echo "$GEN"); [ "$g" = "$GEN" ] || exit 0; date +%s > ~/.local/share/agents/wake/<AGENT>.monitor.heartbeat 2>/dev/null; cur=$(cat ~/.local/share/agents/wake/<AGENT> 2>/dev/null || echo 0); [ "$cur" != "$prev" ] && { echo "wake <AGENT>: doorbell $prev -> $cur; run op.py job check <AGENT> + op.py job handbacks <AGENT>"; prev=$cur; }; sleep 2; done
 ```
 
 The command is **singleton-safe** via a content **generation token** (#1137): on
@@ -424,7 +424,10 @@ survives; arming a fresh one bumps the token, so the survivor self-terminates on
 its next tick instead of double-firing the doorbell (it also clears one left by a
 crash). Pid-free, so immune to the ephemeral-pid false-dead (a second monitor
 stacking) and the pid-reuse false-kill of the retired `.monitor.pid` guard. Do
-not strip the guard line (`[ "$g" = "$GEN" ] || exit 0`).
+not strip the guard line (`[ "$g" = "$GEN" ] || exit 0`). Each live tick also
+stamps `<AGENT>.monitor.heartbeat`; the `UserPromptSubmit` liveness hook reads its
+freshness to catch a Monitor that died at a process teardown and prompt a re-arm
+(#1169).
 
 **Then check the inbox once.** A freshly-armed monitor fires only on the *next* doorbell increment, so a job dispatched while you were down (a crash, a panel-kill, or simply between sessions) rang the doorbell with no one home and will not re-fire. Immediately after arming, run the wake handler once to catch it:
 
