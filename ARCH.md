@@ -2165,6 +2165,10 @@ The reviewer step is the defect-detection insurance, and it is **per-file only**
 - `reason` is regenerated at tidy time from canonical `tests-local/bughunt-stats.json` counts via `python scripts/op.py --agent <AGENT> bughunt refresh-reason <target>`, and again at project startup by `rerank_bughunt.py`.
 - `last_run` is the date the hunt finished (tidy step), not when it started.
 - `treatment` is written at creation time (or when the list is regenerated). It should match the Architecture.md row for the target.
+- `repass` (optional) marks a bounded re-pass (e.g. a new reviewer's coverage
+  backfill, Item #1060): rerank boosts a pending repass above never-hunted and
+  prefixes the reason `REPASS due (...)`; the hunt runs only what the field
+  names (see `method-bug-hunt.md` § Resolving `next`); `bughunt done` clears it.
 
 #### `bughunt-stats.json`
 
