@@ -139,6 +139,7 @@ Every file in the repository belongs to a group with a canonical refactor report
 - [buildScores.mjs](refactor-buildScores.mjs)
 - [ly-grammar.ohm](refactor-ly-grammar.ohm)
 - [monitor-resources.mjs](refactor-monitor-resources.mjs)
+- [monitor-resources.test.mjs](refactor-monitor-resources.test.mjs)
 - [postprocessSvg.mjs](refactor-postprocessSvg.mjs)
 - [postprocessSvg.py](refactor-postprocessSvg.py) (archived — Python version, ported in PR #336)
 - [Ohm grammar](refactor-ohm)

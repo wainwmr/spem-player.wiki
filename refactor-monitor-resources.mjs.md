@@ -1,12 +1,12 @@
 - **Generated:** 2026-06-24 00:38 UTC
-- **Updated:** 2026-06-30 (post-merge #724, d405cd2: items 2 and 4 partial resolved; new constants.mjs; items 724-02/07/08/09/13/14/16/17/P2-04 added)
+- **Updated:** 2026-07-04 (cross-refs from the test-file hunt, see refactor-monitor-resources.test.mjs: new Defect 1 `dispatchAlert` coupling [#748](https://github.com/wainwmr/spem-player/issues/748); TD 9/11/12 promoted into ticket [#747](https://github.com/wainwmr/spem-player/issues/747); stale untouched-paths list refreshed, remaining orchestration gaps [#750](https://github.com/wainwmr/spem-player/issues/750); `seedBackfillSeries` removal [#749](https://github.com/wainwmr/spem-player/issues/749))
 - **Commit:** d405cd2
 - **Scope:** packages/monitor/monitor-resources.mjs, packages/monitor/constants.mjs
 - **Target file hash:** a4124d56f7f876d4b702db1fce6b47fe733dea0a314c190ba170c299a95c9950
 
 ## Summary
 
-- Defects: 0 (user-facing: 0, internal: 0)
+- Defects: 1 (user-facing: 0, internal: 1)
 - Tech Debt: 14
 - Investigations: 0
 - False Positives: 2
@@ -45,11 +45,14 @@ Invoked daily by `.github/workflows/monitor-run.yml`. Imports `packages/monitor/
 - `render-burndown.mjs`: 100% line / 93.18% branch / 100% function (post-#724 re-run).
 - `constants.mjs`: 100% line / 100% branch / 100% function (new file in #724).
 
-Untouched paths (Must for future work):
+Remaining gaps (refreshed 2026-07-04; the network helpers and `main()` gained
+mocked tests in #658, so the old untouched-paths list was stale):
 
-- `api`, `getNetlifyUsage`, `getGitHubRuns`, `getGitHubUsage`, `sendTelegram`, `sendTelegramPhoto`, `openIssue` — network helpers.
-- `seedBackfillSeries` — backfill seeding.
-- `main()` — daily orchestration and alert dispatch.
+- `main()`'s everyday send path, three of four failure-alert branches, PR-count
+  persistence, critical-issue attribution, and request construction — filed as
+  [#750](https://github.com/wainwmr/spem-player/issues/750).
+- `seedBackfillSeries` — untested and dead; removal filed as
+  [#749](https://github.com/wainwmr/spem-player/issues/749), do not test.
 
 ## 5. Call frequency
 
@@ -64,7 +67,15 @@ Untouched paths (Must for future work):
 
 ## 7. Defects
 
-None identified.
+1. internal — `dispatchAlert` couples `sendTelegram` and `openIssue` in one try
+   block (lines 557-559): a Telegram-leg failure prevents the tracking issue
+   from being attempted, so an alert degrades to a single console.error line
+   with no durable record. Found by the 2026-07-04 hunt on the test file;
+   corroborated by [#659](https://github.com/wainwmr/spem-player/issues/659)/
+   [#660](https://github.com/wainwmr/spem-player/issues/660) (the issue-only
+   chart branch survived the fork's Telegram-404 spell; the telegramText-bearing
+   branches would not have). Filed as
+   [#748](https://github.com/wainwmr/spem-player/issues/748) (tooling bug).
 
 ## 8. Tech Debt
 
@@ -99,16 +110,16 @@ These findings were surfaced during the Vera gate on [#724](https://github.com/w
 - **TD 8.** **`formatCriticalIssue` neither-stop fallthrough** (RR-TD, Maintainable).
   - `status === "stop" ? "Netlify" : "GitHub"` attributes to GitHub when neither is stop. Safe at the only call site (guarded by `overallStatus === "stop"`); defensive nit on the exported function.
 
-- **TD 9.** **Boundary inputs to the curve** (RR-TD, Maintainable).
+- **TD 9.** **Boundary inputs to the curve** (RR-TD, Maintainable). *(Promoted into ticket [#747](https://github.com/wainwmr/spem-player/issues/747), 2026-07-04, bundled with the silent-good input cases.)*
   - A NaN `t` (unguarded period) yields `good`; `t <= 0` (now before period start, clock skew) yields a false `throttle`. Latent — `validatePeriod` guards live paths. Consider a guard in `computeUsageStatus` or `curveRemaining`.
 
 - **TD 10.** **Stringly-typed status union** (RR-TD, Maintainable).
   - `"good"|"watch"|"throttle"|"stop"` is repeated at ~10 sites with no `MonitorStatus` typedef and no type-checker on the package. A rename must be hand-edited everywhere.
 
-- **TD 11.** **Unknown-status fallbacks degrade to least-severe** (RR-TD, Maintainable).
+- **TD 11.** **Unknown-status fallbacks degrade to least-severe** (RR-TD, Maintainable). *(The `overallStatusName` half promoted into ticket [#747](https://github.com/wainwmr/spem-player/issues/747), 2026-07-04; `statusColor` stays rr-only.)*
   - `overallStatusName` -> good on NaN; `statusColor` -> green on unknown. Wrong direction for an alerter.
 
-- **TD 12.** **`UsageRecord.current` typed `{number}` but effectively `number|null`** (RR-TD, Maintainable).
+- **TD 12.** **`UsageRecord.current` typed `{number}` but effectively `number|null`** (RR-TD, Maintainable). *(Promoted into ticket [#747](https://github.com/wainwmr/spem-player/issues/747), 2026-07-04.)*
   - `buildBackfillSeries` constructs `current: null`; `buildSummary` special-cases it.
 
 - **TD 13.** **`COLORS.diagonal` identifier is stale** (RR-TD, Simplify).
