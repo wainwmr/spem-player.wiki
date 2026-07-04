@@ -22,9 +22,11 @@ fix and re-run it.
 
 ### 1. Triage each finding
 
-**Validate the finding records first.** Analyse recorded findings in the Finding
-record format (`method-bug-hunt-3-analyse.md` § Finding record format). Gate on
-them before triaging:
+**Resolve `Concerns`, then validate, before any triage.** Analyse recorded
+findings in the Finding record format (`method-bug-hunt-3-analyse.md` § Finding
+record format) with `Concerns: ?` as a deliberate placeholder — the validator
+rejects `?`, so populate every record's `Concerns` first (the mapping is below),
+then gate on validation before triaging:
 
 ```console
 python scripts/validate_findings.py temp/findings-<AGENT>.md
