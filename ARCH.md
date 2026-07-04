@@ -2111,7 +2111,9 @@ The reviewer step is the defect-detection insurance, and it is **per-file only**
 
   - `last_audited`, `last_hunt` (dates)
   - `report_type` (`per-file` or `group`)
-- Written at tidy time. Used by rerank for reason hygiene.
+- Written at tidy time; count fields refreshed by the housekeeper
+  (`method-audit-refactor-reports.md` step 6) and reconstructible by
+  `scripts/backfill_bughunt_stats.py`. Used by rerank for reason hygiene.
 
 #### `temp/HANDOVER-<AGENT>.md`
 
@@ -2190,6 +2192,8 @@ The reviewer step is the defect-detection insurance, and it is **per-file only**
 
 - `scripts/validate_bughunt_list.py` — checks list/stats integrity, validates `treatment` fields, and flags Architecture.md mapping gaps.
 - `scripts/backfill_bughunt_stats.py` — reconstructs missing stats entries from existing refactor reports.
+- `scripts/validate_refactor_report.py` — validates one report against the required section template (header fields, sections, pipe-table and lint guards). Run by bug-hunt report step 5 and by the staleness backstop below.
+- `scripts/refactor_audit_staleness.py` — boot-time staleness backstop (Item #518): hashes each `wiki/refactor-*.md` against `tests-local/refactor-report-hashes.json` and re-validates only reports whose content changed, refreshing a baseline hash only on a pass. Run by `method-project-startup.md` step 1b. The heavier periodic pass is the housekeeper, `method-audit-refactor-reports.md` (Summary reconcile, roll-to-Resolved, stats refresh).
 
 ### Project Startup Check
 

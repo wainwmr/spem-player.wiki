@@ -125,23 +125,16 @@ list.
 
    5a. Summary block. Position: immediately after the header bullet list (the
    block ending with `Target file hash:` or `Scope:`), before the first numbered
-   section. If `## Summary` already exists, update the counts and `Audited` date
-   in place; otherwise insert:
+   section. The canonical template is `method-bug-hunt-6-report.md` step 3
+   (eight count lines, `Defects` through `Tech debt filed`, then `Audited`); do
+   not restate it here — duplicated templates diverge. If `## Summary` already
+   exists, update the section counts and the `Audited` date in place; otherwise
+   insert the canonical template.
 
-   ```markdown
-   ## Summary
-
-   - Defects: N (user-facing: N, internal: N)
-   - Tech Debt: N
-   - Investigations: N
-   - False Positives: N
-   - Known / Yeah-We-Know: N
-   - Bugs filed: N/A
-   - Audited: YYYY-MM-DD
-   ```
-
-   `Bugs filed` is always `N/A` in this method — it is only populated by
-   `method-bug-hunt-7-tidy.md` from HANDOVER Findings data.
+   Never overwrite `Bugs filed` or `Tech debt filed`: those counts are written
+   by `method-bug-hunt-7-tidy.md` step 5 from the findings file. Preserve the
+   existing values on every update; write `N/A` for both only when inserting a
+   block where no count has ever been recorded.
 
    5b. Known / Yeah-We-Know. Under BT v2 this is a hand-written classification
    section (a bucket), not a generated index — the bug-hunter writes its
@@ -174,6 +167,7 @@ list.
      "refactor_items": N,
      "investigation_items": N,
      "bugs_filed": null,
+     "ticketable_tech_debt": null,
      "last_audited": "YYYY-MM-DD",
      "last_hunt": "YYYY-MM-DD",
      "report_type": "per-file"
@@ -185,7 +179,8 @@ list.
    `rerank_bughunt.py` is unaffected; only the report section names changed.
 
    Preserve existing entries for reports not processed in this run.
-   Preserve existing `bugs_filed` values if they are not null (set by tidy).
+   Preserve existing `bugs_filed` and `ticketable_tech_debt` values if they
+   are not null (set by tidy).
 
 7. Validate modified reports.
 
@@ -199,9 +194,22 @@ list.
 
 8. Commit to wiki.
 
+   Claim the workspace lock first (a concurrent `update_wiki.py` run or a
+   peer's wiki commit would collide), stage only the reports this audit
+   changed — never `git add -A` on the shared wiki — and run the commit
+   guard before committing:
+
    ```console
-   cd wiki && git add -A && git commit -m "audit: add Summary blocks to refactor reports" && git push
+   python ~/.local/bin/lock.py claim <AGENT> wiki --method audit-refactor-reports --step "8 Commit to wiki" --interval 1 --timeout 290
+   cd wiki
+   git add refactor-<name>.md          # each report this audit modified
+   git diff --cached --name-only        # commit guard: ONLY the intended files?
+   git commit -m "audit: refresh Summary blocks in refactor reports" && git push
+   python ~/.local/bin/lock.py release
    ```
+
+   If the commit guard lists anything beyond the files you staged, stop and
+   investigate rather than committing it.
 
 9. Back up `bughunt-stats.json`.
 
