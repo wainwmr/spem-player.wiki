@@ -131,19 +131,27 @@ For each PR, in order:
 3. **Apply exactly one transformation**, matching the categorisation. Rebase
    first in every case, so a stale `reset --soft` cannot pick up the accumulated
    `origin/main` diff:
-   - **Squash:** `git rebase origin/main`, then `git reset --soft HEAD~<n>` and
-     one `git commit -m "<agreed message>"`.
-   - **Drop:** `git rebase --onto origin/main <commit-to-drop> <branch>`, which
-     replays the commits after `<commit-to-drop>` onto `origin/main`.
+   - **Squash:** count the branch's own commits with
+     `n=$(git rev-list --count origin/main..HEAD)`, then `git rebase origin/main`,
+     `git reset --soft HEAD~$n`, and one `git commit -m "<agreed message>"`.
+   - **Drop:** identify the commit to remove from the inspect log. Run
+     `git rebase --onto <parent-of-commit-to-drop> <commit-to-drop> <branch>`.
+     For a leftover commit at the start of the branch, the parent is `origin/main`.
    - **Clean (no squash or drop):** `git rebase origin/main`.
    - **On any rebase conflict**, run `git rebase --abort`, leave the PR on its
      old base, note the conflict for step 4, and move to the next PR. rebase-pr
      does not resolve conflicts inline (a conflicting open PR is Mark's to see);
      never leave the repo mid-rebase.
-4. **Push** to origin under a momentary lock claim (commands below).
+4. **Verify clean and push**:
+   - Run `git diff --check` to catch leftover conflict markers.
+   - Check for external commits:
+     `git log origin/main..<branch> --format='%an' | sort -u`.
+     If any author other than the agent appears, do not force-push; release the
+     lock, repoint to detached `origin/main`, and note the PR for step 4.
+   - Push to origin under a momentary lock claim (commands below).
 5. **Repoint and move on** with `git checkout --detach origin/main`, then take
    the next PR. If a peer is queued and PRs remain, the queue-pressure line is
-   your cue to `pause-work` between PRs.
+   your cue to `pause work` between PRs.
 
 The push in item 4 is the only shared-state action, so it is the only point that
 claims the lock (claim, push to origin, release):
