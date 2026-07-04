@@ -2196,9 +2196,7 @@ save point, repoint to detached `origin/main`, and release the workspace lock. S
 resume <NNN>
 ```
 
-Return to the feature branch for ticket `NNN`: claim the workspace, check out
-the branch, and report whether to continue `work`, run `redo-pr`, or run
-`publish`. Replaces the former `reopen` and `resume work`. See
+Return to the feature branch for ticket `NNN`, check out the branch, and report whether to continue `work`, run `redo-pr`, or run `publish`. Holds no workspace lock (branch checkout is local; the next method claims as needed). Replaces the former `reopen` and `resume work`. See
 `tests-local/method-resume.md`.
 
 ```text

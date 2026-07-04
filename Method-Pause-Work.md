@@ -10,6 +10,9 @@ command.
 
 ### 1. Commit WIP
 
+Stop any long-running local processes that would survive a handover
+(`pnpm dev`, `pnpm preview`, `--watch` modes, Playwright UI).
+
 Run `git status --short`. If the working tree is dirty:
 
 ```console
