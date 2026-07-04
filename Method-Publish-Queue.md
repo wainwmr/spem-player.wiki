@@ -44,6 +44,10 @@ git fetch origin
 If the working tree is dirty, stop and ask. If a peer agent holds the
 lock, wait. Replace `<AGENT>` with `CLAUDE`, `KIMI`, `COPILOT`, `VERA`, `TELE`, or `ZIMI`.
 
+The doubled `<AGENT> <AGENT>` is deliberate, not a typo: `claim` takes
+`agent branch`, and for a sweep method operating on shared state the branch
+slot takes your agent identifier (`AGENTS-LOCAL.md` § Claim a lock).
+
 ### 2. Rebase the park
 
 Parked branches must be current against `origin/main` before the
@@ -51,7 +55,7 @@ planner runs — otherwise the file-footprint diffs include reversals of
 upstream changes (`doc/CI.md`-style false overlaps).
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method publish-queue --step "2 Rebase parked" --from-step "1 Pre-flight" --to-step "2 Rebase parked"
+python ~/.local/bin/lock.py update <AGENT> --method publish-queue --from-step "1 Pre-flight" --to-step "2 Rebase parked"
 ```
 
 Invoke `tests-local/method-rebase-parked.md` for all parked branches.
@@ -61,7 +65,7 @@ remaining behind-`origin/main` branches and will warn.
 ### 3. Plan
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method publish-queue --step "3 Plan" --from-step "2 Rebase parked" --to-step "3 Plan"
+python ~/.local/bin/lock.py update <AGENT> --method publish-queue --from-step "2 Rebase parked" --to-step "3 Plan"
 python scripts/park_planner.py --human --json-out temp/publish-queue-$(date +%Y-%m-%d).json
 ```
 
@@ -100,21 +104,21 @@ update the list. Acceptable approval signals: "yes", "do it", "ok",
 ### 6. Publish loop
 
 Reclaim the lock for the loop boundary; each individual `publish`
-invocation manages its own claims internally (see the banner at the
-top of this file for the structural limit this currently runs into):
+invocation manages its own claims internally, releasing this parent claim
+via the unified-claim auto-release described in the intro above:
 
 ```console
 python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method publish-queue --step "6 Publish loop"
 ```
 
-For each branch in the approved order:
+For each branch in the approved order, pulse the fixed step label (a
+same-number re-entry with no transition check; T18 validates only titles
+from the `## Steps` headings, so a per-branch label would fail the gate —
+the branch name goes in the pulse detail, never in a new label):
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method publish-queue --step "6 Publish <branch>" --from-step "<prev>" --to-step "6 Publish <branch>"
+python ~/.local/bin/lock.py update <AGENT> --method publish-queue --step "6 Publish loop (<branch>)"
 ```
-
-(On the first iteration `<prev>` is `"6 Publish loop"`. On subsequent
-iterations it is the previous iteration's step label.)
 
 Invoke `tests-local/method-publish.md` against the branch. Both outcomes are
 successful ends — record which:
@@ -133,7 +137,7 @@ Review and reorder Mark's board to match the recommended merge order.
 Top of column = first to merge.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method publish-queue --step "7 Reorder Review" --from-step "<last publish iteration>" --to-step "7 Reorder Review"
+python ~/.local/bin/lock.py update <AGENT> --method publish-queue --from-step "6 Publish loop" --to-step "7 Reorder Review"
 ```
 
 GitHub Projects v2 item position is set with `op.py board-reorder`
@@ -144,10 +148,13 @@ subsequent ticket immediately after its predecessor.
 
 ```console
 # top of the column
-python scripts/op.py --agent <AGENT> board-reorder <top-ticket> --top
+python scripts/op.py --agent <AGENT> board-reorder --top <top-ticket>
 # each subsequent ticket, after the one placed immediately above it
-python scripts/op.py --agent <AGENT> board-reorder <ticket> --after <predecessor-ticket>
+python scripts/op.py --agent <AGENT> board-reorder --after <predecessor-ticket> <ticket>
 ```
+
+(Option order is free — `board-reorder <ticket> --after <pred>` parses
+identically; the forms above mirror the `--help` usage string.)
 
 Tickets are issue numbers; the node IDs are resolved internally (see
 `AGENTS-LOCAL.md § Moving board items via GraphQL`).
@@ -155,7 +162,7 @@ Tickets are issue numbers; the node IDs are resolved internally (see
 ### 8. Per-branch Workbench updates
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method publish-queue --step "8 Workbench updates" --from-step "7 Reorder Review" --to-step "8 Workbench updates"
+python ~/.local/bin/lock.py update <AGENT> --method publish-queue --from-step "7 Reorder Review" --to-step "8 Workbench updates"
 ```
 
 For each parked branch's existing "PR ready" Workbench item, append a
@@ -177,7 +184,7 @@ Those tickets are now in Review; the Workbench item has done its job.
 ### 9. Report
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method publish-queue --step "9 Report" --from-step "8 Workbench updates" --to-step "9 Report"
+python ~/.local/bin/lock.py update <AGENT> --method publish-queue --from-step "8 Workbench updates" --to-step "9 Report"
 ```
 
 Summarise to the user:
