@@ -2693,6 +2693,39 @@ a producer rings, a consumer's always-on Monitor wakes it to check its sources.
 
 The three mechanisms above are unified behind an agent-agnostic **wake-consumer contract** -- the *react* sibling of the session-log **Driver Contract**. The Driver covers *reading* a log (its P4 is "read, not react"); this covers being *woken to act* on it, so the two never overlap. A `WakeAdapter` Protocol plus a `WakeCaps` typed capability (`~/.local/bin/wake_adapters/`), one adapter per mechanism (`monitor`/`acp`/`none`), enforced by `test_wake_contract.py` -- the wake analogue of the driver conformance test. The capability is `wake-mechanism` (`monitor` | `acp` | `none`; `sidecar` deliberately out), with the legacy `wake-via-monitor` boolean kept as a mapped alias (true == monitor) during migration. The load-bearing case the conformance test adds: a `monitor` watcher that is alive but never surfaces a ring (the 2026-06-28 Bash-loop bug) FAILS the executable probe, so a silently-broken wake path is caught instead of leaving its agent unwoken. Built: the contract, the conformance gate, the matrix key, and (#1129) the `acp` path sourced from the adapter -- `acp_adapter.ring`/`detect_ring` is the single ring-decision both the live `DoorbellWatcher` uses and the conformance test probes behaviourally (a `_BlindAcp` guard mirrors `_BlindMonitor`). Boot step 15 stays **test-bound** to `monitor_adapter.boot_watch_command` via the anti-drift check, deliberately NOT runtime-sourced: it is a prose method, not a code consumer, and runtime-sourcing its command would put a silent-failure code-fetch on every Claude agent's critical wake path (see the code-vs-prose consumer note under Capabilities live behind a Driver Contract). The contract now also carries a **resume/liveness** member: each adapter declares `rearms_on_resume` plus a `resume_rearm` note, and the conformance test enforces the erosion property that a live watcher MUST declare how it survives a resume/teardown (monitor via the hook, acp via its launcher) -- a live watcher that could not is the #1159 silent failure (#1169).
 
+### Report-discipline judge (Judy, #1167)
+
+Every agent's finished message is judged against four report rules (a
+clarity/references, b full sentences, c lead-with-it, d labels) by a Kimi-API
+judge at turn-end, via a Stop hook registered once per family (Claude family:
+user-scope `settings.json`; Kimi family: `~/.kimi/config.toml`). Two modes,
+two toggles:
+
+- **Warn-only** (`~/.spem-judge-on` present): the hook enqueues the message in
+  a file spool (`~/.local/share/agents/judge-queue/`), a spawn-on-demand
+  singleton drainer judges it asynchronously, and the verdict lands in
+  `~/.local/share/agents/judge-verdicts.jsonl`. Nothing can stall a turn.
+
+- **Mandatory** (`~/.spem-judge-block` also present, phase 2, live
+  2026-07-04): the hook judges inline via `report_judge_gate.py` (20s budget,
+  under the tightest hook-runner timeout) and blocks a non-conforming message
+  once -- exit 2 with a per-rule rewrite brief on stderr, the blocking
+  contract both families' hook runners honour -- then allows the retry
+  regardless (the one-rewrite cap). Outcomes (`passed` / `blocked` /
+  `retry-passed` / `allowed-after-retry` / `passed-inconsistent` /
+  `failed-open`) append to `~/.local/share/agents/judge-blocks.jsonl`;
+  `allowed-after-retry` counts the cap firing. Every judge error or timeout
+  fails open, so a dead judge can never freeze a turn.
+
+Each judgement carries the turn's `trigger` (`human` / `automated` /
+`unknown`, classified from the turn opener) and a context block (the turn
+opener plus the agent's previous message), so rule a accepts references that
+resolve in the recent conversation. The gate is the family-agnostic core and
+the hook is the per-family adapter (the job-5 research shape). Files:
+`report_judge_{hook,queue,client,drainer,log,gate}.py` in `~/.local/bin/`
+with matching tests, plus the `judge_digest.py` relay. Full history: Item
+[#1167](https://github.com/wainwright1000/spem-tools/issues/1167).
+
 ### Autonomous park-sweep (Argus + TELE)
 
 Live. Argus (`scripts/sweep_detect.py`) writes a flag every minute (merge-queue

@@ -518,8 +518,9 @@ the `--work-dir spem-<name>` leaf, never the process name) so a jammed VS Code
 stop button can take effect on the respawned process. The VS Code extension
 respawns the CLI on the **same** session, so this is an unstick, not a clean
 stop; issue the in-band stop and a fresh boot afterwards. A hung-looking Kimi
-may just be mid-think (it does not flush `wire.jsonl` while thinking), so check
-the UI before reaching for this. Spem-friendly Python port of the retired
+may just be mid-think — think bubbles flush to `wire.jsonl` as each completes,
+so read its live thinking with `recover_extract.py --thinking 2 --agent <name>`
+(#1095), or check the UI, before reaching for this. Spem-friendly Python port of the retired
 `killfix-kimi.ps1`.
 
 - **Usage**: `python ~/.local/bin/killfix.py <kimi|zimi> [--force] [--json]`.
@@ -1244,6 +1245,19 @@ Systematic enforcement points:
 
 Apply elsewhere when authorship may be ambiguous (filed tickets, multi-paragraph
 issue comments, etc.).
+
+### Report-discipline judge (turn-end blocking)
+
+Every finished message is judged against four report rules (Item #1167): (a)
+every reference resolves without the reader hunting, (b) full sentences, (c)
+lead with the most important thing, (d) label distinct items the reader may
+answer. In mandatory mode (`~/.spem-judge-block` present) a non-conforming
+message is blocked at turn-end with a per-rule brief: rewrite the message
+once, fixing the named rules, then finish. The retry always goes through (the
+one-rewrite cap), so fix it once, well. When quoting a flagged phrase to
+discuss it, wrap it in backticks so it reads as code, not a live violation.
+System details: `tests-local/ARCH.md` § Background components -> Report-
+discipline judge.
 
 ### Repo-doc mapping
 
@@ -2226,6 +2240,13 @@ report
 ```
 
 See `tests-local/method-report.md`.
+
+```text
+changelog-check
+```
+
+Run platform changelog checks at project-startup. See
+`tests-local/method-changelog-check.md`.
 
 ```text
 rebase-parked

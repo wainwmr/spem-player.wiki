@@ -3,8 +3,8 @@ changelog-check
 ```
 
 Run platform changelog checks at project-startup. Fetches Claude, Kimi, and
-Copilot changelogs, reports what's new since the last marker, and advances the
-marker on success.
+VS Code release notes, reports what's new since the last marker, and advances
+the marker when new entries are emitted.
 
 ## Steps
 
@@ -22,5 +22,5 @@ marker on success.
 ## Marker files
 
 One JSON per platform under `~/.local/share/agents/changelog-markers/`:
-`claude.json`, `kimi.json`, `copilot.json`. Each holds `last_check` (ISO
+`claude.json`, `kimi.json`, `vscode.json`. Each holds `last_check` (ISO
 timestamp) and `last_version` (string).
