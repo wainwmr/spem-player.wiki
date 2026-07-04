@@ -79,11 +79,14 @@ The existing refactor report was read in `1 start` step 7. Before relying on
 its scope or coverage statements, verify it still describes the current file.
 
 ```console
-python scripts/check_rr_freshness.py --target <target> --report wiki/refactor-<target-with-slashes-replaced>.md
+python scripts/check_rr_freshness.py --target <target> --report <report-path>
 ```
 
-The report filename mirrors the target path: `src/ts/lily.ts` →
-`wiki/refactor-src-ts-lily.ts.md`. The script compares the report's recorded
+`<report-path>` is the report resolved in `1 start` step 7
+(`python scripts/bughunt_check.py --find-report "<target>"`). Do not
+reconstruct the filename from the target — filenames lag path moves, so a
+reconstructed name misses a live report whose Scope still names the target
+(Item #507). The script compares the report's recorded
 `Commit:` and `Target file hash:` against the current HEAD and the target's
 SHA-256.
 

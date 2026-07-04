@@ -36,7 +36,7 @@ a. **Dedup check.** Run `python scripts/workbench.py list --type Spem` and
 b. **If not already tracked:** create with:
 
    ```console
-   python scripts/workbench.py add "<title>" --type Spem --source "bug hunt: <target-filename>"
+   python scripts/workbench.py add "<title>" --type Spem --subtype investigate --source "bug hunt: <target-filename>"
    ```
 
    Reference any related existing items in the body, but do not substitute

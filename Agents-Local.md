@@ -1374,7 +1374,11 @@ claim/edit/release), never freehand, even for a user-driven one-off.
   `tests-local/*-spec.md`. Method files and specs that still
   reference a deleted name read as broken instructions to the next
   agent reading them cold. The convention is the sweep, not the test
-  suite.
+  suite. The same discipline covers **recorded data formats** (the bughunt
+  reason string, report `## Summary` labels, findings-record fields):
+  renaming a format is complete only when every reader of that format has
+  been grepped and updated — four readers went silently dead after a
+  Summary-label rename (scrutinise, 2026-07-04).
 
 ### Agent placeholder
 
@@ -2249,7 +2253,9 @@ Print ticket status summary. See `tests-local/method-ticket-status.md`.
 bug-hunt <target>
 ```
 
-Systematic logic-error hunt. Treatment (per-file or group) is looked up from `wiki/Architecture.md`. See `tests-local/method-bug-hunt.md`.
+Systematic logic-error hunt. Treatment (per-file or group) comes from the list
+entry's `treatment` field, falling back to `wiki/Architecture.md`. See
+`tests-local/method-bug-hunt.md`.
 
 Architecture doc updates are the default, not the exception. If you are
 unsure whether a finding is architecture-worthy, update the page.

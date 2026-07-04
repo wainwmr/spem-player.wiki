@@ -1992,7 +1992,7 @@ required reading before specifying or working on a ticket in the relevant area.
 
 This is the canonical list of all targets, with priorities and tracking metadata. Its purpose is to ensure bug hunts are directed at the target most in need of attention.
 
-**Reranking is scripted.** `scripts/rerank_bughunt.py` computes a score per target and sorts. The script runs at project startup via the `--rerank` flag on the boot-data gather (step 1), and can be run manually any time. It completely rewrites all priority and reason fields every time it runs.
+**Reranking is layered (#445).** The deterministic gadget (`scripts/rerank_bughunt.py`, reachable as `op.py bughunt rerank`) does the cheap scoring and owns every write to the list; it runs at project startup via the `--rerank` flag on the boot-data gather (step 1), and can be run manually any time. Each run rewrites the priority and reason fields of every available (empty-`status`) target; active hunts keep their place. `method-bughunt-rerank.md` layers LLM judgment on that baseline when invoked (`rerank list`), applying its order through `op.py bughunt set-order`.
 
 #### Scoring signals
 
@@ -2005,7 +2005,9 @@ This is the canonical list of all targets, with priorities and tracking metadata
 - **Open board items** mentioning the target — +20 per match
 - **Open PRs** mentioning the target — +25 per match
 - **Git commits on main** — +8 per commit in last 30 days
-- **Git commits on other branches** — +15 per commit (work-in-progress bonus)
+- **Git commits on other branches** — +12 per commit (work-in-progress bonus)
+- **Under-filed #484-qualifying items** in the target's refactor report — +10
+  each, capped at +30 (Item #1042)
 
 Higher score = higher priority = lower priority number. After sorting, the script assigns contiguous priorities 1..N.
 
@@ -2143,7 +2145,9 @@ The reviewer step is the defect-detection insurance, and it is **per-file only**
 ##### List rules
 
 - `status` non-empty = an agent is currently hunting this target. Skip it when resolving `next`.
-- `priority` is assigned at tidy time as `max(all priorities) + 1`. This means completed hunts sink to the bottom automatically.
+- `priority` is reassigned at tidy time by `op.py bughunt done <target>`: the
+  finished target moves to the back and the whole list renumbers contiguous
+  1..N, so completed hunts sink to the bottom with no gaps.
 - `reason` is regenerated at tidy time from canonical `tests-local/bughunt-stats.json` counts via `python scripts/op.py --agent <AGENT> bughunt refresh-reason <target>`, and again at project startup by `rerank_bughunt.py`.
 - `last_run` is the date the hunt finished (tidy step), not when it started.
 - `treatment` is written at creation time (or when the list is regenerated). It should match the Architecture.md row for the target.
@@ -2192,7 +2196,12 @@ The script rewrites all priorities and reasons from canonical sources every time
 
 ### Reranking Mechanism
 
-Reranking is normally performed by LLM reasoning (see `method-bughunt-rerank.md`). A fast scripted fallback exists at `scripts/rerank_bughunt.py` for when context is tight or the user wants a quick sort. The script uses a weighted heuristic (age + risk + topical signals) and assigns contiguous priorities. It is deterministic and low-cost but lacks nuanced judgment.
+The deterministic script `scripts/rerank_bughunt.py` is the baseline and the only
+writer (weighted heuristic: age + risk + topical signals + under-filed #484;
+contiguous priorities). `method-bughunt-rerank.md` adds LLM judgment on top when
+invoked (`rerank list`), applying its order through `op.py bughunt set-order`
+(the #445 compose design). Use the script alone when context is tight or a quick
+deterministic sort is enough.
 
 1. Reads `bughunt-list.json` and `bughunt-stats.json`.
 2. Fetches open Workbench items, open board items, and open PRs (once each, cached).
@@ -2426,10 +2435,14 @@ in `~/.local/bin` (each keeps a `.orig` backup):
 
 These live inside the VS Code extensions dir and the UV cache, **which
 extension/Kimi updates wipe** — so re-run them after an update. The `Spem`
-launcher (`~/.local/bin/spem-launch.ps1`) re-asserts all three before opening the
-window, shows a component-version table, and conditionally refreshes the renamed
-clones (the Vera/Zimi re-clone above). The patch *technique* is durable; the
-patched files are disposable.
+launcher (`~/.local/bin/spem-launch.ps1`) re-asserts the patch scripts before
+opening the window, repoints the PATH Claude CLI (`claude.exe`) to the newest
+`claude update` download (`repoint_claude_cli.py`, Item #1174; `claude update`
+never repoints the static PATH copy itself, and the target must be
+`claude.exe`, since a bare `claude` is invisible to PowerShell's PATHEXT
+resolution), shows a component-version table, and conditionally refreshes the
+renamed clones (the Vera/Zimi re-clone above). The patch *technique* is
+durable; the patched files are disposable.
 
 ### cwd is reliable; the environment is not
 

@@ -135,6 +135,10 @@ created and set to `.WS1` with trust labels (g, h), skipped as a duplicate with
 numbers are captured for the step 2 HANDOVER write. A finding silently dropped
 here never becomes a ticket.
 
+```console
+python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-5-ticket --step "1 Create tickets"
+```
+
 ### 2. Update HANDOVER
 
 In the Tickets block, fill in:

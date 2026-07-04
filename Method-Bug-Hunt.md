@@ -11,7 +11,6 @@ is determined in step 1 by reading `wiki/Architecture.md`.
 ```text
 bug-hunt <target>
 bug-hunt next
-bug-hunt related
 ```
 
 - `<target>` — a single file path or a group name (e.g. `ohm`, `sh`, `scss`)
