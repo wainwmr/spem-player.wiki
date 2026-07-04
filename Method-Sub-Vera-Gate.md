@@ -6,13 +6,11 @@ vendored verbatim from the pr-review-toolkit (`tests-local/reviewers/vendored/`,
 Item #1060) — five specialist agents in parallel: `spem-code-reviewer`,
 `spem-pr-test-analyzer`, `spem-silent-failure-hunter`,
 `spem-type-design-analyzer`, `spem-comment-analyzer` — and produces a
-numbered checklist of findings. When the diff touches a performance-sensitive
-path (canvas draw, playback loop, score parse or scroll, the LilyPond parse,
-build/bundle config), add `spem-performance` (our adopted Performance
-reviewer, Item #1060 step 4) as a sixth agent in the same parallel batch;
-otherwise leave it out — optional, not part of the default five. The gate
-iterates until every critical and important finding is resolved or explicitly
-deferred.
+numbered checklist of findings, plus our two adopted additions as standing
+members of the same parallel batch (Item #245 Phase 2, 2026-07-04):
+`spem-performance` (Performance lens) and `spem-domain` (the project-invariant
+correctness lens) — seven agents in all. The gate iterates until every
+critical and important finding is resolved or explicitly deferred.
 
 **Executor modes (Item #245 Phase 1, probed 2026-07-04).** A Claude-family
 executor spawns the reviewers as registered agent types (`spem-code-reviewer`
