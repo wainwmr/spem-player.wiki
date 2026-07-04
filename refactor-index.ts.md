@@ -1,7 +1,7 @@
 # Refactor Report — packages/pwa/index.ts
 
 - **Generated:** 2026-06-23 19:49 UTC
-- **Updated:** 2026-06-23 19:49 UTC
+- **Updated:** 2026-07-04 15:39 UTC
 - **Commit:** 3981fb2
 - **Scope:** packages/pwa/index.ts
 - **Target file hash:** d44ea4759d76c3dd3a767ef3063c227cd3a2cf29ab453c0f9274f3dace114d9c
@@ -140,6 +140,8 @@ verdict on both is RR-only ride-along (latent or test-only, no current user impa
 13. **Remove the dead/stale inline comment markers; document the `setBar` wrap.** The `// TODO:`/`// BUG:` block (current `index.ts:91-99`) is stale backlog parked in source: line 91 "Change dark mode to moon/sun icons" is **done** (`darkswitch.svg` ships `#moon-icon`/`#sun-icon`, `updateDarkIcon()` toggles them, `darkmode.test.ts` pins it) — delete it; line 99 "loop() never finishes" is closed Item [#183](https://github.com/wainwright1000/spem-tools/issues/183) (comment names neither `loop()`) — confirm and delete; the remaining wishlist (title font, scroll-jitter, SVG build, CMD-B, highlight-part, lyrics) belongs on the board, not inline. Separately, the `setBar` comment (current `index.ts:158`) documents the 0-139 range but not the wrap-and-pause-at-140 / wrap-to-139 behaviour (the non-obvious part). Maintainability — Q7: replacing misleading comments with clear ones. RR-only. comment-analyzer, 2026-06-23.
 
 14. **Pin the covered-but-unasserted `index.ts` behaviour with tests (test-hardening cluster).** `pr-test-analyzer` confirmed this file's known failure mode: code that executes during a test but is never asserted. The highest-value gaps: (a) `handleCanvasClick` (current `index.ts:532-538`) is entirely untested — no test dispatches `music-canvas-click`/`touchstart`/`touchend` through `index.ts` (this would have caught a mis-shaped `e.detail.position` from #673 — the exact class #673 touched); (b) the recording toggle (`toggleRecording`/`setRecording`/`KeyV`/`recordingswitch`) is untested — `recordinglabel.textContent` flip unasserted; (c) `handleControlChange` choir/part fan-out is covered-but-vacuous (`setbar.test.ts` dispatches `choir:0,part:"all"`, which early-return, asserting only `bar`); (d) `parseURL` only ever runs with an empty URL (the `early`/`light` deep-link branches are dead in tests); (e) `ArrowUp`/`ArrowDown` wrap + `setChoir` upper-clamp untested. Blocked on item 2 (export the core state functions). Maintainability — Q7: pinning currently-unverified behaviour. **Borderline #676-successor Tests ticket** — held RR-only per the #630 test-code steer; flagged for Andrew. pr-test-analyzer, 2026-06-23.
+
+15. **Log and disambiguate the feedback submit failure path.** The submit handler's bare `.catch(() => showFeedbackResult("Couldn't send, please try later"))` (lines 638-642) sits downstream of the success branch, so an exception thrown by `showFeedbackResult("Thank you")` would be rebranded as a network failure, and `if (!res.ok) throw new Error()` discards the HTTP status (404 and 500 indistinguishable when diagnosing a failed deploy). Reachable only via a DOM bug; user-visible message identical either way. Maintainability, sub-#484: `console.error(err)` in the catch and carry the status in the Error message. RR-only, rides along with adjacent work. silent-failure-hunter via the feedback.test.ts hunt, 2026-07-04.
 
 ## 8. Investigations
 

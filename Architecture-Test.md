@@ -8,7 +8,7 @@ This page documents the test architecture — unit tests via Vitest, end-to-end 
 
 ## Overview
 
-Unit tests run in Vitest with jsdom. E2E tests run in Playwright with Chromium, Firefox, and WebKit. The test suite is medium-sized: ~16 test files, ~136 tests total.
+Unit tests run in Vitest with jsdom. E2E tests run in Playwright with Chromium, Firefox, and WebKit. The test suite is medium-sized: 23 unit test files (~345 tests) plus 9 e2e specs.
 
 ## Files in scope
 
@@ -106,8 +106,8 @@ Implication: 0% coverage on data-only modules should not trigger alarm. Verify b
 
 E2E tests require a production build (`npm run build`). Running against a stale build is a known risk (ticket #239).
 
-### Shared test setup drift
+### Shared integration setup (`setupIntegrationFixture`)
 
-Four integration test files (`darkmode.test.ts`, `feedback.test.ts`, `keyboard.test.ts`, `setbar.test.ts`) share near-identical `beforeAll` blocks: DOM fixture construction, `requestAnimationFrame` mock, `HTMLMediaElement` prototype mocks, and custom element imports. (The dead `matchMedia` mock that `packages/pwa/index.ts` never consulted was removed from all four files in #683, 2026-06-22.)
+The four integration suites (`darkmode.test.ts`, `feedback.test.ts`, `keyboard.test.ts`, `setbar.test.ts`) share one bootstrap: `setupIntegrationFixture` in `helpers.ts` (extracted by [#694](https://github.com/wainwmr/spem-player/issues/694), PR [#740](https://github.com/wainwmr/spem-player/pull/740), 2026-07). It resets modules, injects BASE_INTEGRATION_FIXTURE, imports the element modules, runs an optional per-suite `configure` callback (plain DOM only — the custom elements are not yet upgraded), stubs media playback, imports `index.ts`, and dispatches the load event. (The dead `matchMedia` mock was removed from all four files earlier, in #683, 2026-06-22.)
 
-Implication: duplicated setup is a maintenance liability. Changes to the app bootstrap (new DOM elements, changed mock requirements) must be updated in four places. Extracting shared `beforeAll` setup into a helper would reduce drift; tracked as [#694](https://github.com/wainwmr/spem-player/issues/694).
+Residual drift surface: the per-suite `configure` markup is still hand-written. `feedback.test.ts`'s copied modal has drifted from `index.html` (radio order, form name, hiding mechanism) and duplicates the base fixture's `#feedback-modal` stub; [#752](https://github.com/wainwmr/spem-player/issues/752) tracks sourcing that fragment from `index.html`. jsdom's `dispatchEvent` swallows listener exceptions (including a throw inside `init()` on the load event), so bootstrap crashes surface as obscure per-test failures — see `refactor-helpers.ts.md`.

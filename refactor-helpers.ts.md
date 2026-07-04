@@ -1,7 +1,7 @@
 # Refactor Report: packages/pwa/src/test/helpers.ts
 
 - **Generated:** 2026-05-25 12:45 UTC
-- **Updated:** 2026-06-17
+- **Updated:** 2026-07-04
 - **Commit:** 2bfcfdf
 - **Target file hash:** 4912644532864e6495afaa99a28a20dab65125c55dbc5b997e55fedd4c61ddee
 - **Scope:** packages/pwa/src/test/helpers.ts
@@ -60,6 +60,10 @@ None identified.
 1. Module-level mutable expectations are race-prone (lines 3–5, 19–21). Every `waitForEvent` call mutates `expectedBar`, `expectedChoir`, and `expectedPart`; the caller's handler reads them. Concurrent calls would race. Passing expectations through closure or returning a structured object would remove the global state. Workbench Item [#270](https://github.com/wainwright1000/spem-tools/issues/270) closed completed after extracting the helper, but the module-level vars were preserved, so the fragility remains. BT-v2: real, not broken, RR-only Tech Debt (Maintainable — fragile test helper; fixing the API is a breaking change for callers).
 
 2. `any` defeats strict-mode typing (lines 3–5, 15–17). The three exports and the optional handler parameters are typed `any`. A typed interface or generic parameters on `waitForEvent` would catch typos and document the contract. BT-v2: real, not broken, RR-only Tech Debt (Maintainable).
+
+3. Listener exceptions are swallowed by jsdom event dispatch (line 79). `window.dispatchEvent(new Event("load"))` reports an `init()` throw to the virtual console instead of rejecting, so a bootstrap crash leaves `setupIntegrationFixture` resolving green and every consuming suite (darkmode, feedback, keyboard, setbar) failing obscurely per-test or not at all; the same property applies to every `dispatchEvent`-driven interaction test. Mitigated by state assertions. Maintainable, sub-#484: consider failing tests on virtual-console errors in a future helpers pass. RR-only. silent-failure-hunter via the feedback.test.ts hunt, 2026-07-04.
+
+4. The `requestAnimationFrame` stub never runs callbacks (line 57). `vi.spyOn(window, "requestAnimationFrame").mockReturnValue(0)` silently drops any rAF-deferred work in code under test (not currently exercised by the consuming suites' assertions), so an assertion depending on that work can only fail confusingly or pass vacuously. Maintainable, sub-#484. RR-only. (Note 2026-07-04: this report's header hash predates the #740 `setupIntegrationFixture` extraction — the file has grown from 35 to ~111 lines; a re-hunt is queued in the bug-hunt list at priority 6.)
 
 ## Investigations
 
