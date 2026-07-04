@@ -38,9 +38,9 @@ no subtype. The three Spem subtypes:
 
 When the user confirms an item is done:
 
-1. Close the GitHub issue (`workbench.py close <number>`).
-2. Archive it from the Workbench board (`gh project item-archive`).
-3. Do not keep a local record.
+1. Close the GitHub issue (`workbench.py close <number>`); it archives the
+   item off the Workbench board itself (#1190).
+2. Do not keep a local record.
 
 ## Methods that create items
 
