@@ -6,8 +6,13 @@ vendored verbatim from the pr-review-toolkit (`tests-local/reviewers/vendored/`,
 Item #1060) — five specialist agents in parallel: `spem-code-reviewer`,
 `spem-pr-test-analyzer`, `spem-silent-failure-hunter`,
 `spem-type-design-analyzer`, `spem-comment-analyzer` — and produces a
-numbered checklist of findings. The gate iterates until every critical and
-important finding is resolved or explicitly deferred.
+numbered checklist of findings. When the diff touches a performance-sensitive
+path (canvas draw, playback loop, score parse or scroll, the LilyPond parse,
+build/bundle config), add `spem-performance` (our adopted Performance
+reviewer, Item #1060 step 4) as a sixth agent in the same parallel batch;
+otherwise leave it out — optional, not part of the default five. The gate
+iterates until every critical and important finding is resolved or explicitly
+deferred.
 
 The gate holds **no workspace lock**: it reviews the diff, commits to the
 feature branch, and posts ticket comments, all in its own per-agent worktree,

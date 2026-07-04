@@ -338,16 +338,16 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-3-analyse --from-st
 
 ### 9. Toolkit-enriched reviewers (risk-gated, capability-gated on `has-vera`)
 
-The in-housed toolkit reviewers (vendored verbatim from the pr-review-toolkit;
-`tests-local/reviewers/vendored/`, Item #1060) sharpen the defect screen and
-three of the four lenses, but they are
+The in-housed reviewers (`tests-local/reviewers/vendored/`, Item #1060: the
+six vendored toolkit definitions plus our adopted `spem-performance`) sharpen
+the defect screen and all four lenses, but they are
 **additive, never load-bearing**: a hunt without them is lighter, not invalid.
 
 Read the treatment and risk level from the HANDOVER Target/Survey block (set in
 `method-bug-hunt-1-start.md` step 5 and `method-bug-hunt-2-survey.md` step 4).
 Select the reviewer set by treatment and risk, mirroring the coverage/probe gating:
 
-- **per-file AND risk = high** — run all six reviewers.
+- **per-file AND risk = high** — run all seven reviewers.
 - **per-file AND risk = low/medium** — run `spem-code-reviewer`,
   `spem-type-design-analyzer` and `spem-silent-failure-hunter` only.
 
@@ -380,8 +380,9 @@ python ~/.local/bin/capability.py <AGENT> has-vera
 - `spem-pr-test-analyzer` -> Maintainability (test-coverage quality).
 - `spem-silent-failure-hunter` -> defect lens (swallowed errors) and
   Maintainability.
-
-No reviewer covers Performance — that lens stays the step-8 probe.
+- `spem-performance` -> Performance (Q5: named waste, perceptible saving; our
+  own adopted definition, Item #1060 step 4, 2026-07-04). High-risk set only;
+  at low/medium the Performance lens stays the step-8 probe.
 
 **Exit 0 (has-vera) and the selected set is non-empty:** run the selected
 reviewers against the target and fold their findings into the findings file,
@@ -393,7 +394,7 @@ checkpoint (a capability- or risk-no-op), but **mark the skip** in the findings
 file so the hunt is not mistaken for full. Add exactly one of these single lines:
 
 ```text
-Toolkit reviewers SKIPPED (has-vera=false) — universal lenses complete; re-run on a Claude agent with per-file high-risk to add spem-code-reviewer / spem-code-simplifier / spem-comment-analyzer / spem-type-design-analyzer / spem-pr-test-analyzer / spem-silent-failure-hunter.
+Toolkit reviewers SKIPPED (has-vera=false) — universal lenses complete; re-run on a Claude agent with per-file high-risk to add spem-code-reviewer / spem-code-simplifier / spem-comment-analyzer / spem-type-design-analyzer / spem-pr-test-analyzer / spem-silent-failure-hunter / spem-performance.
 ```
 
 ```text

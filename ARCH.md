@@ -1773,7 +1773,11 @@ that directory in each Claude-family worktree (a new worktree needs the
 junction created once; Kimi-format emission is Item #245). The upstream plugin
 is unversioned (`anthropics/claude-plugins-official` reports
 `version: unknown`), so `tests-local/reviewers/README.md` carries per-file
-content fingerprints, superseding the history on closed Item #195. Updates and
+content fingerprints, superseding the history on closed Item #195. The same
+directory also carries our own adopted additions — currently
+`spem-performance` (adopted 2026-07-04 under the adoption rule; no upstream,
+so no fingerprint) — flagged as ours in the file; the gate adds it as an
+optional sixth reviewer on performance-sensitive diffs. Updates and
 any prompt change go through the **adoption rule** in that README: no delta is
 adopted without a measured comparison against the current baseline; framing
 belongs in the invocation prompt, never in the vendored definitions.
