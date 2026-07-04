@@ -98,7 +98,7 @@ across steps and easy to skip):
 
 - **Close the park Workbench item** if the ticket was parked (had `parked`): find
   the `PR ready: <branch> (#NNN)` item and run
-  `python scripts/workbench.py close <ITEM-NNN>`. Its job is done now the ticket
+  `python scripts/workbench.py close <issue-number>`. Its job is done now the ticket
   is in Review, the same close `publish-queue` step 8 does for a swept park.
   Skip if there is none.
 

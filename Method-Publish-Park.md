@@ -52,20 +52,26 @@ re-run it.
   safe to auto-unpark with no human step owed. If `vera...` or `UI...` is still
   owed, stop and report: the gates run in `publish` steps 3-4 before the
   conflict gate, so an owed gate here is the #598 mongrel, not a normal state.
+
 - Set `parked` and `ready` on the candidate's ticket (parked work is complete
   and queue-held, so it carries both):
   `python scripts/op.py issue-label <NNN> --add "parked" --add "ready" --repo wainwmr/spem-player`.
+
 - Create a Workbench item (subtype=pr) naming the park reason — one of
   `PR ready: <branch> (#NNN) — conflict with PR #<R_num>` (conflict gate),
   `PR ready: <branch> (#NNN) — Review WIP limit reached (<count> >= <limit>)`
-  (soft Review WIP limit; work mode only), or
+  (soft Review WIP limit; work mode only),
   `PR ready: <branch> (#NNN) — throttle: usage <overallStatus>, only High publishes`
-  (usage throttle; work mode only; Item #646).
+  (usage throttle; work mode only; Item #646),
+  `PR ready: <branch> (#NNN) — blocked by #<MMM> (not yet merged)`
+  (blocked-by dependency; work mode only), or
+  `PR ready: <branch> (#NNN) — expensive: an expensive PR is already in Review`
+  (SVG-cache-bust batching; work mode only).
   Pass no readiness flag: `workbench.py add` defaults a `pr` subtype to
   `blocked`, which is correct — a parked branch waits on the queue draining, a
-  non-issue dependency the sweep owns (#1046). Never pass `--buildable`: that
-  surfaces the park on the dashboard's ready-to-dispatch panel (the 2026-07-04
-  mislabel).
+  non-issue dependency the sweep owns (Item #1046). Never pass `--buildable`: that
+  surfaces the park on the dashboard's ready-to-dispatch panel.
+
 - Arm the autonomous sweep so this parked branch is picked up when Review
   drains: `touch ~/.tele-sweep-on` (local, no lock; idempotent). Any agent's
   park arms the switch; TELE actions it when up, and `scripts/sweep_switch.py`

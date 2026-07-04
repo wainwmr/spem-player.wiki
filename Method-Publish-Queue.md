@@ -26,6 +26,7 @@ child returns. See `AGENTS-LOCAL.md` § Workspace coordination for the unified-c
 - After clearing a backlog of parked work, to push it through Review.
 - When Mark has just merged a tranche and Review has space (or genuinely
   uncoordinated PRs would otherwise pile up out of order).
+
 - Not for a single branch — that's `publish <branch>`.
 
 ## Steps
@@ -50,7 +51,7 @@ planner runs — otherwise the file-footprint diffs include reversals of
 upstream changes (`doc/CI.md`-style false overlaps).
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "2 Rebase parked" --from-step "1 Pre-flight" --to-step "2 Rebase parked"
+python ~/.local/bin/lock.py update <AGENT> --method publish-queue --step "2 Rebase parked" --from-step "1 Pre-flight" --to-step "2 Rebase parked"
 ```
 
 Invoke `tests-local/method-rebase-parked.md` for all parked branches.
@@ -60,7 +61,7 @@ remaining behind-`origin/main` branches and will warn.
 ### 3. Plan
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "3 Plan" --from-step "2 Rebase parked" --to-step "3 Plan"
+python ~/.local/bin/lock.py update <AGENT> --method publish-queue --step "3 Plan" --from-step "2 Rebase parked" --to-step "3 Plan"
 python scripts/park_planner.py --human --json-out temp/publish-queue-$(date +%Y-%m-%d).json
 ```
 
@@ -75,6 +76,7 @@ the data using these factors at your discretion:
 
 - **Conflict-free preferred.** Front-load branches with no predicted
   conflicts; sequence branches that share files behind their siblings.
+
 - **Smaller diffs first.** Easier for Mark to review.
 - **Bugs > features > tech debt** by default.
 - **Vera passed** signals confidence; tiebreaker only.
@@ -108,7 +110,7 @@ python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method publish-queue --step 
 For each branch in the approved order:
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "6 Publish <branch>" --from-step "<prev>" --to-step "6 Publish <branch>"
+python ~/.local/bin/lock.py update <AGENT> --method publish-queue --step "6 Publish <branch>" --from-step "<prev>" --to-step "6 Publish <branch>"
 ```
 
 (On the first iteration `<prev>` is `"6 Publish loop"`. On subsequent
@@ -131,7 +133,7 @@ Review and reorder Mark's board to match the recommended merge order.
 Top of column = first to merge.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "7 Reorder Review" --from-step "<last publish iteration>" --to-step "7 Reorder Review"
+python ~/.local/bin/lock.py update <AGENT> --method publish-queue --step "7 Reorder Review" --from-step "<last publish iteration>" --to-step "7 Reorder Review"
 ```
 
 GitHub Projects v2 item position is set with `op.py board-reorder`
@@ -153,7 +155,7 @@ Tickets are issue numbers; the node IDs are resolved internally (see
 ### 8. Per-branch Workbench updates
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "8 Workbench updates" --from-step "7 Reorder Review" --to-step "8 Workbench updates"
+python ~/.local/bin/lock.py update <AGENT> --method publish-queue --step "8 Workbench updates" --from-step "7 Reorder Review" --to-step "8 Workbench updates"
 ```
 
 For each parked branch's existing "PR ready" Workbench item, append a
@@ -164,13 +166,18 @@ Queued at position N of M; reasoning: <agent's one-line justification>.
 Outcome: <PR #NNN opened | re-parked: conflict with #X>.
 ```
 
-Close items whose PRs successfully opened (those tickets are now in
-Review; the Workbench item has done its job).
+Close items whose PRs successfully opened:
+
+```console
+python scripts/workbench.py close <issue-number>
+```
+
+Those tickets are now in Review; the Workbench item has done its job.
 
 ### 9. Report
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --step "9 Report" --from-step "8 Workbench updates" --to-step "9 Report"
+python ~/.local/bin/lock.py update <AGENT> --method publish-queue --step "9 Report" --from-step "8 Workbench updates" --to-step "9 Report"
 ```
 
 Summarise to the user:
@@ -190,9 +197,11 @@ python ~/.local/bin/lock.py release
 
 - **Planner reports branches behind `origin/main`:** Stop. Re-run
   step 2 (rebase the park) before proceeding.
+
 - **Publish loop fails for non-gate reasons** (test fail, push fail,
   unrelated): stop the sweep; report the branch and the failure;
   release the lock; ask the user.
+
 - **GraphQL position update fails:** report and continue. Mark can
   reorder manually if necessary.
 
