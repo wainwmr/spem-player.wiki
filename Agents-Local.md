@@ -115,6 +115,15 @@ not rename compliant scripts.
 
 ### Scripts in `scripts/`
 
+### `scripts/workbench.py`
+
+CLI for the Workbench GitHub Project. Creates, lists, shows, closes and
+audits local items. See `tests-local/method-item.md` and § Workbench above.
+
+- **When to run**: When filing, querying or closing a Workbench item.
+- **Quality note:** Clean. Uses explicit `utf-8` encoding and Perseus for
+  cached project reads.
+
 ### `scripts/board_maintenance.py`
 
 Detects changes in the GitHub Project board schema (fields, options,
@@ -1115,6 +1124,7 @@ The jobs table is the dispatch channel for any agent, not only the coordinator. 
   state, costing more than the split would have. Dispatching multi-move work
   to an executor near its compaction trigger is the named anti-pattern
   (2026-07-04).
+
 - **Record when the dispatch is final.** `op.py job record --to <target> --from <AGENT> --title "<t>" --prompt "<body>"` creates the job `fresh`. Record when the dispatch is final, not while drafting. *Fallback:* until the target agent has booted with the convention, paste the prompt in chat too.
 - **Cancel only before the taker starts.** `op.py job cancel <id> --reason "<why>"` withdraws a `fresh` job. Once it is `running`, coordinate the stand-down with the executor instead, or pass `--force` to cancel it anyway when the executor is dead/compacted and cannot close it (orphaned-job recovery).
 - **Collect what is back.** `op.py job handbacks <AGENT>` lists jobs you dispatched that are now `returned`; a hand-back rings your wake doorbell (#1086 D1), so you are woken to collect it rather than poll.
@@ -2467,12 +2477,15 @@ items that lack a board ticket. See
 
 ```text
 item
-item show <topic-or-date>
-item add <topic> [--type Spem|Local] [--subtype investigate|doc|pr] [--source <method>]
-item process <topic-or-date>
+item show <number>
+item add <topic> [--type Spem|Local] [--subtype investigate|doc|pr]
+                 [--source <method>] [--body <text>|--body-file <path>]
+                 [--buildable | --blocked | --blocked-by <ref> | --undecided]
+                 [--ticket <ref>]
+item close <number> [--reason completed|not_planned]
 ```
 
-Manage local Workbench items — Spem (code anomalies, parked PRs, post-merge docs) and Local (tooling, process, ideas). See `tests-local/method-item.md`.
+Manage local Workbench items — Spem (code anomalies, parked PRs, post-merge docs) and Local (tooling, process, ideas). `doc` and `pr` subtypes default to `blocked` when no readiness flag is given. See `tests-local/method-item.md`.
 
 ```text
 list

@@ -213,7 +213,7 @@ prepared while the implementing context is warm and applied post-merge, so it
 is neither premature nor lost.
 
 **Mechanism:** `publish` step 5 writes the intended update into a Workbench
-`Local/doc` item (`Post-merge: update docs for #NNN`). `method-sub-update-architecture.md`
+`Spem/doc` item (`Post-merge: update docs for #NNN`). `method-sub-update-architecture.md`
 is for current-system updates discovered during specification or bug-hunt; it
 does not handle post-merge updates. The project-startup Workbench review applies
 the item to the wiki once the ticket closes.
@@ -232,7 +232,7 @@ different repositories.
 
 - **Archidocs** (refactor reports, architecture pages) live in the separate
   `wiki/` repository and cannot merge atomically with code; they describe the
-  released state and are updated **post-merge** via the Workbench `Local/doc`
+  released state and are updated **post-merge** via the Workbench `Spem/doc`
   item, per the principle above.
 
 The test is the repository, not the content: same repo as the code means it
@@ -524,8 +524,9 @@ quiet week produces no output; a Mark merge fires it once.
    `doc/BUILD.md`).
 
 2. Start pytest script tests in background (two suites).
-3. Workbench triage: do-and-close PR-subtype items; list fix-subtype
-   items oldest-first; triage unset-subtype items.
+3. Workbench triage: do-and-close `pr`-subtype items; list `doc`-subtype
+   items oldest-first; list `investigate`-subtype items oldest-first and
+   pick one if time allows; triage Local items with no subtype.
 
 4. Synthesise briefing for user (priority order: lock state →
    actions required → upstream → PR status → tickets → branch tidy →
@@ -2158,6 +2159,7 @@ The reviewer step is the defect-detection insurance, and it is **per-file only**
 - `priority` is reassigned at tidy time by `op.py bughunt done <target>`: the
   finished target moves to the back and the whole list renumbers contiguous
   1..N, so completed hunts sink to the bottom with no gaps.
+
 - `reason` is regenerated at tidy time from canonical `tests-local/bughunt-stats.json` counts via `python scripts/op.py --agent <AGENT> bughunt refresh-reason <target>`, and again at project startup by `rerank_bughunt.py`.
 - `last_run` is the date the hunt finished (tidy step), not when it started.
 - `treatment` is written at creation time (or when the list is regenerated). It should match the Architecture.md row for the target.

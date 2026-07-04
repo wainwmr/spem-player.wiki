@@ -16,7 +16,7 @@ The Workbench project (`wainwright1000/spem-tools` #3) is the datastore for loca
 3. If a match exists, consult Bob, suggest one action, and wait for user confirmation.
 4. If no match, create the item via `workbench.py add`.
 5. Default type: infer from topic (code/repo → Spem, local tooling/process → Local). If ambiguous, default to Local and state the assumption.
-6. Readiness: `--buildable` if it has a plan; to defer it, `--blocked-by REF` (a tracked-issue dependency) or `blocked` + a body note (a non-issue dependency); `--undecided` if it needs a decision first.
+6. Readiness: `--buildable` if it has a plan; to defer it, `--blocked-by REF` (a tracked-issue dependency) or `blocked` + a body note (a non-issue dependency); `--undecided` if it needs a decision first. `doc` and `pr` subtypes default to `blocked` when no readiness flag is supplied (#1046).
 7. Source: a short phrase describing the activity that prompted the item. Look at recent conversation context. Do not duplicate text already in the title or body. Fallback: `item`.
 8. Title: a short summary (one line or shorter). Body: the full detail. When precise wording matters, put the verbatim text in the body. When the user says "turn this into an item", compose the text yourself.
 
