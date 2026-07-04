@@ -2389,11 +2389,13 @@ The rename is surgical, not global — told apart by string form:
 
 **The Kimi-family panels** (Jackie in spem-jackie, Yasmin in spem-yasmin) are the
 same move for Kimi, built with the generic `clone_kimi_extension.py --target/--display`
-plus `register_clone.py` (override `<name>.workDirOverride`). Zimi was the first such
+plus `register_clone.py`
+(override `<name>.workDirOverride`). Zimi was the first such
 clone, retired by the #1121 roster split and dropped from the launcher (#1181):
 KIMI and ZIMI run headless as ACP workers (see § Where each agent runs), not
-panels, so no Zimi clone is refreshed (`clone_zimi_extension.py` remains a
-caller-less thin wrapper over the generic engine). Two architectural differences from Vera. Kimi registers **no**
+panels, so the Zimi-specific wrapper scripts (`clone_zimi_extension.py`,
+`register_zimi.py`) have been deleted.
+Two architectural differences from Vera. Kimi registers **no**
 `registerFileSystemProvider` schemes, so there is no scheme-collision class. And
 the bare brand `kimi` is **overloaded** — it is the config section *and* the CLI
 binary/protocol name, and also appears in filenames (`kimi.json`/`exe`/`bat`),

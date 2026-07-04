@@ -2,7 +2,7 @@
 clone-kimi <name> [--display <Display>]
 ```
 
-Re-create a **Kimi-family panel clone** — Zimi, Jackie, Yasmin, or a new one —
+Re-create a **Kimi-family panel clone** — Jackie, Yasmin, or a new one —
 from the currently-installed Kimi Code version. The clone runs as a native Kimi
 panel in the host window, pointed at the **spem-`<name>`** worktree. Because two
 extensions cannot share an extension id, command ids, config keys, view ids, or
@@ -13,8 +13,9 @@ This is the generic, identity-parameterised method: the clone engine
 (`clone_kimi_extension.py --target/--display`) and the registration
 (`register_clone.py`) take the identity as arguments, so a new kimi-family agent
 needs **no per-identity script**. It mirrors `method-clone-vera.md` (Vera is to
-Claude as the kimi-family clones are to Kimi); `clone-zimi` is just
-`clone-kimi zimi`.
+Claude as the kimi-family panels are to Kimi). Zimi was the first such clone,
+but KIMI and ZIMI now run headless as ACP workers (#1181), so `clone-zimi` is
+retired; this method covers only the interactive Kimi-family panels.
 
 `<name>` is the lowercase identity token (e.g. `jackie`); `<Display>` is the
 capitalised display name (defaults to `<name>` capitalised).
@@ -156,11 +157,11 @@ re-derive, never to force.
 
 - `~/.local/bin/clone_kimi_extension.py` — generic clone + rename
   (`--target/--display`), tested by `test_clone_kimi_extension.py`.
-  `clone_zimi_extension.py` is a thin wrapper over it.
+  The Zimi-specific wrapper has been deleted (#1181 follow-on).
 
 - `~/.local/bin/register_clone.py` — generic `extensions.json` registration,
-  tested by `test_register_clone.py`. `register_zimi.py` / `register_vera.py` wrap
-  it.
+  tested by `test_register_clone.py`. `register_vera.py` wraps it for Vera;
+  Kimi-family panels call it directly with the target identity.
 
 - `~/.local/bin/patch_kimi_cwd.py` — the inherited cwd-patch (tested by
   `test_patch_kimi_cwd.py`); `patch_kimi_timeout.py` — the shell-timeout patch.
