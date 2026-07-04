@@ -391,6 +391,30 @@ Mechanical temp-dir tidy for one worktree. Deletes bulky artifacts (`.dmp`/`.pml
 - **When to run**: `bye` step 4 (on your own worktree `temp/`), or standalone to preview or clear stale scratch.
 - **Tests**: `scripts/test/test_temp_tidy.py`.
 
+### `scripts/ws.py`
+
+Wait-state spine tool (`spec-wait-states.md` is the label model): `compute`
+prints a ticket's computed `.WSx` from ground truth (column / branch / open
+PR / close-reason), `set <number>` repaints the ticket's spine label
+idempotently, and `audit` scans the board for label anomalies
+(`--fix-computed` repaints computed `.WS2`-`.WS9`, never trust labels;
+`--dry-run` previews).
+
+- **When to run**: `work` step 6 and `publish-merge` step 10 call `set`;
+  `audit` periodically or when board labels look wrong.
+- **Tests**: `scripts/test/test_ws.py`.
+
+### `scripts/sweep_switch.py`
+
+Turns the autonomous-sweep switch (`~/.tele-sweep-on`) off when no parked
+tickets remain, so the sweep self-disarms once the park drains. `--dry-run`
+reports the parked count without removing the switch; `--switch-file`
+overrides the default path.
+
+- **When to run**: invoked from `publish-merge` step 10 and by the autonomous
+  sweep itself; run by hand to check or clear the switch state.
+- **Tests**: `scripts/test/test_sweep_switch.py`.
+
 ### Testing scripts
 
 Every Python script that mutates state, performs I/O, or is non-trivial must have pytest coverage, regardless of whether it lives in `scripts/`, `build/`, or `temp/`. `temp/` is not an exemption from testing; it is a staging area for scripts that may be promoted. Before writing the first test for any new script, consult `tests-local/method-test-new-script.md`. It contains a checklist of 7 recurring pytest patterns that have caused false test failures in this codebase.
@@ -402,6 +426,17 @@ separately; see `tests-local/plan-spem-tools-sync.md`. Key scripts include
 `gh_project_helper.py`, `fix_markdown.py`, `session_audit.py`,
 and `analyse_headings.py`. See Tooling and CLI Reference and relevant method files for
 usage.
+
+#### `~/.local/bin/gh_safe_post.py`
+
+The mandatory wrapper for free-text GitHub posts (`issue-comment` and
+`pr-create` subcommands): validates the body file for common PowerShell
+escape mangling, then delegates to `gh` with `--body-file`. Use it for every
+issue comment or PR creation that carries free text; it does not cover
+comment edits (use `gh api PATCH --input` for those).
+
+- **Usage**: `python ~/.local/bin/gh_safe_post.py issue-comment <NNN> --repo OWNER/NAME --body-file <path>` (or positional body-file for the board repo; run `--help` per subcommand).
+- **Tests**: `~/.local/bin/test_gh_safe_post.py`.
 
 #### `~/.local/bin/context.py`
 
@@ -2238,12 +2273,15 @@ the records written on release.
 publish <branch-name>
 ```
 
-Open a PR for a branch already pushed to origin: run the Vera gate
-when the `vera...` trust label is owed (the decision is made at `specify`,
-not here), then run the conflict gate
-(trial merge against each open Review PR). The conflict gate's
-outcome routes to either `publish-merge` (no conflict — open the PR)
-or `publish-park` (conflict — push to fork, park the branch). See
+Carry a committed feature branch to a terminal outcome — a PR opened to
+origin or the branch parked on fork (the push happens inside the child
+methods, not before publish): run the Vera gate when the `vera...` trust
+label is owed (the decision is made at `specify`, not here), the UI
+sign-off when owed, the version bump, then the conflict gate (trial merge
+against each open Review PR, after the throttle, blocked-by,
+Review-WIP-limit, and expensive short-circuits). The routing's outcome
+goes to either `publish-merge` (no conflict — open the PR)
+or `publish-park` (push to fork, park the branch). See
 `tests-local/method-publish.md`, `tests-local/method-publish-merge.md`,
 and `tests-local/method-publish-park.md`.
 

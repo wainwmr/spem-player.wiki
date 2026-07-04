@@ -1442,6 +1442,17 @@ from the CLI) without ever reaching the from-step check, so an agent
 calling `update` on a lock they do not hold gets the existing "not the
 holder" error rather than a misleading transition-refused message.
 
+**Lockless checkpoints (the T18 decouple).** The holder-gated form above is
+the lock-holding path only. `update` also runs **without** the lock when
+called with `--method <method>`: it appends to the caller's per-agent
+step-log and runs the same from-step/to-step gates against that log, never
+touching the lock record. This is the end-of-step checkpoint form the
+lockless methods use (`work`, `publish`'s mainline, `metawork`, the Vera
+gate, `boot`) and the form any method uses after its lock is released; only
+a holder's `update` additionally rewrites the lock's live `step` field for
+peers. The calling convention is `AGENTS-LOCAL.md` § Step checkpoints in
+long methods.
+
 **Step-drift refusal (T18 phase 2).** Once `--to-step` is on a call,
 `lock.py` also checks both number-tokens (the lock's current step and
 the proposed step) against `method_steps` — the ordered list parsed
