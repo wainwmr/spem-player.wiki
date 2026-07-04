@@ -78,7 +78,7 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-6-report --step "1 
    - **Updated:** <YYYY-MM-DD HH:MM UTC>
    - **Commit:** <short hash>
    - **Scope:** <target file path>
-   - **Target file hash:** <sha256 of target file>
+   - **Target file hash:** <output of `python scripts/check_rr_freshness.py --hash <target>`> (EOL-normalised; do not hand-roll the sha256 — the checker and this field must share one implementation, Item #1194)
    ```
 
    The bold-bullet form is load-bearing: `validate_refactor_report.py` keys on

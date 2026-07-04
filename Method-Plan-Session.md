@@ -19,9 +19,17 @@ runnable method — the doctrine layer executed, not the artifact.
 
 ### 1. Read the context budget first
 
-If context-capable, run `python ~/.local/bin/context.py`. The remaining budget
-is the constraint everything else is sorted against. Note the figure; it drives
-steps 5 and 6.
+Probe for the context-usage capability and, if it is available, run
+`python ~/.local/bin/context.py`:
+
+```console
+if python ~/.local/bin/capability.py <AGENT> can-see-context-usage; then
+  python ~/.local/bin/context.py
+fi
+```
+
+The remaining budget is the constraint everything else is sorted against. Note
+the figure; it drives steps 5 and 6.
 
 ### 2. Read the backlog
 
@@ -58,8 +66,12 @@ shortlist, open state for the backlog.
 Before curating, close any epic whose children are all done, so a finished
 family drops off the list rather than lingering:
 
+This is a GitHub mutation, so claim the workspace lock before running it and release after:
+
 ```console
+python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method plan-session --step "3 Auto-close epics"
 python scripts/op.py epic-autoclose --close
+python ~/.local/bin/lock.py release
 ```
 
 This closes every epic whose `subIssuesSummary.completed == total`. plan-session
@@ -70,7 +82,15 @@ in the loop. Note what it closed for step 7's output.
 
 For each thing the user named:
 
-- Already a backlog item → **promote** it (add the `listed` label).
+- Already a backlog item → **promote** it (add the `listed` label):
+
+  ```console
+  python scripts/op.py issue-label <NNN> --repo wainwright1000/spem-tools --add "listed"
+  ```
+
+  (`promote` and `relegate` are documented in `AGENTS-LOCAL.md` but are not yet
+  implemented; use the `issue-label` command above until they are.)
+
 - Not yet tracked → **create** it (`python scripts/workbench.py add ... --type
   Local`), then promote.
 
@@ -107,7 +127,24 @@ step-3 auto-close closed this run, and a one-line context call: what fits now, w
 warn again (default: flag near ~72%). End with one concrete recommended next
 action.
 
-**Generate the render, do not rebuild it (#1132).** Run `python scripts/op.py --agent <AGENT> list-render` and pass its JSON output straight to `TodoWrite`. Coin a short `(code)` per parent yourself and pass them as `--codes '{"NNN":"code"}'`; mark the live sub-task with `--live <NNN>`; add `--listed` for the shortlist (the `list` command). The shape below is the reference for what the generator emits, not a format to reconstruct by hand.
+**Generate the render, do not rebuild it (#1132).** Run `python scripts/op.py --agent <AGENT> list-render` and pass its JSON output to the `TodoWrite` tool. Coin a short `(code)` per parent yourself and pass them as `--codes '{"NNN":"code"}'`; mark the live sub-task with `--live <NNN>`; add `--listed` for the shortlist (the `list` command). The shape below is the reference for what the generator emits, not a format to reconstruct by hand.
+
+Example invocation:
+
+```console
+python scripts/op.py --agent <AGENT> list-render --listed --live <NNN> --codes '{"123":"T18","456":"Oppy"}'
+```
+
+Then hand the emitted JSON array to `TodoWrite`:
+
+```text
+<TodoWrite>
+[
+  {"content": "━━━ ALLOCATE-NOW (buildable) ━━━", "status": "pending", "activeForm": "━━━ ALLOCATE-NOW (buildable) ━━━"},
+  ...
+]
+</TodoWrite>
+```
 
 Render the list via **`TodoWrite`** (the VS Code-native list, never a markdown
 wall) as **two sections**, each opened by a divider row that is itself a todo (it
