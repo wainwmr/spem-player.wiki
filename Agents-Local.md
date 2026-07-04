@@ -2452,6 +2452,17 @@ manual review (not deleted). `--include-origin` also removes the remote copies.
 `tests-local/method-branch-tidy.md`.
 
 ```text
+bt-reclassify [<target>]
+bt-reclassify underfiled
+```
+
+Re-bucket the findings in one refactor report under the ratified BT-v2 rules.
+With no argument it takes the next un-swept target; `underfiled` surfaces the
+[#484](https://github.com/wainwmr/spem-player/issues/484)-qualifying Tech Debt
+items that lack a board ticket. See
+`tests-local/method-bt-reclassify.md`.
+
+```text
 item
 item show <topic-or-date>
 item add <topic> [--type Spem|Local] [--subtype investigate|doc|pr] [--source <method>]
