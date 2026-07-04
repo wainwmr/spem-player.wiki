@@ -65,7 +65,7 @@ Dependabot patch PR ──→ .github/workflows/dependabot-auto-merge.yml (after
 
 The primary CI workflow. Triggered on push to `main`, pull requests to `main`, and nightly cron (00:00 UTC) when `packages/pwa/**` or related workspace files change; otherwise `test-noop.yml` satisfies the required check.
 
-**`test` job** — required status check for branch protection. Runs `pnpm ci` (which itself runs check, build, and unit tests), then explicitly runs `pnpm run check && pnpm run build` and `pnpm run test:unit` again as separate named steps. It does not upload a build artifact.
+**`test` job** — required status check for branch protection. Runs `pnpm ci` (the pnpm builtin, an alias of `clean-install`: it performs a frozen-lockfile install, NOT the root package.json `ci` script, which the builtin shadows — the W08 collision class), then `pnpm run check && pnpm run build`, then `pnpm run test:unit`. Nothing runs twice. It does not upload a build artifact.
 
 ### `pwa-e2e.yml`
 

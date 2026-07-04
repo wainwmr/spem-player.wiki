@@ -594,8 +594,10 @@ rather than reviewer debris, stop and investigate rather than deleting it.
 git checkout <branch>
 git reset --soft "$(git merge-base origin/main HEAD)"
 git commit -m "<clean conventional-commit message for the ticket>"
-git checkout --detach origin/main
 ```
+
+Stay on the branch for the CI run below; the detach to origin/main comes after
+it (running CI detached would test the wrong tree).
 
 Checkpoint step 8 complete:
 
@@ -623,7 +625,8 @@ the only cost is noisier PR history.
 After the squash, run `pnpm run ci` on the squashed tip and fix any failure
 before returning (amending the squashed commit is fine — it is unpushed). The
 gate's RGR cycles run vitest only, so `work`'s CI green predates every gate
-fix; lint, types, and knip can all be invalidated by gate-cycle edits.
+fix; lint, types, and knip can all be invalidated by gate-cycle edits. Once CI
+is green, `git checkout --detach origin/main` to restore the rest point.
 
 The gate has passed: flip the owed Vera trust label to `vera done` (add
 `vera done` and remove `vera...`). This replaces the old permanent-`Vera`-label
