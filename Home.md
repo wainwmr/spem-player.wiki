@@ -127,6 +127,7 @@ Every file in the repository belongs to a group with a canonical refactor report
 - [main.test.ts](refactor-main.test.ts)
 - [music-classes.test.ts](refactor-music-classes.test.ts)
 - [musicelement.test.ts](refactor-musicelement.test.ts)
+- [ohm-build-normalise.test.ts](refactor-ohm-build-normalise.test.ts)
 - [postprocessSvg.test.ts](refactor-lilypond-test-postprocessSvg.test.ts) — current (moved to lilypond/ in PR #474)
 - [postprocessSvg.test.ts (archived)](refactor-postprocessSvg.test.ts) — Python/execSync version at src/test/
 - [score.test.ts](refactor-src-test-score.test.ts)
@@ -137,6 +138,7 @@ Every file in the repository belongs to a group with a canonical refactor report
 
 - [scripts/*.py](refactor-scripts) — local helper scripts
 - [apply_board_status.py](refactor-apply_board_status.py)
+- [build-ohm.mjs](refactor-build-ohm.mjs)
 - [buildScores.mjs](refactor-buildScores.mjs)
 - [ly-grammar.ohm](refactor-ly-grammar.ohm)
 - [monitor-resources.mjs](refactor-monitor-resources.mjs)
