@@ -121,6 +121,7 @@ Every file in the repository belongs to a group with a canonical refactor report
 - [spem.test.ts](refactor-spem.test.ts)
 - [darkmode.test.ts](refactor-darkmode.test.ts)
 - [feedback.test.ts](refactor-feedback.test.ts)
+- [grammar-consistency.test.ts](refactor-grammar-consistency.test.ts)
 - [controls.test.ts](refactor-controls.test.ts)
 - [keyboard.test.ts](refactor-keyboard.test.ts)
 - [lily.test.ts](refactor-lily.test.ts)
