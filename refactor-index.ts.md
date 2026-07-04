@@ -1,21 +1,21 @@
 # Refactor Report — packages/pwa/index.ts
 
-- **Generated:** 2026-06-23 19:49 UTC
-- **Updated:** 2026-07-04 15:39 UTC
-- **Commit:** 3981fb2
+- **Generated:** 2026-07-04 18:27 UTC
+- **Updated:** 2026-07-04 18:27 UTC
+- **Commit:** 7f314e3
 - **Scope:** packages/pwa/index.ts
 - **Target file hash:** d44ea4759d76c3dd3a767ef3063c227cd3a2cf29ab453c0f9274f3dace114d9c
 
 ## Summary
 
 - Defects: 1 (user-facing: 1, internal: 0)
-- Tech Debt: 14
+- Tech Debt: 16
 - Investigations: 0
 - False Positives: 0
 - Known / Yeah-We-Know: 0
 - Bugs filed: 1
-- Tech debt filed: 0
-- Audited: 2026-06-23
+- Tech debt filed: 1
+- Audited: 2026-07-04
 - BT-v2 reclassified: 2026-06-17
 
 ## 1. File-level summary
@@ -95,6 +95,16 @@ Uncovered regions include `handleCanvasClick` (lines 526-530) and the feedback m
 
 ## 7. Tech Debt
 
+**2026-07-04 spem-performance repass (reviewers-only backfill, #1060 adoption).**
+File unchanged since the June hunt (target hash matched). One ticketable Q5
+finding (item 16, splitter-drag layout thrash, Ticket
+[#759](https://github.com/wainwmr/spem-player/issues/759)); one fold-in (item 12
+amended: the keydown `classList` spread). Cleared with no finding: the rAF frame
+path (early-outs at index.ts:124/143, the equal-bar return at
+MusicControls.ts:320, the #554 draw skip, #692 cached widths, #649 idle
+throttle), `getBars()` once per load, and the entry module's bundle boundaries
+(eager imports all needed for first paint). W10 anti-pattern grep re-run: clean.
+
 **2026-06-23 re-hunt (post-#673, 654 lines, 5 reviewers).** The file changed since
 the prior audit via [#673](https://github.com/wainwmr/spem-player/pull/673) (typed
 `fireEvent`'s `CustomEvent` detail; runtime-identical — producers emit numeric
@@ -135,13 +145,15 @@ verdict on both is RR-only ride-along (latent or test-only, no current user impa
 
 11. **Merge the identical `Enter` and `Space` keyboard branches.** `keyboardTapped` (current `index.ts:313-320`) has two `if` blocks with byte-identical bodies (`controls.isPlaying() ? controls.pause() : controls.play(); return;`). Collapse to `if (e.code === "Enter" || e.code === "Space") { ... }`. Simplify — Q6: -5 lines, -1 branch, zero behaviour risk (both already return before the switch). RR-only (trivial, rides along). code-simplifier, 2026-06-23.
 
-12. **Hoist the per-keystroke `partCodes` array and collapse its five cases.** The part-key block (current `index.ts:332-340`) allocates `["KeyS","KeyA","KeyT","KeyR","KeyB"]` on every part keypress, and the same ordered list is also the five `case` labels immediately above it. Hoist to a module constant beside `SCROLL_KEYS`/`REPEAT_EXEMPT_KEYS` (with an order comment: index -> `config.parts`, `KeyR` -> Baritone) and replace the five cases with one `if (PART_CODES.includes(e.code))`. Simplify — Q6: removes a per-keystroke allocation and ~5 lines; low risk (order is load-bearing). RR-only. code-simplifier, 2026-06-23.
+12. **Hoist the per-keystroke `partCodes` array and collapse its five cases.** The part-key block (current `index.ts:332-340`) allocates `["KeyS","KeyA","KeyT","KeyR","KeyB"]` on every part keypress, and the same ordered list is also the five `case` labels immediately above it. Hoist to a module constant beside `SCROLL_KEYS`/`REPEAT_EXEMPT_KEYS` (with an order comment: index -> `config.parts`, `KeyR` -> Baritone) and replace the five cases with one `if (PART_CODES.includes(e.code))`. Simplify — Q6: removes a per-keystroke allocation and ~5 lines; low risk (order is load-bearing). RR-only. code-simplifier, 2026-06-23. **Amended 2026-07-04 (spem-performance repass):** the same per-keystroke-allocation class recurs at lines 257/262 — `[...e.target.classList]` spreads to an array on every keydown where `classList.contains("control")` is allocation-free (and item 5's case-sensitivity fix wants `contains` anyway); fold into this fix.
 
 13. **Remove the dead/stale inline comment markers; document the `setBar` wrap.** The `// TODO:`/`// BUG:` block (current `index.ts:91-99`) is stale backlog parked in source: line 91 "Change dark mode to moon/sun icons" is **done** (`darkswitch.svg` ships `#moon-icon`/`#sun-icon`, `updateDarkIcon()` toggles them, `darkmode.test.ts` pins it) — delete it; line 99 "loop() never finishes" is closed Item [#183](https://github.com/wainwright1000/spem-tools/issues/183) (comment names neither `loop()`) — confirm and delete; the remaining wishlist (title font, scroll-jitter, SVG build, CMD-B, highlight-part, lyrics) belongs on the board, not inline. Separately, the `setBar` comment (current `index.ts:158`) documents the 0-139 range but not the wrap-and-pause-at-140 / wrap-to-139 behaviour (the non-obvious part). Maintainability — Q7: replacing misleading comments with clear ones. RR-only. comment-analyzer, 2026-06-23.
 
 14. **Pin the covered-but-unasserted `index.ts` behaviour with tests (test-hardening cluster).** `pr-test-analyzer` confirmed this file's known failure mode: code that executes during a test but is never asserted. The highest-value gaps: (a) `handleCanvasClick` (current `index.ts:532-538`) is entirely untested — no test dispatches `music-canvas-click`/`touchstart`/`touchend` through `index.ts` (this would have caught a mis-shaped `e.detail.position` from #673 — the exact class #673 touched); (b) the recording toggle (`toggleRecording`/`setRecording`/`KeyV`/`recordingswitch`) is untested — `recordinglabel.textContent` flip unasserted; (c) `handleControlChange` choir/part fan-out is covered-but-vacuous (`setbar.test.ts` dispatches `choir:0,part:"all"`, which early-return, asserting only `bar`); (d) `parseURL` only ever runs with an empty URL (the `early`/`light` deep-link branches are dead in tests); (e) `ArrowUp`/`ArrowDown` wrap + `setChoir` upper-clamp untested. Blocked on item 2 (export the core state functions). Maintainability — Q7: pinning currently-unverified behaviour. **Borderline #676-successor Tests ticket** — held RR-only per the #630 test-code steer; flagged for Andrew. pr-test-analyzer, 2026-06-23.
 
 15. **Log and disambiguate the feedback submit failure path.** The submit handler's bare `.catch(() => showFeedbackResult("Couldn't send, please try later"))` (lines 638-642) sits downstream of the success branch, so an exception thrown by `showFeedbackResult("Thank you")` would be rebranded as a network failure, and `if (!res.ok) throw new Error()` discards the HTTP status (404 and 500 indistinguishable when diagnosing a failed deploy). Reachable only via a DOM bug; user-visible message identical either way. Maintainability, sub-#484: `console.error(err)` in the catch and carry the status in the Error message. RR-only, rides along with adjacent work. silent-failure-hunter via the feedback.test.ts hunt, 2026-07-04.
+
+16. **Splitter-drag layout thrash: per-mousemove forced reflow of the score container.** Ticket [#759](https://github.com/wainwmr/spem-player/issues/759). `index.ts:109-116`: every drag `mousemove` calls `container?.getBoundingClientRect()` (a synchronous layout read) immediately after the previous event's `score.style.height` write invalidated layout, forcing a full reflow of the container holding the score SVG — at mouse-event rate (125-1000/s), several layouts per painted frame, for the whole drag. The read is content-redundant (the container rect does not change during the drag; only a child resizes), and each write also fires MusicScore's ResizeObserver re-measure (`MusicScore.ts:84-90`). The drag-time recurrence of the #92 forced-reflow class. Fix: capture the rect once on `mousedown` and reuse it; independently rAF-gate the height write. Performance — Q5 (named waste, perceptible as drag stutter on the interaction itself). Ticketable-TD. spem-performance repass, 2026-07-04.
 
 ## 8. Investigations
 
