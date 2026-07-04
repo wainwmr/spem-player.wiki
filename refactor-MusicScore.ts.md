@@ -248,6 +248,11 @@ and returns a Promise the browser ignores.
 
 **Recommended fix:** remove the `async` keyword from `connectedCallback()`.
 
+**Refuted 2026-07-04 (#753 fold attempt):** the base `MusicElement.connectedCallback`
+is declared `async`, so TS2416 rejects a non-async override. The one-word removal
+is not available; de-asyncing would have to start at the base class, a wider
+change than a ride-along. Leave as-is.
+
 ### 3. `getBars()` uses hardcoded string slicing for transform parsing
 
 **Location:** Lines 519--521.
