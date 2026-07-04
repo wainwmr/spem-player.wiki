@@ -359,8 +359,8 @@ Select the reviewer set by treatment and risk, mirroring the coverage/probe gati
   (hand-adding it surfaced the load-bearing findings, 2026-06-23). A test file
   matches `*.test.ts`, `*.spec.ts`, `*.test.mjs`, or a path under a test directory
   (`packages/*/test/`, `packages/pwa/e2e/`). At high risk the full six already
-  include it, so this only changes the low/medium case (the default two, plus
-  pr-test-analyzer).
+  include it, so this only changes the low/medium case (the default three, plus
+  spem-pr-test-analyzer).
 
 - **group-*/shallow target** — run no reviewers. This skip is the group track per the insurance rule (`method-bug-hunt.md` and `ARCH.md` § Defect-detection insurance): `group-*` targets are recorded as universal-lens-only, so a zero-finding result is not an insured clean. Mark it with the `Toolkit reviewers SKIPPED (group/shallow target)` line below.
 
@@ -393,7 +393,7 @@ checkpoint (a capability- or risk-no-op), but **mark the skip** in the findings
 file so the hunt is not mistaken for full. Add exactly one of these single lines:
 
 ```text
-Toolkit reviewers SKIPPED (has-vera=false) — universal lenses complete; re-run on a Claude agent with per-file high-risk to add code-reviewer / code-simplifier / comment-analyzer / type-design-analyzer / pr-test-analyzer / silent-failure-hunter.
+Toolkit reviewers SKIPPED (has-vera=false) — universal lenses complete; re-run on a Claude agent with per-file high-risk to add spem-code-reviewer / spem-code-simplifier / spem-comment-analyzer / spem-type-design-analyzer / spem-pr-test-analyzer / spem-silent-failure-hunter.
 ```
 
 ```text
