@@ -2,8 +2,7 @@
 
 - **Area(s):** Audio, Controls
 - **Related files:** `MusicControls.ts`, `MusicElement.ts`, `packages/pwa/index.ts`
-- **Verified against:** origin/main@92fc621b233a4fd6535d13524becbc31a19f5cb9 (2026-06-21)
-
+- **Verified against:** origin/main@72010503a0d1b302218feea0a81d2ade323469d1 (2026-07-04)
 This page documents the `music-controls` custom element, the HTML5 Audio playback system, and the bar-to-time synchronisation mechanism. It is the canonical reference for any ticket touching `MusicControls.ts`, audio playback, input widgets, or the bar/time mapping.
 
 ## Overview
@@ -23,8 +22,8 @@ A single `HTMLAudioElement` is created in the constructor and stored as `this.au
 `getMP3filename()` maps the current choir, part, and recording to an MP3 path:
 
 ```text
-/audio/ALC/Choir I A - Soprano.mp3
-/audio/CotE/Choir 1 - Soprano.mp3
+/audio/ALC/Choir 1-Soprano.mp3
+/audio/CotE/Choir 1-Soprano.mp3
 ```
 
 The recording source is selected via `config.recording` (0 = ALC, 1 = CotE). The choir name is looked up from `config.choirs[recording][choir]`.
@@ -37,10 +36,8 @@ Part "all" loads a pre-mixed default track (`default.mp3`). Individual parts loa
 
 1. If the audio file needs to change (different choir, part, or recording), set `this.audio.src` to the new filename and call `this.audio.load()`.
 2. Set `this.audio.currentTime` to the time corresponding to the current bar via `getTimeFromBar()`.
-3. Call `await this.audio.play()`.
+3. Call `await this.audio.play()` inside a `try/catch`. If playback is rejected (e.g. autoplay blocked or network failure), the icon is reset to play and `playing` is set to `false` so the loading spinner does not stick.
 4. Start a `requestAnimationFrame` loop that polls `audio.currentTime` and updates the global bar position via `getBarFromTime()`.
-
-**Error handling gap:** `await this.audio.play()` can throw if autoplay is blocked or the network fails. There is no `try/catch`, so the loading spinner stays visible indefinitely. See [#180](https://github.com/wainwmr/spem-player/issues/180).
 
 ### Playback loop
 
@@ -192,8 +189,8 @@ Because the browser does not await these callbacks, the returned promises are fi
 
 **Known issues:**
 
-- `ArrowUp` and `ArrowDown` scroll the page while changing choir. See [#240](https://github.com/wainwmr/spem-player/issues/240).
-- Digit keys are intercepted even when the bar input is focused. See [#182](https://github.com/wainwmr/spem-player/issues/182).
+- `ArrowUp` and `ArrowDown` no longer scroll the page; they are in the swallowed `SCROLL_KEYS` set and `preventDefault()` is called before the choir is changed. See [#240](https://github.com/wainwmr/spem-player/issues/240).
+- Digit keys are ignored when a control input/select/textarea is focused (guarded by the `control` class and `isInputLike` check). See [#182](https://github.com/wainwmr/spem-player/issues/182).
 - The play/pause button is a native `<button>` (keyboard-activatable on Enter/Space; exposes the button role and accessible name) — the former focusable-`<div>` gap was resolved in [#634](https://github.com/wainwmr/spem-player/issues/634).
 
 ## URL Parameters
@@ -223,7 +220,7 @@ Because the browser does not await these callbacks, the returned promises are fi
 
 ### Autoplay blocking (#180)
 
-Browsers block autoplay until the user has interacted with the page. The current code does not handle `audio.play()` rejection, leaving the UI in a loading state. A fix must catch the rejection and reset the UI.
+Browsers block autoplay until the user has interacted with the page. `play()` now catches `audio.play()` rejection and resets the icon and `playing` state, so the UI no longer hangs in a loading state.
 
 ### Bar input NaN handling (#184)
 

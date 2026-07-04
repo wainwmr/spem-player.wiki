@@ -2,8 +2,7 @@
 
 - **Area(s):** Lily, Ohm
 - **Related files:** `packages/pwa/src/ts/lily.ts`, `packages/pwa/src/ts/music-classes.ts`, `packages/pwa/src/ohmjs/ly-grammar.ohm`
-- **Verified against:** origin/main@c569fb3cb3d1873e7760d2a912b41d367ed8d16c (2026-06-16)
-
+- **Verified against:** origin/main@72010503a0d1b302218feea0a81d2ade323469d1 (2026-07-04)
 This page documents how the Spem Player parses LilyPond source **at runtime**, and the Ohm grammar that drives it. It is the canonical reference for any ticket touching `packages/pwa/src/ts/lily.ts`, `packages/pwa/src/ohmjs/ly-grammar.ohm`, or the parsed score data structures (`notesByQuant`, `ranges`).
 
 For how the LilyPond source is **built** into SVG scores, and how those SVGs are **rendered**, see [Architecture-Scores](Architecture-Scores). For dev tooling that compiles the grammar bundle (`npm run build:ohm`), see [Architecture-Build](Architecture-Build).
@@ -31,7 +30,7 @@ returned struct contains:
 - **`barCount`** — the total bar count derived from the parsed music. Also assigned to the module-level `barCount` export for `MusicControls.ts` backward compatibility (HACK).
 - **`frLocations`** — the false-relation locations identified by `detectFalseRelations()`.
 
-`scores` remains a module-level export — a dictionary mapping `"notes" + choirName + partName` keys to arrays of `Component` objects (`Note`, `Rest`, `BarLine`). This is the raw AST per choir/part.
+The returned `LilypondData` is cached in a module-level `lilypondCache` variable. Subsequent calls return the same object (after re-syncing the module-level `barCount`), so consumers receive a shared, readonly reference. `scores` remains a module-level export — a dictionary mapping `"notes" + choirName + partName` keys to arrays of `Component` objects (`Note`, `Rest`, `BarLine`). This is the raw AST per choir/part.
 
 ### Position units
 
@@ -39,25 +38,26 @@ The parser measures time in `sfths` (semi-quaver fractions, or 1/64th notes). A 
 
 ### processLilypond() pipeline
 
-1. Match the entire `spem.ly` source against the Ohm grammar. Throws on failure.
-2. Run the semantics `parse()` operation to populate the module-level `scores` map.
-3. For each choir and part, iterate through the `Component` array, building fresh local `notesByQuant` and `ranges` Maps for this call:
-   - On `Note`: `notesByQuant.set(pos, [...existing, {c, p, n: comp}])`; advance position by note duration; track active notes for false-relation detection.
+1. If `lilypondCache` is already populated, re-sync the module-level `barCount` from it and return the cached object.
+2. Match the entire `spem.ly` source against the Ohm grammar. Throws on failure.
+3. Run the semantics `parse()` operation to populate the module-level `scores` map.
+4. For each choir and part, iterate through the `Component` array, building fresh local `notesByQuant` and `ranges` Maps:
+   - On `Note`: push `{c, p, n: comp}` to `notesByQuant.get(pos)`; advance position by note duration; track active notes for false-relation detection at 1/16-bar resolution.
    - On `Rest`: if currently inside a singing section, close the range and push it to `ranges.get("${c}-${p}")`.
-4. After all choirs/parts, run `detectFalseRelations()` on the active-notes map.
-5. Return `{ notesByQuant, ranges, barCount, frLocations }` as `LilypondData`.
+5. After all choirs/parts, run `detectFalseRelations()` on the active-notes map.
+6. Freeze the arrays inside `notesByQuant` and `ranges`, store the result in `lilypondCache`, and return it as `LilypondData`.
 
 ### Remaining global state
 
-`scores` and `barCount` remain module-level. `barCount` is also part of the returned `LilypondData`; the module-level export is retained for `MusicControls.ts` backward compatibility (HACK).
+`scores` and `barCount` remain module-level. `barCount` is also part of the returned `LilypondData`; the module-level export is retained for `MusicControls.ts` backward compatibility (HACK). `notesByQuant`, `ranges`, and `frLocations` are no longer module-level globals; they live inside the cached `LilypondData` object returned by `processLilypond()`.
 
-[#105](https://github.com/wainwmr/spem-player/issues/105) and [#106](https://github.com/wainwmr/spem-player/issues/106) replaced the old `dict` sparse array and `ranges` triple-nested array with the current Map structures.
+[#105](https://github.com/wainwmr/spem-player/issues/105) and [#106](https://github.com/wainwmr/spem-player/issues/106) replaced the old `dict` sparse array and `ranges` triple-nested array with the current Map structures. A later cache layer avoids re-parsing the static LilyPond source on every call.
 
-[#178](https://github.com/wainwmr/spem-player/issues/178) (repeated `processLilypond()` calls appended duplicate entries) was resolved as a side effect of [#107](https://github.com/wainwmr/spem-player/issues/107) — each call now builds `notesByQuant` and `ranges` from fresh local variables, and Map `set` overwrites rather than appending.
+[#178](https://github.com/wainwmr/spem-player/issues/178) (repeated `processLilypond()` calls appended duplicate entries) was resolved as a side effect of [#107](https://github.com/wainwmr/spem-player/issues/107) — each call now builds `notesByQuant` and `ranges` from fresh local variables, and Map `set` overwrites rather than appending. The module-level `lilypondCache` makes repeated calls cheap without re-introducing accumulation bugs.
 
 ### Testing
 
-`lily.ts` exports `exportedForTesting`, which exposes `semantics`, `romanise`, `setupLilypondParser`, `noteToPitchClass`, and `detectFalseRelations` to the test suite.
+`lily.ts` exports `exportedForTesting`, which exposes `semantics`, `parseMatch`, `romanise`, `setupLilypondParser`, `noteToPitchClass`, `detectFalseRelations`, and `resetLilypondCache` to the test suite.
 
 ## Ohm Grammar
 

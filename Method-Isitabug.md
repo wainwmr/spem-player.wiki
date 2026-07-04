@@ -39,6 +39,10 @@ The caller supplies, in prose:
 
 For target file `packages/pwa/src/ts/X.ts`, the rr lives at `wiki/refactor-X.ts.md`.
 For grouped reports, consult `wiki/Architecture.md`'s file→treatment mapping.
+When the target is a **test file**, also identify the rr of the module under
+test (`wiki/refactor-<module>.md`) and run the step-2 match against **both**:
+a module-located finding surfaced by a test-file hunt is often already
+recorded there (three such entries in the 2026-07-04 monitor hunt).
 
 If no rr exists:
 

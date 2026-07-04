@@ -1,9 +1,8 @@
 # Architecture — Test
 
 - **Area(s):** Test
-- **Related files:** `packages/pwa/src/test/*.test.ts`, `packages/pwa/e2e/*.spec.ts`
-- **Verified against:** origin/main@92fc621b233a4fd6535d13524becbc31a19f5cb9 (2026-06-21)
-
+- **Related files:** `packages/pwa/src/test/*.test.ts`, `packages/pwa/e2e/*.spec.ts`, `packages/monitor/*.test.mjs`
+- **Verified against:** origin/main@72010503a0d1b302218feea0a81d2ade323469d1 (2026-07-04)
 This page documents the test architecture — unit tests via Vitest, end-to-end tests via Playwright, and shared dependencies. It is the canonical reference for any ticket touching `packages/pwa/src/test/`, `packages/pwa/e2e/`, or the test configuration.
 
 ## Overview
@@ -15,6 +14,7 @@ Unit tests run in Vitest with jsdom. E2E tests run in Playwright with Chromium, 
 - `packages/pwa/src/test/*.test.ts` — Vitest unit tests (jsdom environment). Run via `npm run test:unit`.
 - `packages/scores/test/buildScores.integration.test.ts` — Subprocess-heavy Vitest integration test for the `buildScores` pipeline. Run via `pnpm --filter @spem/scores test:integration`. Gated in CI by `dorny/paths-filter` on pull requests; see `doc/CI.md` § integration job for the canonical path list.
 - `packages/pwa/e2e/*.spec.ts` — Playwright end-to-end tests (real browser).
+- `packages/monitor/*.test.mjs` — node:test suites for the build-resource monitor (not Vitest). Run via `pnpm --filter @spem/monitor test`, CI-gated by `monitor-ci.yml` path-filtered to `packages/monitor/**`. The monitor system itself is documented in `Architecture-Monitor`.
 - See `Architecture-Tooling` for test configuration details (packages/pwa/vite.config.ts, packages/pwa/playwright.config.ts).
 
 ## Test pyramid
@@ -85,10 +85,11 @@ Implication: tests of modules with mutable globals are silently dependent on Vit
 
 Parser-intensive tests slow down ~3× under full suite load compared to isolation:
 
-- `lily.test.ts` / `processLilypond`: ~0.7s isolated, ~2.3s full suite.
-- `score.test.ts` / all-bars SVG load: ~7s isolated, ~20s full suite before the fix (ticket #307). **Resolved** by PR #345 (2026-05-24, commit `ecbfa12`), which restored `maxWorkers: 4` and `testTimeout: 10000` in `packages/pwa/vite.config.ts`. Current full-suite run: ~700 ms.
+- `lily.test.ts` / `processLilypond`: ~3.4s isolated, ~6.6s full suite.
+- `score.test.ts` / all-bars SVG load: ~2.6s isolated, ~7.2s full suite.
+- Full suite (`pnpm --filter @spem/pwa test:unit`): ~60s wall-clock for 345 tests.
 
-The slowdown is CPU contention from parallel test file initialisation, not a code defect.
+The slowdown under full suite load is CPU contention from parallel test file initialisation, not a code defect. PR #345 (2026-05-24, commit `ecbfa12`) restored `maxWorkers: 4` and `testTimeout: 10000` in `packages/pwa/vite.config.ts` to keep the suite stable.
 
 ### Ohm bundle staleness
 

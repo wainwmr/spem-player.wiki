@@ -2,8 +2,7 @@
 
 - **Area(s):** Canvas
 - **Related files:** `MusicCanvas.ts`, `MusicCanvasWatcher.ts`, `MusicElement.ts`, `packages/pwa/index.ts`
-- **Verified against:** origin/main@92fc621b233a4fd6535d13524becbc31a19f5cb9 (2026-06-21)
-
+- **Verified against:** origin/main@72010503a0d1b302218feea0a81d2ade323469d1 (2026-07-04)
 This page documents the `music-canvas` custom element and the Canvas 2D overview it renders. It is the canonical reference for any ticket touching `MusicCanvas.ts`, canvas rendering, colour theming, or the visual overview of all 40 parts.
 
 ## Overview
@@ -18,10 +17,12 @@ For state management, event flow, keyboard input, and URL parameter handling, se
 
 The canvas consumes data produced by `lily.ts`:
 
-- **`notesByQuant`** — a `Map<number, NoteEntry[]>` keyed by bar number (quantised to hemidemisemiquaver resolution). `notesByQuant.get(intbar)` returns all notes and rests at that position, tagged with choir and part indices.
+- **`notesByQuant`** — a `Map<number, NoteEntry[]>` keyed by musical position in hemidemisemiquavers (`sfths`, 1/64th notes). `notesByQuant.get(quant)` returns all notes and rests at that position, tagged with choir and part indices.
 - **`ranges`** — a `Map<string, Range[]>` keyed by `"choir-part"` strings. `ranges.get("${c}-${p}")` returns the singing sections for that choir and part, each with `{ from, to }` bar boundaries.
+- **`barCount`** — total number of bars derived from the parsed music.
+- **`frLocations`** — false-relation locations identified by `detectFalseRelations()`.
 
-Both are populated by `processLilypond()`, which parses the LilyPond source. `MusicCanvas` copies references to these globals during `#init()`. See `Architecture-Scores` for how `processLilypond()` works.
+All four are returned together in a `LilypondData` object by `processLilypond()`. `MusicCanvas.#init()` stores this object in `this.lilyData` and reads from it. `processLilypond()` caches the result after the first parse, so later calls return the same readonly object without re-parsing.
 
 ## Rendering
 
@@ -100,7 +101,7 @@ The same `.bind(this)` listener leak that `MusicCanvas` used to have still exist
 - `draw()` renders on every `requestAnimationFrame` tick during playback. The wall-clock throttle (`secondsPassed < 0.01`) was removed by [#554](https://github.com/wainwmr/spem-player/issues/554) because it dropped frames on high-refresh displays.
 - `setBar` skips its direct draw while playing — the play loop already renders every frame, and the controls loop drives `setBar` at the same rate. `setChoir`/`setPart` stay unconditional, rate-limited by `packages/pwa/index.ts`'s current-state guard. `connectedCallback` restarts the play loop when playing with no loop (the reconnect path).
 - While paused, the shimmer loop redraws at most once per `SHIMMER_IDLE_INTERVAL_MS` (100 ms, about 10fps) and is skipped entirely when there are no false-relation hotspots to breathe, since the rest of the scene is static while paused ([#649](https://github.com/wainwmr/spem-player/issues/649)). The throttle keys off the `requestAnimationFrame` timestamp, not `Date.now()`.
-- `processLilypond()` runs inside `#init()`. Multiple canvas instances would trigger it multiple times, but because each call builds fresh Maps, stale data is overwritten rather than accumulated. See [#178](https://github.com/wainwmr/spem-player/issues/178).
+- `processLilypond()` runs inside `#init()`. The result is cached after the first call, so multiple canvas instances share the same `LilypondData` object and only pay the parse cost once. Tests can force a re-parse via `exportedForTesting.resetLilypondCache()`.
 
 ## Implications for Features
 

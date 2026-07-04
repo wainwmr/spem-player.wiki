@@ -2,8 +2,7 @@
 
 - **Area(s):** Build/Deploy
 - **Related files:** `.github/workflows/*.yml`, `netlify.toml`, `packages/scores/build/*`
-- **Verified against:** origin/main@c569fb3cb3d1873e7760d2a912b41d367ed8d16c (2026-06-16)
-
+- **Verified against:** origin/main@72010503a0d1b302218feea0a81d2ade323469d1 (2026-07-04)
 This page documents the build pipeline, continuous integration, and deployment infrastructure. It is the canonical reference for any ticket touching `.github/workflows/`, `netlify.toml`, or the two-stage build process.
 
 For development tooling (Vite, ESLint, TypeScript, test configuration), see [Architecture-Tooling](Architecture-Tooling). For score generation and SVG rendering details, see [Architecture-Scores](Architecture-Scores).
@@ -13,7 +12,7 @@ For development tooling (Vite, ESLint, TypeScript, test configuration), see [Arc
 Since PR #474 the project uses a **two-stage build**:
 
 1. **LilyPond stage** — a slow, stable workflow (`.github/workflows/scores-ci.yml`) that regenerates SVG scores from LilyPond source and commits them to `packages/pwa/src/scores/`.
-2. **App stage** — a fast Netlify-native build (`npm run build`) that bundles the application without running LilyPond, because SVGs are already committed.
+2. **App stage** — a fast Netlify-native build (`pnpm run build`) that bundles the application without running LilyPond, because SVGs are already committed.
 
 Production deploys and PR previews are handled by Netlify's native GitHub integration. No GitHub Actions deploy workflow exists.
 
@@ -24,9 +23,9 @@ Production deploys and PR previews are handled by Netlify's native GitHub integr
 Triggered on push/PR when `packages/scores/src/` or `packages/scores/build/` changes.
 
 - Installs LilyPond
-- Runs `npm run test:lilypond`
-- Runs `npm run build:scores`
-- Commits regenerated SVGs to `packages/pwa/src/scores/` with `[skip ci]`
+- Runs `pnpm --filter @spem/scores test`
+- Runs `pnpm run build:scores`
+- Commits regenerated SVGs to `packages/pwa/src/scores/` (no `[skip ci]`) and pushes with `.github/scripts/push-with-rebase.sh`
 - Requires `permissions: contents: write`
 
 The SVG commit then triggers the app stage because `packages/scores/src/` is excluded from Netlify's `ignore` filter.
@@ -35,7 +34,7 @@ The SVG commit then triggers the app stage because `packages/scores/src/` is exc
 
 Netlify builds the application on every push to `main` (production) and on every PR (preview).
 
-- Build command: `npm run build`
+- Build command: `pnpm run build`
 - Publish directory: `packages/pwa/dist`
 - `ignore` filter skips builds when only excluded paths changed
 
@@ -65,15 +64,15 @@ Dependabot patch PR ──→ .github/workflows/dependabot-auto-merge.yml (after
 
 The primary CI workflow. Triggered on push to `main`, pull requests to `main`, and nightly cron (00:00 UTC) when `packages/pwa/**` or related workspace files change; otherwise `test-noop.yml` satisfies the required check.
 
-**`test` job** — required status check for branch protection. Runs `npm run check` (lint, format, type check, unused, deps), `npm run build`, and `npm run test:unit`. Uploads the `dist/` folder as a build artifact (retention: 1 day). Reports phase durations against soft budgets (unit tests < 120s, total measured phases < 360s). A budget breach emits a workflow warning annotation but does **not** fail the job.
+**`test` job** — required status check for branch protection. Runs `pnpm ci` (which itself runs check, build, and unit tests), then explicitly runs `pnpm run check && pnpm run build` and `pnpm run test:unit` again as separate named steps. It does not upload a build artifact.
 
 ### `pwa-e2e.yml`
 
-End-to-end test workflow. Triggered on daily cron (02:00 UTC) and manual `workflow_dispatch`. Installs Playwright browser binaries, runs `npm run build`, then `npm run e2e`. On failure, uploads the Playwright HTML report as an artifact (retention: 7 days). Intentionally excluded from the PR gate because Playwright tests are slow and can flake on infrastructure issues.
+End-to-end test workflow. Triggered on daily cron (02:00 UTC) and manual `workflow_dispatch`. Runs `pnpm ci`, installs Playwright browser binaries, runs `pnpm run build`, then `pnpm run e2e`. On failure, uploads the Playwright HTML report as an artifact (retention: 7 days). Intentionally excluded from the PR gate because Playwright tests are slow and can flake on infrastructure issues.
 
 ### `scores-ci.yml`
 
-LilyPond SVG regeneration workflow. Triggered on push/PR when `packages/scores/src/` or `packages/scores/build/` changes. Installs LilyPond, runs `npm run test:lilypond`, then `npm run build:scores`, and commits updated SVGs to `packages/pwa/src/scores/` with `[skip ci]`. Requires `permissions: contents: write`.
+LilyPond SVG regeneration workflow. Triggered on push/PR when `packages/scores/**` or `.github/workflows/scores-ci.yml` changes. Installs LilyPond, runs `pnpm --filter @spem/scores test`, then `pnpm run build:scores`, and commits updated SVGs to `packages/pwa/src/scores/` (no `[skip ci]`). The commit is pushed via `.github/scripts/push-with-rebase.sh`. Requires `permissions: contents: write` and skips re-triggering when the actor is `github-actions[bot]`.
 
 ### Dependabot and auto-merge
 
@@ -98,7 +97,7 @@ Netlify handles production deploys and PR previews natively via GitHub integrati
 
 Netlify configuration (`netlify.toml`):
 
-- Build command: `npm run build`
+- Build command: `pnpm run build`
 - Publish directory: `packages/pwa/dist`
 - Deploy on push to `main` (production) and on PR (preview)
 - `ignore` filter skips builds when only excluded paths changed
