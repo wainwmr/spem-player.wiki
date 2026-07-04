@@ -2390,9 +2390,10 @@ The rename is surgical, not global — told apart by string form:
 **The Kimi-family panels** (Jackie in spem-jackie, Yasmin in spem-yasmin) are the
 same move for Kimi, built with the generic `clone_kimi_extension.py --target/--display`
 plus `register_clone.py` (override `<name>.workDirOverride`). Zimi was the first such
-clone, and `clone_zimi_extension.py` is now a thin wrapper over the generic engine;
-KIMI and ZIMI themselves run headless as ACP workers (see § Where each agent runs),
-not panels. Two architectural differences from Vera. Kimi registers **no**
+clone, retired by the #1121 roster split and dropped from the launcher (#1181):
+KIMI and ZIMI run headless as ACP workers (see § Where each agent runs), not
+panels, so no Zimi clone is refreshed (`clone_zimi_extension.py` remains a
+caller-less thin wrapper over the generic engine). Two architectural differences from Vera. Kimi registers **no**
 `registerFileSystemProvider` schemes, so there is no scheme-collision class. And
 the bare brand `kimi` is **overloaded** — it is the config section *and* the CLI
 binary/protocol name, and also appears in filenames (`kimi.json`/`exe`/`bat`),
@@ -2401,8 +2402,8 @@ URLs (`kimi.com`) and entrypoint identity (`kimi-vscode`) — so the rename is a
 count-assert, not Vera's broad string-form families. One operational quirk:
 Kimi's bundled-CLI extractor shells `tar`, which under VS Code's PATH resolves to
 Git's MSYS tar and misparses the `c:` drive-letter, so first launch fails to
-extract the CLI; Zimi sidesteps it (as Kimi does) by spawning the uv-installed
-PATH CLI via `zimi.executablePath`.
+extract the CLI; the panel clones sidestep it (as Kimi does) by spawning the
+uv-installed PATH CLI via `<name>.executablePath`.
 
 **Unsticking a jammed Kimi/Zimi.** Because every instance is named
 `kimi.exe` and only the `--work-dir spem-<name>` leaf tells KIMI from ZIMI, a
@@ -2412,11 +2413,11 @@ respawns the CLI on the same session, so it is an unstick, not a clean stop
 (issue the in-band stop and a fresh boot after). See `AGENTS-LOCAL.md`
 § Scripts for usage.
 
-Both clones are frozen at their build version, and a source update wipes the
+The clones are frozen at their build version, and a source update wipes the
 cwd-patch, so after each update: re-patch the new version, then re-clone from it
 (`method-clone-vera.md` / `method-clone-kimi.md`). The Spem launcher now does
 this **conditionally on startup** — re-cloning and re-registering (via the shared
-`register_clone.py`, which both `register_vera.py` and `register_zimi.py` wrap)
+`register_clone.py`, which `register_vera.py` wraps and the Kimi-panel refreshes call directly)
 only when the source extension has moved past the existing clone — so it is
 rarely a manual step. (Supersedes the earlier note that a second same-agent panel
 was impossible.)
@@ -2446,7 +2447,7 @@ opening the window, repoints the PATH Claude CLI (`claude.exe`) to the newest
 never repoints the static PATH copy itself, and the target must be
 `claude.exe`, since a bare `claude` is invisible to PowerShell's PATHEXT
 resolution), shows a component-version table, and conditionally refreshes the
-renamed clones (the Vera/Zimi re-clone above). The patch *technique* is
+renamed clones (the Vera / Jackie / Yasmin re-clones above). The patch *technique* is
 durable; the patched files are disposable.
 
 ### cwd is reliable; the environment is not

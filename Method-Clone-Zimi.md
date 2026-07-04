@@ -2,18 +2,13 @@
 clone-zimi
 ```
 
-`clone-zimi` is `clone-kimi zimi` — Zimi is a Kimi-family panel clone like Jackie
-and Yasmin. The canonical, identity-parameterised procedure (precondition patch,
-clone, register, host overrides, capability matrix, the rename landmines) lives in
-**`~/.local/bin/method-clone-kimi.md`**. To refresh Zimi by hand:
+**Retired 2026-07-04 (Item #1181).** ZIMI is a headless ACP worker like KIMI,
+started by `kimi_wake_launcher.py` — not a panel, so there is no Zimi panel
+clone to create or refresh, and the launcher no longer refreshes one. The
+interactive Kimi-family panels are Jackie and Yasmin; their procedure is
+`~/.local/bin/method-clone-kimi.md`.
 
-```console
-clone-kimi zimi --display Zimi
-```
-
-The one Zimi-specific detail: the launcher (`spem-launch.ps1`) still invokes the
-`clone_zimi_extension.py` / `register_zimi.py` **wrappers** for Zimi (historical),
-not the generic scripts directly. The wrappers import and call the generic engine
-(`clone_kimi_extension.py` / `register_clone.py`), so the output is identical to
-the generic path. Newer kimi-family agents (Jackie, Yasmin) call the generic
-scripts directly from the launcher.
+History: Zimi was the first Kimi-family panel clone, before the #1121 roster
+split moved KIMI and ZIMI headless. The wrapper scripts
+(`clone_zimi_extension.py`, `register_zimi.py`) remain on disk as caller-less
+thin shims over the generic engine.
