@@ -3,7 +3,7 @@ cancel-pr <pr-number-or-ticket>
 ```
 
 Take work **out of Review** by cancelling its open PR and returning the ticket to
-In Progress, so the branch waits **parked** rather than burning Netlify
+In Progress, so the branch waits **locally** rather than burning Netlify
 deploy-previews and CI on every push (an open PR keeps both firing). The branch
 is **preserved locally**; only the origin head and the PR itself go. A later
 `publish` re-parks it, pushing to fork then. Use this, not a silent close, when a
@@ -93,7 +93,7 @@ until it is re-published; `publish-park` re-adds them when the reworked branch
 re-parks (`ready` must mean genuinely-ready, not was-ready-before-we-reopened-it):
 
 ```console
-python scripts/op.py issue-label <NNN> --repo wainwmr/spem-player --remove "ready" --remove "parked"
+python scripts/op.py issue-label <NNN> --repo wainwmr/spem-player --remove-if-present "ready" --remove-if-present "parked"
 ```
 
 ```console

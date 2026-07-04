@@ -1,9 +1,11 @@
 # Sub-method: Vera Gate
 
 Called from `method-publish.md` step 3 when the `vera...` trust label is owed
-on the ticket. Vera reviews the branch diff with the `pr-review-toolkit` — five
-specialist agents in parallel: code-reviewer, pr-test-analyzer,
-silent-failure-hunter, type-design-analyzer, comment-analyzer — and produces a
+on the ticket. Vera reviews the branch diff with the in-housed reviewer set,
+vendored verbatim from the pr-review-toolkit (`tests-local/reviewers/vendored/`,
+Item #1060) — five specialist agents in parallel: `spem-code-reviewer`,
+`spem-pr-test-analyzer`, `spem-silent-failure-hunter`,
+`spem-type-design-analyzer`, `spem-comment-analyzer` — and produces a
 numbered checklist of findings. The gate iterates until every critical and
 important finding is resolved or explicitly deferred.
 

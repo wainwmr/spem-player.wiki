@@ -212,7 +212,7 @@ subagent epic, followability signals to a Clive-gated rewording (make the
 instruction obligatory and name the anti-pattern -- the #458/#459/#460 fix
 shape), and reuse signals to the efficiency epic (Item #1122).
 
-Run `comment-analyzer` (from `pr-review-toolkit`) on every code member of
+Run `spem-comment-analyzer` (the in-housed copy; `tests-local/reviewers/vendored/`) on every code member of
 the cluster as a default step. Brief it for scrutinise rather than PR
 review: full file content, look for comments that contradict code,
 docstrings that overstate or misrepresent behaviour, stale references,

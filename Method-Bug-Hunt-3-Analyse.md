@@ -3,7 +3,7 @@
 Static defect analysis, coverage (conditional), probes (conditional),
 consumption-path verification, Windows anti-pattern screening, and the four
 improvement lenses (Performance, Simplify, Maintainability, Reuse) — the
-universal sweep on any agent, the pr-review-toolkit reviewers gated on
+universal sweep on any agent, the in-housed toolkit reviewers gated on
 `has-vera`. Writes findings to the findings file `temp/findings-<AGENT>.md`.
 
 ## Finding record format
@@ -338,25 +338,27 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-3-analyse --from-st
 
 ### 9. Toolkit-enriched reviewers (risk-gated, capability-gated on `has-vera`)
 
-The pr-review-toolkit reviewers sharpen three of the four lenses, but they are
+The in-housed toolkit reviewers (vendored verbatim from the pr-review-toolkit;
+`tests-local/reviewers/vendored/`, Item #1060) sharpen the defect screen and
+three of the four lenses, but they are
 **additive, never load-bearing**: a hunt without them is lighter, not invalid.
 
 Read the treatment and risk level from the HANDOVER Target/Survey block (set in
 `method-bug-hunt-1-start.md` step 5 and `method-bug-hunt-2-survey.md` step 4).
 Select the reviewer set by treatment and risk, mirroring the coverage/probe gating:
 
-- **per-file AND risk = high** — run all five reviewers.
-- **per-file AND risk = low/medium** — run `pr-review-toolkit:type-design-analyzer`
-  and `pr-review-toolkit:silent-failure-hunter` only.
+- **per-file AND risk = high** — run all six reviewers.
+- **per-file AND risk = low/medium** — run `spem-code-reviewer`,
+  `spem-type-design-analyzer` and `spem-silent-failure-hunter` only.
 
-- **Test-file target — always add `pr-review-toolkit:pr-test-analyzer`**, on top
+- **Test-file target — always add `spem-pr-test-analyzer`**, on top
   of whatever the risk rule above selects, regardless of risk. For a test file it
   is the load-bearing lens (test-coverage quality), but the risk calibration is
   built around the *source* file under test, so a test file routinely lands
   low/medium, exactly where the cascade would otherwise gate the reviewer out
   (hand-adding it surfaced the load-bearing findings, 2026-06-23). A test file
   matches `*.test.ts`, `*.spec.ts`, `*.test.mjs`, or a path under a test directory
-  (`packages/*/test/`, `packages/pwa/e2e/`). At high risk the full five already
+  (`packages/*/test/`, `packages/pwa/e2e/`). At high risk the full six already
   include it, so this only changes the low/medium case (the default two, plus
   pr-test-analyzer).
 
@@ -370,11 +372,13 @@ python ~/.local/bin/capability.py <AGENT> has-vera
 
 **Reviewer list** (run the selected subset):
 
-- `pr-review-toolkit:code-simplifier` -> Simplify (complexity, clarity).
-- `pr-review-toolkit:comment-analyzer` -> Maintainability (comment accuracy).
-- `pr-review-toolkit:type-design-analyzer` -> Maintainability (types, invariants).
-- `pr-review-toolkit:pr-test-analyzer` -> Maintainability (test-coverage quality).
-- `pr-review-toolkit:silent-failure-hunter` -> defect lens (swallowed errors) and
+- `spem-code-reviewer` -> defect screen (general correctness — the hunt's
+  missing bug lens, added by Item #1060).
+- `spem-code-simplifier` -> Simplify (complexity, clarity).
+- `spem-comment-analyzer` -> Maintainability (comment accuracy).
+- `spem-type-design-analyzer` -> Maintainability (types, invariants).
+- `spem-pr-test-analyzer` -> Maintainability (test-coverage quality).
+- `spem-silent-failure-hunter` -> defect lens (swallowed errors) and
   Maintainability.
 
 No reviewer covers Performance — that lens stays the step-8 probe.
@@ -389,7 +393,7 @@ checkpoint (a capability- or risk-no-op), but **mark the skip** in the findings
 file so the hunt is not mistaken for full. Add exactly one of these single lines:
 
 ```text
-Toolkit reviewers SKIPPED (has-vera=false) — universal lenses complete; re-run on a Claude agent with per-file high-risk to add code-simplifier / comment-analyzer / type-design-analyzer / pr-test-analyzer / silent-failure-hunter.
+Toolkit reviewers SKIPPED (has-vera=false) — universal lenses complete; re-run on a Claude agent with per-file high-risk to add code-reviewer / code-simplifier / comment-analyzer / type-design-analyzer / pr-test-analyzer / silent-failure-hunter.
 ```
 
 ```text

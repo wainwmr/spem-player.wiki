@@ -1756,26 +1756,27 @@ only the origin head and the PR go. Hands off to `specify` / `work` / `publish`.
 
 ### Vera gate
 
-Vera is the pr-review-toolkit used as a pre-publish quality gate. Five
-specialist agents run in parallel against the branch diff:
+Vera is the in-housed pr-review-toolkit reviewer set used as a pre-publish
+quality gate. Five specialist agents run in parallel against the branch diff:
 
-- `pr-review-toolkit:code-reviewer`
-- `pr-review-toolkit:pr-test-analyzer`
-- `pr-review-toolkit:silent-failure-hunter`
-- `pr-review-toolkit:type-design-analyzer`
-- `pr-review-toolkit:comment-analyzer`
+- `spem-code-reviewer`
+- `spem-pr-test-analyzer`
+- `spem-silent-failure-hunter`
+- `spem-type-design-analyzer`
+- `spem-comment-analyzer`
 
-**Versioning and updates.** The toolkit is an unversioned upstream plugin
-(`anthropics/claude-plugins-official`; every plugin there reports
-`version: unknown`), so the gate runs whatever the plugin cache holds, and there
-is no version string to pin against. **Item #195 is the toolkit's tracking
-home**: it carries the fingerprint history (a content hash of the agent files,
-standing in for the absent version number) and the agreed update procedure.
-Consult #195 before taking an upstream update or modifying the toolkit — record
-the new fingerprint there. The planned in-housing (a repo-owned copy under
-`.claude/agents/`, merged forward against upstream so our mods survive updates)
-is specified in #195 too; this section will describe that model once it lands.
-Until then the gate uses the upstream plugin unmodified.
+**Sources and updates (in-housed, Item #1060).** The reviewer definitions are
+vendored **verbatim** from the upstream plugin (system prompts byte-identical;
+only the frontmatter `name:` gains the `spem-` prefix) into
+`tests-local/reviewers/vendored/`, registered by a `.claude/agents` junction to
+that directory in each Claude-family worktree (a new worktree needs the
+junction created once; Kimi-format emission is Item #245). The upstream plugin
+is unversioned (`anthropics/claude-plugins-official` reports
+`version: unknown`), so `tests-local/reviewers/README.md` carries per-file
+content fingerprints, superseding the history on closed Item #195. Updates and
+any prompt change go through the **adoption rule** in that README: no delta is
+adopted without a measured comparison against the current baseline; framing
+belongs in the invocation prompt, never in the vendored definitions.
 
 **Decision and trust label.** The Vera decision is made at `specify`, not
 publish: it sets `vera...` (a gate is owed) or `vera skip` (deliberately not
