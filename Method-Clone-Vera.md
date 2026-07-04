@@ -37,9 +37,7 @@ own folder. An update wipes the patch, so the order after an update is always:
    `test_clone_vera_extension.py`.
 4. **Register** the clone: `python ~/.local/bin/register_vera.py` — appends an
    `extensions.json` entry (backs up first; marks it `source: "vsix"`). **Copying
-   the folder is not enough — VS Code ignores unregistered folders.** (Note:
-   `register_vera.py` currently hardcodes the version dir; update its constants or
-   parameterise it for a new version.)
+   the folder is not enough — VS Code ignores unregistered folders.**
 5. **Set the override:** ensure `spem-copilot/.vscode/settings.json` has
    `"veraCode.workDirOverride": "…\\spem-vera"`.
 6. **Reload Window** on the copilot window; confirm Vera activates (a second
