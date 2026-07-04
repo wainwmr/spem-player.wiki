@@ -1,19 +1,21 @@
-- **Generated:** 2026-06-10 09:40 UTC
-- **Updated:** 2026-06-24
-- **Commit:** 3981fb2
+- **Generated:** 2026-07-04 18:38 UTC
+- **Updated:** 2026-07-04 18:38 UTC
+- **Commit:** 7f314e3
 - **Scope:** packages/scores/build/buildScores.mjs
-- **Target file hash:** 996d4b0c86c6a269e821c692095482f81894675eae570eb29bd206e5d2fc9cfb
+- **Target file hash:** 72a4facd43fcf1116dc69c283e873e6dfc2abed31c7a8b5f87043ad94b21c71e
 
 ## Summary
 
 - Defects: 0
-- Tech Debt: 12
+- Tech Debt: 14
 - Investigations: 1
 - False Positives: 1
 - Known / Yeah-We-Know: 0
 - Bugs filed: 3
-- Audited: 2026-06-24
+- Tech debt filed: 1
+- Audited: 2026-07-04
 - BT-v2 reclassified: 2026-06-17
+- spem-performance repass: 2026-07-04 (TELE) -- reviewers-only backfill (#1060). Content unchanged since 2026-06-15 (the stored-hash mismatch was a worktree eol-renormalisation artifact, Item [#1194](https://github.com/wainwright1000/spem-tools/issues/1194); hash re-baselined this update). 2 Ticketable-TD bundled into Ticket [#760](https://github.com/wainwmr/spem-player/issues/760) (items 5-6 below); 1 RR-TD note to refactor-lilypond.md (parseVariables memo); the OUP-edition postprocess flag independently re-derived, already refactor-lilypond.md TD item 1. Cleared below the bar: per-file process startup, findPartIndex scan, double nonTransformAttrs, sort/statSync. W04 re-confirmed FP; W10 correctly suppressed (fixed guard form).
 - bh fast-path re-confirm: 2026-06-24 (TELE) -- byte-identical to 06-22 (target hash unchanged); 2 reviewers (silent-failure + code-simplifier, .mjs fit) re-run, both productive, 0 false all-clears; +1 NEW RR-TD (Section 7 item 4, the strict-`>` mtime gate / W05 stale-SVG, missed by 06-22); 0 defects; W04 re-confirmed FP
 
 ## 2026-06-22 hunt (TELE, Item #367 defect-path dogfood)
@@ -120,7 +122,11 @@ under the worth-the-cost rule (#484) — none earns a standalone ticket.
 
 3. **Entry-point guard runs `realpathSync(argv[1])` unguarded at module scope (line 321)** (was static finding 5, unbucketed). `process.argv[1] && realpathSync(process.argv[1]) === realpathSync(__filename)` throws ENOENT if `argv[1]` is truthy but names a non-existent path (preload via `--import`, embedders, argv-rewriting wrappers), crashing the importer. The sibling `postprocessSvg.mjs` fixed the same exposure in [#555](https://github.com/wainwmr/spem-player/issues/555) by extracting an exported `isMainModule(argv1, importMetaUrl)` (ENOENT caught as not-main, other errors rethrown); reuse it here rather than duplicating the pattern. **BT-v2:** RR-only — real, not broken in normal use (`node buildScores.mjs` and vitest imports both have an existing `argv[1]`, so the throw is unreachable on every real invocation); Q7 maintainability + Q6 simplify (reuse the existing helper, remove the duplicated fragile guard). **Borderline ticketable** — coherent unit with #555's `isMainModule` — surfaced to the coherent-unit gate; my verdict is RR-only ride-along (unreachable harm, ~3-line fix), not a standalone ticket.
 
-4. **`needsRebuild` strict-`>` mtime gate can silently skip a rebuild on equal mtimes (line 220; dependency at line 201)** (silent-failure-hunter, 2026-06-24). `needsRebuild` returns `maxLyMtime > svgMtime || POSTPROCESS_SVG_MTIME > svgMtime`; on an *equal* mtime it returns false, so `buildScore` logs "SVG is up to date" and skips -- a genuinely changed source then ships a stale SVG with a green exit. Reachable only when a `.ly`'s mtime equals the SVG's: on coarse filesystems (FAT/exFAT, 2s granularity -- USB checkouts, some CI/container mounts) or a `.ly` edited inside the LilyPond-render -> postprocess-in-place-rewrite window. **BT-v2:** RR-only -- real, not broken on a normal-use filesystem (NTFS/ext4/APFS are fine-grained, so edit-then-build always has the `.ly` newer than the prior SVG); the project's own **W05** anti-pattern (strict mtime as a cache gate) names exactly this class, and `buildScores.integration.test.ts` uses explicit `+2000ms` offsets to dodge it. Q7 maintainability (build-tooling-weighted per #630). Fix: change `>` to `>=` (force rebuild on tie, matching the file's over-approximation philosophy and TD-4's force-rebuild-on-doubt direction), or document the strict-`>` as a deliberate W05 acceptance. **Borderline ticketable** -- a one-char fix that closes a W05 stale-SVG gap -- but latent (coarse-FS only), so RR-only ride-along by default.
+4. **`needsRebuild` strict-`>` mtime gate can silently skip a rebuild on equal mtimes (line 220; dependency at line 201)** (silent-failure-hunter, 2026-06-24). `needsRebuild` returns `maxLyMtime > svgMtime || POSTPROCESS_SVG_MTIME > svgMtime`; on an *equal* mtime it returns false, so `buildScore` logs "SVG is up to date" and skips -- a genuinely changed source then ships a stale SVG with a green exit. Reachable only when a `.ly`'s mtime equals the SVG's: on coarse filesystems (FAT/exFAT, 2s granularity -- USB checkouts, some CI/container mounts) or a `.ly` edited inside the LilyPond-render -> postprocess-in-place-rewrite window. **BT-v2:** RR-only -- real, not broken on a normal-use filesystem (NTFS/ext4/APFS are fine-grained, so edit-then-build always has the `.ly` newer than the prior SVG); the project's own **W05** anti-pattern (strict mtime as a cache gate) names exactly this class, and `buildScores.integration.test.ts` uses explicit `+2000ms` offsets to dodge it. Q7 maintainability (build-tooling-weighted per #630). Fix: change `>` to `>=` (force rebuild on tie, matching the file's over-approximation philosophy and TD-4's force-rebuild-on-doubt direction), or document the strict-`>` as a deliberate W05 acceptance. **Borderline ticketable** -- a one-char fix that closes a W05 stale-SVG gap -- but latent (coarse-FS only), so RR-only ride-along by default. **Fold-in route (2026-07-04):** Ticket [#760](https://github.com/wainwmr/spem-player/issues/760) restructures `needsRebuild`; its spec names this `>=` fix as a ride-along.
+
+5. **Postprocess-only change forces a full LilyPond re-render.** Ticket [#760](https://github.com/wainwmr/spem-player/issues/760). `postprocessSvg` overwrites the raw render in place (`postprocessSvg.mjs:261`), so a changed postprocessor can only re-apply by re-rendering: any `postprocessSvg.mjs` edit invalidates all 16 SVGs via `POSTPROCESS_SVG_MTIME` (`buildScores.mjs:220`) and re-runs lilypond 16 times (tens of minutes serial) where re-postprocessing kept raw SVGs takes seconds. The edge is correct; the granularity is the waste. Fix: render to a kept gitignored raw location, split `needsRebuild` into render-stale vs postprocess-stale. Performance -- Q5. Ticketable-TD. spem-performance repass, 2026-07-04.
+
+6. **Independent renders serialised on a multi-core runner.** Ticket [#760](https://github.com/wainwmr/spem-player/issues/760). Blocking `execFileSync` per score in serial loops (`buildScores.mjs:255`, `:288`/`:309`) idles 3 of 4 vCPUs on the routine full-rebuild path (a `spem.ly` edit invalidates both notations, 16 renders); a ~3-way pool cuts wall time roughly 2.5-3x. Fix: promisified execFile pool, buffered per-file output, fail-fast abort. Performance -- Q5. Ticketable-TD. spem-performance repass, 2026-07-04.
 
 ## 8. Investigations
 

@@ -89,6 +89,8 @@ None identified.
 
 2. `packages/scores/src/OUP/{early,modern}/layout.ly` — Both OUP layouts use `\pointAndClickOff`, whereas the post-processing pipeline (`postprocessSvg.mjs` step 1) parses point-and-click anchor `href`s to assign `data-part`. An OUP build would therefore produce SVGs with no anchors and no part attribution. RR-only: a real Q7 footgun, dormant (OUP present-but-unused, unreachable in normal use). A second OUP-build hazard alongside item 1; revisit them together if/when OUP builds are wired up.
 
+3. `packages/scores/build/postprocessSvg.mjs:183-184` — `parseVariables` re-reads and re-scans `spem.ly` (4,335 lines) and `spem words.ly` (2,730 lines) on every call: 16 identical-argument calls per full build. RR-only: real repeated work, trivially memoisable (module-level cache keyed on path), but a few hundred milliseconds against multi-minute renders — below the ticket bar (Q5 fails perceptibility alone). Natural ride-along for Ticket [#760](https://github.com/wainwmr/spem-player/issues/760)'s pipeline split. spem-performance repass, 2026-07-04.
+
 ## 7. Investigations
 
 Item [#1056](https://github.com/wainwright1000/spem-tools/issues/1056) — Investigate inconsistent `\shiftFirstNote` across Hugh Keyte modern choir scores (only Choir I A applies it). Filed 2026-06-23 (bug-hunt lilypond). Needs rendered-SVG / intent evidence to settle whether the 7 non-shifted modern choirs are defective (propagate the shift — a Bug) or Choir I A is a cosmetic outlier (remove it — tech debt / FP).
