@@ -22,7 +22,7 @@ Configuration lives in three layers: a static JSON manifest (`packages/pwa/publi
 
 - **Type safety** — `State`, `RecordingIndex`, `PartType`, and other domain types.
 - **Bar/time conversion** — `getBarFromTime()` and `getTimeFromBar()` linearly interpolate between the `barno` / `bartime` anchor points per recording. These are the bridge between the audio playback position and the global bar state.
-- **Colour resolution** — `colors()` reads CSS custom properties from `document.body` at runtime (dark/light theme, choir hues). Falls back to a hard-coded default when the stylesheet is absent (unit tests, early load).
+- **Colour resolution** — `colors()` reads CSS custom properties from `document.body` at runtime (dark/light theme, choir hues). The result is memoised in `loadedColors` and returned as a frozen `Readonly<Colors>` so callers cannot mutate the shared cache. A `reload` parameter bypasses the cache. When the stylesheet is absent (unit tests, early load) it falls back to a hard-coded default; the fallback builds a fresh choir array on every call so caller mutation cannot corrupt later views.
 - **Validation** — `common.ts` throws at module load if `config.recording.length !== 2` (RecordingIndex assumes two recordings) or if `bartime[v].length !== barno[v].length` (interval lookup would corrupt).
 
 Consumers:
@@ -34,7 +34,7 @@ Consumers:
 
 ## Known fragility
 
-- **Manual sync: `choirHues` vs CSS** — `config.choirHues` and the `--color-c1`..`--color-c8` custom properties in `packages/pwa/src/scss/style.scss` must be kept in sync by hand. `colors()` TODO notes that the CSS branch still reads from the stylesheet, not from config.
+- **Manual sync: `choirHues` vs CSS** — `config.choirHues` provides the per-hue fallback in `colors()`'s live CSS branch, and the count drives the `--color-c1`..`--color-c8` loop. The SCSS values and `config.choirHues` must still be kept in sync by hand; the CSS branch reads the stylesheet first and only falls back to `config.choirHues[i]` when a property is blank or non-numeric.
 - **Hard-coded `RecordingIndex = 0 | 1`** — `toRecordingIndex()` and the `RecordingIndex` type assume exactly two recordings. Adding a third requires touching the type, the clamp logic, and the validation throw in `common.ts`.
 - **Bar/time boundary clamping** — both `getBarFromTime()` and `getTimeFromBar()` clamp out-of-range inputs to the first/last anchor point. This can cause audio sync drift at the end of the piece. See [#104](https://github.com/wainwmr/spem-player/issues/104) and [#176](https://github.com/wainwmr/spem-player/issues/176).
 - **Non-finite time handling** — `HTMLMediaElement.currentTime` can be `NaN` before metadata loads. `getBarFromTime()` guards against this, but the wider semantic question (clamp vs throw vs log) is open. See [#368](https://github.com/wainwmr/spem-player/issues/368).

@@ -18,7 +18,7 @@ For state management, event flow, keyboard input, and URL parameter handling, se
 
 The canvas consumes data produced by `lily.ts`:
 
-- **`notesByQuant`** — a `Map<number, NoteEntry[]>` keyed by musical position in hemidemisemiquavers (`sfths`, 1/64th notes). `notesByQuant.get(quant)` returns all notes and rests at that position, tagged with choir and part indices.
+- **`notesByQuant`** — a `Map<number, NoteEntry[]>` keyed by fractional bar position (quantised to hemidemisemiquaver resolution; `pos = sfths / 128`). `notesByQuant.get(quant)` returns all notes and rests at that position, tagged with choir and part indices.
 - **`ranges`** — a `Map<string, Range[]>` keyed by `"choir-part"` strings. `ranges.get("${c}-${p}")` returns the singing sections for that choir and part, each with `{ from, to }` bar boundaries.
 - **`barCount`** — total number of bars derived from the parsed music.
 - **`frLocations`** — false-relation locations identified by `detectFalseRelations()`.

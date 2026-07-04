@@ -26,7 +26,7 @@ The grammar is defined in `packages/pwa/src/ohmjs/ly-grammar.ohm`. `npm run buil
 output of a run, and populates the module-level `scores` map. The
 returned struct contains:
 
-- **`notesByQuant`** — a `Map<number, NoteEntry[]>` keyed by musical position in hemidemisemiquavers (1/64th notes, or `sfths`). `notesByQuant.get(pos)` returns all notes that start at that position, across all choirs and parts. Used by the canvas for false-relation detection.
+- **`notesByQuant`** — a `Map<number, NoteEntry[]>` keyed by fractional bar position (quantised to hemidemisemiquaver resolution; `pos = sfths / 128`). `notesByQuant.get(pos)` returns all notes that start at that position, across all choirs and parts. Used by the canvas for false-relation detection.
 - **`ranges`** — a `Map<string, Range[]>` keyed by `"choir-part"` strings (for example `"0-0"`). `ranges.get("${c}-${p}")` returns an array of `{ from, to }` objects describing contiguous singing sections for that choir and part. Used by the canvas to draw coloured rectangles.
 - **`barCount`** — the total bar count derived from the parsed music. Also assigned to the module-level `barCount` export for `MusicControls.ts` backward compatibility (HACK).
 - **`frLocations`** — the false-relation locations identified by `detectFalseRelations()`.
