@@ -218,7 +218,7 @@ and pushes. This method does not commit the handover itself.
    2. If a plan was written or significantly revised this session,
       update the memory file that tracks it.
 
-   3. Confirm to the user: "Memory updated: `<filename>` — `<one line>`."
+   3. Confirm to the user: "Memory updated: `<filename>` (`<one line>`)."
 
 8. If this is emergency mode, go back and do the steps you omitted (2 and 6;
    and step 1 if in the Spem project).
