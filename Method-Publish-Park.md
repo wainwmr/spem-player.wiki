@@ -68,8 +68,9 @@ re-run it.
   mislabel).
 - Arm the autonomous sweep so this parked branch is picked up when Review
   drains: `touch ~/.tele-sweep-on` (local, no lock; idempotent). Any agent's
-  park arms the switch; TELE actions it when up, and `sweep_parked_helper.py`
-  removes the switch itself once the park fully drains.
+  park arms the switch; TELE actions it when up, and `scripts/sweep_switch.py`
+  removes the switch once the park fully drains (invoked from `publish-merge` step 10 and
+  from the autonomous sweep).
 
 The `parked` label and the Workbench item are item-scoped — no lock. Checkpoint
 the completed step (re-init entry — 7b is this method's first step):
