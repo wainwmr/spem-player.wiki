@@ -3,6 +3,7 @@
 - **Area(s):** Build/Deploy
 - **Related files:** `.github/workflows/*.yml`, `netlify.toml`, `packages/scores/build/*`
 - **Verified against:** origin/main@72010503a0d1b302218feea0a81d2ade323469d1 (2026-07-04)
+
 This page documents the build pipeline, continuous integration, and deployment infrastructure. It is the canonical reference for any ticket touching `.github/workflows/`, `netlify.toml`, or the two-stage build process.
 
 For development tooling (Vite, ESLint, TypeScript, test configuration), see [Architecture-Tooling](Architecture-Tooling). For score generation and SVG rendering details, see [Architecture-Scores](Architecture-Scores).

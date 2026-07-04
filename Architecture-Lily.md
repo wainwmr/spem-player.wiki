@@ -3,6 +3,7 @@
 - **Area(s):** Lily, Ohm
 - **Related files:** `packages/pwa/src/ts/lily.ts`, `packages/pwa/src/ts/music-classes.ts`, `packages/pwa/src/ohmjs/ly-grammar.ohm`
 - **Verified against:** origin/main@72010503a0d1b302218feea0a81d2ade323469d1 (2026-07-04)
+
 This page documents how the Spem Player parses LilyPond source **at runtime**, and the Ohm grammar that drives it. It is the canonical reference for any ticket touching `packages/pwa/src/ts/lily.ts`, `packages/pwa/src/ohmjs/ly-grammar.ohm`, or the parsed score data structures (`notesByQuant`, `ranges`).
 
 For how the LilyPond source is **built** into SVG scores, and how those SVGs are **rendered**, see [Architecture-Scores](Architecture-Scores). For dev tooling that compiles the grammar bundle (`npm run build:ohm`), see [Architecture-Build](Architecture-Build).

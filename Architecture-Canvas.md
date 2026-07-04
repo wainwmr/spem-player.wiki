@@ -3,6 +3,7 @@
 - **Area(s):** Canvas
 - **Related files:** `MusicCanvas.ts`, `MusicCanvasWatcher.ts`, `MusicElement.ts`, `packages/pwa/index.ts`
 - **Verified against:** origin/main@72010503a0d1b302218feea0a81d2ade323469d1 (2026-07-04)
+
 This page documents the `music-canvas` custom element and the Canvas 2D overview it renders. It is the canonical reference for any ticket touching `MusicCanvas.ts`, canvas rendering, colour theming, or the visual overview of all 40 parts.
 
 ## Overview

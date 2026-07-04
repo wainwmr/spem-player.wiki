@@ -3,6 +3,7 @@
 - **Area(s):** Tooling
 - **Related files:** `packages/monitor/*.mjs`, `.github/workflows/monitor-*.yml`, `.github/monitor-series.json`
 - **Verified against:** origin/main@72010503a0d1b302218feea0a81d2ade323469d1 (2026-07-04)
+
 This page documents the build-resource monitor under `packages/monitor/`. The monitor tracks Netlify and GitHub Actions monthly build-minute usage, posts a daily burndown chart to Telegram, and opens a critical issue when usage is on track to exhaust the quota. It also exposes a reusable GitHub Actions -> Telegram + issue alert pattern that any workflow can adopt without adding secrets or local polling infrastructure.
 
 For operational runbook details (local commands, environment variables, troubleshooting), see [`doc/MONITOR.md`](doc/MONITOR.md). For the repository's broader build and deploy pipeline, see [Architecture-Build](Architecture-Build).
