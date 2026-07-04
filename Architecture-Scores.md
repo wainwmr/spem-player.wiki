@@ -2,8 +2,7 @@
 
 - **Area(s):** Lily, Score
 - **Related files:** `packages/scores/src/**/*.ly`, `MusicScore.ts`, `MusicElement.ts`, `packages/pwa/index.ts`, `packages/pwa/src/scores/Hugh Keyte/**/*.svg`
-- **Verified against:** origin/main@92fc621b233a4fd6535d13524becbc31a19f5cb9 (2026-06-21)
-
+- **Verified against:** origin/main@72010503a0d1b302218feea0a81d2ade323469d1 (2026-07-04)
 This page documents how the Spem Player generates, loads, and renders musical scores — the LilyPond-to-SVG build, the SVG file structure, and `MusicScore.ts` rendering. It is the canonical reference for any ticket touching `MusicScore.ts`, the SVG scores, or the score-generation pipeline.
 
 For runtime LilyPond **parsing** (`lily.ts`) and the Ohm grammar, see [Architecture-Lily](Architecture-Lily). For state management, event flow, keyboard input, and URL parameter handling, see [Architecture-Controls](Architecture-Controls).
@@ -18,14 +17,7 @@ The scores start as LilyPond source files in `packages/scores/src/Hugh Keyte/` (
 
 SVGs are written to `packages/pwa/src/scores/Hugh Keyte/{early,modern}/`.
 
-**Two-run requirement:** `npm run build:scores` defaults to `--notation modern`. To regenerate all 16 active Hugh Keyte SVGs, two runs are required:
-
-```console
-npm run build:scores -- --notation modern
-npm run build:scores -- --notation early
-```
-
-Omitting either run leaves the other notation variant stale. A single `--choir` flag can target one choir if needed.
+`npm run build:scores` now builds **both** notations by default (`--notation` defaults to all). A single run regenerates all 16 active Hugh Keyte SVGs (8 modern + 8 early). Use `--notation modern` or `--notation early` to build only one variant, or `--choir "I A"` to target a single choir.
 
 **Post-processing pipeline** (`packages/scores/build/postprocessSvg.mjs`):
 
@@ -80,13 +72,13 @@ No custom SVG options are passed. LilyPond uses its default SVG backend, which p
 
 ### Build context
 
-The LilyPond-to-SVG generation above runs as the **LilyPond stage** of the project's two-stage build, and the 16 SVGs under `packages/pwa/src/scores/` are committed to git (reversing #318, which had made them generated-on-demand artifacts). See [Architecture-Build](Architecture-Build) for the two-stage build, CI, and deploy workflow.
+The LilyPond-to-SVG generation above runs as the **LilyPond stage** of the project's two-stage build, and the 16 SVGs under `packages/pwa/src/scores/` are committed to git (reversing #318, which had made them generated-on-demand artifacts). `buildScores.mjs` now skips files whose SVG is newer than the relevant `.ly` inputs and the post-processor script (`needsRebuild`). See [Architecture-Build](Architecture-Build) for the two-stage build, CI, and deploy workflow.
 
 ## SVG Structure
 
 ### File inventory
 
-Active SVGs (Hugh Keyte, modern notation):
+Active SVGs (Hugh Keyte, one notation at a time):
 
 ```text
 packages/pwa/src/scores/Hugh Keyte/modern/
@@ -100,7 +92,7 @@ packages/pwa/src/scores/Hugh Keyte/modern/
   Choir IV B.svg
 ```
 
-Only 8 SVG files exist for the 40-voice piece. Each SVG contains 5 staves (Soprano, Alto, Tenor, Baritone, Bass) for one half-choir group. The "A" and "B" designations correspond to the ALC recording's choir naming convention.
+Eight SVG files are loaded at runtime per notation (modern or early), for 16 total. Each SVG contains 5 staves (Soprano, Alto, Tenor, Baritone, Bass) for one half-choir group. The "A" and "B" designations correspond to the ALC recording's choir naming convention.
 
 ### DOM analysis
 
@@ -185,7 +177,12 @@ This maps to the Y-coordinate clusters: Soprano is highest (smallest y), Bass is
 
 **Key observation:** The entire SVG is replaced on every choir change. Any DOM modifications (e.g., injected IDs, applied styles) are lost after `setChoir()`.
 
-**Race condition (guarded since [#391](https://github.com/wainwmr/spem-player/issues/391)):** `setChoir()` and `setScoreType()` are `async` but the browser does not await `attributeChangedCallback`, so rapid `setAttribute("choir", ...)` calls enqueue multiple concurrent `setChoir()` invocations, each awaiting `import()` independently. `#loadScore()` now guards against a slower earlier load winning: it captures `const generation = ++this.#loadGeneration` on entry and skips all DOM manipulation (and the `music-score-loaded` event) once the import resolves if `generation !== this.#loadGeneration` — so a stale load can no longer overwrite a newer one.
+**Race condition (guarded since [#391](https://github.com/wainwmr/spem-player/issues/391)):** `setChoir()` and `setScoreType()` are `async` but the browser does not await `attributeChangedCallback`, so rapid `setAttribute("choir", ...)` calls enqueue multiple concurrent `setChoir()` invocations, each awaiting `import()` independently. `#loadScore()` now guards against a slower earlier load winning: it captures `const generation = ++this.#loadGeneration` on entry and skips all DOM manipulation (and the `music-score-loaded` / `music-score-ready` events) once the import resolves if `generation !== this.#loadGeneration` — so a stale load can no longer overwrite a newer one.
+
+`#loadScore()` emits two lifecycle events:
+
+- `music-score-loaded` — fired as soon as the SVG string has been imported and injected.
+- `music-score-ready` — fired inside a `requestAnimationFrame` after `scrollSmooth()` has applied the final post-paint layout. Tests that read highlight position or scroll offset must await this event.
 
 ### Bar detection (getBars)
 
@@ -229,14 +226,15 @@ let overlayWidth = headerWidthSvg * scale; // headerWidthSvg = 8
 
 ### Highlight system
 
-Two SVG `<rect>` elements are created in `connectedCallback()`:
+Three SVG highlight elements are created in `connectedCallback()`:
 
 - `#hPos` (`highlightPosition`): a thin vertical line showing the current playback position within a bar. Width is `indicatorWidth = svgWidth / 600` (was hardcoded `7` before PR [#335](https://github.com/wainwmr/spem-player/pull/335)). Colour: `colors().scoreHighlight`.
 - `#hBar` (`highlightBar`): a wider rectangle showing the current bar. Colour: `colors().scoreHighlight`.
+- `#hPart` (`highlightPart`): a tinted rectangle behind the staff of the currently selected part. Its Y/height are computed in `#updatePartHighlight()` by clustering staff `<line>` elements by transform Y and selecting the cluster matching `voicePart`. It is paired with a dynamically inserted `<style id="part-dim-style">` that dims elements with a different `data-part` attribute.
 
 Since PR [#342](https://github.com/wainwmr/spem-player/pull/342) (ticket [#298](https://github.com/wainwmr/spem-player/issues/298)), `highlightPosition` references an SVG `<mask>` `#hPosMask` constructed in `connectedCallback`. The mask is a white `<rect>` cut-out matching `indicatorWidth` with a black dashed `<line>` running down its centre. Effect: the playhead has a dashed centre line cut through it so the underlying note stays visible. Why: prior implementation hid the note under the playhead during playback.
 
-The mask rect width is kept in lock-step with `highlightPosition.width` — both driven by `indicatorWidth`. The clef overlay clone (used during horizontal scroll) strips `#hPosMask` to avoid duplicate ids in the DOM.
+The mask rect width is kept in lock-step with `highlightPosition.width` — both driven by `indicatorWidth`. The clef overlay clone (used during horizontal scroll) strips `#hPosMask` (and `#hPart` / `#part-dim-style`) to avoid duplicate ids in the DOM.
 
 Both are prepended to the SVG in `#loadScore()`:
 
