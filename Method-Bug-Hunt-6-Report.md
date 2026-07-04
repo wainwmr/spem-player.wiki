@@ -74,12 +74,18 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-6-report --step "1 
 2. Header block (required fields):
 
    ```text
-   Generated: <YYYY-MM-DD HH:MM> UTC
-   Updated: <YYYY-MM-DD HH:MM> UTC
-   Commit: <short hash>
-   Scope: <target file path>
-   Target file hash: <sha256 of target file>
+   - **Generated:** <YYYY-MM-DD HH:MM UTC>
+   - **Updated:** <YYYY-MM-DD HH:MM UTC>
+   - **Commit:** <short hash>
+   - **Scope:** <target file path>
+   - **Target file hash:** <sha256 of target file>
    ```
+
+   The bold-bullet form is load-bearing: `validate_refactor_report.py` keys on
+   `- **Generated:**` / `- **Commit:**` exactly. Two further validator rules the
+   section list does not state: the Markers section must contain list items
+   (bullet the "none found" statement), and the Call frequency section must name
+   call sites or entry points (a word like "invoked", "imported", "call").
 
    Set both `Generated` and `Updated` to the current timestamp (`YYYY-MM-DD HH:MM UTC`)
    on every bug hunt run. On non-bug-hunt edits (post-work updates, re-specs),
@@ -131,10 +137,10 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-6-report --step "1 
 2. Header block:
 
    ```text
-   Generated: <YYYY-MM-DD HH:MM> UTC
-   Updated: <YYYY-MM-DD HH:MM> UTC
-   Commit: <short hash>
-   Scope: <list of files covered>
+   - **Generated:** <YYYY-MM-DD HH:MM UTC>
+   - **Updated:** <YYYY-MM-DD HH:MM UTC>
+   - **Commit:** <short hash>
+   - **Scope:** <list of files covered>
    ```
 
    Set both `Generated` and `Updated` to the current timestamp on every bug hunt
