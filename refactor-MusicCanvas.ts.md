@@ -323,6 +323,22 @@ the rest are RR-only ride-alongs. Each carries lens / #484 qualifier / evidence 
     invariant, so it can be a single `const transparency = 1` above the branches (4 assignments → 1).
     Tool: code-simplifier + code read.
 
+### 2026-07-04 performance-reviewer trial (VERA)
+
+One confirmed Q5 finding from the reference-set run of the Performance reviewer candidate (Item [#1060](https://github.com/wainwright1000/spem-tools/issues/1060) step 4; lens `tests-local/reviewers/performance.md`); verified against source and filed as [#754](https://github.com/wainwmr/spem-player/issues/754) (tech debt, Area Canvas).
+
+1. **Redundant full-scene `draw()` on every touchmove (Q5 — filed).**
+    `#touchMoved` (779-788) fires `music-canvas-touchmove` then calls `this.draw()`, but by
+    design commits no position change (the 781-785 comment; per-touchmove commits removed in
+    #317/#326, `#touchStarted` is the commit point, and index.ts has no touchmove listener), so
+    the draw's output is identical to the previous frame (shimmer alpha is the throttled ~10 fps
+    shimmer loop's job, item 1 / #649). Each call runs the full pipeline (`#updatePulses`, the
+    4000x1000 clear, `#drawVoiceParts` over all 40 rows, a radial gradient per hotspot) at
+    touch-sample rate (60-120 Hz) on the mobile-only drag path, and doubles the render rate
+    during playback — the class the `setBar` guard (183-190, #554) exists to avoid. Fix: delete
+    the call. **Filed:** [#754](https://github.com/wainwmr/spem-player/issues/754).
+    (performance reviewer, verified by VERA.)
+
 ## Investigations
 
 **BT-v2 reclassification 2026-06-17.** All seven investigations are **resolved** —

@@ -16,6 +16,7 @@
 - Audited: 2026-06-24 (byte-identical reviewers-only fast-path, TELE — 5/5 reviewers, 0 false all-clears, 0 reachable defects; +9 RR-TD items 14-22; item 13 added 2026-06-23 from the score.test.ts hunt)
 - BT-v2 reclassified: 2026-06-17
 - bh3 perf-lens pass: 2026-06-19 (CLAUDE) — surfaced one Q5 biggie candidate (per-frame scroll reflow, item 12, pending a design call/trace); 0 new tickets
+- performance-reviewer trial pass: 2026-07-04 (VERA) — 2 confirmed Q5 findings (items 23-24), filed together as [#753](https://github.com/wainwmr/spem-player/issues/753)
 
 ## File-level summary
 
@@ -517,6 +518,22 @@ The trailing clause "numbered bar N's label sits at `bars[N]`" reads as a reusab
 **Location:** `wiki/Architecture-Scores.md` lines 250-251 (source `tests-local/architecture-scores.md`).
 
 The architecture page states the highlight opacity is "0.1" in both the playing/fractional and paused/integer branches; the code uses `fillOpacity = "0.05"` (lines 370, 376, 459) and has since [#96](https://github.com/wainwmr/spem-player/issues/96) (commit `85b89cb`, "reduce opacity to 0.05"). The page reads "Verified against 06-21" yet carries the pre-#96 value. **Architecture update needed:** correct "opacity 0.1" → "opacity 0.05" on both lines in the `tests-local/architecture-scores.md` source, then `update_wiki`. Documented here (not breadcrumbed) pending a `sub-update-architecture` pass. Q7 maintainability (doc). (own read, 2026-06-24.)
+
+### Performance-reviewer trial pass (2026-07-04 — VERA)
+
+Reference-set run of the Performance reviewer candidate (Item [#1060](https://github.com/wainwright1000/spem-tools/issues/1060) step 4; lens `tests-local/reviewers/performance.md`). Two confirmed Q5 findings, both verified against source and filed together as [#753](https://github.com/wainwmr/spem-player/issues/753) (tech debt, Area Score) — the same forced-reflow class as item 12's ticket, one cache-and-defer fix.
+
+### 23. `#handleMouseMove` reads `clefOverlay.getBoundingClientRect()` per mousemove
+
+**Location:** line 190 (handler registered at 144).
+
+The read fetches a boundary that changes only on resize or score load. During playback `scrollSmooth()` dirties layout every frame (the `scrollLeft` write at 396; SVG attribute writes at 405-408 and 423-427), so each interleaved read forces a synchronous reflow of the score SVG at mouse-event rate (60-125/s) whenever the cursor moves over the score while playing. Fix: cache `overlayRect.right`, refreshed in the existing item-12 ResizeObserver (84-92) and on overlay creation. Q5 Performance (the item-12 class, benchmarked there at ~0.37 ms/frame forced reflow). **Filed:** [#753](https://github.com/wainwmr/spem-player/issues/753). (performance reviewer, verified by VERA.)
+
+### 24. `#createClefOverlay` reads `svg.clientWidth` before the deferral rAF
+
+**Location:** line 549 (called from `#loadScore` at 311).
+
+`#loadScore` replaces the subtree via `innerHTML` (280, leaving layout dirty) and defers its layout reads into a rAF (334) precisely to avoid a synchronous reflow of the freshly inserted SVG (the [#92](https://github.com/wainwmr/spem-player/issues/92) comment at 320-324) — but `#createClefOverlay` runs before that rAF and its `clientWidth` read at 549 forces the full layout anyway, on every score load (choir change, KeyM score toggle). Nothing between 280 and 549 flushes layout (verified: querySelector/getAttribute/prepend/style writes only). Fix: compute the overlay width inside the existing rAF, or derive it from the cached `#scoreWidth`. Q5 Performance. **Filed:** [#753](https://github.com/wainwmr/spem-player/issues/753). (performance reviewer, verified by VERA.)
 
 ## Investigations
 

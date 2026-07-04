@@ -29,6 +29,7 @@
 - BT-v2 reclassified: 2026-06-17
 - bh fast-path re-confirm: 2026-06-24 (TELE) — byte-identical to 06-22 (target hash unchanged); 2 reviewers (type-design + silent-failure) re-run, both productive, 0 false all-clears, no #359 stall; both blind-rediscovered the documented items -> 0 new findings, 0 defects; #1043 verified still open; item 17 sharpened (fail-loud-assert suggestion)
 - bh3 perf-lens pass: 2026-06-19 (CLAUDE) — surfaced one Q5 biggie candidate (build-time precompute, item 20, pending a design call); 0 new tickets
+- performance-reviewer trial pass: 2026-07-04 (VERA) — re-surfaced item 20 with measurements (667 ms cold parse; ~30-40 KB gzip of the entry bundle); no new findings
 - bh3 widened-hunt pass: 2026-06-22 (VERA, dogfood) — design lens + 5 toolkit reviewers (has-vera); +7 RR-TD (items 21-27), +2 Investigations (#1043 noteToPitchClass orphaned, #1044 parse-operation result-type vs #644); corrected items 6/7 (reached-but-inert) and 13 (branch mis-described); 0 defects, 0 new tickets (item 20 already #693)
 
 ## 1. File-level summary
@@ -269,6 +270,8 @@ A parse failure throws inside `processLilypond()`; the rejection is unhandled, `
 `processLilypond()` parses `spem.ly` with Ohm at runtime (~500-700 ms, blocking, in `MusicCanvas.#init()` at cold load). The module-level cache (#376) only spares repeats within a process — every fresh page load re-parses. But the input is **static** and the output **invariant** (the cache comment at `lily.ts:283` says so): `spem.ly` is the fixed score, so the runtime parse re-derives a build-time constant on every cold load.
 
 Precomputing at build (parse `spem.ly` -> ship `lilyData.json` -> import/fetch it) would remove the ~500-700 ms from cold load and could drop the Ohm runtime + grammar bundle from production. **Q5 Performance** (load time + bundle size); the static-input / invariant-output framing makes the waste deterministic, not speculative — the same class as the #649 idle-redraw win, but at load time.
+
+**Evidence strengthened (2026-07-04, performance-reviewer trial, VERA):** measured rather than inferred from the in-file comment — cold parse 667 ms, two cold calls 1153 ms (`npx vitest run src/test/lily.test.ts --reporter=verbose`). The same root cause also costs first-load bytes: the entry chunk statically includes ohm-js (95.7 KB raw / 24.6 KB gzip), the grammar recipe (11.8 KB raw), and the raw `spem.ly` text (67.7 KB raw / 15.6 KB gzip) — order 30-40 KB of the 61 KB gzip entry bundle — all solely to derive build-time-constant data (verified in `dist/assets/index-*.js`: `makeRecipe` and the literal score text are present; the only dynamic import in `src/ts` is the SVG score in MusicScore.ts). One build-time-precompute change removes both the ~600 ms cold parse and the parser-plus-text bundle weight.
 
 Not filed: it is an architectural change (build step, data format, runtime load path, the `barCount` / `Config` plumbing, and it touches `buildScores.mjs`) that warrants a design call, and the cold-load UX impact is unmeasured (needs a Playwright / DevTools trace on the deployed app). Surfaced as a biggie candidate 2026-06-19 (CLAUDE).
 
