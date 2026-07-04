@@ -27,8 +27,10 @@ branch's **PR(s)**, and its **hold labels** — applied in this precedence:
    branch has commits dated after the merge (unreviewed work → **anomaly**).
 5. **PR closed without merge, every commit already in `origin/main` → safe to
    delete.**
-6. **Parked in Workbench (open ticket, cancelled PR) → parked**, left for the
+6. **Parked in Workbench (open ticket, no open PR) → parked**, left for the
    drain in step 7.
+   This covers branches parked by `publish-park` (no PR) and branches parked
+   after a cancelled PR; both are signalled by a matching Workbench item.
 7. **No PR, owner-prefixed, ticket open → anomaly** (orphan branch).
 8. **Branch does not match the owner prefix → skip** (someone else's branch).
 
@@ -77,6 +79,13 @@ Branches listed in `KNOWN_ORPHANS` in `scripts/branch_tidy_helper.py` are silent
 skipped — they appear in the "Skipped" section rather than "Anomalies" and
 require no action. Currently: `andrew/birthday-rickroll`.
 
+A branch whose number matches a Workbench item but not a board ticket will be
+reported as an orphan anomaly, because branch-tidy cross-references only board
+tickets. Verify such branches manually before deleting.
+
+Fork branches are discovered for categorisation only when `--include-fork` is
+passed; without it they are invisible to branch-tidy.
+
 ## Steps
 
 This method is **T18-gated** (end-of-step checkpoints). At the **end of every
@@ -124,7 +133,7 @@ push a tweak to your branch during review — if you then rebase or force-push
 without knowing, you will overwrite his work.
 
 ```bash
-git branch -r | grep "origin/andrew/" | while read b; do
+git branch -r --list "origin/andrew/*" | while read b; do
   authors=$(git log origin/main..$b --format="%an" | sort -u)
   echo "$b: $authors"
 done
