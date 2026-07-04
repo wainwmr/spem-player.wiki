@@ -27,6 +27,17 @@ bug-hunt next
 
 If every entry has a non-empty `status`, tell the user and stop.
 
+**Repass entries.** An entry carrying a `repass` field is a **bounded
+re-pass**, not a full hunt (the reviewer-adoption backfill
+mechanism, Item #1060). Run only what the field names — `reviewers-only: spem-performance`
+means: run the named reviewer(s) at per-file high-risk framing per
+`method-bug-hunt-3-analyse.md` step 9, against the existing refactor report as
+the baseline (the 2026-06-24 reviewers-only fast-path precedent). Verify and
+classify findings as normal, fold them into the existing report with the
+standard evidence stamp, and tidy as normal — `op.py bughunt done` clears the
+field. Rerank surfaces a pending repass at top priority with a `REPASS due
+(...)` reason, so `next` picks it up automatically.
+
 ## Flow
 
 ```text
