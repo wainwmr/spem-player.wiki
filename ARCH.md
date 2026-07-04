@@ -2220,7 +2220,8 @@ hunt, so bughunt's claim machinery is deliberately omitted).
 `bughunt_list`'s file lock and atomic writes: `sync` scans the two method dirs
 and reconciles the entry set (bootstraps a missing list); `done <target>`
 records a completed pass (syncs first, so a brand-new method upserts; accepts a
-basename or bare name); `stale [--limit N] [--json]` lists methods
+basename or bare name); `next` prints just the stalest target (the
+`scrutinise next` resolver); `stale [--limit N] [--json]` lists methods
 never-scrutinised first, then oldest, the read surface for the coordinator
 dashboard's code-needing-scrutiny panel (Item #8). `method-scrutinise.md`
 step 9 records the pass at tidy time, mirroring bug-hunt tidy's `bughunt done`.

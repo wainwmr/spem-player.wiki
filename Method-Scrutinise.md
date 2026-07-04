@@ -10,11 +10,16 @@ tracked as Item #428). Fix immediate issues; file the rest.
 
 ```text
 scrutinise <target>
+scrutinise next
 ```
 
 `<target>` is a method file (`tests-local/method-*.md`,
 `~/.local/bin/method-*.md`) or a script (`scripts/*.py`,
 `~/.local/bin/*.py`).
+
+`scrutinise next` resolves `<target>` to the stalest method file, via
+`python scripts/op.py scrutinise next` (never-scrutinised first, then
+oldest), then proceeds as if that target had been named.
 
 The target is a steer, not a scope limit. After cluster discovery in step 2,
 the same level of scrutiny is applied to every member of the cluster.
