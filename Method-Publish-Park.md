@@ -65,7 +65,7 @@ re-run it.
   (usage throttle; work mode only; Item #646),
   `PR ready: <branch> (#NNN) — blocked by #<MMM> (not yet merged)`
   (blocked-by dependency; work mode only), or
-  `PR ready: <branch> (#NNN) — expensive: an expensive PR is already in Review`
+  `PR ready: <branch> (#NNN) — expensive batching: an expensive PR is already in Review`
   (SVG-cache-bust batching; work mode only).
   Pass no readiness flag: `workbench.py add` defaults a `pr` subtype to
   `blocked`, which is correct — a parked branch waits on the queue draining, a

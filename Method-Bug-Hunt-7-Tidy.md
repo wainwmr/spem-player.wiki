@@ -148,12 +148,18 @@ c. Write `tests-local/bughunt-stats.json` using the dedicated script. Do not
 
    ```console
    python scripts/update_bughunt_stats.py <target> \
-       --refactor <N> --investigation <N> --bugs <N> \
+       --investigation <N> --bugs <N> \
        --ticketable-tech-debt <N> --hunt-date <YYYY-MM-DD>
    ```
 
    Pass the total bug count (bugs + tooling bugs) to `--bugs`. Pass the count of
    ticketable tech-debt tickets filed to `--ticketable-tech-debt`.
+
+   `refactor_items` records the Summary "Tech Debt:" TOTAL (rr-only plus
+   ticketed; the one convention, Item #1192), and the script derives it from
+   the report Summary. Do not pass `--refactor` for a target with a report,
+   and never hand-write a stats entry with a different number; `--refactor`
+   exists only as the fallback for a target with no report Summary.
 
    The script prints `OK: updated` or `OK: created` on success. If it prints
    `FAIL`, stop. Do not record the step checkpoint until the script succeeds.
