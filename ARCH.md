@@ -2206,6 +2206,27 @@ The tidy step (`method-bug-hunt-7-tidy.md`) marks the target done via `op.py bug
 
 ---
 
+## Scrutinise-list
+
+The scrutinise analogue of `bughunt-list.json` (Item #1158):
+`tests-local/scrutinise-list.json` holds every method file
+(`tests-local/method-*.md` and `~/.local/bin/method-*.md`) with the date it was
+last scrutinised (`last_run`, null = never). **No ranking**: selection goes off
+dates alone, so entries carry no priority, reason, or status fields, and there
+is no claim marker (a duplicated scrutinise pass is cheap, unlike a duplicated
+hunt, so bughunt's claim machinery is deliberately omitted).
+
+`scripts/scrutinise_list.py` is the gadget behind `op.py scrutinise`, reusing
+`bughunt_list`'s file lock and atomic writes: `sync` scans the two method dirs
+and reconciles the entry set (bootstraps a missing list); `done <target>`
+records a completed pass (syncs first, so a brand-new method upserts; accepts a
+basename or bare name); `stale [--limit N] [--json]` lists methods
+never-scrutinised first, then oldest, the read surface for the coordinator
+dashboard's code-needing-scrutiny panel (Item #8). `method-scrutinise.md`
+step 9 records the pass at tidy time, mirroring bug-hunt tidy's `bughunt done`.
+
+---
+
 ## Local Python Testing
 
 Every Python script that mutates state, performs I/O, or is non-trivial must have

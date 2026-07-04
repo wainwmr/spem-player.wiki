@@ -344,6 +344,12 @@ again with the revised context.
 
 ### 9. Tidy
 
+- Record the pass in the scrutinise-list: for the target and every cluster
+  member that received the full step-4 checklist (a method file merely read
+  for context does not count), run
+  `python scripts/op.py --agent <AGENT> scrutinise done <target>`. Method
+  files only, scripts are not tracked
+  (`tests-local/scrutinise-list.json`, Item #1158). Do not hand-edit the list.
 - If any synced source was edited (`tests-local/method-*.md`,
   `~/.local/bin/method-*.md`, ARCH-like pages), run `update_wiki.py`.
 - If `AGENTS-LOCAL.md` or `~/.kimi/skills/` changed, the change is picked

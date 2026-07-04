@@ -168,6 +168,13 @@ agent, so there is no per-agent subdirectory).
   mutation, so hold the workspace lock. Counterpart to `ticket_helper.py --parent`
   (which creates and links a *new* child). See `scripts/ticket_helper.py`.
 
+- **`op.py scrutinise sync|done <target>|stale`**: the scrutinise-list gadget
+  (Item #1158): track method files and the date each was last scrutinised in
+  `tests-local/scrutinise-list.json`. No ranking, dates alone. `done` is run by
+  `scrutinise`'s tidy step; `stale` (never-scrutinised first, then oldest) is
+  the dashboard's code-needing-scrutiny read surface. See
+  `scripts/scrutinise_list.py`.
+
 - **Tests**: `scripts/test/test_op.py`, `scripts/test/test_boot_data.py`,
   `scripts/test/test_apply_shared.py`.
 
@@ -2265,7 +2272,9 @@ scrutinise <target>
 Audit a method file or helper script (and its ecosystem) for bugs,
 inconsistencies, gaps, tone drift, and stale documentation. Fix immediate
 issues; file the rest. The target is a steer, not a scope limit; cluster
-discovery expands it. See `tests-local/method-scrutinise.md`.
+discovery expands it. A completed pass on a method file is recorded in the
+scrutinise-list (`op.py scrutinise done`, Item #1158). See
+`tests-local/method-scrutinise.md`.
 
 ```text
 audit <agent> <ticket | item | named-run>
