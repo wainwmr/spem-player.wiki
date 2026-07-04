@@ -2707,11 +2707,12 @@ The three mechanisms above are unified behind an agent-agnostic **wake-consumer 
 
 ### Report-discipline judge (Judy, #1167)
 
-Every agent's finished message is judged against four report rules (a
-clarity/references, b full sentences, c lead-with-it, d labels) by a Kimi-API
-judge at turn-end, via a Stop hook registered once per family (Claude family:
-user-scope `settings.json`; Kimi family: `~/.kimi/config.toml`). Two modes,
-two toggles:
+Every agent's finished message is judged against six report rules (a CLARITY,
+b SENTENCES incl. brevity, c BLUF incl. the no-OR-questions guard, d LABELS,
+plus advisory e DISPOSE and f DESIGN, which are scored and logged but never
+block) by a Kimi-API judge at turn-end, via a Stop hook registered once per
+family (Claude family: user-scope `settings.json`; Kimi family:
+`~/.kimi/config.toml`). Two modes, two toggles:
 
 - **Warn-only** (`~/.spem-judge-on` present): the hook enqueues the message in
   a file spool (`~/.local/share/agents/judge-queue/`), a spawn-on-demand

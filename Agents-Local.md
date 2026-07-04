@@ -1259,10 +1259,13 @@ issue comments, etc.).
 
 ### Report-discipline judge (turn-end blocking)
 
-Every finished message is judged against four report rules (Item #1167): (a)
-every reference resolves without the reader hunting, (b) full sentences, (c)
-lead with the most important thing, (d) label distinct items the reader may
-answer. In mandatory mode (`~/.spem-judge-block` present) a non-conforming
+Every finished message is judged against six report rules (Item #1167): (a)
+CLARITY, every reference resolves without the reader hunting; (b) SENTENCES,
+full sentences, kept short; (c) BLUF, boiled down, most important thing first,
+no "X, or Y?" recommendation-questions; (d) LABELS, label distinct items the
+reader may answer; plus advisory (e) DISPOSE, every problem raised ends in a
+decision, and (f) DESIGN, choices offered and actions stated, which are logged
+but never block. In mandatory mode (`~/.spem-judge-block` present) a non-conforming
 message is blocked at turn-end with a per-rule brief: rewrite the message
 once, fixing the named rules, then finish. The retry always goes through (the
 one-rewrite cap), so fix it once, well. When quoting a flagged phrase to

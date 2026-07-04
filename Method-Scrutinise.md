@@ -94,7 +94,12 @@ For each member, look for (for example, not exhaustive):
 - TODO / HACK / FIXME / XXX markers older than the cluster's last
   substantive change.
 - Stale references: pointers to renamed files, deleted scripts, removed
-  commands, dead links.
+  commands, dead links. When a doc and the code disagree over whether an
+  artifact is kept or live (a KEEP-list entry, a step naming a file or
+  command), do not assume the doc is right: grep the artifact's producers
+  or consumers to see which side is stale, then fix toward reality. If
+  nothing writes or reads it, the artifact is retired and the doc is the
+  stale side, not the code.
 - Comment rot: comments that contradict the code, or describe an older
   version.
 - Capability assumptions: does the method or script assume an agent can do
