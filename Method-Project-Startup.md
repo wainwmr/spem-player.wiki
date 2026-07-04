@@ -227,14 +227,18 @@ python ~/.local/bin/lock.py update <AGENT> --method project-startup --from-step 
 
 Read `workbench` from the artifact and act:
 
-- **`open_subtype_pr` items** — do-and-close. For each, examine what
-  the item asks for, attempt to action it (publish, resolve conflict,
-  close the related branch, etc.). Close the Workbench item when
-  resolved.
+- **`open_subtype_pr` items** — split on the summary's `blocked` flag.
+  Unblocked ones: do-and-close — examine what the item asks for, attempt
+  to action it (publish, resolve conflict, close the related branch),
+  and close the Workbench item when resolved. Blocked ones are
+  sweep-owned parks waiting on the Review queue: list them as waiting;
+  never action or close them here (the autonomous park-sweep unparks
+  them — `tests-local/method-sweep-parked.md`).
 
-- **`open_subtype_doc` items** — do-and-close. These are post-merge
-  documentation updates (created by `publish` step 5). Apply the update
-  and close the item.
+- **`open_subtype_doc` items** — split the same way. These are
+  post-merge documentation updates (created by `publish` step 5). A
+  `blocked` one waits on its ticket merging: list it as waiting. An
+  unblocked one is due: apply the update and close the item.
 
 - **`open_subtype_investigate` items** — list, sorted oldest-first.
   Pick one and run `investigate <N>` if time and context allow.
@@ -246,7 +250,7 @@ Read `workbench` from the artifact and act:
 - **`local_items`** — Local items with no subtype. Triage each: read
   title/body, assign a subtype (`investigate`/`doc`/`pr`).
 
-Sub-step (a) is mandatory if any PR-subtype items exist; (b)–(e)
+Sub-step (a) is mandatory if any unblocked PR-subtype items exist; (b)–(e)
 are list-and-decide; the user may want to act in this session or
 defer.
 

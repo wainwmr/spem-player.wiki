@@ -61,6 +61,11 @@ re-run it.
   (soft Review WIP limit; work mode only), or
   `PR ready: <branch> (#NNN) — throttle: usage <overallStatus>, only High publishes`
   (usage throttle; work mode only; Item #646).
+  Pass no readiness flag: `workbench.py add` defaults a `pr` subtype to
+  `blocked`, which is correct — a parked branch waits on the queue draining, a
+  non-issue dependency the sweep owns (#1046). Never pass `--buildable`: that
+  surfaces the park on the dashboard's ready-to-dispatch panel (the 2026-07-04
+  mislabel).
 - Arm the autonomous sweep so this parked branch is picked up when Review
   drains: `touch ~/.tele-sweep-on` (local, no lock; idempotent). Any agent's
   park arms the switch; TELE actions it when up, and `sweep_parked_helper.py`

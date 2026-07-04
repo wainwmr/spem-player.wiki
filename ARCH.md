@@ -383,8 +383,8 @@ world is fungible, what lives only in one agent's context is perishable.
 
 (These four are the generalisable half of the todo/handover redesign; the
 shipped machinery — the shortlist and work-stack — is described in § Work
-tracking below, and the one unbuilt piece, the dashboard, in
-`tests-local/plan-dashboard.md`.)
+tracking below; the dashboard is built and in daily use, its remaining
+work tracked in `tests-local/plan-dashboard.md`.)
 
 ### Three costs to minimise: agent tokens, local CPU, and the reader's attention
 
@@ -540,7 +540,8 @@ Startup is the user's first interaction with the project in a session. It ensure
 ## Work management
 
 Four related concepts; the shipped shortlist and stack are detailed in § Work
-tracking below, and the unbuilt dashboard in `tests-local/plan-dashboard.md`.
+tracking below; the dashboard is built and in daily use (remaining work in
+`tests-local/plan-dashboard.md`).
 
 - **Backlog** — all open Workbench items (Local and Spem).
 - **Shortlist ("the list")** — promoted subset (`label:listed`). Curated,
@@ -747,12 +748,14 @@ to *every* agent, giving the coordinator the live view of others' context that
 `context.py` (self-only) cannot. It reuses `context.py`'s probe and identity
 resolution and writes a snapshot the coordinator reads cheaply (Item #440).
 
-- **Modes:** `--once` (one sample, write, exit); `--interval N` (the daemon —
+- **Modes:** `--once` (one sample, write, exit); `--burst N` (N samples at
+  `--interval` spacing under a runtime `--budget` — the scheduled task's
+  15s cadence); `--interval N` (the daemon —
   poll every N s, default 60); `--report` / `--show` (print the latest
   per-agent block).
 
 - **Snapshot:** `~/.local/share/agents/context-telemetry.json` — a UTC
-  `last_poll` plus `agents[<NAME>]`, a **newest-first** history per agent capped
+  `last_change` plus `agents[<NAME>]`, a **newest-first** history per agent capped
   at `MAX_HISTORY` (20). Each sample carries `tokens`, `window`, `free`,
   `trigger`, `headroom`, `near_trigger`, `delta_tokens`, and `timestamp`
   (UTC ISO).
@@ -768,7 +771,8 @@ resolution and writes a snapshot the coordinator reads cheaply (Item #440).
   probed yet.)
 
 - **Reading it (the trap):** newest is `agents[<NAME>][0]`; its time field is
-  `timestamp`; `last_poll` is UTC. Reading `[-1]`, the wrong field, or comparing
+  `timestamp`; `last_change` is UTC (a legacy `last_poll` key may linger in old
+  files -- ignore it). Reading `[-1]`, the wrong field, or comparing
   the UTC stamp against local time all make live data *look* frozen — a read
   error, not a stalled daemon.
 
@@ -1005,8 +1009,8 @@ Design decisions:
 ## Work tracking: the list, the work-stack, and plan-session
 
 Work is tracked and resumed through three small artifacts and one method, built
-2026-05-31. The remaining unbuilt piece, the dashboard, is planned in
-`tests-local/plan-dashboard.md`.
+2026-05-31. The dashboard is built and in daily use; its remaining work is
+tracked in `tests-local/plan-dashboard.md`.
 They are the data half of the context doctrine in the Design Principles above.
 
 - **The list** — a curated view over the one shared Workbench store: items
@@ -1025,8 +1029,9 @@ They are the data half of the context doctrine in the Design Principles above.
   context budget (finish by fit, not by rank). See
   `tests-local/method-plan-session.md`.
 
-The **dashboard** (a glance-view of queue depths) is designed but not yet built;
-it is the one optional piece. The **handover** still carries the richer
+The **dashboard** (a glance-view of queue depths) is built and in daily
+use, though not yet finished (remaining work in
+`tests-local/plan-dashboard.md`). The **handover** still carries the richer
 end-of-session context, but should no longer replicate the work list or the
 resumption point — those now live in the Workbench and the work-stack file.
 Integrating that into the handover, bye, and boot methods is outstanding.
@@ -2585,10 +2590,13 @@ incrementally.
 - **What:** the coordinator's view of every agent's context headroom
   (see § Session continuity).
 
-- **On:** a Windows Scheduled Task (`spem-matt-poll`) runs every 60s via a
+- **On:** a Windows Scheduled Task (`spem-matt-poll`) fires every 60s via a
   windowless `wscript` launcher (`scripts/matt_launch.vbs`) calling
   `scripts/matt_tick.cmd`, which invokes
-  `python ~/.local/bin/agent_context_poll.py --once`.
+  `python ~/.local/bin/agent_context_poll.py --burst 4 --interval 15`: a
+  budget-guarded four-sample burst, so the snapshot (and the widget and
+  dashboard that read it) refreshes ~every 15s while Matt stays
+  OS-scheduled and short-lived (2026-07-04).
 
 - **Off / lifecycle:** disable or delete the scheduled task. Each invocation is
   short-lived: it polls every agent, writes the telemetry snapshot only when a

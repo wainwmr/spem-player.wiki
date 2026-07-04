@@ -31,14 +31,16 @@ exactly one **readiness label**: `buildable` (has a plan, dispatchable),
 `blocked` (waiting on a dependency: a native `blockedBy` issue, or a non-issue
 block such as a throttle or an external real-world dependency, recorded in a body
 note), or `undecided` (needs a decision first). To **defer** an item, make it
-`blocked` — there is no embargo/date gate; it clears when the blocker resolves.
+`blocked` — there is no embargo/date gate; it clears when the blocker resolves. A `doc`/`pr` subtype filed with no
+readiness flag defaults to `blocked`: both wait on their dependency (ticket
+merge / queue drain) by nature (#1046).
 The computed **Dispatchable** set (`op.py perseus dispatchable`) is open +
 `buildable` + not `blocked`/`undecided` + no live job. Full model:
 `tests-local/spec-workbench-readiness.md`.
 
 ```text
 workbench list [--type Spem|Local] [--state OPEN|CLOSED] [--all]
-workbench add <title> --type Spem|Local [--subtype investigate|doc|pr] [--buildable | --undecided | --blocked-by REF] [--body BODY] [--ticket TICKET]
+workbench add <title> --type Spem|Local [--subtype investigate|doc|pr] [--buildable | --undecided | --blocked | --blocked-by REF] [--body BODY] [--ticket TICKET]
 workbench close <issue-number>
 workbench show <issue-number>
 ```
@@ -1104,6 +1106,15 @@ When a dispatch you receive ends with the token `sharpen-then-run`, first **impr
 
 The jobs table is the dispatch channel for any agent, not only the coordinator. If you need another agent to do work, record a job and tell them to check.
 
+- **Size the job to the executor's live runway.** Before recording, read the
+  executor's context from Matt's snapshot (`agent_context_poll.py --report`)
+  or the driver's live reading, noting the sample's age; never dispatch
+  against a stale checkpoint figure. Prefer several bounded jobs (one
+  coherent move each, restarts between) over one large dispatch: an executor
+  that auto-compacts mid-job pays a full re-boot and loses its working
+  state, costing more than the split would have. Dispatching multi-move work
+  to an executor near its compaction trigger is the named anti-pattern
+  (2026-07-04).
 - **Record when the dispatch is final.** `op.py job record --to <target> --from <AGENT> --title "<t>" --prompt "<body>"` creates the job `fresh`. Record when the dispatch is final, not while drafting. *Fallback:* until the target agent has booted with the convention, paste the prompt in chat too.
 - **Cancel only before the taker starts.** `op.py job cancel <id> --reason "<why>"` withdraws a `fresh` job. Once it is `running`, coordinate the stand-down with the executor instead, or pass `--force` to cancel it anyway when the executor is dead/compacted and cannot close it (orphaned-job recovery).
 - **Collect what is back.** `op.py job handbacks <AGENT>` lists jobs you dispatched that are now `returned`; a hand-back rings your wake doorbell (#1086 D1), so you are woken to collect it rather than poll.
