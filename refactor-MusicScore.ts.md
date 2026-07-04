@@ -524,6 +524,34 @@ The trailing clause "numbered bar N's label sits at `bars[N]`" reads as a reusab
 
 The architecture page states the highlight opacity is "0.1" in both the playing/fractional and paused/integer branches; the code uses `fillOpacity = "0.05"` (lines 370, 376, 459) and has since [#96](https://github.com/wainwmr/spem-player/issues/96) (commit `85b89cb`, "reduce opacity to 0.05"). The page reads "Verified against 06-21" yet carries the pre-#96 value. **Architecture update needed:** correct "opacity 0.1" → "opacity 0.05" on both lines in the `tests-local/architecture-scores.md` source, then `update_wiki`. Documented here (not breadcrumbed) pending a `sub-update-architecture` pass. Q7 maintainability (doc). (own read, 2026-06-24.)
 
+### 25. `#updateOverlayWidth` silently writes an invalid width on a malformed viewBox
+
+**Location:** `#updateOverlayWidth()`, with `svgWidth` from the unvalidated
+viewBox parse in `#loadScore()`.
+
+A malformed or degenerate viewBox yields `svgWidth` NaN or 0; the scale
+division then produces NaN/Infinity, `NaN < 10` is false so the 100px
+fallback does not catch it, and the CSS engine silently discards the invalid
+width, leaving the placeholder with no log. Same brittleness family as items
+3, 4 and 10 (LilyPond output assumptions); reachability fails on normal use
+(scores are build-time assets, LilyPond emits valid viewBoxes). Fix sketch if
+ever ridden along: `Number.isFinite(overlayWidth)` guard plus a
+`console.warn` naming the viewBox. (Vera 753-08, 2026-07-04.)
+
+### 26. Read-after-write reflow inside `#refreshOverlayCache`
+
+**Location:** `#refreshOverlayCache()` (called from the ResizeObserver
+callback and the post-load rAF).
+
+The overlay width write dirties layout and the immediately following
+`getBoundingClientRect().right` forces one synchronous reflow per load and
+per width-changing resize. Bounded (not per-frame) and dominated by the SVG
+swap or drag layout it accompanies; a benchmark would be needed to believe it
+perceptible, so RR-only under the #484 performance bar. Cheap shape if ever
+revisited: read `left` before the write and set the cached edge to
+`left + overlayWidth`, removing the second layout pass. (Vera 753-10,
+2026-07-04.)
+
 ### Performance-reviewer trial pass (2026-07-04 — VERA)
 
 Reference-set run of the Performance reviewer candidate (Item [#1060](https://github.com/wainwright1000/spem-tools/issues/1060) step 4; lens `tests-local/reviewers/performance.md`). Two confirmed Q5 findings, both verified against source and filed together as [#753](https://github.com/wainwmr/spem-player/issues/753) (tech debt, Area Score) — the same forced-reflow class as item 12's ticket, one cache-and-defer fix.
