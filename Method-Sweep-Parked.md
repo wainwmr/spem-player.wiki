@@ -110,7 +110,9 @@ python ~/.local/bin/lock.py update <AGENT> --method sweep-parked --from-step "2 
 
 If step 3 rebased cleanly, chain `publish` for the rebased branch:
 
-```console
+Hand to `method-publish.md` for the rebased branch:
+
+```text
 publish <branch>
 ```
 

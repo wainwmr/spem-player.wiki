@@ -57,9 +57,10 @@ Work mode: `gh pr create`, source `wainwmr/spem-player:<branch>`, target
 closes the ticket on merge.
 
 Redo-pr mode: update the PR body if needed (`gh pr edit <num> --body-file`).
-Post a comment via `gh_safe_post.py` explaining which Vera findings were
-addressed or deferred, and responding to any contested feedback as questions;
-end it with a blank line and `- <Agent>`. Re-request Mark's review. There is
+Post a comment via
+`python ~/.local/bin/gh_safe_post.py issue-comment <num> --body-file <path>`
+explaining which Vera findings were addressed or deferred, and responding to
+any contested feedback as questions; end it with a blank line and `- <Agent>`. Re-request Mark's review. There is
 no reopen; PRs are not closed.
 
 ```console
@@ -84,19 +85,23 @@ across steps and easy to skip):
   `python scripts/op.py --agent <AGENT> board-move <NNN> --to "Review"` — the
   one canonical Status move (item-scoped, no lock, per `work` step 7's
   precedent; self-clears the Perseus board cache, #436/#624).
+
 - **Set the spine to `.WS3`.** `python scripts/ws.py set <NNN>` recomputes from
   ground truth (an open PR now exists, read fresh per #624) and repaints the
   spine, clearing the prior `.WS2`.
+
 - **Remove the deferral flags** that are present: `parked` (from a park) and
   `ready` (from a non-Vera-capable `work` hand-off), plus `rework!` if this was
   a redo-pr re-publish (the reworked PR is back in Review). Remove only the ones
   actually on the ticket so `gh` does not object:
-  `python scripts/op.py issue-label <NNN> --repo wainwmr/spem-player --remove "parked" --remove "ready" --remove "rework!"`.
+  `python scripts/op.py issue-label <NNN> --repo wainwmr/spem-player --remove-if-present "parked" --remove-if-present "ready" --remove-if-present "rework!"`.
+
 - **Close the park Workbench item** if the ticket was parked (had `parked`): find
   the `PR ready: <branch> (#NNN)` item and run
   `python scripts/workbench.py close <ITEM-NNN>`. Its job is done now the ticket
   is in Review, the same close `publish-queue` step 8 does for a swept park.
   Skip if there is none.
+
 - **Turn the autonomous sweep off if the park is now empty** (only if the ticket
   was parked): `python scripts/sweep_switch.py`. It removes `~/.tele-sweep-on`
   when no parked tickets remain on the board; a `stop!`-held parked ticket still
