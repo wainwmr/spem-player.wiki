@@ -101,6 +101,11 @@ incident that closes the loop):
 - **W09** renamed guarded directories (`node_modules.something`) that escape
   name-anchored ignore/exclude/watcher rules.
 
+- **W10** `import.meta.url === pathToFileURL(argv[1]).href` main-module check
+  without `realpath` — Node realpaths the ESM entry URL but not `argv[1]`, so a
+  junction/symlink/subst component makes the guard silently no-op. Suppressed
+  when `realpath` appears in the file.
+
 (There is no **W07**: it was retired for producing only false positives; the
 numbering gap is deliberate — the other signatures keep their original numbers.)
 
@@ -374,12 +379,14 @@ python ~/.local/bin/capability.py <AGENT> has-vera
 
 - `spem-code-reviewer` -> defect screen (general correctness — the hunt's
   missing bug lens, added by Item #1060).
+
 - `spem-code-simplifier` -> Simplify (complexity, clarity).
 - `spem-comment-analyzer` -> Maintainability (comment accuracy).
 - `spem-type-design-analyzer` -> Maintainability (types, invariants).
 - `spem-pr-test-analyzer` -> Maintainability (test-coverage quality).
 - `spem-silent-failure-hunter` -> defect lens (swallowed errors) and
   Maintainability.
+
 - `spem-performance` -> Performance (Q5: named waste, perceptible saving; our
   own adopted definition, Item #1060 step 4, 2026-07-04). High-risk set only;
   at low/medium the Performance lens stays the step-8 probe.
