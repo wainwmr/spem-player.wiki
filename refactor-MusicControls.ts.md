@@ -9,7 +9,7 @@
 - Defects: 0
 - Tech Debt: 17
 - Investigations: 0
-- False Positives: 1
+- False Positives: 3
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
 - Tech debt filed: 0
@@ -251,6 +251,10 @@ Item [#446](https://github.com/wainwright1000/spem-tools/issues/446) — MusicCo
 ## False Positives
 
 1. **`connectedCallback` reads the `barCount` global before `MusicCanvas` init** (was Tech Debt 6). **False Positive (resolved 2026-05-30; re-confirmed BT-v2 2026-06-17).** The race does not occur: `MusicCanvas.#init()` is `async` but has no internal `await`, so `processLilypond()` (which sets `barCount`) runs synchronously before `music-canvas.connectedCallback()` yields, and the browser upgrades `music-canvas` before `music-controls` in document order. The module-global coupling is a structural smell, not a current defect.
+
+2. **Concurrent `play()` calls desync the UI from playback** (#1206 candidate 4). **False Positive (verified 2026-07-05).** The `if (this.#isLooping) return; this.#isLooping = true;` check-and-set and the whole loop-arming tail run synchronously with no `await` between them, so the transition is atomic under single-threaded JS: no two `play()` calls both arm a root rAF loop, and `#isLooping` never coexists false with a live loop. Overlapping calls at most re-fire `music-controls-playing` and re-set the icon idempotently. (Same `#isLooping` guard noted under Tech Debt items 1 and 5.) Surfaced by the Item #245 retro runs; recorded so a future hunt does not re-raise it.
+
+3. **`setPlaying(true)` failure leaves stale event state** (#1206 candidate 3). **False Positive (verified 2026-07-05).** `play()`'s `catch` (lines 250-256) resets to self-consistent property state (`playing=false`, play icon shown); `#isLooping`/`#loopId` are untouched and a running loop self-heals on its next frame via the `isPlaying()` check; `music-controls-playing` is never fired on the catch path. In production `setPlaying` is reached only via `attributeChangedCallback`, which never fires for the controls element (the `playing` attribute is set on `score`/`canvas`, not `controls`). The related *observability* weakness (the empty catch conflates failure causes) is a distinct RR-only item — Tech Debt item 4 of the 2026-06-24 hunt — not this. Surfaced by the Item #245 retro runs; recorded so a future hunt does not re-raise it.
 
 ## Known / Yeah-We-Know
 

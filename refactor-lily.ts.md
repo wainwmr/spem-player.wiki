@@ -175,6 +175,8 @@ Most items below are **RR-only Tech Debt** under BT-v2: real, not broken on a re
 
 **Correction (2026-06-22, VERA):** the "not reachable today" claim is wrong. silent-failure-hunter found a real repeated-note token at `spem.ly` line 1937 (`| r2 e2 e e4 4` — the trailing bare `4` parses as `repeatedNote`), so the hardcoded `""` octave **is** produced on the production path. It is **inert**, not unreachable: `grep '\.octave'` finds no consumer outside `music-classes.ts` `Note.toString` (debug-only); `noteToPitchClass`, `detectFalseRelations`, and `processLilypond` never read octave. So the finding stays Tech Debt (real, reached-but-inert), not a defect — but the rationale is "inert", not "unreachable".
 
+**Re-verified 2026-07-05 (#1206 candidate 5, verification queue):** confirmed inert, and stronger — the hardcoded `""` is the **correct** octave for a repeated note in `\relative` mode. A repeat applies zero octave adjustment relative to the reference pitch, so inheriting `lastNote.octave` (which may carry the previous note's own `'`/`,` shift) would *double-apply* that shift and be the actual defect. So the "should use `lastNote.octave`" title is itself a false lead; `""` is right. No change warranted. Item [#1206](https://github.com/wainwright1000/spem-tools/issues/1206) closed.
+
 #### 7. `noteToPitchClass` should throw or warn on unknown notename instead of silently returning 0 (line 74) `open`
 
 **BT-v2 reclassification 2026-06-17:** Tech Debt (ticketable as a coherent unit with items 6, 8–9). Q7-qualifying (fail-fast instead of silent 0), but the current source never produces unknown notenames.
