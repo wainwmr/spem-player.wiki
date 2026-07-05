@@ -2107,6 +2107,15 @@ should surface the relevant rule if the user is about to violate it.
    our PRs do not crowd dependabot's Monday burst; `~/.tele-suppress-off`
    (same `~/.tele-` family) overrides it. See Item #579.
 
+6. **A discovered ordering dependency is a native blocked-by, not a comment.**
+   When you find ticket A must land after ticket B (A's fix unmasks a defect B
+   fixes, or A otherwise depends on B's change), set `op.py block A --by B`
+   (#1217), not a prose note: the publish blocked-by gate (#633) reads it via
+   `perseus.open_blockers` and parks A until B merges, whereas a comment enforces
+   nothing. Clear a folded or withdrawn dependency with `op.py unblock A --by B`
+   (the #693 -> #703 stale-`blockedBy` near-miss). `specify`'s ordering-dependency
+   gate is the detection half.
+
 ## Wording changes to agent-instruction files require Clive
 
 Before proposing a wording change to a method file

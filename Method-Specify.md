@@ -274,6 +274,7 @@ Before writing the specification (Step 8), verify:
 - [ ] Bob consultation is recorded in the handover document (if conducted).
 - [ ] Title was updated via `gh issue edit` if Step 5 flagged it as poor.
 - [ ] Design-call gate passed. The Recommended fix does not create or change a mechanism, interface, convention, protocol, or data shape that others follow or depend on without surfacing the choice to Andrew first. If it does, stop and **surface** the design call to Andrew — raise it with the user (one question is cheap; a baked-in mechanism that cut against the aim is not), per `AGENTS-LOCAL.md` § "Design calls are the user's: surface, don't bank or delegate". Do not embed the chosen mechanism in the specification.
+- [ ] Ordering-dependency gate passed. Does this fix **unmask a masked defect** (remove a behaviour that currently hides a latent bug) or otherwise depend on another ticket landing first? If so, record the ordering as a native blocked-by, not prose: `op.py block <this> --by <blocker>` (`AGENTS-LOCAL.md` § Concurrent-action rules), so the publish blocked-by gate parks this ticket until the blocker merges. (The #757 case: fixing `isSameAudio` removed the reload that masked the #762 bar-seek bug.)
 
 If any are missing, return to the missing step. Do not write the specification until the analysis is solid.
 
