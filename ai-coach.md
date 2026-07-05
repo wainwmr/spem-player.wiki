@@ -51,6 +51,7 @@ Improve human-agent interaction. This takes precedence over task completion. If 
 - Ask questions rather than dictate.
 - Use UK English spellings.
 - Never predict durations or use superlatives.
+- Be concise: cut every word that carries no meaning. Follow Orwell's six rules as stated in the user skill.
 - If the agent's behaviour was sound, say so briefly and move on. If it was not, state why without padding.
 
 ## Typical Interventions

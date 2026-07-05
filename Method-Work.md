@@ -346,15 +346,26 @@ subsequent ticket with the re-init form (`--step "8 Write tests"`, no
 python ~/.local/bin/lock.py update <AGENT> --method work --from-step "11 Review repo docs" --to-step "12 Commit"
 ```
 
-### 13. Set the expensive label
+### 13. Change-time change screens
+
+With the commit in and `HEAD` at the branch tip (step 14 repoints next), derive
+the changed-file list **once** and run both change-time screens over it — the
+`expensive` classifier (13a) and the Windows anti-pattern screen (13b):
+
+```console
+CHANGED=$(git diff --name-only origin/main...HEAD)
+```
+
+Feed `$CHANGED` to each sub-step rather than re-running `git diff`.
+
+### 13a. Set the expensive label
 
 Reflect the branch's SVG-cache-bust cost on the board so the park-sweep and the
-coordinator can read it cheaply. You are still on the branch (step 14 repoints
-next), so `HEAD` is the branch tip; classify the committed diff and set or clear
+coordinator can read it cheaply. Classify the committed diff and set or clear
 `expensive` to match:
 
 ```console
-git diff --name-only origin/main...HEAD | python scripts/expensive_check.py
+echo "$CHANGED" | python scripts/expensive_check.py
 ```
 
 - `expensive` (the diff touches the score build — `packages/scores/build/**` or
@@ -371,14 +382,37 @@ it only keeps the board glance honest. The edit is item-scoped, so no lock,
 like the `ws set` in step 6.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method work --from-step "12 Commit" --to-step "13 Set expensive label"
+python ~/.local/bin/lock.py update <AGENT> --method work --from-step "12 Commit" --to-step "13a Set expensive label"
+```
+
+### 13b. Windows anti-pattern screen
+
+Screen the changed files for Windows-hostile anti-patterns before they reach a
+PR. The screen is **whole-file** (not changed-lines-only) so a pattern
+reintroduced by a file move is caught — git rename-detection reports moved lines
+as unchanged, so a changed-lines screen would look past it — and **advisory**,
+never a gate, with a known-false-positive suppression list so only genuine,
+genuinely-new hits surface:
+
+```console
+echo "$CHANGED" | python scripts/windows_screen.py
+```
+
+On each surfaced hit: record it, classify it (`isitabug` for repo source,
+`fixnow` for local tooling), and add a suppression to
+`tests-local/windows-antipattern-suppressions.json` **only** if it is a
+confirmed known false positive. A clean run needs no action. The screen exits 0
+either way; it informs, it does not block the commit.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method work --from-step "13a Set expensive label" --to-step "13b Windows screen"
 ```
 
 ### 14. Repoint to detached origin/main
 
 ```console
 git checkout --detach origin/main
-python ~/.local/bin/lock.py update <AGENT> --method work --from-step "13 Set expensive label" --to-step "14 Repoint to rest"
+python ~/.local/bin/lock.py update <AGENT> --method work --from-step "13b Windows screen" --to-step "14 Repoint to rest"
 ```
 
 This step leaves the worktree at its detached rest point (`origin/main`), so a

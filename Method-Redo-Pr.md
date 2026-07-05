@@ -198,14 +198,43 @@ the edits uncommitted — 6e commits them with the code. If nothing maps, record
 python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "6c Full CI" --to-step "6d Review repo docs"
 ```
 
-### 6e. Commit + repoint to detached origin/main
+### 6e. Commit
 
 New commits on top — do not amend pushed commits. One commit per
 coherent thought; a `fix:` or `refactor:` prefix, imperative mood. Each push
 to the open PR runs the full CI workflows (a `test` run and the Netlify
 preview deploy), so don't push partial work yourself — let `publish` make the
-single push once the rework is complete. After the final commit, repoint the
-workspace to its detached rest point (a local checkout — no lock):
+single push once the rework is complete.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "6d Review repo docs" --to-step "6e Commit"
+```
+
+### 6f. Windows anti-pattern screen
+
+Screen the reworked diff for Windows-hostile anti-patterns before it reaches the
+PR — the same whole-file advisory screen `work` runs at step 13b (see there for
+why whole-file). The commit is in and `HEAD` is the branch tip, so classify the
+committed diff:
+
+```console
+git diff --name-only origin/main...HEAD | python scripts/windows_screen.py
+```
+
+On each surfaced hit: record it, classify it (`isitabug` for repo source,
+`fixnow` for local tooling), and add a suppression to
+`tests-local/windows-antipattern-suppressions.json` only if it is a confirmed
+known false positive. The screen is advisory (exit 0); it informs, it does not
+block.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "6e Commit" --to-step "6f Windows screen"
+```
+
+### 6g. Repoint to detached origin/main
+
+After the screen, repoint the workspace to its detached rest point (a local
+checkout — no lock):
 
 ```console
 git checkout --detach origin/main
@@ -217,7 +246,7 @@ between methods, so the next method — whether this agent's own
 step 2 will check the feature branch back out.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "6d Review repo docs" --to-step "6e Commit"
+python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "6f Windows screen" --to-step "6g Repoint"
 ```
 
 ### 7. Call publish
@@ -231,7 +260,7 @@ If you came through step 6 (the normal path), checkpoint step 7 complete (the
 skip-to-7 branch already recorded it with the re-init form at step 3):
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "6e Commit" --to-step "7 Call publish"
+python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "6g Repoint" --to-step "7 Call publish"
 ```
 
 Hand to `method-publish.md`. It detects redo-pr mode, runs the Vera gate if
