@@ -69,8 +69,10 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-3-analyse --step "1
 ### 2. Windows anti-pattern grep
 
 Run the maintained anti-pattern screen when the target is a Node/build script,
-TypeScript source, shell script, or PowerShell script. The list is mechanical;
-it catches POSIX-tolerant, Windows-wrong patterns that visual review misses.
+TypeScript source, Python script, shell script, PowerShell script, or a JSON
+config (the screen scans `.js/.ts/.mjs/.cjs/.py/.sh/.ps1/.json`, so `package.json`
+is in scope, and W11 below targets it). The list is mechanical; it catches
+POSIX-tolerant, Windows-wrong patterns that visual review misses.
 
 ```console
 python scripts/grep_windows_antipatterns.py <target>
@@ -105,6 +107,14 @@ incident that closes the loop):
   without `realpath` — Node realpaths the ESM entry URL but not `argv[1]`, so a
   junction/symlink/subst component makes the guard silently no-op. Suppressed
   when `realpath` appears in the file.
+
+- **W11** unquoted path glob in an npm-script value
+  (`"x": "tool run dir/*.ts"`) — Windows cmd does not expand it, so the tool
+  receives the literal glob and matches nothing. A glob inside escaped quotes
+  (handed to a tool that globs itself) is safe and not flagged. First seen at
+  #548 (fixed by #597 with a vitest substring filter), silently regressed by
+  #600's package move; a heuristic, so triage each hit against whether the tool
+  globs internally.
 
 (There is no **W07**: it was retired for producing only false positives; the
 numbering gap is deliberate — the other signatures keep their original numbers.)

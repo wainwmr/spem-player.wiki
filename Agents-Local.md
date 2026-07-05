@@ -28,7 +28,7 @@ Use `python scripts/workbench.py` to query and manage items.
 Each item carries a **Type** (`Spem` for repo/code artifacts — parked PRs,
 post-merge docs, code investigations; `Local` for tooling, process, ideas) and
 exactly one **readiness label**: `buildable` (has a plan, dispatchable),
-`blocked` (waiting on a dependency: a native `blockedBy` issue, or a non-issue
+`blocked` (waiting on a dependency: a native `blockedBy` issue (set or clear it with `op.py block`/`unblock`, #1217), or a non-issue
 block such as a throttle or an external real-world dependency, recorded in a body
 note), or `undecided` (needs a decision first). To **defer** an item, make it
 `blocked` — there is no embargo/date gate; it clears when the blocker resolves. A `doc`/`pr` subtype filed with no
@@ -2218,6 +2218,18 @@ Canonical label edit for board tickets and Workbench items. Replaces raw
 `gh issue edit --add-label/--remove-label`. Validates labels, uses explicit
 UTF-8 encoding, and clears the matching Perseus cache. Default repo is
 `wainwmr/spem-player`; pass `wainwright1000/spem-tools` for Workbench items.
+
+```text
+block <dependent> --by <blocker> [--repo OWNER/NAME]
+unblock <dependent> --by <blocker> [--repo OWNER/NAME]
+```
+
+Set or clear GitHub's native blocked-by dependency: `block 757 --by 762` records
+that #757 is blocked by #762; `unblock 757 --by 762` clears it. The write side of
+the publish blocked-by gate's read (`perseus open-blockers`, #633 / #1217),
+replacing the hand-rolled `gh api .../dependencies/blocked_by` call. A REST
+mutation, so hold the workspace lock. Default repo `wainwmr/spem-player`; pass
+`wainwright1000/spem-tools` for Workbench items.
 
 ```text
 pause work
