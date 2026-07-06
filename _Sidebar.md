@@ -54,6 +54,7 @@
 - [Bob (dev-coach)](dev-coach)
 - [Clive (ai-coach)](ai-coach)
 - [Kimi Limitations](Kimi-Limitations)
+- [Spem Reviewers](Spem-Reviewers)
 
 **Utilities**
 
