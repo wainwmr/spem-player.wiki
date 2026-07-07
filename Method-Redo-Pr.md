@@ -72,11 +72,31 @@ disagree — frame the disagreement as a question), or wrong (note why).
 
 **Mark the rework on the board.** Mark bounced the PR, so the ball is in our
 court: set `rework!` (the ticket is `.WS3`, an open PR) and reset the trust
-gates the reworked diff must re-clear. Concretely: add `rework!`; if
-`vera done` is set, replace it with `vera...`; if `UI done` is set, replace it
-with `UI...`. Leave `vera skip` and `UI skip` exactly as they are (a deliberate
-skip stays skipped through rework). `publish-merge` clears `rework!` when it
-re-publishes the PR.
+gates the reworked diff must re-clear. Use the canonical label helper:
+
+```console
+python scripts/op.py issue-label <NNN> --repo wainwmr/spem-player --add "rework!"
+```
+
+Then reset any settled trust gate the reworked diff must re-clear. These
+commands are safe to run unconditionally: they add the owed label and remove
+the done label only if it is present.
+
+- `vera done` → `vera...`:
+
+  ```console
+  python scripts/op.py issue-label <NNN> --repo wainwmr/spem-player --add "vera..." --remove-if-present "vera done"
+  ```
+
+- `UI done` → `UI...`:
+
+  ```console
+  python scripts/op.py issue-label <NNN> --repo wainwmr/spem-player --add "UI..." --remove-if-present "UI done"
+  ```
+
+Leave `vera skip` and `UI skip` exactly as they are (a deliberate skip stays
+skipped through rework). `publish-merge` clears `rework!` when it re-publishes
+the PR.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "2 Gather PR information" --to-step "3 Evaluate each point"
