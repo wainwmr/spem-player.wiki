@@ -1,21 +1,21 @@
 # Refactor Report — packages/pwa/index.ts
 
 - **Generated:** 2026-07-04 18:27 UTC
-- **Updated:** 2026-07-04 18:27 UTC
-- **Commit:** 7f314e3
+- **Updated:** 2026-07-07 22:04 UTC
+- **Commit:** b750665
 - **Scope:** packages/pwa/index.ts
 - **Target file hash:** d44ea4759d76c3dd3a767ef3063c227cd3a2cf29ab453c0f9274f3dace114d9c
 
 ## Summary
 
 - Defects: 1 (user-facing: 1, internal: 0)
-- Tech Debt: 16
+- Tech Debt: 17
 - Investigations: 0
 - False Positives: 0
 - Known / Yeah-We-Know: 0
 - Bugs filed: 1
 - Tech debt filed: 1
-- Audited: 2026-07-04
+- Audited: 2026-07-07
 - BT-v2 reclassified: 2026-06-17
 
 ## 1. File-level summary
@@ -154,6 +154,8 @@ verdict on both is RR-only ride-along (latent or test-only, no current user impa
 15. **Log and disambiguate the feedback submit failure path.** The submit handler's bare `.catch(() => showFeedbackResult("Couldn't send, please try later"))` (lines 638-642) sits downstream of the success branch, so an exception thrown by `showFeedbackResult("Thank you")` would be rebranded as a network failure, and `if (!res.ok) throw new Error()` discards the HTTP status (404 and 500 indistinguishable when diagnosing a failed deploy). Reachable only via a DOM bug; user-visible message identical either way. Maintainability, sub-#484: `console.error(err)` in the catch and carry the status in the Error message. RR-only, rides along with adjacent work. silent-failure-hunter via the feedback.test.ts hunt, 2026-07-04.
 
 16. **Splitter-drag layout thrash: per-mousemove forced reflow of the score container.** Ticket [#759](https://github.com/wainwmr/spem-player/issues/759). `index.ts:109-116`: every drag `mousemove` calls `container?.getBoundingClientRect()` (a synchronous layout read) immediately after the previous event's `score.style.height` write invalidated layout, forcing a full reflow of the container holding the score SVG — at mouse-event rate (125-1000/s), several layouts per painted frame, for the whole drag. The read is content-redundant (the container rect does not change during the drag; only a child resizes), and each write also fires MusicScore's ResizeObserver re-measure (`MusicScore.ts:84-90`). The drag-time recurrence of the #92 forced-reflow class. Fix: capture the rect once on `mousedown` and reuse it; independently rAF-gate the height write. Performance — Q5 (named waste, perceptible as drag stutter on the interaction itself). Ticketable-TD. spem-performance repass, 2026-07-04.
+
+17. **Use the active recording's choir count when clamping in `setChoir`.** `index.ts:127` clamps with `config.choirs[0].length - 1`, hard-coding the ALC recording. Both recordings currently have 8 choirs, so the bound is correct by data coincidence; a future recording with a different count would clamp against the wrong length. Design — Q7: remove a latent cross-recording inconsistency by using `config.choirs[current.recording]`. RR-only. type-design-analyzer, 2026-07-07.
 
 ## 8. Investigations
 
