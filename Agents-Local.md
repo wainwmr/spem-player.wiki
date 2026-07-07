@@ -192,6 +192,19 @@ agent, so there is no per-agent subdirectory).
 - **Tests**: `scripts/test/test_op.py`, `scripts/test/test_boot_data.py`,
   `scripts/test/test_apply_shared.py`.
 
+### `scripts/bughunt_list.py`
+
+The bug-hunt list gadget behind `op.py bughunt`. Provides the single interface
+to `tests-local/bughunt-list.json`: pick next target, claim/done/prune,
+clear stale `running:` markers, normalise priorities, apply a re-order,
+refresh a reason, and validate. All mutations are atomic and most are guarded
+by a fine-grained file lock on a sibling `.filelock`.
+
+- **When to run**: `op.py bughunt <subcommand>` is the normal surface; call the
+  script directly only when testing or extending the gadget.
+- **Quality note**: Clean. Pure operations are separate from locked I/O; tests
+  cover the concurrency contract.
+
 ### `scripts/bughunt_check.py`
 
 On-demand coordinator triage of completed Kimi/Zimi bug hunts. Reads
@@ -653,7 +666,8 @@ rows and hook liveness before any migration batch is removed from
 `AGENTS-LOCAL.md`.
 
 ```text
-steer_harness.py run --family claude \n  --signature "Array buffer allocation failed" \n  --steer "KNOWN FLAKE (QRH E1): ..." \n  --inject-cmd "python flaky.py"
+steer_harness.py run --family claude --signature "Array buffer allocation failed"
+  --steer "KNOWN FLAKE (QRH E1): ..." --inject-cmd "python flaky.py"
 ```
 
 - **When to run**: When adding or reviewing an Eric symptom signature; as a

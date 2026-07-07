@@ -1107,10 +1107,10 @@ coordinator's index to them, plus the few that are coordinator-specific. See
 - **Context telemetry** — `agent_context_poll.py` ("Matt") snapshots every
   agent's context headroom for the coordinator. See § Session continuity.
 
-- **bughunt_check.py** (in progress) — an on-demand digest of Kimi/Zimi
-  bug-hunt outputs the coordinator has not yet triaged, with a last-checked
-  state file so several completed hunts can be processed in one pass without
-  waiting. To be documented here once built and tested.
+- **bughunt_check.py** — an on-demand digest of Kimi/Zimi bug-hunt outputs
+  the coordinator has not yet triaged, with a last-checked state file so
+  several completed hunts can be processed in one pass without waiting.
+  See `AGENTS-LOCAL.md` § Scripts for usage.
 
 ## Jobs table (View B)
 
@@ -2079,6 +2079,8 @@ required reading before specifying or working on a ticket in the relevant area.
 ### bughunt-list.json and the reranking method
 
 This is the canonical list of all targets, with priorities and tracking metadata. Its purpose is to ensure bug hunts are directed at the target most in need of attention.
+All list mutations go through `scripts/bughunt_list.py` (the gadget behind
+`op.py bughunt`), which provides atomic file I/O and a fine-grained file lock.
 
 **Reranking is layered (#445).** The deterministic gadget (`scripts/rerank_bughunt.py`, reachable as `op.py bughunt rerank`) does the cheap scoring and owns every write to the list; it runs at project startup via the `--rerank` flag on the boot-data gather (step 1), and can be run manually any time. Each run rewrites the priority and reason fields of every available (empty-`status`) target; active hunts keep their place. `method-bughunt-rerank.md` layers LLM judgment on that baseline when invoked (`rerank list`), applying its order through `op.py bughunt set-order`.
 
