@@ -194,6 +194,18 @@ pnpm --filter @spem/pwa exec vitest run --coverage src/test/<file>.test.ts
 pnpm --filter @spem/scores exec vitest run --coverage test/<file>.test.ts
 ```
 
+**Test-file targets need an exclude override.** `packages/pwa/vite.config.ts`
+excludes `**/test/**` from coverage instrumentation, so the commands above
+report 0%/empty when the hunt target itself lives under a test directory.
+Scope the include to the target and replace the exclude list on the CLI
+(CLI flags replace the config lists, they do not merge):
+
+```console
+pnpm --filter @spem/pwa exec vitest run --coverage --coverage.include="src/test/<target-file>" --coverage.exclude="**/node_modules/**"
+```
+
+(Verified on the helpers.ts hunt, 2026-07-07.)
+
 Report coverage percentages and untested branches. Categorise gaps:
 Must / Should / Skip.
 
