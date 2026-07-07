@@ -124,7 +124,7 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-2-survey --from-ste
 - **High** if: unmapped markers exist OR coverage < 50% OR changed > 5×
   last month
 - **Medium** if (not High): mapped markers only OR coverage 50–80% OR
-  changed 2–5×
+  changed 2–5× last month
 - **Low**: neither High nor Medium
 
 ```console

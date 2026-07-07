@@ -136,9 +136,9 @@ descriptions). Compares against `scripts/board_baseline.json`.
 ### `scripts/op.py` and `scripts/boot_data.py`
 
 The project-startup gather. `op.py boot-data` is the entry point;
-`boot_data.py` implements the six read-only gather sources
-(`lock_status`, `workbench`, `mark_activity`, `ticket_status`,
-`branch_tidy`, `bug_hunt_next`) and writes
+`boot_data.py` implements the read-only gather sources
+(`boot_data._GATHERS` is the authoritative registry; see `tests-local/ARCH.md`
+§ Startup for the current set) and writes
 `temp/startup-data.json` (per-worktree; the worktree already isolates each
 agent, so there is no per-agent subdirectory).
 
@@ -402,6 +402,7 @@ idempotently, and `audit` scans the board for label anomalies
 
 - **When to run**: `work` step 6 and `publish-merge` step 10 call `set`;
   `audit` periodically or when board labels look wrong.
+
 - **Tests**: `scripts/test/test_ws.py`.
 
 ### `scripts/sweep_switch.py`
@@ -413,6 +414,7 @@ overrides the default path.
 
 - **When to run**: invoked from `publish-merge` step 10 and by the autonomous
   sweep itself; run by hand to check or clear the switch state.
+
 - **Tests**: `scripts/test/test_sweep_switch.py`.
 
 ### Testing scripts
@@ -740,7 +742,7 @@ Use the linked form for all new document writing.
 
 #### Practical constraints for `apply_board_status.py` compatibility
 
-- Board ticket links in list items must be bare `[#NNN](url)`. The `Ticket` prefix breaks the annotation regex.
+- Board ticket links in list items must be a bullet containing `[#NNN](url)` followed by a separator and description; a bare link with no following text is not annotated. The `Ticket` prefix breaks the annotation regex.
 - Only one board ticket per bullet line. Multiple tickets on the same line (e.g. `[#93](url) / [#268](url)`) are silently skipped.
 - Workbench items must keep the `Item` prefix: `Item [#NNN](url)`.
 - PR references in documents should use the same linked format (`[#NNN](url)`) since GitHub redirects issue URLs to PRs.
@@ -2223,7 +2225,7 @@ but bears on what he is coordinating, push a done-report with
 after-the-fact sibling of `pinch`. See `tests-local/method-update.md`.
 
 ```text
-issue-label <NNN> [--repo OWNER/NAME] [--add LABEL ...] [--remove LABEL ...]
+issue-label <NNN> [--repo OWNER/NAME] [--add LABEL ...] [--remove LABEL ...] [--remove-if-present LABEL ...]
 ```
 
 Canonical label edit for board tickets and Workbench items. Replaces raw
