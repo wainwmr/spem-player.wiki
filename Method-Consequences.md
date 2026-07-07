@@ -151,10 +151,16 @@ which is empty for clean merges — do not use it here.
 git log --first-parent --no-merges --format='%h%x09%an%x09%s' seen..origin/main
 ```
 
-These are commits Mark (or anyone with write access to `origin`) pushed
-directly to `main`, bypassing the PR workflow. Each one gets its own item
-in the report; they always warrant attention because they did not go
-through review.
+This pass returns three kinds of commit; only one is a true direct push:
+
+- Subject ending `(#NNN)` → a **squash- or rebase-merged PR**: it went
+  through review despite being first-parent. Classify it as a PR merge
+  (fetch the PR as in the merge pass), not as a direct commit.
+- A bot author (`github-actions[bot]`, `dependabot[bot]`) → automation;
+  classify by the normal rules.
+- Anything else → a **true direct commit**, pushed to `main` bypassing the
+  PR workflow. Each gets its own item in the report; these always warrant
+  attention because they did not go through review.
 
 To get the file list:
 

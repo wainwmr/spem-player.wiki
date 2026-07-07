@@ -2,8 +2,7 @@
 
 - **Area(s):** Config
 - **Related files:** `packages/pwa/public/spem.json`, `packages/pwa/public/site.webmanifest`, `packages/pwa/src/ts/common.ts`, `packages/pwa/src/ts/config.ts`, `package.json`
-- **Verified against:** origin/main@72010503a0d1b302218feea0a81d2ade323469d1 (2026-07-04)
-
+- **Verified against:** origin/main@b750665d4917b11eb9e793dd1cf02b87d6c1cc02 (2026-07-07)
 This page documents the Spem Player's runtime configuration and shared application state. It is the canonical reference for any ticket touching `spem.json`, the `State` interface, or bar-time mappings.
 
 ## Overview
