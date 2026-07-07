@@ -1,5 +1,5 @@
 - **Generated:** 2026-06-24 00:16 UTC
-- **Updated:** 2026-06-24 00:16 UTC
+- **Updated:** 2026-07-07 19:34 UTC
 - **Commit:** 3981fb2
 - **Scope:** packages/pwa/src/ts/MusicElement.ts
 - **Target file hash:** 00f867646649280bea88edda9bf62ba91ed65135ce8602826ef71c1c4fcd2930
@@ -12,9 +12,10 @@
 - False Positives: 0
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Tech debt filed: 0
+- Tech debt filed: 1
 - Audited: 2026-06-24
 - BT-v2 reclassified: 2026-06-17
+- BT-v4 (2026-07-07): item 4 (define swallow) escalated to Ticket [#779](https://github.com/wainwmr/spem-player/issues/779) on stale-class-shadowing evidence from the helpers.ts hunt; all other items unchanged.
 - BT-v3 (2026-06-24): re-hunted post-#673 (event-detail typing). #673 typing verified SOUND (no defect; CustomEvent&lt;MusicEventDetail&gt; is a real dispatch constraint, RecordingIndex construct-don't-cast). Item 8 (var-&gt;const) resolved by #673. Items 1-7 re-confirmed RR (item 1 setBar guard verified true+complete via index.ts both-bounds clamp). +4 new RR-TD (items 9-12) from the type-design + silent-failure reviewers.
 
 ## File-level summary
@@ -141,8 +142,10 @@ broken: the unclamped `setBar` (item 1) and the loose-equality `setPlaying`
 attribute, wraps 140+ to 0, and the `playing` attribute is only ever the strings
 `"true"`/`"false"`; Item [#61](https://github.com/wainwright1000/spem-tools/issues/61) closed); the
 `config.choirs[0]` clamp (item 2) is latent (the piece is fixed at 8 choirs);
-`define()` swallowing (item 4) only ever hides the benign already-defined error;
-the rest are design/cleanup. All eight stay **RR-only Tech Debt** — none earns a
+`define()` swallowing (item 4) was judged to only ever hide the benign
+already-defined error *(Updated 2026-07-07: overturned — escalated to Ticket
+[#779](https://github.com/wainwmr/spem-player/issues/779); see item 4)*;
+the rest are design/cleanup. The others stay **RR-only Tech Debt** — none earns a
 standalone ticket under the worth-the-cost rule (#484). **Surfaced for the
 coherent-unit gate:** items 1-4 are a "setter validation/equality hardening" unit,
 and item 7 plus the subclass disconnect gaps (MusicScore's missing click removal,
@@ -205,7 +208,7 @@ just the boolean `true`.
 
 **Recommended fix:** use strict equality `===` for both comparisons.
 
-### 4. define() swallows all registration errors
+### 4. define() swallows all registration errors [#779](https://github.com/wainwmr/spem-player/issues/779)
 
 **Location:** Lines 109--116.
 
@@ -214,6 +217,16 @@ tag name) is silently ignored.
 
 **Recommended fix:** check `window.customElements.get(tag)` before defining, or
 re-throw non-duplicate errors.
+
+*(Updated 2026-07-07: escalated from RR-only to Ticket
+[#779](https://github.com/wainwmr/spem-player/issues/779) by the helpers.ts
+bug-hunt. New evidence overturning the "benign already-defined" judgement: the
+custom-element registry survives `vi.resetModules()`, so a second
+`setupIntegrationFixture()` call re-defines with a fresh class, the throw is
+swallowed, and the DOM keeps upgrading with the OLD class while tests import
+the NEW module — stale-class shadowing with zero signal, contradicting the
+fixture's own contract comment. Convergent: silent-failure and correctness
+reviewers, 2026-07-07. See refactor-helpers.ts.md.)*
 
 ### 5. All setters fire the same event type
 
