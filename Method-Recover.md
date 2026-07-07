@@ -48,15 +48,13 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
      times, and durations. This list is sufficient — do not also use `ls` or
      `find` to enumerate sessions.
 
-   - **Copilot:** transcripts live under VS Code's workspace storage —
-     `%APPDATA%\Code\User\workspaceStorage\<workspace-hash>\GitHub.copilot-chat\transcripts\`
-     Each session is a `<session-uuid>.jsonl` file. For the Spem workspace the
-     hash is `df4023500fa3f75a28701365415513ec` (workspace: `.kimi/Spem.code-workspace`).
-     Event types: `session.start`, `user.message`, `assistant.turn_start`,
-     `assistant.message` (includes `reasoningText` and `toolRequests`),
-     `assistant.turn_end`, `tool.execution_start`, `tool.execution_complete`.
-     **Do not use `debug-logs/`** in the same parent — it contains only startup
-     diagnostics, not conversation content.
+   - **Copilot:** `recover_extract.py` reads the rich `chatSessions` snapshot-replay
+     log under `%APPDATA%\Code\User\workspaceStorage\<workspace-hash>\GitHub.copilot-chat\chatSessions\`.
+     For the `spem-copilot` worktree the current hash is
+     `82d121a7285a832a3e25fa22306ef28b`; older sessions from the pre-restructure
+     `Spem.code-workspace` live under hash `df4023500fa3f75a28701365415513ec`.
+     The thin `transcripts\` event stream and `debug-logs\` are not the source
+     `recover_extract.py` uses.
      Run `python C:/Users/Andrew/.local/bin/recover_extract.py --list-sessions --agent copilot`
      to get a sorted list with full paths, start/end times, and durations. This
      list is sufficient — do not also use `ls` or `find` to enumerate sessions.
@@ -90,10 +88,11 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
    - Record the timestamp of the most recent compaction marker.
      For Kimi the marker type is `CompactionEnd` (prefer over `CompactionBegin`
      if both are present). For Claude the marker type is `compact_boundary`.
-     For Copilot the marker type is `turn_id_reset`: compaction is detected when
-     an `assistant.turn_start` event resets `turnId` to `0` after a non-zero
-     value. The transcript file is frozen during compaction (no events written)
-     and resumes in the same file afterwards — no new file is created.
+     For Copilot the reliable marker lives in the rich `chatSessions` log: a request
+     whose response-result metadata carries `command == "compact"` (alongside
+     `agentId: "github.copilot.editsAgent"`). The thin-transcript `turnId`-reset
+     heuristic is unreliable and must not be used. The log freezes during compaction
+     (no events written) and resumes in the same file afterwards — no new file is created.
 
    - If no compaction marker is found in the current session, repeat the search
      in the next most recent session file. Compaction may have terminated the

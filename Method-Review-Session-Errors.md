@@ -150,7 +150,7 @@ Ask the user: "Shall I create Workbench items for the process gaps?" Wait for ex
 
 ### Step 7: Tidy
 
-1. Delete the temporary Python script from Step 2.
+1. Delete `temp/session_failures.json` from Step 2.
 2. Record in the handover document:
 
 ```markdown
@@ -164,10 +164,6 @@ Ask the user: "Shall I create Workbench items for the process gaps?" Wait for ex
 
 ## Integration with `bye`
 
-Add this method to the `bye` flow in `~/.local/bin/method-bye.md`:
-
-```markdown
-5. Review session errors. Run `method-review-session-errors.md` to capture process gaps before the session ends.
-```
-
-This ensures errors are harvested while context is fresh, not lost to compaction.
+`tests-local/method-bye.md` already integrates this method: at session end it
+asks the user whether to run `review-session-errors` and, on yes, runs this
+file. Errors are harvested while context is fresh, not lost to compaction.
