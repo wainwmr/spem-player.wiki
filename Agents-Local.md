@@ -127,10 +127,13 @@ audits local items. See `tests-local/method-item.md` and § Workbench above.
 ### `scripts/board_maintenance.py`
 
 Detects changes in the GitHub Project board schema (fields, options,
-descriptions). Compares against `scripts/board_baseline.json`.
+descriptions) and the Review WIP limit from Mark's live column pill. Compares
+against `scripts/board_baseline.json`.
 
-- **When to run**: Every session startup.
-- **Exit codes**: `0` — no changes; `1` — changes detected; `2` — error.
+- **When to run**: Run manually or via `ticket-status`; not auto-run at boot or
+  project-startup.
+- **Exit codes**: `0` — no changes, baseline created, or skipped in suppression
+  window; `1` — changes detected; `2` — error.
 - **Flags**: `--update-baseline` to accept detected changes.
 
 ### `scripts/op.py` and `scripts/boot_data.py`
@@ -214,6 +217,30 @@ Summary block.
   background-task lifecycle hazard. See #492 for the original digest and #497
   for the enhancement.
 
+### `scripts/backfill_bughunt_stats.py`
+
+Reconstructs missing or stale `tests-local/bughunt-stats.json` entries from
+existing `wiki/refactor-*.md` reports. Run manually when the stats file lags
+behind completed hunts, or when a target has `last_run` but no stats entry.
+
+- **When to run**: After bulk report edits, or when `validate_bughunt_list.py`
+  flags a target with `last_run` but no stats.
+- **Flags**: `--dry-run` previews entries that would be written.
+- **Quality note**: Delegates report-path resolution to `bughunt_check.py` and
+  report-type detection to `validate_refactor_report.py` so it stays consistent
+  with `update_bughunt_stats.py`.
+
+### `scripts/update_bughunt_stats.py`
+
+Updates a single `tests-local/bughunt-stats.json` entry, typically called by
+`method-bug-hunt-7-tidy.md` at hunt end. Derives `refactor_items` from the
+report Summary (TOTAL convention, Item #1192) and verifies the write by
+reading it back.
+
+- **When to run**: During bug-hunt tidy, or manually to correct one entry.
+- **Flags**: `--refactor`, `--investigation`, `--bugs`,
+  `--ticketable-tech-debt`, `--hunt-date`, `--report-type`.
+
 ### Report
 
 ```text
@@ -267,12 +294,16 @@ and GitHub issue state, and inserts status annotations (for example, `(Todo)`,
 
 ### `scripts/board_stats.py`
 
-Print a verified summary of board state. Delegates JSON parsing to
-`gh_project_helper.py` and enforces spoken verification of schema shape before
-reporting numbers.
+Print a verified summary of board state. Reads the board through
+`perseus.board_items()`, excludes epic parents via `perseus.is_epic_parent`
+so families are not inflated, and enforces spoken verification of schema shape
+before reporting numbers.
 
 - **When to run**: Part of the `ticket-status` command workflow
   (`tests-local/method-ticket-status.md`). Usually invoked indirectly.
+- **Coverage note**: The summary covers open bugs, Todo (with/without the
+  `.WS1` specified label), In Progress, and Todo items assigned to you. It does
+  not report the Review queue; derive that separately if the caller needs it.
 
 ### `scripts/update_wiki.py`
 
@@ -303,10 +334,12 @@ Lightweight board status checker. Prints items grouped by status (Review, In Pro
 
 ### `scripts/boot_check.py`
 
-Session startup validation. Prints board item counts and your open PRs.
+Manual board/PR status check. Prints board item counts and your open PRs.
+Not invoked automatically by `boot` or `project-startup`; run by hand when
+you want a quick snapshot.
 
-- **When to run**: Part of boot validation.
-- **Quality note:** Clean. Uses `utf-8-sig` correctly.
+- **When to run**: Manually.
+- **Quality note:** Uses Perseus for both board and PR reads.
 
 ### `scripts/find_assigned.py`
 
@@ -585,7 +618,7 @@ so read its live thinking with `recover_extract.py --thinking 2 --agent <name>`
 The dispatch jobs table (#1086 View B): a lock-free SQLite queue at
 `~/.local/share/agents/jobs.db`. `jobs_store.py` is the store; `dispatch_jobs.py`
 is the `op.py job` surface (record / check / claim / running / returned / reject /
-cancel / processed / handbacks / reset). Jobs are a **transient** dispatch medium (ids
+cancel / processed / handbacks / stop / reset). Jobs are a **transient** dispatch medium (ids
 recycle via `op.py job reset`); a durable `job_stats` row is written per processed
 job for runway-cost calibration and survives the reset. The executor drill is
 § Working a dispatched job; the coordinator loop is `method-coordinate.md`
@@ -606,6 +639,13 @@ the VS Code panel (they share one session hash dir). A marker whose paired
   call also rings the agent's doorbell, so an idle worker wakes and compacts
   promptly rather than at the next dispatch. Recovers runway in place (same
   session), bounded (drifts back toward the ~40% boot floor).
+
+- `op.py job stop <AGENT>`: **mid-turn stop** (#1237) -- cancel the worker's
+  in-flight turn via an ACP `session/cancel` the adapter sends from inside the
+  running turn (~1s); the session stays warm and the next wake works. No
+  doorbell ring; a stop raised while the worker is idle is discarded at the
+  next turn start, so it cannot cancel a turn it did not target. Distinct from
+  `kimi_wake_launcher.py stop`, which stops the adapter process itself.
 
 - `kimi_wake_launcher.py restart --agents X`: **hard** -- stop and respawn a
   fresh session (new uuid; auto-boots). The real full-runway reset.

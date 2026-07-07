@@ -10,7 +10,8 @@ This method covers branch pruning for the Spem Player repository. Branches are p
 
 ## Algorithm
 
-branch-tidy classifies each branch found locally, on `origin`, or on `fork`
+branch-tidy classifies each branch found locally, on `origin`, or (only
+with `--include-fork`) on `fork`
 from three signals — the **board ticket's state** (via `perseus.issues`), the
 branch's **PR(s)**, and its **hold labels** — applied in this precedence:
 

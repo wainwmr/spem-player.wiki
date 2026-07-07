@@ -460,6 +460,31 @@ The local tooling has two organising axes. **Functional groups** (vertical) foll
 
 Use cases — work a ticket, recover after compaction, file and triage a finding, scrutinise an ecosystem, etc. — cut across both axes. The next iteration of this document maps use cases to the union of vertical and horizontal sections they touch.
 
+### Kimi-family context assembly (probed 2026-07-07)
+
+What a Kimi CLI session actually carries at start, established by live probes
+(ZIMI system-prompt introspection; KIMI one-shot trials, wire-audited) plus the
+kimi_cli 1.48 source — recorded because agents kept re-deriving it wrongly:
+
+- **System prompt:** the standard prompt plus a **skills index** — each skill as
+  name / path / description only. Skill **bodies are never prompt-injected**;
+  `merge_all_available_skills` merges the brand skill *directories*
+  (kimi/claude/codex) for discovery, nothing more.
+- **AGENTS.md is the preload channel:** `.kimi/AGENTS.md` and `AGENTS.md`
+  (project root down to work_dir) are merged **verbatim** into the system
+  prompt (marker-proven in a fresh one-shot). Arbitrary always-present content
+  goes here; nothing subtler exists.
+- **Skill bodies enter context two ways:** an explicit Read of the indexed path
+  (the normal trigger; also boot's doc reads), or a `/skill:<name>` prefix on a
+  prompt, which injects the body as an extra user-role message — confirmed to
+  work headless and in one-shot mode, though the literal prefix is not stripped
+  from the input. The `/afk` state arrives as a system-reminder, not a slash.
+- **One-shot mode exists:** `kimi --print --afk --prompt "..."` runs a single
+  headless turn (a scratch cwd gets no AGENTS.md and no boot).
+- **Claude-family contrast:** the user skill arrives verbatim via the
+  `~/.claude/CLAUDE.md` `@import`; `method-boot` step 2's skip-if-imported
+  clause keys on exactly this asymmetry (Kimi boots must still read it).
+
 ## Startup
 
 The startup sequence has two layers: **boot** (cross-project) and **project startup** (Spem-specific).
@@ -1168,12 +1193,14 @@ in #1086 (comment 4804881847 + addendum); the executor drill is `AGENTS-LOCAL.md
 
 The `op.py job` CLI is the surface: A runs `record` / `update` (an after-the-fact
 report, born `returned`) / `handbacks` (its `returned` jobs) / `processed` /
-`cancel --reason` / `refresh` (a soft /compact for a worker) / `reset`; B runs
+`cancel --reason` / `refresh` (a soft /compact for a worker) / `stop` (cancel a
+worker's in-flight turn via ACP `session/cancel`, #1237) / `reset`; B runs
 `check` (its oldest `fresh`) or `claim` (check + running atomically) / `running` /
 `returned --response` / `reject --reason` / `fail`; plus `show` / `list`.
 (`jobs_store.py` is the library underneath: `create` / `create_update` /
 `update_status` / `handback` / `reject` / `cancel` / `claim` / `reset_jobs` /
-`request_refresh` / `take_refresh` / `live_job_for_item` / `stats` / `get` /
+`request_refresh` / `take_refresh` / `request_cancel` / `take_cancel` /
+`live_job_for_item` / `stats` / `get` /
 `list` / `check`.) `ctx_before` / `ctx_after` are live -- B's context as
 the **UI-visible percentage** (e.g. 71.5, from `context.py`'s `percent`), captured
 at `running` and `returned`, not tokens; alongside them `running` records B's
