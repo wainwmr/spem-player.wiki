@@ -70,9 +70,12 @@ Discover the ecosystem around the target through evidence, not registry.
 - List the cluster: typically 3 to 10 files. Clusters overlap; that is
   normal. ARCH.md headings are a hint, not a prescription.
 
-Present the cluster to the user before reading. The user may add, remove,
-or split it. The first few invocations of `scrutinise` are expected to run
-in interactive mode.
+State the cluster (in your running commentary, or the hand-back for a
+dispatched run) and proceed straight to reading; do not stop for
+confirmation. Scope is bounded by the dispatch, or by your own judgement
+when self-directed: if discovery balloons past those bounds, scrutinise the
+bounded core and propose the expansion in one line in the hand-back. Ask
+the user to confirm scope only when the dispatch explicitly requests it.
 
 ### 3. Read everything
 

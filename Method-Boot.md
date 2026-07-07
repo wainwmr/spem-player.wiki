@@ -69,7 +69,10 @@ Read the following **in full, not as a reference**. Partial reads miss constrain
 If `./AGENTS.md` does not exist, bail — this method cannot run without it.
 
 - `./AGENTS.md`
-- `~/.kimi/skills/user/SKILL.md`
+- `~/.kimi/skills/user/SKILL.md` — **skip-if-imported:** if your session
+  already carries this file verbatim (the `CLAUDE.md` `@import` in your
+  system context), do not re-read it; re-reading duplicates thousands of
+  tokens every boot. Otherwise read it in full and verify the line count.
 - `~/.kimi/skills/ai-coach/SKILL.md` (Clive)
 
 ```console
@@ -130,9 +133,9 @@ and must run before this), and the effort read stays its own gated step (11) —
 both deliberately out of the gather.
 
 The JSON's `capabilities` block (`owns-telegram-channel`, `is-coordinator`,
-`can-see-effort-level`, `can-see-context-usage`) and its `context` figure drive
-the gated steps below: **read those booleans from this JSON; do not re-probe
-`capability.py` per step.**
+`can-see-effort-level`, `can-see-context-usage`, `wake-via-monitor`) and its
+`context` figure drive the gated steps below: **read those booleans from this
+JSON; do not re-probe `capability.py` per step.**
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "3 Project docs" --to-step "4 Gather"
