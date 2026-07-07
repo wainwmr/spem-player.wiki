@@ -69,10 +69,12 @@ Read the following **in full, not as a reference**. Partial reads miss constrain
 If `./AGENTS.md` does not exist, bail — this method cannot run without it.
 
 - `./AGENTS.md`
-- `~/.kimi/skills/user/SKILL.md` — **skip-if-imported:** if your session
-  already carries this file verbatim (the `CLAUDE.md` `@import` in your
-  system context), do not re-read it; re-reading duplicates thousands of
-  tokens every boot. Otherwise read it in full and verify the line count.
+- `~/.kimi/skills/user/SKILL.md` — **skip-if-present:** if your session
+  already carries this file verbatim (the `CLAUDE.md` `@import` in a
+  Claude-family system context, or the `/skill:user` injection in a
+  headless Kimi boot prompt), do not re-read it; re-reading duplicates
+  thousands of tokens every boot. Otherwise (interactive Kimi panels
+  included) read it in full and verify the line count.
 - `~/.kimi/skills/ai-coach/SKILL.md` (Clive)
 
 ```console
