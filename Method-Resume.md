@@ -30,9 +30,29 @@ Checking out your own worktree is a local operation — no lock (P2):
 git checkout <branch>
 ```
 
-Use the resolved branch name, not the glob. The branch is expected to exist and
-not be behind `origin/main`; on a mismatch (or if the checkout fails), report it
-and ask the user.
+Use the resolved branch name, not the glob. The branch is expected to exist;
+on a mismatch (or if the checkout fails), report it and ask the user.
+
+**Epic-parent guard.** An epic (a ticket with native sub-issues) is an
+umbrella, not a unit of work. Query its sub-issue count (the native summary,
+not a label — see `method-work.md` step 1 for the exact query). If the total
+is greater than 0, refuse and redirect: run `work` or `publish` on a child
+instead.
+
+**Catch up with `origin/main`.** After checking out the branch, verify it is
+current with `origin/main`:
+
+```console
+git rev-list --count HEAD..origin/main
+```
+
+- **Zero** — branch is current; proceed.
+- **Non-zero, clean rebase available** (test with `git rebase origin/main`,
+  no conflicts) — re-rebase silently before proceeding. This is the common
+  case when `origin/main` moved while the branch was parked.
+
+- **Non-zero, rebase conflicts** — abort the rebase, report which files
+  conflicted, and ask the user. Manual resolution required.
 
 ### 3. Report state and route
 
@@ -41,12 +61,14 @@ and ask the user.
 - Show the work-stack breadcrumb (`temp/work-stack.json`, if present)
   so the nested-task context is visible, not just the branch — see
   `tests-local/method-stack.md`.
+
 - If the top commit message starts with `WIP:`, flag it: it must be amended
   or replaced with a proper message before publish.
+
 - Re-derive the situation from git and the PR, and recommend the next method:
-  - an open PR with unaddressed Mark feedback (his most recent review or
-    comment is more recent than the agent's most recent PR comment): run
-    `redo-pr`;
+  - an open PR exists (regardless of feedback state; `publish` detects and
+    stops on unaddressed feedback): run `redo-pr`;
+
   - a branch mid-implementation with no PR: continue `work`;
   - a branch that looks complete, with no PR or a parked PR: run `publish`.
 - **First checkpoint of the resumed run = re-init.** When you resume into a

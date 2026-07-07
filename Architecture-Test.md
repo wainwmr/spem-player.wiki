@@ -8,7 +8,7 @@ This page documents the test architecture — unit tests via Vitest, end-to-end 
 
 ## Overview
 
-Unit tests run in Vitest with jsdom. E2E tests run in Playwright with Chromium, Firefox, and WebKit. The test suite is medium-sized: ~16 test files, ~136 tests total.
+Unit tests run in Vitest with jsdom. E2E tests run in Playwright with Chromium, Firefox, and WebKit. The suite (as of 2026-07-07): 23 unit test files (354 tests) plus 10 Playwright specs.
 
 ## Files in scope
 
@@ -27,11 +27,23 @@ Unit tests cover:
 - State helpers (`common.test.ts`, `config.test.ts`) — bar/time conversion, URL parsing.
 - Integration (`spem.test.ts`) — event wiring, global state.
 
-E2E tests cover:
+E2E tests cover (ten specs in `packages/pwa/e2e/`):
 
 - Smoke tests (`smoke.spec.ts`) — page loads, basic interaction.
 - Bar navigation (`bar-navigation.spec.ts`) — keyboard and click navigation.
-- Keyboard shortcuts (`keyboard-bar-jump.spec.ts`) — jump-to-bar behaviour.
+- Playback toggle (`playback-toggle.spec.ts`) — Space/Enter toggle via the page
+  handler, native button activation (#634), button circularity (#398).
+- Computed-style assertions (`computed-style.spec.ts`) — real-browser cascade
+  reads via `helpers/computed-style.ts` (#714).
+- Feedback modal (`feedback-modal.spec.ts`) — open/close and submit flows.
+- Light-mode contrast (`lightmode-contrast.spec.ts`) — theme contrast checks.
+- PWA update toast (`pwa-update-toast.spec.ts`) — service-worker update prompt.
+- Tooltip (`tooltip.spec.ts`) — tooltip behaviour.
+- Touch drag (`touch-drag.spec.ts`) — touch interaction on the canvas/splitter.
+- Page-error fixture self-test (`page-errors.spec.ts`) — pins the shared
+  error-capture fixture in `helpers/page-errors.ts` (#775): every spec imports
+  `test`/`expect` from it, so uncaught page exceptions, console errors, and
+  failed `/audio/` requests fail the test that produced them.
 
 jsdom limitations matter for custom-element tests. `music-canvas` requires the `canvas` package. `music-score` requires SVG parsing and `getBoundingClientRect` mocking.
 
