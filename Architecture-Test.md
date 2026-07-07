@@ -48,14 +48,17 @@ jsdom limitations matter for custom-element tests. `music-canvas` requires the `
 
 ## Shared test helpers
 
-`packages/pwa/src/test/helpers.ts` is the canonical home for shared Vitest infrastructure. Introduced by PR [#343](https://github.com/wainwmr/spem-player/pull/343) (ticket [#115](https://github.com/wainwmr/spem-player/issues/115)) to consolidate two duplicated copies that previously lived in `controls.test.ts` and `score.test.ts`. Exports:
+`packages/pwa/src/test/helpers.ts` is the canonical home for shared Vitest infrastructure, in two halves.
 
-- `waitForEvent(element, eventName, handler, c?, p?, b?)` — Promise-based event-wait helper used by ~30 call sites across `controls.test.ts` and `score.test.ts`. Resolves with the handler's return value, removes the listener on resolve/reject.
+- `setupIntegrationFixture(configure?)` — extracted by [#740](https://github.com/wainwmr/spem-player/issues/740) (ticket [#694](https://github.com/wainwmr/spem-player/issues/694)) from four duplicated `beforeAll` blocks. Injects the shared jsdom fixture markup, stubs `requestAnimationFrame` and media `play`/`pause`, re-imports the element modules and `index.ts` under `vi.resetModules()`, and dispatches the synthetic `load` event that bootstraps the app. Consumers: `darkmode`, `feedback`, `keyboard`, and `setbar` suites, each calling it **once per file in `beforeAll`** — the single-call contract is real but currently un-enforced (a second call in one window hits the surviving custom-element registry and `MusicElement.define`'s swallowed re-registration; ticketed [#779](https://github.com/wainwmr/spem-player/issues/779)). The optional `configure` callback runs after the fixture is injected but before `index.ts` is imported and the load event fires; an async `configure` is awaited.
+- `waitForEvent(element, eventName, handler, c?, p?, b?)` — Promise-based event-wait helper used by ~30-50 call sites across `controls.test.ts` and `score.test.ts` (introduced by PR [#343](https://github.com/wainwmr/spem-player/pull/343), ticket [#115](https://github.com/wainwmr/spem-player/issues/115)). Resolves with the handler's return value, removes the listener after the handler settles.
 - `expectedBar`, `expectedChoir`, `expectedPart` — module-level vars set as a side-effect of every `waitForEvent` call and read by callers' event handlers.
 
-The mutable-globals pattern is fragile (two overlapping `waitForEvent` calls race on the `expected*` vars) but matches the pre-extraction behaviour. Item [#270](https://github.com/wainwright1000/spem-tools/issues/270) tracks the redesign to closure-based expectations; the extraction by itself does not fix it.
+The mutable-globals expectation protocol is fragile twice over: overlapping `waitForEvent` calls race on the `expected*` vars, and the protocol cannot represent "unset vs zero", so consumers guard with truthiness and every zero-valued expectation is a dead assertion (choir/bar position is never actually asserted in any `score.test.ts` waiter). The redesign to a typed expectations object — with once-listener semantics and a pinned rejection path — is ticketed [#777](https://github.com/wainwmr/spem-player/issues/777), superseding closed Item [#270](https://github.com/wainwright1000/spem-tools/issues/270).
 
-`packages/pwa/src/test/helpers.test.ts` provides a single direct test of the happy path. The branch coverage for `waitForEvent` is almost entirely indirect, via the consuming test files.
+Media-mock convention: stub `HTMLAudioElement`/`HTMLMediaElement` playback with promise-faithful shapes (`play` → `mockResolvedValue(undefined)`), never `mockReturnThis()`. The current divergence between the fixture and `controls.test.ts`, and the fixture's missing `load` stub (the "Not implemented" stderr noise), are ticketed [#778](https://github.com/wainwmr/spem-player/issues/778).
+
+`packages/pwa/src/test/helpers.test.ts` provides a single direct test of the happy path. The branch coverage for `waitForEvent` is almost entirely indirect, via the consuming test files; the rejection branch is the one uncovered line in the file ([#777](https://github.com/wainwmr/spem-player/issues/777)).
 
 ## Shared Vitest setup (`packages/pwa/src/test/setup.ts`)
 
@@ -119,6 +122,6 @@ E2E tests require a production build (`npm run build`). Running against a stale 
 
 ### Shared test setup drift
 
-Four integration test files (`darkmode.test.ts`, `feedback.test.ts`, `keyboard.test.ts`, `setbar.test.ts`) share near-identical `beforeAll` blocks: DOM fixture construction, `requestAnimationFrame` mock, `HTMLMediaElement` prototype mocks, and custom element imports. (The dead `matchMedia` mock that `packages/pwa/index.ts` never consulted was removed from all four files in #683, 2026-06-22.)
+The four integration suites (`darkmode.test.ts`, `feedback.test.ts`, `keyboard.test.ts`, `setbar.test.ts`) formerly shared near-identical `beforeAll` blocks; [#740](https://github.com/wainwmr/spem-player/issues/740) extracted them into `setupIntegrationFixture` (see § Shared test helpers), closing [#694](https://github.com/wainwmr/spem-player/issues/694). (The dead `matchMedia` mock was removed from all four files in #683, 2026-06-22.)
 
-Implication: duplicated setup is a maintenance liability. Changes to the app bootstrap (new DOM elements, changed mock requirements) must be updated in four places. Extracting shared `beforeAll` setup into a helper would reduce drift; tracked as [#694](https://github.com/wainwmr/spem-player/issues/694).
+Residual drift risk moved up a level: the fixture's `BASE_INTEGRATION_FIXTURE` is hand-maintained replica markup that drifts from `index.html` (already missing `#feedback-trigger`, the tooltip wrappers, and the title-group; the class is documented on [#752](https://github.com/wainwmr/spem-player/issues/752), which also names the duplicate `feedback-modal` id). An `index.ts` bootstrap change that queries a new production element fails only via the swallowed load-event channel, so keep the fixture in step with `index.html` when touching either.
