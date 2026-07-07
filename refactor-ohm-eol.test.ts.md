@@ -1,8 +1,8 @@
 # Refactor report — ohm-eol.test.ts
 
 - **Generated:** 2026-07-07 08:43 UTC
-- **Updated:** 2026-07-07 08:43 UTC
-- **Commit:** b750665
+- **Updated:** 2026-07-07 20:51 UTC
+- **Commit:** 7f314e3
 - **Scope:** packages/pwa/src/test/ohm-eol.test.ts
 - **Target file hash:** cf81b3defb96490d7740a04f1c45417cea7574ff54e4c1c2ed120f425976c091
 
