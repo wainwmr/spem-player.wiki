@@ -60,11 +60,13 @@ Discover the ecosystem around the target through evidence, not registry.
 
 - Grep for cross-references in both directions: who calls, imports, or
   mentions the target; who the target calls, imports, or mentions.
+
 - Scan `tests-local/ARCH.md` section headings. Each heading is a candidate
   cluster (Locking Mechanism, GitHub CLI Subsystem, Workflow Methods,
   Bug Hunt System, Reading Session Logs, Compaction Control, Wiki,
   Spem-tools Repository, Local Python Testing, and so on). Pull the section
   bodies relevant to the target.
+
 - List the cluster: typically 3 to 10 files. Clusters overlap; that is
   normal. ARCH.md headings are a hint, not a prescription.
 
@@ -79,6 +81,7 @@ Read the target and every cluster member end to end. In addition:
 - Relevant `tests-local/ARCH.md` sections.
 - Relevant `AGENTS-LOCAL.md` sections: `§ Commands`, `§ Scripts`, and any
   section whose subject matches the cluster.
+
 - Relevant `doc/` pages: `doc/CONTRIBUTING.md`, `doc/TESTING.md`,
   `doc/BUILD.md`, `doc/CI.md` (those that touch the cluster's area). Note
   that `AGENTS.md` is not in this repo any more; check the local `AGENTS.md`
@@ -93,6 +96,7 @@ For each member, look for (for example, not exhaustive):
 - Bugs, dead code, unhandled paths, swallowed errors.
 - TODO / HACK / FIXME / XXX markers older than the cluster's last
   substantive change.
+
 - Stale references: pointers to renamed files, deleted scripts, removed
   commands, dead links. When a doc and the code disagree over whether an
   artifact is kept or live (a KEEP-list entry, a step naming a file or
@@ -100,28 +104,36 @@ For each member, look for (for example, not exhaustive):
   or consumers to see which side is stale, then fix toward reality. If
   nothing writes or reads it, the artifact is retired and the doc is the
   stale side, not the code.
+
 - Comment rot: comments that contradict the code, or describe an older
   version.
+
 - Capability assumptions: does the method or script assume an agent can do
   something the capability matrix says it cannot
   (`~/.local/bin/capability.py`)? An instruction that silently requires a
   capability some agents lack is a finding (mirrors `audit`'s
   capability-boundary check).
+
 - Tone drift: agent-specific language (`CLAUDE` / `KIMI` / `COPILOT` / `VERA` / `TELE` / `ZIMI`
   hardcoded) that should be agent-agnostic; voice inconsistencies.
+
 - Step-numbering and structural drift: parallel methods that adopted
   different numbering styles, different sub-method conventions, different
   lock-discipline patterns.
+
 - Drift from ARCH.md principles: "Verify reality, not paperwork", "Claim
   late, release early, hold briefly", "One step, one topic", "Handover is
   never load-bearing state", "State lives in the world".
+
 - Parallel-but-divergent patterns across cluster members (one method does
   X, another does X' for no recorded reason).
+
 - Repo-doc review wiring (when a cluster member is `method-work.md`,
   `method-redo-pr.md`, or `method-publish.md`): `work` step 11 and `redo-pr`
   6d call `method-sub-doc-review.md` in **update** mode, `publish` step 5
   calls it in **verify** mode, and the file→doc mapping in `AGENTS-LOCAL.md`
   § Repo-doc mapping is current against the actual `doc/` set and source tree.
+
 - Testing adequacy: is the test suite proportional to the risk and surface
   area of the code? Flag both **underspecification** (untested branches,
   missing edge cases, no negative tests) and **overkill** (tests that
@@ -129,23 +141,29 @@ For each member, look for (for example, not exhaustive):
   internals so tightly that any refactor breaks them). Flag **long tests**
   — a test that needs more than a screen to read is usually doing too
   much and should be split.
+
 - Lock discipline (for methods or scripts that hold the workspace lock):
   - Reference `AGENTS-LOCAL.md` § Workspace coordination for canonical
     syntax rather than duplicating claim-and-release explanations
     inline.
+
   - Pair every claim with a matching release.
   - **Release before any user-input wait** and reclaim before the next
     write. Holding across an idle user-wait blocks peers on idle time.
+
   - Call `lock.py update <AGENT> --step "<n Title>"` at the start of
     each step inside long lock windows. The live `step` field is what
     peers read to gauge the wait; it does not yield (peers wait for your
     release, or you `pause-work` to hand over).
+
   - Structure work as **MUOWs** (Meaningful Units of Work — defined in
     `ARCH.md` § Design Principles) between claim/release pairs, not one
     long unbreakable hold. A claim that spans more than a handful of
     small writes is a candidate for splitting.
+
   - Surface queue pressure (the `pressure_line` output from
     `lock.py status` / `update`) so the user can see when to yield.
+
   - For helpers consumed by other methods that may already hold the
     workspace lock, follow `update_wiki.py`'s pattern: call
     `lock.auto_release_if_same_agent(agent, path, new_method=..., new_step=...)`
@@ -160,45 +178,51 @@ first two feed the Oppy epic (Item [#323](https://github.com/wainwright1000/spem
 and the subagent epic (Item [#422](https://github.com/wainwright1000/spem-tools/issues/422)); the last two route to a
 Clive-gated rewording and the efficiency epic (Item [#1122](https://github.com/wainwright1000/spem-tools/issues/1122)).
 
-**Scriptification lens: would this step be better as a gadget?**
+#### Scriptification lens: would this step be better as a gadget
 
 A "yes" is a signal, not a verdict.
 
 1. Does the same command sequence appear in two or more methods or scripts?
 2. Does it contain shell pitfalls the project already tracks (pagination,
    `--jq` paths, BOM/encoding, GraphQL quoting, credential-fill heredocs)?
+
 3. Does it require the agent to transcribe an exact format (header, timestamp,
    cycle counter, section order)?
+
 4. Does the agent copy counts, hashes, or IDs from tool output into another
    file by hand?
+
 5. Has this command class produced repeated session errors?
 6. Would every competent agent produce the same output from the same world
    state?
 
-**Subagent lens: would this step be better in a cheaper subagent window?**
+#### Subagent lens: would this step be better in a cheaper subagent window
 
 A "yes" is a signal, not a verdict.
 
 1. Does it read a large artifact but return a small structured summary?
 2. Can it run without the parent agent's current task state, handover, or
    work-stack?
+
 3. Is most of the work mechanical search, count, grep, or validation?
 4. Is it a natural fan-out over files, reviewers, or search terms?
 5. Does the method warn this step is large, perishable, or compaction-risky?
 6. Does a subagent wrapper already exist for this task but go unused?
 
-**Followability lens: is a correct instruction one an agent will actually obey?**
+#### Followability lens: is a correct instruction one an agent will actually obey
 
 A "yes" is a signal, not a verdict.
 
 1. Is a load-bearing instruction phrased as optional ("you can", "the
    wrapper exists", "if useful") rather than as a requirement?
+
 2. Does the default path read as a fallback, while the cheaper-looking
    direct path is left un-named as the anti-pattern?
+
 3. Is a gate buried in prose rather than given its own step or a "do not
    proceed until X"?
 
-**Reuse lens: should this work happen at all?**
+#### Reuse lens: should this work happen at all
 
 Distinct from scriptify (automate *how*) and subagent (offload *where*):
 this asks whether the step redoes work already in hand. A "yes" is a
@@ -208,6 +232,7 @@ signal, not a verdict.
 2. Does it recompute a value an existing index, cache, flag, or field
    already holds (the FTS index, a schema-version flag, a StatusUpdate
    figure, a model already resolved in the driver)?
+
 3. Does it read a whole large artifact for a small, targeted need?
 4. Does a hot-path step re-open a connection or re-shell a subprocess when
    the result is already in hand?
@@ -235,6 +260,7 @@ and often the most valuable one.
   and compare the observed behaviour to its docstring and to the method that
   drives it. A flag that does not exist, output that does not match the help, or
   a docstring that overstates what runs is a finding.
+
 - **For a method file:** sample recent session logs for real invocations
   (`recover_extract.py`, the search index) and check whether agents actually
   follow the prescribed steps. A step routinely skipped, reordered, or worked
@@ -266,9 +292,11 @@ rubber-stamp on fixes already chosen.
 - **Bob** on scope and methodology: are the Fix-now candidates correctly
   sized? Are tests required for any of them? Is anything being deferred
   that should not be?
+
 - **Clive** on agent-followability: do the proposed wording changes
   improve clarity for the next agent who reads them? Any ambiguity
   introduced or unresolved?
+
 - **Fred** on closed-loop and recurrence: is any candidate a recurring class
   rather than a one-off? Will anything being *filed* actually reach a tracked
   action, or risk falling through? Is each fix verified before it is called done?
@@ -285,9 +313,11 @@ positive" here). Force every finding into one of:
 - **fix-now** — small, safe, self-contained; obvious correctness, no design call.
 - **update-doc** — the finding is that a method, `ARCH.md`, `AGENTS-LOCAL.md`, or
   a wiki page is stale, incomplete, or contradictory.
+
 - **file-meta** — needs design, larger scope, or a cross-cutting change; becomes
   a Workbench Local item (or a board ticket via `ticket` if it is a user-visible
   app or tooling bug).
+
 - **defer** — a judgement call the user should weigh in on; `fixnow` files the
   deferred-decision item, and the user can override the classification in Pass B.
 
@@ -361,10 +391,13 @@ again with the revised context.
   files and scripts are both tracked, distinguished by the `kind` field
   (`method` or `script`) in `tests-local/scrutinise-list.json` (Item #1158).
   Do not hand-edit the list.
+
 - If any synced source was edited (`tests-local/method-*.md`,
   `~/.local/bin/method-*.md`, ARCH-like pages), run `update_wiki.py`.
+
 - If `AGENTS-LOCAL.md` or `~/.kimi/skills/` changed, the change is picked
   up by `sync_tools.py` at `bye`.
+
 - Release the workspace lock if still held.
 
 ## Output Format
@@ -384,17 +417,21 @@ Notable: <one-line headline for anything material, or "nothing material".>
 - The first few runs are expected to be interactive: the cluster will not
   be obvious; the checklist will surface things the method does not yet
   describe; the right level of strictness will need calibration.
+
 - Scrutinise has no per-run report artifact. Findings live in commits,
   filed items, and the chat transcript. If this turns out to be wrong, add
   a report step.
+
 - Scrutinise overlaps with `bug-hunt` (different lens, similar machinery)
   and with `investigate` (different scope, similar evidence-gathering
   discipline). The boundary: bug-hunt targets a source file for
   user-visible bugs; investigate resolves a single suspicion; scrutinise
   audits a method file or helper for drift across its ecosystem.
+
 - **Saturation is a valid stop.** Scrutiny need not be exhaustive: when two
   consecutive passes over the cluster surface nothing new, stop. Further passes
   on a quiet cluster are waste, not thoroughness.
+
 - **Hand off to `audit`.** If a method file turns out to be repeatedly
   mis-executed in practice (the verify-against-reality check in 4a keeps
   surfacing the same drift), call `audit` on a recent run of it: scrutinise
