@@ -146,6 +146,7 @@ Every file in the repository belongs to a group with a canonical refactor report
 - [apply_board_status.py](refactor-apply_board_status.py)
 - [build-ohm.mjs](refactor-build-ohm.mjs)
 - [buildScores.mjs](refactor-buildScores.mjs)
+- [buildScores.integration.test.ts](refactor-buildScores.integration.test.ts)
 - [ci group: workflows + netlify.toml](refactor-ci)
 - [ly-grammar.ohm](refactor-ly-grammar.ohm)
 - [monitor-resources.mjs](refactor-monitor-resources.mjs)
