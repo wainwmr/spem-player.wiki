@@ -82,7 +82,7 @@ in a code commit.
 
    Call `isitabug` with this context (`tests-local/method-isitabug.md`).
    `isitabug` dedups against the rr, open board tickets, and open Workbench
-   items, then classifies and returns one of four outcomes:
+   items, then classifies and returns one of these outcomes:
 
    - `(1) modify-rr` — add a Refactor item, add a False positive note, or
      refine an existing rr entry.
@@ -112,6 +112,10 @@ in a code commit.
    d. **nothing-matched** — record the `isitabug` outcome line as the
       resolution. Optionally close a stale Workbench item that should have
       been resolved already.
+
+   e. **yeahweknow** — record the finding in the refactor report as a
+      YeahWeKnow (a known defect we ship) with its cost/benefit reason, per
+      `method-isitabug.md` § 8.6. The rr update is committed in step 9.
 
    In all cases, close the Workbench item with the `isitabug` outcome line
    in the closing comment:
