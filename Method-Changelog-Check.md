@@ -2,25 +2,75 @@
 changelog-check
 ```
 
-Run platform changelog checks at project-startup. Fetches Claude, Kimi, and
-VS Code release notes, reports what's new since the last marker, and advances
-the marker when new entries are emitted.
+Run the platform changelog check at project-startup. For each source with news
+since its marker, a subagent reads the full changelog and produces a report
+tailored to how we use the tool; the reports consolidate into one categorised
+report, delivered on the running agent's channel. Markers advance only if Andrew
+engages with the report.
+
+Runs at **every project-startup, never skipped**, and is **fail-soft**: a fetch,
+link-follow, or subagent failure warns for that source and continues; it never
+blocks startup. Full design and rationale: `tests-local/spec-changelog-check-v2.md`.
 
 ## Steps
 
-1. Run the check.
+### 1. Diff the sources
 
-   ```console
-   python ~/.local/bin/changelog_check_helper.py check --bump
-   ```
+```console
+python ~/.local/bin/changelog_check_helper.py check --json
+```
 
-   - `--bump` advances the marker only after successful fetch and emission.
-   - Offline or fetch-fail warns but never blocks startup.
+Emits, per source (Claude / Kimi / VS Code), `{"error": ..., "new": [{version,
+date, body}, ...]}` against the single shared marker set. **No `--bump`**: the
+marker advances only on engagement (step 5). A source with a non-null `error` is
+noted and skipped (per-source fail-soft); a source with empty `new` has nothing to
+report.
 
-2. Include any non-empty output in the project-startup briefing.
+### 2. Tailor each source with news (a subagent per source)
+
+For each source whose `new` is non-empty, spawn a **haiku** subagent (escalate
+only if its output is shallow) with the source's new changelog bodies and the
+usage brief `tests-local/tool-usage-brief.md`, read verbatim. Brief it to return,
+per change, a structured item (`category`, `source`, `version`, `item`,
+`rationale`) flagging what we might adopt, use differently, or should note. For VS
+Code, whose release body is usually just a link, the subagent follows the link
+(WebFetch) for real content. If the running agent has no subagent capability,
+present that source's raw structured news without tailoring (degraded, still
+surfaced).
+
+### 3. Consolidate into one categorised report
+
+In detail, always (no truncation). Order the categories so the change that bites
+if missed leads: **Changes how we work**, then **Worth adopting**, then **FYI**.
+Tag each item with its source and a one-line relevance rationale. Keep the final
+categorisation and cross-source merge on yourself (the parent); the subagents
+supply evidence only.
+
+### 4. Deliver on your own channel
+
+Present the report on the channel you are already talking to Andrew on (Telegram
+if you are TELE, the terminal otherwise). Any agent that runs project-startup runs
+this check against the same shared markers.
+
+### 5. Engagement-gated marker
+
+Hold an in-session note of which source+version set the report covered. If Andrew
+engages with it in the same session, a question, an instruction, a decision, or a
+bare acknowledgement ("noted", "seen") adjacent to the report, bump **all** covered
+markers:
+
+```console
+python ~/.local/bin/changelog_check_helper.py bump <source>
+```
+
+Silence or a switch to unrelated work is not engagement: leave the markers and the
+report re-shows next project-startup. Do not chase either way. The note is
+working-memory only; if a compaction drops it, the markers stay put and the report
+re-shows, which is acceptable.
 
 ## Marker files
 
-One JSON per platform under `~/.local/share/agents/changelog-markers/`:
-`claude.json`, `kimi.json`, `vscode.json`. Each holds `last_check` (ISO
-timestamp) and `last_version` (string).
+One JSON per source under `~/.local/share/agents/changelog-markers/`
+(`claude.json`, `kimi.json`, `vscode.json`), a single shared set: any agent
+running project-startup reads and advances the same markers, so a bump is global.
+Each holds `last_check` (ISO timestamp) and `last_version` (string).

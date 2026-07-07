@@ -67,11 +67,11 @@ omit the flags the gather is purely read-only, as before.
 
 #### Changelog check
 
-```console
-python ~/.local/bin/changelog_check_helper.py check --bump
-```
-
-Include any new entries in the step 5 briefing.
+Run `changelog-check` (`tests-local/method-changelog-check.md`): diff each source
+against the shared markers, tailor each source that has news via a subagent,
+consolidate into one categorised report, and deliver it in the step 5 briefing.
+Markers advance only if Andrew engages (no auto-`--bump`). Runnable by any agent;
+fail-soft. See `tests-local/spec-changelog-check-v2.md`.
 
 #### Refactor-report audit (staleness-gated)
 

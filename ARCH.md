@@ -486,9 +486,12 @@ The startup sequence has two layers: **boot** (cross-project) and **project star
    `--update-status` (apply_board_status), `--rerank` — and `--pytest`
    runs both test suites and merges results into the artifact (steps 3
    and 6 then become no-ops). Step 1a runs the marker-based changelog
-   monitor (`~/.local/bin/changelog_check_helper.py check --bump`): new
-   Claude/Kimi/VS Code release entries since the per-platform markers are
-   surfaced in the briefing; offline or fetch failures never block startup.
+   check (`changelog-check` v2, `method-changelog-check.md`): for each shared
+   per-source marker (Claude/Kimi/VS Code) with news, a haiku subagent tailors the
+   full changelog against `tool-usage-brief.md`, and one categorised report is
+   surfaced in the briefing. Markers advance only on Andrew's engagement (no
+   auto-bump); the report re-shows until then. Runnable by any agent; offline or
+   fetch failures never block startup.
    Step 1b classifies the issue/PR number boundary (`gather_number_boundary`):
    it reads the live counter (highest issue or PR number) in each repo and,
    against the thousands-parity scheme (items in odd thousands on spem-tools,

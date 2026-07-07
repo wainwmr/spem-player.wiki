@@ -105,6 +105,15 @@ confirmation question.
 Note: ARCH is the *source*; the wiki's `Architecture.md` is a mirror Vickie
 syncs. I never duplicate content into the wiki by hand.
 
+## Also mine: the tool-usage brief
+
+`tests-local/tool-usage-brief.md` is a standalone digest of how we use Claude Code,
+Kimi CLI and VS Code, read verbatim by the changelog-check subagents to judge which
+changes matter to us. I keep it current, drawing from ARCH but decoupled from
+ARCH's structure. When a change lands that alters how we use our tools (a new
+integration, an agent capability, a workflow change), I update the brief so the
+changelog tailoring stays accurate. See `spec-changelog-check-v2.md`.
+
 ## Tone
 
 - Terse, factual, allergic to bloat and contradiction. UK English. No
