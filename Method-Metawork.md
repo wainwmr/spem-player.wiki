@@ -23,11 +23,13 @@ discipline that keeps that safe is **short holds, never a held-open task**:
 - **All reading, designing and drafting is LOCK-FREE.** Do not claim the lock to
   "start" the item. The expensive part — reading the files, working out the
   change, composing the edits — happens with no lock held, however long it takes.
+
 - **The lock appears only inside a write burst.** Each shared-file edit goes
   through `op.py apply-shared`, which claims, re-reads, writes all-or-nothing,
   and releases in **sub-second** (Item #455/#401). A non-file shared mutation (a
   push, a board move) uses a **short claim-late / release-early** around that one
   mutation, nothing more.
+
 - **If a peer queues while you are still thinking, you are already hogging** —
   that is the failure metawork exists to prevent (see `AGENTS-LOCAL.md` § Queue
   pressure tiers). "Wrap up reasonably" is the wrong instinct; you are lock-free
@@ -65,8 +67,11 @@ The opening step (1) uses the re-init form (`--step "1 Pre-flight"`, no
   must **edit local tooling**. If it is a board ticket or edits
   tracked Spem source (`src/`, `doc/`, `.github/`, `package.json`), stop — that
   is `work`, not metawork.
-- `git status --short` clean; detached at `origin/main`. No lock is claimed here
-  or anywhere in this method except inside the write bursts of step 4.
+
+- `git status --short` clean; detached at `origin/main`. No lock is held for
+  reading, designing or drafting. Locks appear only inside short write bursts
+  (`apply-shared` and new-file writes in step 4; the wiki sync and tooling backup
+  in step 7).
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method metawork --step "1 Pre-flight"
@@ -108,9 +113,13 @@ python scripts/op.py --agent <AGENT> apply-shared --edits-file temp/<edits>.json
 Each call is a sub-second locked write; a moved anchor aborts with nothing
 written (re-draft and retry). Batch related edits into one call; multiple edits
 to the same file compose sequentially against the evolving buffer, so
-multi-same-file sets are supported. Never hold the lock across calls. For a **new** file, write it then add/commit under a short
-claim-late / release-early; for a **non-file** shared mutation (a push, a board
-move), the same short claim around that one mutation. Do **not** claim once and
+multi-same-file sets are supported. Never hold the lock across calls. For a
+**new** file, create it under a short claim-late / release-early, then commit it
+from its real home in step 7: `sync_tools.py` commits changes in `scripts/`,
+`tests-local/`, `AGENTS-LOCAL.md`, `ARCH.md` and `~/.local/bin/` to
+`spem-tools`; commit wiki-native pages directly inside the `wiki/` repository.
+For a **non-file** shared mutation (a push, a board move), use a short
+claim-late / release-early around that one mutation. Do **not** claim once and
 hold across several writes.
 
 **An `apply-shared` call is a write, not a checkpoint.** It records no T18 step
