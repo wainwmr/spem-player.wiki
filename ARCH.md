@@ -777,6 +777,10 @@ resolution and writes a snapshot the coordinator reads cheaply (Item #440).
   the UTC stamp against local time all make live data *look* frozen — a read
   error, not a stalled daemon.
 
+- **A 0 (or `<synthetic>`) reading can be a rate-limited, frozen agent,** not only a
+  session with no usage yet: a rate-limit trip (e.g. Fable) stops the agent
+  advancing, so its context reads 0.
+
 - **Run model:** launched as a background task and **not** self-managed — it
   survives a compaction, so it must be stopped explicitly at session end. The
   probe shares `context.py`'s identity resolution, so the Item #453 hardening

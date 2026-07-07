@@ -1,7 +1,7 @@
 # Sub-method: `isitabug` — In-line findings triage
 
 Called inline by any finding-producing method (vera-gate, bug-hunt classify,
-work, redo-pr, investigate). Routes a single finding to one of five outcomes.
+work, redo-pr, investigate). Routes a single finding to one of six outcomes.
 Eliminates duplicated disposition logic across callers.
 
 This method is lockless — it performs only read-only evidence gathering and
@@ -9,8 +9,8 @@ issue filing. The caller claims the lock around any write the outcome requires.
 
 ## Principle — every finding terminates in an action
 
-This method exists so no finding dangles: each routes to exactly one of the five
-outcomes, and **none of the five is "leave it open".** Recording a Refactor item
+This method exists so no finding dangles: each routes to exactly one of the six
+outcomes, and **none of the six is "leave it open".** Recording a Refactor item
 in the rr, or filing a deferred-decision item, is itself the committed action — a
 dead thread closed, not abandoned. The outcome line is the deliverable, not the
 classification: do not stop at a verdict without executing its outcome. (ARCH
