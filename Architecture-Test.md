@@ -8,7 +8,7 @@ This page documents the test architecture — unit tests via Vitest, end-to-end 
 
 ## Overview
 
-Unit tests run in Vitest with jsdom. E2E tests run in Playwright with Chromium, Firefox, and WebKit. The suite (as of 2026-07-07): 23 unit test files (354 tests) plus 10 Playwright specs.
+Unit tests run in Vitest with jsdom. E2E tests run in Playwright with Chromium, Firefox, and WebKit. The suite (as of 2026-07-07): 23 unit test files (354 tests) plus 9 Playwright specs.
 
 ## Files in scope
 
@@ -27,7 +27,7 @@ Unit tests cover:
 - State helpers (`common.test.ts`, `config.test.ts`) — bar/time conversion, URL parsing.
 - Integration (`spem.test.ts`) — event wiring, global state.
 
-E2E tests cover (ten specs in `packages/pwa/e2e/`):
+E2E tests cover (nine specs in `packages/pwa/e2e/`):
 
 - Smoke tests (`smoke.spec.ts`) — page loads, basic interaction.
 - Bar navigation (`bar-navigation.spec.ts`) — keyboard and click navigation.
@@ -40,10 +40,9 @@ E2E tests cover (ten specs in `packages/pwa/e2e/`):
 - PWA update toast (`pwa-update-toast.spec.ts`) — service-worker update prompt.
 - Tooltip (`tooltip.spec.ts`) — tooltip behaviour.
 - Touch drag (`touch-drag.spec.ts`) — touch interaction on the canvas/splitter.
-- Page-error fixture self-test (`page-errors.spec.ts`) — pins the shared
-  error-capture fixture in `helpers/page-errors.ts` (#775): every spec imports
-  `test`/`expect` from it, so uncaught page exceptions, console errors, and
-  failed `/audio/` requests fail the test that produced them.
+
+No spec installs page-error or console-error capture yet; a shared fixture is
+ticketed ([#775](https://github.com/wainwmr/spem-player/issues/775)).
 
 jsdom limitations matter for custom-element tests. `music-canvas` requires the `canvas` package. `music-score` requires SVG parsing and `getBoundingClientRect` mocking.
 
