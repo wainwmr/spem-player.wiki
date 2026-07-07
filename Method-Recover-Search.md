@@ -29,15 +29,20 @@ happened most recently?".
 For post-compaction audit (finding mistakes made after a context compaction),
 use `method-recover.md` instead.
 
-**Supported agents:** every identity in the capability matrix (`kimi`, `zimi`, `claude`, `vera`, `tele`, `sauron`, `copilot`). Pass `--agent <identity>` to `recover_extract.py`; the identity is resolved to its session format via the `actual-agent` field.
+**Supported agents:** every identity in the capability matrix (`kimi`, `zimi`,
+`claude`, `vera`, `tele`, `sauron`, `copilot`). Pass `--agent <identity>` to
+`recover_extract.py`; the identity is resolved to its session format via the
+`actual-agent` field.
 
 ## Steps
 
 1. List recent sessions.
 
    ```console
-   python "C:/Users/Andrew/.local/bin/recover_extract.py" --list-sessions --lookback 240
-   python "C:/Users/Andrew/.local/bin/recover_extract.py" --list-sessions --agent kimi --lookback 240
+   python "C:/Users/Andrew/.local/bin/recover_extract.py" --list-sessions \
+   --lookback 240
+   python "C:/Users/Andrew/.local/bin/recover_extract.py" --list-sessions \
+   --agent kimi --lookback 240
    ```
 
    Output shows modification time, size, and filename for each session.
@@ -52,14 +57,16 @@ use `method-recover.md` instead.
    call the `Agent` tool with `subagent_type="explore"` and the cheapest
    search-suitable model your environment supports (for example, `haiku` for
    Claude-family agents). The search is now FTS5-index-backed (~100ms per query,
-   #1123), so the loop is cheap subagent-tier work; running `recover_extract --search`
-   directly in the parent is the main-window-cost anti-pattern this method exists to
+   #1123), so the loop is cheap subagent-tier work; running
+   `recover_extract --search` directly in the parent is the main-window-cost
+   anti-pattern this method exists to
    remove (#422). Construct the prompt using the template below, substituting
    `SESSION_PATH`, `QUERY`, and `AGENT`.
 
    The subagent's iteration cost stays inside its own context window; only its
    ~500-token structured return enters the parent. If you fan out across several
-   sessions at once rather than one at a time, apply the #359 batch guard: spawn with
+   sessions at once rather than one at a time, apply the #359 batch guard:
+   spawn with
    `run_in_background`, treat a run past ~15 minutes as a stall and `TaskStop` it,
    then re-run a stopped member once before proceeding (the gap rule).
 
@@ -80,7 +87,8 @@ use `method-recover.md` instead.
       generic words like "the" or "when".
 
    2. For each keyword, run this exact command:
-      python "C:/Users/Andrew/.local/bin/recover_extract.py" --search KEYWORD --session "SESSION_PATH" --agent AGENT
+      python "C:/Users/Andrew/.local/bin/recover_extract.py" --search KEYWORD \
+      --session "SESSION_PATH" --agent AGENT
 
       --search is index-backed (FTS5 BM25, ~100ms): it matches prompt and
       response text. To also match tool-call and tool-result bodies (a full
