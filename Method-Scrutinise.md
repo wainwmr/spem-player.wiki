@@ -329,7 +329,14 @@ gets right, so the report is not purely critical (mirrors `audit`). **No finding
 is a valid result**: if the cluster is sound, say so and name the positives
 rather than manufacturing findings to look thorough.
 
-Present in two passes.
+The default is **apply-and-report**: do not stop for finding-by-finding
+confirmation. Classify every finding, carry the fix-now class straight into
+step 8, and present the full labelled list (title, file:line reference,
+classification, one-line rationale, and resolution) in the hand-back or
+your running commentary. A finding you genuinely cannot classify is a
+deferred-decision item to file, not a reason to stop. Run the interactive
+two-pass review below only when the user or the dispatch explicitly asks
+to review findings before they are applied.
 
 **Pass A — the labelled list.** Surface every finding in one batch. Each
 entry: a short title, file:line reference, proposed classification, and a
