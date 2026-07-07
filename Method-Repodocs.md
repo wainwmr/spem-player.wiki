@@ -16,7 +16,7 @@ universal `boot`. It gathers no state and runs no scripts; it only reads.
 
 Read every file below to its **last line**. Several exceed a single read
 window: page through to the end, **do not stop at a truncation**.
-`AGENTS-LOCAL.md` in particular runs to well over 1,500 lines and has been read
+`AGENTS-LOCAL.md` in particular runs to about 3,000 lines and has been read
 only partially before, which is the failure this method exists to prevent.
 
 Cross-project personas and preferences:
@@ -35,13 +35,19 @@ Repository documents. Paths below resolve from your worktree cwd. The
 exception is `AGENTS-LOCAL.md`: it is canonical-only at `~/Spem` (no
 per-worktree copy), so read it by that absolute path.
 
-- `~/Spem/AGENTS-LOCAL.md` — local agent instructions. **Read in full** (over
-  1,500 lines, several read windows); this is the one most often read only
+- `~/Spem/AGENTS-LOCAL.md` — local agent instructions. **Read in full** (about
+  3,000 lines, several read windows); this is the one most often read only
   partially.
 
+- `doc/BUILD.md` — development setup, build commands, and prerequisites.
+- `doc/CI.md` — CI pipeline, workflows, and branch protection rules.
 - `doc/CONTRIBUTING.md` — board workflow, ticket lifecycle, PR process.
+- `doc/TESTING.md` — test framework configuration and commands.
+
 - `tests-local/method-isitabug.md` — the in-line triage method that routes
   findings by classification to their canonical home.
+- `tests-local/what-is-a-bug.md` — the canonical classifier that
+  `method-isitabug.md` and `doc/CONTRIBUTING.md` reference.
 
 ### 2. Confirm
 

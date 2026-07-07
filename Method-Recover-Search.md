@@ -54,7 +54,8 @@ use `method-recover.md` instead.
 2. Spawn a search subagent (the default path, always).
 
    Run the keyword-search loop in a subagent, never inline in the main window:
-   call the `Agent` tool with `subagent_type="explore"` and the cheapest
+   call the `Agent` tool with the read-only search agent type as your
+   environment's registry names it (`Explore` in the Claude family) and the cheapest
    search-suitable model your environment supports (for example, `haiku` for
    Claude-family agents). The search is now FTS5-index-backed (~100ms per query,
    #1123), so the loop is cheap subagent-tier work; running
