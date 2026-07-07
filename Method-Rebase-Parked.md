@@ -6,10 +6,19 @@ Rebase all parked feature branches onto the current `origin/main`, squashing
 messy commit sequences where appropriate, so that branches are ready for Mark
 when the review queue opens.
 
+This is the judgment half of the parking freshening pipeline. The autonomous
+park-sweep's mechanical half (`scripts/rebase_all_parked.py`) keeps each parked
+branch's local copy current between manual runs, conflict-flagging failures and
+auto-clearing resolved conflicts. This method handles the judgment work the
+mechanical half cannot do: squashing messy commit sequences, resolving
+non-trivial conflicts inline, and pushing the result to `fork`.
+
 Only parked branches are rebased (those in the Workbench with an associated
-branch but no open PR). Branches currently in Review are left alone — rebasing
-mid-review shifts line anchors for Mark's comments and re-triggers GitHub
-notifications.
+branch but no open PR). The `parked` label and the fork-only branch are the
+other parked-state signals. Branches currently in Review are left alone —
+rebasing mid-review shifts line anchors for Mark's comments and re-triggers
+GitHub notifications. Branches held by a human `stop!` label are also left
+alone; the mechanical sweep skips them for the same reason.
 
 <!-- markdownlint-disable MD007 MD029 -->
 
@@ -46,6 +55,7 @@ your isolated worktree and need no lock.
 
 - Check the working tree: `git status --short`. If dirty, stop and ask the
   user whether to stash, commit, or abort. Do not proceed with a dirty tree.
+
 - Check and report current lock state:
 
   ```console
@@ -57,6 +67,7 @@ your isolated worktree and need no lock.
   mid-rebase on): if `~/.tele-sweep-on` is present, record that it was on and
   `rm ~/.tele-sweep-on`. TELE's always-on Monitor stays alive but its wakes stop
   acting; restore the flag in step 4.
+
 - Record the starting state in the handover document.
 
 ```console
@@ -91,6 +102,11 @@ under **Parked**. These are the candidates for this session. (This is **not** a
 dry run: `branch_tidy_helper.py` auto-deletes branches whose PR has merged and flags
 anomalies by default, which is intended; pass `--dry-run` only for a preview.)
 
+Skip any branch held by a `stop!` label — it is a human hold, not a mechanical
+rebase-conflict. Include `conflict`-flagged branches: the mechanical sweep may
+have flagged them, and this method resolves them (the `conflict` label is
+cleared on a successful push in step 3).
+
 For each parked branch, run:
 
 ```console
@@ -101,6 +117,7 @@ Record the commit list in the handover document. Categorise each branch:
 
 - **Clean** — one commit, or multiple commits that are each a coherent
   standalone change. Rebase only.
+
 - **Squash candidate** — multiple commits that together form one logical
   change: iterative fixes, "fix the fix" sequences, or commits that would
   read as noise in Mark's review history (e.g. "fix typo", "address lint").
@@ -126,6 +143,7 @@ For each branch, in order:
 1. **Checkout** with `git checkout <branch>`.
 2. **Rebase** with `git rebase origin/main`. Rebase before squashing, so the
    squash captures only the branch's own work, not upstream history.
+
 3. **Resolve conflicts inline if the rebase stops** (lock-free: do not hold the
    lock while reading, reasoning, or waiting for the user). Read both sides of
    each conflicting hunk, what the parked branch intended (its commit and diff)
@@ -139,11 +157,13 @@ For each branch, in order:
    conflict is genuinely unresolvable, run `git rebase --abort`, leave the branch
    on its old base, note it for step 4, and move to the next branch; never leave
    the repo mid-rebase.
+
 4. **Squash if step 2 flagged this branch as a squash candidate**, with
    `git reset --soft origin/main` then one `git commit -m "<agreed message>"`.
    Because the rebase already replayed onto `origin/main`, the soft-reset
    captures only the branch's own changes. Use the project's conventional-commit
    format (`feat:`, `fix:`, `docs:`, `build:`, and so on).
+
 5. **Push** to fork under a momentary lock claim (commands below).
 6. **Repoint and move on** with `git checkout --detach origin/main`, then take
    the next branch. If a peer is queued and branches remain, the queue-pressure
@@ -155,8 +175,8 @@ claims the lock (claim, push to fork, release):
 ```console
 python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method rebase-parked --step "3 Process branches" --interval 1 --timeout 290
 git push --force-with-lease fork <branch>
-# If the ticket for <branch> carries the `conflict` label, the clean rebase resolved it.
-# Extract <NNN> from the branch name (`andrew/NNN-...`) and clear the label while the push lock is held.
+# If the ticket for <branch> carries the `conflict` label, the clean rebase resolved it
+# Extract <NNN> from the branch name (`andrew/NNN-...`) and clear the label while the push lock is held
 python scripts/op.py issue-label <NNN> --repo wainwmr/spem-player --remove conflict
 python ~/.local/bin/lock.py release
 ```
@@ -209,12 +229,15 @@ python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "3
 
 - **Dirty working tree at Step 0:** Stop. Do not stash automatically. Ask
   the user.
+
 - **Rebase conflict:** resolve it inline in step 3 (lock-free). Only if it is
   genuinely unresolvable, abort, leave the branch on its old base, note it, and
   continue to the next. Never leave the repo mid-rebase.
+
 - **Push fails (`--force-with-lease` rejected):** Do not retry blindly.
   Run `git fetch fork` and inspect what changed on the remote branch
   before deciding whether to push.
+
 - **Branch not found locally:** It may exist only on fork (pushed by
   another agent). Run `git checkout -t fork/<branch>` to track it, then
   proceed.

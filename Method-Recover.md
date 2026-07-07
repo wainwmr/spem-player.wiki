@@ -49,7 +49,9 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
      `find` to enumerate sessions.
 
    - **Copilot:** `recover_extract.py` reads the rich `chatSessions` snapshot-replay
-     log under `%APPDATA%\Code\User\workspaceStorage\<workspace-hash>\GitHub.copilot-chat\chatSessions\`.
+     log under `%APPDATA%\Code\User\workspaceStorage\<workspace-hash>\chatSessions\`
+     (directly under the hash; the sibling `GitHub.copilot-chat\` dir holds only
+     the thin transcripts and tool-output sidecars).
      For the `spem-copilot` worktree the current hash is
      `82d121a7285a832a3e25fa22306ef28b`; older sessions from the pre-restructure
      `Spem.code-workspace` live under hash `df4023500fa3f75a28701365415513ec`.
