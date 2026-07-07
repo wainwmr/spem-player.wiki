@@ -613,6 +613,23 @@ so read its live thinking with `recover_extract.py --thinking 2 --agent <name>`
 - **Tests**: `~/.local/bin/test_killfix.py` (20 cases; process enumeration,
   killing, and sleeping all injected).
 
+#### `~/.local/bin/eric_store.py` (and `op.py eric`)
+
+Eric, the instruction-estate store (spec `tests-local/spec-eric.md`;
+Epic #1245): nuggets in SQLite at `~/.local/share/agents/eric.db`, tagged
+`boot` / `method:<command>` / `symptom`, every mutation atomic with its
+`eric_history` row. `op.py eric` is the surface: `add` / `edit` / `retire` /
+`tag` (each prints its history row id -- a dispatched mutation cites those
+ids in its hand-back), `show` / `load --boot|--method <cmd>` / `grep` /
+`log` / `print` (stdout only, never a maintained artifact) / `dump`
+(plain-text backup, default `tests-local/eric.dump`) / `audit` (orphan
+tags, unloaded rows, boot-tier size + signature-set size, duplicates,
+migration drift, destructive checks, soak). Aggie stewards content; the
+tooling owns the bytes. Content intake and loaders arrive with the
+later #1245 phases; until the Phase 4 cutover this file's role is unchanged.
+
+- **Tests**: `~/.local/bin/test_eric_store.py` (27 cases), `scripts/test/test_op.py` (`TestEric`).
+
 #### `~/.local/bin/jobs_store.py` (and `scripts/dispatch_jobs.py`)
 
 The dispatch jobs table (#1086 View B): a lock-free SQLite queue at
@@ -625,6 +642,26 @@ job for runway-cost calibration and survives the reset. The executor drill is
 § Jobs table; the architecture is `ARCH.md` § Jobs table (View B).
 
 - **Tests**: `~/.local/bin/test_jobs_store.py`, `scripts/test/test_dispatch_jobs.py`.
+
+#### `~/.local/bin/steer_harness.py`
+
+Annunciator test harness (Item #1247): inject a symptom signature into a
+sandboxed headless agent run and report whether the annunciator fired and
+whether the steer was followed. Supports both agent families (`--family
+claude|kimi`) with family-specific stub hooks. Used to verify Eric symptom
+rows and hook liveness before any migration batch is removed from
+`AGENTS-LOCAL.md`.
+
+```text
+steer_harness.py run --family claude \n  --signature "Array buffer allocation failed" \n  --steer "KNOWN FLAKE (QRH E1): ..." \n  --inject-cmd "python flaky.py"
+```
+
+- **When to run**: When adding or reviewing an Eric symptom signature; as a
+  cadenced liveness probe (`method-boot` step 5 could report signature-set
+  size but does not run the harness).
+- **Environment overrides**: `STEER_HARNESS_CLAUDE_BIN` /
+  `STEER_HARNESS_KIMI_BIN` substitute the agent binary for sandboxed tests.
+- **Tests**: `~/.local/bin/test_steer_harness.py`.
 
 #### `~/.local/bin/wake_marker.py` and the kimi-worker control verbs
 
