@@ -69,7 +69,9 @@ git rev-list --count HEAD..origin/main
   - an open PR exists (regardless of feedback state; `publish` detects and
     stops on unaddressed feedback): run `redo-pr`;
 
-  - a branch mid-implementation with no PR: continue `work`;
+  - a branch mid-implementation with no PR: continue `work` (re-enter it
+    mid-method at your last checkpoint; do not re-run it from step 1 — its
+    detached-at-`origin/main` pre-flight applies only to starting fresh);
   - a branch that looks complete, with no PR or a parked PR: run `publish`.
 - **First checkpoint of the resumed run = re-init.** When you resume into a
   method (especially mid-method), make your first `lock.py update` the re-init

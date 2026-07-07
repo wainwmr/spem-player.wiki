@@ -50,9 +50,9 @@ Then the body, in order:
 6. **Closing question** — "Which of the suggested actions to do now,
    and which to file as items?"
 
-No section labels visible in the printed report; the ordering does the
-talking. Routine runs stay short and skimmable; the eye is drawn to
-suggested actions when they appear.
+Section headers stay short (the step-6 example is the template); the
+ordering does the talking. Routine runs stay short and skimmable; the eye
+is drawn to suggested actions when they appear.
 
 **Critical:** investigate before recommending. If a notable change might
 have implications, the agent should look at the diff and either (a)
@@ -181,7 +181,7 @@ Two signal sources combine to assign a class.
 
 **Files changed** (auto-flag rules):
 
-- `package.json` or `pnpm-lock.yaml` → action: `pnpm install`
+- any `package.json` (root or `packages/*`) or `pnpm-lock.yaml` → action: `pnpm install`
 - `doc/BUILD.md`, `doc/TESTING.md`, `doc/CONTRIBUTING.md`, `doc/CI.md` →
   notable
 
@@ -272,9 +272,9 @@ Get-Process | Where-Object { $_.Path -like "*node_modules*" } |
 
 If any are found, surface the list and **ask the user before killing
 them** — they could belong to a colleague-agent's running build or an
-intentional dev server. The user feedback memory
-`feedback-mutating-ops-need-lock` and the system instruction about
-killing processes both apply.
+intentional dev server. The standing rules apply: a mutating operation
+takes the workspace lock, and never kill a process you did not start
+without asking.
 
 Once cleared (or if none found):
 
@@ -311,15 +311,20 @@ Then find non-self comments on tickets and PRs since the previous `seen`
 `--since YYYY-MM-DD`).
 
 ```console
-gh pr list --repo wainwmr/spem-player --state all --search "updated:>YYYY-MM-DD" --json number,title,updatedAt,author,url
-gh issue list --repo wainwmr/spem-player --search "updated:>YYYY-MM-DD" --json number,title,updatedAt,url
+python scripts/op.py --agent <AGENT> perseus prs --repo wainwmr/spem-player
+python scripts/op.py --agent <AGENT> perseus issues --repo wainwmr/spem-player
 ```
+
+Filter the cached results locally by `updatedAt` on or after the since-date.
+Do not use raw `gh pr list` / `gh issue list` here: they cap at 30 results by
+default (a silent pagination miss) and bypass the perseus cache
+(`AGENTS-LOCAL.md` § Scripts, perseus).
 
 Then `gh pr view <n> --comments` and `gh issue view <n> --comments` for
 each surfaced item. Filter out:
 
-- Agent users: `CLAUDE`, `KIMI`, `COPILOT`, `VERA`, `TELE`, `ZIMI` — that's us.
-- User `wainwright1000` — Andrew's fork author (us).
+- User `wainwright1000` — Andrew's PAT, which posts every agent's signed
+  comment as well as Andrew's own (that's us).
 - Bot accounts: `netlify`, `app/dependabot`, `github-actions`.
 - Reviews from Mark (`wainwmr`) whose body matches exactly `All good` or
   `all good` — Mark's routine no-changes approval. He writes carefully
