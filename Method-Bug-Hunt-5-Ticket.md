@@ -114,12 +114,17 @@ value is `none`):
 --concerns <concerns>`, or `--type "tech debt" --concerns <concerns>` for
 ticketable tech debt (Area = the file's area).
 
-h. Set the wait-state and trust labels as `method-specify.md` step 9 does.
-   The ticket carries `.WS0` from creation (step g); `ws.py set` clears `.WS0`
-   and computes `.WS1` from ground truth so the ticket keeps exactly one spine
-   label. Choose the Vera and UI labels per `method-specify.md` step 9.
+h. Set the board fields and labels this inline specification owes. Creation
+   (step g) sets Type and Area but never Difficulty (`ticket_helper` has no
+   flag; it is deferred to specification), so set it here as
+   `method-specify.md` step 6 does, sized from the hunt context. Then set the
+   wait-state and trust labels as step 9 does: the ticket carries `.WS0` from
+   creation; `ws.py set` clears `.WS0` and computes `.WS1` from ground truth so
+   the ticket keeps exactly one spine label. Choose the Vera and UI labels per
+   `method-specify.md` step 9.
 
    ```console
+   python scripts/populate_board_fields.py <number> --difficulty <XS|S|M|L>
    python scripts/op.py issue-label <number> --repo wainwmr/spem-player \
      --add "<vera... | vera skip>" --add "<UI... | UI skip>"
    python scripts/ws.py set <number>
@@ -129,7 +134,7 @@ i. Delete any specification test code from the working tree.
 
 This step's terminal artifacts are load-bearing. Do not record the checkpoint
 until every confirmed finding has reached a terminal disposition: a new ticket
-created and set to `.WS1` with trust labels (g, h), skipped as a duplicate with
+created and set to `.WS1` with trust labels and Difficulty (g, h), skipped as a duplicate with
 `already #NNN` recorded by `method-ticket.md` Step 5, a duplicate comment posted
 (e), or a one-line recorded reason for not ticketing (a). The created ticket
 numbers are captured for the step 2 HANDOVER write. A finding silently dropped

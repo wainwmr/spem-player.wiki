@@ -1178,6 +1178,7 @@ When you are handed a **job** (a jobs-table id; `op.py job`), you are the execut
 - **Hand back.** `op.py job returned <id> --response "<handback>"` for short safe text, or `op.py job returned <id> --response-file <path>` for anything with backticks, newlines, or fences. A job that *ran* goes `returned` even if it produced errors.
 - **Or decline.** Only if the job is genuinely impossible or outside your scope: `op.py job reject <id> --reason "<why>"` (you will not take it; the reason is required, fresh only) or `op.py job fail <id>` (you could not run it at all).
 - **Stay in lane.** You write only `running` / `returned` / `rejected` / `failed`; `fresh` / `cancelled` / `processed` are the dispatcher's (**A**, who reads `op.py job handbacks <A>` and sets `processed`). A `returned` job awaiting `processed` is the expected resting state, not a stall.
+- **No user is at the keyboard.** When the method you run would pause for the user (a Pass-A/Pass-B round, a Bob/Clive/Fred consult, an ask, a design call), or you finish, or you are blocked or unsure, do **not** stop and wait. Hand back via `op.py job returned <id>` with your status or question, then wait for a new job carrying the answer; a silent stop strands the work where the dispatcher cannot see it. Kimi-family workers also boot in **afk mode** (the runtime auto-dismisses `AskUserQuestion` and tells the model no user is present), so this handback is their route to a genuine fork rather than a stall.
 
 Lock-free; no workspace lock (`ARCH.md` § Jobs table (View B), D5). The jobs table is the dispatch channel: A records a `fresh` job addressed to you and `op.py job record` rings your **wake doorbell** (#1086 D1). `method-boot` step 15 arms this Monitor for you (a Claude-family consumer, gated on `wake-via-monitor`): an always-on Monitor on `~/.local/share/agents/wake/<you>` by its content (not mtime; the Argus pattern, #562 / #602), and on the wake you run `op.py job check <you>` (a fresh job for you) **and** `op.py job handbacks <you>` (a job you dispatched, now handed back -- `op.py job returned` rings the dispatcher's doorbell too). A Kimi consumer is armed externally by the #1099 `kimi acp` launcher instead; if the Monitor is not armed, fall back to `op.py job check <you>`. The full lifecycle, the A/B owner split, and the stats fields live on Item [#1086](https://github.com/wainwright1000/spem-tools/issues/1086) and `ARCH.md` § Jobs table (View B); this entry is just the executor's drill.
 
@@ -2367,11 +2368,12 @@ unsure whether a finding is architecture-worthy, update the page.
 investigate [<item-number>]
 ```
 
-Resolve a Workbench Spem item that was created during bug-hunt classify
-(Investigation bucket). Gather read-only evidence, classify the outcome using
-the same 5-bucket taxonomy as `tests-local/method-bug-hunt-4-classify.md`
-(Bug, Tooling bug, Refactor, False positive, or Inconclusive), and record the
-result in the refactor report and the closed Workbench item. See
+Resolve a Workbench Spem `investigate` item (a finding deferred as
+classification-pending, filed by `isitabug` from bug-hunt classify or any other
+caller). Gather read-only evidence, run it through `isitabug` to a terminal
+bucket of `tests-local/what-is-a-bug.md` (or record it Inconclusive, naming the
+missing evidence), and record the resolution in the refactor report and the
+closed Workbench item. See
 `tests-local/method-investigate.md`.
 
 ```text

@@ -4,13 +4,16 @@ Run a single investigation from the Workbench and record the outcome.
 
 ## When to Use
 
-This method is part of the bug-hunt ecosystem. It resolves Workbench Spem items
-that were created during bug-hunt **Classify** when a finding was too
-suspicious to discard but not confirmed enough to ticket. The item's `Source`
-field gives the originating file (for example, `bug hunt: MusicScore.ts`).
+This method resolves Workbench Spem items with subtype `investigate` — findings
+too suspicious to discard but not confirmed enough to ticket. Most are filed by
+the bug-hunt flow (`isitabug` defer at Classify, backstopped by the
+`method-bug-hunt-6-report.md` step-1 gate), but any `isitabug` caller
+(vera-gate, work, redo-pr, specify) can defer a finding here.
 
-These items have an **Evidence needed** prompt in the refactor report's
-"Investigation items" section that tells you exactly what to check.
+The question to answer lives in the item itself: a question-form title, and a
+body carrying **Question** / **Evidence gathered** / **Decision needed** fields
+(an isitabug-defer item) or prose plus a matching entry in the refactor
+report's "Investigations" section (a bug-hunt item).
 
 Good times to run an investigation:
 
@@ -39,23 +42,28 @@ in a code commit.
 1. **Pick an item.** Run `python scripts/workbench.py list --type Spem` and
    choose an open item with a question-form title. Note its number.
 
-2. **Read the evidence prompt.** Run `python scripts/workbench.py show <N>`.
-   Find the **Evidence needed** line in the body. That is the exact question
-   to answer.
+2. **Read the question.** Run `python scripts/workbench.py show <N>`. The
+   question to answer is in the item's title and body — an isitabug-defer body
+   carries it as **Question** (with **Evidence gathered** and **Decision
+   needed**); other bodies carry it as prose. Restate it in one line before
+   gathering evidence.
 
 3. **Locate the source.** The item's `Source` field gives the target file
-   (e.g. `bug hunt: MusicScore.ts`). Open the refactor report
-   (`wiki/refactor-<filename>.md`) and find the matching investigation item.
-   Read the **Location** and **Observation** fields.
+   (e.g. `bug hunt: MusicScore.ts`); when `Source` is unset (producers do not
+   reliably set it), take the file from the title or body. Open the refactor
+   report (`wiki/refactor-<filename>.md`) and find the matching entry in its
+   "Investigations" section; read its **Location** and **Observation** fields.
+   An isitabug-defer finding may have no rr entry yet — the item body is then
+   the whole brief.
 
 4. **Read the architecture page.** Look up the source file in
-   `wiki/Architecture.md` (Related files column). Read the matching
-   architecture sub-page if one exists. Note known bugs, fragility notes,
-   DOM lifecycle constraints, and cross-cutting implications that may affect
-   how you design the probe or interpret the evidence.
+   `wiki/Architecture.md` § Pages (the (Area, file) → page mapping, resolved
+   through its file globs). Read the matching architecture sub-page if one
+   exists. Note known bugs, fragility notes, DOM lifecycle constraints, and
+   cross-cutting implications that may affect how you design the probe or
+   interpret the evidence.
 
-   If the source is a build script (`packages/scores/build/*`) or test file (`packages/pwa/src/test/*`)
-   and no architecture page is listed, skip this step.
+   If no architecture page is listed for the file, skip this step.
 
 5. **Gather evidence.** Run the trace the prompt asks for:
    - Grep or read the source file at the stated location.
@@ -91,6 +99,10 @@ in a code commit.
      Area `Tooling`) board ticket.
    - `(3) comment-existing` — add new evidence to an existing open board ticket.
    - `(4) nothing-matched` — the finding is already captured; no modification.
+   - `(6) yeahweknow` — a real, broken defect the worth-it gate judged not
+     worth fixing: recorded as a known defect we ship (executes as step 7e).
+
+   (The numbers match the executors in `method-isitabug.md` § 8.x.)
 
    Outcome `(5) defer` should be rare on a second pass (the investigation has
    already gathered the evidence `isitabug`'s one-pass budget could not). If
@@ -178,8 +190,10 @@ in a code commit.
    python ~/.local/bin/lock.py claim <AGENT> wiki --method investigate --step "9 Commit report"
    ```
 
-   Replace `<AGENT>` with your agent name (CLAUDE, KIMI, COPILOT, VERA, TELE, or ZIMI).
-   If the claim fails (exit 1): stop and do not commit until the lock is free.
+   Replace `<AGENT>` with your agent identifier (`AGENTS-LOCAL.md` § Agent
+   placeholder). Claim/wait/retry semantics are canonical in `AGENTS-LOCAL.md`
+   § Workspace coordination: claim and wait; never commit until your claim is
+   granted.
 
    ```console
    cd wiki && git add refactor-<filename>.md && git commit -m "investigate: resolve <item-title-slug>" && git push

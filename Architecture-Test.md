@@ -8,7 +8,7 @@ This page documents the test architecture — unit tests via Vitest, end-to-end 
 
 ## Overview
 
-Unit tests run in Vitest with jsdom. E2E tests run in Playwright with Chromium, Firefox, and WebKit. The suite (as of 2026-07-07): 23 unit test files (354 tests) plus 9 Playwright specs.
+Unit tests run in Vitest with jsdom. E2E tests run in Playwright with Chromium, Firefox, and WebKit. The test suite is medium-sized: ~16 test files, ~136 tests total.
 
 ## Files in scope
 
@@ -27,22 +27,11 @@ Unit tests cover:
 - State helpers (`common.test.ts`, `config.test.ts`) — bar/time conversion, URL parsing.
 - Integration (`spem.test.ts`) — event wiring, global state.
 
-E2E tests cover (nine specs in `packages/pwa/e2e/`):
+E2E tests cover:
 
 - Smoke tests (`smoke.spec.ts`) — page loads, basic interaction.
 - Bar navigation (`bar-navigation.spec.ts`) — keyboard and click navigation.
-- Playback toggle (`playback-toggle.spec.ts`) — Space/Enter toggle via the page
-  handler, native button activation (#634), button circularity (#398).
-- Computed-style assertions (`computed-style.spec.ts`) — real-browser cascade
-  reads via `helpers/computed-style.ts` (#714).
-- Feedback modal (`feedback-modal.spec.ts`) — open/close and submit flows.
-- Light-mode contrast (`lightmode-contrast.spec.ts`) — theme contrast checks.
-- PWA update toast (`pwa-update-toast.spec.ts`) — service-worker update prompt.
-- Tooltip (`tooltip.spec.ts`) — tooltip behaviour.
-- Touch drag (`touch-drag.spec.ts`) — touch interaction on the canvas/splitter.
-
-No spec installs page-error or console-error capture yet; a shared fixture is
-ticketed ([#775](https://github.com/wainwmr/spem-player/issues/775)).
+- Keyboard shortcuts (`keyboard-bar-jump.spec.ts`) — jump-to-bar behaviour.
 
 jsdom limitations matter for custom-element tests. `music-canvas` requires the `canvas` package. `music-score` requires SVG parsing and `getBoundingClientRect` mocking.
 

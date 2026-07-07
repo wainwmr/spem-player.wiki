@@ -32,16 +32,16 @@ cannot resolve it.
 
 ### Step 2: Wait for SAURON's reply
 
-SAURON replies via the job lifecycle. Read the returned job:
+You are the dispatcher (**A**) of this job and SAURON is the executor (**B**): SAURON claims it and replies with `op.py job returned <id> --response "yes/no + reason"`, which rings your doorbell. Read the reply among your returned jobs:
 
 ```console
-python scripts/op.py job check <AGENT>
+python scripts/op.py job handbacks <AGENT>
 python scripts/op.py job show <id>
 ```
 
 ## Outcomes
 
-- **Yes** — proceed. Do the work through its normal method, then close the item. The granted handshake (now `processed`) plus the closed item is the coordination record; do **not** open a further `update` job to report completion.
+- **Yes** — proceed. Do the work through its normal method, close the item, then mark this pinch job `processed` (`op.py job processed <id>`), which is yours to set as the dispatcher. The processed job plus the closed item is the coordination record; do **not** open a further `update` job to report completion.
 - **No** — do **not** proceed. Record SAURON's reason and route the item as
 SAURON directs.
 - **No reply** — do **not** proceed. **Hold and surface the non-response to

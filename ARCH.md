@@ -784,6 +784,15 @@ resolution and writes a snapshot the coordinator reads cheaply (Item #440).
   session with no usage yet: a rate-limit trip (e.g. Fable) stops the agent
   advancing, so its context reads 0.
 
+- **Below the reboot floor a Kimi is un-doctrined, and a Kimi can *stop* at a
+  would-pause-for-user point** (no new thinking, flat context) rather than crash.
+  Read low context as mid-boot or freshly compacted (AGENTS-LOCAL not loaded), not
+  as runway; revive a stopped worker with a doorbell poke (`wake.py bump`), keeping
+  a restart for a genuine wedge. The headless workers now boot in **afk mode** (the
+  `kimi acp` adapter injects `/afk`) so the runtime frames 'no user present', which
+  reduces the stop. The coordinator routine is `method-coordinate.md`
+  § Kimi-family context.
+
 - **Run model:** launched as a background task and **not** self-managed — it
   survives a compaction, so it must be stopped explicitly at session end. The
   probe shares `context.py`'s identity resolution, so the Item #453 hardening
@@ -2111,9 +2120,9 @@ The bug hunt method has seven submethods which run sequentially:
 
 - **Ticket** — creates GitHub issues for confirmed bugs (Type `bug`),
   tooling bugs (Type `tooling bug`, Area `Tooling`), and ticketable tech-debt
-  findings (Type `tech debt`); creates Workbench items (type=Spem) for
-  investigations. These Workbench items are later resolved via
-  `method-investigate.md`, which resolves each into one of those terminal buckets.
+  findings (Type `tech debt`). (Investigation Workbench items are filed at
+  Classify via `isitabug` defer, backstopped by the Report step-1 gate, and
+  later resolved via `method-investigate.md` into a terminal bucket.)
 
 - **Report** — writes or updates the per-file refactor report in `wiki/`.
 - **Tidy** — updates `bughunt-list.json` (`last_run`, clears `status`,
