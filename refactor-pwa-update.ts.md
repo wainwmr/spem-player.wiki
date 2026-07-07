@@ -7,7 +7,7 @@
 ## Summary
 
 - Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 5
+- Tech Debt: 6
 - Investigations: 0
 - False Positives: 4
 - Known / Yeah-We-Know: 1
@@ -219,6 +219,25 @@ independent of it. (Surfaced by the silent-failure reviewer, 2026-06-24 hunt.)
 
 **Recommended fix:** `updateSW(true).catch(logError)` (or `.finally`) before/around `removeToast()`.
 Observability only; does not re-open the YeahWeKnow UX decision.
+
+### 6. `registerSW` has no `onRegisterError` callback
+
+**Location:** `pwa-update.ts` line 3 (the `registerSW({ onNeedRefresh })` call).
+
+vite-plugin-pwa swallows service-worker registration failures silently when
+`onRegisterError` is absent: a production user whose SW fails to register gets
+no log and no signal, and the app silently runs without offline support. The
+e2e page-error fixture (#775) would surface the error if it were logged, so
+the two changes compose.
+
+**Classification (BT-v2):** real but not broken — registration works today;
+the missing callback only mutes a future failure. Clears Q7 (a specific
+silent-failure channel removed) but is trivial in size, so RR-only tech debt;
+rides along with adjacent work. (Surfaced by the silent-failure reviewer in
+the #775 Vera gate, 2026-07-07.)
+
+**Recommended fix:** `onRegisterError(e) { console.error("SW registration failed", e); }`
+in the `registerSW` options.
 
 ## Investigations
 
