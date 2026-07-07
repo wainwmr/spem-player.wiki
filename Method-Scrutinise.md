@@ -17,7 +17,8 @@ scrutinise next
 `~/.local/bin/method-*.md`) or a script (`scripts/*.py`,
 `~/.local/bin/*.py`).
 
-`scrutinise next` resolves `<target>` to the stalest method file, via
+`scrutinise next` resolves `<target>` to the stalest tracked target
+(method file or script; the scrutinise-list tracks both, Item #1236), via
 `python scripts/op.py scrutinise next` (never-scrutinised first, then
 oldest), then proceeds as if that target had been named.
 
@@ -120,9 +121,17 @@ For each member, look for (for example, not exhaustive):
 - Tone drift: agent-specific language (`CLAUDE` / `KIMI` / `COPILOT` / `VERA` / `TELE` / `ZIMI`
   hardcoded) that should be agent-agnostic; voice inconsistencies.
 
-- Step-numbering and structural drift: parallel methods that adopted
-  different numbering styles, different sub-method conventions, different
-  lock-discipline patterns.
+- Step-numbering and structural drift (method-file targets): parallel
+  methods that adopted different numbering styles, different sub-method
+  conventions, different lock-discipline patterns.
+
+- Script-native drift (script targets): `--help`/argparse text that
+  disagrees with the code; exit-code conventions stated and honoured;
+  CLI-flag consistency across subcommands (for example, which operations
+  resolve `--agent`); explicit `encoding=` on every text subprocess or
+  file call; and CLI-surface fidelity — a script driven through `op.py`
+  must not grow a divergent direct CLI (the ARCH § Design Principles
+  wrapper-fidelity rule).
 
 - Drift from ARCH.md principles: "Verify reality, not paperwork", "Claim
   late, release early, hold briefly", "One step, one topic", "Handover is
@@ -183,7 +192,10 @@ Clive-gated rewording and the efficiency epic (Item [#1122](https://github.com/w
 
 #### Scriptification lens: would this step be better as a gadget
 
-A "yes" is a signal, not a verdict.
+A "yes" is a signal, not a verdict. For a script target, read this lens at
+subcommand granularity — should this subcommand exist, merge with a
+sibling, or split — rather than "should it become a gadget" (it already is
+one).
 
 1. Does the same command sequence appear in two or more methods or scripts?
 2. Does it contain shell pitfalls the project already tracks (pagination,
@@ -280,6 +292,9 @@ For every cluster member, check it is correctly documented in:
 - `AGENTS-LOCAL.md § Commands` if user-invocable.
 - `AGENTS-LOCAL.md § Scripts` if a helper script.
 - `tests-local/ARCH.md` in the relevant cluster section.
+- The cluster's spec or plan page (`tests-local/spec-*.md`,
+  `tests-local/plan-*.md`) if one exists — for a script this is often the
+  richest surface (the ws.py pass checked `spec-wait-states.md`).
 - Wiki page if one exists (`wiki/Method-*.md`, `wiki/Architecture-*.md`).
 
 Documentation can itself be the bug. ARCH.md is in the dialogue, not above

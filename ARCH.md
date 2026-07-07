@@ -2909,6 +2909,19 @@ pause, and the "flag on but no Monitor" split-state cannot occur).
 - **On / off:** lives in `.github/workflows/reset-spine-on-close.yml`; disable by
   removing or disabling the workflow. No local state; see `doc/CI.md` for the entry.
 
+## Eric — the instruction estate (Epic #1245)
+
+The when-needed store for agent instructions (boot / method / symptom
+tiers), replacing organic AGENTS-LOCAL accretion by staged migration. The
+ratified design, tiers, annunciators, intake and migration phases live in
+`tests-local/spec-eric.md`; this section stays a stub until the loaders and
+annunciators land (#1247-#1250). Built so far (Phase 1.1, Item #1246):
+`eric_store.py` (SQLite at `~/.local/share/agents/eric.db`, version-gated
+schema, `eric_tags` + `eric_history` written atomically with every
+mutation) and the `op.py eric` verb surface (`add`/`edit`/`retire`/`tag`
+print their history row ids; `load`/`grep`/`log`/`print`/`dump`/`audit`).
+Boot and every method are untouched until the spec's Phase 4 cutover.
+
 ## Maintaining this document
 
 **What belongs here:** system-level descriptions of local tools, workflows, data formats, and coordination mechanisms. If a concept spans multiple method files or scripts, it gets a section here.
