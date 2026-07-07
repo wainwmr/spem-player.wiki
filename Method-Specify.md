@@ -1,5 +1,6 @@
 ```text
 specify <issue-number-or-title>
+specify all
 ```
 
 ## End-of-step checkpoints (T18)
@@ -33,10 +34,11 @@ If context compaction occurs, re-derive the current step from your T18 step-log 
 
 ### Handover document structure for specify sessions
 
+Get the current date from the system: `date +%F` (bash, the project default
+shell). Do not use cached or assumed times.
+
 ```markdown
 ## Specify Session — YYYY-MM-DD
-
-Get the current date from the system: `date +%F` (bash, the project default shell). Do not use cached or assumed times.
 
 ### Ticket
 - #NNN: <title>
@@ -329,7 +331,7 @@ is the #726 false "ready to work".
 1. Update the issue title via `gh issue edit <number> --title "<specification title>"`.
 2. If the title was changed:
    - In the body, add `### 1. Original title` and quote the original issue title.
-   - Renumber subsequent sections (2→2, 3→3, etc.).
+   - Keep the remaining sections numbered as in the template (2, 3, ...).
 3. If the title is unchanged, omit section 1 entirely and start with section 2.
 
 This avoids redundant title information in both the issue title and the body.
@@ -480,7 +482,7 @@ when nothing user-visible changes.
 
 **Set the labels.** The two trust labels are explicit decisions, so set them with
 `gh issue edit`; if the ticket carries `needs-triage` (form-created), remove it
-and add `gh` in the same call:
+in the same call:
 
 ```console
 python scripts/op.py issue-label <number> --repo wainwmr/spem-player \
