@@ -600,9 +600,10 @@ the VS Code panel (they share one session hash dir). A marker whose paired
 `.pid` is dead is stale and ignored. Refresh or restart a worker:
 
 - `op.py job refresh <AGENT>` (or `kimi_wake_launcher.py refresh --agents X`):
-  **soft** -- queue a `/compact` the live adapter injects on its next wake;
-  recovers runway in place (same session), bounded (drifts back toward the ~40%
-  boot floor).
+  **soft** -- queue a `/compact` the live adapter injects on its next wake; the
+  call also rings the agent's doorbell, so an idle worker wakes and compacts
+  promptly rather than at the next dispatch. Recovers runway in place (same
+  session), bounded (drifts back toward the ~40% boot floor).
 
 - `kimi_wake_launcher.py restart --agents X`: **hard** -- stop and respawn a
   fresh session (new uuid; auto-boots). The real full-runway reset.
