@@ -26,6 +26,9 @@ to decide the current step.
 - If the user says "ticket that", "ticket this", or similar without a title, infer the title from the most recent context (Bob recommendation, bug report, discussion topic, or code anomaly). State the inferred title explicitly.
 - If the user provides a body, accept it. If not, note that the body will be written during specification.
 - Do **not** attempt to infer Type, Area, or Difficulty unless the user explicitly states them. Creation has insufficient context for reliable judgement.
+- Sign the ticket body (`- <AgentName>` after a blank line) per
+  `AGENTS-LOCAL.md` § Signing AI-generated content: a filed ticket is
+  ambiguous-authorship territory, since it posts under Andrew's PAT.
 
 **Verbatim preference rule:** When the ticket body includes a third-party recommendation, analysis, or quote (for example, a Bob recommendation, a linter error message, or a stack trace), prefer the verbatim source over a summary. Cite the source and preserve formatting. Summaries can be added in parentheses if context is needed, but the raw quote must be present.
 

@@ -230,7 +230,7 @@ See `tests-local/method-ticket.md`. The agent runs `scripts/ticket_helper.py` as
 implementation.
 
 - **When to run**: When you want to add a new item manually.
-- **Flags**: `--type`, `--area`, `--body`, `--body-file`, `--target`.
+- **Flags**: `--type`, `--area`, `--body`, `--body-file`, `--target`, `--agent`, `--parent`, `--concerns`.
 
 ### `scripts/populate_board_fields.py`
 
@@ -2162,7 +2162,7 @@ These are natural-language instructions you give to the agent. Detailed
 procedures live in `tests-local/method-*.md` and are referenced below.
 
 ```text
-ticket <title> [--type bug|tooling bug|feature|tech debt] [--area <area>] [--body <text>|--body-file <path>]
+ticket <title> [--type bug|tooling bug|feature|tech debt] [--area <area>] [--body <text>|--body-file <path>] [--parent <epic-NNN>] [--concerns <c1,c2,...>]
 ```
 
 Create a new ticket on the board. This is the only permitted way to create

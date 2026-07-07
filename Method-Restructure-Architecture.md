@@ -88,7 +88,7 @@ are the baselines — there is no global app-baseline file.
 
 #### Decision
 
-If the wiki gate verdict was "too small" AND the app-repo gate found "no drift", record "no review needed", update **both** baselines (the Step 9 commands), and stop. If either gate found a significant change, proceed to Step 2.
+If the wiki gate verdict was "too small" AND the app-repo gate found "no drift", record "no review needed", update the wiki baseline (the Step 9 hash write; the per-page `Verified against` stamps move only when a page is reconciled, and nothing was), and stop. If either gate found a significant change, proceed to Step 2.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method restructure-architecture --step "1 Diff gates"
@@ -96,7 +96,10 @@ python ~/.local/bin/lock.py update <AGENT> --method restructure-architecture --s
 
 ### 2. Read corpus
 
-Read every `wiki/Architecture-*.md` page and `wiki/Architecture.md`. For each page, record:
+Read every architecture page **at its source**: `tests-local/architecture-*.md`
+and the index `tests-local/architecture.md`. (The `wiki/Architecture-*.md` copies
+are a generated mirror — `update_wiki.py` regenerates them from these sources.)
+For each page, record:
 
 - Title and purpose
 - Line count
@@ -132,7 +135,12 @@ For each architecture page, assess structural clarity:
 4. **Section purpose.** Does every section have a clear, single purpose? Sections that try to do two things should be split.
 5. **Readability.** Are the longest sections under 150 lines? If a section exceeds this, consider whether a sub-page is justified.
 
-Make structural edits directly: reorganise headings, merge thin sections, split overcrowded sections. Do not change factual content. Record each edit in the handover document.
+Make structural edits to the **`tests-local/architecture-*.md` sources**, via
+`op.py apply-shared` (shared files; never hand-edit in place). Never edit the
+`wiki/` copies: the mirror is regenerated from the sources on sync, so a direct
+wiki edit is clobbered — by step 8's own `update_wiki.py` run, if not sooner.
+Reorganise headings, merge thin sections, split overcrowded sections. Do not
+change factual content. Record each edit in the handover document.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method restructure-architecture --from-step "3 Read board Areas" --to-step "4 Structure audit"
@@ -196,7 +204,7 @@ python ~/.local/bin/lock.py update <AGENT> --method restructure-architecture --f
 
 If Bob approved the structural edits:
 
-1. Run `markdownlint-cli2` on all modified architecture pages.
+1. Run `markdownlint-cli2` on all modified `tests-local/architecture-*.md` sources.
 2. Run `python scripts/update_wiki.py --agent <AGENT> --called-from restructure-architecture` to sync and commit.
 3. Record which pages were changed in the handover document.
 
