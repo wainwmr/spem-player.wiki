@@ -13,8 +13,8 @@
 - Investigations: 0
 - False Positives: 3
 - Known / Yeah-We-Know: 0
-- Bugs filed: TBD
-- Tech debt filed: TBD
+- Bugs filed: 1
+- Tech debt filed: 1
 - Audited: 2026-07-08
 
 ## 1. File-level summary
