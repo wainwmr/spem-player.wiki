@@ -470,17 +470,21 @@ kimi_cli 1.48 source — recorded because agents kept re-deriving it wrongly:
   name / path / description only. Skill **bodies are never prompt-injected**;
   `merge_all_available_skills` merges the brand skill *directories*
   (kimi/claude/codex) for discovery, nothing more.
+
 - **AGENTS.md is the preload channel:** `.kimi/AGENTS.md` and `AGENTS.md`
   (project root down to work_dir) are merged **verbatim** into the system
   prompt (marker-proven in a fresh one-shot). Arbitrary always-present content
   goes here; nothing subtler exists.
+
 - **Skill bodies enter context two ways:** an explicit Read of the indexed path
   (the normal trigger; also boot's doc reads), or a `/skill:<name>` prefix on a
   prompt, which injects the body as an extra user-role message — confirmed to
   work headless and in one-shot mode, though the literal prefix is not stripped
   from the input. The `/afk` state arrives as a system-reminder, not a slash.
+
 - **One-shot mode exists:** `kimi --print --afk --prompt "..."` runs a single
   headless turn (a scratch cwd gets no AGENTS.md and no boot).
+
 - **Claude-family contrast:** the user skill arrives verbatim via the
   `~/.claude/CLAUDE.md` `@import`; `method-boot` step 2's skip-if-imported
   clause keys on exactly this asymmetry (Kimi boots must still read it).
@@ -692,12 +696,12 @@ lookups (`--agent vera`) narrow back to that worktree's own slug. See
 
 `scripts/channel_read.py` (Component A) and `scripts/channel_search.py`
 (Component B), over the core library `scripts/channel_log.py`, give a
-restarting agent the recent Telegram *channel* context that step 10's
+restarting agent the recent Telegram *channel* context that step 9's
 session-log summary does not cover. Component A reads the in-window slice of
 `~/.claude/channels/telegram/logs/messages.jsonl` (window
-`min(boot_marker watermark, now - 48h)`, read before step 10's bump) and
+`min(boot_marker watermark, now - 48h)`, read before step 9's bump) and
 folds a "Recent channel context" block into the boot recent-activity report;
-it is TELE-gated (`owns-telegram-channel`) in `method-boot.md` step 10.
+it is TELE-gated (`owns-telegram-channel`) in `method-boot.md` step 9.
 Component B builds an in-memory keyword/structured index over the full log:
 `#NNN` IDs are first-class (matched with or without the `#`, never from a
 digit inside a word like `wainwright1000`), identifiers stay whole
@@ -2922,7 +2926,14 @@ annunciators land (#1247-#1250). Built so far (Phase 1.1, Item #1246):
 schema, `eric_tags` + `eric_history` written atomically with every
 mutation) and the `op.py eric` verb surface (`add`/`edit`/`retire`/`tag`
 print their history row ids; `load`/`grep`/`log`/`print`/`dump`/`audit`).
-Boot and every method are untouched until the spec's Phase 4 cutover.
+Phase 1.3 (Item #1248) added the Claude-family annunciator
+(`eric_annunciate.py`): hooks on `PostToolUse` AND `PostToolUseFailure`
+(the failure event exists and steers — probed 2.1.202, 2026-07-08; the
+error text rides the payload's `error` field), fire log + heartbeat at
+`~/.local/share/agents/`, fail-open, signature set mtime-cached. Fires
+begin when #1250 populates symptom rows; until then every call is the
+~150ms no-op fast path. Boot and every method are untouched until the
+spec's Phase 4 cutover.
 
 ## Maintaining this document
 

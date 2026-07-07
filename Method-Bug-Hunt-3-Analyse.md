@@ -206,6 +206,12 @@ pnpm --filter @spem/pwa exec vitest run --coverage --coverage.include="src/test/
 
 (Verified on the helpers.ts hunt, 2026-07-07.)
 
+For a subprocess-driven integration spec (the code under test runs in spawned
+children, e.g. `packages/scores/test/*.integration.test.ts`), instrumented
+coverage of the spec file itself is not meaningful: skip the run by judgement
+and record the skip with that reason in the Survey block (the
+buildScores.integration hunt, 2026-07-08).
+
 Report coverage percentages and untested branches. Categorise gaps:
 Must / Should / Skip.
 

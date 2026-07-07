@@ -132,8 +132,10 @@ against `scripts/board_baseline.json`.
 
 - **When to run**: Run manually or via `ticket-status`; not auto-run at boot or
   project-startup.
+
 - **Exit codes**: `0` — no changes, baseline created, or skipped in suppression
   window; `1` — changes detected; `2` — error.
+
 - **Flags**: `--update-baseline` to accept detected changes.
 
 ### `scripts/op.py` and `scripts/boot_data.py`
@@ -202,6 +204,7 @@ by a fine-grained file lock on a sibling `.filelock`.
 
 - **When to run**: `op.py bughunt <subcommand>` is the normal surface; call the
   script directly only when testing or extending the gadget.
+
 - **Quality note**: Clean. Pure operations are separate from locked I/O; tests
   cover the concurrency contract.
 
@@ -238,6 +241,7 @@ behind completed hunts, or when a target has `last_run` but no stats entry.
 
 - **When to run**: After bulk report edits, or when `validate_bughunt_list.py`
   flags a target with `last_run` but no stats.
+
 - **Flags**: `--dry-run` previews entries that would be written.
 - **Quality note**: Delegates report-path resolution to `bughunt_check.py` and
   report-type detection to `validate_refactor_report.py` so it stays consistent
@@ -314,6 +318,7 @@ before reporting numbers.
 
 - **When to run**: Part of the `ticket-status` command workflow
   (`tests-local/method-ticket-status.md`). Usually invoked indirectly.
+
 - **Coverage note**: The summary covers open bugs, Todo (with/without the
   `.WS1` specified label), In Progress, and Todo items assigned to you. It does
   not report the Review queue; derive that separately if the caller needs it.
@@ -421,7 +426,7 @@ tokenising, fuzzy match, the in-memory index); the two CLIs sit on top.
 
 - `channel_read.py` (Component A) -- boot channel-read. Prints the recent
   in-window slice of the channel log so a restarting agent resumes warm. Run
-  by `method-boot.md` step 10, TELE-gated. **When to run**: boot (automatic).
+  by `method-boot.md` step 9, TELE-gated. **When to run**: boot (automatic).
 
 - `channel_search.py "<query>" [--sender X] [--since T]` (Component B) --
   search the full channel log. `#NNN` is first-class (with or without `#`),
@@ -643,6 +648,24 @@ later #1245 phases; until the Phase 4 cutover this file's role is unchanged.
 
 - **Tests**: `~/.local/bin/test_eric_store.py` (27 cases), `scripts/test/test_op.py` (`TestEric`).
 
+#### `~/.local/bin/eric_annunciate.py`
+
+Eric's Claude-family annunciator (Item #1248; spec-eric.md §5): a hook on
+BOTH `PostToolUse` (success outputs) and `PostToolUseFailure` (all tool
+failures; the error text rides the payload's `error` field — probed on
+claude 2.1.202) that greps the output against Eric's live symptom
+signatures and, on a hit, appends a fire-log row
+(`~/.local/share/agents/eric-fires.jsonl`), stamps the liveness heartbeat
+(`eric-annunciator.heartbeat`, every invocation), and exits 2 with the
+nugget text on stderr so the model is steered at the moment of failure.
+Fail-open by construction (any internal error exits 0); signature set
+mtime-cached so the hot path never opens SQLite; ~150ms per tool call,
+spawn-dominated. Wired in `~/.claude/settings.json` hooks (merge-additive;
+the judge/wake/busy hooks untouched). Warnings citing Eric are ours;
+follow them.
+
+- **Tests**: `~/.local/bin/test_eric_annunciate.py` (8 cases).
+
 #### `~/.local/bin/jobs_store.py` (and `scripts/dispatch_jobs.py`)
 
 The dispatch jobs table (#1086 View B): a lock-free SQLite queue at
@@ -673,8 +696,10 @@ steer_harness.py run --family claude --signature "Array buffer allocation failed
 - **When to run**: When adding or reviewing an Eric symptom signature; as a
   cadenced liveness probe (`method-boot` step 5 could report signature-set
   size but does not run the harness).
+
 - **Environment overrides**: `STEER_HARNESS_CLAUDE_BIN` /
   `STEER_HARNESS_KIMI_BIN` substitute the agent binary for sandboxed tests.
+
 - **Tests**: `~/.local/bin/test_steer_harness.py`.
 
 #### `~/.local/bin/wake_marker.py` and the kimi-worker control verbs
