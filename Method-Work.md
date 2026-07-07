@@ -296,12 +296,13 @@ skip this step in favour of 10a/10b alone; the gaps between them and
 the full pipeline are exactly where PRs fail CI.
 
 `pnpm run ci` does NOT include the LilyPond integration tests, and
-neither does the `test` job: CI runs them only in the Regenerate SVGs
-workflow (`lilypond.yml`), which triggers on `lilypond/src/**` and
-build-script changes — not on `lilypond/test/**` (#558). **If the
-change touches `lilypond/`** (build scripts, sources, or tests) **also
-run** `pnpm run test:lilypond` here before checkpointing; for test-only
-changes this local run is the only gate. On Windows the script's glob
+neither does the PWA `test` job: they run in the Scores CI workflow
+(`scores-ci.yml`), whose `packages/scores/**` path filter covers build
+scripts, sources, and tests alike (#558's gap is closed). **If the
+change touches `packages/scores/`** (build scripts, sources, or tests)
+**also run** `pnpm run test:lilypond` here before checkpointing: CI
+covers it only after a push, so the local run keeps a red inside the
+inner loop. On Windows the script's glob
 does not expand (#548) — pass the test file paths explicitly to
 `pnpm --filter @spem/scores exec vitest run <test-file-relative-to-packages/scores>`. Run e2e tests separately if Playwright tests
 were added (browser binaries must be installed).

@@ -1,7 +1,7 @@
 # Architecture — Test
 
 - **Area(s):** Test
-- **Related files:** `packages/pwa/src/test/*.test.ts`, `packages/pwa/e2e/*.spec.ts`, `packages/monitor/*.test.mjs`
+- **Related files:** `packages/pwa/src/test/*.test.ts`, `packages/pwa/e2e/*.spec.ts`, `packages/scores/test/*.test.ts`, `packages/monitor/*.test.mjs`
 - **Verified against:** origin/main@72010503a0d1b302218feea0a81d2ade323469d1 (2026-07-04)
 
 This page documents the test architecture — unit tests via Vitest, end-to-end tests via Playwright, and shared dependencies. It is the canonical reference for any ticket touching `packages/pwa/src/test/`, `packages/pwa/e2e/`, or the test configuration.
@@ -13,7 +13,7 @@ Unit tests run in Vitest with jsdom. E2E tests run in Playwright with Chromium, 
 ## Files in scope
 
 - `packages/pwa/src/test/*.test.ts` — Vitest unit tests (jsdom environment). Run via `npm run test:unit`. Convention: the Node-API hygiene tests (`ohm-build-normalise`, `ohm-eol`, `grammar-consistency`) read repo files relative to the pwa package cwd (Vitest's working directory), not the repo root; their headers cross-reference the convention. A second convention for the source-text guard tests (`grammar-consistency`, `ohm-eol`, `docs`): raw-text regex extraction is comment-blind and structure-blind unless anchored and comment-stripped — a commented-out `case` still matches a bare label regex, and first-`)`/first-`}` terminators truncate inside groups or template literals. Anchor to line starts and strip comments when writing such a guard (the worked instance is [#756](https://github.com/wainwmr/spem-player/issues/756)).
-- `packages/scores/test/buildScores.integration.test.ts` — Subprocess-heavy Vitest integration test for the `buildScores` pipeline. Run via `pnpm --filter @spem/scores test:integration`. Gated in CI by `dorny/paths-filter` on pull requests; see `doc/CI.md` § integration job for the canonical path list.
+- `packages/scores/test/buildScores.integration.test.ts` — Subprocess-heavy Vitest integration test for the `buildScores` pipeline. Run via `pnpm --filter @spem/scores test:integration` (broken on Windows by a shell glob, [#763](https://github.com/wainwmr/spem-player/issues/763)). In CI it runs via the Scores CI workflow (`.github/workflows/scores-ci.yml`), whose `packages/scores/**` path filter includes the tests; see `doc/TESTING.md` § CI Behaviour. Subprocess-heavy scores tests share the isolated-`mkdtempSync`-workspace pattern (also `postprocessSvg.cli.integration.test.ts`, `postprocessSvg.test.ts`).
 - `packages/pwa/e2e/*.spec.ts` — Playwright end-to-end tests (real browser).
 - `packages/monitor/*.test.mjs` — node:test suites for the build-resource monitor (not Vitest). Run via `pnpm --filter @spem/monitor test`, CI-gated by `monitor-ci.yml` path-filtered to `packages/monitor/**`. The monitor system itself is documented in `Architecture-Monitor`.
 - See `Architecture-Tooling` for test configuration details (packages/pwa/vite.config.ts, packages/pwa/playwright.config.ts).
