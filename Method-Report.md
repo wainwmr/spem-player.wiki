@@ -14,15 +14,15 @@ commits, run `consequences`.
 
 ### 1. Pre-flight
 
-- Verify `origin` and `fork` remotes exist.
+- Verify the `origin` remote exists; note whether the `fork` remote exists (`fork` is optional per `AGENTS-LOCAL.md` § Staying current).
 - Verify `gh` CLI is authenticated for github.com.
-- Verify current branch is not detached HEAD.
+- Report the current branch or detached HEAD state; `report` is safe to run from the resting detached HEAD.
 - Report uncommitted changes if present.
 
 ### 2. Fetch
 
 - `git fetch origin`
-- `git fetch fork`
+- If the `fork` remote exists: `git fetch fork`
 
 ### 3. Repository intelligence report
 
@@ -33,8 +33,8 @@ commits, run `consequences`.
   `python scripts/op.py --agent <AGENT> perseus prs --repo wainwmr/spem-player --state open --author wainwright1000`
   Flag any with `CHANGES_REQUESTED`.
 
-- Branch divergence against your fork:
-  `git rev-list --left-right fork/main...main`
+- If the `fork` remote exists, branch divergence against the current branch:
+  `git rev-list --left-right fork/main...HEAD`
   Report commits ahead and behind.
 
 ### 4. Stop

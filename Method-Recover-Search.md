@@ -2,7 +2,7 @@
 recover-search
 ```
 
-Search Claude Code session logs for past events, decisions, or discussions.
+Search agent session logs for past events, decisions, or discussions.
 Isolates keyword-search iteration cost in a subagent's context window so the
 parent window receives only a compact structured summary.
 
@@ -49,11 +49,13 @@ use `method-recover.md` instead.
 2. Spawn a search subagent (the default path, always).
 
    Run the keyword-search loop in a subagent, never inline in the main window:
-   call the `Agent` tool with `subagent_type="Explore"` and `model="haiku"`. The
-   search is now FTS5-index-backed (~100ms per query, #1123), so the loop is cheap
-   haiku-tier work; running `recover_extract --search` directly in the parent is the
-   main-window-cost anti-pattern this method exists to remove (#422). Construct the
-   prompt using the template below, substituting `SESSION_PATH` and `QUERY`.
+   call the `Agent` tool with `subagent_type="explore"` and the cheapest
+   search-suitable model your environment supports (for example, `haiku` for
+   Claude-family agents). The search is now FTS5-index-backed (~100ms per query,
+   #1123), so the loop is cheap subagent-tier work; running `recover_extract --search`
+   directly in the parent is the main-window-cost anti-pattern this method exists to
+   remove (#422). Construct the prompt using the template below, substituting
+   `SESSION_PATH`, `QUERY`, and `AGENT`.
 
    The subagent's iteration cost stays inside its own context window; only its
    ~500-token structured return enters the parent. If you fan out across several
@@ -64,8 +66,8 @@ use `method-recover.md` instead.
    ### Prompt template
 
    ```text
-   You are a session log search agent. Find content matching a query in a
-   Claude Code session log file. Use keyword search only — do not read the
+   You are a session log search agent. Find content matching a query in an
+   agent session log file. Use keyword search only — do not read the
    raw file.
 
    Session file: SESSION_PATH
