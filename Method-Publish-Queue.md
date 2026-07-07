@@ -7,8 +7,7 @@ publish-queue [--dry-run]
 Plan a publication sweep across the entire park: compute file footprints
 and a conflict graph for every parked branch, suggest an order, then
 loop `publish` over the queue. Each branch ends in one of two successful
-outcomes — a PR opened, or a re-park; both are fine. After the opened PRs
-land, reorder Mark's Review column so the top item is what we recommend he
+outcomes — a PR opened, or a re-park; both are fine. After the publish loop completes, reorder Mark's Review column so the top item is what we recommend he
 merge first.
 
 The conflict gate inside `publish` is the real safety check. The
@@ -40,6 +39,11 @@ git status --short          # must be clean
 git rev-parse --abbrev-ref HEAD   # must print HEAD (detached at origin/main)
 git fetch origin
 ```
+
+Pause the live sweep for this run (so TELE cannot unpark a branch you are
+about to publish): if `~/.tele-sweep-on` is present, record that it was on and
+`rm ~/.tele-sweep-on`. TELE's always-on Monitor stays alive but its wakes stop
+acting; restore the flag in step 9.
 
 If the working tree is dirty, stop and ask. If a peer agent holds the
 lock, wait. Replace `<AGENT>` with `CLAUDE`, `KIMI`, `COPILOT`, `VERA`, `TELE`, or `ZIMI`.
@@ -86,6 +90,10 @@ the data using these factors at your discretion:
 - **Vera passed** signals confidence; tiebreaker only.
 - **Age** as a tiebreaker — older items have been waiting.
 - **Dependencies** (rare): if branch B logically builds on branch A, A first.
+- **The `expensive` and `high` scheduling flags.** `publish` step 7 enforces
+  both (at most one `expensive` PR in Review at a time; while the usage
+  throttle is on, only `high` publishes), so sequence a second `expensive`
+  candidate behind the first's merge, and front-load `high` when throttled.
 
 Produce a final ordered list with one-line reasoning per branch.
 Present to the user. Then release the lock before the user-input pause
@@ -193,6 +201,15 @@ Summarise to the user:
 - Number of PRs opened.
 - Number that re-parked, with the conflicting PR.
 - Final Review column order.
+
+Restore the live sweep if you paused it in step 1:
+
+```console
+touch ~/.tele-sweep-on
+python scripts/sweep_detect.py
+```
+
+Restore the flag first, then run `sweep_detect`, or the wake is suppressed.
 
 Release the workspace:
 

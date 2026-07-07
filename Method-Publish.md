@@ -279,11 +279,20 @@ Vera-gate fixes) before step 7. Confirm with:
 git log origin/main..<branch> --oneline
 ```
 
-Step 7's conflict gate is read-only and operates on the local branch
-tip. No push is needed at this point — the origin push (if step 7 routes
-to merge) lives in `method-publish-merge.md` step 8a; the fork push (if
-it routes to park) lives in `method-publish-park.md` step 7b. The
-workspace stays at its detached rest point throughout step 7.
+**Return to the rest point.** The bump and tip-confirm above ran on the
+feature branch; step 7 and both children need only the local ref, not the
+working tree. Detach now:
+
+```console
+git checkout --detach origin/main
+```
+
+Step 7's conflict gate is read-only and operates on the local branch tip by
+ref. No push happens at this point — the origin push (if step 7 routes to
+merge) lives in `method-publish-merge.md` step 8a; the fork push (if it
+routes to park) lives in `method-publish-park.md` step 7b. Both children
+push from the local ref without a checkout, so the workspace stays at its
+detached rest point from this detach on (their stated entry precondition).
 
 This split exists because publish step 6 used to push to origin
 unconditionally. When the conflict gate then found a conflict and routed
@@ -503,8 +512,8 @@ python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "6 Final
 ```
 
 Method chaining: invoke the chosen child method immediately. Do not pause
-or ask. The lock is FREE and the workspace is at its detached rest point at this boundary
-(per step 6's release).
+or ask. The lock is FREE (the mainline never claims it) and the workspace is
+at its detached rest point at this boundary (step 6 ends with the detach).
 
 ## After Mark merges
 
