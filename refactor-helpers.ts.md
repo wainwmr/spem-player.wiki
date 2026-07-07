@@ -9,7 +9,7 @@
 ## Summary
 
 - Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 14
+- Tech Debt: 15
 - Investigations: 0
 - False Positives: 3
 - Known / Yeah-We-Know: 0
@@ -205,6 +205,18 @@ None identified.
     refactor-MusicElement.ts.md item 4) — and the prior module's `load`
     listener stacks stale bootstrap onto shared `document`/`window`. Latent:
     all four consumers call once per file and Vitest file isolation holds.
+
+15. Typed event-map overload for `waitForEvent` (post-#777 signature; from the
+    Vera gate on [#777](https://github.com/wainwmr/spem-player/issues/777),
+    cycle 1, type-design lens). `eventName: string` ignores the #646 typed
+    event map in common.ts; an overload keyed on `MusicEventType` (with the
+    loose `EventTarget`/`string` form retained for synthetic test events)
+    would catch event-name typos at compile time — a typo today surfaces only
+    as the labelled 8s timeout — and make the internal `CustomEvent` cast
+    honest. An options-object form (`{ expected?, timeoutMs? }`) was
+    considered in the same review and declined as churn (only two
+    `undefined`-placeholder sites, both in the direct tests). Maintainable,
+    RR-only.
 
 ## Investigations
 

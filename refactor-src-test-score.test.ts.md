@@ -132,6 +132,11 @@ None identified.
 
    **Tech Debt (RR-only).** Real, not broken. Q7-qualifying: asserting the overlay width, the fractional-bar opacity, and the scroll x would catch a regression in the rendering math. pr-test, 2026-06-23.
 
+9. **loaded→ready waiter pairs can catch the FIRST load's still-pending rAF `ready` event.**
+   In tests that load a score, then attach a `music-score-ready` waiter and trigger a second load (for example "Changing score type results in different highlighted bar"), the waiter can be satisfied by the first load's rAF-deferred `ready` rather than the second's. Harmless today because the element position is identical when both events fire, so no assertion can be misled; the structure predates #777 (its migration surfaced it, spem-domain lens, Vera gate cycle 1, 2026-07-07).
+
+   **Tech Debt (RR-only).** Real, not broken. Q7-qualifying: disambiguating (for example by awaiting the ready event only after the attribute write that triggers the second load) would remove a way for a future test with differing positions to pass against the wrong event.
+
 ## 8. Investigations
 
 None identified.
