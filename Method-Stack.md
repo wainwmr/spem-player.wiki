@@ -19,11 +19,16 @@ Add an `op.py stack` gadget later *only* if hand-maintenance proves error-prone
 
 `temp/work-stack.json` — a JSON array; the **last element is the top**
 (the current task). It is per-agent ("where *I* am"), so no lock is needed and
-there is no shared-tier concurrency. Each frame:
+there is no shared-tier concurrency. `scripts/temp_tidy.py` preserves this file
+across temp sweeps. Each frame:
 
 ```json
-{ "label": "<one-line task name, naming-standard>", "ref": "<optional>", "pushed": "<ISO-8601>" }
+{ "label": "<one-line task name, naming-standard>", "ref": "<optional>", "pushed": "<ISO-8601 with timezone, UTC preferred>" }
 ```
+
+The canonical shape is a plain array. `boot_gather.py` also tolerates
+`{"stack": [...]}` for backward compatibility, but new writes should use the
+array form.
 
 `ref` follows the reference convention: bare `#NNN` is a board **ticket**,
 `Item #NNN` is a **Workbench item**; a branch name or doc path is also fine.

@@ -13,6 +13,7 @@ you spend effort.
 
 - **Self-selected list work only.** You pick an item you read as ready and
 design-free.
+
 - **Does NOT apply to** Andrew-directed work or to work SAURON already
 dispatched. Those proceed as today.
 
@@ -42,8 +43,9 @@ python scripts/op.py job show <id>
 ## Outcomes
 
 - **Yes** — proceed. Do the work through its normal method, close the item, then mark this pinch job `processed` (`op.py job processed <id>`), which is yours to set as the dispatcher. The processed job plus the closed item is the coordination record; do **not** open a further `update` job to report completion.
-- **No** — do **not** proceed. Record SAURON's reason and route the item as
-SAURON directs.
+- **No** — do **not** proceed. Record SAURON's reason, route the item as
+SAURON directs, then mark this pinch job `processed`.
+
 - **No reply** — do **not** proceed. **Hold and surface the non-response to
 Andrew.** A silent coordinator pauses the bench; it does not license you to
 freelance. There is **no timeout-proceed**.
@@ -65,7 +67,11 @@ I intend to do Item #1113, or should I finish Item #1112 first?
 ## Relation to other methods
 
 - `method-coordinate` — SAURON's allocation role. `pinch` defers to it.
+- `method-update` — the after-the-fact sibling; use it only when the work
+  bypassed `pinch`.
+
 - `method-stack` — if you are mid-task, `stack push` the current frame before
   you `pinch` a new item.
+
 - `AGENTS-LOCAL.md` § "Design calls are the user's: surface, don't bank or
   delegate" — the agent asserts no design call; SAURON is the catch-point.

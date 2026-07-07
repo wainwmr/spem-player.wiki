@@ -1051,7 +1051,9 @@ use, though not yet finished (remaining work in
 `tests-local/plan-dashboard.md`). The **handover** still carries the richer
 end-of-session context, but should no longer replicate the work list or the
 resumption point — those now live in the Workbench and the work-stack file.
-Integrating that into the handover, bye, and boot methods is outstanding.
+Integration into `method-boot.md`, `method-handover.md`, `method-resume.md`,
+and `method-bye.md` is done; any remaining refinement lives in those method
+files.
 
 ## Coordinator tooling
 
