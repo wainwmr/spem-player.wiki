@@ -2499,9 +2499,14 @@ in `~/.local/bin` (each keeps a `.orig` backup):
   (derives the bundle's vscode alias locally from the getter — the bundle uses
   several aliases — and aborts on a shape change).
 
-- `patch_claude_cwd.py` — Claude's launch honours `claudeCode.workDirOverride`
-  (derives the bundle's minified vscode alias; aborts rather than mis-patch if
-  it changes).
+- `patch_claude_cwd.py` — Claude honours `claudeCode.workDirOverride` at two
+  injection sites (both derived from the bundle, abort-on-shape-change): the
+  launch dispatch, and the three panel-cwd constructions (session list,
+  setupPanel, sidebar resolve). Both are load-bearing: launch-only made an
+  override panel write sessions under the override slug while listing and
+  resuming against the window-folder slug, so `/resume` showed the wrong
+  sessions and the auto-resume pointer was never persisted (fixed 2026-07-07;
+  Vera's clone inherits both via re-clone).
 
 - `patch_kimi_timeout.py` — raises Kimi's hard-coded foreground shell-timeout
   cap (`MAX_FOREGROUND_TIMEOUT` in the UV-cache `kimi_cli`) from 300s to 24h.

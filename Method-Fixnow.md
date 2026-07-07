@@ -105,17 +105,28 @@ value to the caller.
 
 ### 5.1 Fix-now
 
-Claim the workspace lock, edit, commit, release. One commit per finding.
+Apply the edit via `op.py apply-shared` — the mandatory path for any shared
+file (a method, a script, `ARCH`, `AGENTS-LOCAL`, `~/.local/bin/*.py`): it
+claims, re-reads, writes and releases in one sub-second hold. Never hand-roll
+a claim/edit/release around a file edit (`AGENTS-LOCAL.md` § Editing shared
+files). One apply-shared burst per finding.
 
-For changes to excluded paths (`tests-local/`, `scripts/`, `AGENTS-LOCAL.md`,
-`~/.kimi/skills/`), no source-tree commit is needed in the main repo, but still
-claim the lock if `update_wiki.py` or `sync_tools.py` will pick the change up.
+Excluded paths (`tests-local/`, `scripts/`, `AGENTS-LOCAL.md`,
+`~/.kimi/skills/`) need no source-tree commit; `update_wiki.py` and
+`sync_tools.py` pick the change up, each claiming its own short lock. A
+non-file shared mutation the outcome needs (a push, a board move) takes its
+own short claim-late/release-early.
 
-Return the commit hash in the outcome line.
+Return the edited file and section (or the wiki/sync commit hash where one
+exists) in the outcome line.
 
 ### 5.2 Update-doc
 
-Claim the workspace lock, edit the doc, commit or sync as appropriate, release.
+Apply the doc edit via `op.py apply-shared`, as in 5.1 — never a hand-rolled
+claim/edit/release. A behaviour-shaping wording change to a method file, skill
+file, or agent-instruction file gets the inline Clive consult first
+(`AGENTS-LOCAL.md` § Wording changes to agent-instruction files require
+Clive).
 
 For method files and architecture pages: edit the source, then run
 `scripts/update_wiki.py` if the wiki mirror needs refreshing.
@@ -168,7 +179,7 @@ fixnow(<target>): <outcome> — <pointer to artifact>
 Examples:
 
 - `fixnow(tests-local/method-work.md): nothing-matched — Local item 147`
-- `fixnow(scripts/boot_data.py): fix-now — commit a1b2c3d`
+- `fixnow(scripts/boot_data.py): fix-now — gather fixed via apply-shared (synced to spem-tools)`
 - `fixnow(AGENTS-LOCAL.md): update-doc — updated § Workspace coordination`
 - `fixnow(tests-local/ARCH.md): file-meta — filed Local #412`
 - `fixnow(scripts/queue_check.py): defer — filed Local #413 (check)`

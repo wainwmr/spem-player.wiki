@@ -2670,15 +2670,22 @@ see the user skill.
 
 ### Windows-only knip flake: `Array buffer allocation failed`
 
-On Windows, the `check:unused` step (so `pnpm run check` and `pnpm run ci`)
-intermittently dies with `RangeError: Array buffer allocation failed`. **Re-run
-the check** (or run `pnpm --filter @spem/pwa run check:unused` standalone when
-peers are idle); it is the known oxc-parser raw-transfer flake, not a real
-failure. The parser reserves a ~6 GiB buffer per parse and Windows (no
-overcommit) throws when commit headroom is short under the multi-agent load, so
-it is local-Windows-only; Linux CI has overcommit and is unaffected. Do **not**
-"fix" it with a repo change (patching knip, pinning Node), which would burden
-the healthy Linux CI and is upgrade-fragile. See Item
+**Fixed locally (2026-07-07): `KNIP_DISABLE_RAW_TRANSFER=1`** is set as a
+user-level environment variable on this machine (`setx`), which makes knip
+(6.20+) skip the oxc-parser raw-transfer path entirely. Trial evidence: under
+multi-agent load the raw-transfer path failed 3 of 5 runs (out-of-memory
+crashes); the opt-out passed 3 of 3 with identical output. New shells inherit
+the variable automatically.
+
+The underlying flake, for context: `check:unused` (so `pnpm run check` and
+`pnpm run ci`) intermittently died with `RangeError: Array buffer allocation
+failed` (or `FATAL ERROR: Zone Allocation failed`) because oxc-parser's raw
+transfer reserves a ~6 GiB buffer per parse and Windows (no overcommit) throws
+when commit headroom is short. Local-Windows-only; Linux CI is unaffected. If
+the crash ever reappears, the terminal predates the `setx` (env vars reach new
+processes only) — restart it, or prefix the run with
+`KNIP_DISABLE_RAW_TRANSFER=1`. Do **not** "fix" it with a repo change (a
+knip.json or package.json edit would burden the healthy Linux CI). See Item
 [#1081](https://github.com/wainwright1000/spem-tools/issues/1081).
 
 ### Shell
