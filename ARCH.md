@@ -478,10 +478,11 @@ The startup sequence has two layers: **boot** (cross-project) and **project star
 **Project startup** (`tests-local/method-project-startup.md`):
 
 1. Gather: `python scripts/op.py boot-data` writes
-   `temp/startup-data.json` with ten read-only data sources
+   `temp/startup-data.json` with the read-only data sources
    (lock_status, project_startup_marker, workbench, mark_activity,
    ticket_status, branch_tidy, bug_hunt_next, windows_test_tripwire,
-   consequences_check, number_boundary). The default gather is read-only;
+   consequences_check, number_boundary, fill_rate; `boot_data._GATHERS`
+   is the authoritative registry). The default gather is read-only;
    opt-in flags run mutating pre-steps before it — `--sync`,
    `--update-status` (apply_board_status), `--rerank` — and `--pytest`
    runs both test suites and merges results into the artifact (steps 3
