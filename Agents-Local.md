@@ -408,6 +408,24 @@ camelCase-normalised, cached per scope in `tests-local/perseus-cache-*.json`
 
 - **Tests**: `scripts/test/test_perseus.py`.
 
+### `scripts/check_rr_freshness.py`
+
+Check whether a per-file refactor report is still fresh against its target
+file. Recomputes the target's SHA-256 over EOL-normalised bytes and compares
+the report's recorded `Commit:` and `Target file hash:` against the current
+HEAD. Used by the bug-hunt survey and report methods; `--hash` is the writer
+used when creating the `Target file hash:` header.
+
+- **When to run**: During `bug-hunt` survey (per-file targets) or when writing
+  a per-file report header.
+
+- **Flags**: `--hash <path>` prints the normalised digest; `--rebaseline`
+  repairs an EOL-artifact hash mismatch when no genuine commits have touched
+  the target.
+
+- **Exit codes**: `0` — fresh / hash printed / rebaseline applied; `1` — stale
+  (or rebaseline refused); `2` — report or header missing; `3` — other error.
+
 ### `scripts/check_encoding.py`
 
 Self-test script that scans `scripts/*.py` for `subprocess.run(..., text=True)`
@@ -665,6 +683,27 @@ the judge/wake/busy hooks untouched). Warnings citing Eric are ours;
 follow them.
 
 - **Tests**: `~/.local/bin/test_eric_annunciate.py` (8 cases).
+
+#### `~/.local/bin/eric_relay.py`
+
+Eric's Kimi-family relay annunciator (Item #1249; spec-eric.md §5): a
+two-hook relay for kimi_cli 1.48, where `PostToolUse` is fire-and-forget.
+`--post` observes `PostToolUse` and `PostToolUseFailure`, greps the
+output/error against Eric's symptom signatures, and on a hit appends a
+marker record to a per-session queue (`eric-relay-queue.db`) and the
+shared fire log (`eric-fires.jsonl`) with `delivered=false`. `--pre`
+drains the oldest queued record for the current session/agent, logs it
+again with `delivered=true`, prints the steer text (with the original
+error snippet embedded) to stderr, and exits 2 so the Kimi hook runner
+suppresses the intended tool call and the model receives the steer as that
+call's error result. Per-agent gating inside the script: enabled for the
+headless pair `KIMI`/`ZIMI`; disabled for panels `JACKIE`/`YASMIN` until a
+week of clean fires. Fail-open everywhere; signature set mtime-cached so
+the hot path never opens `eric.db`. Wired in `~/.kimi/config.toml`
+(additive; the judge's Stop hook and the busy-flag hooks untouched).
+Warnings citing Eric are ours; follow them.
+
+- **Tests**: `~/.local/bin/test_eric_relay.py`.
 
 #### `~/.local/bin/jobs_store.py` (and `scripts/dispatch_jobs.py`)
 
@@ -1422,6 +1461,16 @@ Systematic enforcement points:
 
 Apply elsewhere when authorship may be ambiguous (filed tickets, multi-paragraph
 issue comments, etc.).
+
+### Eric annunciator warnings (trust convention)
+
+A tool-output warning beginning `ERIC nugget <slug>` is ours (the Eric
+annunciator, spec-eric.md §5): it fires because your tool output matched a
+known failure signature, and the text explains the failure you just hit.
+Read it and follow it. If it plainly does not apply — you *printed* the
+signature string while discussing or testing it, rather than hitting the
+real failure — say so in your reply and continue; flag a steer that looks
+wrong rather than obeying it blindly or silently ignoring it.
 
 ### Report-discipline judge (turn-end blocking)
 

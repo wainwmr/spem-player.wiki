@@ -101,5 +101,5 @@ Before ending a run, five moves:
 1. **Stocktake** — every follow-on filed, items/plans current, every "said-done" actually done (verify the claim).
 2. **Handover** — your live in-head state as a short delta against this method, the ledger, the open items, and memory: who's on what, pending decisions, loose ends you owe.
 3. **Retro** — what worked and what would work better, ending in a concrete change to this method or your memory.
-4. **Tidy** — kill any watchers/daemons you started; release the lock; rest detached.
+4. **Tidy** — kill any watchers/daemons you started; release the lock; rest detached; **hard-restart any Kimi worker left post-job or post-compact** (refresh-after-job is part of banking, and an idle worker pays a turn per stray wake overnight — the 2026-07-08 morning finding).
 5. **Accomplishments summary** (for the human) — a mid-altitude "what we accomplished" across all the day's sessions: BAU first, then bug-hunt, then a section per area worked; a bold lead + one grounded specific each, jargon translated.

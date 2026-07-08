@@ -2930,10 +2930,15 @@ Phase 1.3 (Item #1248) added the Claude-family annunciator
 (`eric_annunciate.py`): hooks on `PostToolUse` AND `PostToolUseFailure`
 (the failure event exists and steers — probed 2.1.202, 2026-07-08; the
 error text rides the payload's `error` field), fire log + heartbeat at
-`~/.local/share/agents/`, fail-open, signature set mtime-cached. Fires
-begin when #1250 populates symptom rows; until then every call is the
-~150ms no-op fast path. Boot and every method are untouched until the
-spec's Phase 4 cutover.
+`~/.local/share/agents/`, fail-open, signature set mtime-cached. Phase 1.4
+(Item #1249) added the Kimi-family relay (`eric_relay.py`): because
+`PostToolUse` is fire-and-forget in kimi_cli 1.48, `--post` appends hits
+to a per-session queue (`eric-relay-queue.db`) and `--pre` drains it,
+blocking the next tool call with the steer text. Per-agent gating enables
+only the headless pair (`KIMI`/`ZIMI`) for now. Both annunciators share
+the same fire log and heartbeat convention. Fires begin when #1250
+populates symptom rows; until then every call is the ~150ms no-op fast
+path. Boot and every method are untouched until the spec's Phase 4 cutover.
 
 ## Maintaining this document
 
