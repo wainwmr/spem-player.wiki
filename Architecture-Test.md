@@ -15,6 +15,13 @@ Unit tests run in Vitest with jsdom. E2E tests run in Playwright with Chromium, 
 - `packages/pwa/src/test/*.test.ts` — Vitest unit tests (jsdom environment). Run via `npm run test:unit`. Convention: the Node-API hygiene tests (`ohm-build-normalise`, `ohm-eol`, `grammar-consistency`) read repo files relative to the pwa package cwd (Vitest's working directory), not the repo root; their headers cross-reference the convention. A second convention for the source-text guard tests (`grammar-consistency`, `ohm-eol`, `docs`): raw-text regex extraction is comment-blind and structure-blind unless anchored and comment-stripped — a commented-out `case` still matches a bare label regex, and first-`)`/first-`}` terminators truncate inside groups or template literals. Anchor to line starts and strip comments when writing such a guard (the worked instance is [#756](https://github.com/wainwmr/spem-player/issues/756)).
 - `packages/scores/test/buildScores.integration.test.ts` — Subprocess-heavy Vitest integration test for the `buildScores` pipeline. Run via `pnpm --filter @spem/scores test:integration` (broken on Windows by a shell glob, [#763](https://github.com/wainwmr/spem-player/issues/763)). In CI it runs via the Scores CI workflow (`.github/workflows/scores-ci.yml`), whose `packages/scores/**` path filter includes the tests; see `doc/TESTING.md` § CI Behaviour. Subprocess-heavy scores tests share the isolated-`mkdtempSync`-workspace pattern (also `postprocessSvg.cli.integration.test.ts`, `postprocessSvg.test.ts`).
 - `packages/pwa/e2e/*.spec.ts` — Playwright end-to-end tests (real browser).
+- `packages/pwa/e2e/helpers/computed-style.ts` — the shared real-browser computed-style
+  assertions (#714), imported by `computed-style.spec.ts` and `lightmode-contrast.spec.ts`
+  and named in `doc/TESTING.md` as the test-of-record pattern to import. Note it is
+  **absent from `wiki/Architecture.md`'s file-to-treatment map and from
+  `bughunt-list.json`**, while its unit-test sibling `packages/pwa/src/test/helpers.ts`
+  is in both. It has no refactor report of its own; findings against it are recorded in
+  the rr of whichever spec surfaced them.
 - `packages/scores/test/buildScores.security.test.ts` — the #624 command-injection regression suite (whitelist, `LILYPOND_CMD` parsing, no-shell exec). Runs **only** via the path-filtered scores workflow (`scores-ci.yml` → `pnpm --filter @spem/scores test`); the root `test`/`test:unit`/`ci` scripts filter to pwa, and `test:lilypond` globs only `*.integration.test.ts`.
 - `packages/monitor/*.test.mjs` — node:test suites for the build-resource monitor (not Vitest). Run via `pnpm --filter @spem/monitor test`, CI-gated by `monitor-ci.yml` path-filtered to `packages/monitor/**`. The monitor system itself is documented in `Architecture-Monitor`.
 - See `Architecture-Tooling` for test configuration details (packages/pwa/vite.config.ts, packages/pwa/playwright.config.ts).
@@ -72,10 +79,16 @@ Per-file overrides take precedence: `pwa-update-toast.test.ts` hoists its own `v
 
 ## Prerequisites
 
-Per CLAUDE.md:
-
-- `npm run build:ohm` must be run at least once before unit tests pass.
-- `npx playwright install chromium` must be run after `npm install` before E2E tests.
+- `pnpm build:ohm` must be run at least once before unit tests pass. Both the pwa
+  `prebuild` and `check` scripts invoke it, so CI always sees a fresh bundle.
+- `pnpm --filter @spem/pwa exec playwright install chromium firefox webkit` must be
+  run before E2E tests. All three are declared projects in
+  `packages/pwa/playwright.config.ts` with no `testMatch` filter, so every spec runs
+  on all three; installing only chromium leaves two projects failing to launch.
+  `doc/TESTING.md` is the canonical list, and `.github/workflows/pwa-e2e.yml` uses
+  `playwright install --with-deps`. (This block previously said `npx playwright
+  install chromium`, used npm rather than pnpm, and cited a `CLAUDE.md` that no
+  longer exists. Corrected by the 2026-07-08 computed-style hunt.)
 
 ## Coverage
 
@@ -97,6 +110,50 @@ Branch coverage gaps tend to cluster around defensive paths (error handling, nul
 - **Every vitest matcher is generic in the expected type** (`toBe: <E>(expected: E) => void`), so `expect(someString).toBe(123)` compiles. Type-checking a test file never validates its assertions; never read "it typechecks" as "the assertions are sound".
 - **`packages/scores` is never typechecked.** It has no `tsconfig.json` and no `typescript` dependency; root `check` covers only pwa (`tsc --noEmit`, `include: ["src", ...]`) and a monitor lint. Its `.ts` tests are type-stripped by esbuild, unchecked. Tracked as [#787](https://github.com/wainwmr/spem-player/issues/787).
 - **Ambient environment leaks into scores tests.** `buildScores.mjs` reads `LILYPOND_CMD`, which `doc/BUILD.md` tells developers to set. `buildScores.integration.test.ts:429-431` guards with `delete envNoLilypond.LILYPOND_CMD`; the security suite did not, so it was red for any developer following the build doc while CI stayed green ([#785](https://github.com/wainwmr/spem-player/issues/785)). Any new scores test that reaches `lilypondCommand` must neutralise the variable.
+
+### Playwright harness facts that surprise (established by the 2026-07-08 computed-style hunt)
+
+Each was measured on chromium 1228, firefox 1532 and webkit 2311; all three agree
+unless stated. They matter because `e2e/helpers/computed-style.ts` exists to prove
+computed-CSS claims, and three of its own comments asserted the opposite of these.
+
+- **The bracket-index form on a computed style does NOT return `undefined`.** CSSOM
+  defines *dashed attributes* on `CSSStyleDeclaration`, so
+  `getComputedStyle(el)["background-color"]` returns the resolved string. A test that
+  claims to guard against a bracket-index implementation by reading a kebab-case
+  property does not. What *is* caught: `getPropertyValue("backgroundColor")` returns
+  `""`, so a camelCase name trips a non-empty guard. Unknown properties resolve `""`
+  through `getPropertyValue` but `undefined` through the bracket form, which is what
+  a typo test actually pins.
+- **A fully transparent background does not serialise as `rgba(0, 0, 0, 0)`; it keeps
+  its own channels.** `transparent`, an unset background and `rgba(0,0,0,0)` all give
+  `"rgba(0, 0, 0, 0)"`, but `rgba(255,255,255,0)` and `#ffffff00` both give
+  `"rgba(255, 255, 255, 0)"`. So `expect(bg).not.toBe("rgba(0, 0, 0, 0)")` is a check
+  for one colour, not a transparency check ([#789](https://github.com/wainwmr/spem-player/issues/789)).
+  The `rgba(...)` form for any alpha below 1 is CSSOM-mandated legacy colour
+  serialisation, not a Chromium quirk.
+- **`document.elementFromPoint()` inside the viewport never returns `null`.** With no
+  fixture it resolves `<BODY>` on chromium and webkit and `<HTML>` on firefox. The
+  null branch is reachable only off-viewport. A negative test that relies on an
+  unknown property resolving `""` therefore passes with its fixture deleted.
+- **Playwright's two element handles have different types, and only one carries
+  `.style`.** `Locator.evaluate<R, Arg, E extends SVGElement | HTMLElement>` hands the
+  callback an `SVGElement | HTMLElement`, both of which extend `ElementCSSInlineStyle`,
+  so `el.style` compiles; `document.elementFromPoint()` returns `Element`, which does
+  not, so `el.style` is `TS2339`. `window.getComputedStyle` accepts a bare `Element`.
+  Annotating a locator callback `(el: Element, ...)` therefore makes an inline-style
+  read a compile error — the cheapest available guard against the jsdom failure mode
+  the #1074 rule exists to prevent.
+- **A `rejects.toThrow(/regex/)` can match the wrong guard.** Helper messages that
+  interpolate `${selector}` put the fixture id into every throw, and Playwright's own
+  locator errors quote the selector too. A regex matching a substring of the fixture
+  id (for example `/transparent/` against `#transparent-fixture`) proves nothing.
+  Anchor on guard prose no Playwright error can produce.
+- **e2e is a nightly detector, not a merge gate.** `.github/workflows/pwa-e2e.yml`
+  triggers only on `schedule` (02:00) and `workflow_dispatch`, and `ci` is
+  `check && build && test:unit`. This is deliberate (`doc/CI.md`: "without adding
+  friction to the pull request workflow"). Read "the e2e suite would catch it" as
+  "would report it on `main`, the following night", never as "would block it".
 
 ### Mutable global state and module isolation
 
@@ -128,7 +185,10 @@ Implication: 0% coverage on data-only modules should not trigger alarm. Verify b
 
 ### Playwright flakiness
 
-E2E tests require a production build (`npm run build`). Running against a stale build is a known risk (ticket #239).
+E2E tests require a production build (`pnpm run build`); `playwright.config.ts` starts
+`pnpm preview` against it. Running against a stale build is a known risk (ticket #239).
+Because the suite is a nightly detector rather than a merge gate (see the harness-facts
+block above), a stale-build failure is discovered a day after the change that caused it.
 
 ### Shared test setup drift
 
