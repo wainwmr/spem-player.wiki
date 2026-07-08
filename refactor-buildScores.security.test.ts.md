@@ -12,11 +12,12 @@
 </div>
 
 - **Generated:** 2026-07-08 12:31 UTC
-- **Updated:** 2026-07-08 12:31 UTC
+- **Updated:** 2026-07-08 12:42 UTC
+- **Second pass:** ZIMI, 2026-07-08 — no new findings, no disputes.
 - **Commit:** `110b599`
 - **Scope:** `packages/scores/test/buildScores.security.test.ts`
 - **Target file hash:** 2ab0c872fbf5b7763883ce91673fc4e07c434d6751798c63a14ba5970845181e
-- **Reviewers:** spawned: spem-code-reviewer, spem-pr-test-analyzer, spem-silent-failure-hunter, spem-type-design-analyzer
+- **Reviewers:** spawned: spem-code-reviewer, spem-pr-test-analyzer, spem-silent-failure-hunter, spem-type-design-analyzer; hand-applied: code-reviewer, pr-test-analyzer, silent-failure-hunter, type-design-analyzer
 
 ## Summary
 
