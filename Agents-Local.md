@@ -396,7 +396,7 @@ Validate a refactor report against the nine-section template.
 - **When to run**: After writing or editing a refactor report in `tests-local/`.
 - **Checks**: Header block, required sections, no empty sections, list items in
   section 4, call frequency hints, ticket references, no pipe tables,
-  lint pass.
+  lint pass, per-file Reviewers header field.
 
 ### `scripts/_gh_runner.py`
 
@@ -576,7 +576,7 @@ in this repo.
   resolved via `actual-agent`). Default `auto` prefers the running agent's own
   cwd session, falling back to most-recent mtime.
 
-- **Tests**: `~/.local/bin/test_context.py` (26 pytest cases).
+- **Tests**: `~/.local/bin/test_context.py` (59 pytest cases; counted 2026-07-08, after three separate documents had asserted 26, 57 and 60 without anyone counting).
 
 #### `~/.local/bin/handback.py`
 

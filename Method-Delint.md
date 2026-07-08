@@ -9,6 +9,15 @@ Detect file type from extension and run the appropriate lint and fix pipeline.
 
 Run all `markdownlint-cli2` commands from the project root so it resolves `.markdownlint.json` correctly, even when `<file>` is outside the project (e.g., `~/.local/bin/method-*.md`).
 
+**Check the file count, every run. A path that does not exist lints clean.**
+`markdownlint-cli2 <missing-path>` prints `Linting: 0 file(s)`, `Summary: 0
+error(s)` and exits 0, so a typo, a stale path, or a file that lives somewhere
+other than you assumed reads as a pass. The `Linting: N file(s)` line is the only
+tell: N must equal the number of paths you gave it. This hid the fact that
+`AGENTS-LOCAL.md` had never once been linted (it lives at `~/Spem/AGENTS-LOCAL.md`,
+not in the worktree; a call passing both paths reported `Linting: 1 file(s)` and
+success) until VERA noticed the count on 2026-07-08.
+
 1. Run `markdownlint-cli2 --fix <file>`.
 2. Run `fix_markdown.py <file>`.
 3. Run `markdownlint-cli2 <file>` again. Fix any remaining errors manually:

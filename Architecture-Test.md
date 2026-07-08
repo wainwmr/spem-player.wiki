@@ -15,6 +15,7 @@ Unit tests run in Vitest with jsdom. E2E tests run in Playwright with Chromium, 
 - `packages/pwa/src/test/*.test.ts` — Vitest unit tests (jsdom environment). Run via `npm run test:unit`. Convention: the Node-API hygiene tests (`ohm-build-normalise`, `ohm-eol`, `grammar-consistency`) read repo files relative to the pwa package cwd (Vitest's working directory), not the repo root; their headers cross-reference the convention. A second convention for the source-text guard tests (`grammar-consistency`, `ohm-eol`, `docs`): raw-text regex extraction is comment-blind and structure-blind unless anchored and comment-stripped — a commented-out `case` still matches a bare label regex, and first-`)`/first-`}` terminators truncate inside groups or template literals. Anchor to line starts and strip comments when writing such a guard (the worked instance is [#756](https://github.com/wainwmr/spem-player/issues/756)).
 - `packages/scores/test/buildScores.integration.test.ts` — Subprocess-heavy Vitest integration test for the `buildScores` pipeline. Run via `pnpm --filter @spem/scores test:integration` (broken on Windows by a shell glob, [#763](https://github.com/wainwmr/spem-player/issues/763)). In CI it runs via the Scores CI workflow (`.github/workflows/scores-ci.yml`), whose `packages/scores/**` path filter includes the tests; see `doc/TESTING.md` § CI Behaviour. Subprocess-heavy scores tests share the isolated-`mkdtempSync`-workspace pattern (also `postprocessSvg.cli.integration.test.ts`, `postprocessSvg.test.ts`).
 - `packages/pwa/e2e/*.spec.ts` — Playwright end-to-end tests (real browser).
+- `packages/scores/test/buildScores.security.test.ts` — the #624 command-injection regression suite (whitelist, `LILYPOND_CMD` parsing, no-shell exec). Runs **only** via the path-filtered scores workflow (`scores-ci.yml` → `pnpm --filter @spem/scores test`); the root `test`/`test:unit`/`ci` scripts filter to pwa, and `test:lilypond` globs only `*.integration.test.ts`.
 - `packages/monitor/*.test.mjs` — node:test suites for the build-resource monitor (not Vitest). Run via `pnpm --filter @spem/monitor test`, CI-gated by `monitor-ci.yml` path-filtered to `packages/monitor/**`. The monitor system itself is documented in `Architecture-Monitor`.
 - See `Architecture-Tooling` for test configuration details (packages/pwa/vite.config.ts, packages/pwa/playwright.config.ts).
 
@@ -87,6 +88,15 @@ Coverage is run via `@vitest/coverage-v8`. As of 2026-05-18:
 Branch coverage gaps tend to cluster around defensive paths (error handling, null checks) and edge cases in parser semantic actions.
 
 ## Known fragility
+
+### Vitest harness facts that surprise (established by the 2026-07-08 scores hunt)
+
+- **Vitest patches `process.exit` to throw**, it does not kill the worker. Calling it under test raises `Error: process.exit unexpectedly called with "N"`. So a module that uses `process.exit` as control flow fails loudly rather than crashing the run, but the throw then propagates into the module's *own* `try/catch`, which can execute cleanup code the test never intended (this is how a real `fs.rmSync` ran inside a unit test, [#785](https://github.com/wainwmr/spem-player/issues/785)).
+- **`vi.clearAllMocks()` clears calls but not implementations.** A `mockImplementation` installed in one test survives into the next. Only `vi.resetAllMocks()` / `restoreMocks: true` undo it. `packages/scores/vitest.config.ts` sets none of these.
+- **A partial `vi.mock("fs", ...)` leaves the unlisted functions real.** Spreading `importOriginal()` and overriding only `existsSync`/`mkdirSync` means `rmSync`, `statSync`, `globSync` and `realpathSync` still touch the disk.
+- **Every vitest matcher is generic in the expected type** (`toBe: <E>(expected: E) => void`), so `expect(someString).toBe(123)` compiles. Type-checking a test file never validates its assertions; never read "it typechecks" as "the assertions are sound".
+- **`packages/scores` is never typechecked.** It has no `tsconfig.json` and no `typescript` dependency; root `check` covers only pwa (`tsc --noEmit`, `include: ["src", ...]`) and a monitor lint. Its `.ts` tests are type-stripped by esbuild, unchecked. Tracked as [#787](https://github.com/wainwmr/spem-player/issues/787).
+- **Ambient environment leaks into scores tests.** `buildScores.mjs` reads `LILYPOND_CMD`, which `doc/BUILD.md` tells developers to set. `buildScores.integration.test.ts:429-431` guards with `delete envNoLilypond.LILYPOND_CMD`; the security suite did not, so it was red for any developer following the build doc while CI stayed green ([#785](https://github.com/wainwmr/spem-player/issues/785)). Any new scores test that reaches `lilypondCommand` must neutralise the variable.
 
 ### Mutable global state and module isolation
 
