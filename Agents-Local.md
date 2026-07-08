@@ -287,10 +287,18 @@ Populate missing Type, Area, and Difficulty fields on a board item.
 
 ### `scripts/cleanup_duplicates.py`
 
-Remove duplicate tickets from the GitHub Project board (dry-run by default).
+Remove duplicate tickets from the GitHub Project board. Dry-run by default;
+use `--confirm` to actually remove duplicate board items. Underlying issues
+are never modified. Reads through `perseus.board_items()` and removes via
+`gh project item-delete`.
 
 - **When to run**: Periodically, or when you suspect duplicate issues on the
   board.
+
+- **Safety note**: A duplicate is removed only when it is in `Todo`, the
+  original is in `In Progress`, `Review`, or `Done`, and the duplicate has no
+  assignees and no linked PRs. Duplicates with board-level updates are flagged
+  for manual review.
 
 - **Flags**: `--confirm` to actually remove duplicates.
 
@@ -677,10 +685,14 @@ signatures and, on a hit, appends a fire-log row
 (`eric-annunciator.heartbeat`, every invocation), and exits 2 with the
 nugget text on stderr so the model is steered at the moment of failure.
 Fail-open by construction (any internal error exits 0); signature set
-mtime-cached so the hot path never opens SQLite; ~150ms per tool call,
-spawn-dominated. Wired in `~/.claude/settings.json` hooks (merge-additive;
-the judge/wake/busy hooks untouched). Warnings citing Eric are ours;
-follow them.
+mtime-cached so the hot path never opens SQLite; ~150ms per call,
+spawn-dominated. Quotation-hardened (2026-07-08): success-path scans are
+Bash-only, a signature present in the command itself (echo/grep/heredoc)
+or output touching Eric's own artifacts is suppressed and fire-logged
+with `delivered: false`; failure-event scans are unconditional. Wired in
+`~/.claude/settings.json` hooks (PostToolUse matcher `Bash`,
+PostToolUseFailure matcher `*`; merge-additive; the judge/wake/busy hooks
+untouched). Warnings citing Eric are ours; follow them.
 
 - **Tests**: `~/.local/bin/test_eric_annunciate.py` (8 cases).
 
@@ -1323,6 +1335,7 @@ The jobs table is the dispatch channel for any agent, not only the coordinator. 
 - **Collect what is back.** `op.py job handbacks <AGENT>` lists jobs you dispatched that are now `returned`; a hand-back rings your wake doorbell (#1086 D1), so you are woken to collect it rather than poll.
 - **Process each hand-back.** Read it (`op.py job show <id>` or the agent's session), verify the work yourself, then `op.py job processed <id>`. A job is not done until it is processed. To consume a job's fields in a script, use `op.py job show <id> --json`; do not json-parse the default output (it is a Python dict repr, not JSON).
 - **`won`/`lost` output.** The mutating job verbs (`running`/`returned`/`reject`/`cancel`/`processed`) print `won` (the lock-free status update took effect: success) or `lost` (the row had already changed, so nothing applied: re-read before retrying). Both exit 0.
+- **Control an executor's worker.** `op.py job refresh <agent>` queues a soft `/compact` for the executor's live worker and rings its doorbell (#1102 A-soft). `op.py job stop <agent>` raises the mid-turn stop flag; the adapter sends an ACP `session/cancel` from inside the running turn and the session stays warm (#1237).
 - **Recycle when quiet.** `op.py job reset` wipes the table and restarts ids at 1 once every job is terminal. Per-job cost stats persist in `job_stats`.
 
 The receive-side drill is below.

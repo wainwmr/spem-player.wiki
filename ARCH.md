@@ -1340,7 +1340,9 @@ hold the lock across local work.
 
 - `lock.py update <AGENT> --step "<n Title>" [--method <m>] [--from-step "<n-1 Title>"]`
   — updates the held lock's `step` (and optionally `method`). Only the
-  holder may update. With `--from-step`, also asserts that the lock's
+  holder may rewrite the lock record; a non-holder call with `--method` is
+  the lockless T18 checkpoint (step-log only — see **Lockless checkpoints**
+  below), and without `--method` it exits 1. With `--from-step`, also asserts that the lock's
   current step has the same step-number-token (the leading `<n>`) as the
   supplied string before transitioning; mismatch is fatal (see
   § Step-transition assertions below). The
@@ -1351,8 +1353,8 @@ hold the lock across local work.
   this at the start of each step inside long lock windows so the
   live-step display reflects the holder's position and the step gate
   records the transition. To hand the workspace over mid-method the
-  holder runs `pause-work` (commit work-in-progress, return to your home
-  branch, release), which is the explicit, safe yield.
+  holder runs `pause-work` (commit work-in-progress, repoint to detached
+  `origin/main`, release), which is the explicit, safe yield.
 
 - `lock.py release` — idempotent release. Records the git state (branch,
   HEAD, position vs `origin/main`) into both `last_release` (most recent
@@ -1421,7 +1423,7 @@ at the top of a new helper is the right reflex.
 ### Lock-discipline telemetry
 
 Every `claim` writes a `grant` event and every `release` writes a `release`
-event to the per-agent event store (`~/.local/share/agents/step-log/events/`).
+event to the per-agent event store (`~/.local/share/agents/lock-events/`).
 The release event records the hold duration and the **imposed-wait** placed on
 peers still queued when the lock was released. `lock.py release` surfaces a
 one-line summary (for example, `lock held 2m40s; KIMI queued 1m05s of it`);
@@ -2938,7 +2940,14 @@ blocking the next tool call with the steer text. Per-agent gating enables
 only the headless pair (`KIMI`/`ZIMI`) for now. Both annunciators share
 the same fire log and heartbeat convention. Fires begin when #1250
 populates symptom rows; until then every call is the ~150ms no-op fast
-path. Boot and every method are untouched until the spec's Phase 4 cutover.
+path. Quotation hardening (2026-07-08): success-path scans are Bash-only
+(settings matcher + in-script guard), a signature already present in the
+command is self-induced and suppressed, Eric's own artifacts are
+path-exempt, and suppressions are fire-logged with `delivered: false` and
+a reason; the failure event stays unconditional.
+`eric_annunciate.suppression_reason` is the shared rule the Kimi relay
+(#1249) imports. Boot and every method are untouched until the spec's
+Phase 4 cutover.
 
 ## Maintaining this document
 
