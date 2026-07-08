@@ -5,6 +5,7 @@
 - **Commit:** b750665
 - **Scope:** packages/pwa/e2e/lightmode-contrast.spec.ts
 - **Target file hash:** 14abf9d7dc8d1d1202f2e4d54630a64215e3dbe6ca1e5accfa46b8b6cb85c9b9
+- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
 

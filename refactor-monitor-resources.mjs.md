@@ -3,6 +3,7 @@
 - **Commit:** d405cd2
 - **Scope:** packages/monitor/monitor-resources.mjs, packages/monitor/constants.mjs
 - **Target file hash:** a4124d56f7f876d4b702db1fce6b47fe733dea0a314c190ba170c299a95c9950
+- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
 

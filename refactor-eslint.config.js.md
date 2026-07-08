@@ -2,6 +2,7 @@
 - **Updated:** 2026-06-23 20:50 UTC
 - **Commit:** 3981fb2
 - **Target file hash:** 0f4c9ba5c77b20e8fdaea2cd95d2bd613989f84fe3469d6a1f4433b8a1c3a3c2
+- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 - **Scope:** packages/pwa/eslint.config.js
 
 ## Summary

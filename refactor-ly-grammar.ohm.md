@@ -16,6 +16,7 @@
 - **Commit:** 3981fb2
 - **Scope:** packages/pwa/src/ohmjs/ly-grammar.ohm
 - **Target file hash:** edd3b1ae46e630d77972a2717273f2ae85d1b2c302bf23f84377e303df77096d
+- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
 

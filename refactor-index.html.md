@@ -2,6 +2,7 @@
 - **Updated:** 2026-06-23 17:48 UTC
 - **Commit:** f72f115
 - **Target file hash:** b8955eb89a36226320f467c18a9ea2d93e530acbeb5d57d676d38d7868c4200c
+- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 - **Scope:** packages/pwa/index.html
 
 ## Summary

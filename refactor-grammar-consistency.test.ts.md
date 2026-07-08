@@ -5,6 +5,7 @@
 - **Commit:** 7f314e3
 - **Scope:** packages/pwa/src/test/grammar-consistency.test.ts
 - **Target file hash:** 643982795c7736eb57e47fec8ba28ff2bc27497ec7f0bbcb3847165a56312e3c
+- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
 

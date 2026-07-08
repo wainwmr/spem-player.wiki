@@ -5,6 +5,7 @@
 - **Commit:** 3981fb2
 - **Scope:** packages/pwa/src/test/common.test.ts
 - **Target file hash:** c1471d84b4c0b50527654330b7a80b5d2e159deec6400256b7ba0c38cc8487d8
+- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 > **Note:** Re-hunted 2026-06-23 (freshness sweep). The test file is byte-identical to the 2026-06-17 audit (hash unchanged); only the repository HEAD has moved. This pass ran the has-vera reviewer insurance (pr-test-analyzer + silent-failure-hunter + type-design-analyzer) and added four test-quality tech-debt items (4-7) plus minor notes; 0 defects, 0 bugs. The source reviewers' `common.ts` findings all dedup to `refactor-common.ts.md` (already tracked).
 

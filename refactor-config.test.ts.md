@@ -3,6 +3,7 @@
 - **Commit:** 3981fb2
 - **Scope:** packages/pwa/src/test/config.test.ts
 - **Target file hash:** d90c9399c977614bbe6f43a8013c5163898c699a37d54545669d01f872e64f36
+- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
 

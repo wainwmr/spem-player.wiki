@@ -3,6 +3,7 @@
 - **Commit:** `3981fb2`
 - **Scope:** packages/pwa/src/ts/MusicScore.ts
 - **Target file hash:** 8063863e64db594ad63e0ed68883b289fc306afd1900ad7f11994ec18fd5a6e4
+- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
 

@@ -5,6 +5,7 @@
 - **Commit:** b750665
 - **Scope:** packages/scores/test/buildScores.integration.test.ts
 - **Target file hash:** 0420972a03978ccf0fa3cce0e6cb763a8891539bf8ef0af51c6a8e3ae9fae053
+- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
 

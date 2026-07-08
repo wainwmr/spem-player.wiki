@@ -5,6 +5,7 @@
 - **Commit:** 8243cfd
 - **Scope:** packages/pwa/tsconfig.json
 - **Target file hash:** 53eace63ec25210490e141adb838b7003b1f407a23f3056762635bdec880d473
+- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
 

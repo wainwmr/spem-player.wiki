@@ -3,6 +3,7 @@
 - **Commit:** 3981fb2
 - **Scope:** packages/pwa/e2e/smoke.spec.ts
 - **Target file hash:** 10a754a7a83f127671da4a358529097d759e449b5c8b673fd70e32169534a27e
+- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
 

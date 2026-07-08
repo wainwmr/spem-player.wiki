@@ -5,6 +5,7 @@
 - **Commit:** f141869
 - **Scope:** packages/pwa/src/test/canvas.test.ts
 - **Target file hash:** 4abf1810e0871fee055faa00ae9285874e507133f8c1dececab3f2b7406ab821
+- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
 

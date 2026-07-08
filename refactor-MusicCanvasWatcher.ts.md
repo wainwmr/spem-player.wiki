@@ -2,6 +2,7 @@
 - **Updated:** 2026-06-24 00:53 UTC
 - **Commit:** `3981fb2`
 - **Target file hash:** 817a4437e51318fdd195f48e4ca7c013dea36b367e7a45f2b757a006f9b13e8b
+- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 - **Scope:** packages/pwa/src/ts/MusicCanvasWatcher.ts
 
 ## Summary

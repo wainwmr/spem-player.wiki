@@ -3,6 +3,7 @@
 - **Commit:** 3981fb2
 - **Scope:** packages/pwa/src/ts/MusicElement.ts
 - **Target file hash:** 00f867646649280bea88edda9bf62ba91ed65135ce8602826ef71c1c4fcd2930
+- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
 

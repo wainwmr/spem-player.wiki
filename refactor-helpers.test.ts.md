@@ -2,6 +2,7 @@
 - **Updated:** 2026-05-25 12:45 UTC
 - **Commit:** 2bfcfdf
 - **Target file hash:** 59c8bc84599f2378639c515e6b12f7f33a8200e404a6a2ca785b536b4b5fe00e
+- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 - **Scope:** packages/pwa/src/test/helpers.test.ts
 
 ## Summary

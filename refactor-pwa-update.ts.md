@@ -3,6 +3,7 @@
 - **Commit:** 3981fb2
 - **Scope:** packages/pwa/src/ts/pwa-update.ts
 - **Target file hash:** 03c5334d9be10ed11f1a394d887169d8001e48f3292ccca1f78662dcae30d286
+- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
 

@@ -5,6 +5,7 @@
 - **Commit:** `3981fb2`
 - **Scope:** `packages/pwa/src/scss/style.scss`
 - **Target file hash:** `c82a47790cdcef1e3df2ff071b728e9546ca20650873365c7a35b293d25af618`
+- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
 

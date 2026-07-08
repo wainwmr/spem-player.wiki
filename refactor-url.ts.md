@@ -16,6 +16,7 @@
 - **Commit:** `110b599`
 - **Scope:** `packages/pwa/src/ts/url.ts`
 - **Target file hash:** 555074541b93f29a5c74b5a6d1ddc2a31df462ffdc91d117889944c8316b4983
+- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
 

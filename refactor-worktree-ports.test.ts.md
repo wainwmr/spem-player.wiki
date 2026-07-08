@@ -3,6 +3,7 @@
 - **Commit:** 110b599
 - **Scope:** packages/pwa/src/test/worktree-ports.test.ts
 - **Target file hash:** 5ca7ef421047dd1842a408e5a5ea6cc49890d4a36fc0e29d4176a818df1ebe50
+- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
 

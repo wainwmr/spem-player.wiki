@@ -5,6 +5,7 @@
 - **Commit:** 75a9071
 - **Scope:** packages/pwa/src/test/canvaswatcher.test.ts, packages/pwa/src/ts/MusicCanvasWatcher.ts
 - **Target file hash:** 6d1305f185b7052319749c2e8a78a858546a4b86cb252684b0d9b2381a1c74e8
+- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
 

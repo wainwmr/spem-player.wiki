@@ -15,6 +15,7 @@
 - **Updated:** 2026-06-23 17:33 UTC
 - **Commit:** `3981fb2`
 - **Target file hash:** ce52654be70b084183b6ade86b11eeed79d3a9c31743d9c56f45a55e9db5b63e
+- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
 

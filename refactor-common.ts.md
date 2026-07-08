@@ -5,6 +5,7 @@
 - **Commit:** 60cda8b
 - **Scope:** packages/pwa/src/ts/common.ts
 - **Target file hash:** 5c5ece1c75f9d6ef6f2edcf6a294321684c44f5ec7927229fcb06a4f9c0ff2c2
+- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
 

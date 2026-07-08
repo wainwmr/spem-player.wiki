@@ -3,6 +3,7 @@
 - **Commit:** `3981fb2`
 - **Scope:** `packages/scores/build/postprocessSvg.mjs`
 - **Target file hash:** `6ade4988f3233fa7eeeb6eba6ff733b0d3de4f5b743ae670d1e057cb033d00da`
+- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
 

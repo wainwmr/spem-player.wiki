@@ -3,6 +3,7 @@
 - **Commit:** 3981fb2
 - **Scope:** packages/pwa/vite.config.ts
 - **Target file hash:** c5215d06f724475459ee691ef299272491dc5c63d99983df926316e48b3d1898
+- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
 

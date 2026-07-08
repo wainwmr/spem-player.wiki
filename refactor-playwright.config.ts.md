@@ -5,6 +5,7 @@
 - **Commit:** 3981fb2
 - **Scope:** packages/pwa/playwright.config.ts
 - **Target file hash:** e6c1f8689a348d537337290ad4865e2b7f3c3f381a9c5f1471360318e2327629
+- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
 

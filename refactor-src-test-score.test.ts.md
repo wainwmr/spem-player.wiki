@@ -5,6 +5,7 @@
 - **Commit:** 3981fb2
 - **Scope:** packages/pwa/src/test/score.test.ts
 - **Target file hash:** 65762f8dafba2b805a95d1f7891e602a56d8c74ba796ca125aac57bdda09d023
+- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
 

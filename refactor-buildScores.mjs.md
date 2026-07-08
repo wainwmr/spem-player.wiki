@@ -3,6 +3,7 @@
 - **Commit:** 7f314e3
 - **Scope:** packages/scores/build/buildScores.mjs
 - **Target file hash:** 72a4facd43fcf1116dc69c283e873e6dfc2abed31c7a8b5f87043ad94b21c71e
+- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
 

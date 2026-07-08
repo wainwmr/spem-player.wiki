@@ -5,6 +5,7 @@
 - **Commit:** 3981fb2
 - **Scope:** packages/pwa/src/test/darkmode.test.ts
 - **Target file hash:** 74b2e5571ab20b90724cdb380a890b9c7351689d2df76e920813db16ebf244cb
+- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
 
