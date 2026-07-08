@@ -42,6 +42,19 @@ When the user confirms an item is done:
    item off the Workbench board itself (#1190).
 2. Do not keep a local record.
 
+## Reopening an item
+
+Closing archives the item off the board (#1190), so a bare `gh issue reopen`
+leaves the issue open but invisible to `workbench list`, which reads the board.
+Use `workbench.py reopen <number>`: it reopens the issue and un-archives the
+board item together.
+
+Reopen when a closed item's work turns out to be unfinished, and say why in a
+comment citing the evidence. Do not file a fresh item instead: that fragments
+the topic and leaves the false completion standing. A reopened item keeps its
+readiness label only if it had one, so check it still carries `buildable`,
+`blocked`, or `undecided` before expecting it to be dispatchable.
+
 ## Methods that create items
 
 The following methods should create Workbench items at the appropriate step, handling deduplication themselves:

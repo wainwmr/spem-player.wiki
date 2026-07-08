@@ -42,6 +42,7 @@ The computed **Dispatchable** set (`op.py perseus dispatchable`) is open +
 workbench list [--type Spem|Local] [--state OPEN|CLOSED] [--all]
 workbench add <title> --type Spem|Local [--subtype investigate|doc|pr] [--buildable | --undecided | --blocked | --blocked-by REF] [--body BODY] [--ticket TICKET]
 workbench close <issue-number>
+workbench reopen <issue-number>
 workbench show <issue-number>
 ```
 
@@ -2762,6 +2763,7 @@ item add <topic> [--type Spem|Local] [--subtype investigate|doc|pr]
                  [--buildable | --blocked | --blocked-by <ref> | --undecided]
                  [--ticket <ref>]
 item close <number> [--reason completed|not_planned]
+item reopen <number>
 ```
 
 Manage local Workbench items — Spem (code anomalies, parked PRs, post-merge docs) and Local (tooling, process, ideas). `doc` and `pr` subtypes default to `blocked` when no readiness flag is given. See `tests-local/method-item.md`.
