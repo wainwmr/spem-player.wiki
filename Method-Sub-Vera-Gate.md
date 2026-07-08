@@ -14,13 +14,12 @@ critical and important finding is resolved or explicitly deferred.
 
 **Executor modes (Item #245 Phase 1, probed 2026-07-04).** A Claude-family
 executor spawns the reviewers as registered agent types (`spem-code-reviewer`
-etc., via the `.claude/agents` junction). A Kimi-family executor cannot — its
-harness exposes only built-in subagent types — so it spawns generic built-in
-subagents (`coder`) with a pointer prompt: read your persona from
+etc., via the `.claude/agents` junction). A Kimi-family executor spawns generic
+built-in subagents (`coder`) with a pointer prompt: read your persona from
 `tests-local/reviewers/vendored/<file>.md`, read the diff, return findings in
-the persona's format. Five in parallel worked on a panel harness (job #41); no
-re-emitted spec format is needed. Headless Kimi workers' subagent mechanics are
-unverified (one hung probe); confirm before a headless worker drives a gate.
+the persona's format. Five in parallel worked on a panel harness (job #41), and
+headless KIMI/ZIMI workers have since confirmed one- and four-way fan-out works;
+no re-emitted spec format is needed.
 
 The gate holds **no workspace lock**: it reviews the diff, commits to the
 feature branch, and posts ticket comments, all in its own per-agent worktree,

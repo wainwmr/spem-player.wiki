@@ -433,12 +433,11 @@ keep it. So `spem-code-reviewer` is
 - **Claude family:** spawn each selected reviewer as a subagent by its registry
   name; the worktree's `.claude/agents` junction registers them.
 
-- **Kimi family:** you cannot spawn them. Read each selected reviewer's file end
-  to end, then apply its system prompt as your own analysis lens over the target,
-  recording whatever it surfaces as finding records. Reading one definition and
-  asserting that the rest were applied is not running them (observed 2026-07-07;
-  Item #245 tracks emitting Kimi-format definitions so this path can be spawned
-  rather than hand-applied).
+- **Kimi family:** spawn each selected reviewer as a generic built-in subagent
+  (`coder`) with a pointer prompt: read the persona from
+  `tests-local/reviewers/vendored/<file>.md`, read the target, and return
+  findings in the persona's format. Run them in parallel where the method's
+  fan-out guard allows.
 
 **Record what actually ran, and skip loudly.** Name each reviewer applied, and
 how, in the report's `Reviewers:` header field (the insurance record; format and
