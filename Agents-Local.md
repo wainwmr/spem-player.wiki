@@ -720,15 +720,37 @@ signatures and, on a hit, appends a fire-log row
 nugget text on stderr so the model is steered at the moment of failure.
 Fail-open by construction (any internal error exits 0); signature set
 mtime-cached so the hot path never opens SQLite; ~150ms per call,
-spawn-dominated. Quotation-hardened (2026-07-08): success-path scans are
-Bash-only, a signature present in the command itself (echo/grep/heredoc)
-or output touching Eric's own artifacts is suppressed and fire-logged
-with `delivered: false`; failure-event scans are unconditional. Wired in
+spawn-dominated. Suppression lives in `eric_rules.py` and BOTH annunciators import it
+(#1249). Four rules, success path only: `non-exec-tool` (the payload carries no
+`tool_input.command`, so its output is a content echo, never an execution
+result); `signature-in-command` (echo/grep/heredoc, self-induced);
+`eric-artifact` (the command touches one of Eric's own files, `eric.db`
+included); and `no-plausible-producer` (the command could not have emitted this
+signature, per the nugget's `producer` hint). Failure-event scans are
+unconditional: a failing command's error text is its own. The exec test is
+**structural, never the tool's name** -- Claude says `Bash`, Kimi says `Shell`,
+and a name-based gate fails CLOSED on a rename, silently killing the success
+path. Wired in
 `~/.claude/settings.json` hooks (PostToolUse matcher `Bash`,
 PostToolUseFailure matcher `*`; merge-additive; the judge/wake/busy hooks
 untouched). Warnings citing Eric are ours; follow them.
 
 - **Tests**: `~/.local/bin/test_eric_annunciate.py` (8 cases).
+
+#### `~/.local/bin/eric_rules.py`
+
+Eric's suppression rule, the single copy BOTH annunciators import (Item #1249;
+spec-eric.md §5). Before 2026-07-08 each carried its own copy, and
+`eric_annunciate`'s docstring asserted a sharing that never existed: the Kimi
+relay had no suppression at all, and ZIMI lost a `Shell` call to a false fire
+because of it. A docstring asserting a dependency that does not exist is worse
+than silence, because it is what a reviewer checks instead of the code. Exports
+`ERIC_ARTIFACTS`, `is_exec_payload` (structural: `tool_input.command`, never the
+tool name) and `suppression_reason(payload, signature, producer)`. An
+unannotated nugget (no `producer`) SCANS: forgetting must be noisy, never a
+silent loss of the success path.
+
+- **Tests**: `~/.local/bin/test_eric_rules.py` (13 cases).
 
 #### `~/.local/bin/eric_relay.py`
 
