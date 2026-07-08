@@ -391,12 +391,12 @@ List board items assigned to you that are not Done.
 
 ### `scripts/validate_refactor_report.py`
 
-Validate a refactor report against the nine-section template.
+Validate a refactor report against the section template.
 
 - **When to run**: After writing or editing a refactor report in `tests-local/`.
 - **Checks**: Header block, required sections, no empty sections, list items in
   section 4, call frequency hints, ticket references, no pipe tables,
-  lint pass, per-file Reviewers header field.
+  lint pass, per-file Reviewers header field (missing or malformed value fails).
 
 ### `scripts/_gh_runner.py`
 
