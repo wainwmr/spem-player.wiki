@@ -386,7 +386,7 @@ you want a quick snapshot.
 List board items assigned to you that are not Done.
 
 - **When to run**: When you want to see your active assignments.
-- **Quality note:** Missing module docstring. Otherwise clean.
+- **Quality note:** Clean.
 
 ### `scripts/validate_refactor_report.py`
 
