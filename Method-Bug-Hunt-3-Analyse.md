@@ -440,8 +440,12 @@ keep it. So `spem-code-reviewer` is
   Item #245 tracks emitting Kimi-format definitions so this path can be spawned
   rather than hand-applied).
 
-**Record what actually ran, and skip loudly.** Name in the report each reviewer
-applied and how (spawned, or applied by hand). A reviewer you cannot invoke or
+**Record what actually ran, and skip loudly.** Name each reviewer applied, and
+how, in the report's `Reviewers:` header field (the insurance record; format and
+examples in `method-bug-hunt-6-report.md` step 2). Spawning gives an independent
+fresh-context review; hand-applying is the hunting agent re-reading its own work
+through the reviewer's prompt, which is weaker and self-anchored, so the field
+distinguishes them rather than blurring both into "reviewed". A reviewer you cannot invoke or
 apply is a skip, not a pass: mark `Toolkit reviewers SKIPPED (<reason>)` in the
 report, the same marker the group track uses above. The step still completes and
 still records its checkpoint (the no-op rule in this method's preamble); what it
