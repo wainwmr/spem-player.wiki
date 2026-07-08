@@ -1442,6 +1442,16 @@ merged PR). Do not close an item as "completed" when the work is only
 designed-not-merged or half-done; record the true state instead. The evidence
 is the deliverable: see `ARCH.md` § A completion claim carries its evidence.
 
+**Take the evidence at the symptom's own call site.** An item names a symptom;
+the fix usually lands a layer below it. Evidence gathered at that lower layer
+("the new field exists and the tests pass") does not establish that the symptom
+is gone, and a closure resting on it is a false completion. Measure, grep, or run
+the thing the item actually complained about. Worked case: Item #1097 asked why
+`context.py` was slow and was closed on the strength of a rewritten driver plus a
+green suite, while `context.py` itself still full-parsed a 29 MB log twice per
+invocation, 1459 times slower than the driver it was supposedly using (VERA,
+2026-07-08). Nobody had timed `context.py`.
+
 ### Design calls are the user's: surface, don't bank or delegate
 
 Before settling a decision about *how the system works*, surface it to Andrew
