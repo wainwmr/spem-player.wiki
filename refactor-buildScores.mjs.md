@@ -6,8 +6,8 @@
 
 ## Summary
 
-- Defects: 0
-- Tech Debt: 14
+- Defects: 1 (user-facing: 0, internal: 1)
+- Tech Debt: 18
 - Investigations: 1
 - False Positives: 1
 - Known / Yeah-We-Know: 0
@@ -105,7 +105,11 @@ Invoked manually during development and automatically in CI when `packages/score
 
 ## Defects
 
-None identified. The former command-injection defect (`execSync` string interpolation of user-controlled `version`/`notation`) was fixed in [#624](https://github.com/wainwmr/spem-player/issues/624) — `execFileSync` (no shell, array-form) plus a `--version`/`--notation` value whitelist, both confirmed live (lines 85-94, 148, 255). Recorded in Resolved. **BT-v2 2026-06-17:** verified fixed against `main`.
+1. **internal** [#786](https://github.com/wainwmr/spem-player/issues/786) — **The build-failure `catch`'s unguarded `rmSync` destroys the diagnostic.** `buildScores.mjs:256-260`: `catch (error) { rmSync(svg, {force:true}); console.error(`
+Error building ${choirName}:
+${error.message}`); process.exit(1); }`. The sibling postprocess `catch` twelve lines below (`:265-273`) wraps the identical `rmSync` in `try { ... } catch { /* ignore cleanup failure */ }`. The author knew cleanup can throw, guarded one of the two, and left the other bare. `{force: true}` swallows `ENOENT` but not `EPERM`/`EBUSY`, so when the SVG is locked (open in a viewer on Windows, a read-only mount, a permissions problem) the cleanup throws, the exception escapes `buildScore` entirely, and **neither the `console.error` nor the `process.exit(1)` on the following two lines runs**. The developer loses LilyPond's actual error message and gets an unhandled `EPERM` stack trace. Real, broken, reachable in ordinary developer use, contributor-facing → Tooling bug. `spem-silent-failure-hunter` executed the failure with `rmSync` throwing `EPERM`: `console.error` fired zero times and `process.exit(1)` never ran. No suite can see it: the `catch` is unreachable under the security suite's mocks (v8 confirms `:256-259` uncovered), and the integration suite's `#394` test exercises only the successful-cleanup path. Fix: move the `console.error` above the `rmSync`, or guard `:257` exactly as `:266-270` already is. Surfaced by the `buildScores.security.test.ts` hunt, 2026-07-08.
+
+The former command-injection defect (`execSync` string interpolation of user-controlled `version`/`notation`) was fixed in [#624](https://github.com/wainwmr/spem-player/issues/624) — `execFileSync` (no shell, array-form) plus a `--version`/`--notation` value whitelist, both confirmed live (lines 85-94, 148, 255). Recorded in Resolved. **BT-v2 2026-06-17:** verified fixed against `main`.
 
 ## 7. Tech Debt
 
@@ -127,6 +131,16 @@ under the worth-the-cost rule (#484) — none earns a standalone ticket.
 5. **Postprocess-only change forces a full LilyPond re-render.** Ticket [#760](https://github.com/wainwmr/spem-player/issues/760). `postprocessSvg` overwrites the raw render in place (`postprocessSvg.mjs:261`), so a changed postprocessor can only re-apply by re-rendering: any `postprocessSvg.mjs` edit invalidates all 16 SVGs via `POSTPROCESS_SVG_MTIME` (`buildScores.mjs:220`) and re-runs lilypond 16 times (tens of minutes serial) where re-postprocessing kept raw SVGs takes seconds. The edge is correct; the granularity is the waste. Fix: render to a kept gitignored raw location, split `needsRebuild` into render-stale vs postprocess-stale. Performance -- Q5. Ticketable-TD. spem-performance repass, 2026-07-04.
 
 6. **Independent renders serialised on a multi-core runner.** Ticket [#760](https://github.com/wainwmr/spem-player/issues/760). Blocking `execFileSync` per score in serial loops (`buildScores.mjs:255`, `:288`/`:309`) idles 3 of 4 vCPUs on the routine full-rebuild path (a `spem.ly` edit invalidates both notations, 16 renders); a ~3-way pool cuts wall time roughly 2.5-3x. Fix: promisified execFile pool, buffered per-file output, fail-fast abort. Performance -- Q5. Ticketable-TD. spem-performance repass, 2026-07-04.
+
+### 2026-07-08 buildScores.security.test.ts hunt (CLAUDE) — module findings
+
+1. **`--choir` is interpolated unescaped into a glob pattern.** `buildPattern` (`:228-230`) builds `` `${lyDir}/Choir ${choir}.ly` `` and hands it to `globSync`. Unlike `--version` and `--notation`, whitelisted at `:85-93` because they become output-directory path segments, and unlike `--outDir`, which reaches `execFileSync` as a literal argv element, `--choir` is bounded by nothing: `*`, `?`, `[]`, `{}` and `..` all pass through. `--choir '*'` silently widens a one-score build to all eight; `--choir '*/../*'` traverses, bounded only by the literal `Choir` prefix (with its trailing space) and the `.ly` suffix, and any matched `.ly` is then compiled by LilyPond, which executes embedded Guile because `-dsafe` is not passed. **Classified RR-TD by the ten questions, not escalated.** Q1 real: yes. Q2 broken: **no** — no CI workflow passes `--choir` (verified: `grep -rn -- --choir .github/` is empty), and the security widening of "reachable" fails, because anyone who can set `--choir` is already executing this build script and therefore already has command execution: no privilege boundary is crossed and no attacker gains anything. Real but not broken. Q5 no, Q6 no, Q7 only weakly (a fragile structure made robust), and [#630](https://github.com/wainwmr/spem-player/issues/630) area-weights maintainability down in build code. Clears no #484 category that earns a standalone ticket. If it is ever hardened, `:72-74`'s own help text (`"I A", "I B", ...`) already documents the bound: `/^[A-Za-z0-9 ]+$/`. Note `doc/BUILD.md:80` enumerates the flags that cannot inject and omits `--choir`. Glob-pattern injection, not shell injection. RR-only; rides along with adjacent work. spem-pr-test-analyzer, 2026-07-08.
+
+2. **`lilypondCommand` accepts an array of empty strings.** `:133` checks `Array.isArray`, `length !== 0`, and `every(s => typeof s === "string")`, so `LILYPOND_CMD='[""]'` returns `[""]` and `bin` becomes `""`. The error message promises "a non-empty JSON array of strings" and the check delivers a non-empty array of possibly-empty strings. `execFileSync("")` then throws `ERR_INVALID_ARG_VALUE` synchronously, which `checkLilypond`'s catch (`:152`) misreports as "lilypond is not installed or not on PATH": a malformed environment variable is misdiagnosed as a missing binary. It fails closed, so no shell is reached; this is diagnostic quality, not a vulnerability. Fix: `&& s.length > 0`, and add the test in the same commit rather than pinning the wart. Maintainability — Q7. RR-only. spem-pr-test-analyzer, 2026-07-08.
+
+3. **`process.exit` used as control flow, with a fallthrough.** `lilypondCommand`'s `JSON.parse` catch (`:129-132`) calls `process.exit(1)` with no `return` or `throw`, then falls into the array check at `:133` on `parsed === undefined`. Correct in production, because `process.exit` never returns. Under a no-op exit stub, **both** `console.error` branches fire and the function returns `undefined`; `mjs:254`'s `const [bin, ...prefix] = lilypondCommand()` would then destructure a string into characters, giving `bin === "l"` for `LILYPOND_CMD='"lilypond"'`. The function is not safely reusable in-process. Fix: `return`/`throw` after the exit, or route both failures through one `fail(msg)` helper. Maintainability — Q7. RR-only. spem-silent-failure-hunter, 2026-07-08.
+
+4. **`checkLilypond`'s `version` parameter is dead.** `:140` declares `function checkLilypond(version)` and `:283` passes an argument, but the bare identifier `version` is never read in the body (verified: its only other occurrences there are a comment, the `--version` CLI string, and the `'lilypond --version'` message text). It misleads a reader into thinking the whitelisted version gates the LilyPond check. Fix: drop the parameter. Simplify — Q6. RR-only. spem-pr-test-analyzer, 2026-07-08.
 
 ## 8. Investigations
 
