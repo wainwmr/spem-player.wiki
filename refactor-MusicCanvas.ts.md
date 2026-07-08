@@ -1,18 +1,18 @@
 - **Generated:** 2026-06-23 08:01 UTC
-- **Updated:** 2026-06-27 (post-merge: #650 dd3c6c7, #651 3fb6957 resolves)
-- **Commit:** 3fb6957
+- **Updated:** 2026-07-08 (four-cell measurement run; #790, #791 filed; #704 resolved)
+- **Commit:** 110b599
 - **Scope:** packages/pwa/src/ts/MusicCanvas.ts
-- **Target file hash:** 5d4f4b28cdc535caa6231a4d2caf78b2c4d02294a9e87f49314e9899f85cbf2e
-- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
+- **Target file hash:** bce03bc7772b9bf1549d0667066cf76a7f8757fcb85e99417de8c33fd6c93c99
+- **Reviewers:** spawned: spem-code-reviewer, spem-pr-test-analyzer, spem-silent-failure-hunter, spem-type-design-analyzer (2026-07-08, VERA cell, each a fresh-context subagent fenced from `wiki/` and from any git history past the snapshot). spem-code-simplifier, spem-comment-analyzer, spem-domain and spem-performance were not run.
 
 ## Summary
 
-- Defects: 1 (user-facing: 1, internal: 0)
-- Tech Debt: 21
+- Defects: 2 (user-facing: 2, internal: 0)
+- Tech Debt: 27
 - Investigations: 0
-- False Positives: 3
+- False Positives: 7
 - Known / Yeah-We-Know: 1
-- Bugs filed: 0
+- Bugs filed: 2
 - Audited: 2026-06-23
 - BT-v2 reclassified: 2026-06-17
 - bh3 lens/reviewer pass: 2026-06-17 (CLAUDE) — 7 new Tech Debt (3 surfaced ticketable-TD), 2 new FP; 0 bugs
@@ -194,6 +194,12 @@ findings 1, 2, 3, 10, and 11 are now Resolved.
 
 ## Defects
 
+`user-facing` **The bar hit-test does not invert the bar drawing** [#790](https://github.com/wainwmr/spem-player/issues/790). `draw()` lays the overview out in **140** equal bar slices (`:272`, `:482`), while `#projectToPosition` maps a click back through `barCount` (`:730`), which `lily.ts:341` documents as the *index of the last bar* (139, pinned by `lily.test.ts:81`). The two are not inverses. Clicking the visual centre of any bar from 70 to 139 selects the bar before it (bar 100 returns 99; bar 139 returns 138), independent of viewport width, verified at 200/800/1400 CSS px. The playhead is drawn at the bar centre (`:446`), so hovering it during bar 100 makes `MusicCanvasWatcher` read "Bar 99". The same misreading makes `:442` and `:531` treat the whole of bar 139 as past the end, so the playhead vanishes and all 40 rows brighten during the final bar (reachable by `Alt+ArrowRight` from bar 139; playback alone cannot, because `getBarFromTime` clamps at `barno[last]`). **Introduced by PR #526** (`a8071d9`, the #204 fix), which correctly scaled the padding into CSS pixels and, in the same edit, replaced the literal `140` with `this.barCount`. **Six tests pin the defect** and turn red when it is fixed (measured by applying the fix on `main`): `canvas.test.ts:1061`, `:1204`, `:1748`, `:1759` assert `floor(barCount / 2)` = 69 at the exact centre, where bar 70 is drawn.
+
+`user-facing` **The bottom band of the canvas selects Choir VIII Soprano, not Bass** [#791](https://github.com/wainwmr/spem-player/issues/791). `#projectToPosition` clamps the choir index (`:724-727`) but derives the part index from the *unclamped* row fraction (`:728`, `:736-738`). At the bottom clamp `rowFraction` is exactly `8.0`, so `choir = min(7, 8) = 7` (right) while `part = floor((8 % 1) * 5) = 0` (wrong; Bass is 4). Independent of #650 and **survives it**: correcting the padding scale still leaves `rowFraction` at 8.0. Not reachable via touch, which hard-codes `part: "all"`. `canvas.test.ts:1749-1753` pins the wrong value: `clickAt(1400, 398)` asserts `{choir: 7, part: 0, ...}`.
+
+**Resolved since the last pass.** The #704 pulse-quant defect below is **fixed on `main`** by `95e7c883`: `:392` now reads `Math.floor(this.bar * 128) / 128`, the producer's grid. Retained here for the record; see Resolved.
+
 `user-facing` — **`#updatePulses` drops 16th-note onsets off the 1/16 quant grid** [#704](https://github.com/wainwmr/spem-player/issues/704). `#updatePulses` (line 392) looks up note onsets at `Math.floor(this.bar * 16) / 16` (a 1/16-bar grid), but `lily.ts processLilypond` keys `notesByQuant` at the native `sfths/128` (1/128-bar) resolution. A note onsetting off the 1/16 grid — the second 16th of a pair onsets at +1/32, and the figure `a16 \ficta bes a8` is in the shipped score (`Hugh Keyte/spem.ly` ~bar 1237) — is keyed in the map but the lookup never produces that key, so `get()` returns `undefined` and the note silently never pulses on the canvas during playback. Fix: quantise to the producer's grid (`Math.floor(this.bar * 128) / 128`). Same producer/consumer grid-mismatch class as #598/`seek()` (fixed in #631), but the pulse path was left on the coarse grid — which is why the BT-v2/2026-06-17 passes missed it. **Corroborated 2026-06-23** by a blind has-vera reviewer pass: 3 of 5 reviewers (silent-failure-hunter, pr-test-analyzer, comment-analyzer) independently surfaced it with no hint; probe `probe-pulse-quant-drop.cjs` confirms (onset 0.03125 -> quant 0 -> undefined); silent-failure-hunter ruled out float-drift on on-grid onsets, bounding the fix.
 
 The former user-facing defect (`seek()` skipping section boundaries at
@@ -339,6 +345,70 @@ One confirmed Q5 finding from the reference-set run of the Performance reviewer 
     during playback — the class the `setBar` guard (183-190, #554) exists to avoid. Fix: delete
     the call. **Filed:** [#754](https://github.com/wainwmr/spem-player/issues/754).
     (performance reviewer, verified by VERA.)
+
+### 2026-07-08 four-cell measurement run (VERA cell, 4 spawned reviewers)
+
+Six items new to this report. Findings already recorded above (the shimmer-loop
+reconnect asymmetry, the `await` in `connectedCallback`, the `!` versus `?? []`
+inconsistency, the redundant `touchmove` draw) were re-found and are not duplicated.
+
+1. **`#showLoadingOnCanvas` can never be seen (Q6, Q7).** `#init` paints "Loading..." (`:278-290`),
+    then calls the synchronous `processLilypond()` (`:220`), then `draw()` overwrites it, with no
+    `await` between. A browser presents no frame mid-task, so the indicator is written to the backing
+    store and destroyed before any rendering step. Measured in headless Chromium: the first rAF
+    callback runs at 625 ms, after the overwrite at 622 ms. Twelve lines of production code that
+    render only when `processLilypond()` **throws**, which is the sole path on which anyone sees them
+    (see the tech-debt item on the swallowed parse failure). The two cosmetic faults inside are
+    therefore latent, not live: `ctx.scale(canvas.width / canvas.height, 1)` is exactly `scale(4, 1)`,
+    so the glyphs are four times too wide (KIMI cell); and `ctx.fillStyle = "white"` is invisible over
+    a light page (ZIMI cell). Both cells filed these as Bugs. They are not, on the success path. They
+    become live the moment the parse is made asynchronous, which is the obvious next move for a
+    500-700 ms blocking call.
+
+2. **`FR_PULSE_SATURATION`, `FR_PULSE_LIGHTNESS_DARK` and `FR_PULSE_LIGHTNESS_LIGHT` are dead (Q6).**
+    Declared at `:56-60`, referenced nowhere in the repo. `#drawFalseRelationPulses` draws with
+    `SELECTED_BASE_LIGHTNESS` (45) and `FR_HOTSPOT_SATURATION`, and never branches on theme. The
+    KIMI cell called this a Bug ("the dark-mode pulse should be at 90, not 45"). The history refutes
+    that: `903ab02` (2026-05-06) declared the constants, and `3bcd4ae` (2026-05-09) deliberately moved
+    the drawer onto `SELECTED_BASE_LIGHTNESS` under the title *"Make pulse lightness the same as
+    selected part lightness (never dark)."* The current render is intended; the constants are
+    leftovers. Delete them, or leave a comment citing `3bcd4ae`, so the next reader is not misled by
+    names that promise a theme branch the maintainer removed on purpose.
+
+3. **`getContext("2d")` returning `null` yields a blank canvas while both rAF loops spin (Q7).**
+    `draw()` returns silently at `:377` and `#showLoadingOnCanvas` has no `else` branch, yet `play()`
+    keeps requesting frames. Mechanism certain; the trigger (a memory-constrained mobile browser
+    refusing a 4000x1000, ~16 MB backing store) is **unverified** and would need a device or an
+    emulated canvas budget to establish. Recorded with that gap named. (silent-failure-hunter.)
+
+4. **`Position` makes illegal states representable (Q7), in `common.ts` not the target.**
+    `PartType = "all" | number` and `Position { choir: number; part: PartType; bar: number }`
+    (`common.ts:6-11`) admit `part: 7`, `choir: 99`, `bar: -3` with no construction check. #791 is a
+    direct consequence. A `PartIndex = 0|1|2|3|4` union with a `toPartIndex` constructor, mirroring
+    the `RecordingIndex` / `toRecordingIndex` pattern already at `common.ts:71`, would make it
+    unrepresentable. (type-design-analyzer; ratings for the types under review: encapsulation 3/10,
+    invariant expression 4/10, usefulness 6/10, enforcement 4/10.)
+
+5. **The `defaultColors` fallback strings are invalid CSS (Q7), in `common.ts` not the target.**
+    `common.ts:108-110` carries a trailing `;` inside each colour string. Verified in headless
+    Chromium: `ctx.fillStyle = "hsl(210, 65%, 100%);"` leaves `fillStyle` at `#000000`, while the
+    same string without the semicolon yields `#ffffff`. So when the fallback fires, `#clearCanvas`
+    (`:437`) fills black and the playhead and selection highlight stroke black on it. Not reachable in
+    a correct production build, where the stylesheet is render-blocking. It is a defensive path that
+    does not work when exercised. **No test can catch it:** the unit suite's canvas backend is
+    node-canvas, measured as lenient (it accepts the same string and returns `#ffffff`), where every
+    real browser is strict. The same divergence hides a second asymmetry: `ctx.strokeStyle = "hsla(NaN, ...)"`
+    is silently ignored by a browser while `gradient.addColorStop(0, "hsla(NaN, ...)")` throws
+    `SyntaxError`. (silent-failure-hunter; both confirmed by VERA in Chromium.)
+
+6. **`MusicControls.setPart` writes the raw argument where its sibling writes the sanitised field (Q7),
+    in `MusicControls.ts` not the target.** `:313` assigns `String(p)` to the `<select>`; the adjacent
+    `setChoir` at `:298` assigns `String(this.choir)` after `super` has sanitised it. With
+    `?part=2.5` (`url.ts:36` admits it: `n >= 0 && n < 5`), `voicePart` floors to Tenor while the
+    dropdown is set to `"2.5"`, matching no option, so it renders blank. The type-design-analyzer
+    ranked this first and tagged it `[LIVE]` and user-visible. It is **not** a defect by our own rule:
+    `what-is-a-bug.md` Q2 excludes "malformed input the application never generates (e.g. a hand-edited
+    URL param)". Real, not broken. A one-word fix, and the adjacent method shows the right form.
 
 ## Investigations
 
@@ -486,11 +556,46 @@ resolved by #631 (see below). The entries are retained as the analysis record.
    references including the fractional-boundary forward/backward cases and the inner-edge
    "collective state does not flip" case (all tagged #598). The behaviour is pinned. Not a finding.
 
+4. **The `FR_PULSE_*` constants are a Bug (KIMI cell, 2026-07-08) - refuted.** The inference was that
+   the pulse "should" render at `FR_PULSE_LIGHTNESS_DARK` (90) and renders at 45. Commit `3bcd4ae`
+   (2026-05-09), *"Make pulse lightness the same as selected part lightness (never dark)"*, is an
+   explicit decision to the contrary. The render is intended; the constants are dead code (Tech Debt 2 of the
+   2026-07-08 pass). A constant's name is not a specification when a later commit says otherwise.
+
+5. **The bar-0 playhead suppression is a Bug (KIMI cell, 2026-07-08) - refuted.** `#drawBarHighlight`
+   returns early at `this.bar <= 0`, so no playhead is drawn on the intro bar. [#419](https://github.com/wainwmr/spem-player/issues/419)
+   records Mark confirming this is wanted ("Option A (hide)"), to match the score, which hides its own
+   playhead there. `#drawVoiceParts`'s `bar === 0` branch is the matching "ready" state, not an
+   inconsistency. Deliberate behaviour, on record.
+
+6. **A click yields `bar = 140`, an undocumented sentinel (CLAUDE cell D4, 2026-07-08) - refuted.**
+   Arithmetically impossible. The X clamp pins `clampedX` to `rect.width - cssPaddingX`, so the
+   inverse map yields `floor(drawableWidth * barCount / drawableWidth) = barCount = 139`, never 140.
+   The cell had assumed `barCount == 140`; that single wrong premise also turned its D5 ("`140` and
+   `barCount` would mis-scale *if* they ever disagree") into a hypothetical, when they already
+   disagree. It is why that cell missed [#790](https://github.com/wainwmr/spem-player/issues/790).
+
+7. **The stretched and invisible "Loading..." text are Bugs (KIMI and ZIMI cells, 2026-07-08) - refuted
+   on the success path.** Both faults are real, but the text is never presented in normal use: it is
+   written and overwritten inside one synchronous task. Measured in Chromium (first rAF callback at
+   625 ms, overwrite at 622 ms). Recorded as Tech Debt 1 of the 2026-07-08 pass, latent until the parse becomes asynchronous.
+   The ZIMI cell additionally reasoned from a false premise, that "the numeric values coincide" between
+   the `FR_PULSE_*` and the constants actually used: the saturations coincide (100), the lightnesses do
+   not (45 against 90 and 50).
+
 ## Known / Yeah-We-Know
 
 1. **`#updatePulses()` exact-key assumption at the 1/128 grid** (Vera-704 finding 704-02): `#updatePulses()` looks up onsets by an exact `notesByQuant` key at the current 1/128-bar position. This is valid for the shipped repertoire: every duration produces integer `sfths` on the 1/128 grid, and the only score scalings are integer multipliers on rests (`R\\breve*N`, `r4*5`), so no real onset lands off-grid. A future fractional-duration / tuplet onset (non-integer `sfths`) would be silently missed; the robust interval-scan fix is tracked as [#712](https://github.com/wainwmr/spem-player/issues/712). Recorded as a known limitation, not an active defect, because such onsets are unreachable in the shipped scores.
 
 ## Resolved
+
+### Resolved at the 2026-07-08 four-cell measurement run
+
+Confirmed against `origin/main` at `110b599`, not inferred from the ticket state.
+
+- **Defect: `#updatePulses` drops 16th-note onsets off the 1/16 quant grid** ([#704](https://github.com/wainwmr/spem-player/issues/704), closed) - fixed by `95e7c883`. `MusicCanvas.ts:392` now reads `Math.floor(this.bar * 128) / 128`, the grid `lily.ts` keys on. The latent half survives and is already tracked: see Known / Yeah-We-Know 1 and [#712](https://github.com/wainwmr/spem-player/issues/712).
+- **Defect: the Y axis of the pointer mapping never scaled the padding into CSS pixels** ([#650](https://github.com/wainwmr/spem-player/issues/650), closed) - fixed by `dd3c6c7`. `#projectToPosition` now derives `cssPaddingY` from `rect.height / canvas.height` (`:702-703`). Verified by negative control: reverting that line on `main` turns exactly two tests red ("corrects the click row mapping on a short viewport" and its touch twin), so the fix is pinned. The bottom-edge part defect it left behind is [#791](https://github.com/wainwmr/spem-player/issues/791).
+- **A collapsed `getBoundingClientRect` produced a `NaN` position** - fixed by the same `#650` change. `:710-712` now returns the origin when `drawableWidth <= 0 || drawableHeight <= 0`.
 
 ### Resolved at the 2026-06-17 BT-v2 sweep
 
