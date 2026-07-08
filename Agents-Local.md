@@ -302,6 +302,20 @@ are never modified. Reads through `perseus.board_items()` and removes via
 
 - **Flags**: `--confirm` to actually remove duplicates.
 
+### `scripts/epic_autoclose.py`
+
+Auto-close epic parents whose sub-issues are all complete. Scans the board
+(`wainwmr/spem-player`) and Workbench (`wainwright1000/spem-tools`) repos,
+lists completable epics by default, and posts a signed closing comment when
+passed `--close`.
+
+- **When to run**: Called by `plan-session` (`tests-local/method-plan-session.md`
+  step 3) to drop completed families before list curation. Also runnable via
+  `op.py epic-autoclose`.
+
+- **Flags**: `--close` to actually close; `--repo OWNER/NAME` to restrict
+  (repeatable).
+
 ### `scripts/apply_board_status.py`
 
 Append board ticket status to the "Already tracked" section of wiki refactor
@@ -443,6 +457,14 @@ calls missing an explicit `encoding=` parameter.
   modifies scripts.
 
 - **Exit codes**: `0` — all calls specify encoding; `1` — missing encoding found.
+
+### `scripts/expensive_check.py`
+
+Pure path-classifier for the `expensive` board label. Reads changed paths from
+argv or stdin and prints one of `cheap`, `incremental-scores`, or `expensive`.
+
+- **When to run**: `work` step 13a and `publish` step 7 derive the diff's SVG-cache-bust cost; `sweep_publish.py` reuses it when unparking.
+- **Tests**: `scripts/test/test_expensive_check.py`.
 
 ### `scripts/channel_log.py`, `scripts/channel_read.py`, `scripts/channel_search.py`
 

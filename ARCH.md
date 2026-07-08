@@ -1830,6 +1830,13 @@ Tech Debt rated #484-qualifying but lacking a board ticket — while the method
 owns the judgement of re-classifying each finding. Lockless until its wiki
 commit.
 
+### Epic autoclose
+
+`scripts/epic_autoclose.py` (driven by `op.py epic-autoclose`) scans both
+repositories for open epic parents whose sub-issues are all complete and closes
+them with a signed comment. It is dry-run by default; `plan-session` step 3
+claims the workspace lock and passes `--close`.
+
 ### Vera gate
 
 Vera is the in-housed pr-review-toolkit reviewer set used as a pre-publish
