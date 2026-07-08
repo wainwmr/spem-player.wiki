@@ -2687,7 +2687,15 @@ inventory, and reuses `wake_marker` liveness rather than reforking it.
 
 The load-bearing reaper rule: **the pattern backstop never kills a registered
 pid** -- it culls only unregistered strays by specific command-line signature, or
-it would kill live tasks whose own loops resemble one. **Harness Monitors are OUT**
+it would kill live tasks whose own loops resemble one. A signature may set
+`orphan_only`, which ANDs a fourth condition onto the cull: the stray's parent
+must be dead. Age cannot judge a process that is long-lived by design, because a
+working agent's MCP tool server looks exactly like an abandoned one; orphanhood
+can, because a dead parent means a dead stdio pipe and nobody left to serve. The
+test fails safe -- an absent or recycled parent pid reads as alive, sparing the
+process -- so its errors cost a surviving stray, never a killed server. Added
+after 204 leaked MCP servers exhausted the Windows commit charge and broke a boot
+mid-step (2026-07-08). **Harness Monitors are OUT**
 (like Argus and any OS-scheduled task): a harness Monitor has no stable handle --
 its `<AGENT>.monitor.pid` is ephemeral and even recycles (measured dead, then
 alive), and the Claude Code harness owns its lifecycle via a task id bgtask cannot

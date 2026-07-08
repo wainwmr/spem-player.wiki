@@ -2271,7 +2271,10 @@ Two rules an agent must NOT "simplify" away:
 
 - **The reaper never pattern-kills a registered pid.** The backstop culls only
   UNREGISTERED strays matching a specific command-line signature, or it would kill
-  live tasks whose own `sleep` loops resemble one.
+  live tasks whose own `sleep` loops resemble one. A signature marked
+  `orphan_only` (the MCP tool servers) ANDs a fourth condition, a dead parent
+  process: age alone would cull the long-lived server of an agent still working.
+  Unknown parent means spare it.
 
 Argus, any OS-scheduled task, and harness Monitors stay OUT of the registry —
 each has its own lifecycle owner. `bgtask ls` folds the per-agent monitor

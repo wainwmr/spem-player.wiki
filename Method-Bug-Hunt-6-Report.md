@@ -79,6 +79,23 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-6-report --step "1 
    - **Commit:** <short hash>
    - **Scope:** <target file path>
    - **Target file hash:** <output of `python scripts/check_rr_freshness.py --hash <target>`> (EOL-normalised; do not hand-roll the sha256 — the checker and this field must share one implementation, Item #1194)
+   - **Reviewers:** <spawned|hand-applied|SKIPPED (<reason>)>: <comma-separated names>
+   ```
+
+   **The `Reviewers` field is the insurance record** (`ARCH.md` § Defect-detection
+   insurance). It states whether the step-9 toolkit reviewers ran, and how, so a
+   zero-defect result can be trusted from the report alone rather than by reading
+   the hunter's session. `spawned` means launched as subagents in their own fresh
+   context (Claude family). `hand-applied` means their definitions were read and
+   their prompts applied as lenses by the hunting agent itself (Kimi family, which
+   cannot spawn them; a weaker, self-anchored review, so say so plainly). Anything
+   not run is `SKIPPED` with its reason, exactly as the group track records.
+   Examples:
+
+   ```text
+   - **Reviewers:** spawned: spem-code-reviewer, spem-type-design-analyzer, spem-silent-failure-hunter
+   - **Reviewers:** hand-applied: code-reviewer, type-design-analyzer, silent-failure-hunter, spem-domain
+   - **Reviewers:** SKIPPED (group target: universal cross-file lens only)
    ```
 
    The bold-bullet form is load-bearing: `validate_refactor_report.py` keys on
