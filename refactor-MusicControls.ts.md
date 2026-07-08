@@ -7,7 +7,7 @@
 ## Summary
 
 - Defects: 0
-- Tech Debt: 17
+- Tech Debt: 18
 - Investigations: 0
 - False Positives: 3
 - Known / Yeah-We-Know: 0
@@ -219,6 +219,23 @@ the page is a mirror of `tests-local/architecture-controls.md`):** line 43
 ("Error handling gap: ... There is no try/catch") is STALE — the live code has a
 try/catch (250-256) via #180; line 90 ("both functions return 0 at boundary values")
 is STALE — `getBarFromTime`/`getTimeFromBar` now clamp (#104/#176).
+
+### 2026-07-08 url.ts hunt (CLAUDE) — cross-file
+
+1. **`setPart` writes the raw value to the select instead of the normalised one.**
+   `MusicControls.ts:311-313`: `super.setPart(p)` normalises into `this.voicePart`
+   (`MusicElement.setPart` calls `toNum(p, true, config.parts.length - 1)`, which
+   clamps and floors), but the next line writes `this.partselect.value = String(p)`
+   from the **raw** `p`, not `String(this.voicePart)`. A non-integer part therefore
+   desynchronises the UI: `?part=2.5` renders Tenor on the canvas and score (floored
+   to 2) while the dropdown blanks, because `"2.5"` matches no `<option>`. Reachable
+   only by a hand-edited URL — every UI path yields integers (the `<select>`'s own
+   options; `Math.floor` in `MusicCanvas.ts:737`) — so real but not broken (Q2), and
+   the app has no URL writer. Fix: `String(this.voicePart)`. One line. Maintainability
+   — Q7: removes the desync, and the wider `PartType` weakness that admits the value
+   is `refactor-common.ts.md` item 22 (held RR-only there on cost/benefit). RR-only,
+   rides along with adjacent work. Surfaced by the `url.ts` hunt, 2026-07-08
+   (type-design-analyzer), while tracing `ParsedURL.part` to its consumers.
 
 ## Investigations
 

@@ -9,7 +9,7 @@
 ## Summary
 
 - Defects: 1 (user-facing: 1, internal: 0)
-- Tech Debt: 17
+- Tech Debt: 18
 - Investigations: 0
 - False Positives: 0
 - Known / Yeah-We-Know: 0
@@ -156,6 +156,8 @@ verdict on both is RR-only ride-along (latent or test-only, no current user impa
 16. **Splitter-drag layout thrash: per-mousemove forced reflow of the score container.** Ticket [#759](https://github.com/wainwmr/spem-player/issues/759). `index.ts:109-116`: every drag `mousemove` calls `container?.getBoundingClientRect()` (a synchronous layout read) immediately after the previous event's `score.style.height` write invalidated layout, forcing a full reflow of the container holding the score SVG — at mouse-event rate (125-1000/s), several layouts per painted frame, for the whole drag. The read is content-redundant (the container rect does not change during the drag; only a child resizes), and each write also fires MusicScore's ResizeObserver re-measure (`MusicScore.ts:84-90`). The drag-time recurrence of the #92 forced-reflow class. Fix: capture the rect once on `mousedown` and reuse it; independently rAF-gate the height write. Performance — Q5 (named waste, perceptible as drag stutter on the interaction itself). Ticketable-TD. spem-performance repass, 2026-07-04.
 
 17. **Use the active recording's choir count when clamping in `setChoir`.** `index.ts:127` clamps with `config.choirs[0].length - 1`, hard-coding the ALC recording. Both recordings currently have 8 choirs, so the bound is correct by data coincidence; a future recording with a different count would clamp against the wrong length. Design — Q7: remove a latent cross-recording inconsistency by using `config.choirs[current.recording]`. RR-only. type-design-analyzer, 2026-07-07.
+
+18. **`parseURL()` applies a toggle where a target state is meant.** `index.ts:185-187`: `if (parsed.early) toggleScore();`. `toggleScore(forceEarly = false)` (`index.ts:503-504`) branches on `current.period === "modern" || forceEarly`, so a no-arg call genuinely toggles, and `toggleScore(false)` is **not** a no-op; only `toggleScore(true)` is idempotent. The code is correct today solely because `parseURL()` runs exactly once, at startup, when `current.period` is still `"modern"`. The specific future risk: adding a `popstate` (back/forward) handler or an in-app deep link would silently invert `?score=early`, flipping the score back to modern. Fix: `toggleScore(true)`, making `parseURL()` re-entrant. Maintainability — Q7 (a specific future change made safer). One line; RR-only, rides along with adjacent work. Surfaced by the `url.ts` hunt, 2026-07-08 (type-design-analyzer), while tracing `ParsedURL.early` to its consumer. Distinct from item 14(d), which notes only that `parseURL`'s deep-link branches are untested.
 
 ## 8. Investigations
 

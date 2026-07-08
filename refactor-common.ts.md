@@ -438,6 +438,26 @@ it. Same illegal-state-representable class as item 16 (the `v` narrowing), appli
 to `choir`/`part`. Low value given the boundary clamps already hold. Surfaced
 2026-06-24 (type-design reviewer).
 
+(Updated 2026-07-08, `url.ts` hunt: **one clamp does not hold, for `part`.** `PartType`
+is `"all" | number` (`common.ts:6`), so `?part=2.5` passes `url.ts:36`'s
+`n >= 0 && n < config.parts.length` guard and is stored raw in `State.part` —
+`setPart` (`index.ts:142-146`) is the only setter that assigns bare, where
+`setRecording` narrows, `setChoir` clamps and `setBar` clamps. Downstream the value
+splits: `MusicElement.setPart` floors it to 2 via `toNum(p, true, 4)` so canvas and
+score render Tenor, while `MusicControls.setPart` writes the raw `String(p)` to the
+select (`MusicControls.ts:313`), which matches no `<option>` and blanks the dropdown.
+The `config.parts[voicePart]` filename at `MusicControls.ts:224` would yield
+`"Choir 1-undefined"` and a 404, but is unreachable *only* because of that
+coincidental `toNum` floor three layers from the type — the invariant is held by a
+coincidence at one call site, not by the type. The type-design reviewer argued this
+makes the narrowing ticketable; Bob overruled on cost/benefit at the 2026-07-08
+`url.ts` hunt: the harm is a blanked dropdown behind a hand-edited URL (cosmetic,
+Q2-excluded), while the fix is a seven-file migration plus a `toPartType` narrowing
+constructor and an import-time `config.parts.length === 5` assertion, mirroring
+`toRecordingIndex`. **Stays RR-only; narrow it when substantive `common.ts` work next
+lands.** The one-line cause of the desync is recorded separately in
+`refactor-MusicControls.ts.md`.)
+
 ### 23. HDSQTIME "64th note" comment is an approximation resting on an unstated assumption
 
 **Location:** Line 144.
