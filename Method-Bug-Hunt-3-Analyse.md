@@ -423,6 +423,31 @@ python ~/.local/bin/capability.py <AGENT> has-vera
 reviewers against the target and fold their findings into the findings file,
 with the same evidence stamp as step 8.
 
+**How you run them differs by family, and the registry names are NOT the
+filenames.** The list above gives each reviewer's registry name; the vendored
+file drops the `spem-` prefix, except our own two adopted definitions, which
+keep it. So `spem-code-reviewer` is
+`tests-local/reviewers/vendored/code-reviewer.md`, while `spem-domain` is
+`tests-local/reviewers/vendored/spem-domain.md`.
+
+- **Claude family:** spawn each selected reviewer as a subagent by its registry
+  name; the worktree's `.claude/agents` junction registers them.
+
+- **Kimi family:** you cannot spawn them. Read each selected reviewer's file end
+  to end, then apply its system prompt as your own analysis lens over the target,
+  recording whatever it surfaces as finding records. Reading one definition and
+  asserting that the rest were applied is not running them (observed 2026-07-07;
+  Item #245 tracks emitting Kimi-format definitions so this path can be spawned
+  rather than hand-applied).
+
+**Record what actually ran, and skip loudly.** Name in the report each reviewer
+applied and how (spawned, or applied by hand). A reviewer you cannot invoke or
+apply is a skip, not a pass: mark `Toolkit reviewers SKIPPED (<reason>)` in the
+report, the same marker the group track uses above. The step still completes and
+still records its checkpoint (the no-op rule in this method's preamble); what it
+must never do is pass silently, leaving a lighter hunt to read as an insured
+one.
+
 **Exit non-zero (no `has-vera`), or the selected set is empty (group/shallow
 target):** skip the reviewers. The step still **completes** and records its
 checkpoint (a capability- or risk-no-op), but **mark the skip** in the findings

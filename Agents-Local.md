@@ -516,6 +516,17 @@ overrides the default path.
 
 - **Tests**: `scripts/test/test_sweep_switch.py`.
 
+### Windows anti-pattern scanner
+
+Three cooperating pieces that detect POSIX-tolerant, Windows-wrong patterns in code and config files.
+
+- `scripts/grep_windows_antipatterns.py` - the maintained list of greppable signatures (W01-W06, W08-W11; W07 is retired). Run directly during `bug-hunt` analysis (`tests-local/method-bug-hunt-3-analyse.md` step 2) or consumed by the change-time screen.
+- `scripts/windows_screen.py` - change-time advisory screen wired into `work` step 13b and `redo-pr` step 6f. Runs the whole-file detector over changed files and drops known false positives via the suppression store.
+- `scripts/windows_suppressions.py` - suppression store loader and matcher used by `windows_screen.py`. Store lives in `tests-local/windows-antipattern-suppressions.json`.
+
+- **When to run**: `bug-hunt` runs `grep_windows_antipatterns.py` on the target; `work`/`redo-pr` run `windows_screen.py` on the changed-file list. Add a suppression only after classifying a hit as a confirmed known false positive.
+- **Tests**: `scripts/test/test_grep_windows_antipatterns.py`, `scripts/test/test_windows_screen.py`, `scripts/test/test_windows_suppressions.py`.
+
 ### Testing scripts
 
 Every Python script that mutates state, performs I/O, or is non-trivial must have pytest coverage, regardless of whether it lives in `scripts/`, `build/`, or `temp/`. `temp/` is not an exemption from testing; it is a staging area for scripts that may be promoted. Before writing the first test for any new script, consult `tests-local/method-test-new-script.md`. It contains a checklist of 7 recurring pytest patterns that have caused false test failures in this codebase.
