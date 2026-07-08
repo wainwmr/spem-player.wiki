@@ -140,6 +140,7 @@ Every file in the repository belongs to a group with a canonical refactor report
 - [playback-toggle.spec.ts](refactor-playback-toggle.spec.ts)
 - [setbar.test.ts](refactor-setbar.test.ts)
 - [smoke.spec.ts](refactor-smoke.spec.ts)
+- [worktree-ports.test.ts](refactor-worktree-ports.test.ts)
 
 ### Build Scripts and Grammar
 
