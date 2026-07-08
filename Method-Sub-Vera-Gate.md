@@ -131,6 +131,14 @@ See also: [Final Synthesis (cycle K)](LINK_TO_BE_ADDED_AT_CLOSE_OUT)
 ### comment-analyzer
 
 > [verbatim agent prose]
+
+### spem-performance
+
+> [verbatim agent prose]
+
+### spem-domain
+
+> [verbatim agent prose]
 ```
 
 `Mode:` parenthetical wording:
@@ -223,7 +231,7 @@ python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --step "6 Re-r
 
 ### 2. Run the toolkit (pass 1)
 
-Launch all five agents in parallel against the branch diff, **spawned with
+Launch all seven reviewers in parallel against the branch diff, **spawned with
 `run_in_background`** so a single runaway reviewer cannot hang the gate. The gate
 reviews the **local branch tip** — the code about to be published — so each
 reviewer reads it via a **ref-based local diff**: `git diff origin/main...<branch>`
@@ -249,7 +257,7 @@ python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "1
 
 #### Post the Original Report (within step 2)
 
-Compile the five agents' verbatim prose into `VERA-NNN-ORIGINAL.md` using
+Compile all seven reviewers' verbatim prose into `VERA-NNN-ORIGINAL.md` using
 the format above. Post it as a ticket comment, then commit the file:
 
 ```console
@@ -271,7 +279,7 @@ Note the comment URL — the synthesis will link back to it at close-out.
 
 ### 3. Generate VERA-NNN.md synthesis stub
 
-Collect every critical and important finding from all five agents into the
+Collect every critical and important finding from all seven reviewers into the
 synthesis format above. Number them NNN-01, NNN-02, and so on. Record
 suggestions too, marked as such. Leave the Summary paragraph as a
 placeholder; it is finalised at close-out when you know how the cycle
@@ -491,9 +499,16 @@ If a finding needs a non-trivial refactor or reveals scope beyond the
 ticket, create a Workbench item and defer rather than expanding scope
 here.
 
+**More fix-here findings?** Batching several findings through one 5a-5d
+pass is fine — and is how recent gates actually ran — provided each
+finding still gets its own failing test and its own `fix: ... (Vera
+NNN-NN)` commit. To run a second full RGR pass instead, re-enter with the
+re-init form (`--step "5a Red"`, no `--from-step`), the same shape step
+6's loop back to step 4 uses.
+
 ### 6. Re-run the toolkit (pass 2, 3, ...)
 
-Once every open finding is addressed or deferred, re-run all five agents
+Once every open finding is addressed or deferred, re-run all seven reviewers
 on the current branch tip.
 
 - Clean (no new critical or important findings): proceed to step 7.
@@ -560,12 +575,6 @@ python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "5
    working tree without committing it (the posted comment is the durable
    record), so a plain `git rm` always refuses on the modified file.
 
-   Checkpoint step 7 complete:
-
-   ```console
-   python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "6 Re-run the toolkit" --to-step "7 Close out"
-   ```
-
    **Reconcile concern labels (Item #1052).** The ticket carries the union of the concerns of all findings synthesised in this cycle. For each finding in `VERA-NNN.md`, read its `Bob's triage` and `Resolution` to determine its bucket and concerns:
 
    - A finding routed to a **tech-debt** outcome contributes {`perf`, `simp`, `maint`} matching its qualifier.
@@ -576,6 +585,13 @@ python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "5
 
    ```console
    python scripts/op.py issue-label <NNN> --repo wainwmr/spem-player --add "~<concern>" ...
+   ```
+
+   Checkpoint step 7 complete — the label reconcile above is part of the
+   step, so do not record this until it is done:
+
+   ```console
+   python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "6 Re-run the toolkit" --to-step "7 Close out"
    ```
 
 ### 8. Squash the gate's scaffolding
@@ -607,12 +623,6 @@ git commit -m "<clean conventional-commit message for the ticket>"
 Stay on the branch for the CI run below; the detach to origin/main comes after
 it (running CI detached would test the wrong tree).
 
-Checkpoint step 8 complete:
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "7 Close out" --to-step "8 Squash scaffolding"
-```
-
 Reset to the **merge-base**, not `origin/main`: the branch has not been rebased
 here, so resetting to `origin/main` would fold in reversals of every upstream
 commit merged since the branch diverged. The merge-base captures only the
@@ -636,6 +646,20 @@ gate's RGR cycles run vitest only, so `work`'s CI green predates every gate
 fix; lint, types, and knip can all be invalidated by gate-cycle edits. Once CI
 is green, `git checkout --detach origin/main` to restore the rest point.
 
-The gate has passed: flip the owed Vera trust label to `vera done` (add
-`vera done` and remove `vera...`). This replaces the old permanent-`Vera`-label
-handling. Return to `method-publish.md`.
+The gate has passed: flip the owed Vera trust label to `vera done`:
+
+```console
+python scripts/op.py issue-label <NNN> --repo wainwmr/spem-player --add "vera done" --remove "vera..."
+```
+
+This replaces the old permanent-`Vera`-label handling.
+
+Checkpoint step 8 complete — the CI run, the detach, and the label flip
+above are all part of the step, so do not record this until the flip has
+landed:
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "7 Close out" --to-step "8 Squash scaffolding"
+```
+
+Return to `method-publish.md`.
