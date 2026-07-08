@@ -137,6 +137,7 @@ Every file in the repository belongs to a group with a canonical refactor report
 - [postprocessSvg.test.ts (archived)](refactor-postprocessSvg.test.ts) — Python/execSync version at src/test/
 - [score.test.ts](refactor-src-test-score.test.ts)
 - [computed-style.spec.ts](refactor-computed-style.spec.ts)
+- [touch-drag.spec.ts](refactor-touch-drag.spec.ts)
 - [lightmode-contrast.spec.ts](refactor-lightmode-contrast.spec.ts)
 - [playback-toggle.spec.ts](refactor-playback-toggle.spec.ts)
 - [setbar.test.ts](refactor-setbar.test.ts)
