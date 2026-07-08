@@ -1,15 +1,16 @@
 # Refactor report: packages/monitor/render-burndown.mjs
 
 - **Generated:** 2026-07-08 09:46 UTC
-- **Updated:** 2026-07-08 09:46 UTC
+- **Updated:** 2026-07-08 10:57 UTC
 - **Commit:** 110b599
 - **Scope:** packages/monitor/render-burndown.mjs
 - **Target file hash:** e9199df8cb0282effcd90cb8c27703a61842f062a65ee79230bd86599ee5e189
+- **Reviewers:** hand-applied: code-reviewer, type-design-analyzer, silent-failure-hunter, spem-domain (ZIMI)
 
 ## Summary
 
 - Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 4
+- Tech Debt: 6
 - Investigations: 0
 - False Positives: 1
 - Known / Yeah-We-Know: 0
@@ -74,6 +75,8 @@ None identified.
 2. **Guard against degenerate single-day periods** (`drawPanel` lines 297-300 and 314; `drawHistogram` line 367). Layout calculations divide by `days - 1`. A malformed usage record with `periodStartDate === periodEndDate` would produce `NaN` coordinates. Normal monthly periods preclude this, but the renderer is pure and accepts arbitrary inputs, so an explicit guard would make the failure loud and clear. (Maintainability / Q7)
 3. **Export internal helpers for testing** (`remainingPct`, `buildPoints`, `periodDays`, `projectedEndPct`). These pure helpers are only exercised indirectly through `renderBurndown`. Adding them to `exportedForTesting` would let the test suite pin their edge-case behaviour directly. (Maintainability / Q7)
 4. **Decompose `drawPanel`** (lines 221-343). The function mixes panel background, value label, fire icon, grid, throttle curve, usage line, projection, today dot, and service icon. Splitting it into smaller helpers would reduce the risk that future visual changes accidentally affect unrelated elements and would make panel elements unit-testable. This is a design-level observation with no #484 qualifier; record as RR-only and revisit only when the panel is next touched.
+5. **Required parameter after optional parameters** (`renderBurndown`, lines 414-420). The `statuses` object is required by the function's contract, but it follows two optional parameters with defaults (`now` and `prCounts`). Callers that do not want to override `now` or `prCounts` must still pass placeholders to reach `statuses`. Reordering so required parameters precede optional ones, or collecting all chart inputs into a single options object, would remove this misuse surface. (Maintainability / Q7)
+6. **Silent fallback for unknown status** (`statusColor`, line 150-152). An unrecognised status string returns `COLORS.green`, making a bad status look healthy. Because statuses are produced upstream this path is not exercised in normal runs, but a future producer/consumer drift or typo would be masked rather than surfaced. Throwing or logging for unexpected values would make the drift loud. (Maintainability / Q7)
 
 ## 9. Investigations
 
@@ -90,3 +93,7 @@ None identified.
 ## 12. Resolved
 
 None identified.
+
+## 13. Reviewer pass
+
+Reviewer pass run on 2026-07-08 by ZIMI, applying the four vendored reviewers manually because this agent cannot spawn Claude-format subagents: `code-reviewer`, `type-design-analyzer`, `silent-failure-hunter`, `spem-domain`. The pass surfaced two additional maintainability findings (Tech Debt items 5 and 6 above); no new defects were identified. The original zero-defect result is now insured.
