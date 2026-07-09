@@ -82,6 +82,8 @@ If the architecture page references a refactor report, ensure the refactor repor
 
 Run `markdownlint-cli2` on all modified files. Fix any errors.
 
+Run `python scripts/archidoc_freshness.py validate --table --spot-check` and resolve every warning against the page(s) you touched. A `table lists / contract lists` mismatch means the `architecture.md` index table and the page's `Related files` contract disagree: reconcile them, the per-page contract being authoritative. A prose `does not resolve` warning means a cited path is stale: expand it to the real tracked path. This is the change-time gate for the drift class Item #1241 reconciled; project-startup deliberately does not carry it (it runs too infrequently to catch this, Item #1254).
+
 Run `python scripts/update_wiki.py --agent <AGENT> --dry-run` to preview wiki sync changes.
 
 ### Step 7: Sync and commit
