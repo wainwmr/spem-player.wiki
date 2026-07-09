@@ -1,7 +1,7 @@
 # Architecture — Test
 
 - **Area(s):** Test
-- **Related files:** `packages/pwa/src/test/*.test.ts`, `packages/pwa/e2e/*.spec.ts`, `packages/scores/test/*.test.ts`, `packages/monitor/*.test.mjs`
+- **Related files:** `packages/pwa/src/test/*.test.ts`, `packages/pwa/src/test/helpers.ts`, `packages/pwa/e2e/*.spec.ts`, `packages/pwa/e2e/helpers/computed-style.ts`, `packages/scores/test/*.test.ts`, `packages/monitor/*.test.mjs`
 - **Verified against:** origin/main@72010503a0d1b302218feea0a81d2ade323469d1 (2026-07-04)
 
 This page documents the test architecture — unit tests via Vitest, end-to-end tests via Playwright, and shared dependencies. It is the canonical reference for any ticket touching `packages/pwa/src/test/`, `packages/pwa/e2e/`, or the test configuration.
@@ -17,11 +17,10 @@ Unit tests run in Vitest with jsdom. E2E tests run in Playwright with Chromium, 
 - `packages/pwa/e2e/*.spec.ts` — Playwright end-to-end tests (real browser).
 - `packages/pwa/e2e/helpers/computed-style.ts` — the shared real-browser computed-style
   assertions (#714), imported by `computed-style.spec.ts` and `lightmode-contrast.spec.ts`
-  and named in `doc/TESTING.md` as the test-of-record pattern to import. Note it is
-  **absent from `wiki/Architecture.md`'s file-to-treatment map and from
-  `bughunt-list.json`**, while its unit-test sibling `packages/pwa/src/test/helpers.ts`
-  is in both. It has no refactor report of its own; findings against it are recorded in
-  the rr of whichever spec surfaced them.
+  and named in `doc/TESTING.md` as the test-of-record pattern to import. It is listed in
+  the `architecture.md` file-to-treatment map and in `bughunt-list.json` alongside its
+  unit-test sibling `packages/pwa/src/test/helpers.ts`, but has no refactor report of its
+  own; findings against it are recorded in the rr of whichever spec surfaced them.
 - `packages/scores/test/buildScores.security.test.ts` — the #624 command-injection regression suite (whitelist, `LILYPOND_CMD` parsing, no-shell exec). Runs **only** via the path-filtered scores workflow (`scores-ci.yml` → `pnpm --filter @spem/scores test`); the root `test`/`test:unit`/`ci` scripts filter to pwa, and `test:lilypond` globs only `*.integration.test.ts`.
 - `packages/monitor/*.test.mjs` — node:test suites for the build-resource monitor (not Vitest). Run via `pnpm --filter @spem/monitor test`, CI-gated by `monitor-ci.yml` path-filtered to `packages/monitor/**`. The monitor system itself is documented in `Architecture-Monitor`.
 - See `Architecture-Tooling` for test configuration details (packages/pwa/vite.config.ts, packages/pwa/playwright.config.ts).
@@ -42,7 +41,7 @@ E2E tests cover (nine specs in `packages/pwa/e2e/`):
 - Playback toggle (`playback-toggle.spec.ts`) — Space/Enter toggle via the page
   handler, native button activation (#634), button circularity (#398).
 - Computed-style assertions (`computed-style.spec.ts`) — real-browser cascade
-  reads via `helpers/computed-style.ts` (#714).
+  reads via `packages/pwa/e2e/helpers/computed-style.ts` (#714).
 - Feedback modal (`feedback-modal.spec.ts`) — open/close and submit flows.
 - Light-mode contrast (`lightmode-contrast.spec.ts`) — theme contrast checks.
 - PWA update toast (`pwa-update-toast.spec.ts`) — service-worker update prompt.
@@ -114,7 +113,7 @@ Branch coverage gaps tend to cluster around defensive paths (error handling, nul
 ### Playwright harness facts that surprise (established by the 2026-07-08 computed-style hunt)
 
 Each was measured on chromium 1228, firefox 1532 and webkit 2311; all three agree
-unless stated. They matter because `e2e/helpers/computed-style.ts` exists to prove
+unless stated. They matter because `packages/pwa/e2e/helpers/computed-style.ts` exists to prove
 computed-CSS claims, and three of its own comments asserted the opposite of these.
 
 - **The bracket-index form on a computed style does NOT return `undefined`.** CSSOM

@@ -10,7 +10,7 @@ Agents should read the relevant architecture page before specifying or working o
 - Build/Deploy - [Build and Deploy](Architecture-Build) - `.github/workflows/*.yml`, `netlify.toml`, `packages/scores/build/*` - group-ci
 - Canvas - [Canvas Overview](Architecture-Canvas) - `MusicCanvas.ts`, `MusicCanvasWatcher.ts`, `MusicElement.ts`, `packages/pwa/index.ts` - per-file
 - Config - [Config](Architecture-Config) - `packages/pwa/src/ts/common.ts`, `packages/pwa/src/ts/config.ts`, `packages/pwa/src/ts/url.ts`, `package.json` - per-file
-- Config - [Config](Architecture-Config) - `packages/pwa/public/*.json` - group-json
+- Config - [Config](Architecture-Config) - `packages/pwa/public/spem.json`, `packages/pwa/public/site.webmanifest` - group-json
 - Controls - [Audio and Playback Controls](Architecture-Controls) - `MusicControls.ts`, `MusicElement.ts`, `packages/pwa/index.ts` - per-file
 - Lily - [Lily (Runtime Parsing and Grammar)](Architecture-Lily) - `packages/pwa/src/ts/lily.ts`, `packages/pwa/src/ts/music-classes.ts` - per-file
 - Lily - [Scores and SVG Rendering](Architecture-Scores) - `packages/scores/src/**/*.ly` - group-lilypond
@@ -20,10 +20,10 @@ Agents should read the relevant architecture page before specifying or working o
 - SCSS - [UI](Architecture-UI) - `packages/pwa/src/scss/style.scss` - per-file
 - SVG - [UI](Architecture-UI) - `packages/pwa/src/icons/*.svg` - group-svg
 - Test - [Test](Architecture-Test) - `packages/pwa/src/test/*.test.ts`, `packages/pwa/src/test/helpers.ts`, `packages/pwa/e2e/*.spec.ts`, `packages/pwa/e2e/helpers/computed-style.ts`, `packages/scores/test/*.test.ts`, `packages/monitor/*.test.mjs` - per-file
-- Tooling - [Tooling](Architecture-Tooling) - `packages/pwa/vite.config.ts`, `packages/pwa/playwright.config.ts`, `packages/pwa/tsconfig.json`, `packages/pwa/eslint.config.js`, `packages/pwa/index.html`, `packages/pwa/worktree-ports.ts`, `package.json`, `.nvmrc` - per-file
+- Tooling - [Tooling](Architecture-Tooling) - `packages/pwa/vite.config.ts`, `packages/pwa/playwright.config.ts`, `packages/pwa/tsconfig.json`, `packages/pwa/eslint.config.js`, `packages/pwa/index.html`, `packages/pwa/worktree-ports.ts`, `packages/pwa/src/ts/escapeHtml.ts`, `package.json`, `.nvmrc` - per-file
 - Tooling - [Monitor](Architecture-Monitor) - `packages/monitor/monitor-resources.mjs`, `packages/monitor/render-burndown.mjs` - per-file
 - Tooling - [Monitor](Architecture-Monitor) - `packages/monitor/constants.mjs`, `.github/workflows/monitor-*.yml`, `.github/monitor-series.json` - group-monitor
-- UI - [UI](Architecture-UI) - `packages/pwa/index.html`, `packages/pwa/src/scss/style.scss`, `packages/pwa/src/icons/*.svg`, `packages/pwa/src/ts/pwa-update.ts`, `packages/pwa/src/ts/escapeHtml.ts` - per-file
+- UI - [UI](Architecture-UI) - `packages/pwa/index.html`, `packages/pwa/src/scss/style.scss`, `packages/pwa/src/icons/*.svg`, `packages/pwa/src/ts/pwa-update.ts`, `packages/pwa/src/ts/MusicElement.ts`, `packages/pwa/index.ts` - per-file
 
 ### Bug hunt treatment values
 
