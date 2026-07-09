@@ -2033,7 +2033,7 @@ one window covers both; and it works regardless of #641. Built under Item #579.
   specify and bug-hunt report). Post-merge updates are handled by `publish`
   step 5 via Workbench items.
 
-- `method-ensure-board-fields.md` — verify Type/Area/Difficulty on a ticket
+- `method-ensure-board-fields.md` — set and verify Type/Area/Difficulty on a ticket
 - `method-isitabug.md` — in-line triage for repo-tracked findings (called from
   vera-gate, bug-hunt, work, redo-pr, investigate)
 

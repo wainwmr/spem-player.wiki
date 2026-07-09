@@ -16,7 +16,9 @@ python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "<n-1 Ti
 
 The first checkpoint uses the re-init form (`--step "1 Verify ticket"`, no
 `--from-step`). Any genuinely shared-state work is delegated to a sub-method
-(`ensure-board-fields`, `sub-update-architecture`) that handles its own lock.
+(`ensure-board-fields`, `sub-update-architecture`); each manages its own
+locking need (a board field write goes through the runner and needs no
+workspace lock; an ARCH edit claims it).
 
 ## Meta-instruction
 
