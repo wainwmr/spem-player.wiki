@@ -3141,35 +3141,6 @@ for opt in field.get("options", []):
 
 **Rule:** before filtering or searching the output of any `gh * list` command, verify `totalCount` (if present) against the length of the returned array. If they differ, fetch remaining pages.
 
-#### Safe pattern for `gh project item-list`
-
-```python
-import subprocess, json
-
-def fetch_all_items(project: int, owner: str) -> list[dict]:
-    items = []
-    cursor = None
-    while True:
-        cmd = ["gh", "project", "item-list", str(project), "--owner", owner, "--format", "json", "--limit", "200"]
-        if cursor:
-            cmd.extend(["--cursor", cursor])
-        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8-sig", check=True)
-        page = json.loads(r.stdout)
-        items.extend(page.get("items", []))
-        # Check if we got everything
-        total = page.get("totalCount", len(items))
-        if len(items) >= total:
-            break
-        # If no cursor is provided by the CLI, break to avoid infinite loop
-        next_cursor = page.get("cursor") or page.get("nextCursor")
-        if not next_cursor or next_cursor == cursor:
-            break
-        cursor = next_cursor
-    return items
-```
-
-**Practical consequence:** The `method-specify.md` Step 1 verification gate and `method-ticket-status.md` both rely on `gh project item-list`. An incomplete first page can cause an agent to classify a board ticket as debris, skip board-field checks, or miss assigned work. Always fetch all pages before making decisions.
-
 ### Moving board items via GraphQL
 
 Prefer **`op.py board-move <NNN> --to <Status>`** (Item #624): it resolves the

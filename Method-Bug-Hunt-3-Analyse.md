@@ -439,6 +439,13 @@ keep it. So `spem-code-reviewer` is
   findings in the persona's format. Run them in parallel where the method's
   fan-out guard allows.
 
+**Namespaced reviewer scratch.** Each spawned reviewer that writes any
+scratch, probe, or working file must use its own directory under
+`temp/reviewer-<name>/` (where `<name>` is the registry name, e.g.
+`spem-code-reviewer`). Do not write to `probes/`, `temp/`, or any other shared
+location without the per-reviewer namespace. This keeps parallel reviewers from
+overwriting each other's files.
+
 **Record what actually ran, and skip loudly.** Name each reviewer applied, and
 how, in the report's `Reviewers:` header field (the insurance record; format and
 examples in `method-bug-hunt-6-report.md` step 2). Spawning gives an independent

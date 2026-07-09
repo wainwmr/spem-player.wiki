@@ -123,9 +123,11 @@ Rank by **fit = near-the-top x context-match x completes-in-remaining-budget**
 ### 7. Present and warn
 
 Give the curated list, the fit-sorted order, the urgent finds, any epics the
-step-3 auto-close closed this run, and a one-line context call: what fits now, what to defer, and the threshold at which you will
-warn again (default: flag near ~72%). End with one concrete recommended next
-action.
+step-3 auto-close closed this run, and a one-line context call: what fits now, what to defer, and the point at which you will
+warn again. That point is a judgement, not a fixed line: flag when you are within
+roughly 10% of the window of your own compaction trigger (a Kimi near 81%, a Claude
+near 100%), and err toward flagging earlier when a heavy or unpredictable-length
+task is about to start. End with one concrete recommended next action.
 
 **Generate the render, do not rebuild it (#1132).** Run `python scripts/op.py --agent <AGENT> list-render` and pass its JSON output to the `TodoWrite` tool. Coin a short `(code)` per parent yourself and pass them as `--codes '{"NNN":"code"}'`; mark the live sub-task with `--live <NNN>`; add `--listed` for the shortlist (the `list` command). The shape below is the reference for what the generator emits, not a format to reconstruct by hand.
 

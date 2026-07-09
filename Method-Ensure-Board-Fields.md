@@ -30,7 +30,7 @@ field is separate metadata; this step sets and verifies the actual field.
      - `tech debt` — structural or maintenance improvement; works but suboptimal. Not a bug, not a tooling bug
 
    - **Area**
-     - Map from files affected (see File Mappings):
+     - Map from files affected (the list below is the file->Area heuristic):
        - UI components, icons, SVG → UI
        - MusicScore, score rendering → Score
        - MusicCanvas, canvas rendering → Canvas
