@@ -109,6 +109,7 @@ Every file in the repository belongs to a group with a canonical refactor report
 - [tsconfig.json](refactor-tsconfig.json)
 - [vite.config.ts](refactor-vite.config.ts)
 - [playwright.config.ts](refactor-playwright.config.ts)
+- [worktree-ports.ts](refactor-worktree-ports.ts)
 
 ### Entry
 
