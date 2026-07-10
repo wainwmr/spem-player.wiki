@@ -2953,7 +2953,7 @@ Phase 1.3 (Item #1248) added the Claude-family annunciator
 error text rides the payload's `error` field), fire log + heartbeat at
 `~/.local/share/agents/`, fail-open, signature set mtime-cached. Phase 1.4
 (Item #1249) added the Kimi-family relay (`eric_relay.py`): because
-`PostToolUse` is fire-and-forget in kimi_cli 1.48, `--post` appends hits
+`PostToolUse` is fire-and-forget in kimi_cli 1.48, `--post` (subscribing both `PostToolUse` and `PostToolUseFailure`, Item #1269) appends hits
 to a per-session queue (`eric-relay-queue.db`) and `--pre` drains it,
 blocking the next tool call with the steer text. Per-agent gating enables
 only the headless pair (`KIMI`/`ZIMI`) for now. Both annunciators share

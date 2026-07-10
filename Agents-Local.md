@@ -761,18 +761,25 @@ silent loss of the success path.
 
 Eric's Kimi-family relay annunciator (Item #1249; spec-eric.md §5): a
 two-hook relay for kimi_cli 1.48, where `PostToolUse` is fire-and-forget.
-`--post` observes `PostToolUse` and `PostToolUseFailure`, greps the
-output/error against Eric's symptom signatures, and on a hit appends a
-marker record to a per-session queue (`eric-relay-queue.db`) and the
-shared fire log (`eric-fires.jsonl`) with `delivered=false`. `--pre`
-drains the oldest queued record for the current session/agent, logs it
-again with `delivered=true`, prints the steer text (with the original
-error snippet embedded) to stderr, and exits 2 so the Kimi hook runner
-suppresses the intended tool call and the model receives the steer as that
-call's error result. Per-agent gating inside the script: enabled for the
-headless pair `KIMI`/`ZIMI`; disabled for panels `JACKIE`/`YASMIN` until a
-week of clean fires. Fail-open everywhere; signature set mtime-cached so
-the hot path never opens `eric.db`. Wired in `~/.kimi/config.toml`
+`--post` handles both `PostToolUse` and `PostToolUseFailure` (both wired in
+`config.toml`), greps the tool output/error against Eric's symptom
+signatures, and on a hit appends a marker record to a per-session queue
+(`eric-relay-queue.db`) and the shared fire log (`eric-fires.jsonl`) with
+`delivered=false`. `--pre` drains the oldest queued record for the current
+session/agent, logs it again with `delivered=true`, prints the steer text
+(with the original error snippet embedded) to stderr, and exits 2 so the
+Kimi hook runner suppresses the intended tool call and the model receives
+the steer as that call's error result. The two events catch different
+classes (verified against kimi_cli 1.48 source, Item #1269): a non-zero
+command exit is a `PostToolUse`, not a `PostToolUseFailure`, because the
+Shell tool returns a `ToolError` value carrying the error in `tool_output`
+and never raises; so failing commands are covered by the `PostToolUse`
+success path (`SUCCESS_PATH_ENABLED`), while `PostToolUseFailure` fires only
+when a tool raises an uncaught exception, adding tool-crash coverage rather
+than failing-command coverage. Per-agent gating inside the script: enabled
+for the headless pair `KIMI`/`ZIMI` and the panel canary `JACKIE`; `YASMIN`
+stays off as the control. Fail-open everywhere; signature set mtime-cached
+so the hot path never opens `eric.db`. Wired in `~/.kimi/config.toml`
 (additive; the judge's Stop hook and the busy-flag hooks untouched).
 Warnings citing Eric are ours; follow them.
 
