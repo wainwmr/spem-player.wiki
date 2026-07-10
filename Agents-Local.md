@@ -1529,18 +1529,10 @@ is the canonical tell.)
 
 ### Signing AI-generated content
 
-When posting content where authorship may be unclear — GitHub issue or PR
-comments, ticket bodies, board notes, generated documents — sign at the end
-with a blank line followed by `- Kimi`, `- Claude`, `- Copilot`, `- Zimi`, `- Vera`, `- Tele`, or `- Sauron` (whichever
-agent you are).
-
-Systematic enforcement points:
-
-- `tests-local/method-specify.md` — questions to Mark on board issues.
-- `tests-local/method-redo-pr.md` — PR review-response comments.
-
-Apply elsewhere when authorship may be ambiguous (filed tickets, multi-paragraph
-issue comments, etc.).
+The rule (sign when authorship would otherwise be ambiguous; `- <AgentName>`
+on its own line after a blank line) lives in the user skill § State and
+Logging, which every agent carries from boot. Several methods restate it at
+their posting steps.
 
 ### Eric annunciator warnings (trust convention)
 
@@ -2408,15 +2400,15 @@ procedures live in `tests-local/method-*.md` and are referenced below.
 ticket <title> [--type bug|tooling bug|feature|tech debt] [--area <area>] [--body <text>|--body-file <path>] [--parent <epic-NNN>] [--concerns <c1,c2,...>]
 ```
 
-Create a new ticket on the board. This is the only permitted way to create
-board tickets. See `tests-local/method-ticket.md`.
+Create a new ticket on the board. See `tests-local/method-ticket.md`
+and § State Mutation Rules (the only permitted creation path).
 
 ```text
 specify <issue-number-or-title>
 specify all
 ```
 
-Assess and specify a ticket in **Todo**. See `tests-local/method-specify.md`.
+Assess and specify a ticket. See `tests-local/method-specify.md`.
 
 ```text
 assigned
@@ -2434,36 +2426,28 @@ Report Mark's recent activity in detail. See `tests-local/method-mark.md`.
 work <issue-number>
 ```
 
-Start work on a ticket. See `tests-local/method-work.md`. After committing,
-hands to `publish`.
+Start work on a ticket. See `tests-local/method-work.md`.
 
 ```text
 metawork <item-number>
 ```
 
-Implement a Workbench Local item whose edits land in shared local tooling
-(`scripts/`, method files, `AGENTS-LOCAL`, `ARCH`, `~/.local/bin/`). The lock
-model is the inverse of `work`'s: read and draft lock-free, then write via
-`apply-shared` bursts (a short claim-late/release-early only for a push or board
-move). See `tests-local/method-metawork.md`.
+Implement a Workbench Local item in shared local tooling (inverse lock
+model). See `tests-local/method-metawork.md`.
 
 ```text
 pinch <Item #NNN>
 ```
 
-Before-the-fact coordination handshake. When you self-select a list item you
-read as ready and design-free, ask SAURON for permission before starting.
-Yes proceeds; no or no-reply halts. See `tests-local/method-pinch.md`.
+Before-the-fact coordination handshake for self-selected list items. See
+`tests-local/method-pinch.md`.
 
 ```text
 update
 ```
 
-After-the-fact, non-blocking coordination report. When you complete work
-that bypassed SAURON's allocation (Andrew-directed, or emergent / fix-now)
-but bears on what he is coordinating, push a done-report with
-`op.py job update`. Fire-and-forget; SAURON processes it asynchronously. The
-after-the-fact sibling of `pinch`. See `tests-local/method-update.md`.
+After-the-fact done-report to SAURON for off-allocation work. See
+`tests-local/method-update.md`.
 
 ```text
 issue-label <NNN> [--repo OWNER/NAME] [--add LABEL ...] [--remove LABEL ...] [--remove-if-present LABEL ...]
@@ -2490,16 +2474,15 @@ mutation, so hold the workspace lock. Default repo `wainwmr/spem-player`; pass
 pause work
 ```
 
-Suspend an active work session: commit any uncommitted changes as a WIP
-save point, repoint to detached `origin/main`, and release the workspace lock. See
+Suspend an active work session (WIP commit, detach, release). See
 `tests-local/method-pause-work.md`.
 
 ```text
 resume <NNN>
 ```
 
-Return to the feature branch for ticket `NNN`, check out the branch, and report whether to continue `work`, run `redo-pr`, or run `publish`. Holds no workspace lock (branch checkout is local; the next method claims as needed). Replaces the former `reopen` and `resume work`. See
-`tests-local/method-resume.md`.
+Return to the feature branch for ticket NNN and report the next method.
+See `tests-local/method-resume.md`.
 
 ```text
 workspace status
@@ -2523,7 +2506,7 @@ update lock --step "<n Title>" [--method <m>]
 ```
 
 Update the held lock's `step` field (an in-place rewrite; it does not
-yield). Call this at the start of each numbered step in long methods so
+yield). Call this at the end of each completed step in long methods so
 peers see your live position and the T18 gate stays intact. See
 [§ Workspace coordination](#workspace-coordination) for the per-method
 requirements.
@@ -2540,26 +2523,14 @@ the records written on release.
 publish <branch-name>
 ```
 
-Carry a committed feature branch to a terminal outcome — a PR opened to
-origin or the branch parked on fork (the push happens inside the child
-methods, not before publish): run the Vera gate when the `vera...` trust
-label is owed (the decision is made at `specify`, not here), the UI
-sign-off when owed, the version bump, then the conflict gate (trial merge
-against each open Review PR, after the throttle, blocked-by,
-Review-WIP-limit, and expensive short-circuits). The routing's outcome
-goes to either `publish-merge` (no conflict — open the PR)
-or `publish-park` (push to fork, park the branch). See
-`tests-local/method-publish.md`, `tests-local/method-publish-merge.md`,
-and `tests-local/method-publish-park.md`.
+Carry a committed feature branch to a PR or a park. See
+`tests-local/method-publish.md` (routes to `-merge` / `-park`).
 
 ```text
 publish-queue [--dry-run]
 ```
 
-Plan a publish sweep across all parked branches: compute file footprints
-and a conflict graph via `scripts/park_planner.py`, reason over the
-suggested order, loop `publish` over the queue, and reorder Mark's Review
-column so the top item is the recommended first-merge. See
+Plan and run a publish sweep across parked branches. See
 `tests-local/method-publish-queue.md`.
 
 ```text
@@ -2579,17 +2550,15 @@ Run platform changelog checks at project-startup. See
 rebase-parked
 ```
 
-Rebase all parked feature branches onto `origin/main`, squashing messy commit
-sequences where approved. Keeps branches fresh for Mark between reviews.
-See `tests-local/method-rebase-parked.md`.
+Rebase parked feature branches onto `origin/main`. See
+`tests-local/method-rebase-parked.md`.
 
 ```text
 rebase-pr [<pr-number>]
 ```
 
-Rebase open PR branches onto `origin/main` when Mark is not active, so he
-can merge cleanly without rebasing himself. Run only when there is no
-active review round in progress. See `tests-local/method-rebase-pr.md`.
+Rebase open PR branches when Mark is not active. See
+`tests-local/method-rebase-pr.md`.
 
 ```text
 ticket-status
@@ -2625,32 +2594,20 @@ scrutinise <target>
 scrutinise next
 ```
 
-Audit a method file or helper script (and its ecosystem) for bugs,
-inconsistencies, gaps, tone drift, and stale documentation. Fix immediate
-issues; file the rest. The target is a steer, not a scope limit; cluster
-discovery expands it. `scrutinise next` targets the stalest method file
-(`op.py scrutinise next`). A completed pass on a method file is recorded in
-the scrutinise-list (`op.py scrutinise done`, Item #1158). See
+Audit a method file or helper script and its ecosystem. See
 `tests-local/method-scrutinise.md`.
 
 ```text
 audit <agent> <ticket | item | named-run>
 ```
 
-Review how an agent performed on a run by reading its session, then report
-what it did well and where the system (method, process, tooling) let it down.
-Prefer a different auditor from the agent audited; it usually reads less biased,
-most of all for a quality judgement. Self-audit is permitted when needed (lean on
-world-state evidence). The audit is read-only, and findings are routed
-(`fixnow` / `ticket` / Workbench). Counterpart to `scrutinise` (which audits a
-file or tool). See `tests-local/method-audit.md`.
+Review how an agent performed on a run. See `tests-local/method-audit.md`.
 
 ```text
 audit-refactor-reports
 ```
 
-Read every refactor report in `wiki/`, count structured items, insert or
-update `## Summary` blocks, and refresh `tests-local/bughunt-stats.json`. See
+Refresh refactor-report summaries and stats. See
 `tests-local/method-audit-refactor-reports.md`.
 
 ```text
@@ -2663,7 +2620,8 @@ Run lint and fix pipeline for the file type. See `~/.local/bin/method-delint.md`
 walkthrough <method-name> [args...]
 ```
 
-Run a named method step by step, pausing after each step for observation and learning. Arguments are forwarded to the inner method. See `~/.local/bin/method-walkthrough.md`.
+Run a named method step by step with pauses. See
+`~/.local/bin/method-walkthrough.md`.
 
 ```text
 plan-session
@@ -2689,9 +2647,7 @@ Never restate the backlog as a markdown wall. See
 coordinate
 ```
 
-Hold context and orchestrate the agent ecosystem — keep the backlog live, allocate
-work to the best-placed agent, and verify their output — without taking the
-tickets yourself. Deliberately loose; the role lives on judgement. See
+Orchestrate the agent ecosystem without taking tickets yourself. See
 `tests-local/method-coordinate.md`.
 
 ```text
@@ -2701,11 +2657,8 @@ stack pop
 stack show
 ```
 
-The per-agent **work-stack**: the "where am I" breadcrumb and pop-reminder,
-persisted across compaction. `push` suspends the current task for a nested one;
-`pop` resumes the parent (and prompts the popped task's disposition); `show`
-prints the breadcrumb. Maintained as `temp/work-stack.json` by
-convention (no script). See `tests-local/method-stack.md`.
+The per-agent work-stack breadcrumb (push/pop/show). See
+`tests-local/method-stack.md`.
 
 ```text
 recover
@@ -2738,45 +2691,37 @@ Reopen and rework a rejected PR. See `tests-local/method-redo-pr.md`.
 cancel-pr <pr-number-or-ticket>
 ```
 
-Take work out of Review by cancelling its open PR and returning the ticket to In
-Progress, so the branch waits parked rather than burning CI and Netlify previews
-on every push. The branch is preserved locally; only the origin head and the PR
-go. Use this, not a silent close, when a PR must come back for rework or to clear
-the Review queue. It does not re-spec or re-work; hand off to `specify` / `work` /
-`publish` next. See `tests-local/method-cancel-pr.md`.
+Take work out of Review by cancelling its open PR. See
+`tests-local/method-cancel-pr.md`.
 
 ```text
 handover
 bye
 ```
 
-End-of-session wrap-up. See `~/.local/bin/method-handover.md` and `tests-local/method-bye.md`.
+End-of-session wrap-up. See `~/.local/bin/method-handover.md` and
+`tests-local/method-bye.md`.
 
 ```text
 review-session-errors
 ```
 
-Analyse errors, unexpected results, and changes of direction from the current session. Identify process gaps worth capturing as Workbench items (tooling bugs are board tickets, not Workbench items). Run after `bye` but before ending the session. See `tests-local/method-review-session-errors.md`.
+Analyse this session's errors and route process gaps. Run after `bye`. See
+`tests-local/method-review-session-errors.md`.
 
 ```text
 branch-tidy [--dry-run] [--include-origin]
 ```
 
-Tidy stale branches by cross-referencing PRs. It **auto-deletes** branches whose
-PR has merged; branches with closed-but-unmerged PRs are flagged as anomalies for
-manual review (not deleted). `--include-origin` also removes the remote copies.
-(It is *not* dry-run by default — it acts on the clearly-safe ones.) See
-`tests-local/method-branch-tidy.md`.
+Tidy stale branches by cross-referencing PRs (acts on clearly-safe ones by
+default). See `tests-local/method-branch-tidy.md`.
 
 ```text
 bt-reclassify [<target>]
 bt-reclassify underfiled
 ```
 
-Re-bucket the findings in one refactor report under the ratified BT-v2 rules.
-With no argument it takes the next un-swept target; `underfiled` surfaces the
-[#484](https://github.com/wainwmr/spem-player/issues/484)-qualifying Tech Debt
-items that lack a board ticket. See
+Re-bucket a refactor report's findings under BT-v2. See
 `tests-local/method-bt-reclassify.md`.
 
 ```text
@@ -2828,14 +2773,14 @@ the script.
 create-copilot
 ```
 
-Rewrite `~/.github/copilot-instructions.md` from the user skill. See `~/.local/bin/method-create-copilot.md`.
+Rewrite `~/.github/copilot-instructions.md` from the user skill. See
+`~/.local/bin/method-create-copilot.md`.
 
 ```text
 revise-user-skill
 ```
 
-Slim down `~/.kimi/skills/user/SKILL.md` section by section with Bob and Clive,
-cutting bloat while preserving critical value. See
+Slim the user skill section by section with Bob and Clive. See
 `~/.local/bin/method-revise-user-skill.md`.
 
 ```text
@@ -2876,11 +2821,8 @@ launcher run.
 killfix <kimi|zimi>
 ```
 
-Force-respawn a jammed Kimi or Zimi CLI agent whose stop button is stuck. Runs
-`python ~/.local/bin/killfix.py <kimi|zimi>`: previews the target PIDs by
-default; add `--force` to actually kill and let VS Code respawn the agent. An
-unstick, not a clean stop, so issue the in-band stop and a fresh boot
-afterwards. See `~/.local/bin/killfix.py` under the Scripts section.
+Force-respawn a jammed Kimi/Zimi CLI agent (an unstick, not a clean stop).
+See `~/.local/bin/killfix.py` under § Scripts.
 
 ## Method Routing
 
@@ -2906,26 +2848,6 @@ Every `.md` file must pass `markdownlint-cli2` before commit. Run `delint`
 ## Tooling and CLI Reference
 
 Shell pitfalls and Windows encoding guidance: see the user skill.
-
-### Windows-only knip flake: `Array buffer allocation failed`
-
-**Fixed locally (2026-07-07): `KNIP_DISABLE_RAW_TRANSFER=1`** is set as a
-user-level environment variable on this machine (`setx`), which makes knip
-(6.20+) skip the oxc-parser raw-transfer path entirely. Trial evidence: under
-multi-agent load the raw-transfer path failed 3 of 5 runs (out-of-memory
-crashes); the opt-out passed 3 of 3 with identical output. New shells inherit
-the variable automatically.
-
-The underlying flake, for context: `check:unused` (so `pnpm run check` and
-`pnpm run ci`) intermittently died with `RangeError: Array buffer allocation
-failed` (or `FATAL ERROR: Zone Allocation failed`) because oxc-parser's raw
-transfer reserves a ~6 GiB buffer per parse and Windows (no overcommit) throws
-when commit headroom is short. Local-Windows-only; Linux CI is unaffected. If
-the crash ever reappears, the terminal predates the `setx` (env vars reach new
-processes only) — restart it, or prefix the run with
-`KNIP_DISABLE_RAW_TRANSFER=1`. Do **not** "fix" it with a repo change (a
-knip.json or package.json edit would burden the healthy Linux CI). See Item
-[#1081](https://github.com/wainwright1000/spem-tools/issues/1081).
 
 ### Shell
 

@@ -133,8 +133,6 @@ The Shell tool runs Git Bash; use bash directly. Two exceptions:
   out, err = p.communicate("protocol=https\nhost=github.com\n\n")
   ```
 
-- `gh api` does not accept a `--json` flag — use `--field`, `--header`, and `--jq` instead.
-
 - When using `argparse` subparsers on Windows, duplicate required arguments in each subparser rather than relying on the parent parser.
 
 - When `gh` CLI JSON output is incomplete, try `gh api graphql` before assuming the data is inaccessible — the CLI JSON schema is often a subset of what the GraphQL API exposes.
