@@ -179,8 +179,6 @@ Default: Bash. Use Bash for all shell commands unless a specific exception appli
 
 ### Windows Encoding
 
-- Python stdio on Windows defaults to cp1252, which mangles non-ASCII (GitHub titles, JSON, git metadata). Always pass an explicit `encoding=` to `subprocess.run` / `check_output`. Mapping: `gh project` (item-list, field-list) use `utf-8-sig`; `gh api`, `gh issue create`, `git`, `npm`, `markdownlint-cli2` use `utf-8`. Prefer a project-local `run()` helper with the encoding baked in.
-- `utf-8-sig` is defensive BOM-tolerant decoding: it strips a BOM if present (historically from PowerShell redirection, not from `gh` itself) and is otherwise plain `utf-8`.
 - For non-ASCII output (for example `git show <ref>:<file>`), capture raw bytes with `subprocess.check_output` and write `open(..., 'wb')`, rather than piping through the shell.
 - After editing any file with non-ASCII content, verify the bytes before committing. A mojibake pattern (for example `C3 94 C3 A5 C3 86`) means a bad transcode.
 - The ReadFile tool may show UTF-8 as mojibake on Windows. Verify actual bytes (Python, or `[System.IO.File]::ReadAllBytes()`) before "fixing" a display artefact. Do not WriteFile to correct what you only see.
