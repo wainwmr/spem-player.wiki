@@ -1,6 +1,10 @@
 # Spem Local Tooling Architecture
 
 > Scope: the local multi-agent tooling; the repository's own build/test/CI tooling is in [`tests-local/architecture-tooling.md`](tests-local/architecture-tooling.md).
+>
+> Deep storage: the rationale and history behind settled choices live in
+> [`ARCH-ATTIC.md`](ARCH-ATTIC.md), fetched by pointer on demand, never
+> bulk-loaded.
 
 This document is the canonical reference for how the local tooling around the Spem Player project is organised. It captures cross-cutting system descriptions — the kind of information you would otherwise have to reverse-engineer by reading a dozen method files and guessing at the intent. The design principles below frame everything that follows.
 
