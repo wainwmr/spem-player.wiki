@@ -279,12 +279,17 @@ implementation.
 
 ### `scripts/populate_board_fields.py`
 
-Populate missing Type, Area, and Difficulty fields on a board item.
+Populate or, with `--overwrite`, change Type, Area, and Difficulty fields on a
+board item. Default fills only missing fields; `--overwrite` changes a field that
+is already set (for example a reclassification). Both route through `gh project
+item-edit` at the runner boundary, so the board cache self-clears (#436) -- use
+this rather than a hand-rolled `item-edit`, which bypasses that invalidation.
 
-- **When to run**: When a ticket has empty required fields, or during batch
-  cleanup of older tickets.
+- **When to run**: When a ticket has empty required fields, during batch cleanup
+  of older tickets, or to correct an already-set field with `--overwrite`.
 
-- **Flags**: `--dry-run`, `--type`, `--area`, `--difficulty`.
+- **Flags**: `--dry-run`, `--verify`, `--type`, `--area`, `--difficulty`,
+  `--overwrite`.
 
 ### `scripts/cleanup_duplicates.py`
 
@@ -1096,26 +1101,8 @@ size assessment.
 ### Bug definition
 
 The canonical classifier is `tests-local/what-is-a-bug.md` (six buckets,
-Q1 to Q10); the ratified criteria it builds on live in
-`doc/CONTRIBUTING.md § Principles`. What follows is the operational gloss; defer
-to those on any conflict.
-
-Two questions place most findings:
-
-1. **Is it real?** If not, **False Positive**. Stop.
-2. If real, **is it broken** (a detectably wrong result on a path reachable
-   now)? If not, it is tech debt, not a defect.
-
-Then route a defect: real + broken + **user-facing** → **Bug**; + **not
-user-facing** → **Tooling Bug** (Area `Tooling`); + **not worth fixing** (and
-not a harm-floor defect) → **YeahWeKnow** (rr-only). Real + not broken → **tech
-debt**: refactor-report-only by default, a board `tech debt` ticket only when it
-qualifies under a #484 category (Performance / Simplify / Maintainable). Not
-real → **False Positive**.
-
-**Local process gaps** (broken method files, stale local scripts, agent-
-infrastructure failures) are NOT tooling bugs. They are handled by `fixnow` or
-Workbench Local items, never the board.
+Q1 to Q10); the ratified criteria live in `doc/CONTRIBUTING.md § Principles`.
+Local-only routing rules are in § Finding classification below.
 
 ### When to call `isitabug`
 
@@ -1386,6 +1373,18 @@ The jobs table is the dispatch channel for any agent, not only the coordinator. 
   to an executor near its compaction trigger is the named anti-pattern
   (2026-07-04).
 
+- **A shared input the executor must read goes in the EXECUTOR's `temp/`, not
+  yours.** `temp/` is per-worktree (§ Scratch goes in temp/), so your own
+  `temp/path.json` does not exist in the executor's worktree. Write it into the
+  executor's `temp/`, in a subdir named after you:
+  `~/Spem/spem-<executor>/temp/from-<you>/<file>`. The executor then reads it by the
+  local path `temp/from-<you>/<file>`. This keeps it in the executor's own scratch
+  (cleaned up on its own), namespaced by sender (no collisions), and out of the
+  shared tooling dirs (`probes/`, `scripts/`, `tests-local/` are not scratch). For
+  small data, inline it in the dispatch body instead. A brief pointing at the
+  dispatcher's own `temp/open-tickets-audit.json` left one executor unable to read
+  it and another silently reading the live ticket instead (2026-07-09).
+
 - **Record when the dispatch is final.** `op.py job record --to <target> --from <AGENT> --title "<t>" --prompt "<body>"` creates the job `fresh`. Record when the dispatch is final, not while drafting. *Fallback:* until the target agent has booted with the convention, paste the prompt in chat too.
 - **Cancel only before the taker starts.** `op.py job cancel <id> --reason "<why>"` withdraws a `fresh` job. Once it is `running`, coordinate the stand-down with the executor instead, or pass `--force` to cancel it anyway when the executor is dead/compacted and cannot close it (orphaned-job recovery).
 
@@ -1555,18 +1554,11 @@ wrong rather than obeying it blindly or silently ignoring it.
 
 ### Report-discipline judge (turn-end blocking)
 
-Every finished message is judged against six report rules (Item #1167): (a)
-CLARITY, every reference resolves without the reader hunting; (b) SENTENCES,
-full sentences, kept short; (c) BLUF, boiled down, most important thing first,
-no "X, or Y?" recommendation-questions; (d) LABELS, label distinct items the
-reader may answer; plus advisory (e) DISPOSE, every problem raised ends in a
-decision, and (f) DESIGN, choices offered and actions stated, which are logged
-but never block. In mandatory mode (`~/.spem-judge-block` present) a non-conforming
-message is blocked at turn-end with a per-rule brief: rewrite the message
-once, fixing the named rules, then finish. The retry always goes through (the
-one-rewrite cap), so fix it once, well. When quoting a flagged phrase to
-discuss it, wrap it in backticks so it reads as code, not a live violation.
-System details: `tests-local/ARCH.md` § Background components -> Report-
+Every finished message is judged against six report rules (Item #1167) and, in
+mandatory mode, blocked once at turn-end with a per-rule brief: rewrite,
+fixing the named rules, then finish. When quoting a flagged phrase to discuss
+it, wrap it in backticks so it reads as code, not a live violation. The rules
+and system details: `tests-local/ARCH.md` § Background components -> Report-
 discipline judge.
 
 ### Repo-doc mapping
@@ -2908,17 +2900,12 @@ If the next action touches tracked source or mutates shared state and you cannot
 
 ## Markdown Linting
 
-All `.md` files in the project must pass `markdownlint-cli2`. Use the `delint`
-command to run the full lint and fix pipeline. See
-`~/.local/bin/method-delint.md`.
-
-Do not commit markdown files with linting errors.
+Every `.md` file must pass `markdownlint-cli2` before commit. Run `delint`
+(`~/.local/bin/method-delint.md`).
 
 ## Tooling and CLI Reference
 
-Operational notes based on analysis of recent session failures.
-For the full list of shell pitfalls and Windows encoding guidance,
-see the user skill.
+Shell pitfalls and Windows encoding guidance: see the user skill.
 
 ### Windows-only knip flake: `Array buffer allocation failed`
 
@@ -2980,13 +2967,9 @@ for Windows-specific operations only when Bash cannot do the job.
 
 #### PowerShell hard rules (when PowerShell is unavoidable)
 
-- Never use `&&` or `||` — use `;` for sequential commands, or Git Bash.
-- Never use Unix `<<` heredoc syntax — use a temp file.
-- Never redirect `gh` or `git` output with `>` or `Out-File` — transcodes to
-  UTF-16-LE with BOM, breaking Python `json.load()`.
-
-- Never pass free text via inline `--body` to CLI tools — use `--body-file`.
-- Never rely on `~` expansion in PowerShell arguments — use `$env:USERPROFILE`.
+The hard rules (no `&&`/`||`, no heredoc, no `>`/`Out-File` on `gh`/`git`
+output, `--body-file` for free text, no `~` expansion) live in the user skill
+§ If you must use PowerShell.
 
 ### GitHub CLI
 

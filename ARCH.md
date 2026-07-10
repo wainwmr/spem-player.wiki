@@ -2964,6 +2964,21 @@ a reason; the failure event stays unconditional.
 (#1249) imports. Boot and every method are untouched until the spec's
 Phase 4 cutover.
 
+The audience field + two-axis tracking (job #84, 2026-07-10) add the test-harness
+mechanism (schema v3, backward-safe `ALTER`). A nugget's `audience`
+(`all` | `canaries` | `all_but_canaries`) lets the migration test withhold a rule
+from canaries without a second copy of the shared file or DB; the annunciators
+filter on it at delivery via `eric_rules.audience_allows`, the shared one-copy
+rule both import, keyed on the new `is-canary` capability (KIMI/ZIMI/JACKIE/CLAUDE
+true) and failing toward delivery so the fleet never loses a rule. The filter
+governs the **symptom tier only** (the boot/method loaders are unchanged; boot
+still reads the file, not Eric, until Phase 4). Per-nugget `power_state` /
+`result_state` / `no_red_cause` columns record where each rule is in the
+green->remove->red->restore->green cycle, set by `op.py eric track`; `op.py eric
+audience` sets the audience. Both write an `eric_history` row like every other
+mutation. The migration-test *spec* that drives this is TELE's
+`spec-eric-migration-test.md`.
+
 ## Maintaining this document
 
 **What belongs here:** system-level descriptions of local tools, workflows, data formats, and coordination mechanisms. If a concept spans multiple method files or scripts, it gets a section here.
