@@ -448,3 +448,25 @@ architecture is `ARCH.md` § Background components -> Wake channel.
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "14 Refresh search index" --to-step "15 Wake-Monitor boot-arm"
 ```
+
+### 16. Load the boot-tier Eric nuggets (additive)
+
+Run Eric's boot-tier load and **read what it returns** — the `boot`-tagged
+nuggets Eric serves you, filtered to your audience (the `is-canary` capability;
+Item #1266). This makes Eric a real delivery path at boot, so a boot-tier rule
+can be cut from `AGENTS-LOCAL.md` and still reach you here.
+
+```console
+python scripts/op.py --agent <AGENT> eric load --boot
+```
+
+**Additive, not the cutover.** Step 3's `AGENTS-LOCAL.md` full read STAYS; this
+runs alongside it. At the eventual Phase-4 cutover (`tests-local/spec-eric.md`
+§4) this load moves to step 3 and replaces that read. The boot tier is small (it
+may be empty today), so the load can return nothing — that is expected, not a
+failure. Fail-open: a missing DB or a `load` that errors never blocks boot, so
+read what it returns and move on.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "15 Wake-Monitor boot-arm" --to-step "16 Load Eric boot-tier"
+```

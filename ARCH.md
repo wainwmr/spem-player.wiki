@@ -2970,9 +2970,12 @@ mechanism (schema v3, backward-safe `ALTER`). A nugget's `audience`
 from canaries without a second copy of the shared file or DB; the annunciators
 filter on it at delivery via `eric_rules.audience_allows`, the shared one-copy
 rule both import, keyed on the new `is-canary` capability (KIMI/ZIMI/JACKIE/CLAUDE
-true) and failing toward delivery so the fleet never loses a rule. The filter
-governs the **symptom tier only** (the boot/method loaders are unchanged; boot
-still reads the file, not Eric, until Phase 4). Per-nugget `power_state` /
+true) and failing toward delivery so the fleet never loses a rule. The same
+filter now also governs the **boot-tier** load (Item #1266):
+`eric_store.load(agent=...)` filters by `audience_allows`, and `method-boot`
+gained a terminal step running `op.py eric load --boot`, additive beside the
+AGENTS-LOCAL read (which stays until the Phase-4 cutover). Method-tier loads
+filter too when an agent is passed. Per-nugget `power_state` /
 `result_state` / `no_red_cause` columns record where each rule is in the
 green->remove->red->restore->green cycle, set by `op.py eric track`; `op.py eric
 audience` sets the audience. Both write an `eric_history` row like every other
