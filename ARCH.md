@@ -310,7 +310,7 @@ live, rather than re-deriving a fuzzier answer under pressure.
 
 **A contract's consumers are code; a prose consumer binds differently.** The
 Surface is imported and called, so a consumer must be *code* (a script, a driver,
-the conformance test). A prose method an agent runs (e.g. `method-boot` step 15's
+the conformance test). A prose method an agent runs (e.g. `method-boot` step 16's
 wake-arm) is not a code consumer: it cannot import the Surface, only shell out to
 fetch-and-eval it at runtime, which puts a code-fetch on a critical path where a
 broken import fails *silently* (no wake, no error), the exact failure the Contract
@@ -320,7 +320,7 @@ adapter's) or by **build-time generation** (the adapter is the source; a sync st
 writes the literal command into the method), never by runtime sourcing. The
 command stays literal and readable in the method (`method files describe
 procedure`); only its origin is the adapter. Item #1129 is the worked case: the
-`acp` launcher (code) sources from `acp_adapter`; boot step 15 (prose) stays
+`acp` launcher (code) sources from `acp_adapter`; boot step 16 (prose) stays
 test-bound.
 
 **The contract registry.** Two capabilities are contracted today; the pattern
@@ -622,7 +622,7 @@ line. Boot step 10 then preserves the file instead of deleting it, and the
 agent overwrites it with current state next session. TELE and SAURON use this for
 cross-restart continuity; the staleness risk (a kept handover left
 unrefreshed) is the writer's to manage by keeping it dated. See
-`method-boot.md` step 10 and `method-handover.md`.
+`method-boot.md` step 11 and `method-handover.md`.
 
 ### Re-deriving git state — the lock claim as checkpoint
 
@@ -701,7 +701,7 @@ session-log summary does not cover. Component A reads the in-window slice of
 `~/.claude/channels/telegram/logs/messages.jsonl` (window
 `min(boot_marker watermark, now - 48h)`, read before step 9's bump) and
 folds a "Recent channel context" block into the boot recent-activity report;
-it is TELE-gated (`owns-telegram-channel`) in `method-boot.md` step 9.
+it is TELE-gated (`owns-telegram-channel`) in `method-boot.md` step 10.
 Component B builds an in-memory keyword/structured index over the full log:
 `#NNN` IDs are first-class (matched with or without the `#`, never from a
 digit inside a word like `wainwright1000`), identifiers stay whole
@@ -2776,7 +2776,7 @@ a producer rings, a consumer's always-on Monitor wakes it to check its sources.
 - **On (the boot-arm):** a consumer arms an always-on Monitor on its own doorbell
   (its content, not mtime; the Argus pattern, #562 / #602) with handler
   `op.py job check <self>`, re-armed every boot because a Monitor is
-  session-bound -- exactly TELE's sweep-Monitor pattern. **`method-boot` step 15
+  session-bound -- exactly TELE's sweep-Monitor pattern. **`method-boot` step 16
   arms it** for every Claude-family consumer (gated on the `wake-via-monitor`
   capability; Item #1102); a Kimi consumer is armed externally by the #1099
   `kimi acp` launcher. The executor drill (`AGENTS-LOCAL.md` § Working a dispatched
@@ -2786,7 +2786,7 @@ a producer rings, a consumer's always-on Monitor wakes it to check its sources.
   survives a `/clear` (which resets context, not background tasks), so a naive
   re-arm would stack duplicates. The watch command is **singleton-safe** via a
   content **generation token** (the Argus pattern, #1137 -- the same mechanism
-  as `method-boot` step 15 -- retiring the unreliable kill-by-pid
+  as `method-boot` step 16 -- retiring the unreliable kill-by-pid
   `<doorbell>.monitor.pid` guard): on arm it bumps `<doorbell>.monitor.gen`, and
   each loop carries the generation it armed with and exits the moment it reads a
   newer one. A fresh re-arm bumps the token and the older survivor

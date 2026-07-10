@@ -195,7 +195,7 @@ runs for the whole session and does NOT exit when ~/.tele-sweep-on goes -- the f
 only gates whether a wake ACTS, not whether the Monitor lives. (That is what lets
 one flag double as on/off and as rebase-parked's pause, and it kills the "flag on
 but no Monitor" split-state.) Make the Monitor singleton-safe with the #1137
-generation token (the same mechanism as method-boot step 15's wake Monitor), keyed
+generation token (the same mechanism as method-boot step 16's wake Monitor), keyed
 on ~/.local/share/agents/sweep-trigger.monitor.gen: arming bumps it via
 `wake_marker.py bump-gen`, and the loop exits once a newer gen has armed, so a
 re-arm makes the older sweep Monitor self-terminate (pid-free, no kill-by-pid

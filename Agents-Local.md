@@ -480,7 +480,7 @@ tokenising, fuzzy match, the in-memory index); the two CLIs sit on top.
 
 - `channel_read.py` (Component A) -- boot channel-read. Prints the recent
   in-window slice of the channel log so a restarting agent resumes warm. Run
-  by `method-boot.md` step 9, TELE-gated. **When to run**: boot (automatic).
+  by `method-boot.md` step 10, TELE-gated. **When to run**: boot (automatic).
 
 - `channel_search.py "<query>" [--sender X] [--since T]` (Component B) --
   search the full channel log. `#NNN` is first-class (with or without `#`),
@@ -566,7 +566,7 @@ are added by extending the probe list in the script. Lives in `~/.local/bin/`
 because it reads cross-project state (`~/.claude/projects/...`), not anything
 in this repo.
 
-- **When to run**: Boot (already wired into `method-boot.md` step 6),
+- **When to run**: Boot (already wired into `method-boot.md` step 5),
   handover (already wired into `~/.local/bin/method-handover.md`), and any
   time context usage comes up in conversation.
 
@@ -806,7 +806,7 @@ steer_harness.py run --family claude --signature "Array buffer allocation failed
 ```
 
 - **When to run**: When adding or reviewing an Eric symptom signature; as a
-  cadenced liveness probe (`method-boot` step 5 could report signature-set
+  cadenced liveness probe (`method-boot` step 6 could report signature-set
   size but does not run the harness).
 
 - **Environment overrides**: `STEER_HARNESS_CLAUDE_BIN` /
@@ -1408,7 +1408,7 @@ When you are handed a **job** (a jobs-table id; `op.py job`), you are the execut
 - **Stay in lane.** You write only `running` / `returned` / `rejected` / `failed`; `fresh` / `cancelled` / `processed` are the dispatcher's (**A**, who reads `op.py job handbacks <A>` and sets `processed`). A `returned` job awaiting `processed` rests by design and is not a stall. It is the **job** that rests, not you: hand back, then carry on with your own work in the same turn. Announcing what you will do next and then yielding the turn converts an interruptible statement of intent into a request for permission, which is the thing that phrasing exists to abolish.
 - **No user is at the keyboard.** When the method you run would pause for the user (a Pass-A/Pass-B round, a Bob/Clive/Fred consult, an ask, a design call), or you finish, or you are blocked or unsure, do **not** stop and wait. Hand back via `op.py job returned <id>` with your status or question, then wait for a new job carrying the answer; a silent stop strands the work where the dispatcher cannot see it. Kimi-family workers also boot in **afk mode** (the runtime auto-dismisses `AskUserQuestion` and tells the model no user is present), so this handback is their route to a genuine fork rather than a stall.
 
-Lock-free; no workspace lock (`ARCH.md` § Jobs table (View B), D5). The jobs table is the dispatch channel: A records a `fresh` job addressed to you and `op.py job record` rings your **wake doorbell** (#1086 D1). `method-boot` step 15 arms this Monitor for you (a Claude-family consumer, gated on `wake-via-monitor`): an always-on Monitor on `~/.local/share/agents/wake/<you>` by its content (not mtime; the Argus pattern, #562 / #602), and on the wake you run `op.py job check <you>` (a fresh job for you) **and** `op.py job handbacks <you>` (a job you dispatched, now handed back -- `op.py job returned` rings the dispatcher's doorbell too). A Kimi consumer is armed externally by the #1099 `kimi acp` launcher instead; if the Monitor is not armed, fall back to `op.py job check <you>`. The full lifecycle, the A/B owner split, and the stats fields live on Item [#1086](https://github.com/wainwright1000/spem-tools/issues/1086) and `ARCH.md` § Jobs table (View B); this entry is just the executor's drill.
+Lock-free; no workspace lock (`ARCH.md` § Jobs table (View B), D5). The jobs table is the dispatch channel: A records a `fresh` job addressed to you and `op.py job record` rings your **wake doorbell** (#1086 D1). `method-boot` step 16 arms this Monitor for you (a Claude-family consumer, gated on `wake-via-monitor`): an always-on Monitor on `~/.local/share/agents/wake/<you>` by its content (not mtime; the Argus pattern, #562 / #602), and on the wake you run `op.py job check <you>` (a fresh job for you) **and** `op.py job handbacks <you>` (a job you dispatched, now handed back -- `op.py job returned` rings the dispatcher's doorbell too). A Kimi consumer is armed externally by the #1099 `kimi acp` launcher instead; if the Monitor is not armed, fall back to `op.py job check <you>`. The full lifecycle, the A/B owner split, and the stats fields live on Item [#1086](https://github.com/wainwright1000/spem-tools/issues/1086) and `ARCH.md` § Jobs table (View B); this entry is just the executor's drill.
 
 **Re-arm on a `stopped` notification (#1169).** On a wake-Monitor `stopped` task-notification, re-arm your wake Monitor and drain the inbox at once (`op.py job check <you>` + `op.py job handbacks <you>`); do not wait for a user prompt. The harness fires `stopped` when the Monitor dies at a process teardown or resume, so this is the primary resume-rearm signal; the `SessionStart(resume)` and `UserPromptSubmit` liveness hooks (`wake_rearm_hook.py`) are backstops for when that notification is missed. Scope: the `monitor` mechanism (Claude family) only.
 

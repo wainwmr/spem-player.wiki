@@ -105,7 +105,28 @@ the common workflow boot, shrinking the doc-read cost #399 targets.)
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "2 Core docs" --to-step "3 Project docs"
 ```
 
-### 4. Gather the environment
+### 4. Load the boot-tier Eric nuggets
+
+Run Eric's boot-tier load and **read what it returns** — the `boot`-tagged
+nuggets Eric serves you, filtered to your audience (the `is-canary`
+capability; Item #1266):
+
+```console
+python scripts/op.py --agent <AGENT> eric load --boot
+```
+
+This step is permanent and runs alongside step 3's document reads: Eric is a
+boot delivery path in its own right, and `AGENTS-LOCAL.md` simply shrinks as
+rules migrate into it. An empty result is normal, not a failure — the tier is
+young, and a non-canary correctly sees nothing while a rule under test is
+canaries-only. Fail-open: a missing DB or a `load` that errors never blocks
+boot; read what came back and move on.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "3 Project docs" --to-step "4 Eric boot nuggets"
+```
+
+### 5. Gather the environment
 
 Run the read-only boot gather once and keep its JSON. In one fail-open pass it
 collects the facts boot used to gather as a string of separate shell calls: git
@@ -127,11 +148,11 @@ for this boot. From it, report in a line or two:
   timeout-bounded, so a missing or slow helper never hangs boot).
 
 - **handover / work-stack** — whether each is present (the content reads come in
-  steps 8 and 10).
+  steps 9 and 11).
 
 The gather is **read-only**: it never mutates. The stale self-lock release and
 the stale hunt-marker clear stay in the preamble above (they free a blocked peer
-and must run before this), and the effort read stays its own gated step (11) —
+and must run before this), and the effort read stays its own gated step (12) —
 both deliberately out of the gather.
 
 The JSON's `capabilities` block (`owns-telegram-channel`, `is-coordinator`,
@@ -140,10 +161,10 @@ The JSON's `capabilities` block (`owns-telegram-channel`, `is-coordinator`,
 JSON; do not re-probe `capability.py` per step.**
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "3 Project docs" --to-step "4 Gather"
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "4 Eric boot nuggets" --to-step "5 Gather"
 ```
 
-### 5. Check MCP servers, plug-ins and agents
+### 6. Check MCP servers, plug-ins and agents
 
 - Report which are installed and available.
 - Give a one-line summary of what each does.
@@ -153,10 +174,10 @@ python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "3 Project 
   silently (the other agents share the cache but never disturb it).
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "4 Gather" --to-step "5 MCP check"
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "5 Gather" --to-step "6 MCP check"
 ```
 
-### 6. Load the Telegram comms skill (TELE only)
+### 7. Load the Telegram comms skill (TELE only)
 
 The Telegram-hosting agent has operating rules — channel etiquette, the typing
 cue, the context-usage marker, reticence with Mark in the group — that the other
@@ -168,10 +189,10 @@ skills in step 3) and follow it for the session. False: skip silently — then
 record the checkpoint as usual.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "5 MCP check" --to-step "6 Telegram gate"
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "6 MCP check" --to-step "7 Telegram gate"
 ```
 
-### 7. Copilot compaction-tracking initialisation
+### 8. Copilot compaction-tracking initialisation
 
 If you are COPILOT, run `python ~/.local/bin/compaction_check.py --init`. The
 first line of output is the 16-character secret; remember it in working memory.
@@ -181,12 +202,12 @@ protocol is in `~/.github/copilot-instructions.md`.
 If you are not COPILOT, skip this step — then record the checkpoint as usual.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "6 Telegram gate" --to-step "7 Copilot init"
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "7 Telegram gate" --to-step "8 Copilot init"
 ```
 
-### 8. Read your handover and work-stack
+### 9. Read your handover and work-stack
 
-The gather (step 4) already reported whether each is present; now read the
+The gather (step 5) already reported whether each is present; now read the
 content. Read your own handover file. Read another agent's only for a deliberate
 handoff or recovery, never as your own state. Your files:
 
@@ -197,7 +218,7 @@ handoff or recovery, never as your own state. Your files:
 - TELE     → `temp/HANDOVER-TELE.md`
 - ZIMI     → `temp/HANDOVER-ZIMI.md`
 
-- If it exists, read it — the reconcile in step 10 needs the content. Do not skip
+- If it exists, read it — the reconcile in step 11 needs the content. Do not skip
   subsequent steps.
 
 - Also read your work-stack breadcrumb if it exists (`temp/work-stack.json`) and
@@ -205,10 +226,10 @@ handoff or recovery, never as your own state. Your files:
   where there is no work-stack. See `tests-local/method-stack.md`.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "7 Copilot init" --to-step "8 Handover read"
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "8 Copilot init" --to-step "9 Handover read"
 ```
 
-### 9. Session history awareness
+### 10. Session history awareness
 
 Orient yourself on what has happened across the agents working in this project
 **since your last boot**. Read the prompts and responses (not thinking, not tool
@@ -242,10 +263,10 @@ handled by `session_summary.py` via `session_parse.py`'s family helpers and the
 `actual-agent` identity→format map, Workbench Item #341.)
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "8 Handover read" --to-step "9 Session history"
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "9 Handover read" --to-step "10 Session history"
 ```
 
-### 10. Reconcile the handover
+### 11. Reconcile the handover
 
 If a handover was found: reconcile it against the session log.
 Run `recover_extract.py` in default compaction audit mode to find the
@@ -284,16 +305,16 @@ handover carrying the `BOOT-KEEP` marker is meant to remain, so checkpoint
 with it in place.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "9 Session history" --to-step "10 Reconcile handover"
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "10 Session history" --to-step "11 Reconcile handover"
 ```
 
-### 11. Report briefly
+### 12. Report briefly
 
-- Summarise findings from the gather (step 4) and steps 9-10 in one or two
+- Summarise findings from the gather (step 5) and steps 10-11 in one or two
   sentences per check. Expand only if something requires attention.
 
 - **Surface current conversation context usage** from the gather JSON's
-  `context` figure (captured at step 4, after the doc reads — the bulk of boot's
+  `context` figure (captured at step 5, after the doc reads — the bulk of boot's
   context cost): `<tokens> tokens (~<pct>% of <window>)`. When `context` is null
   (capability off, or no session log discoverable), skip silently.
 
@@ -307,14 +328,14 @@ python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "9 Session 
   False: skip silently.
 
 - **Self-check before handing back:** the boot report has two required sections —
-  the environment summary (the gather, step 4) and the session-history block
-  (step 9). Verify both are present before declaring boot done.
+  the environment summary (the gather, step 5) and the session-history block
+  (step 10). Verify both are present before declaring boot done.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "10 Reconcile handover" --to-step "11 Report"
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "11 Reconcile handover" --to-step "12 Report"
 ```
 
-### 12. Coordinator launch note
+### 13. Coordinator launch note
 
 Gate this step on the gather JSON's `capabilities.is-coordinator`. False: skip
 silently — then record the checkpoint as usual.
@@ -326,10 +347,10 @@ project-startup first, then run § Startup. Set this intent now; do not run §
 Startup until boot has finished.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "11 Report" --to-step "12 Coordinator launch note"
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "12 Report" --to-step "13 Coordinator launch note"
 ```
 
-### 13. Park-sweep boot-arm (TELE only)
+### 14. Park-sweep boot-arm (TELE only)
 
 The autonomous park-sweep wakes TELE through a **session-bound** Monitor, so a
 fresh TELE must re-arm it on boot or it will never wake on a sweep edge. Gate on
@@ -351,10 +372,10 @@ sweep if `due` is true (an edge may have fired while TELE was down).
 the catch-up.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "12 Coordinator launch note" --to-step "13 Park-sweep boot-arm"
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "13 Coordinator launch note" --to-step "14 Park-sweep boot-arm"
 ```
 
-### 14. Refresh the cross-session search index
+### 15. Refresh the cross-session search index
 
 Bring the shared FTS5 search index (#1086 View C) up to date so this session can
 find what the team did before the boot. The index serves pre-boot history; your
@@ -376,10 +397,10 @@ built` line is the designed degraded path, **not** a failure -- do not
 investigate or retry it.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "13 Park-sweep boot-arm" --to-step "14 Refresh search index"
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "14 Park-sweep boot-arm" --to-step "15 Refresh search index"
 ```
 
-### 15. Wake-Monitor boot-arm (Claude-family wake consumers)
+### 16. Wake-Monitor boot-arm (Claude-family wake consumers)
 
 **First, reap background-task strays (every agent, ungated).** Run the global
 background-task reaper once at boot to cull orphaned or runaway registered tasks
@@ -446,27 +467,5 @@ This is the consumer half of the channel whose producers are `op.py job record` 
 architecture is `ARCH.md` § Background components -> Wake channel.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "14 Refresh search index" --to-step "15 Wake-Monitor boot-arm"
-```
-
-### 16. Load the boot-tier Eric nuggets (additive)
-
-Run Eric's boot-tier load and **read what it returns** — the `boot`-tagged
-nuggets Eric serves you, filtered to your audience (the `is-canary` capability;
-Item #1266). This makes Eric a real delivery path at boot, so a boot-tier rule
-can be cut from `AGENTS-LOCAL.md` and still reach you here.
-
-```console
-python scripts/op.py --agent <AGENT> eric load --boot
-```
-
-**Additive, not the cutover.** Step 3's `AGENTS-LOCAL.md` full read STAYS; this
-runs alongside it. At the eventual Phase-4 cutover (`tests-local/spec-eric.md`
-§4) this load moves to step 3 and replaces that read. The boot tier is small (it
-may be empty today), so the load can return nothing — that is expected, not a
-failure. Fail-open: a missing DB or a `load` that errors never blocks boot, so
-read what it returns and move on.
-
-```console
-python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "15 Wake-Monitor boot-arm" --to-step "16 Load Eric boot-tier"
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "15 Refresh search index" --to-step "16 Wake-Monitor boot-arm"
 ```
