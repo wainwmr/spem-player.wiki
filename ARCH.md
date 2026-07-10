@@ -2977,9 +2977,13 @@ rule both import, keyed on the new `is-canary` capability (KIMI/ZIMI/JACKIE/CLAU
 true) and failing toward delivery so the fleet never loses a rule. The same
 filter now also governs the **boot-tier** load (Item #1266):
 `eric_store.load(agent=...)` filters by `audience_allows`, and `method-boot`
-gained a terminal step running `op.py eric load --boot`, additive beside the
-AGENTS-LOCAL read (which stays until the Phase-4 cutover). Method-tier loads
-filter too when an agent is passed. Per-nugget `power_state` /
+step 4 runs `op.py eric load --boot`, a permanent delivery path beside the
+AGENTS-LOCAL read. A second, orthogonal filter, **domain** (Item #1267), keys on
+the caller's cwd via the shared `eric_rules.domain_allows`: a `spem` nugget fires
+only under `~/Spem`, a `cross` one everywhere, wired through the same annunciators
+and loads and composed with audience (a row must pass both). `op.py eric add/edit
+--domain` set it; the audit reports domain counts. Method-tier loads filter too
+when an agent/cwd is passed. Per-nugget `power_state` /
 `result_state` / `no_red_cause` columns record where each rule is in the
 green->remove->red->restore->green cycle, set by `op.py eric track`; `op.py eric
 audience` sets the audience. Both write an `eric_history` row like every other
