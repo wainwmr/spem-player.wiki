@@ -489,6 +489,33 @@ kimi_cli 1.48 source — recorded because agents kept re-deriving it wrongly:
 - **One-shot mode exists:** `kimi --print --afk --prompt "..."` runs a single
   headless turn (a scratch cwd gets no AGENTS.md and no boot).
 
+Extended by live experiment (Andrew-run panel drill plus worker arms,
+2026-07-11):
+
+- **`/clear` restores the session-start snapshot.** Skills are discovered and
+  the index rendered once at agent load (`soul/agent.py` 237-240) into a plain
+  string the `/clear` handler re-writes as-is (`soul/slash.py` 84-85); no
+  re-discovery. Empirically confirmed: a cleared four-day-old panel listed the
+  7 July skill set, missing two skills installed since. A skill added
+  mid-session is invisible until a NEW session (panel New-chat / restart).
+
+- **Description-triggering fires on a LEXICAL match only.** A fresh-index
+  panel asked a question containing the description's noun read the skill
+  unprompted and answered from it. The same-day counter-case: a fresh-index
+  worker whose task WAS a skill's situational condition (composing output for
+  Andrew, Andrea's description) never read it, and a third agent walked past
+  an explicit prose reference mid-search. Rule: index-only delivery works for
+  noun-keyed reference skills; a situational discipline ("before composing",
+  "whenever X happens") must be boot-loaded, because agents do not recognise
+  their own moment as matching a description.
+
+- **The description field is itself an ambient delivery channel.** The index
+  line is always in context, so a description that carries its rule's headline
+  delivers that headline for free: a cleared panel with the user skill's body
+  unread still cited its style rules verbatim from the description alone.
+  Write skill descriptions deliberately; they are the one line every Kimi
+  always holds.
+
 - **Claude-family contrast:** the user skill arrives verbatim via the
   `~/.claude/CLAUDE.md` `@import`; `method-boot` step 2's skip-if-imported
   clause keys on exactly this asymmetry (Kimi boots must still read it).
