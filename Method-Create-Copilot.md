@@ -176,8 +176,8 @@ Go through the sections in the order they appear below. For each section, apply 
 
 ### Communication
 
-**Source:** `user/SKILL.md`
-**Heuristic:** Copy verbatim.
+**Source:** `andrea/SKILL.md`: the writing and interaction rules (moved there from `user/SKILL.md`, 2026-07-11).
+**Heuristic:** Copy verbatim, including the six questions.
 
 ### Working Practices
 

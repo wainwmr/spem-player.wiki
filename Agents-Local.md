@@ -1560,8 +1560,8 @@ wrong rather than obeying it blindly or silently ignoring it.
 ### Report discipline: Andrea and Pru (Judy retired)
 
 Output quality runs at composition time, not post-hoc: every agent reads
-Andrea (`~/.kimi/skills/andrea/SKILL.md`, boot step 2) and runs her reading
-test before composing ANY artefact a human will read. Judy, the model-based
+Andrea (`~/.kimi/skills/andrea/SKILL.md`, boot step 2) and runs her six
+questions before composing ANY artefact a human will read. Judy, the model-based
 turn-end judge (Item #1167), was retired by Andrew on 2026-07-11 (both
 toggles removed; her verdict log stays as archive). Pru, the deterministic
 Stop-hook scan (`dispose_check_hook.py`), remains live and blocking: it

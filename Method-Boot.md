@@ -77,7 +77,7 @@ If `./AGENTS.md` does not exist, bail — this method cannot run without it.
   included) read it in full and verify the line count.
 - `~/.kimi/skills/ai-coach/SKILL.md` (Clive)
 - `~/.kimi/skills/andrea/SKILL.md` (Andrea) -- the reader-model of Andrew.
-  Read in full; her reading test runs before EVERY composed artefact a human
+  Read in full; her six questions run before EVERY composed artefact a human
   will read (tickets, PR summaries, handbacks, reports, replies), per
   Andrew's every-output ruling, 2026-07-11.
 
