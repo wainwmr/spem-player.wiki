@@ -1378,7 +1378,12 @@ The jobs table is the dispatch channel for any agent, not only the coordinator. 
   that auto-compacts mid-job pays a full re-boot and loses its working
   state, costing more than the split would have. Dispatching multi-move work
   to an executor near its compaction trigger is the named anti-pattern
-  (2026-07-04).
+  (2026-07-04). **The numbers, for every Kimi-family executor, panels
+  included** (KIMI, ZIMI, JACKIE, YASMIN): a ~262k window compacting at ~81%,
+  a quarter of a Claude's -- so one bounded target per job, and 70% on their
+  gauge is nearly out. A panel cannot take a second job mid-run (extension
+  errors): wait or cancel, never stack an addendum (2026-07-10). The fuller
+  runway doctrine is `method-coordinate.md` § Kimi-family context.
 
 - **A shared input the executor must read goes in the EXECUTOR's `temp/`, not
   yours.** `temp/` is per-worktree (§ Scratch goes in temp/), so your own
@@ -1397,7 +1402,7 @@ The jobs table is the dispatch channel for any agent, not only the coordinator. 
 
 - **Establish death before `--force`; the liveness signals are asymmetric.** A *fresh* wake-Monitor heartbeat (`~/.local/share/agents/wake/<AGENT>.monitor.heartbeat`, under ~30s old) proves a Claude-family executor is alive: do not force. A *stale* heartbeat proves nothing, because a resumed agent's Monitor stays dead until the agent next takes a turn and re-arms it. Kimi-family workers have no heartbeat file at all (they wake through the `acp` adapter), so read their wire log advancing instead. Two signals that are **not** death, and both produced a wrongly-forced cancel on 2026-07-08: a session log silent for minutes (a resumed session writes nothing until its next turn) and a `context.py` reading of 0 (a session with no recorded usage yet reads zero, exactly as a rate-limited one does). When the signals are inconclusive, **poke, do not infer**: ring the executor's doorbell (`wake.py bump <AGENT>`) and give it a window to check its inbox. Forcing a live executor's job leaves it holding claims in other stores (the bug-hunt list marker among them) that the cancel does not clear.
 - **Collect what is back.** `op.py job handbacks <AGENT>` lists jobs you dispatched that are now `returned`; a hand-back rings your wake doorbell (#1086 D1), so you are woken to collect it rather than poll.
-- **Process each hand-back.** Read it (`op.py job show <id>` or the agent's session), verify the work yourself, then `op.py job processed <id>`. A job is not done until it is processed. To consume a job's fields in a script, use `op.py job show <id> --json`; do not json-parse the default output (it is a Python dict repr, not JSON).
+- **Process each hand-back.** Read it (`op.py job show <id>` or the agent's session), verify the work yourself, then `op.py job processed <id>`. A job is not done until it is processed. To consume a job's fields in a script, use `op.py job show <id> --json`; do not json-parse the default output (it is a Python dict repr, not JSON). A handback carrying a result file names it in the `artefact` field (`job show` prints it; `job handbacks` marks the row `[artefact]`): verify the file and home it when processing, because the path points into the executor's own scratch and dies with that worktree's next tidy.
 - **`won`/`lost` output.** The mutating job verbs (`running`/`returned`/`reject`/`cancel`/`processed`) print `won` (the lock-free status update took effect: success) or `lost` (the row had already changed, so nothing applied: re-read before retrying). Both exit 0.
 - **Control an executor's worker.** `op.py job refresh <agent>` queues a soft `/compact` for the executor's live worker and rings its doorbell (#1102 A-soft). `op.py job stop <agent>` raises the mid-turn stop flag; the adapter sends an ACP `session/cancel` from inside the running turn and the session stays warm (#1237).
 - **Recycle when quiet.** `op.py job reset` wipes the table and restarts ids at 1 once every job is terminal. Per-job cost stats persist in `job_stats`.
@@ -1411,6 +1416,7 @@ When you are handed a **job** (a jobs-table id; `op.py job`), you are the execut
 - **Take it.** A job addressed to you is an instruction, not an offer. When `op.py job check <you>` finds a fresh job (including when you are told to check for jobs), claim it immediately with `op.py job claim <you>` (or the older `op.py job running <id>` two-step form) and begin the work. Do not ask the user for permission to pick it up.
 - **Run it.** The dispatch body is the work — run whatever method it calls for (`work`, `metawork`, and so on), honouring `sharpen-then-run`.
 - **Hand back.** `op.py job returned <id> --response "<handback>"` for short safe text, or `op.py job returned <id> --response-file <path>` for anything with backticks, newlines, or fences. A job that *ran* goes `returned` even if it produced errors.
+- **Attach a result file; never inline it.** Write it in your OWN worktree scratch (`temp/artefacts/<job-id>.<ext>`) and attach the absolute path: `op.py job returned <id> --artefact <path>` (#1272 transport, 2026-07-10). The dispatcher verifies and homes it; inlining hundreds of lines into the response text, or writing into another agent's directories, are the two failure modes this replaces.
 - **Or decline.** Only if the job is genuinely impossible or outside your scope: `op.py job reject <id> --reason "<why>"` (you will not take it; the reason is required, fresh only) or `op.py job fail <id>` (you could not run it at all).
 - **Stay in lane.** You write only `running` / `returned` / `rejected` / `failed`; `fresh` / `cancelled` / `processed` are the dispatcher's (**A**, who reads `op.py job handbacks <A>` and sets `processed`). A `returned` job awaiting `processed` rests by design and is not a stall. It is the **job** that rests, not you: hand back, then carry on with your own work in the same turn. Announcing what you will do next and then yielding the turn converts an interruptible statement of intent into a request for permission, which is the thing that phrasing exists to abolish.
 - **No user is at the keyboard.** When the method you run would pause for the user (a Pass-A/Pass-B round, a Bob/Clive/Fred consult, an ask, a design call), or you finish, or you are blocked or unsure, do **not** stop and wait. Hand back via `op.py job returned <id>` with your status or question, then wait for a new job carrying the answer; a silent stop strands the work where the dispatcher cannot see it. Kimi-family workers also boot in **afk mode** (the runtime auto-dismisses `AskUserQuestion` and tells the model no user is present), so this handback is their route to a genuine fork rather than a stall.
@@ -1551,14 +1557,18 @@ signature string while discussing or testing it, rather than hitting the
 real failure — say so in your reply and continue; flag a steer that looks
 wrong rather than obeying it blindly or silently ignoring it.
 
-### Report-discipline judge (turn-end blocking)
+### Report discipline: Andrea and Pru (Judy retired)
 
-Every finished message is judged against six report rules (Item #1167) and, in
-mandatory mode, blocked once at turn-end with a per-rule brief: rewrite,
-fixing the named rules, then finish. When quoting a flagged phrase to discuss
-it, wrap it in backticks so it reads as code, not a live violation. The rules
-and system details: `tests-local/ARCH.md` § Background components -> Report-
-discipline judge.
+Output quality runs at composition time, not post-hoc: every agent reads
+Andrea (`~/.kimi/skills/andrea/SKILL.md`, boot step 2) and runs her reading
+test before composing ANY artefact a human will read. Judy, the model-based
+turn-end judge (Item #1167), was retired by Andrew on 2026-07-11 (both
+toggles removed; her verdict log stays as archive). Pru, the deterministic
+Stop-hook scan (`dispose_check_hook.py`), remains live and blocking: it
+catches bare-finding phrases (a problem named with no action) and the
+banned characters (em-dash, ellipsis). Quote a flagged phrase in backticks
+to discuss it without tripping her. Details: `tests-local/ARCH.md`
+§ Background components -> Report discipline.
 
 ### Repo-doc mapping
 
@@ -2869,7 +2879,6 @@ for Windows-specific operations only when Bash cannot do the job.
   reinterpreted and the command silently fails.
 
 - `~` is not expanded in Git Bash arguments; use absolute paths or `$USERPROFILE`.
-- `findstr` fails on UTF-8 BOM files. Filter with Python instead.
 - Do not pipe `update_wiki.py` or `sync_tools.py` through `tail` / `grep` /
   `head`, and do not background them: the pipe makes the shell (and the
   harness's exit code) see the filter's exit — `0` — not the script's, so a
@@ -2893,7 +2902,7 @@ for Windows-specific operations only when Bash cannot do the job.
 #### PowerShell hard rules (when PowerShell is unavoidable)
 
 The hard rules (no `&&`/`||`, no heredoc, no `>`/`Out-File` on `gh`/`git`
-output, `--body-file` for free text, no `~` expansion) live in the user skill
+output, `--body-file` for free text) live in the user skill
 § If you must use PowerShell.
 
 ### GitHub CLI

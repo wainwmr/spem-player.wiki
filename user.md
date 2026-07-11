@@ -116,55 +116,19 @@ The Shell tool runs Git Bash; use bash directly. Two exceptions:
 
 - No Python one-liners in any shell. Write a script.
 - No free text via inline `--body`, `--message`, or `--description`. Use `--body-file`.
-- No `findstr` on JSON or UTF-8 files. Filter in Python.
 - After a pipe, `$?` is the rightmost command's status, not the original command's. `cmd | tail; echo $?` shows `tail`'s status (usually 0), masking a failure in `cmd`. Use `${PIPESTATUS[0]}` in bash, or `set -o pipefail`.
 
 #### Safe patterns
 
-- `git credential fill` requires a pipe, not a heredoc. Use Python `subprocess.Popen` with `communicate()`:
-
-  ```python
-  import subprocess
-  p = subprocess.Popen(
-      ["git", "credential", "fill"],
-      stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-      stderr=subprocess.PIPE, text=True,
-  )
-  out, err = p.communicate("protocol=https\nhost=github.com\n\n")
-  ```
-
-- When using `argparse` subparsers on Windows, duplicate required arguments in each subparser rather than relying on the parent parser.
+- `git credential fill` requires a pipe, not a heredoc; the working `subprocess.Popen`/`communicate()` pattern is `gather_credentials()` in `~/.local/bin/boot_gather.py`.
 
 - When `gh` CLI JSON output is incomplete, try `gh api graphql` before assuming the data is inaccessible — the CLI JSON schema is often a subset of what the GraphQL API exposes.
 
 **Session auditor:** `~/.local/bin/session_audit.py` scans Kimi session `wire.jsonl` files for Shell tool failures within a configurable lookback window (`--hours`, default 72). Use it to audit past sessions for recurring command errors.
 
-### Session Recovery and wire.jsonl Schema
+### Session Recovery
 
-Every Kimi session is recorded in full in `~/.kimi/sessions/<hash>/<uuid>/wire.jsonl`. Every tool call, every tool result, every user message, and every agent response is stored there permanently. If something is not in the current session's wire file, it is in a previous session's wire file. This is a complete audit trail and a potential gold mine for recovery.
-
-Agents can read these files directly to reconstruct knowledge lost during context compaction (which occurs without warning), to recover the exact content of files that were written, to see what commands were run, what errors occurred, or what the user said in earlier turns.
-
-#### Key message types
-
-- `metadata` — protocol version (`protocol_version`).
-- `TurnBegin` — start of a user turn (`payload.user_input`, array of text parts).
-- `ToolCall` — agent invoked a tool (`payload.id`, `payload.function.name`, `payload.function.arguments` as a JSON string).
-- `ToolResult` — tool returned (`payload.tool_call_id` matches the ToolCall `id`, `payload.return_value.is_error`, `payload.return_value.output`).
-- `ContentPart` — agent output (`payload.type` is `text` or `think`, `payload.text`).
-
-**Matching ToolCall to ToolResult:** pair `payload.id` from ToolCall with `payload.tool_call_id` from ToolResult.
-
-#### Recovery patterns
-
-1. **Files written:** grep for `"WriteFile"` in ToolCall `function.name`, then read the `arguments` field (JSON string with `path` and `content` keys).
-2. **Commands run:** grep for `"Shell"` in ToolCall `function.name`.
-3. **Failures:** grep ToolResult for `"is_error": true` or search `return_value.output` for error keywords.
-4. **User instructions after compaction:** search the current session's wire.jsonl for the most recent `TurnBegin` messages.
-
-**Location of current session:** there is no in-memory pointer. List `~/.kimi/sessions/*/*/` and sort by `wire.jsonl` mtime. The most recent directory is the active session; the next most recent are completed sessions.
-
-**Warning:** wire.jsonl is append-only and grows continuously. Reading the entire file of a long session is expensive. Use streaming line-by-line reads and filter by message type rather than loading the whole file into memory.
+Every Kimi session is recorded in full in `~/.kimi/sessions/<hash>/<uuid>/wire.jsonl`, a complete audit trail. `recover_extract.py` reads it (the schema and manual recovery recipes are in its docstring); `session_audit.py` scans for failures.
 
 **Default shell:** bash (Git Bash, available directly on PATH). PowerShell (`pwsh`) is available for Windows-specific operations if needed.
 
@@ -188,7 +152,7 @@ Default: Bash. Use Bash for all shell commands unless a specific exception appli
 Bash is the default working shell. Use PowerShell only for Windows-specific operations bash cannot do. When you must:
 
 - `&&` and `||` are not statement separators. Use `;`, or call bash.
-- `~` does not expand in arguments. Use `$env:USERPROFILE` or an absolute path.
+- Never put `$`, backticks, or pasted free text inside a double-quoted `-Command` string; the outer shell corrupts them before PowerShell runs. Single-quote the payload, or use a temp `.ps1` file.
 - Quote `HEAD@{1}` and `stash@{0}`. Unquoted braces parse as script blocks.
 - No `<<` heredoc. Use a temp file.
 - Never redirect `gh` or `git` output with `>` or `Out-File`. It transcodes to UTF-16-LE with a BOM and mangles UTF-8 (including `git show`). Capture via Python instead.

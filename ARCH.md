@@ -2828,12 +2828,22 @@ a producer rings, a consumer's always-on Monitor wakes it to check its sources.
 
 The three mechanisms above are unified behind an agent-agnostic **wake-consumer contract** -- the *react* sibling of the session-log **Driver Contract**. The Driver covers *reading* a log (its P4 is "read, not react"); this covers being *woken to act* on it, so the two never overlap. A `WakeAdapter` Protocol plus a `WakeCaps` typed capability (`~/.local/bin/wake_adapters/`), one adapter per mechanism (`monitor`/`acp`/`none`), enforced by `test_wake_contract.py` -- the wake analogue of the driver conformance test. The capability is `wake-mechanism` (`monitor` | `acp` | `none`; `sidecar` deliberately out), with the legacy `wake-via-monitor` boolean kept as a mapped alias (true == monitor) during migration. The load-bearing case the conformance test adds: a `monitor` watcher that is alive but never surfaces a ring (the 2026-06-28 Bash-loop bug) FAILS the executable probe, so a silently-broken wake path is caught instead of leaving its agent unwoken. Built: the contract, the conformance gate, the matrix key, and (#1129) the `acp` path sourced from the adapter -- `acp_adapter.ring`/`detect_ring` is the single ring-decision both the live `DoorbellWatcher` uses and the conformance test probes behaviourally (a `_BlindAcp` guard mirrors `_BlindMonitor`). Boot step 15 stays **test-bound** to `monitor_adapter.boot_watch_command` via the anti-drift check, deliberately NOT runtime-sourced: it is a prose method, not a code consumer, and runtime-sourcing its command would put a silent-failure code-fetch on every Claude agent's critical wake path (see the code-vs-prose consumer note under Capabilities live behind a Driver Contract). The contract now also carries a **resume/liveness** member: each adapter declares `rearms_on_resume` plus a `resume_rearm` note, and the conformance test enforces the erosion property that a live watcher MUST declare how it survives a resume/teardown (monitor via the hook, acp via its launcher) -- a live watcher that could not is the #1159 silent failure (#1169).
 
-### Report-discipline judge (Judy, #1167)
+### Report discipline (Judy RETIRED 2026-07-11; Andrea + Pru live)
 
-Every agent's finished message is judged against six report rules (a CLARITY,
-b SENTENCES incl. brevity, c BLUF incl. the no-OR-questions guard, d LABELS,
-plus advisory e DISPOSE and f DESIGN, which are scored and logged but never
-block) by a Kimi-API judge at turn-end, via a Stop hook registered once per
+**Judy is retired** (Andrew's ruling, 2026-07-11): both toggles removed, so
+the hooks below are dormant at zero cost; her verdict log
+(`judge-verdicts.jsonl`) stays as archive (it exposed the 54%-overflag
+finding that led here). Quality now runs at COMPOSITION time: every agent
+boot-reads **Andrea** (`~/.kimi/skills/andrea/SKILL.md`, the reader-model
+of Andrew, Item #1273) and runs her reading test before composing any
+human-read artefact. **Pru** (`dispose_check_hook.py`, the deterministic
+Stop-hook scan: bare-finding phrases, em-dash, ellipsis) remains live and
+blocking, independent of Judy's toggles. Judy's dormant machinery, kept
+for reference or revival:
+
+Every agent's finished message was judged against four report rules (b
+SENTENCES incl. brevity, d LABELS, e DISPOSE, f DESIGN -- all blocking since
+2026-07-08) by a Kimi-API judge at turn-end, via a Stop hook registered once per
 family (Claude family: user-scope `settings.json`; Kimi family:
 `~/.kimi/config.toml`). Two modes, two toggles:
 

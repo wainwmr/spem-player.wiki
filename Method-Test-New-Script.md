@@ -43,3 +43,9 @@ Functions named `prune_*` or `cleanup_*` may return more than just stale entries
 GitHub API fields like `assignees` have unstable shapes: `str`, `list[dict]`, `list[str]`, or `None`. Tests that assume a uniform shape crash on real data.
 
 **Prevention:** Defensively parse `assignees` and similar polymorphic fields. Handle `str | list[dict] | list[str] | None` explicitly.
+
+## 8. Argparse subparsers on Windows
+
+Subparsers that rely on required arguments defined on the parent parser fail on Windows. (Moved from the user skill, batch three, 2026-07-10.)
+
+**Prevention:** Duplicate required arguments in each subparser rather than relying on the parent parser.
