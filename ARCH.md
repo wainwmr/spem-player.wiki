@@ -516,6 +516,16 @@ Extended by live experiment (Andrew-run panel drill plus worker arms,
   Write skill descriptions deliberately; they are the one line every Kimi
   always holds.
 
+- **Subagent inheritance is family-opposite** (T2 probes, 2026-07-11). A Kimi
+  subagent holds ONLY the static system layer: the live skills index, the
+  AGENTS.md preload, the environment block -- no user-skill body, no boot
+  doctrine, no parent history. A Claude subagent inherits the parent's whole
+  ambient context: the full CLAUDE.md import (user skill included), the
+  memory index, and the parent's session-start skills snapshot. Consequences:
+  a Kimi fan-out prompt must carry every rule and fact its subagent needs;
+  a Claude fan-out pays the full ambient token tax per spawn, so estate-diet
+  savings multiply across Claude subagent launches.
+
 - **Claude-family contrast:** the user skill arrives verbatim via the
   `~/.claude/CLAUDE.md` `@import`; `method-boot` step 2's skip-if-imported
   clause keys on exactly this asymmetry (Kimi boots must still read it).
