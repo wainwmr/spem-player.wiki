@@ -216,15 +216,18 @@ override your Step 6/7 disposition during the pilot.
      already routes to Defer/Investigation).
    Run the weigher on **every** such finding during the pilot; do not pre-scope
    "obvious" ones -- that is exactly where the parent's stake bites.
-2. **Spawn cold, raw pointers only, model pinned.** Same two routes as DV1 (named
+2. **Spawn cold, raw pointers only, tier pinned per family.** Same two routes as DV1 (named
    where registered, else the fixed pointer-prompt template: *"Read
    `tests-local/reviewers/vendored/<defect-weigher|smell-weigher>.md` and follow it
    exactly. Judge only the finding below. Return only the JSON verdict."* then the
    raw pointers). Pass ONLY raw pointers -- the target `file:line`, a neutral finding
    summary, the evidence pointer, the arch-page path, and the finding's **Area** --
    never a value or a leaning; the weigher re-derives every value itself. **Pin the
-   model** (unpinned, the spawn inherits your tier and cost triples): `defect-weigher`
-   the stronger tier (`sonnet`), `smell-weigher` the cheap tier (`haiku`).
+   spawn tier** to control cost (unpinned, a spawn can inherit the parent's tier and
+   cost triples): `defect-weigher` a stronger reasoning tier, `smell-weigher` the
+   cheapest. Map the tier to your family's own model at the spawn (a shared def names
+   no vendor model): a Claude spawn sets the Agent tool `model`, a Kimi spawn uses the
+   worker's configured model.
 3. **Parse-and-reject.** The weigher returns JSON with a `verdict` field. Not valid
    JSON carrying `verdict` -> re-spawn once; still bad -> log `"cold": "malformed"`
    and proceed. Never a silent pass, never a block.

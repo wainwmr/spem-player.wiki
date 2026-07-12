@@ -79,9 +79,10 @@ set fits it) and refute-first. Ours, admitted 2026-07-12.
 the ticketability decider (the #484 Q5-Q7, area-weighted), run by `isitabug`
 Step 6a after `defect-verifier` on its fork (`defect` -> DV2, `refactor` -> DV3).
 Same governance: adopted via the shadow pilot, not the reference-set detection
-trial; both families register them by their living in `vendored/`. Model tiers are
-pinned in each file's frontmatter (`defect-weigher` `sonnet`, `smell-weigher`
-`haiku`).
+trial; both families register them by their living in `vendored/`. Spawn tiers are a
+per-family call-site concern (isitabug Step 6a), never a vendor model baked into the
+shared definition: `defect-weigher` a stronger tier, `smell-weigher` the cheapest,
+each family mapping the tier to its own model.
 
 ## The adoption rule (the #1060 measurement gate)
 

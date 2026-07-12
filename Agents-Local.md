@@ -1226,29 +1226,6 @@ treat it as held until a maintainer triages it. **Deliberately not documented
 in `doc/CONTRIBUTING.md` yet**: external feedback is a silent feature, so do not
 surface it there during a doc review.
 
-`expensive` is the **SVG-cache-bust** scheduling flag (not a hold): it marks a
-PR whose merge forces a full LilyPond re-render of every score, because the diff
-touches the score build (`scripts/expensive_check.py` is the path-classifier of
-record). `work` sets/clears it from the actual branch diff and `publish` step 7
-re-derives the class from the diff at routing time, so a stale label cannot
-misroute — it only keeps the board glance honest; the park-sweep reads the
-stored label cheaply to order its unparks. The invariant the design holds:
-**at most one `expensive` PR is in the Review queue at a time** — `publish` will
-not open a second, and the park-sweep prefers non-expensive parked work.
-
-`high` is the **priority** scheduling flag (not a hold; Item #646): it marks a
-ticket that publishes even when Netlify/GitHub build usage is throttled. Low is
-the default (the absence of `high`); High is set manually (a governance call,
-not auto-derived). When the throttle is on (`scripts/throttle_gate.py` reads the
-monitor's `overallStatus` via the dedicated `~/.tele-throttle-on` switch, off by
-default), `publish` step 7 parks every non-`high` candidate and the park-sweep
-unparks only `high`; Argus wakes the sweep on the throttle->OFF edge so parked
-Low resumes. Value (`high`) is the complement of cost (`expensive`). The audit
-does not track `high` (it is observe-only, like `conflict`): `ws.py` neither
-flags nor strips it. The signal is daily-granular (the monitor writes one
-entry per day), so the throttle acts on a read up to ~2 days old before the
-staleness guard trips, which is ample for a monthly budget.
-
 ### Reading a ticket's board state
 
 Judge an In-Progress ticket from its `parked` label and its linked PR's state, not
