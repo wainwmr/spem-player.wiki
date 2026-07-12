@@ -1710,7 +1710,7 @@ The GitHub CLI subsystem is a layered stack of helpers that addresses four probl
 
 **`scripts/_gh_runner.py`** — the lowest-level subprocess wrapper used by all scripts in `scripts/`. Provides three functions:
 
-- `run(cmd, encoding, check, cwd)` — runs any command and returns stdout as a string. Defaults to `utf-8` encoding and raises `RuntimeError` on non-zero exit.
+- `run(cmd, encoding, check, cwd)` — runs any command and returns stdout as a string. Defaults to `utf-8` encoding and raises `RuntimeError` on non-zero exit. It also strips a leading slash from a `gh api` endpoint before spawn, killing the MSYS path-conversion silent-no-op class at the one boundary every gh call crosses (Item #1091); an already-mangled drive-letter endpoint is refused loudly.
 - `run_gh_project(args)` — wraps `gh project` with `utf-8-sig` encoding. This is defensive BOM-tolerant decoding: `utf-8-sig` strips a leading BOM if present and is otherwise a harmless superset of `utf-8`. A BOM was historically seen on `gh project` output via PowerShell *redirection* (`> file` / `Out-File` transcodes to UTF-16-LE with BOM), not from `gh` itself — `gh` does not prepend a BOM to stdout (verified 2026-06-07 via subprocess capture).
 - `run_gh_api(args)` — wraps `gh api` with `utf-8` encoding.
 

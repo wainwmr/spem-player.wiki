@@ -411,6 +411,12 @@ scripts in this directory.
 
 - **Purpose**: Eliminates duplication and prevents cp1252 default encoding bugs.
 
+- **MSYS guard (#1091)**: `run()` strips the leading slash from a `gh api`
+  endpoint before spawn, so Git Bash path conversion cannot silently rewrite
+  it into a filesystem path; an already-mangled (drive-letter) endpoint is
+  refused loudly. A hand-run `gh api` in bash gets no such guard: drop the
+  leading slash yourself (or set `MSYS_NO_PATHCONV=1`).
+
 ### `scripts/perseus.py`
 
 The single gateway for GitHub reads: board and Workbench items via GraphQL
@@ -1121,11 +1127,14 @@ The local-only routing, which lives here and nowhere else:
   (classification-pending findings, `--type Spem --subtype investigate`).
   A confirmed source-code finding is never filed as a Spem `fix` item: it
   is rr-only Tech Debt or a board ticket.
+
 - Local process gaps (broken method files, stale local scripts, agent
   infrastructure) are NOT tooling bugs: route them via `fixnow` or a
   Workbench Local item, never the board.
+
 - Repository code-quality findings with no current user-facing impact
   default to rr-only Tech Debt.
+
 - Every repo-tracked finding needs an architecture page (intent) and a
   refactor report (reality); if either is missing on first contact, create
   both (`method-isitabug.md` step 1; `method-sub-update-architecture.md`).
@@ -2419,6 +2428,8 @@ for Windows-specific operations only when Bash cannot do the job.
 - **Verification reads must be complete.** For any check of the form "is X present / how many / list all / does the code do Z", never bound the read with `head`, `tail`, or a small cap and then treat the truncated slice as the whole. Use the Grep tool in `count` mode or with `head_limit: 0`, or a full Read of the region. Truncation is for browsing, not for verifying: a `head -N` peek that misses a later match yields a false "that is all there is" verdict (it cost a false divergence call on 2026-06-16). This is the read-side of `tests-local/ARCH.md` § A completion claim carries its evidence.
 
 - **Use `git stash` for a negative control, never `git checkout -- <file>`.** `git checkout -- <file>` (and `git restore <file>`) silently discards uncommitted changes, with no confirmation and no recovery (working-tree changes are not in the reflog). To revert a file to confirm a test fails without the fix, `git stash` it (recoverable) and `git stash pop` after.
+
+- To read a file at a ref that is NOT checked out, use `python ~/.local/bin/gitshow.py <ref> <path>`: it joins `ref:path` internally and never goes through the shell, so Git Bash's MSYS conversion cannot mangle the colon. When the ref IS checked out (worktrees usually rest at `origin/main`), just Read the working-tree file instead.
 
 ### GitHub CLI
 
