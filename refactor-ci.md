@@ -1,7 +1,7 @@
 # Refactor Report — ci group (GitHub workflows + Netlify config)
 
 - **Generated:** 2026-07-04 18:50 UTC
-- **Updated:** 2026-07-04 18:50 UTC
+- **Updated:** 2026-07-12 23:20 UTC
 - **Commit:** 7f314e3
 - **Scope:** .github/workflows/*.yml (10 files), netlify.toml
 
@@ -96,9 +96,11 @@ None identified.
 
 ## 7. Tech Debt
 
-Items 1-2 are bundled into board ticket
+Items 1-2 were bundled into board ticket
 [#761](https://github.com/wainwmr/spem-player/issues/761) (tech debt, Tooling,
-XS, ~maint ~simp).
+XS, ~maint ~simp), closed not-planned 2026-07-12 after the cold
+ticketability judge ruled them qualifying-but-ride-along; both are now
+RR-only and ride along with adjacent work.
 
 1. **Netlify ignore filter omits three build-changing inputs.** `netlify.toml:14`
    watches an explicit path list that misses the ROOT `package.json` (owns the
@@ -107,13 +109,13 @@ XS, ~maint ~simp).
    these skips the build and production silently serves the previous deploy
    until the next qualifying push. Latent (no such wrong merge on main today);
    the Architecture-Build Known-fragility note names this drift class
-   generically — these are the live specifics. Q7.
+   generically — these are the live specifics. Q7. RR-only.
    [#761](https://github.com/wainwmr/spem-player/issues/761)
 
 2. **Dead `functions` config.** `netlify.toml:16` points at `netlify/functions`,
    which does not exist; the feedback form posts to `/` (Netlify forms,
    `index.ts:633`) and no function is referenced anywhere. Q6, one-line
-   deletion, rides in the same ticket.
+   deletion. RR-only.
    [#761](https://github.com/wainwmr/spem-player/issues/761)
 
 3. **Root `ci` script is shadowed by the pnpm builtin (the W08 class, live).**
