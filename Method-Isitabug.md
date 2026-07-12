@@ -164,6 +164,47 @@ defer — do not guess. Defer is the fuzzy third prong, and it is itself a
 committed action: it files the deferred-decision item in 8.5 (with mandatory
 fields, refused if empty), it does not leave the finding open.
 
+### Step 6a: Cold defect-verifier (shadow pilot — Item #1289, time-boxed)
+
+**Shadow pilot (time-boxed; remove when the 20-finding pilot concludes).** For
+each finding you classify on the spot in Step 6, also run the cold
+`defect-verifier` subagent and log the comparison. This is **shadow-only**: the
+cold verdict does **not** override your Step 6 classification during the pilot;
+you proceed on your own (hot) verdict.
+
+1. **Spawn cold, on raw pointers only.** Spawn a cold subagent to run the
+   `defect-verifier` persona. Two equivalent routes; use whichever your runtime
+   has:
+   - **Named (ergonomics, where registered):** spawn `defect-verifier` directly
+     (Claude Agent tool `subagent_type: defect-verifier`; Kimi
+     `subagent_type="defect-verifier"` when the `--agent-file` registration is
+     loaded).
+   - **Pointer-prompt (always available, no registration, works on panels):**
+     spawn a builtin subagent (`coder` / `explore`, or Claude's general agent)
+     with this FIXED template, verbatim: *"Read
+     `tests-local/reviewers/vendored/defect-verifier.md` and follow it exactly.
+     Judge only the finding below. Return only the JSON verdict."* then the raw
+     pointers. Use the template as-is; do not add your own framing.
+   Either route passes ONLY the raw pointers: the target `file:line`, a neutral
+   one-line finding summary, the evidence pointer, and the target's
+   architecture-page path. Never pass your own classification or leaning; a
+   context-cold ruling is the whole point.
+2. **Parse-and-reject the verdict.** It returns a JSON object with a `verdict`
+   field. If the output is not valid JSON carrying `verdict`, re-spawn once; if it
+   fails again, log `"cold": "malformed"` and proceed on your hot verdict. A
+   malformed verdict never silently passes and never blocks.
+3. **Log one line.** Map your Step 6 outcome to the cold vocabulary (`defect` = a
+   Bug or Tooling-bug tentative; `refactor` = Refactor; `false-positive` = False
+   positive) and append ONE JSON object to
+   `tests-local/defect-verifier-shadow.jsonl`:
+   `{"target": "<file:line>", "hot": "<defect|refactor|false-positive>", "cold": "<its verdict>", "agree": <true|false>}`
+4. **Proceed on hot.** Continue to Step 7 on your own verdict. When hot and cold
+   disagree, note it in the finding's outcome line so the pilot review can find it.
+
+(The pilot's measure is not hot==cold; it is whether cold catches hot's misfiles.
+After 20 findings `tests-local/defect-verifier-shadow.jsonl` is reviewed and this
+step is removed or promoted per Item #1289.)
+
 ### Step 7: Worth-it gate (Bug and Tooling bug only)
 
 Only findings classified as **Bug** or **Tooling bug** in Step 6 reach this

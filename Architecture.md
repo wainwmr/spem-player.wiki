@@ -22,7 +22,7 @@ Agents should read the relevant architecture page before specifying or working o
 - Test - [Test](Architecture-Test) - `packages/pwa/src/test/*.test.ts`, `packages/pwa/src/test/helpers.ts`, `packages/pwa/e2e/*.spec.ts`, `packages/pwa/e2e/helpers/computed-style.ts`, `packages/scores/test/*.test.ts`, `packages/monitor/*.test.mjs` - per-file
 - Tooling - [Tooling](Architecture-Tooling) - `packages/pwa/vite.config.ts`, `packages/pwa/playwright.config.ts`, `packages/pwa/tsconfig.json`, `packages/pwa/eslint.config.js`, `packages/pwa/index.html`, `packages/pwa/worktree-ports.ts`, `packages/pwa/src/ts/escapeHtml.ts`, `package.json`, `.nvmrc` - per-file
 - Tooling - [Monitor](Architecture-Monitor) - `packages/monitor/monitor-resources.mjs`, `packages/monitor/render-burndown.mjs` - per-file
-- Tooling - [Monitor](Architecture-Monitor) - `packages/monitor/constants.mjs`, `.github/workflows/monitor-*.yml`, `.github/monitor-series.json` - group-monitor
+- Tooling - [Monitor](Architecture-Monitor) - `packages/monitor/constants.mjs`, `.github/workflows/monitor-*.yml` - group-monitor
 - UI - [UI](Architecture-UI) - `packages/pwa/index.html`, `packages/pwa/src/scss/style.scss`, `packages/pwa/src/icons/*.svg`, `packages/pwa/src/ts/pwa-update.ts`, `packages/pwa/src/ts/MusicElement.ts`, `packages/pwa/index.ts` - per-file
 
 ### Bug hunt treatment values

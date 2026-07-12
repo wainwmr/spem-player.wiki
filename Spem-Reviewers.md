@@ -35,7 +35,7 @@ only** (probe-verified 2026-07-04, three sessions: `/clear` starts a new
 conversation in the same process and does NOT rescan): a process older than
 the junction, or than a newly added definition, cannot spawn it. Restart VS
 Code (or the extension host), not just the session, first.
-Kimi-format emission is Item #245 (blocked on this item).
+Kimi-format emission is live (Item #1258): `generate_kimi_reviewers.py` writes `.kimi/agents/` and the ACP adapter loads it with `--agent-file` for headless workers.
 
 ### Upstream fingerprints (sha256, first 16 hex; vendored 2026-07-04)
 
@@ -49,6 +49,30 @@ Kimi-format emission is Item #245 (blocked on this item).
 On an upstream plugin update: hash the new upstream files, diff against
 `vendored/`, and adopt changes only through the adoption rule below. (This
 replaces the fingerprint history formerly kept on closed Item #195.)
+
+## Named registration is ergonomics; pointer-prompt is the capability floor
+
+A registered reviewer (the Claude `.claude/agents` junction, or the Kimi
+`--agent-file` emission) can be spawned by NAME. That is ergonomics, not
+capability. Any agent, panel or headless, can run a vendored persona WITHOUT the
+registration by spawning a builtin subagent (`coder` / `explore`, or Claude's
+general agent) and telling it to read the persona file and act as it (the
+pointer-prompt route, in active use per the session logs: builtin spawns carrying
+descriptions like "test spem-domain reviewer"). So an agent that lacks the named
+registration is NOT barred from any reviewer or `defect-verifier`; it uses the
+pointer-prompt form. Do not conflate "no named registration" with "cannot use the
+subagent" (the #1291 error, 2026-07-12).
+
+## `defect-verifier` — a classifier, not a detection reviewer
+
+`defect-verifier.md` lives here because `vendored/` is the one place that
+registers a definition for BOTH families (the `.claude/agents` junction and
+`generate_kimi_reviewers.py`). It is NOT a detection reviewer: it rules on Q1/Q2
+(real? broken?) for a single candidate finding, called by `method-isitabug.md`
+Steps 5-6. Its adoption gate is therefore NOT the reference-set detection trial
+below but the **shadow pilot** (Item #1289): 20 findings judged hot-and-cold,
+kept if cold catches hot's misfiles. Read-only (the generator's read-only tool
+set fits it) and refute-first. Ours, admitted 2026-07-12.
 
 ## The adoption rule (the #1060 measurement gate)
 

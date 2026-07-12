@@ -467,7 +467,7 @@ freshness to catch a Monitor that died at a process teardown and prompt a re-arm
 python scripts/op.py job check <AGENT>; python scripts/op.py job handbacks <AGENT>
 ```
 
-Work anything it surfaces, exactly as for a live wake.
+Work anything it surfaces, exactly as for a live wake -- but deliver the boot report first, so the boot visibly completes before the job's work begins. A surfaced job worked silently inside the boot turn reads, from outside, as a boot hung for twenty minutes (the 2026-07-12 YASMIN audit).
 
 This is the consumer half of the channel whose producers are `op.py job record` (rings the executor) and `op.py job returned` (rings the dispatcher); the
 architecture is `ARCH.md` § Background components -> Wake channel.

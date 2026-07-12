@@ -83,7 +83,7 @@ A severity label from a reviewer or bug hunt is an **input** to these questions,
   **malformed input the application never generates** (e.g. a hand-edited URL
   param with an out-of-range value — reachable only by a user fiddling, so not
   normal use). The one widening: for a **security** finding, "reachable" includes
-  reach by an attacker, beyond normal use. No means real but not broken:
+  reach by an attacker, beyond normal use. **Build and tooling code follows the same app-centric rule (Andrew, 2026-07-12, #786):** reachability is judged on how the tool is driven (the build runs, a step fails), not on incidental OS or environment states a developer happens to create alongside it, a held file lock, a read-only mount, a permissions quirk. A failure that manifests only under such a state is not broken, even though the developer is the tool's "user". Do not widen Q2 to judge on build-environment states. No means real but not broken:
   **refactor / smell** (the tech-debt branch). Yes means it is a **defect**.
   - **Evidence caveat (computed CSS):** for a finding that turns on a *computed* CSS property or the cascade (cursor, `display`/`opacity` visibility, specificity, `!important`, inheritance), this "detectably wrong" is established only by a **real-browser computed-style check** (Playwright `getComputedStyle`/`elementFromPoint`/`toHaveCSS`). A jsdom `style.*`-string assertion reads the inline write, not the rendered result, so a clean jsdom test is **not** evidence the behaviour is not broken (it was falsely green in #709). jsdom stays fine for logic and wiring.
 - **Q3 is it worth it?** Weigh the **fix's cost** (new abstraction,

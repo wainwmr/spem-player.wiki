@@ -58,8 +58,8 @@ Write the resolved value back into the finding record so later steps read it.
 Pass the resolved `Concerns` value to `isitabug` alongside the target, summary,
 and evidence pointer. Then:
 
-1. Apply the **sufficiently fishy** bar (`AGENTS-LOCAL.md` § When to call
-   `isitabug`). Purely stylistic, renaming, or formatting findings are
+1. Apply the **sufficiently fishy** bar (`AGENTS-LOCAL.md` § Finding
+   classification and routing). Purely stylistic, renaming, or formatting findings are
    False positives by construction — discard with a one-line note and do
    not call `isitabug`.
 

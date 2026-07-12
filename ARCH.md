@@ -1270,8 +1270,8 @@ Copilot. It is View C of the #1086 substrate (the store is the model; handback,
 recover_extract, the jobs table and this index are the views).
 
 - **Disposable cache, never backed up.** The DB is
-  `~/.cache/spem-session-index/session-index.db` -- rebuildable from the logs and
-  carrying prompt/response text, so it stays off every backup path (the store
+  `~/.cache/spem-session-index/session-index.db` -- a rebuildable cache (it
+  re-ingests from the logs), so it stays off every backup path (the store
   sidecar rule, and the deliberate inverse of the backed-up jobs DB).
 
 - **#NNN is first-class.** The FTS tokenizer adds `#` to the token set
@@ -1722,7 +1722,7 @@ The encoding split (`utf-8-sig` for `gh project`, `utf-8` for everything else) i
 
 Use this whenever the body text contains markdown, newlines, or user-generated content. Plain single-word arguments (titles, labels) can go inline.
 
-**`scripts/perseus.py`** — the single normalised gateway for GitHub reads. GraphQL project scopes (`board_items()` — project 2/wainwmr; `workbench_items()` — project 3/wainwright1000) and REST scopes (`issues()`, `prs()`, `issue()`, plus `pr_files()`/`pr_file_paths()` for one PR's touched paths, head-SHA-keyed for exact freshness), all paginated internally so no `--limit` cap can truncate a census. Output is camelCase-normalised: titles under `content.title`; `status`/`type`/`area`/`difficulty`/`embargoDate` top-level; `assignees`/`labels` coerced to `list[str]`; PR `state` lowercase with `merged` derived from `mergedAt`. Per-scope atomic file cache in `tests-local/perseus-cache-*.json` (board 15 min, workbench 4 h, REST 10 min, branches 5 min) with free rate-limit checks before fetches. `board_items(with_state=True)` enriches each item with PR and branch state, additively and opt-in (off by default, so a plain board read stays one cached GraphQL fetch and needs no git remote): `linkedPRs` (`[{number, state, merged}]`, joined from the cached `prs` scope by the `NNN` in the PR head branch), `branches` (`{origin, fork}` presence, from one cached `git ls-remote` per remote), and `content.updatedAt`. The cost is fixed at one PR fetch plus two ls-remotes regardless of item count, never per-item, and fail-soft on a rate-limit or an unreadable remote (#9).
+**`scripts/perseus.py`** — the single normalised gateway for GitHub reads. GraphQL project scopes (`board_items()` — project 2/wainwmr; `workbench_items()` — project 3/wainwright1000) and REST scopes (`issues()`, `prs()`, `issue()`, plus `pr_files()`/`pr_file_paths()` for one PR's touched paths, head-SHA-keyed for exact freshness), all paginated internally so no `--limit` cap can truncate a census. Output is camelCase-normalised: titles under `content.title`; `status`/`type`/`area`/`difficulty`/`embargoDate` top-level; `assignees`/`labels` coerced to `list[str]`; `stateReason` preserved on issues (the closed-reason string; added 2026-07-09 for apply_board_status); PR `state` lowercase with `merged` derived from `mergedAt`. Per-scope atomic file cache in `tests-local/perseus-cache-*.json` (board 15 min, workbench 4 h, REST 10 min, branches 5 min) with free rate-limit checks before fetches. `board_items(with_state=True)` enriches each item with PR and branch state, additively and opt-in (off by default, so a plain board read stays one cached GraphQL fetch and needs no git remote): `linkedPRs` (`[{number, state, merged}]`, joined from the cached `prs` scope by the `NNN` in the PR head branch), `branches` (`{origin, fork}` presence, from one cached `git ls-remote` per remote), and `content.updatedAt`. The cost is fixed at one PR fetch plus two ls-remotes regardless of item count, never per-item, and fail-soft on a rate-limit or an unreadable remote (#9).
 
 - `invalidate(scope)` — drops one scope's cache. `scopes_for_mutation(cmd)` maps a `gh project` mutation to the scope(s) it stales and `invalidate_for_mutation(cmd)` clears them; `_gh_runner.run` calls the latter after any successful `gh project` command, so a mutation self-clears its cache at the write boundary and no caller invalidates by hand (#436). A REST issue write (`gh issue close`) is outside the net and invalidates explicitly.
 - CLI: `op.py --agent <A> perseus board-items|workbench-items|issues|prs|issue|pr-files`.
@@ -1894,7 +1894,7 @@ vendored **verbatim** from the upstream plugin (system prompts byte-identical;
 only the frontmatter `name:` gains the `spem-` prefix) into
 `tests-local/reviewers/vendored/`, registered by a `.claude/agents` junction to
 that directory in each Claude-family worktree (a new worktree needs the
-junction created once; Kimi-format emission is Item #245). The upstream plugin
+junction created once; the Kimi-format emission is live via `generate_kimi_reviewers.py` + the ACP adapter, Item #1258). Named registration is ergonomics, not capability: any agent can also run a vendored persona via a builtin subagent pointed at the file (pointer-prompt), so a missing registration bars nothing (see `tests-local/reviewers/README.md`). The upstream plugin
 is unversioned (`anthropics/claude-plugins-official` reports
 `version: unknown`), so `tests-local/reviewers/README.md` carries per-file
 content fingerprints, superseding the history on closed Item #195. The same
@@ -2118,7 +2118,7 @@ investigation. Findings are classified into the six terminal buckets of
 `tests-local/what-is-a-bug.md` (Bug, Tooling Bug, Ticketable Tech Debt, RR Tech
 Debt, YeahWeKnow, False Positive); Investigation is the classification-pending
 state that resolves into one of them, not a bucket itself. A finding is classified by the two-question test in
-`AGENTS-LOCAL.md` § Bug definition (canonical): real + broken + user-facing -> Bug;
+`tests-local/what-is-a-bug.md` (canonical): real + broken + user-facing -> Bug;
 real + broken + not user-facing -> Tooling bug (both board tickets); real but not
 broken -> Tech debt / Refactor (not a defect). Tickets
 are created for bugs and tooling bugs; Workbench
@@ -2201,7 +2201,7 @@ The bug hunt method has seven submethods which run sequentially:
   YeahWeKnow, False Positive (Investigation is the classification-pending state,
   not a bucket). A finding is a **Bug** (real + broken +
   user-facing) or a **Tooling bug** (real + broken + not user-facing, Area
-  `Tooling`) per `AGENTS-LOCAL.md` § Bug definition; real but not broken is
+  `Tooling`) per `tests-local/what-is-a-bug.md`; real but not broken is
   **Refactor / tech debt**, not a defect. Bob consulted on borderline cases.
 
 - **Ticket** — creates GitHub issues for confirmed bugs (Type `bug`),

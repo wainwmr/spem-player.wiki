@@ -1298,15 +1298,6 @@ shortlist when it is current and actionable. Spem BAU stays on Mark's board.
 When the user asks "what's on the list?", they mean promoted Local items, not
 the full backlog or board tickets.
 
-### Method chaining
-
-The rule lives in Andrea (boot-read and imported): a method that instructs
-you to call another method proceeds automatically; pause only where the
-method itself specifies one. The chain points here: `work` step 16 "Call
-publish" runs `publish` immediately after the final commit; `publish`
-step 3 runs the Vera gate at once when invoked. A built-in pause looks
-like publish step 4's UI sign-off wait.
-
 ### Receiving a dispatch: the `sharpen-then-run` token
 
 When a dispatch you receive ends with the token `sharpen-then-run`, first **improve the brief**, then **execute the improved version**. It is improve-**and**-execute, never improve-only. The improve pass: tighten the commands, add any map the brief is missing (old-to-new, in or out of scope, already-done), and fence the scope; you are the fresh pair of eyes the brief's author could not be. Then run the sharpened version and hand back as the brief specifies. Rationale in `ARCH.md` § Craft the dispatch; the send-side drill is `AGENTS-LOCAL.md` § Dispatching a job.
@@ -2105,10 +2096,17 @@ the tier only when the per-unit reasoning is genuinely hard (design, adversarial
 verification, nuanced trade-offs). Pass the tier explicitly at the spawn point
 (`model="haiku"`); do not leave it to the agent's default.
 
-**The frontier judgement stays with the parent.** The subagent returns evidence
-and structured data; the parent decides (which fix, merge or not, is-it-a-bug,
-the next TDD cycle). Never delegate the call that needs the whole context to a
-subagent that holds only a slice.
+**The frontier judgement stays with the parent, but distinguish two kinds of
+call.** A call that needs the whole context (worth-it, which fix, merge or not,
+the next TDD cycle) stays with the parent: never hand it to a subagent holding
+only a slice. A **falsifiable verification** is the opposite case. Whether a
+finding is real (Q1) and broken (Q2) is judged better COLD, because a parent that
+produced or is invested in the finding has a stake that biases the ruling; so that
+one check is delegated to the `defect-verifier` cold subagent, via `isitabug` (the
+single classification path; `method-isitabug.md` Steps 5-6, Item #1289), not as a
+general licence to spawn verifiers elsewhere. The parent keeps the worth-it call
+and the execution. The rule: delegate the check that context corrupts, keep the
+judgement that context informs.
 
 **Artifact-shaped return.** The subagent returns a compact, structured result the
 parent can spot-check (counts, a flag list, one line per unit), never a wall of
