@@ -52,7 +52,7 @@ The tools the moves run on (the rules for using them are in Principles).
 
 Andrew cannot see KIMI's or ZIMI's context window, so you are the **sole** monitor of their runway — and this has gone wrong repeatedly (a Kimi found full only once a job was already failing on it). Make it a standing duty, not an afterthought.
 
-- **Calibrate to the small window.** A Kimi is ~262k and compacts at ~81% (~212k); a Claude family is 920k. A Kimi at 70% is nearly out of room, a Claude at 70% has plenty — read their numbers against the Kimi trigger, never against Claude's headroom.
+- **Calibrate to the small window.** A Kimi is ~262k and compacts at ~81% (~212k); a Claude family is 920k. Read their numbers against the Kimi trigger, never against Claude's headroom. The working stop-loss for a dispatched Kimi job is 75 percent (Andrew, 2026-07-12; raised from 65): put it in the brief, and the executor halts cleanly there and hands back what it has.
 - **Check often; never on one reading.** Glance `python scripts/lock_radar.py --bench` before dispatching to a Kimi and after each hand-back. Their per-turn figure lags real usage (a rising lower bound), so re-read before acting near a threshold — the reading traps are in § Instruments (Peer-context survey).
 - **Refresh-after-job decision.** When KIMI or ZIMI hands a job back, **refresh it then** by default; do not leave it to be found full next time. Hold the refresh only when you have a specific small follow-on for it *and* it has the runway to take it (judged against the Kimi trigger, not Claude's headroom); otherwise refresh.
 - **Mechanics, and verify it took.** Default to the **hard restart**
