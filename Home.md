@@ -141,6 +141,7 @@ Every file in the repository belongs to a group with a canonical refactor report
 - [touch-drag.spec.ts](refactor-touch-drag.spec.ts)
 - [lightmode-contrast.spec.ts](refactor-lightmode-contrast.spec.ts)
 - [playback-toggle.spec.ts](refactor-playback-toggle.spec.ts)
+- [bar-navigation.spec.ts](refactor-bar-navigation.spec.ts)
 - [setbar.test.ts](refactor-setbar.test.ts)
 - [smoke.spec.ts](refactor-smoke.spec.ts)
 - [worktree-ports.test.ts](refactor-worktree-ports.test.ts)
