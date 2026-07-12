@@ -117,7 +117,7 @@ along in the refactor report rather than becoming a standalone ticket.
   to use the code wrongly removed (a compiler-enforced invariant; a fragile
   structure made robust). Two named cases count: replacing misleading or verbose
   comments with clear ones, and pinning a currently-unverified behaviour with a
-  fast test shown to fail if that behaviour breaks. **Area-weighted:** maintainability is a weaker argument for ticketability in build or tooling code than in app/production code (Mark's steer, [#630](https://github.com/wainwmr/spem-player/issues/630)).
+  fast test shown to fail if that behaviour breaks. **Area-weighted:** maintainability is a weaker argument for ticketability in build or tooling code than in app/production code (Mark's steer, [#630](https://github.com/wainwmr/spem-player/issues/630)). **A test is weighted by what it guards, not by being a test file.** A test that pins app-facing behaviour counts as app code, so tightening a test that passes even when the behaviour it guards is broken (so it cannot fail when it should) earns a ticket. Ordinary tidying of that same test (renames, removing duplication, dead code) guards nothing and stays a refactor-report note. (Andrew's ruling, 2026-07-12, from the [#795](https://github.com/wainwmr/spem-player/issues/795) feedback-modal case.)
 
 ### The harm-floor (Q8–Q10)
 
