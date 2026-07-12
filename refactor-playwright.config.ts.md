@@ -154,6 +154,20 @@ const reporter: [BuiltinReporter][] = [["html"], ["github"]];
 
 BT-v3 (2026-06-23): RR-only. Latent (both names valid now); surfaces on a future edit to this line. Clears Q7 (a compile guard catches a typo that silently produces no report), but **area-weighted** (config/tooling, [#630](https://github.com/wainwmr/spem-player/issues/630) steer = weaker ticketability) and the literal-union fix is a hand-maintained set that drifts across Playwright upgrades. Held RR-only; surfaced for the gate. Found by the type-design reviewer.
 
+### 7. `pnpm e2e` runs against a stale `dist/`, so a source change can be silently absent from the test
+
+**Location:** `webServer.command` (line 30), with `packages/pwa/package.json`'s `"e2e": "playwright test"` and `"preview": "vite preview"`.
+
+`vite preview` serves the previously-built `dist/` and never builds. `reuseExistingServer: false` (line 39, the fix for closed Ticket [#239](https://github.com/wainwmr/spem-player/issues/239)) guarantees Playwright starts a *fresh* preview server every run, but a fresh server on a stale `dist/` misleads just as badly: the browser loads the last build, not the working tree. So running `playwright test` (or `pnpm e2e`) after editing app source reports a pass or fail for code that is not on disk.
+
+Observed live during the #794 Vera gate (2026-07-12): a deliberate mutation to `MusicControls.ts` (autofocusing `#bar-field`) was absent from the browser under test, a probe read `document.activeElement` and saw the unmutated behaviour, until an explicit `vite build` was run. The e2e negative control had silently proved nothing. This is the same *symptom* #239 was filed for ("Playwright e2e tests pass against stale build"), reached by a second path: #239 fixed server reuse, not build staleness, so its stated expected result ("tests run against the current code, **or fail if no current build exists**") is still not met.
+
+Not broken. CI builds first (`.github/workflows/pwa-e2e.yml` runs `pnpm run build` before `pnpm run e2e`), and the build is a documented precondition in both `doc/TESTING.md` (E2E Prerequisites) and `doc/CONTRIBUTING.md`. Skipping it is developer error, which Q2 excludes. A cold `defect-verifier` independently ruled `real: true, broken: false, verdict: refactor` on those grounds (2026-07-12).
+
+**Recommended fix:** a `pree2e` script (`"pree2e": "vite build"`) closes the trap at source, since npm and pnpm run `pre<script>` automatically. Cheaper alternative: fail the e2e run loudly when `dist/` is older than the newest source file. Either removes a specific way to use the tooling wrongly (Q7), but Q7 is area-weighted down in build/tooling code (Mark's steer, [#630](https://github.com/wainwmr/spem-player/issues/630)), so this rides along RR-only rather than earning its own ticket.
+
+Vera gate #794, 2026-07-12.
+
 ## 9. Investigations
 
 None identified.
