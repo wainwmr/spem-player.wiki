@@ -26,6 +26,8 @@ commits, run `consequences`.
 
 ### 3. Repository intelligence report
 
+Run Andrea's six questions against the report before sending it.
+
 - Mark's commits on `origin/main` not yet in your branch:
   `git log --oneline HEAD..origin/main`
 

@@ -284,6 +284,9 @@ If any are missing, return to the missing step. Do not write the specification u
 
 ### 8. Write the specification
 
+Before posting the finished specification, run Andrea's six questions
+against it.
+
 Use the template matched to the ticket's type and Difficulty:
 
 #### Template options

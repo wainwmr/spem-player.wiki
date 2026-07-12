@@ -63,6 +63,9 @@ explaining which Vera findings were addressed or deferred, and responding to
 any contested feedback as questions; end it with a blank line and `- <Agent>`. Re-request Mark's review. There is
 no reopen; PRs are not closed.
 
+Both modes: run Andrea's six questions against the PR body and any comment
+before posting them.
+
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method publish-merge --from-step "8a Push to origin" --to-step "8b Open or update the PR"
 ```

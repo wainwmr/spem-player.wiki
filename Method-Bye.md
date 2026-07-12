@@ -68,6 +68,7 @@ python ~/.local/bin/lock.py update <AGENT> --method bye --from-step "3 Sync wiki
 
 Read `AGENTS-LOCAL.md` and report any upcoming reminders (future `Ask on or after` dates).
 Also check for a `## Logoff` section (or similar project-specific logoff instructions) and run any tasks listed there.
+Run Andrea's six questions against the logoff report before sending it.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method bye --from-step "4 Tidy plans, specs, temp, and docs" --to-step "5 Reminders and logoff tasks"

@@ -335,6 +335,8 @@ python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "10 Session
   the environment summary (the gather, step 5) and the session-history block
   (step 10). Verify both are present before declaring boot done.
 
+- Run Andrea's six questions against the boot report before sending it.
+
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "11 Reconcile handover" --to-step "12 Report"
 ```

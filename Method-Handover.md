@@ -88,6 +88,8 @@ and pushes. This method does not commit the handover itself.
    time (e.g. `# Handover Notes — 2026-05-18 14:32`). Add "(assumed)" if you
    have not refreshed your time as above.
 
+   Run Andrea's six questions against the finished notes before saving.
+
    Working only from memory, provide the following information in as much
    detail as needed to ensure that your future context-cleared self will be
    able to regain important and necessary information:
