@@ -84,9 +84,13 @@ None identified.
 
 ## Tech Debt
 
-Items 1-6 are bundled into ticket
+Items 1-6 were bundled into ticket
 [#752](https://github.com/wainwmr/spem-player/issues/752) (one coherent editing
-pass: fixture first, then assertions).
+pass: fixture first, then assertions), closed not_planned on 2026-07-12 under
+the cold ticketability judge's ruling (Item
+[#1293](https://github.com/wainwright1000/spem-tools/issues/1293): real and
+qualifying, but not worth a standalone ticket). All six are RR-only and ride
+along with adjacent work; the #752 citations are kept for traceability.
 
 1. **Pin the Netlify POST contract.** [#752](https://github.com/wainwmr/spem-player/issues/752) All three submission tests stub fetch but never read its call arguments (lines 149-184), so the URL, method, urlencoded content-type, and body fields `form-name`/`bot-field`/`rating`/`message`/`context` (`index.ts:626-637`) are unguarded by any layer; Netlify silently drops mismatched submissions. Q7 (Maintainable): parse the body back through `URLSearchParams` in each test. Top-rated gap by pr-test-analyzer; found independently by silent-failure-hunter.
 2. **Pin the 1500 ms auto-close and modal reuse.** [#752](https://github.com/wainwmr/spem-player/issues/752) Fake timers are armed (line 136) but never advanced, so `showFeedbackResult`'s close path (`index.ts:428-435`: modal+backdrop hide, `resetFeedbackForm` for the next open) never fires in any test. Q7: `vi.advanceTimersByTime(1500)` in the success test.

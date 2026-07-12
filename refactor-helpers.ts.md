@@ -87,6 +87,14 @@ None identified.
 
 ## Tech Debt
 
+**RR-only note (2026-07-12).** Tickets
+[#777](https://github.com/wainwmr/spem-player/issues/777) (items 1, 2, 10, 11,
+12) and [#778](https://github.com/wainwmr/spem-player/issues/778) (items 5-9)
+were closed not_planned under the cold ticketability judge's ruling (Item
+[#1293](https://github.com/wainwright1000/spem-tools/issues/1293): real and
+qualifying, but not worth a standalone ticket). All ten items are RR-only; the
+ticket citations are kept for traceability.
+
 1. Module-level mutable expectations are race-prone AND force dead assertions
    (lines 5-7, 94-96) [#777](https://github.com/wainwmr/spem-player/issues/777).
    Every `waitForEvent` call mutates `expectedBar/Choir/Part`; the caller's
