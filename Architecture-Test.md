@@ -37,7 +37,7 @@ Unit tests cover:
 E2E tests cover (nine specs in `packages/pwa/e2e/`):
 
 - Smoke tests (`smoke.spec.ts`) — page loads, basic interaction.
-- Bar navigation (`bar-navigation.spec.ts`) — keyboard and click navigation.
+- Bar navigation (`bar-navigation.spec.ts`) — ArrowRight boundary wrap (last bar to bar 0). The symmetric ArrowLeft wrap and click navigation are not yet covered; hardening is tracked in [#794](https://github.com/wainwmr/spem-player/issues/794).
 - Playback toggle (`playback-toggle.spec.ts`) — Space/Enter toggle via the page
   handler, native button activation (#634), button circularity (#398).
 - Computed-style assertions (`computed-style.spec.ts`) — real-browser cascade
