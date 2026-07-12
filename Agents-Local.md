@@ -1105,71 +1105,30 @@ ticket's "size", they mean this field. Look up the Difficulty when
 asked about a ticket's size, and update it when the user gives a new
 size assessment.
 
-### Bug definition
+### Finding classification and routing
 
-The canonical classifier is `tests-local/what-is-a-bug.md` (six buckets,
-Q1 to Q10); the ratified criteria live in `doc/CONTRIBUTING.md § Principles`.
-Local-only routing rules are in § Finding classification below.
+The classifier is `tests-local/what-is-a-bug.md` (boot-read: six buckets,
+Q1 to Q10); the ratified criteria are `doc/CONTRIBUTING.md` § Principles;
+the in-line triage method is `tests-local/method-isitabug.md`. Call
+`isitabug` on any finding that is sufficiently fishy: true, and it would
+change a decision to merge, to reuse code, or to trust a documented
+invariant. Purely stylistic or renaming findings are false positives by
+construction: handle them upstream and do not triage them.
 
-### When to call `isitabug`
+The local-only routing, which lives here and nowhere else:
 
-A finding is **sufficiently fishy** when, if true, it would change a developer's
-decision about whether to merge the current diff, whether to reuse a function or
-pattern, or whether to trust a documented invariant.
-
-Purely stylistic, renaming, or formatting findings are **not** sufficiently
-fishy. They are False positives by construction — handle them upstream (fix or
-suppress) and do not call `isitabug`.
-
-Borderline cases go through `isitabug`. The cost of one extra triage call is
-small; the cost of a missed defect is not.
-
-### Finding classification — six buckets, not "items"
-
-Findings from bug-hunt, vera-gate, work, and scrutinise are **classified** into
-the six buckets of `tests-local/what-is-a-bug.md`. Classification (what a
-finding is) is separate from disposition (its lifecycle); the bucket determines
-where the record lives.
-
-- **Bug** → board ticket, Type `bug`.
-- **Tooling bug** → board ticket, Type `tooling bug`, Area `Tooling`.
-- **Tech Debt** → refactor report by default; a board `tech debt` ticket only
-  when it qualifies under a #484 category. Same category, two homes.
-
-- **YeahWeKnow** → the rr's `Known / Yeah-We-Know` section: a known defect we
-  ship (real, broken, not worth fixing, clears the harm-floor). Visibility is
-  that it is listed in the rr.
-
-- **False positive** → discarded or noted in the rr.
-
-**Investigation is not a bucket** — it is the classification-pending state for a
-finding you cannot yet place. It is tracked as a Workbench Spem item
-(`--type Spem --subtype investigate`), lives in the rr's Investigations section, and
-is resolved by `method-investigate.md` into one of the six buckets.
-
-Workbench Spem items exist for that one purpose. A Workbench Spem item with
-subtype `fix` for a confirmed repository source-code finding is a mismatch: the
-finding is either Tech Debt (rr-only) or a Bug or Tooling bug (board ticket on
-`wainwmr/spem-player`). Filing it as a Spem fix creates a tracking placeholder
-that can never be actioned directly — the actual fix needs a board ticket.
-
-**Local process gaps** (broken method files, stale local scripts, agent-
-infrastructure failures) are NOT tooling bugs. They are handled by `fixnow`
-or Workbench Local items, never the board.
-
-Repository code-quality findings with no current user-facing impact are
-rr-only Tech Debt by default (canonical: *What is a Bug* + the rules above).
-
-See `tests-local/method-isitabug.md` for the in-line triage method that routes
-findings by classification.
-
-### Canonical home
-
-Every repo-tracked finding must have an architecture page (intent) and a
-refactor report (reality). If either is missing on first contact, the agent
-creates both before recording the finding. The creation trigger lives in
-`tests-local/method-isitabug.md` step 1; the architecture page procedure
-lives in `tests-local/method-sub-update-architecture.md`.
+- Workbench Spem items exist for one purpose: investigations
+  (classification-pending findings, `--type Spem --subtype investigate`).
+  A confirmed source-code finding is never filed as a Spem `fix` item: it
+  is rr-only Tech Debt or a board ticket.
+- Local process gaps (broken method files, stale local scripts, agent
+  infrastructure) are NOT tooling bugs: route them via `fixnow` or a
+  Workbench Local item, never the board.
+- Repository code-quality findings with no current user-facing impact
+  default to rr-only Tech Debt.
+- Every repo-tracked finding needs an architecture page (intent) and a
+  refactor report (reality); if either is missing on first contact, create
+  both (`method-isitabug.md` step 1; `method-sub-update-architecture.md`).
 
 ### Fix small things now rather than filing them
 
@@ -1250,29 +1209,15 @@ The agent performs status transitions at the following points:
 
 #### Wait-state label model
 
-The board carries three orthogonal label families (full model and allowed-state
-table in `tests-local/spec-wait-states.md`; `scripts/ws.py` computes and audits
-them):
-
-- **Spine** — exactly one `.WSx` (`.WS0`/`.WS1`/`.WS2`/`.WS3`/`.WS4`/`.WS9`), a
-  *computed* projection of ground truth (column / branch / open PR / close-reason).
-  The terminal spine (`.WS4` on a `COMPLETED` close, else `.WS9`) is now painted at
-  close time by the `reset-spine-on-close` GitHub Action (#674), so a terminal close
-  no longer drifts until an `ws audit --fix-computed` catches it; non-terminal
-  transitions stay agent-painted and audit-corrected.
-
-- **Trust** — two *decided* enums: Vera (`vera...`/`vera skip`/`vera done`) and UI
-  (`UI...`/`UI done`/`UI skip`), both set at `specify`.
-
-- **Flags** — `ready`, `parked`, `rework!`, the `expensive` and `high` scheduling
-  flags, plus the holds (`stop!`, `question`, `needs-triage`, `conflict`).
-
-The load-bearing rule: the spine and the computed flags are observe-only -- methods
-read ground truth (the branch, the open PR, the lock) and correct the spine in
-passing, never branching on it. **Trust is load-bearing**: it has no other durable
-signal, so `publish` obeys the trust labels (gate on `vera...`, pause for sign-off
-on `UI...`) and never re-decides. `ws set` and `ws audit --fix-computed` paint only
-the spine, never trust.
+Three orthogonal label families: the spine (exactly one computed `.WSx`),
+trust (the decided Vera and UI enums, set at `specify`), and flags. The
+full model, allowed-state table, and audit live in
+`tests-local/spec-wait-states.md` and `scripts/ws.py`. The load-bearing
+rule: the spine and the computed flags are observe-only (methods read
+ground truth and correct them in passing, never branch on them); trust is
+load-bearing (`publish` gates on `vera...`, pauses for sign-off on
+`UI...`, and never re-decides). `ws set` and `ws audit --fix-computed`
+paint only the spine, never trust.
 
 `needs-triage` is set automatically by the `.github` issue forms on an
 externally-filed ticket (the speculative external-feedback path, no such users
@@ -1355,12 +1300,12 @@ the full backlog or board tickets.
 
 ### Method chaining
 
-When a method explicitly instructs the agent to call another method, the agent proceeds automatically without stating intent, waiting for confirmation, or offering alternatives. Method files are procedural instructions, not suggestions. Examples:
-
-- `work` step 16 "Call publish" means: run `publish` immediately after the final commit, do not stop and ask.
-- `publish` step 3 Vera assessment means: if Vera is invoked, run the Vera gate immediately, do not stop and ask.
-
-The only pauses are those built into the methods themselves (for example, publish step 4 UI sign-off waiting for the user to reply "sign off").
+The rule lives in Andrea (boot-read and imported): a method that instructs
+you to call another method proceeds automatically; pause only where the
+method itself specifies one. The chain points here: `work` step 16 "Call
+publish" runs `publish` immediately after the final commit; `publish`
+step 3 runs the Vera gate at once when invoked. A built-in pause looks
+like publish step 4's UI sign-off wait.
 
 ### Receiving a dispatch: the `sharpen-then-run` token
 
@@ -1427,36 +1372,11 @@ Lock-free; no workspace lock (`ARCH.md` § Jobs table (View B), D5). The jobs ta
 
 ### Evaluating Mark's Feedback
 
-Mark's review comments and `CHANGES_REQUESTED` decisions are hypotheses to
-evaluate, not commands to obey. Before implementing feedback:
-
-1. Evaluate it against project conventions, TDD principles, and the existing
-   codebase.
-
-2. If you think Mark is wrong, say so. Frame disagreement as a question
-   designed to uncover the unshared assumption. Example form: "If that is so,
-   then how do we guard against...?" or "In that case, why can we not...?"
-
-3. Do not implement feedback you believe is incorrect just to avoid friction.
-
-**Establish the premise's facts before you push, defer, or ask.** Name the
-factual premise under Mark's objection and establish it with evidence (read the
-code, compute, measure on the deploy preview). The decision follows from the
-facts, not from the authority of his framing; overreacting to perceived
-authority in either direction, capitulating or resisting, is the same failure.
-Measure the quantitative shape: a 1px impossibility, a 5%-of-taps risk, and a
-pervasive ~100% infeasibility are three different decisions. Language tells: a
-weak "I'd rather X" invites pushback when we hold information he lacks; a strong
-"...unless there's a good reason why not" explicitly invites that reason.
-
-**Mark's tickets are his to dispose of.** Assignment is the owner signal:
-"Mark's" means assigned to Mark, "ours" means assigned to us, and an unassigned
-ticket takes no possessive (name it neutrally, by number). Never close or
-otherwise dispose of a ticket assigned to Mark; post an evidence-backed
-recommendation and leave it open. Reversing a wrong close means reopen, restore
-the Status column, and un-archive (close to Done auto-archives off the board).
-When Mark is actively grabbing tickets, self-assign before starting so the
-assignee field stays honest.
+Moved to `tests-local/method-redo-pr.md` (where the feedback is worked).
+The spine: his comments are hypotheses to evaluate, not commands; establish
+the premise's facts before you push back, defer, or ask; his tickets are
+his to dispose of. Read the full section there before acting on review
+feedback.
 
 ### Close the Loop
 

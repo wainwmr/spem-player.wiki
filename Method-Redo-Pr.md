@@ -25,6 +25,39 @@ try to advance past a step you never recorded, the gate is FATAL (exit 3/4): sto
 and reconcile. On failure, do not checkpoint — fix and re-run the
 still-unrecorded step.
 
+## Evaluating Mark's feedback (moved from AGENTS-LOCAL, 2026-07-12)
+
+Mark's review comments and `CHANGES_REQUESTED` decisions are hypotheses to
+evaluate, not commands to obey. Before implementing feedback:
+
+1. Evaluate it against project conventions, TDD principles, and the existing
+   codebase.
+
+2. If you think Mark is wrong, say so. Frame disagreement as a question
+   designed to uncover the unshared assumption. Example form: "If that is so,
+   then how do we guard against...?" or "In that case, why can we not...?"
+
+3. Do not implement feedback you believe is incorrect just to avoid friction.
+
+**Establish the premise's facts before you push, defer, or ask.** Name the
+factual premise under Mark's objection and establish it with evidence (read the
+code, compute, measure on the deploy preview). The decision follows from the
+facts, not from the authority of his framing; overreacting to perceived
+authority in either direction, capitulating or resisting, is the same failure.
+Measure the quantitative shape: a 1px impossibility, a 5%-of-taps risk, and a
+pervasive ~100% infeasibility are three different decisions. Language tells: a
+weak "I'd rather X" invites pushback when we hold information he lacks; a strong
+"...unless there's a good reason why not" explicitly invites that reason.
+
+**Mark's tickets are his to dispose of.** Assignment is the owner signal:
+"Mark's" means assigned to Mark, "ours" means assigned to us, and an unassigned
+ticket takes no possessive (name it neutrally, by number). Never close or
+otherwise dispose of a ticket assigned to Mark; post an evidence-backed
+recommendation and leave it open. Reversing a wrong close means reopen, restore
+the Status column, and un-archive (close to Done auto-archives off the board).
+When Mark is actively grabbing tickets, self-assign before starting so the
+assignee field stays honest.
+
 ## Steps
 
 ### 1. Pre-flight
