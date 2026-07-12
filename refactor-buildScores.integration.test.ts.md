@@ -88,6 +88,14 @@ design.
 
 ## Tech Debt
 
+**2026-07-12:** ticket [#783](https://github.com/wainwmr/spem-player/issues/783)
+bundled items 1-4 and 6-13 into a standalone hardening ticket. The cold
+ticketability judge ruled qualifying-but-ride-along (real and qualifying, not
+worth a standalone ticket); closed not_planned per Andrew's ruling, 2026-07-12.
+The findings stay RR-only as listed below; item 5 was always RR-only
+(unmeasured). The closed ticket carries the per-item acceptance criteria and
+mutation-verification sketches for whoever rides along.
+
 1. Dead NODE_PATH plumbing in `envWithFakeLilypond` (lines 101-108)
    [#783](https://github.com/wainwmr/spem-player/issues/783). Node ESM ignores
    NODE_PATH; both build scripts are pure ESM, and the workspace xmldom copy

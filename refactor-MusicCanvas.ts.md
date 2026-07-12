@@ -334,7 +334,7 @@ the rest are RR-only ride-alongs. Each carries lens / #484 qualifier / evidence 
 
 One confirmed Q5 finding from the reference-set run of the Performance reviewer candidate (Item [#1060](https://github.com/wainwright1000/spem-tools/issues/1060) step 4; lens `tests-local/reviewers/performance.md`); verified against source and filed as [#754](https://github.com/wainwmr/spem-player/issues/754) (tech debt, Area Canvas).
 
-1. **Redundant full-scene `draw()` on every touchmove (Q5 — filed).**
+1. **Redundant full-scene `draw()` on every touchmove (Q5, RR-only).**
     `#touchMoved` (779-788) fires `music-canvas-touchmove` then calls `this.draw()`, but by
     design commits no position change (the 781-785 comment; per-touchmove commits removed in
     #317/#326, `#touchStarted` is the commit point, and index.ts has no touchmove listener), so
@@ -343,8 +343,11 @@ One confirmed Q5 finding from the reference-set run of the Performance reviewer 
     4000x1000 clear, `#drawVoiceParts` over all 40 rows, a radial gradient per hotspot) at
     touch-sample rate (60-120 Hz) on the mobile-only drag path, and doubles the render rate
     during playback — the class the `setBar` guard (183-190, #554) exists to avoid. Fix: delete
-    the call. **Filed:** [#754](https://github.com/wainwmr/spem-player/issues/754).
-    (performance reviewer, verified by VERA.)
+    the call, and add a unit test asserting `draw()` is not called on `touchmove`
+    (touchstart/touchend behaviour unchanged). **Filed:** [#754](https://github.com/wainwmr/spem-player/issues/754).
+    **Closed not_planned 2026-07-12:** the cold ticketability judge ruled
+    qualifying-but-ride-along (real and qualifying, not worth a standalone ticket); the finding
+    stays RR-only Tech Debt. (performance reviewer, verified by VERA.)
 
 ### 2026-07-08 four-cell measurement run (VERA cell, 4 spawned reviewers)
 
