@@ -1135,6 +1135,15 @@ The local-only routing, which lives here and nowhere else:
   infrastructure) are NOT tooling bugs: route them via `fixnow` or a
   Workbench Local item, never the board.
 
+- **Features are approved, not classified.** The classifier and `isitabug` cover
+  defects and tech debt (findings about *existing code*); a new capability has no
+  bucket and `isitabug` cannot emit one. A feature is filed with an explicit
+  `--type feature`, is born unapproved, and cannot be worked or published until
+  Andrew sets the `approved` label (he agrees it with Mark first). A hunt never files
+  a feature: a capability idea grounded in existing code is a design finding and takes
+  the tech-debt branch as today; one with no anchor in existing code goes to Andrew.
+  See `tests-local/spec-feature-handling.md`.
+
 - Repository code-quality findings with no current user-facing impact
   default to rr-only Tech Debt.
 

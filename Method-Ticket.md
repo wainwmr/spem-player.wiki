@@ -26,6 +26,7 @@ to decide the current step.
 - If the user says "ticket that", "ticket this", or similar without a title, infer the title from the most recent context (Bob recommendation, bug report, discussion topic, or code anomaly). State the inferred title explicitly.
 - If the user provides a body, accept it. If not, note that the body will be written during specification.
 - Do **not** attempt to infer Type, Area, or Difficulty unless the user explicitly states them. Creation has insufficient context for reliable judgement.
+- **Exception, and it is load-bearing: a feature MUST be filed with an explicit `--type feature`.** Every downstream feature guard (`specify`, `work`) keys on Type, and `specify` is what would otherwise *set* Type from its own classification verdict. So a feature filed untyped gets classified before any guard can engage, which is the exact landmine those guards exist to remove. If you believe a ticket is a feature and Type was not given, **ask**. Do not infer it, and do not file it untyped. A `--type feature` ticket is **born unapproved** and cannot be worked until Andrew sets `approved`. See `tests-local/spec-feature-handling.md` (D0).
 - Sign the ticket body (`- <AgentName>` after a blank line) per
   `AGENTS-LOCAL.md` § Signing AI-generated content: a filed ticket is
   ambiguous-authorship territory, since it posts under Andrew's PAT.

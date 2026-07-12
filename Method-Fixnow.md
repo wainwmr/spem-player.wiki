@@ -79,6 +79,10 @@ If no existing tracker captures the finding, classify on the spot:
   derailing: a handful of files, a modest edit, no substantial new tests,
   root cause understood. Kind does not gate it (a small feature qualifies as
   readily as a repair) and a small, settled design call is fine → outcome (1).
+  **A fixnow-scale feature stays inside fixnow's own smallness test.** The board
+  approval gate covers *board-scale* features, which need a ticket and Andrew's
+  `approved` label before they can be worked; a fixnow feature has no ticket, so it
+  can carry no such label, and the two rules do not conflict. See `tests-local/spec-feature-handling.md` (D13).
 
 - **Update-doc** — the finding is that a method file, `ARCH.md`,
   `AGENTS-LOCAL.md`, or wiki page is stale, incomplete, or contradictory

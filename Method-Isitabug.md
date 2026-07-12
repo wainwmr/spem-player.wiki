@@ -134,6 +134,14 @@ If no existing tracker captures the finding, classify on the spot per
 **Bug / Tooling bug / Refactor / False positive / Defer**, which resolve into
 the six terminal buckets.
 
+**Features are never classified here, and this method cannot emit one.** It routes
+findings about *existing code*; a new capability has no bucket, and the filing call
+below is `--type <bug|tooling bug>` by design. Never force a capability idea down the
+tech-debt branch to make it fit. The boundary: a capability idea **grounded in existing
+code** is a design finding and travels the tech-debt branch exactly as today; one with
+**no anchor in existing code** is not a finding at all, so tell Andrew, who files the
+feature himself if he wants it. See `tests-local/spec-feature-handling.md` (D8).
+
 **Guard trace for input-validation and invariant findings.** If the finding is
 about a missing input check, an assumed invariant, or a value that looks unsafe
 in isolation, trace the value to its consumer before choosing a working outcome. A finding

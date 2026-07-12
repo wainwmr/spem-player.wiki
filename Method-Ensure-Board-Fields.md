@@ -26,7 +26,11 @@ field is separate metadata; this step sets and verifies the actual field.
    - **Type**
      - `bug` — user-facing defect, broken now: crash, incorrect behaviour, performance problem
      - `tooling bug` — defect in repo-tracked build scripts, test harness, CI, or dev tooling, broken now; not user-facing
-     - `feature` — new capability, user-facing enhancement
+     - `feature` — new capability, user-facing enhancement. **Set this only for a
+       ticket filed through the approval flow** (`ticket --type feature`, then Andrew's
+       `approved` label). Re-Typing an existing ticket to `feature` switches off the
+       six-bucket gate that would otherwise recommend closing it when stale, so it can
+       never be worked *and* never be recommended-closed. See `tests-local/spec-feature-handling.md` (D0, D12).
      - `tech debt` — structural or maintenance improvement; works but suboptimal. Not a bug, not a tooling bug
 
    - **Area**

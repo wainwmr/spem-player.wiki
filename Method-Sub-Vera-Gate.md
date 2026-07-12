@@ -176,8 +176,15 @@ passes the cycle took, and whether a final re-run was skipped (and why).]
 > [Vera's finding, verbatim or close-paraphrased, quoted]
 
 **Bob's triage:** [verdict in one sentence — real defect / defensive nit /
-pre-existing / false positive / post-merge doc-staleness, plus fix here /
-not fix here (bucket: RR-TD / ticket / YeahWeKnow / False positive)]
+pre-existing / false positive / post-merge doc-staleness / **existence objection on an
+approved feature**, plus fix here / not fix here (bucket: RR-TD / ticket / YeahWeKnow /
+False positive)]
+
+**Existence objections on an approved feature are out of gate scope.** Approval settled
+the *existence* question, so a design finding on an approved feature's diff is scoped to
+the **implementation**. A reviewer arguing the capability should not exist at all is not
+raising a Q1-Q10 candidate and must not be routed through `isitabug`, which would push it
+down the tech-debt branch. Post it as a **ticket comment to Andrew** and carry on. See `tests-local/spec-feature-handling.md` (D9).
 
 **Resolution:** [final state — addressed (commit hash) / bucket outcome with
 pointer (RR item, ticket #NNN, WB post-merge doc item, or FP note)]
@@ -457,6 +464,17 @@ python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "4
 ### 5b. Green
 
 Write the minimal fix and run the full test suite for regressions.
+
+**An e2e negative control proves nothing until you rebuild.** Playwright's
+`webServer` runs `npm run preview`, and `vite preview` serves the previously-built
+`dist/` without building it, so a mutation you make to app source is simply absent
+from the browser under test and the run reports on the OLD bundle. Any negative
+control that mutates `packages/pwa/src/**` or `packages/pwa/index.ts` must run
+`pnpm --filter @spem/pwa build` first, and again after reverting the mutation. A
+spec-only change needs no rebuild (Playwright compiles spec files itself). This bit
+the #794 gate on 2026-07-12: a mutation appeared to leave the suite green, which
+read as a proven defect and was in fact a stale bundle. See
+`wiki/refactor-playwright.config.ts.md` Tech Debt 7.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "5a Red" --to-step "5b Green"

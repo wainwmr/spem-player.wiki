@@ -5,6 +5,14 @@ bugs. The name is just the question it answers most often. A **candidate** is
 anything surfaced by a bug hunt, Vera gate, `work`, `redo-pr`, or `scrutinise`,
 and the page answers: **what is this finding, and where does it live?**
 
+**Features are out of scope. They are approved, not classified.** This page
+classifies **defects and tech debt**: findings about code that already exists. A new
+capability is not such a finding and has no bucket here. Running one through these
+questions is a category error: a feature is not broken (Q2), so it is pushed down the
+tech-debt branch, where it cannot clear the #484 bar by construction, and terminates as
+a refactor-report note. A feature is gated instead by the `approved` label, which only
+Andrew sets, after he and Mark agree the capability is wanted. See `tests-local/spec-feature-handling.md`.
+
 It is **classification only**. *What a finding is* is decided by written rules
 with no process. *Where it is in its lifecycle* (open, closed, investigation) is
 **disposition**, a separate orthogonal layer, deferred (see below).

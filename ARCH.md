@@ -2120,7 +2120,8 @@ investigation. Findings are classified into the six terminal buckets of
 `tests-local/what-is-a-bug.md` (Bug, Tooling Bug, Ticketable Tech Debt, RR Tech
 Debt, YeahWeKnow, False Positive); Investigation is the classification-pending
 state that resolves into one of them, not a bucket itself. A finding is classified by the two-question test in
-`tests-local/what-is-a-bug.md` (canonical): real + broken + user-facing -> Bug;
+`tests-local/what-is-a-bug.md` (canonical; **defects and tech debt only, features are
+approved rather than classified, see `tests-local/spec-feature-handling.md`**): real + broken + user-facing -> Bug;
 real + broken + not user-facing -> Tooling bug (both board tickets); real but not
 broken -> Tech debt / Refactor (not a defect). Tickets
 are created for bugs and tooling bugs; Workbench
