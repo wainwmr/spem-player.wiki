@@ -74,6 +74,15 @@ below but the **shadow pilot** (Item #1289): 20 findings judged hot-and-cold,
 kept if cold catches hot's misfiles. Read-only (the generator's read-only tool
 set fits it) and refute-first. Ours, admitted 2026-07-12.
 
+`defect-weigher` (DV2) and `smell-weigher` (DV3) are its two cold-weighing siblings
+(Item #1293): the worth-it decider (Q3 + the Q8-Q10 harm-floor + the Q4 route) and
+the ticketability decider (the #484 Q5-Q7, area-weighted), run by `isitabug`
+Step 6a after `defect-verifier` on its fork (`defect` -> DV2, `refactor` -> DV3).
+Same governance: adopted via the shadow pilot, not the reference-set detection
+trial; both families register them by their living in `vendored/`. Model tiers are
+pinned in each file's frontmatter (`defect-weigher` `sonnet`, `smell-weigher`
+`haiku`).
+
 ## The adoption rule (the #1060 measurement gate)
 
 **No change to a vendored prompt, and no new reviewer, is adopted without a

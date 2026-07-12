@@ -201,9 +201,44 @@ you proceed on your own (hot) verdict.
 4. **Proceed on hot.** Continue to Step 7 on your own verdict. When hot and cold
    disagree, note it in the finding's outcome line so the pilot review can find it.
 
+**Then the matching weigher (Item #1293, same shadow discipline).** After the DV1
+line is logged, run the ONE weigher DV1's cold fork selects, on the same raw
+pointers, and log a per-branch line. Still shadow-only: the cold weigh does **not**
+override your Step 6/7 disposition during the pilot.
+
+1. **Pick the weigher by DV1's cold verdict** (never both):
+   - `defect` -> **`defect-weigher`** (DV2): the broken branch -- the harm-floor
+     (Q8-Q10) floor-first, then the Q3 cost-vs-harm weigh and the Q4 Bug/Tooling-Bug
+     route.
+   - `refactor` -> **`smell-weigher`** (DV3): the not-broken branch -- the #484
+     Q5-Q7 ticketability.
+   - `false-positive` or `uncertain` -> run neither (nothing to weigh; `uncertain`
+     already routes to Defer/Investigation).
+   Run the weigher on **every** such finding during the pilot; do not pre-scope
+   "obvious" ones -- that is exactly where the parent's stake bites.
+2. **Spawn cold, raw pointers only, model pinned.** Same two routes as DV1 (named
+   where registered, else the fixed pointer-prompt template: *"Read
+   `tests-local/reviewers/vendored/<defect-weigher|smell-weigher>.md` and follow it
+   exactly. Judge only the finding below. Return only the JSON verdict."* then the
+   raw pointers). Pass ONLY raw pointers -- the target `file:line`, a neutral finding
+   summary, the evidence pointer, the arch-page path, and the finding's **Area** --
+   never a value or a leaning; the weigher re-derives every value itself. **Pin the
+   model** (unpinned, the spawn inherits your tier and cost triples): `defect-weigher`
+   the stronger tier (`sonnet`), `smell-weigher` the cheap tier (`haiku`).
+3. **Parse-and-reject.** The weigher returns JSON with a `verdict` field. Not valid
+   JSON carrying `verdict` -> re-spawn once; still bad -> log `"cold": "malformed"`
+   and proceed. Never a silent pass, never a block.
+4. **Log one per-branch line** to `tests-local/defect-verifier-shadow.jsonl`. The
+   branch label must separate them (a Q3 disagreement is fixed by sharpening a
+   preference, a Q5-Q7 disagreement by sharpening policy text):
+   - DV2: `{"target": "<file:line>", "branch": "weigh", "hot": "<fix|accept|none>", "cold": "<fix|accept|insufficient-evidence>", "agree": <true|false>, "floor": "<none|data-loss|security|crash>"}` -- `hot` is your Step 7 verdict (Fix-it->`fix`, Accept-it->`accept`), or `none` if your hot classification never reached Step 7. Record the floor status on every DV2 line, even when a floor short-circuits the weigh.
+   - DV3: `{"target": "<file:line>", "branch": "smell", "hot": "<ticketable|rr-only>", "cold": "<ticketable|qualifying-but-ride-along|rr-only|insufficient-evidence>", "agree": <true|false>}` -- `hot` is `rr-only` (the default refactor disposition) unless you filed or bundled a ticket for it (`ticketable`).
+   A weigher `insufficient-evidence` or `escalate` is a pilot signal, not an
+   instruction to re-route during the pilot; proceed on your hot disposition.
+
 (The pilot's measure is not hot==cold; it is whether cold catches hot's misfiles.
 After 20 findings `tests-local/defect-verifier-shadow.jsonl` is reviewed and this
-step is removed or promoted per Item #1289.)
+step, with its weigher extension, is removed or promoted per Items #1289 / #1293.)
 
 ### Step 7: Worth-it gate (Bug and Tooling bug only)
 
