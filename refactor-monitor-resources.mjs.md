@@ -1,5 +1,5 @@
 - **Generated:** 2026-06-24 00:38 UTC
-- **Updated:** 2026-07-04 (cross-refs from the test-file hunt, see refactor-monitor-resources.test.mjs: new Defect 1 `dispatchAlert` coupling [#748](https://github.com/wainwmr/spem-player/issues/748); TD 9/11/12 promoted into ticket [#747](https://github.com/wainwmr/spem-player/issues/747); stale untouched-paths list refreshed, remaining orchestration gaps [#750](https://github.com/wainwmr/spem-player/issues/750); `seedBackfillSeries` removal [#749](https://github.com/wainwmr/spem-player/issues/749))
+- **Updated:** 2026-07-04 (cross-refs from the test-file hunt, see refactor-monitor-resources.test.mjs: new Defect 1 `dispatchAlert` coupling [#748](https://github.com/wainwmr/spem-player/issues/748); TD 9/11/12 promoted into ticket [#747](https://github.com/wainwmr/spem-player/issues/747); stale untouched-paths list refreshed, remaining orchestration gaps [#750](https://github.com/wainwmr/spem-player/issues/750); `seedBackfillSeries` removal [#749](https://github.com/wainwmr/spem-player/issues/749)). 2026-07-12 refile: [#747](https://github.com/wainwmr/spem-player/issues/747) and [#750](https://github.com/wainwmr/spem-player/issues/750) closed not-planned (qualifying-but-ride-along, per the cold ticketability judge of Item #1293); TD 9/11/12 reverted to RR-only and the #750 orchestration gaps recorded as TD 15
 - **Commit:** d405cd2
 - **Scope:** packages/monitor/monitor-resources.mjs, packages/monitor/constants.mjs
 - **Target file hash:** a4124d56f7f876d4b702db1fce6b47fe733dea0a314c190ba170c299a95c9950
@@ -8,12 +8,12 @@
 ## Summary
 
 - Defects: 1 (user-facing: 0, internal: 1)
-- Tech Debt: 14
+- Tech Debt: 15
 - Investigations: 0
 - False Positives: 2
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Tech debt filed: 3
+- Tech debt filed: 3 ([#747](https://github.com/wainwmr/spem-player/issues/747) and [#750](https://github.com/wainwmr/spem-player/issues/750) since closed not-planned and reverted to RR-only, 2026-07-12)
 - Audited: 2026-06-24 (Tech debt filed corrected 2026-07-04: TD 9/11/12 promoted into [#747](https://github.com/wainwmr/spem-player/issues/747))
 - BT-v2 reclassified: 2026-06-22
 - BT-v3 (2026-06-24): re-hunted post-#702 (merge-time `refresh()` + `selectCommand()`). #702 VERIFIED SOUND by the silent-failure + code-simplifier reviewers and an independent trace: `overallStatus` is never null (total function), the write ordering admits no partial write (proven by tests), `mergedPRs = 0` is harmless (`scripts/throttle_gate.py` reads only `summary.overallStatus` plus a date-freshness fail-safe, never `mergedPRs`), and the `refresh()`/`main()` divergence is the right shape (not extractable — divergent error policy). Coverage 93.59% line (`refresh`/`selectCommand` tested). Item 2 partly resolved (`seedBackfillSeries` JSDoc now correct). +4 new RR-TD (items 3-6).
@@ -50,8 +50,9 @@ Remaining gaps (refreshed 2026-07-04; the network helpers and `main()` gained
 mocked tests in #658, so the old untouched-paths list was stale):
 
 - `main()`'s everyday send path, three of four failure-alert branches, PR-count
-  persistence, critical-issue attribution, and request construction — filed as
-  [#750](https://github.com/wainwmr/spem-player/issues/750).
+  persistence, critical-issue attribution, and request construction; was filed as
+  [#750](https://github.com/wainwmr/spem-player/issues/750), closed not-planned 2026-07-12 (qualifying-but-ride-along) and
+  recorded as TD 15.
 - `seedBackfillSeries` — untested and dead; removal filed as
   [#749](https://github.com/wainwmr/spem-player/issues/749), do not test.
 
@@ -111,16 +112,16 @@ These findings were surfaced during the Vera gate on [#724](https://github.com/w
 - **TD 8.** **`formatCriticalIssue` neither-stop fallthrough** (RR-TD, Maintainable).
   - `status === "stop" ? "Netlify" : "GitHub"` attributes to GitHub when neither is stop. Safe at the only call site (guarded by `overallStatus === "stop"`); defensive nit on the exported function.
 
-- **TD 9.** **Boundary inputs to the curve** (RR-TD, Maintainable). *(Promoted into ticket [#747](https://github.com/wainwmr/spem-player/issues/747), 2026-07-04, bundled with the silent-good input cases.)*
+- **TD 9.** **Boundary inputs to the curve** (RR-TD, Maintainable). *(Promoted into ticket [#747](https://github.com/wainwmr/spem-player/issues/747), 2026-07-04, bundled with the silent-good input cases; the ticket was closed not-planned 2026-07-12 as qualifying-but-ride-along, so the finding stands RR-only.)*
   - A NaN `t` (unguarded period) yields `good`; `t <= 0` (now before period start, clock skew) yields a false `throttle`. Latent — `validatePeriod` guards live paths. Consider a guard in `computeUsageStatus` or `curveRemaining`.
 
 - **TD 10.** **Stringly-typed status union** (RR-TD, Maintainable).
   - `"good"|"watch"|"throttle"|"stop"` is repeated at ~10 sites with no `MonitorStatus` typedef and no type-checker on the package. A rename must be hand-edited everywhere.
 
-- **TD 11.** **Unknown-status fallbacks degrade to least-severe** (RR-TD, Maintainable). *(The `overallStatusName` half promoted into ticket [#747](https://github.com/wainwmr/spem-player/issues/747), 2026-07-04; `statusColor` stays rr-only.)*
+- **TD 11.** **Unknown-status fallbacks degrade to least-severe** (RR-TD, Maintainable). *(The `overallStatusName` half promoted into ticket [#747](https://github.com/wainwmr/spem-player/issues/747), 2026-07-04, closed not-planned 2026-07-12 as qualifying-but-ride-along; the whole item stands RR-only.)*
   - `overallStatusName` -> good on NaN; `statusColor` -> green on unknown. Wrong direction for an alerter.
 
-- **TD 12.** **`UsageRecord.current` typed `{number}` but effectively `number|null`** (RR-TD, Maintainable). *(Promoted into ticket [#747](https://github.com/wainwmr/spem-player/issues/747), 2026-07-04.)*
+- **TD 12.** **`UsageRecord.current` typed `{number}` but effectively `number|null`** (RR-TD, Maintainable). *(Promoted into ticket [#747](https://github.com/wainwmr/spem-player/issues/747), 2026-07-04; closed not-planned 2026-07-12 as qualifying-but-ride-along, the finding stands RR-only.)*
   - `buildBackfillSeries` constructs `current: null`; `buildSummary` special-cases it.
 
 - **TD 13.** **`COLORS.diagonal` identifier is stale** (RR-TD, Simplify).
@@ -128,6 +129,9 @@ These findings were surfaced during the Vera gate on [#724](https://github.com/w
 
 - **TD 14.** **Chart `t` vs status `t` convention differ** (RR-TD, Maintainable).
   - `render-burndown.mjs` samples the reference curve at `i/SAMPLES` (day 0 -> t=0) while the status uses `daysSince/period` (day 0 -> t=1/period). They converge at period end but differ by up to one day mid-period. Cosmetic on a status image; align if exactness is wanted.
+
+- **TD 15.** **Pin `main()` orchestration: send path, alerts, request construction** (RR-TD, Maintainable).
+  - The pure-function layer is well pinned but `main()`'s orchestration is executed-but-unasserted, so realistic regressions merge green. The everyday path is untested (`main` is exercised only at skip and at stop: widening the `overallStatus === "stop"` issue gate (mjs:974) to watch/throttle would open an issue on every daily run and pass the suite); PR-count persistence is never asserted (losing the `todayEntry` update (mjs:933-946) silently empties the burndown PR histogram); critical-issue attribution is unasserted in the integration path (an arg swap in `formatCriticalIssue(netlifyStatus, githubStatus)` (mjs:975) mis-attributes the service and passes); three of four alert branches are uncovered (879-886, 917-924, 966-972) plus the PR-count catch (945-946); request construction is never asserted (Authorization headers, the Netlify `account_slug` threading, the GitHub `merged:>=YYYY-MM-DD` query (the documented #491 regression surface), and the `created=>=` filter); and the fixtures drift from reality (GitHub's list-runs payload carries no `run_duration_ms`, verified live 2026-07-04, so production always takes the `updated_at - run_started_at` fallback while most fixtures exercise the dead primary branch). Fix: mocked-`fetch` integration tests driving `main()` on the everyday path and each alert branch, asserting the series file, the issue-body attribution, and the outgoing request URLs and headers. Was ticket [#750](https://github.com/wainwmr/spem-player/issues/750); closed not-planned 2026-07-12 (qualifying-but-ride-along, the cold ticketability judge of Item #1293), the finding preserved here RR-only.
 
 ## 9. Investigations
 

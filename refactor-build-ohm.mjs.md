@@ -1,7 +1,7 @@
 # Refactor report — build-ohm.mjs
 
 - **Generated:** 2026-07-04 17:14 UTC
-- **Updated:** 2026-07-04 17:14 UTC
+- **Updated:** 2026-07-12 ([#755](https://github.com/wainwmr/spem-player/issues/755) closed not-planned as qualifying-but-ride-along; the bundled findings TD 1-3 stand RR-only)
 - **Commit:** 7f314e3
 - **Scope:** `packages/pwa/build/build-ohm.mjs`
 - **Target file hash:** 5db2590ad16a9c74dae1d0a5fde31b823f12d5fbc6a18bb719db043fd62a40d9
@@ -15,7 +15,7 @@
 - False Positives: 2
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Tech debt filed: 1
+- Tech debt filed: 1 (since closed not-planned and reverted to RR-only, 2026-07-12)
 - Audited: 2026-07-04
 
 ## File-level summary
@@ -33,7 +33,7 @@ Small (46 lines), deliberate, Windows-aware: explicit node: imports for lint cle
 
 ## Test coverage
 
-81.25% statements, 62.5% branch, 100% functions via `ohm-build-normalise.test.ts` (scoped v8 run, 2026-07-04). Uncovered lines 38-44 are the whole main-module block: guard condition, grammar path resolution, `ensureLf` on the real grammar, rewrite log. Must-fix gap; ticketed ([#755](https://github.com/wainwmr/spem-player/issues/755)).
+81.25% statements, 62.5% branch, 100% functions via `ohm-build-normalise.test.ts` (scoped v8 run, 2026-07-04). Uncovered lines 38-44 are the whole main-module block: guard condition, grammar path resolution, `ensureLf` on the real grammar, rewrite log. Was ticketed ([#755](https://github.com/wainwmr/spem-player/issues/755)); the ticket was closed not-planned 2026-07-12 (qualifying-but-ride-along) and the gap stands as RR-only TD 1.
 
 ## Call frequency
 
@@ -49,9 +49,9 @@ None identified. Nothing is broken on currently-reachable paths: worktree invoca
 
 ## Tech Debt
 
-1. **Main block untested** (lines 37-45). No test executes the script as main; the guard condition, the grammar path literal, and the rewrite log are pinned by nothing (a path typo or guard regression passes the whole suite; the `ohm-eol.test.ts` bundle backstop fires only post-commit in the offending worktree and never in LF CI). All four hunt reviewers flagged it independently. Fix: subprocess test against a temp tree (CRLF fixture normalised + #648 log asserted; LF fixture quiet). Bundled into [#755](https://github.com/wainwmr/spem-player/issues/755).
-2. **Main-module check silently no-ops under junctioned paths** (line 37). Node realpaths the ESM entry URL but not `argv[1]`, so any junction/symlink/subst component in the invocation path makes `import.meta.url === pathToFileURL(argv[1]).href` false: the script exits 0 without normalising or logging, and `generateBundles` proceeds on a CRLF grammar. Probe-reproduced 2026-07-04 (direct run normalises + logs; identical tree via `mklink /J` skips silently). Latent today (real-directory invocations), but this environment is junction-heavy. Preferred fix deletes the class: split the pure helpers into `build/eol.mjs` and make `build-ohm.mjs` an unconditional entry. Bundled into [#755](https://github.com/wainwmr/spem-player/issues/755).
-3. **Declaration hides the mutation contract** (`build-ohm.d.mts:4-5`). The hand-written declaration exposes bare signatures, so a TS consumer sees `ensureLf: (path: string) => boolean` — reads as a pure predicate when it is a mutating command; the real contract lives only in the .mjs JSDoc, which resolution never shows (import resolves to the .d.mts, traceResolution-verified). Fix: copy the two JSDoc blocks into the declaration. Bundled into [#755](https://github.com/wainwmr/spem-player/issues/755).
+1. **Main block untested** (lines 37-45). No test executes the script as main; the guard condition, the grammar path literal, and the rewrite log are pinned by nothing (a path typo or guard regression passes the whole suite; the `ohm-eol.test.ts` bundle backstop fires only post-commit in the offending worktree and never in LF CI). All four hunt reviewers flagged it independently. Fix: subprocess test against a temp tree (CRLF fixture normalised + #648 log asserted; LF fixture quiet). Bundled into [#755](https://github.com/wainwmr/spem-player/issues/755); the ticket was closed not-planned 2026-07-12 (qualifying-but-ride-along), so the finding stands RR-only.
+2. **Main-module check silently no-ops under junctioned paths** (line 37). Node realpaths the ESM entry URL but not `argv[1]`, so any junction/symlink/subst component in the invocation path makes `import.meta.url === pathToFileURL(argv[1]).href` false: the script exits 0 without normalising or logging, and `generateBundles` proceeds on a CRLF grammar. Probe-reproduced 2026-07-04 (direct run normalises + logs; identical tree via `mklink /J` skips silently). Latent today (real-directory invocations), but this environment is junction-heavy. Preferred fix deletes the class: split the pure helpers into `build/eol.mjs` and make `build-ohm.mjs` an unconditional entry. Bundled into [#755](https://github.com/wainwmr/spem-player/issues/755); the ticket was closed not-planned 2026-07-12 (qualifying-but-ride-along), so the finding stands RR-only.
+3. **Declaration hides the mutation contract** (`build-ohm.d.mts:4-5`). The hand-written declaration exposes bare signatures, so a TS consumer sees `ensureLf: (path: string) => boolean` — reads as a pure predicate when it is a mutating command; the real contract lives only in the .mjs JSDoc, which resolution never shows (import resolves to the .d.mts, traceResolution-verified). Fix: copy the two JSDoc blocks into the declaration. Bundled into [#755](https://github.com/wainwmr/spem-player/issues/755); the ticket was closed not-planned 2026-07-12 (qualifying-but-ride-along), so the finding stands RR-only.
 4. **Hand-maintained declaration is unverified against the implementation** (`build-ohm.d.mts`). tsc never checks a declaration against its .js body and the .mjs is type-checked by nothing; only pure type-shape drift could slip, since the behavioural tests pin the runtime contract. Accepted as-is: two stable one-line functions do not justify checkJs or generated-declaration machinery. RR-only.
 
 ## Investigations
