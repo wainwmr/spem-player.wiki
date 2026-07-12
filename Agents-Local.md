@@ -2410,436 +2410,72 @@ directory, so a finding there routes through `ticket` → `work` and never the
 
 ## Commands
 
-These are natural-language instructions you give to the agent. Detailed
-procedures live in `tests-local/method-*.md` and are referenced below.
-
-```text
-ticket <title> [--type bug|tooling bug|feature|tech debt] [--area <area>] [--body <text>|--body-file <path>] [--parent <epic-NNN>] [--concerns <c1,c2,...>]
-```
-
-Create a new ticket on the board. See `tests-local/method-ticket.md`
-and § State Mutation Rules (the only permitted creation path).
-
-```text
-specify <issue-number-or-title>
-specify all
-```
-
-Assess and specify a ticket. See `tests-local/method-specify.md`.
-
-```text
-assigned
-```
-
-List all board items assigned to you that are not Done.
-
-```text
-mark
-```
-
-Report Mark's recent activity in detail. See `tests-local/method-mark.md`.
-
-```text
-work <issue-number>
-```
-
-Start work on a ticket. See `tests-local/method-work.md`.
-
-```text
-metawork <item-number>
-```
-
-Implement a Workbench Local item in shared local tooling (inverse lock
-model). See `tests-local/method-metawork.md`.
-
-```text
-pinch <Item #NNN>
-```
-
-Before-the-fact coordination handshake for self-selected list items. See
-`tests-local/method-pinch.md`.
-
-```text
-update
-```
-
-After-the-fact done-report to SAURON for off-allocation work. See
-`tests-local/method-update.md`.
-
-```text
-issue-label <NNN> [--repo OWNER/NAME] [--add LABEL ...] [--remove LABEL ...] [--remove-if-present LABEL ...]
-```
-
-Canonical label edit for board tickets and Workbench items. Replaces raw
-`gh issue edit --add-label/--remove-label`. Validates labels, uses explicit
-UTF-8 encoding, and clears the matching Perseus cache. Default repo is
-`wainwmr/spem-player`; pass `wainwright1000/spem-tools` for Workbench items.
-
-```text
-block <dependent> --by <blocker> [--repo OWNER/NAME]
-unblock <dependent> --by <blocker> [--repo OWNER/NAME]
-```
-
-Set or clear GitHub's native blocked-by dependency: `block 757 --by 762` records
-that #757 is blocked by #762; `unblock 757 --by 762` clears it. The write side of
-the publish blocked-by gate's read (`perseus open-blockers`, #633 / #1217),
-replacing the hand-rolled `gh api .../dependencies/blocked_by` call. A REST
-mutation, so hold the workspace lock. Default repo `wainwmr/spem-player`; pass
-`wainwright1000/spem-tools` for Workbench items.
-
-```text
-pause work
-```
-
-Suspend an active work session (WIP commit, detach, release). See
-`tests-local/method-pause-work.md`.
-
-```text
-resume <NNN>
-```
-
-Return to the feature branch for ticket NNN and report the next method.
-See `tests-local/method-resume.md`.
-
-```text
-workspace status
-```
-
-Report the current workspace lock. Shows which agent holds it, on which branch,
-and since when. Exits 0 if free, 1 if held.
-
-```text
-claim workspace [--method <m>] [--step <s>]
-```
-
-Queue for the workspace lock. Synchronous; returns when the lock is
-free and this agent is at the head of the FIFO queue. For the full command syntax, the unified-claim semantics
-(auto-release on same-agent re-claim, retry-on-exit-5), the wait
-protocol, and the recovery rule after `err=True`, see
-[§ Workspace coordination](#workspace-coordination).
-
-```text
-update lock --step "<n Title>" [--method <m>]
-```
-
-Update the held lock's `step` field (an in-place rewrite; it does not
-yield). Call this at the end of each completed step in long methods so
-peers see your live position and the T18 gate stays intact. See
-[§ Workspace coordination](#workspace-coordination) for the per-method
-requirements.
-
-```text
-release workspace
-```
-
-Release the workspace lock. Idempotent — safe to call when not the
-holder. See [§ Workspace coordination](#workspace-coordination) for
-the records written on release.
-
-```text
-publish <branch-name>
-```
-
-Carry a committed feature branch to a PR or a park. See
-`tests-local/method-publish.md` (routes to `-merge` / `-park`).
-
-```text
-publish-queue [--dry-run]
-```
-
-Plan and run a publish sweep across parked branches. See
-`tests-local/method-publish-queue.md`.
-
-```text
-report
-```
-
-See `tests-local/method-report.md`.
-
-```text
-changelog-check
-```
-
-Run platform changelog checks at project-startup. See
-`tests-local/method-changelog-check.md`.
-
-```text
-rebase-parked
-```
-
-Rebase parked feature branches onto `origin/main`. See
-`tests-local/method-rebase-parked.md`.
-
-```text
-rebase-pr [<pr-number>]
-```
-
-Rebase open PR branches when Mark is not active. See
-`tests-local/method-rebase-pr.md`.
-
-```text
-ticket-status
-```
-
-Print ticket status summary. See `tests-local/method-ticket-status.md`.
-
-```text
-bug-hunt <target>
-```
-
-Systematic logic-error hunt. Treatment (per-file or group) comes from the list
-entry's `treatment` field, falling back to `wiki/Architecture.md`. See
-`tests-local/method-bug-hunt.md`.
-
-Architecture doc updates are the default, not the exception. If you are
-unsure whether a finding is architecture-worthy, update the page.
-
-```text
-investigate [<item-number>]
-```
-
-Resolve a Workbench Spem `investigate` item (a finding deferred as
-classification-pending, filed by `isitabug` from bug-hunt classify or any other
-caller). Gather read-only evidence, run it through `isitabug` to a terminal
-bucket of `tests-local/what-is-a-bug.md` (or record it Inconclusive, naming the
-missing evidence), and record the resolution in the refactor report and the
-closed Workbench item. See
-`tests-local/method-investigate.md`.
-
-```text
-scrutinise <target>
-scrutinise next
-```
-
-Audit a method file or helper script and its ecosystem. See
-`tests-local/method-scrutinise.md`.
-
-```text
-audit <agent> <ticket | item | named-run>
-```
-
-Review how an agent performed on a run. See `tests-local/method-audit.md`.
-
-```text
-audit-refactor-reports
-```
-
-Refresh refactor-report summaries and stats. See
-`tests-local/method-audit-refactor-reports.md`.
-
-```text
-delint <file>
-```
-
-Run lint and fix pipeline for the file type. See `~/.local/bin/method-delint.md`.
-
-```text
-walkthrough <method-name> [args...]
-```
-
-Run a named method step by step with pauses. See
-`~/.local/bin/method-walkthrough.md`.
-
-```text
-plan-session
-```
-
-Given the user's stated intentions for the session, curate and fit-sort **the
-list**, surface urgent items they did not mention, and give a context-budget
-call on what fits. The process side of the backlog (the fit-function, goal 7).
-
-**Triggers** — any of these fires `plan-session`; the user never names the
-method: "what's next", "what's the list", "show me the list", "what's on the
-list", "put these in order", "re-order the list", "re-plan", "what should I do
-now".
-
-**Always render via the two-section `TodoWrite` format** defined in
-`method-plan-session.md` § 7 (`ALLOCATE-NOW` then `NEEDS YOU`; each line
-`Item #NNN (code): title`) — the same shape for every trigger, never improvised,
-never a markdown wall.
-Never restate the backlog as a markdown wall. See
-`tests-local/method-plan-session.md`.
-
-```text
-coordinate
-```
-
-Orchestrate the agent ecosystem without taking tickets yourself. See
-`tests-local/method-coordinate.md`.
-
-```text
-stack
-stack push "<label>" [--ref X]
-stack pop
-stack show
-```
-
-The per-agent work-stack breadcrumb (push/pop/show). See
-`tests-local/method-stack.md`.
-
-```text
-recover
-```
-
-Recover from agent failure or context compaction. See `tests-local/method-recover.md`.
-
-**Reminder:** `recover_extract.py --list-sessions` shows recent sessions with
-full paths, start/end times, and durations. Use it to identify which session
-file to audit without guessing from opaque filenames.
-`recover_extract.py --current-session` prints only the full path of the most
-recent session — useful for passing directly to `--session` or copying without
-fishing through a list. `--list-sessions` spans the whole agent family by
-default; an explicit `--agent X` scopes it to X (#341). After a reboot the
-work-based modes (`--current-session` / `--tail` / `--responses`) skip the fresh
-boot stub to the last work session and say so on stderr; pass `--live` to read
-the newest session (boot stub included) instead. For "what is agent X doing, and what did they
-conclude?" queries use `recover_extract.py --tail N --agent <identity>`
-(it interleaves their responses with tool calls); identity names such as `kimi`, `zimi`, `claude`, `vera`, `tele`, `sauron`, or `copilot` are resolved to their session format via the capability matrix's `actual-agent` field. Keyword search
-misses the session tail on large files because matches are returned in file
-order rather than recency order.
-
-```text
-redo-pr <pr-number>
-```
-
-Reopen and rework a rejected PR. See `tests-local/method-redo-pr.md`.
-
-```text
-cancel-pr <pr-number-or-ticket>
-```
-
-Take work out of Review by cancelling its open PR. See
-`tests-local/method-cancel-pr.md`.
-
-```text
-handover
-bye
-```
-
-End-of-session wrap-up. See `~/.local/bin/method-handover.md` and
-`tests-local/method-bye.md`.
-
-```text
-review-session-errors
-```
-
-Analyse this session's errors and route process gaps. Run after `bye`. See
-`tests-local/method-review-session-errors.md`.
-
-```text
-branch-tidy [--dry-run] [--include-origin]
-```
-
-Tidy stale branches by cross-referencing PRs (acts on clearly-safe ones by
-default). See `tests-local/method-branch-tidy.md`.
-
-```text
-bt-reclassify [<target>]
-bt-reclassify underfiled
-```
-
-Re-bucket a refactor report's findings under BT-v2. See
-`tests-local/method-bt-reclassify.md`.
-
-```text
-item
-item show <number>
-item add <topic> [--type Spem|Local] [--subtype investigate|doc|pr]
-                 [--source <method>] [--body <text>|--body-file <path>]
-                 [--buildable | --blocked | --blocked-by <ref> | --undecided]
-                 [--ticket <ref>]
-item close <number> [--reason completed|not_planned]
-item reopen <number>
-```
-
-Manage local Workbench items — Spem (code anomalies, parked PRs, post-merge docs) and Local (tooling, process, ideas). `doc` and `pr` subtypes default to `blocked` when no readiness flag is given. See `tests-local/method-item.md`.
-
-```text
-list
-```
-
-Show the shortlist — promoted meta items. Equivalent to
-`workbench list --label listed`. Render via the **two-section `TodoWrite` format** defined in `plan-session`
-§ 7 — `ALLOCATE-NOW` (buildable) then `NEEDS YOU` (undecided), each line
-`Item #NNN (code): title`. That format is **mandatory for every list render** —
-this command and every plan-session trigger ("show me the list", "what's next",
-...); never improvise a different shape or a markdown wall. Generate it with `op.py list-render --listed` and pass the output to `TodoWrite` (#1132); do not reconstruct the shape by hand.
-
-```text
-promote <issue-number>
-relegate <issue-number>
-```
-
-Add or remove the `listed` label on a Workbench item. The curation verb for
-"this is now on my plate" / "this is off my plate".
-
-```text
-summarise activity [--hours N]
-```
-
-Summarise recent Kimi session activity. Runs `session_activity.py` to extract
-structured events from wire.jsonl files within the lookback window (default 72
-hours), then synthesises a human-readable summary grouped by theme.
-
-The agent keeps the generated `temp/session_activity.json` in context so
-follow-up queries (for example, "categorise by area", "what tickets were
-worked on?", "show me the doc changes") can be answered without re-running
-the script.
-
-```text
-create-copilot
-```
-
-Rewrite `~/.github/copilot-instructions.md` from the user skill. See
-`~/.local/bin/method-create-copilot.md`.
-
-```text
-revise-user-skill
-```
-
-Slim the user skill section by section with Bob and Clive. See
-`~/.local/bin/method-revise-user-skill.md`.
-
-```text
-test-new-script
-```
-
-Consult before writing the first pytest for any new script. See
-`tests-local/method-test-new-script.md`.
-
-```text
-clone-vera
-```
-
-Re-create the Vera extension (a renamed clone of Claude Code) from the current
-Claude version, so Vera runs as a second native Claude panel pointed at
-`spem-vera`. See `~/.local/bin/method-clone-vera.md`.
-
-```text
-clone-kimi <name> [--display <Display>]
-```
-
-Re-create a Kimi-family panel clone (Jackie, Yasmin, or a new one) from the
-current Kimi version, so `<name>` runs as a native Kimi panel pointed at
-`spem-<name>`. Identity-parameterised: the clone engine
-(`clone_kimi_extension.py --target/--display`) and registration
-(`register_clone.py`) take the identity as arguments, so a new kimi-family agent
-needs no per-identity script. KIMI and ZIMI are not panels — they run headless
-as ACP workers under `kimi_wake_launcher.py`, so neither has a clone
-(`clone-zimi` is retired, Item #1181). See `~/.local/bin/method-clone-kimi.md`.
-
-Both `clone-vera` and the `clone-kimi` clones are normally refreshed
-**automatically** by the Spem launcher (`spem-launch.ps1`), which re-clones and
-re-registers a clone only when its source extension has updated past it. Run a
-clone command by hand only to force a re-clone or to recover from a failed
-launcher run.
-
-```text
-killfix <kimi|zimi>
-```
-
-Force-respawn a jammed Kimi/Zimi CLI agent (an unstick, not a clean stop).
-See `~/.local/bin/killfix.py` under § Scripts.
+Natural-language commands. Each entry points at its procedure; the method
+file is the source of truth, and detailed flags live with the method or
+script. Match the activity, not the wording (§ Method Routing below).
+
+Board and tickets:
+
+- `ticket <title> [--type ...] [--area ...] [--body ...|--body-file ...] [--parent <epic-NNN>] [--concerns ...]`: create a board ticket, the only permitted path (§ State Mutation Rules). `tests-local/method-ticket.md`.
+- `specify <NNN-or-title>` / `specify all`: assess and specify. `tests-local/method-specify.md`.
+- `assigned`: list board items assigned to you that are not Done.
+- `mark`: report Mark's recent activity. `tests-local/method-mark.md`.
+- `ticket-status`: ticket status summary. `tests-local/method-ticket-status.md`.
+- `issue-label <NNN> [--repo OWNER/NAME] [--add|--remove|--remove-if-present LABEL ...]`: the canonical label edit; validates labels, uses UTF-8, clears the matching Perseus cache. Default repo `wainwmr/spem-player`.
+- `block <dependent> --by <blocker> [--repo]` / `unblock <dependent> --by <blocker>`: set or clear GitHub's native blocked-by, read by the publish gate (`perseus open-blockers`). A REST mutation: hold the workspace lock. Default repo `wainwmr/spem-player`.
+
+Work and publishing:
+
+- `work <NNN>`: start ticket work. `tests-local/method-work.md`.
+- `metawork <item-NNN>`: implement a Workbench Local item in shared tooling. `tests-local/method-metawork.md`.
+- `pinch <Item #NNN>`: coordination handshake for a self-selected item. `tests-local/method-pinch.md`.
+- `update`: after-the-fact done-report to SAURON. `tests-local/method-update.md`.
+- `pause work`: suspend a work session. `tests-local/method-pause-work.md`.
+- `resume <NNN>`: return to a ticket's branch. `tests-local/method-resume.md`.
+- `publish <branch>`: carry a branch to a PR or a park. `tests-local/method-publish.md`.
+- `publish-queue [--dry-run]`: publish sweep across parked branches. `tests-local/method-publish-queue.md`.
+- `redo-pr <NNN>`: rework a rejected PR. `tests-local/method-redo-pr.md`.
+- `cancel-pr <NNN-or-ticket>`: take a PR out of Review. `tests-local/method-cancel-pr.md`.
+- `rebase-parked` / `rebase-pr [<NNN>]`: rebase parked or open-PR branches. `tests-local/method-rebase-parked.md`, `tests-local/method-rebase-pr.md`.
+- `report`: fetch and report repository state; read-only. `tests-local/method-report.md`.
+- `changelog-check`: platform changelog checks at project-startup. `tests-local/method-changelog-check.md`.
+
+Workspace:
+
+- `workspace status` / `claim workspace [--method] [--step]` / `update lock --step "<n Title>"` / `release workspace`: the lock verbs. Syntax, unified-claim semantics, the wait protocol, and the recovery rule after an unclear claim are all § Workspace coordination.
+
+Hunts, audits, findings:
+
+- `bug-hunt <target>` / `bug-hunt next`: systematic logic-error hunt; treatment from the list entry or `wiki/Architecture.md`. `tests-local/method-bug-hunt.md`.
+- `investigate [<item>]`: resolve a Workbench investigate item to a terminal bucket of `tests-local/what-is-a-bug.md`. `tests-local/method-investigate.md`.
+- `scrutinise <target>` / `scrutinise next`: audit a method or script and its ecosystem. `tests-local/method-scrutinise.md`.
+- `audit <agent> <ticket|item|named-run>`: review an agent's run. `tests-local/method-audit.md`.
+- `audit-refactor-reports`: refresh refactor-report summaries and stats. `tests-local/method-audit-refactor-reports.md`.
+- `bt-reclassify [<target>|underfiled]`: re-bucket a report's findings under BT-v2. `tests-local/method-bt-reclassify.md`.
+
+Local items and the list:
+
+- `item` / `item add|show|close|reopen ...`: manage Workbench items (Spem and Local); `doc`/`pr` subtypes default to `blocked`. `tests-local/method-item.md`.
+- `list`: show the shortlist. ALWAYS the two-section TodoWrite render, generated with `op.py list-render --listed`, never hand-built (`tests-local/method-plan-session.md` § 7).
+- `promote <NNN>` / `relegate <NNN>`: add or remove the `listed` label.
+- `plan-session`: curate and fit-sort the list; render as for `list`. Fires on "what's next", "what's the list", "show me the list", "what's on the list", "put these in order", "re-order the list", "re-plan", "what should I do now"; the user never names the method. `tests-local/method-plan-session.md`.
+- `coordinate`: orchestrate the agent ecosystem without taking tickets. `tests-local/method-coordinate.md`.
+
+Sessions and recovery:
+
+- `stack` / `stack push "<label>" [--ref X]` / `stack pop` / `stack show`: the per-agent work-stack breadcrumb. `tests-local/method-stack.md`.
+- `recover`: recover from failure or compaction; `recover_extract.py --help` covers the session-read flags. `tests-local/method-recover.md`.
+- `handover` / `bye`: mid-session checkpoint / logoff. `~/.local/bin/method-handover.md`, `tests-local/method-bye.md`.
+- `review-session-errors`: analyse this session's errors and route the gaps; run after `bye`. `tests-local/method-review-session-errors.md`.
+- `summarise activity [--hours N]`: structured Kimi-session summary via `session_activity.py`; keep the generated JSON in context for follow-up queries.
+- `branch-tidy [--dry-run] [--include-origin]`: tidy stale branches against PRs. `tests-local/method-branch-tidy.md`.
+- `delint <file>` / `walkthrough <method> [args...]`: `~/.local/bin/method-delint.md`, `~/.local/bin/method-walkthrough.md`.
+
+Agent estate:
+
+- `create-copilot` / `revise-user-skill`: `~/.local/bin/method-create-copilot.md`, `~/.local/bin/method-revise-user-skill.md`.
+- `clone-vera` / `clone-kimi <name> [--display <D>]`: re-create a panel clone. The launcher refreshes clones automatically; run by hand only to force a re-clone or recover a failed launch. `~/.local/bin/method-clone-vera.md`, `~/.local/bin/method-clone-kimi.md`.
+- `killfix <kimi|zimi>`: force-respawn a jammed CLI agent (an unstick, not a clean stop; § Scripts, `killfix.py`).
 
 ## Method Routing
 

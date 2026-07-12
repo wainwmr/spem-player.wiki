@@ -177,7 +177,7 @@ Go through the sections in the order they appear below. For each section, apply 
 ### Communication
 
 **Source:** `andrea/SKILL.md`: the writing and interaction rules (moved there from `user/SKILL.md`, 2026-07-11).
-**Heuristic:** Copy verbatim, including the six questions.
+**Heuristic:** Copy Andrea's trigger, charter, six questions, writing rules and interaction rules verbatim. Leave out her Pointers and Maintenance sections; they instruct her maintainers, not Copilot.
 
 ### Working Practices
 
@@ -208,8 +208,8 @@ Include or exclude the Bob/Clive consultation protocol depending on whether Copi
 
 ### GitHub CLI JSON Schemas
 
-**Source:** `user/SKILL.md`
-**Heuristic:** Copy verbatim.
+**Source:** `AGENTS-LOCAL.md` (the GitHub CLI, JSON Schema Notes, and pagination-guard sections; this content left `user/SKILL.md` before 2026-07-12).
+**Heuristic:** Compact into one bullet list, keeping each rule's wording.
 
 ### Shell commands
 
@@ -219,7 +219,7 @@ Include or exclude the Bob/Clive consultation protocol depending on whether Copi
 ### Session Recovery
 
 **Source:** `user/SKILL.md`
-**Heuristic:** Copy verbatim. Despite being Kimi-specific, these files are readable by Copilot and useful for recovery.
+**Heuristic:** Copy verbatim, and keep the Claude and Copilot session-store paths beside the Kimi one; Copilot recovers from its own transcripts. Despite being Kimi-specific, these files are readable by Copilot and useful for recovery.
 
 After the verbatim Session Recovery content, append the following Copilot-specific compaction-detection block verbatim. The block lives only in `copilot-instructions.md` (not in any source skill or AGENTS-LOCAL.md), and must be re-added on every regeneration:
 
@@ -237,7 +237,7 @@ At the start of every user turn, before using any other tool, run python ~/.loca
 ### Windows Encoding
 
 **Source:** `user/SKILL.md`
-**Heuristic:** Copy verbatim.
+**Heuristic:** Copy verbatim, then keep the two Copilot-only bullets (the subprocess encoding mapping and the utf-8-sig gloss) ahead of the source text; they predate the user skill's slimmer section and remain true (kept 2026-07-12).
 
 ### Skills and Personas
 

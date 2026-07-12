@@ -6,6 +6,10 @@ Single entry point for systematic logic-error hunts. Replaces
 Delegates to numbered step methods. The treatment (per-file or group-\*)
 is determined in step 1 by reading `wiki/Architecture.md`.
 
+Architecture doc updates are the default, not the exception. If you are
+unsure whether a finding is architecture-worthy, update the page. (Moved
+here from the AGENTS-LOCAL Commands entry, 2026-07-12.)
+
 ## Invocation
 
 ```text
