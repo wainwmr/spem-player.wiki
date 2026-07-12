@@ -168,6 +168,20 @@ Not broken. CI builds first (`.github/workflows/pwa-e2e.yml` runs `pnpm run buil
 
 Vera gate #794, 2026-07-12.
 
+### 8. A flaky test still exits 0, so an intermittently-broken app can produce a green CI run
+
+**Location:** Line 9, `retries: process.env.CI ? 1 : 0`.
+
+Playwright's `failOnFlakyTests` defaults to `false`. With `retries: 1` on CI, a test that fails and then passes on retry is reported **flaky** and the run still exits 0. So a genuinely intermittent app defect (a race, a slow-load timing bug) is downgraded to a yellow note and the nightly goes green. The retry is meant to absorb infrastructure noise; it currently also absorbs the app.
+
+This is suite-wide and pre-existing. It bites hardest on exactly the kind of assertion the test-hardening cluster is adding: the #794 gate found a poll budget that would have flaked on WebKit and Firefox under load, and `retries: 1` would have hidden it in CI while it failed locally.
+
+Not broken (the flake is reported, just not fatal), and flipping it is a judgement call for the maintainer rather than an obvious fix: `failOnFlakyTests: true` would redden the nightly on unrelated infrastructure flakes too, and the suite has no flake budget today. Surfaced here rather than ticketed for that reason.
+
+**Recommended fix:** `failOnFlakyTests: true` in `playwright.config.ts`, paired with a decision on what to do about genuinely noisy infrastructure. Maintainer's call.
+
+Vera gate #794 (silent-failure-hunter), 2026-07-12.
+
 ## 9. Investigations
 
 None identified.
