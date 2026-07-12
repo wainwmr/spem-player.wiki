@@ -71,7 +71,7 @@ Before running `fix_markdown.py`, scan the file for:
 
 ## Python
 
-1. Run `black <file>` or `ruff format <file>`.
+1. Only for a NEW file (or one you authored wholly this session): run `black <file>` or `ruff format <file>`. For a small edit to a pre-existing file, SKIP this step: the formatter reflows the whole file, burying a two-line fix in unrelated churn (KIMI job #28, 2026-07-12).
 2. Run `ruff check --fix <file>`.
 3. Run `get_all_diagnostics`.
 

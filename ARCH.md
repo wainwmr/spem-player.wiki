@@ -766,7 +766,7 @@ silently for agents whose session log is not discoverable.
 
 - Claude Code: `~/.claude/projects/<project-slug>/<session-uuid>.jsonl` with
   per-turn `message.usage.{input_tokens, output_tokens, cache_read_input_tokens,
-  cache_creation_input_tokens}`. Default window: per running model — 1,000,000 for Fable 5, else the empirically-tuned 920,000 default (selected by `_claude_window_for_model` from the model the session log records each assistant turn).
+  cache_creation_input_tokens}`. Default window: the session's REAL auto-compact window, resolved per session by `drivers/base.resolve_claude_window` (#1155): env `CLAUDE_CODE_AUTO_COMPACT_WINDOW`, then the session cwd's settings env block, then the model-default table with family floors (1,000,000 for Fable 5 and Opus 4.8; an unknown fable/opus id never falls below its family floor; 200,000 otherwise). The denominator and its source are printed on the face.
 
 - Kimi Code CLI: `~/.kimi/sessions/<hash>/<uuid>/context.jsonl` with
   per-turn `{"role": "_usage", "token_count": N}`. Default window: the full
@@ -2655,9 +2655,9 @@ warns against. Two are load-bearing, so a new environment must replicate them:
   the full 1M auto-compact window, overriding a sticky server-side experiment
   that otherwise pins a session to ~500k (it hit TELE around 30 Jun 2026). It
   is the top-priority window source, so it wins; set it wherever the ~500k cap
-  appears. (context.py reports against the empirical ~920k fold point, not the
-  1M window ceiling; a fold fires at roughly 93% of the window, so ~920-930k is
-  the practical limit either way.)
+  appears. (context.py reports against the session's real auto-compact
+  window, resolved env, then settings, then model default, naming the
+  denominator and its source on the face; #1155.)
 
 The gotcha: **`env` blocks REPLACE across scopes, they do not merge** (unlike
 `permissions`). A per-worktree block shadows the global one entirely; only

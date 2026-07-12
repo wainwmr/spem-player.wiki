@@ -565,8 +565,11 @@ comment edits (use `gh api PATCH --input` for those).
 #### `~/.local/bin/context.py`
 
 Report the running agent's current conversation context usage in tokens and
-as a percentage of the assumed auto-compact window (agent-specific: 920,000
-for Claude, dynamic from `~/.kimi/config.toml` for Kimi). Reads the agent's
+as a percentage of the session's REAL auto-compact window, resolved per
+session: env `CLAUDE_CODE_AUTO_COMPACT_WINDOW`, then the session cwd's
+settings env block, then the model default with family floors (Claude);
+`~/.kimi/config.toml` for Kimi. The denominator and its source are printed
+on the face (#1155). Reads the agent's
 session log directly — supports Claude Code and Kimi Code CLI; new agents
 are added by extending the probe list in the script. Lives in `~/.local/bin/`
 because it reads cross-project state (`~/.claude/projects/...`), not anything
