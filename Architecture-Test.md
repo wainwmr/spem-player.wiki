@@ -42,7 +42,7 @@ E2E tests cover (nine specs in `packages/pwa/e2e/`):
   handler, native button activation (#634), button circularity (#398).
 - Computed-style assertions (`computed-style.spec.ts`) — real-browser cascade
   reads via `packages/pwa/e2e/helpers/computed-style.ts` (#714).
-- Feedback modal (`feedback-modal.spec.ts`) — open/close and submit flows.
+- Feedback modal (`feedback-modal.spec.ts`) — mobile-viewport horizontal-overflow checks (375px, 412px) and Cancel-button visibility. Hardening (stub the external Buy Me A Coffee widget, assert viewport-level overflow) is tracked in [#795](https://github.com/wainwmr/spem-player/issues/795).
 - Light-mode contrast (`lightmode-contrast.spec.ts`) — theme contrast checks.
 - PWA update toast (`pwa-update-toast.spec.ts`) — service-worker update prompt.
 - Tooltip (`tooltip.spec.ts`) — tooltip behaviour.
