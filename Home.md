@@ -142,6 +142,7 @@ Every file in the repository belongs to a group with a canonical refactor report
 - [lightmode-contrast.spec.ts](refactor-lightmode-contrast.spec.ts)
 - [playback-toggle.spec.ts](refactor-playback-toggle.spec.ts)
 - [bar-navigation.spec.ts](refactor-bar-navigation.spec.ts)
+- [feedback-modal.spec.ts](refactor-feedback-modal.spec.ts)
 - [setbar.test.ts](refactor-setbar.test.ts)
 - [smoke.spec.ts](refactor-smoke.spec.ts)
 - [worktree-ports.test.ts](refactor-worktree-ports.test.ts)
