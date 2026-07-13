@@ -213,7 +213,8 @@ The Vite `html-version` plugin replaces placeholders at build time:
 
 ### Fragility notes
 
-- Duplicate BMC script may not be idempotent; second execution could create duplicate buttons or overwrite state.
+- The BMC double-embed is intended (one button per modal; verified live, recorded as a False Positive in refactor-index.html.md), but both embeds are parser-blocking scripts in body and `init()` waits for `window load`, so render and interactivity are hostage to third-party hosts (#799).
+- The FOUC guard (inline `.viewportDiv { visibility: hidden }`) has no failure path: its only release ships inside the bundled CSS, so a first visit whose CSS fetch fails stays blank (#801).
 - Missing `<main>` landmark affects screen reader navigation.
 - Custom element tags without explicit closers are invalid HTML5.
 - Commented-out dead code (lines 181–188) should be removed.
