@@ -2,7 +2,7 @@
 
 - **Area(s):** Audio, Controls
 - **Related files:** `MusicControls.ts`, `MusicElement.ts`, `packages/pwa/index.ts`
-- **Verified against:** origin/main@72010503a0d1b302218feea0a81d2ade323469d1 (2026-07-04)
+- **Verified against:** origin/main@7adab98acc9813866805a412521e22330c926afd (2026-07-13)
 
 This page documents the `music-controls` custom element, the HTML5 Audio playback system, and the bar-to-time synchronisation mechanism. It is the canonical reference for any ticket touching `MusicControls.ts`, audio playback, input widgets, or the bar/time mapping.
 
@@ -181,7 +181,7 @@ Because the browser does not await these callbacks, the returned promises are fi
 - `KeyV` — toggle recording
 - `KeyM` — toggle score period
 - `KeyD` — toggle dark mode
-- `Enter` or `Space` — play/pause toggle
+- `Enter`, `NumpadEnter`, or `Space` — play/pause toggle
 - `ArrowRight` / `ArrowLeft` — change bar by 1 (pause first); with `Alt` change by 1/16 bar
 - `ArrowUp` / `ArrowDown` — change choir (wraps)
 - `Ctrl+ArrowRight` / `Ctrl+ArrowLeft` — seek to next/previous singing boundary via `canvas.seek()`
@@ -192,7 +192,7 @@ Because the browser does not await these callbacks, the returned promises are fi
 
 - `ArrowUp` and `ArrowDown` no longer scroll the page; they are in the swallowed `SCROLL_KEYS` set and `preventDefault()` is called before the choir is changed. See [#240](https://github.com/wainwmr/spem-player/issues/240).
 - Digit keys are ignored when a control input/select/textarea is focused (guarded by the `control` class and `isInputLike` check). See [#182](https://github.com/wainwmr/spem-player/issues/182).
-- The play/pause button is a native `<button>` (keyboard-activatable on Enter/Space; exposes the button role and accessible name) — the former focusable-`<div>` gap was resolved in [#634](https://github.com/wainwmr/spem-player/issues/634).
+- The play/pause button is a native `<button>` (keyboard-activatable on Enter/NumpadEnter/Space; exposes the button role and accessible name) — the former focusable-`<div>` gap was resolved in [#634](https://github.com/wainwmr/spem-player/issues/634).
 
 ## URL Parameters
 

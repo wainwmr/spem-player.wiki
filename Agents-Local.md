@@ -2550,7 +2550,9 @@ Scripts in `~/.local/bin/` are shared across projects.
   `markdownlint-cli2 --fix` cannot auto-fix (MD040 bare fences, MD036
   emphasis-as-headings, MD060 tables, MD026 trailing punctuation, MD022/MD032
   blank lines, stray fences). Aborts with a clear error if corrupted closing
-  fences are detected.
+  fences are detected. Reads the nearest `.markdownlint.json` (resolving
+  `extends`) and skips fixers for rules the config disables; fails loudly
+  when no config is found or it cannot be read.
 
 - `~/.local/bin/session_audit.py` — audit Kimi session `wire.jsonl` files for
   Shell tool failures. Use to audit past sessions for recurring command errors.
