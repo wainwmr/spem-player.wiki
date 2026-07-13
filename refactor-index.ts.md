@@ -1,15 +1,15 @@
 # Refactor Report — packages/pwa/index.ts
 
 - **Generated:** 2026-07-04 18:27 UTC
-- **Updated:** 2026-07-13 09:31 UTC
-- **Commit:** b750665
+- **Updated:** 2026-07-13 14:04 UTC
+- **Commit:** 8467e3b
 - **Scope:** packages/pwa/index.ts
-- **Target file hash:** d44ea4759d76c3dd3a767ef3063c227cd3a2cf29ab453c0f9274f3dace114d9c
+- **Target file hash:** f880372d273f9778246515feb08cef57457597f4088593324db8967a2af270e8
 - **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
 
-- Defects: 3 (user-facing: 3, internal: 0)
+- Defects: 2 (user-facing: 2, internal: 0)
 - Tech Debt: 18
 - Investigations: 0
 - False Positives: 0
@@ -92,9 +92,8 @@ Uncovered regions include `handleCanvasClick` (lines 526-530) and the feedback m
 
 ## Defects
 
-1. **user-facing** [#709](https://github.com/wainwmr/spem-player/issues/709) — Splitter drag shows no resize cursor. `index.ts:106` (splitter `mousedown`) sets `document.body.style.cursor = "col.resize"`, which is an invalid CSS cursor value (a dot, not a hyphen), so the browser silently drops the assignment and the body cursor is never pinned for the duration of the drag. The splitter resizes **height** (`newHeight = e.clientY...`, lines 113-115), so the intended cursor is `row-resize` (the splitter's own CSS, `style.scss:341`) — the value is wrong on both the typo *and* the axis. During a drag, once the splitter clamps at its top/bottom limit (or the pointer outpaces it) the cursor reverts to the score area's `crosshair` (`style.scss:353`) instead of staying a resize cursor. Real + broken + reachable in normal splitter use → Bug (Area UI, XS). Fix: `document.body.style.cursor = "row-resize";`. Surfaced by the 2026-06-23 hunt — comment-analyzer and silent-failure-hunter flagged it independently (blind); first seen commit `ee846a52` (2026-05-04). Low severity (cosmetic; resize itself works), filed as a correct one-word fix.
-2. **user-facing** [#798](https://github.com/wainwmr/spem-player/issues/798) — Failed feedback send wipes the typed message. The fetch catch (`index.ts:642`) routes into `showFeedbackResult` (`:428-434`), which hides the form and after 1500 ms calls `showFeedback(false)` -> `resetFeedbackForm()` -> `feedbackForm.reset()` (`:418`): the modal closes and the typed text and rating are destroyed while the shown message says to try later; the pending timeout fires even if the user reopens within the window. Success and failure share the teardown. Cold-verified (defect-verifier: defect; defect-weigher: fix/bug, DATA-LOSS floor). The diagnostics half (discarded error object, message-less `throw new Error()` at `:639`) is Tech Debt item 15 below and rides along with the fix. Found 2026-07-13 (index.html hunt, silent-failure reviewer; byte-verified).
-3. **user-facing** [#799](https://github.com/wainwmr/spem-player/issues/799) — `init()` gated on `window load` leaves a painted-but-dead UI while any third-party host stalls. `index.ts:554` wires every listener and `parseURL()` (`:563`) to the load event, which waits on gtag, the Cloudflare beacon, both BMC embeds, and fonts; clicks, keys, and touch are silently dropped on a ready-looking page and deep-link params are unapplied until the slowest host settles (only the splitter, wired at module scope `:104-121`, works). Weigher nuance for specify: defer scripts gate DOMContentLoaded too, so only module-scope init escapes all four hosts (`setVH` reads `window.innerHeight` only). The parser-blocking half of the same ticket lives in `refactor-index.html.md` D1. Cold-verified (defect-verifier: defect, refuting the native-GET sub-claim; defect-weigher: fix/bug, no floor). Found 2026-07-13 (index.html hunt).
+1. **user-facing** [#798](https://github.com/wainwmr/spem-player/issues/798) — Failed feedback send wipes the typed message. The fetch catch (`index.ts:642`) routes into `showFeedbackResult` (`:428-434`), which hides the form and after 1500 ms calls `showFeedback(false)` -> `resetFeedbackForm()` -> `feedbackForm.reset()` (`:418`): the modal closes and the typed text and rating are destroyed while the shown message says to try later; the pending timeout fires even if the user reopens within the window. Success and failure share the teardown. Cold-verified (defect-verifier: defect; defect-weigher: fix/bug, DATA-LOSS floor). The diagnostics half (discarded error object, message-less `throw new Error()` at `:639`) is Tech Debt item 15 below and rides along with the fix. Found 2026-07-13 (index.html hunt, silent-failure reviewer; byte-verified).
+2. **user-facing** [#799](https://github.com/wainwmr/spem-player/issues/799) — `init()` gated on `window load` leaves a painted-but-dead UI while any third-party host stalls. `index.ts:554` wires every listener and `parseURL()` (`:563`) to the load event, which waits on gtag, the Cloudflare beacon, both BMC embeds, and fonts; clicks, keys, and touch are silently dropped on a ready-looking page and deep-link params are unapplied until the slowest host settles (only the splitter, wired at module scope `:104-121`, works). Weigher nuance for specify: defer scripts gate DOMContentLoaded too, so only module-scope init escapes all four hosts (`setVH` reads `window.innerHeight` only). The parser-blocking half of the same ticket lives in `refactor-index.html.md` D1. Cold-verified (defect-verifier: defect, refuting the native-GET sub-claim; defect-weigher: fix/bug, no floor). Found 2026-07-13 (index.html hunt).
 
 ## 7. Tech Debt
 
@@ -112,8 +111,8 @@ throttle), `getBars()` once per load, and the entry module's bundle boundaries
 the prior audit via [#673](https://github.com/wainwmr/spem-player/pull/673) (typed
 `fireEvent`'s `CustomEvent` detail; runtime-identical — producers emit numeric
 `Position`s, so the typing is honest). This hunt found **one real-and-broken
-finding**, now Defect 1 / Bug [#709](https://github.com/wainwmr/spem-player/issues/709)
-(the splitter cursor) — the first broken finding here. The ten prior items remain
+finding**, filed as Bug [#709](https://github.com/wainwmr/spem-player/issues/709)
+(the splitter cursor; now Resolved). The ten prior items remain
 not-broken RR-TD; four new RR-TD items were added (11-14). Line numbers below are
 from the prior 668-line audit and are off by ~14 except where re-verified on a
 touched item.
@@ -171,6 +170,10 @@ None identified.
 Regenerated by `audit-refactor-reports`.
 
 ## Resolved
+
+### Fixed
+
+- **Splitter drag shows no resize cursor** (was Defect 1). **Fixed in [#709](https://github.com/wainwmr/spem-player/issues/709)** (merged 8467e3b via PR #743, 2026-07-13). The filed one-word fix (`col.resize` -> `row-resize`) proved **insufficient** on its own: `document.body.style.cursor` is not inherited by the score/canvas, which set their own `cursor: crosshair`. The shipped fix toggles a `resizing-split` class on `<body>` during the drag, with `body.resizing-split, body.resizing-split * { cursor: row-resize !important; }` in `style.scss` forcing the cursor onto every element under the pointer, plus an `endDrag()` guard (`e.buttons === 0` on `mousemove`) so a release outside the window still clears the pin. Coverage: a jsdom unit test (`packages/pwa/src/test/splitter.test.ts`, class toggle + missed-release clear) and a Playwright e2e (`packages/pwa/e2e/splitter-cursor.spec.ts`, computed-cursor cascade); the e2e is the load-bearing guard, since jsdom cannot model the cascade. Accepted residual (not a fix): the pin clears on the next in-window mouse move after an out-of-window release, not instantly; judged not worth a `blur`/`mouseleave` handler for a cosmetic pin (Vera cycle-2 silent-failure-hunter agreed).
 
 ### Previously tracked
 
