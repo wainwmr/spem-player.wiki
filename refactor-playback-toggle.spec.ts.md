@@ -1,10 +1,10 @@
 # Refactor Report: playback-toggle.spec.ts
 
 - **Generated:** 2026-07-07 12:09 UTC
-- **Updated:** 2026-07-07 12:09 UTC
-- **Commit:** b750665
+- **Updated:** 2026-07-13 20:08 UTC
+- **Commit:** 7adab98
 - **Scope:** packages/pwa/e2e/playback-toggle.spec.ts
-- **Target file hash:** 3f05396909d2bce2d8945cb3ab7a8793d495102475eda7cbaac52bf69c675de0
+- **Target file hash:** 8fef2930fc6372f84bde7733843a5e603e8be93a54f7b6868559b3ff865cc203
 - **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
@@ -20,7 +20,7 @@
 
 ## File-level summary
 
-Playwright e2e spec (129 lines, 5 tests) for the playback toggle: Space/Enter
+Playwright e2e spec (128 lines, 5 tests) for the playback toggle: Space/Enter
 on body focus (the page-level `keyboardTapped` path in `packages/pwa/index.ts`),
 Enter/Space on the focused play/pause button (native `<button>` activation, the
 [#634](https://github.com/wainwmr/spem-player/issues/634) fix), and the
@@ -42,8 +42,9 @@ real layout under reflow. The toggle logic itself is duplicated at unit level
 
 Clean, conventional Playwright. Auto-waiting web-first assertions throughout;
 one non-retrying numeric read (`scrollY`) and one snapshot geometry check
-(`boundingBox`). Setup is copy-pasted per test rather than shared (the file
-predates `e2e/helpers/`). Comments are accurate and cite tickets.
+(`boundingBox`). Audio-mock setup is copy-pasted per test rather than shared; the file imports
+`test`/`expect` from `e2e/helpers/page-errors.ts` ([#775](https://github.com/wainwmr/spem-player/issues/775)).
+Comments are accurate and cite tickets.
 
 ## Markers and attack vectors
 
@@ -106,19 +107,12 @@ passes"). They are recorded as Tech Debt below and both are ticketed.
    `dispatchEvent(new Event("play"))` — nothing listens for it); and assert an
    observable of the recording change in the #398 test (its reflow premise is
    currently assumed, not asserted).
-2. Ticketed [#775](https://github.com/wainwmr/spem-player/issues/775) —
-   e2e-wide page-error capture (hunt findings F5/F9): no spec installs
-   `page.on("pageerror")` or console-error listeners, and the SUT updates the
-   asserted icon before firing its events, so listener exceptions leave a dead
-   playback pipeline while assertions stay green; the un-mocked audio fetch
-   likewise emits no signal on 404/decode failure. One shared fixture converts
-   every masked crash in the e2e layer into a failure.
-3. Design note (hunt finding F10, RR-only): the spec-hardening findings share
+2. Design note (hunt finding F10, RR-only): the spec-hardening findings share
    one shape — the e2e layer lacks a small shared helper/fixture module
    (error capture, audio mock, icon-state assertions) that specs compose;
    `e2e/helpers/computed-style.ts` (#714) established the pattern but nothing
    followed. Realised jointly by #775 and #776; no separate work.
-4. RR-only (hunt finding F3): the NumpadEnter e2e case rides with
+3. RR-only (hunt finding F3): the NumpadEnter e2e case rides with
    [#711](https://github.com/wainwmr/spem-player/issues/711) — its parked
    branch adds the unit coverage; a body-focus NumpadEnter press is
    page-handler-only, so the e2e residue is marginal.
@@ -152,4 +146,12 @@ None identified.
 
 ## Resolved
 
-None identified.
+### Resolved by #808 merge (2026-07-13)
+
+- [#775](https://github.com/wainwmr/spem-player/issues/775) — (was Tech Debt
+  item 2) e2e-wide page-error capture, hunt findings F5/F9. Resolved by PR
+  [#808](https://github.com/wainwmr/spem-player/pull/808), merge commit `cd38416`:
+  the shared fixture `e2e/helpers/page-errors.ts` captures `pageerror`,
+  `console.error`, and `/audio/` request failures suite-wide and fails the test at
+  teardown on any capture. This spec's part was the one-line import swap to
+  `import { test, expect } from "./helpers/page-errors"`.
