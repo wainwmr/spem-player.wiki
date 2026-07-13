@@ -17,23 +17,38 @@ branch's **PR(s)**, and its **hold labels** — applied in this precedence:
 
 1. **`stop!` on the ticket → skip.** A human hold always wins; the branch is
    never touched whatever its other signals say.
+
 2. **Any open PR → keep.** A branch may carry an old closed PR *and* a new
    open one, so the open PR wins (`find_pr_for_branch` prefers it) and live
    work is never deleted.
+
 3. **Ticket closed (any reason), no open PR → safe to delete** (local, origin
    and fork). A closed board ticket means the work is done or dropped, so the
    branch is cruft — this beats a Workbench park (a park whose ticket has
    closed is stale).
+
 4. **PR merged** (or closed with `mergedAt`) → **safe to delete**, *unless* the
    branch has commits dated after the merge (unreviewed work → **anomaly**).
+
 5. **PR closed without merge, every commit already in `origin/main` → safe to
    delete.**
+
 6. **Parked in Workbench (open ticket, no open PR) → parked**, left for the
    drain in step 7.
    This covers branches parked by `publish-park` (no PR) and branches parked
    after a cancelled PR; both are signalled by a matching Workbench item.
-7. **No PR, owner-prefixed, ticket open → anomaly** (orphan branch).
-8. **Branch does not match the owner prefix → skip** (someone else's branch).
+
+7. **No PR, ticket open with an OPEN blocker → stacked.** Not an orphan:
+   the branch is deliberate work, cut from the blocker's own branch because
+   it edits code that branch rewrote, and waiting for its base to merge
+   (#757 on #762, #773 on #764, #776 on #775). Read via
+   `perseus.open_blockers`, the same accessor the sweep uses (#633). A stacked
+   branch is left alone: it needs no action, and it is never deleted.
+
+8. **No PR, owner-prefixed, ticket open, no open blocker → anomaly**
+   (orphan branch).
+
+9. **Branch does not match the owner prefix → skip** (someone else's branch).
 
 On deleting a closed-ticket branch, branch-tidy also clears the now-stale
 `parked` label and reports it; for a kept branch whose `parked` label is
@@ -48,6 +63,7 @@ blocks a delete).
    deletes* the safe-to-delete **local** branches (origin and fork are left
    untouched unless their `--include-*` flag is passed). Pass `--dry-run` to
    print the report and exit without deleting anything.
+
 2. **Ownership gate.** Only branches matching `andrew/*` or `wainwright1000/*` are candidates for deletion.
 3. **Protected branches.** `main` and `dev` are never touched.
 4. **Git merge verification.** Even for merged PRs, `git merge-base --is-ancestor` confirms all commits are in `origin/main`.
@@ -55,6 +71,7 @@ blocks a delete).
    (PR merged, or PR closed with every commit already in `origin/main`) are
    ever auto-deleted. Anomalies and Workbench-parked branches are never touched
    automatically.
+
 6. **Remote deletion requires an explicit flag.** Local safe branches delete by
    default; deleting the **origin** copy requires `--include-origin`, and the
    **fork** copy `--include-fork` (the fork also has a grace-window hold before
@@ -65,12 +82,22 @@ blocks a delete).
 - **Orphan branches** — no associated PR. Note: branches parked by `publish`
   when the Review queue was full appear here. Cross-reference Workbench before
   classifying — see step 3.
+
+  A **stacked** branch is not an orphan and is reported in its own section, not
+  this one: its ticket has an open blocker, so the branch is waiting by design
+  and needs nothing from you. Before this was read (rule 7), every stacked
+  branch surfaced here as an anomaly needing manual review, which is the false
+  alarm that teaches a reader to wave anomalies through.
+
 - **Merged PR with unmerged commits** — PR says merged but `git merge-base`
   disagrees.
+
 - **Closed PR with unmerged commits** — PR was closed without merge but the
   branch has unique commits.
+
 - **Stale open PRs** — branches with open PRs that have not been updated
   recently.
+
 - **Local-only branches** — exist locally but not on origin.
 - **Remote-only branches** — exist on origin but not locally.
 
@@ -109,6 +136,7 @@ end-of-step position.
 - Verify `gh` CLI is authenticated for `github.com`.
 - Verify the working tree is clean (`git status --short`). If dirty, stop
   and ask the user whether to stash, commit, or abort.
+
 - Verify `origin` remote points to `wainwmr/spem-player`.
 
 ```console
@@ -119,6 +147,7 @@ python ~/.local/bin/lock.py update <AGENT> --method branch-tidy --step "1 Pre-fl
 
 - Run `python scripts/branch_tidy_helper.py --dry-run` to preview without deleting
   (a no-flag run would delete the safe local branches immediately).
+
 - The script fetches all PRs, local branches, and origin branches
   automatically.
 
@@ -153,6 +182,7 @@ python ~/.local/bin/lock.py update <AGENT> --method branch-tidy --from-step "2 C
   PR items (title prefix "PR ready:"). Any orphan branch that has a
   matching Workbench item is a deliberate park, not a true anomaly —
   exclude it from anomaly handling and leave it for step 7.
+
 - Check the **Safe to delete** section.
 - Review remaining anomalies for any unexpected entries.
 - Verify no branches you want to keep appear in **Safe to delete**.
@@ -184,6 +214,7 @@ python ~/.local/bin/lock.py claim <AGENT> <AGENT> --method branch-tidy --step "5
 
 - Standard workflow (local and origin):
   `python scripts/branch_tidy_helper.py --include-origin`
+
 - Local only: `python scripts/branch_tidy_helper.py`
 
 Release the lock once the deletions are done:
@@ -235,8 +266,10 @@ python ~/.local/bin/lock.py update <AGENT> --method branch-tidy --from-step "6 P
 
   - Count items currently in the Review column on the board (same query
     as `publish` step 5).
+
   - If count >= limit: report how many branches are parked and waiting; no
     further action this run.
+
   - If count < limit, opening PRs and moving board items mutates shared
     state — claim the workspace lock around the drain:
 
@@ -249,6 +282,7 @@ python ~/.local/bin/lock.py update <AGENT> --method branch-tidy --from-step "6 P
 
     - Open the PR following `method-publish` steps 4–5 (source, target,
       `Fixes #NNN`, verify).
+
     - Move the board item from **In Progress** to **Review**.
     - Close the Workbench item: `python scripts/workbench.py close <issue-number>`.
     - Re-check the Review count before offering the next branch.
@@ -261,7 +295,7 @@ python ~/.local/bin/lock.py update <AGENT> --method branch-tidy --from-step "6 P
 
 ### 8. Triggered items check
 
-*(Pending Item [#94](https://github.com/wainwright1000/spem-tools/issues/94).)*
+#### (Pending Item [#94](https://github.com/wainwright1000/spem-tools/issues/94).)
 
 When `python scripts/workbench.py triggered` is implemented, run it here.
 It surfaces Workbench items whose linked Mark ticket has since closed or
