@@ -88,7 +88,19 @@ python ~/.local/bin/lock.py update <AGENT> --method publish --step "1 Detect mod
 - Verify the feature branch is current with `origin/main`. Check
   `git rev-list --count HEAD..origin/main`:
 
-  - **Zero** — branch is current; proceed.
+  - **Zero** — branch is current. **Proceed only if the check gate has already run
+    against *this* `origin/main`.** It has when `work` step 10c or the Vera gate
+    just ran it and main has not moved since; it has **not** when the branch was
+    rebased by someone else earlier (`publish-queue` step 2 rebases the whole park
+    up front, so a branch reaches here reporting zero-behind and untested against
+    the main it was rebased onto). When in doubt, run it: the cost is a few minutes,
+    and the alternative is red CI in front of Mark.
+
+    ```console
+    pnpm --filter @spem/pwa check
+    pnpm test
+    ```
+
   - **Non-zero, clean rebase available** (test with `git rebase origin/main`,
     no conflicts) — re-rebase before proceeding. This is the common case when
     `origin/main` moved during `redo-pr` step 6 or while waiting for a Vera gate.

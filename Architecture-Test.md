@@ -1,14 +1,14 @@
 # Architecture — Test
 
 - **Area(s):** Test
-- **Related files:** `packages/pwa/src/test/*.test.ts`, `packages/pwa/src/test/helpers.ts`, `packages/pwa/e2e/*.spec.ts`, `packages/pwa/e2e/helpers/computed-style.ts`, `packages/scores/test/*.test.ts`, `packages/monitor/*.test.mjs`
-- **Verified against:** origin/main@72010503a0d1b302218feea0a81d2ade323469d1 (2026-07-04)
+- **Related files:** `packages/pwa/src/test/*.test.ts`, `packages/pwa/src/test/helpers.ts`, `packages/pwa/e2e/*.spec.ts`, `packages/pwa/e2e/helpers/computed-style.ts`, `packages/pwa/e2e/helpers/page-errors.ts`, `packages/scores/test/*.test.ts`, `packages/monitor/*.test.mjs`
+- **Verified against:** origin/main@7adab98acc9813866805a412521e22330c926afd (2026-07-13)
 
 This page documents the test architecture — unit tests via Vitest, end-to-end tests via Playwright, and shared dependencies. It is the canonical reference for any ticket touching `packages/pwa/src/test/`, `packages/pwa/e2e/`, or the test configuration.
 
 ## Overview
 
-Unit tests run in Vitest with jsdom. E2E tests run in Playwright with Chromium, Firefox, and WebKit. The suite (as of 2026-07-07): 23 unit test files (354 tests) plus 9 Playwright specs.
+Unit tests run in Vitest with jsdom. E2E tests run in Playwright with Chromium, Firefox, and WebKit. The suite (as of 2026-07-13): 21 unit test files (319 tests) plus 11 Playwright specs.
 
 ## Files in scope
 
@@ -21,6 +21,13 @@ Unit tests run in Vitest with jsdom. E2E tests run in Playwright with Chromium, 
   the `architecture.md` file-to-treatment map and in `bughunt-list.json` alongside its
   unit-test sibling `packages/pwa/src/test/helpers.ts`, but has no refactor report of its
   own; findings against it are recorded in the rr of whichever spec surfaced them.
+- `packages/pwa/e2e/helpers/page-errors.ts`: the page-error capture fixture
+  ([#775](https://github.com/wainwmr/spem-player/issues/775)). It wraps Playwright's
+  `test` with an automatic per-test fixture collecting `pageerror`, `console.error`,
+  and failed or wrongly-typed `/audio/` responses, failing the test at teardown on
+  any capture. Every spec imports `test`/`expect` from it (ESLint-enforced; see
+  `doc/TESTING.md` § Page-error capture). New with #775; no refactor report of its
+  own yet.
 - `packages/scores/test/buildScores.security.test.ts` — the #624 command-injection regression suite (whitelist, `LILYPOND_CMD` parsing, no-shell exec). Runs **only** via the path-filtered scores workflow (`scores-ci.yml` → `pnpm --filter @spem/scores test`); the root `test`/`test:unit`/`ci` scripts filter to pwa, and `test:lilypond` globs only `*.integration.test.ts`.
 - `packages/monitor/*.test.mjs` — node:test suites for the build-resource monitor (not Vitest). Run via `pnpm --filter @spem/monitor test`, CI-gated by `monitor-ci.yml` path-filtered to `packages/monitor/**`. The monitor system itself is documented in `Architecture-Monitor`.
 - See `Architecture-Tooling` for test configuration details (packages/pwa/vite.config.ts, packages/pwa/playwright.config.ts).
@@ -34,7 +41,7 @@ Unit tests cover:
 - State helpers (`common.test.ts`, `config.test.ts`) — bar/time conversion, URL parsing.
 - Integration (`spem.test.ts`) — event wiring, global state.
 
-E2E tests cover (nine specs in `packages/pwa/e2e/`):
+E2E tests cover (eleven specs in `packages/pwa/e2e/`):
 
 - Smoke tests (`smoke.spec.ts`) — page loads, basic interaction.
 - Bar navigation (`bar-navigation.spec.ts`) — ArrowRight boundary wrap (last bar to bar 0). The symmetric ArrowLeft wrap and click navigation are not yet covered; hardening is tracked in [#794](https://github.com/wainwmr/spem-player/issues/794).
@@ -47,9 +54,28 @@ E2E tests cover (nine specs in `packages/pwa/e2e/`):
 - PWA update toast (`pwa-update-toast.spec.ts`) — service-worker update prompt.
 - Tooltip (`tooltip.spec.ts`) — tooltip behaviour.
 - Touch drag (`touch-drag.spec.ts`) — touch interaction on the canvas/splitter.
+- Splitter drag cursor (`splitter-cursor.spec.ts`): regression for
+  [#709](https://github.com/wainwmr/spem-player/issues/709). The resize cursor must
+  stay pinned over the score area when the pointer outpaces the clamped splitter; a
+  real-browser computed-cursor check, because jsdom cannot model the cascade.
+- Page-error fixture self-test (`page-errors.spec.ts`): pins the fixture itself
+  ([#775](https://github.com/wainwmr/spem-player/issues/775)). Positive cases inject
+  each error class and verify capture; a `test.fail()` case verifies that a
+  non-empty capture fails the test at teardown.
 
-No spec installs page-error or console-error capture yet; a shared fixture is
-ticketed ([#775](https://github.com/wainwmr/spem-player/issues/775)).
+Every spec installs page-error capture through the shared fixture
+`packages/pwa/e2e/helpers/page-errors.ts` ([#775](https://github.com/wainwmr/spem-player/issues/775),
+merged as PR [#808](https://github.com/wainwmr/spem-player/pull/808), commit
+`cd38416`): each spec imports `test`/`expect` from the helper rather than from
+`@playwright/test`, and the fixture collects uncaught `pageerror` exceptions,
+`console.error` messages, and failed `/audio/` requests or `/audio/` responses that
+lack an `audio/*` content-type (SPA hosting serves index.html with a 200 for a
+missing file, so content-type, not status, is the reliable signal). The test fails
+at teardown if any arrive, after a flush round trip that delivers in-transit
+events. A narrow ALLOWLIST exempts third-party script load failures, and service
+workers are blocked suite-wide (`serviceWorkers: "block"` in
+`packages/pwa/playwright.config.ts`) so they cannot intercept `/audio/` requests
+and blind the channel.
 
 jsdom limitations matter for custom-element tests. `music-canvas` requires the `canvas` package. `music-score` requires SVG parsing and `getBoundingClientRect` mocking.
 

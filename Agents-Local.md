@@ -368,8 +368,10 @@ committed there.
   wiki is current.
 
 - **Flags**: `--dry-run` to preview changes without applying.
-- **Behaviour**: Skips unchanged files. Handles non-fast-forward by rebasing.
-  Reports orphaned wiki files (no source).
+- **Behaviour**: Skips unchanged files. Recovers sync-managed files left
+  uncommitted by an aborted (lint-failed) run instead of reporting the tree
+  up to date over them (the #520 stranding hazard). Handles non-fast-forward
+  by rebasing. Reports orphaned wiki files (no source).
 
 ### `scripts/board_check.py`
 
