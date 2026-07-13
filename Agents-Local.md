@@ -572,8 +572,8 @@ session: env `CLAUDE_CODE_AUTO_COMPACT_WINDOW`, then the session cwd's
 settings env block, then the model default with family floors (Claude);
 `~/.kimi/config.toml` for Kimi. The denominator and its source are printed
 on the face (#1155). Reads the agent's
-session log directly — supports Claude Code and Kimi Code CLI; new agents
-are added by extending the probe list in the script. Lives in `~/.local/bin/`
+session log directly — supports Claude Code and **Kimi CLI** (not Kimi Code; see
+above); new agents are added by extending the probe list in the script. Lives in `~/.local/bin/`
 because it reads cross-project state (`~/.claude/projects/...`), not anything
 in this repo.
 
@@ -684,6 +684,28 @@ outbound `message_ids` arrays are expanded. Run by a per-worktree Stop hook in
 `spem-tele/.claude/settings.json`.
 
 - **Tests**: `~/.local/bin/test_telegram_sidecar.py` (3 cases).
+
+#### "Kimi Code" is not what we run
+
+We run **Kimi CLI** (Python). **Kimi Code** is its TypeScript successor, and we have
+**not** adopted it: moving is a planned project (Item #350), not a command.
+
+Three things say otherwise, and all three are branding:
+
+- the VS Code extension is `moonshot-ai.kimi-code`;
+- the panel header reads "Kimi Code";
+- `~/.kimi/config.toml` sets `default_model = "kimi-code/kimi-for-coding"` (a
+  model, not a runtime).
+
+**The check, because a warning with no test is a slogan.** Every Kimi process,
+panels included, runs `uv/tools/kimi-cli/Scripts/python.exe` beside `kimi.exe`.
+Read the process, not the label.
+
+Kimi CLI offers `/upgrade`, which switches to Kimi Code. Do not run it.
+
+(SAURON read the extension name on 2026-07-13, concluded we had already migrated,
+and nearly filed the four migration items as stale. He was not being careless: he
+checked, and what he checked was the label.)
 
 #### `~/.local/bin/killfix.py`
 
