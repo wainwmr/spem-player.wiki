@@ -1,7 +1,7 @@
 # Refactor Report — packages/pwa/playwright.config.ts
 
 - **Generated:** 2026-06-23 22:46 UTC
-- **Updated:** 2026-06-23 22:46 UTC
+- **Updated:** 2026-07-13 03:05 UTC
 - **Commit:** 3981fb2
 - **Scope:** packages/pwa/playwright.config.ts
 - **Target file hash:** e6c1f8689a348d537337290ad4865e2b7f3c3f381a9c5f1471360318e2327629
@@ -10,7 +10,7 @@
 ## Summary
 
 - Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 6
+- Tech Debt: 9
 - Investigations: 0
 - False Positives: 1
 - Known / Yeah-We-Know: 0
@@ -181,6 +181,21 @@ Not broken (the flake is reported, just not fatal), and flipping it is a judgeme
 **Recommended fix:** `failOnFlakyTests: true` in `playwright.config.ts`, paired with a decision on what to do about genuinely noisy infrastructure. Maintainer's call.
 
 Vera gate #794 (silent-failure-hunter), 2026-07-12.
+
+### 9. Routes are bypassed once a service worker controls the page
+
+The `use` block sets no `serviceWorkers` option, and Playwright's `page.route`
+does not intercept requests mediated by a controlling service worker. Today no
+spec is affected: each test gets a fresh context and performs one navigation,
+so routed fetches fire during HTML parse, before the Workbox worker
+(`clientsClaim: true, skipWaiting: true`) claims the page. A future spec that
+navigates twice in one test would have its off-origin abort/stub routes
+silently bypassed, reintroducing third-party network dependence with no red
+test. One-line fix when adjacent work touches this file: `serviceWorkers:
+"block"` in `use`. Found by the #795 Vera gate (cycle 1,
+silent-failure-hunter F6; spem-domain examined and cleared it for today).
+Cold smell-weigher verdict: qualifying-but-ride-along (Q7, tooling-weighted).
+`doc/TESTING.md` documents the caveat for spec authors.
 
 ## 9. Investigations
 

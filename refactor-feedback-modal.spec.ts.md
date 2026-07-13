@@ -1,7 +1,7 @@
 # Refactor Report: feedback-modal.spec.ts
 
 - **Generated:** 2026-07-12 15:01 UTC
-- **Updated:** 2026-07-12 15:01 UTC
+- **Updated:** 2026-07-13 03:05 UTC
 - **Commit:** 6be91ca
 - **Scope:** packages/pwa/e2e/feedback-modal.spec.ts
 - **Target file hash:** 1d34b24332f12bdab6754871ac2f05ef22f490d5018f013ef6396060429bf9ce
@@ -10,7 +10,7 @@
 ## Summary
 
 - Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 3
+- Tech Debt: 5
 - Investigations: 0
 - False Positives: 1
 - Known / Yeah-We-Know: 0
@@ -91,6 +91,8 @@ present and the tests pass), so they are Tech Debt, not defects.
   (scrollWidth <= clientWidth)` at `:13`/`:28` is `true` when there is no
   overflow, then `expect(overflow).toBe(true)`. Rename to `fitsWithoutOverflow`,
   or invert. Rides along with #795.
+- **TD4 (internal, RR-only) — the `.bmc-wrapper` clip sub-rule is not separately exercised by the e2e net.** Found by the #795 Vera gate (cycle 1, pr-test-analyzer finding I1): the hardened mobile overflow tests guard the media block's column layout and the modal `max-width`/`left` rules, but deleting only the clip sub-rule (`max-width: 100%; overflow: hidden`) leaves all 18 tests green — verified by a clip-only negative control (2026-07-13). Cause: scrollable overflow uses post-transform boxes, so the wrapper's base `scale(0.75)` shrinks its own contribution back inside the modal; a stub wide enough to defeat that would lean on cross-engine transform-overflow semantics. If the clip ever needs its own guard, the shape is a per-test route serving a much wider stub plus transform-aware arithmetic; weigh the flake risk first. The spec comments state the gap honestly.
+- **TD5 (internal, RR-only) — the Send-visibility test spends a full app boot on one assertion.** Found by the #795 Vera gate (cycle 1, spem-performance): folding the `#feedback-submit` visibility assertion into the Cancel test (same viewport, same DOM) saves roughly 10-15 s nightly, below the perceptibility bar. Cold smell-weigher verdict: rr-only. Fold in passing next time the spec is touched.
 
 ## 9. Investigations
 
