@@ -1,105 +1,82 @@
-- **Generated:** 2026-06-11 16:20 UTC
-- **Updated:** 2026-06-23 17:48 UTC
-- **Commit:** f72f115
+- **Generated:** 2026-07-13 09:31 UTC
+- **Updated:** 2026-07-13 09:31 UTC
+- **Commit:** 6be91ca
 - **Target file hash:** b8955eb89a36226320f467c18a9ea2d93e530acbeb5d57d676d38d7868c4200c
-- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
+- **Reviewers:** spawned: spem-code-reviewer, spem-type-design-analyzer, spem-silent-failure-hunter
 - **Scope:** packages/pwa/index.html
 
 ## Summary
 
-- Defects: 0
-- Tech Debt: 7
+- Defects: 4 (user-facing: 4, internal: 0)
+- Tech Debt: 10
 - Investigations: 0
 - False Positives: 1
 - Known / Yeah-We-Know: 0
-- Bugs filed: 0
-- Tech debt filed: 0
-- Audited: 2026-06-23
-- BT-v2 reclassified: 2026-06-17
+- Bugs filed: TBD
+- Tech debt filed: TBD
+- Audited: 2026-07-13
 
 ## File-level summary
 
-`packages/pwa/index.html` (191 lines, 9031 bytes) is the single-page application shell for Spem Player. It defines the document structure, loads stylesheets and module scripts, hosts custom element tags, and contains static content including the help panel, feedback modal, and Netlify form markup.
+`packages/pwa/index.html` (190 lines, 9031 bytes) is the single-page
+application shell for Spem Player. It defines the document structure, loads
+stylesheets and module scripts, hosts custom element tags, and contains static
+content including the help panel, feedback modal, and the hidden Netlify form
+that registers the feedback schema at deploy time.
 
-The file is consumed by Vite during `npm run dev` and `npm run build`. The `html-version` Vite plugin replaces `%VERSION%`, `%YEAR%`, and `%BRANCH%` placeholders at build time. It is never invoked at runtime as a standalone file; the built `dist/index.html` is served by Netlify.
+The file is consumed by Vite during `npm run dev` and `npm run build`. The
+`html-version` Vite plugin replaces `%VERSION%`, `%YEAR%`, and `%BRANCH%`
+placeholders at build time. It is never invoked at runtime as a standalone
+file; the built `dist/index.html` is served by Netlify on every visit.
 
 ## Code character
 
-High churn with a long history (90+ commits). The dominant risks are:
-
-- **Accumulated debris:** Commented-out code, redundant attributes, and duplicate external scripts have built up over time without cleanup.
-- **Accessibility gaps:** Missing semantic landmarks, form grouping issues, and suboptimal script placement.
-- **Performance suboptimalities:** Render-blocking font loading, script placement outside `<head>`, and duplicate external script requests.
-
-No markers (TODO, HACK, BUG). Comments are minimal; one line of commented-out code for a removed polyfill (line 23) and a commented-out play/pause button div (lines 182-189).
+High churn historically (88 commits), but stable since the 2026-06-13
+workspace move; content is byte-identical to the 2026-06-23 audit. The
+dominant risks have shifted with this audit from cosmetic debris to
+structural coupling: third-party scripts sit in the render and interactivity
+critical path, the FOUC guard has no failure path, and the page's
+assistive-technology semantics were applied to one overlay but not its
+siblings. No markers (TODO, HACK, BUG); the commented-out polyfill and
+play/pause button debris remain (Tech Debt 1).
 
 ## Markers and attack vectors
 
 - **Mapped:** None.
 - **Unmapped:** None.
 - **Debris:** Commented-out ungap custom-elements polyfill (line 23) and play/pause button HTML (lines 182-189).
-- **Duplicate script:** The Buy Me a Coffee button script appears in both the help panel and the feedback modal. (BT-v2 2026-06-17: this is the intended one-button-per-modal pattern, not a duplicate to remove — reclassified as a False Positive.)
+- **Couplings probed this audit:** the ~17 element ids consumed by `index.ts` (all resolve, casts match); the `%VERSION%`/`%YEAR%`/`%BRANCH%` placeholders against the `html-version` plugin (all consumed); the hidden Netlify form fields against the `index.ts` POST payload (exact match today); the two BMC embeds' loading mode (see Defects).
 
 ## Test coverage
 
 - **File:** No direct test file exists for `packages/pwa/index.html`.
 - **Coverage:** N/A (HTML files are excluded from coverage reporting).
-- **Status:** The file is exercised implicitly by Playwright e2e tests and by manual browser testing. There is no automated test that validates HTML structure, meta tags, or script loading order.
+- **Status:** Exercised implicitly by Playwright e2e tests and manual browser testing. No automated test validates HTML structure, meta tags, script loading order, or the Netlify form field set; `feedback.test.ts` pins the form coupling only against its own fixture copy (see `refactor-feedback.test.ts.md` Tech Debt 6 and the declined [#752](https://github.com/wainwmr/spem-player/issues/752) cluster).
 
 ## Call frequency
 
-- `packages/pwa/index.html` is served on every page load by Netlify.
-- It is parsed by browsers on every user visit.
-- External scripts (Google Fonts, Google Analytics, Cloudflare, Buy Me a Coffee) are fetched on every visit (subject to caching).
-- It is not invoked by the application JavaScript at runtime.
+- `packages/pwa/index.html` is served (as `dist/index.html`) by Netlify on every page load and parsed by browsers on every user visit.
+- It is invoked by Vite at every dev serve and build (the `html-version` plugin transforms it).
+- External scripts (Google Fonts, Google Analytics, Cloudflare, Buy Me a Coffee) are fetched on every visit, subject to caching; the hidden Netlify form is consumed by Netlify's deploy-time form scan.
 
 ## Static analysis findings
 
-### 1. Duplicate Buy Me a Coffee script (BT-v2 2026-06-17: False Positive)
-
-The external script `https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js` is included twice:
-
-- Lines 113-116: inside the help panel
-- Lines 142-145: inside the feedback modal
-
-Both instances have identical `data-*` attributes. **Reclassified as a False Positive** — the widget renders a button adjacent to each script tag, so the two instances are the intended pattern (one button per modal), not removable duplication. See False Positives.
-
-### 2. Commented-out dead code
-
-Lines 182-189 contain a commented-out `<div>` with an SVG spinner and play/pause button. Line 23 contains a commented-out ungap custom-elements polyfill script. Both have been inactive for multiple commits and should be removed.
-
-### 3. Google Analytics script outside `<head>`
-
-The Google tag scripts (lines 37-44) are placed between `</head>` and `<body>`. While valid HTML, this is suboptimal for performance and maintainability. Analytics scripts typically belong in `<head>` with `async` or `defer`.
-
-### 4. Missing `<main>` landmark
-
-The primary page content (lines 47-178) is wrapped in `<div class="viewportDiv">`. Using `<main>` would provide a programmatic landmark for assistive technologies and improve WCAG compliance.
-
-### 5. Missing `description` meta tag
-
-No `<meta name="description">` is present in `<head>`. This affects search engine result snippets and social sharing previews.
-
-### 6. Redundant `defer` on module scripts
-
-Lines 27-30 include `defer` on `type="module"` scripts. Module scripts are deferred by default in modern browsers; the attribute is redundant.
+- Windows anti-pattern grep: clean (HTML is outside the screen's file-type scope; no matches).
+- The 2026-06-23 findings (gtag placement, missing main landmark, missing description meta, redundant defer attributes, unclosed help-panel p, adjacent style blocks) stand unchanged as Tech Debt items below.
+- New this audit: the loading-mode, FOUC-fallback, and assistive-technology defects below, surfaced by the spawned reviewer set (the 2026-06-23 zero-defect result was reviewer-uninsured; this audit supplies the insurance).
 
 ## Defects
 
-None identified.
+- **D1 (user-facing) [#799](https://github.com/wainwmr/spem-player/issues/799) — third-party script stalls dead-lock render and interactivity.** Both BMC embeds (lines 113-116, 142-145) are classic parser-blocking scripts inside body; the first precedes all player markup, so a stalled cdnjs.buymeacoffee.com halts DOM construction before the score/canvas/controls exist, and `window load` (which gates `init()`, `index.ts:554`) cannot fire, leaving a dead page for the browser timeout window on every affected visit. The bundled second half (painted-but-inert UI while any of the four third-party hosts delays `load`; deep-link params unapplied) lives in `refactor-index.ts.md` D1. Cold-verified (defect-verifier traced the parser halt, the absent service-worker route, and the build preserving the tags; defect-weigher: fix/bug, no floor). Found 2026-07-13 (VERA hunt; three reviewers corroborated).
+- **D2 (user-facing) [#801](https://github.com/wainwmr/spem-player/issues/801) — blank page when the stylesheet fails (FOUC guard has no fallback).** The inline guard (lines 13-18) hides `.viewportDiv`; the only release is `visibility: visible` inside the bundled CSS (`style.scss:88`), with no link onerror, timeout, or noscript. First visits whose CSS fetch fails stay permanently blank; workbox precache defends repeat visits only. Cold-verified with a real-Chromium probe (CSS aborted: computed visibility hidden 3 s after load, empty body; control renders); defect-weigher: fix/bug. Found 2026-07-13 (silent-failure reviewer).
+- **D3 (user-facing) [#800](https://github.com/wainwmr/spem-player/issues/800) — help overlay opens without dialog semantics.** `#help` (line 80) is a bare div and `showHelp` toggles display only, so a screen-reader user gets no announcement and no focus move while the backdrop blocks the pointer: the help feature wholly fails in that modality, unlike the sibling `#feedback-modal` (line 125, full dialog semantics plus focus move). Cold-verified (defect-verifier; defect-weigher: fix/bug). Found 2026-07-13; the feedback modal's asserted-but-unenforced `aria-modal` (focus not trapped or restored) is folded into the same ticket.
+- **D4 (user-facing) [#800](https://github.com/wainwmr/spem-player/issues/800) — star rating invisible and inoperable to keyboard and screen-reader users.** The rating radios (lines 131-135) are `display: none` (`style.scss:705-707`), removing focusability and the arrow-key group path; the labels are tabIndex -1 with no role; Tab traversal of the open modal never stops at the rating and the dialog aria snapshot contains no radio, while mouse label clicks work. Cold-verified with a real-Chromium trace; defect-weigher: fix/bug. Found 2026-07-13 (surfaced by a cold verifier examining the rating-semantics finding).
 
 ## Tech Debt
 
-**BT-v2 reclassification 2026-06-17.** Re-judged against current source.
-`packages/pwa/index.html` is the user-facing SPA shell, so a real-and-broken
-finding here would be a **Bug** — but none of these is broken. Former item 1
-(duplicate Buy Me a Coffee script) moved to **False Positives**: the two inline
-scripts are the widget's intended pattern (one button per modal), not removable
-debris. The five below stay RR-only Tech Debt — cosmetic / a11y / SEO polish,
-each a trivial change that rides along under the worth-the-cost rule (#484).
-**Surfaced for the coherent-unit gate:** the five could bundle into one small
-"tidy `index.html`" maintainability unit; my verdict is RR-only ride-along —
-nothing is broken and each is trivial.
+**BT-v2 reclassification 2026-06-17** re-judged items 1-5 against source;
+items 6-7 added 2026-06-23; items 8-10 added 2026-07-13. All RR-only unless a
+linked ticket says otherwise.
 
 ### 1. Remove commented-out dead code
 
@@ -117,7 +94,7 @@ The gtag.js scripts sit between `</head>` and `<body>`. Move them inside `<head>
 
 **Location:** Line 49.
 
-Replace `<div class="viewportDiv">` with `<main class="viewportDiv">`; CSS targeting `.viewportDiv` still matches. **BT-v2:** RR-only — Q7 maintainability / a11y, one-line, no ticket.
+Replace `<div class="viewportDiv">` with `<main class="viewportDiv">`; CSS targeting `.viewportDiv` still matches. **BT-v2:** RR-only — Q7 maintainability / a11y, one-line, no ticket. Rides along naturally with [#800](https://github.com/wainwmr/spem-player/issues/800).
 
 ### 4. Add `description` meta tag
 
@@ -147,7 +124,25 @@ The help-panel paragraph `<p><em>Spem in alium...</em><br />Thomas Tallis (1505 
 
 **Location:** Lines 13-18 (FOUC guard) and 19-21 (font `@import`).
 
-Two separate adjacent `<style>` elements; the second holds only the Google Fonts `@import`. They could merge into one `<style>` block, removing one open/close pair. **RR-TD 2026-06-23:** Q6 simplify, trivial and optional — the FOUC rule and font import may be kept separate deliberately; leave if separation is preferred (code-simplifier).
+Two separate adjacent `<style>` elements; the second holds only the Google Fonts `@import`. They could merge into one `<style>` block, removing one open/close pair. **RR-TD 2026-06-23:** Q6 simplify, trivial and optional — the FOUC rule and font import may be kept separate deliberately; leave if separation is preferred (code-simplifier). Note 2026-07-13: the [#801](https://github.com/wainwmr/spem-player/issues/801) fallback lands in this region; reconcile there.
+
+### 8. Header controls lack focus and ARIA affordances [#800](https://github.com/wainwmr/spem-player/issues/800)
+
+**Location:** Lines 56-77 with `index.ts:74-77`, `:579-589`.
+
+The five header controls are bare spans with click-only listeners, no role, no focusability (the icons carry `tabindex="-1"`), and hover-only tooltips absent from the accessibility tree. Not broken (the functions stay keyboard-operable via the document-level letter keys), but the affordances are undiscoverable. Ruled **ticketable** by the live smell-weigher (Q7, app-weighted, non-trivial across five controls; the hunting agent's ride-along lean was overruled); folded into the [#800](https://github.com/wainwmr/spem-player/issues/800) campaign. 2026-07-13.
+
+### 9. Help table omits four supported gestures
+
+**Location:** Lines 92-108 with `index.ts:285-294`, `:358-383`.
+
+ArrowUp/ArrowDown choir cycling, Cmd/Ctrl+Left/Right section seek, Alt+Left/Right fine seek, and Escape are supported but undocumented; every documented row is accurate. Sparse, not wrong. RR-only per the live smell-weigher (qualifying-but-ride-along, Q7): add four rows on the next index.html touch. 2026-07-13.
+
+### 10. Rating markup drifted from its CSS (orphaned fieldset/legend rules) [#800](https://github.com/wainwmr/spem-player/issues/800)
+
+**Location:** Lines 128-137 with `style.scss:575`, `:590-609`.
+
+The rating group was converted from fieldset/legend to div/span without updating either side: the SCSS still styles `#feedback-modal fieldset`/`legend` (20 dead lines, 3 selectors) and the markup lost the group semantics. Ruled **ticketable** by the live smell-weigher (Q6+Q7; the hunting agent's ride-along lean was overruled); folded into [#800](https://github.com/wainwmr/spem-player/issues/800), whose rating fix decides fieldset-restore versus delete. The style.scss half is cross-referenced in `refactor-style.scss.md`. 2026-07-13.
 
 ## Investigations
 
@@ -155,11 +150,11 @@ None identified.
 
 ## False Positives
 
-1. **Duplicate Buy Me a Coffee script** (was Tech Debt 1; lines 113-116 and 142-145). **False Positive (BT-v2 2026-06-17).** Not removable duplication. The BMC widget renders a button adjacent to its own `<script>` tag, so the two instances produce exactly one button in the help panel's `.bmc-wrapper` and one in the feedback modal's `.bmc-wrapper` — the intended layout. The "load once in `<head>`" fix would break it (the widget needs an inline tag at each button location). The `src` is fetched once (HTTP-cached); the second execution renders the second button without conflict, and both buttons are live on the deployed site. Not a defect.
+1. **Duplicate Buy Me a Coffee script** (lines 113-116 and 142-145). **False Positive (BT-v2 2026-06-17).** Not removable duplication. The BMC widget renders a button adjacent to its own `<script>` tag, so the two instances produce exactly one button in the help panel's `.bmc-wrapper` and one in the feedback modal's `.bmc-wrapper` — the intended layout. The "load once in `<head>`" fix would break it (the widget needs an inline tag at each button location). The `src` is fetched once (HTTP-cached); the second execution renders the second button without conflict, and both buttons are live on the deployed site. Not a defect. (2026-07-13: the embeds' parser-blocking loading mode is Defect D1 / [#799](https://github.com/wainwmr/spem-player/issues/799); the duplication itself remains a False Positive.)
 
 ## Known / Yeah-We-Know
 
-Regenerated by `audit-refactor-reports`.
+None identified.
 
 ## Resolved
 

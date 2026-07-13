@@ -10,7 +10,7 @@
 ## Summary
 
 - Defects: 2 (user-facing: 2, internal: 0)
-- Tech Debt: 10
+- Tech Debt: 11
 - Investigations: 0
 - False Positives: 0
 - Known / Yeah-We-Know: 0
@@ -93,6 +93,7 @@ All previously failed WCAG AA (4.5:1 for normal text, 3:1 for large text/UI comp
 9. Shorten redundant `padding` value on `music-score`. Lines 295-297: `padding: 0 0.2rem 0 0.2rem` reduces to `padding: 0 0.2rem` with no rendered change. (Style; RR-only — trivial; borderline house-style. code-simplifier.)
 
 10. (Decline-leaning) Merge the three plain `body { }` blocks. Lines 11-18, 49-63, 65-68 set distinct properties on `body` and could merge into one (the `body.light-theme` override at 42 and `body[data-branch]` at 20 are different selectors and stay). code-simplifier flags this BORDERLINE: it brushes the house "keep existing patterns, don't re-standardise" rule, and the split may be deliberate (dark defaults, then theme override at 42, then theme-independent tokens at 49). Recommend decline. (Q6; RR-only, likely decline.)
+11. **Orphaned fieldset/legend rules in the feedback-modal block** [#800](https://github.com/wainwmr/spem-player/issues/800). Lines 575 and 590-609 style `#feedback-modal fieldset`/`legend`, elements that exist nowhere in the package (the rating markup became div/span without updating the CSS): 20 dead lines, 3 selectors, actively suggesting a structure the markup no longer has. Ruled ticketable by the live smell-weigher (Q6+Q7) and folded into the #800 assistive-technology campaign, whose rating fix decides fieldset-restore versus delete. Found 2026-07-13 (index.html hunt, type-design reviewer; the related display:none rating operability defect is #800 D4 in refactor-index.html.md).
 
 _Reviewer pass (2026-06-24, byte-identical reviewers-only fast-path, TELE): code-simplifier + comment-analyzer re-run, 0 false all-clears, 0 bugs. Items 6-10 are new this pass. The one escalation — code-simplifier read item 1's same-rule `height` override as a candidate bug ("350px silently defeats 50%") — failed verify-before-file: `index.ts:115` sets `score.style.height` inline on splitter drag, so 350px is the shipped initial height and the score is resizable; the 50% on line 291 is dead, exactly item 1._
 

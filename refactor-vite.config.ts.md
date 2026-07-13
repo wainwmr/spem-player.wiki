@@ -1,5 +1,5 @@
 - **Generated:** 2026-06-23 21:16 UTC
-- **Updated:** 2026-06-23 21:16 UTC
+- **Updated:** 2026-07-13 09:31 UTC
 - **Commit:** 3981fb2
 - **Scope:** packages/pwa/vite.config.ts
 - **Target file hash:** c5215d06f724475459ee691ef299272491dc5c63d99983df926316e48b3d1898
@@ -126,7 +126,7 @@ The workbox config bakes `self.skipWaiting()` + `clients.claim()` into the gener
 
    `execSync` inherits the parent process's stderr by default. When git fails, the error message is printed to the build log even though the catch block handles the failure gracefully. Add `stdio: "pipe"` to suppress the leak.
 
-   BT-v2 (2026-06-17): re-confirmed RR-only. Build output is correct (catch sets `branch = ""`); only a cosmetic stderr line leaks. Not broken. Trivial.
+   BT-v2 (2026-06-17): re-confirmed RR-only. Build output is correct (catch sets `branch = ""`); only a cosmetic stderr line leaks. Not broken. Trivial. (Updated 2026-07-13, index.html hunt: added the masquerade consequence — detached HEAD legitimately yields an empty branch, so a local verification build of a feature branch renders with no branch banner, no dev overlay, and no version suffix, visually identical to production; the agent worktrees rest detached, exactly this state. Netlify deploys are unaffected (BRANCH env set). Fix shape: a build warning when branch resolution falls through to empty, or an env/symbolic-ref fallback. Still RR-only.)
 
 7. `manifest-version` plugin lacks error handling for missing manifest
 
