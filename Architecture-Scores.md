@@ -1,12 +1,12 @@
 # Architecture — Scores and SVG Rendering
 
 - **Area(s):** Lily, Score
-- **Related files:** `packages/scores/src/**/*.ly`, `MusicScore.ts`, `MusicElement.ts`, `packages/pwa/index.ts`, `packages/pwa/src/scores/Hugh Keyte/**/*.svg`
-- **Verified against:** origin/main@72010503a0d1b302218feea0a81d2ade323469d1 (2026-07-04)
+- **Related files:** `packages/scores/src/**/*.ly`, `packages/scores/src/lily/**`, `packages/scores/build/buildLilyData.ts`, `MusicScore.ts`, `MusicElement.ts`, `packages/pwa/index.ts`, `packages/pwa/src/ts/lilyData.ts`, `packages/pwa/src/scores/Hugh Keyte/**/*.svg`
+- **Verified against:** origin/main@7ad3a8bc0070d89432163458ba9218f55c75a810 (2026-07-13)
 
 This page documents how the Spem Player generates, loads, and renders musical scores — the LilyPond-to-SVG build, the SVG file structure, and `MusicScore.ts` rendering. It is the canonical reference for any ticket touching `MusicScore.ts`, the SVG scores, or the score-generation pipeline.
 
-For runtime LilyPond **parsing** (`lily.ts`) and the Ohm grammar, see [Architecture-Lily](Architecture-Lily). For state management, event flow, keyboard input, and URL parameter handling, see [Architecture-Controls](Architecture-Controls).
+For the LilyPond **note-data parse** (build-time precompute in `@spem/scores`: `lily.ts`, the Ohm grammar, `lilyData.json`), see [Architecture-Lily](Architecture-Lily). For state management, event flow, keyboard input, and URL parameter handling, see [Architecture-Controls](Architecture-Controls).
 
 ## Build Pipeline
 
@@ -28,6 +28,10 @@ SVGs are written to `packages/pwa/src/scores/Hugh Keyte/{early,modern}/`.
 4. Deduplicate repeated `<path>` shapes: collect into a `<defs>` block, replace occurrences with `<use href="#id">` preserving `transform`. Paths with non-transform attribute collisions are skipped (defensive). Uses plain `href` (SVG 2.0), not `xlink:href`.
 
 **Deduplication result (PR #284):** ~28% file size reduction across all 16 Hugh Keyte SVGs. `<defs>/<use>` references are resolved correctly by the browser when the SVG is injected as `innerHTML`.
+
+### LilyPond note-data precompute (#693)
+
+Alongside the SVG build, the scores package precomputes the LilyPond **note-data parse** at build time ([#693](https://github.com/wainwmr/spem-player/issues/693), PR [#804](https://github.com/wainwmr/spem-player/pull/804), merge commit `7ad3a8b`). `pnpm build:lilydata` runs `packages/scores/build/buildLilyData.ts` via `tsx`: it parses `spem.ly` with the Ohm grammar (`packages/scores/src/lily/lily.ts`) and writes the plain-JSON result to the committed `packages/scores/src/lily/lilyData.json`. The pwa runtime loads that file once at module init (`packages/pwa/src/ts/lilyData.ts`, via the `@scores` alias) instead of parsing on every cold page load, so ohm-js and the grammar are no longer in the pwa bundle. `packages/scores/src/lily/structure.ts` holds the choir and part names, imported by the pwa `config.ts` as the single source of truth. This step needs no LilyPond binary; rerun it whenever `spem.ly` or the parser changes and commit the result (`lily-precompute.test.ts` fails on stale data). Full detail: [Architecture-Lily](Architecture-Lily).
 
 ### Key LilyPond settings
 
@@ -130,7 +134,7 @@ The viewBox height of a typical SVG is ~62.6 units. The 5 staves are stacked ver
 
 ### Choir naming and part mapping
 
-Config (`packages/pwa/src/ts/config.ts`):
+Config (`packages/pwa/src/ts/config.ts`; the ALC choir names and part names are imported from `@scores/lily/structure`, the single source of truth since #693):
 
 ```typescript
 choirs: [
