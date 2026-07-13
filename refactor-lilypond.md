@@ -1,5 +1,5 @@
 - **Generated:** 2026-06-13 21:48 UTC
-- **Updated:** 2026-06-23 06:28 UTC
+- **Updated:** 2026-07-13 (post-merge [#760](https://github.com/wainwmr/spem-player/issues/760), merge d2fd7d3; Item [#1215](https://github.com/wainwright1000/spem-tools/issues/1215): Tech Debt item 3 (parseVariables memo) Resolved)
 - **Commit:** c2ad87f
 - **Scope:** packages/scores/src/**/*.ly (current `group-lilypond` treatment). The historical broad scope (lily.ts, ly-grammar.ohm, buildScores.mjs, postprocessSvg.mjs) is now split into per-file reports — refactor-lily.ts.md, refactor-buildScores.mjs.md, refactor-lilypond-test-postprocessSvg.test.ts.md — which own those files; this report focuses on the `.ly` sources.
 
@@ -89,7 +89,7 @@ None identified.
 
 2. `packages/scores/src/OUP/{early,modern}/layout.ly` — Both OUP layouts use `\pointAndClickOff`, whereas the post-processing pipeline (`postprocessSvg.mjs` step 1) parses point-and-click anchor `href`s to assign `data-part`. An OUP build would therefore produce SVGs with no anchors and no part attribution. RR-only: a real Q7 footgun, dormant (OUP present-but-unused, unreachable in normal use). A second OUP-build hazard alongside item 1; revisit them together if/when OUP builds are wired up.
 
-3. `packages/scores/build/postprocessSvg.mjs:183-184` — `parseVariables` re-reads and re-scans `spem.ly` (4,335 lines) and `spem words.ly` (2,730 lines) on every call: 16 identical-argument calls per full build. RR-only: real repeated work, trivially memoisable (module-level cache keyed on path), but a few hundred milliseconds against multi-minute renders — below the ticket bar (Q5 fails perceptibility alone). Natural ride-along for Ticket [#760](https://github.com/wainwmr/spem-player/issues/760)'s pipeline split. spem-performance repass, 2026-07-04.
+3. `packages/scores/build/postprocessSvg.mjs:183-184` — `parseVariables` re-reads and re-scans `spem.ly` (4,335 lines) and `spem words.ly` (2,730 lines) on every call: 16 identical-argument calls per full build. RR-only: real repeated work, trivially memoisable (module-level cache keyed on path), but a few hundred milliseconds against multi-minute renders — below the ticket bar (Q5 fails perceptibility alone). Natural ride-along for Ticket [#760](https://github.com/wainwmr/spem-player/issues/760)'s pipeline split. spem-performance repass, 2026-07-04. *(Resolved 2026-07-13 by #760, merge d2fd7d3: results are now memoised, keyed on path + pattern + mtime (`postprocessSvg.mjs:43`), and the built part map is frozen (`:73`).)*
 
 ## 7. Investigations
 
