@@ -201,11 +201,14 @@ you proceed on your own (hot) verdict.
    field. If the output is not valid JSON carrying `verdict`, re-spawn once; if it
    fails again, log `"cold": "malformed"` and proceed on your hot verdict. A
    malformed verdict never silently passes and never blocks.
-3. **Log one line.** Map your Step 6 outcome to the cold vocabulary (`defect` = a
-   Bug or Tooling-bug tentative; `refactor` = Refactor; `false-positive` = False
-   positive) and append ONE JSON object to
-   `tests-local/defect-verifier-shadow.jsonl`:
-   `{"target": "<file:line>", "hot": "<defect|refactor|false-positive>", "cold": "<its verdict>", "agree": <true|false>}`
+3. **Log one line via `op.py shadow-log`.** Map your Step 6 outcome to the cold
+   vocabulary (`defect` = a Bug or Tooling-bug tentative; `refactor` = Refactor;
+   `false-positive` = False positive) and log it through the single validated
+   writer (Item #1303; never a hand-written heredoc append):
+   `python scripts/op.py --agent <AGENT> shadow-log --target "<file:line>" --hot <defect|refactor|false-positive> --cold <its verdict> --agree|--disagree [--note "..."]`.
+   It appends `{"target": ..., "hot": ..., "cold": ..., "agree": ...}` to
+   `tests-local/defect-verifier-shadow.jsonl`, validating the vocabulary and
+   rejecting schema drift at write time.
 4. **Proceed on hot.** Continue to Step 7 on your own verdict. When hot and cold
    disagree, note it in the finding's outcome line so the pilot review can find it.
 
@@ -260,11 +263,12 @@ while changing almost no outcomes.
 3. **Parse-and-reject.** The weigher returns JSON with a `verdict` field. Not valid
    JSON carrying `verdict` -> re-spawn once; still bad -> log `"cold": "malformed"`
    and proceed. Never a silent pass, never a block.
-4. **Log one per-branch line** to `tests-local/defect-verifier-shadow.jsonl`. The
-   branch label must separate them (a Q3 disagreement is fixed by sharpening a
-   preference, a Q5-Q7 disagreement by sharpening policy text):
-   - DV2: `{"target": "<file:line>", "branch": "weigh", "hot": "<fix|accept|none>", "cold": "<fix|accept|insufficient-evidence>", "agree": <true|false>, "floor": "<none|data-loss|security|crash>"}` -- `hot` is your Step 7 verdict (Fix-it->`fix`, Accept-it->`accept`), or `none` if your hot classification never reached Step 7. Record the floor status on every DV2 line, even when a floor short-circuits the weigh.
-   - DV3: `{"target": "<file:line>", "branch": "smell", "hot": "<ticketable|rr-only>", "cold": "<ticketable|qualifying-but-ride-along|rr-only|insufficient-evidence>", "agree": <true|false>}` -- `hot` is `rr-only` (the default refactor disposition) unless you filed or bundled a ticket for it (`ticketable`).
+4. **Log one per-branch line via `op.py shadow-log --branch`** to
+   `tests-local/defect-verifier-shadow.jsonl`. The branch label must separate
+   them (a Q3 disagreement is fixed by sharpening a preference, a Q5-Q7
+   disagreement by sharpening policy text):
+   - DV2: `python scripts/op.py --agent <AGENT> shadow-log --target "<file:line>" --branch weigh --hot <fix|accept|none> --cold <fix|accept|insufficient-evidence> --agree|--disagree --floor <none|data-loss|security|crash>` appends `{"target": ..., "branch": "weigh", "hot": ..., "cold": ..., "agree": ..., "floor": ...}` -- `hot` is your Step 7 verdict (Fix-it->`fix`, Accept-it->`accept`), or `none` if your hot classification never reached Step 7. Record the floor status on every DV2 line, even when a floor short-circuits the weigh.
+   - DV3: `python scripts/op.py --agent <AGENT> shadow-log --target "<file:line>" --branch smell --hot <ticketable|rr-only> --cold <ticketable|qualifying-but-ride-along|rr-only|insufficient-evidence> --agree|--disagree` appends `{"target": ..., "branch": "smell", "hot": ..., "cold": ..., "agree": ...}` -- `hot` is `rr-only` (the default refactor disposition) unless you filed or bundled a ticket for it (`ticketable`).
    A weigher `insufficient-evidence` or `escalate` is a pilot signal, not an
    instruction to re-route during the pilot; proceed on your hot disposition.
 
