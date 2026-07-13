@@ -4,6 +4,10 @@ The attic holds what we rarely need but will not throw away: the rationale,
 history, and worked evidence behind settled choices, fetched on demand.
 Archie's estate, like `ARCH.md` itself.
 
+**This file is the index.** Short entries live in it; long ones live as files in
+`tests-local/attic/` and are listed below. `ARCH.md` points here, so the pointer
+into the attic is one address and does not move as the attic grows.
+
 Rules:
 
 - **Nothing here is an operating instruction.** A rule an agent must follow
@@ -16,9 +20,44 @@ Rules:
   moves out, to ARCH or a rule home; an entry proven dead is deleted, not
   kept.
 
+## The entry test (2026-07-13, Andrew)
+
+The attic is **not a graveyard**. It is detailed architecture reference that does
+not need to be held in context, which is what lets `ARCH.md` stay short enough to
+hold. Dead things are deleted, not stored. So admission does not turn on whether
+a thing is finished. It turns on three questions:
+
+- **Still true?** If it is wrong, delete it. The attic refuses dead things.
+- **Not an operating instruction?** A rule an agent must *follow* belongs in
+  `AGENTS-LOCAL.md`, Eric, or a method.
+- **Settled?** An in-flight draft is temp work, not architecture. It stays out
+  until its build lands.
+
+**Move it intact; do not distil.** Detail is the point. The knip entry below is
+short because that *why* was only worth a few lines, not because the attic
+demands brevity. A long design rationale costs nothing when nobody carries it.
+
+**Sweep the pointers when you move a file.** A moved entry whose old path is
+still cited reads as a broken reference to the next agent (`AGENTS-LOCAL.md`
+§ Workspace coordination, the doc-sweep rule).
+
+## Entries
+
+- `attic/spec-cold-classification.md` (2026-07-13) — the design of the three cold
+  classifiers (`defect-verifier`, `defect-weigher`, `smell-weigher`). Built and
+  live; the ticketability gate decides, and an agent may not overrule it. Items
+  #1289 / #1293.
+- `attic/spec-1002-boot-read-index.md` (2026-07-13) — the design of the Telegram
+  channel boot-read and search tooling. Built and live as
+  `scripts/channel_read.py` and `scripts/channel_search.py`. Item #1002.
+- **Why `KNIP_DISABLE_RAW_TRANSFER=1` is set machine-wide** (2026-07-07) — below,
+  in this file.
+
 Created 2026-07-10 on Andrew's call, reversing the 2026-07-07 "no third tier
 below ARCH" deferral once ARCH's length showed up as a cost in every metawork,
-fixnow and scrutinise load.
+fixnow and scrutinise load. Became a directory-with-index on 2026-07-13, before
+filling rather than after, so it does not become the monolith it exists to
+prevent.
 
 ## Why KNIP_DISABLE_RAW_TRANSFER=1 is set machine-wide (2026-07-07)
 

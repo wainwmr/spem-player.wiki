@@ -254,21 +254,54 @@ python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "4 UI si
 the build artifacts and the PR carry the right version. The bump is **once per PR
 and idempotent** — it must not re-bump on a `redo-pr` re-run:
 
-1. Compare the branch's `packages/pwa/package.json` version with `origin/main`'s. If they
-   already differ, a previous publish bumped it — do nothing; go to **Confirm
-   the tip**.
+1. **Establish the version floor, which is not `origin/main` alone.** The next
+   version must clear main **and every other open PR**. Computing it against main
+   alone is how two builds ship under one version: two PRs in flight each read
+   main, each claim the same next number, and the second to merge releases a
+   different build under a version already published. That happened on
+   2026-07-13, when PR #804 and PR #805 both shipped as 2.8.10. The version is
+   injected into `index.html` at build time (`doc/CONTRIBUTING.md`, Key
+   Conventions), so the collision is visible in the released artefact.
 
-2. Otherwise read the change type from the branch commits
-   (`git log origin/main..<branch> --oneline`):
+   Read main's version, then every open PR's, and take the highest as the floor:
+
+   ```console
+   git show origin/main:packages/pwa/package.json | grep '"version"'
+   gh pr list --repo wainwmr/spem-player --state open --json number,headRefName
+   git show origin/<headRefName>:packages/pwa/package.json | grep '"version"'
+   ```
+
+   Exclude **this branch's own** PR from the floor: on a `redo-pr` re-run its PR
+   is already open at the bumped version, and counting it would make the branch
+   bump on every run. The Review queue is WIP-capped, so this is two or three
+   reads, not a sweep.
+
+2. **Idempotence.** If the branch's version is already **strictly higher** than
+   the floor, a previous publish of this branch bumped it: do nothing, and go to
+   **Confirm the tip**. A version merely *equal* to the floor is NOT bumped. That
+   is the collision this rule exists to prevent, so bump it clear.
+
+3. Otherwise read the change type from the branch commits
+   (`git log origin/main..<branch> --oneline`) and bump **up from the floor**,
+   not up from main:
 
    - any `feat:` commit → bump the **minor** version (2.5.0 → 2.6.0)
-   - else any `fix:` commit → bump the **patch** version (2.5.0 → 2.5.1)
-   - only internal commits (`build:` / `ci:` / `docs:` / `refactor:` / `test:`)
-     → no bump; go to **Confirm the tip**.
+   - else any `fix:` commit, or a **user-facing** `perf:` commit → bump the
+     **patch** version (2.5.0 → 2.5.1). A `perf:` change the user perceives (a
+     stall removed, a faster load) is a patch; a `perf:` change only in the build
+     or tooling is internal, and falls to the line below. Ruled by TELE when
+     publishing PR #804, and written here so the next agent does not re-derive it.
+   - only internal commits (`build:` / `ci:` / `docs:` / `refactor:` / `test:`, or
+     a build-only `perf:`) → no bump; go to **Confirm the tip**.
 
-3. Edit `packages/pwa/package.json` and commit it on its own: `chore: bump version to X.Y.Z`.
+4. Edit `packages/pwa/package.json` and commit it on its own: `chore: bump version to X.Y.Z`.
    The fix is already committed by `work` / `redo-pr`; this is a separate,
    reviewable commit — do not amend the existing one.
+
+**Nothing else catches this.** There is no CI check and no test on the version:
+the only test that reads it (`packages/pwa/src/test/config.test.ts`) asserts the
+string merely *matches* a semver shape, which a duplicate passes. This rule is the
+sole guard, so a skipped step ships the defect.
 
 Doing this before the gate routes means the bump rides the branch tip whether
 step 7 goes to merge (origin push) or park (fork push) — a parked branch keeps
