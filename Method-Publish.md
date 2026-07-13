@@ -90,9 +90,21 @@ python ~/.local/bin/lock.py update <AGENT> --method publish --step "1 Detect mod
 
   - **Zero** — branch is current; proceed.
   - **Non-zero, clean rebase available** (test with `git rebase origin/main`,
-    no conflicts) — re-rebase silently before proceeding. This is the common
-    case when `origin/main` moved during `redo-pr` step 6 or while waiting
-    for a Vera gate. No user prompt needed.
+    no conflicts) — re-rebase before proceeding. This is the common case when
+    `origin/main` moved during `redo-pr` step 6 or while waiting for a Vera gate.
+    No user prompt needed, but **the rebase is not silent any more: re-run the
+    check gate on the rebased tip before you go on.**
+
+    ```console
+    pnpm --filter @spem/pwa check
+    pnpm test
+    ```
+
+    A clean rebase is not a working branch. Git detects clashing *text*; it cannot
+    know that this branch's own new rule makes a file that arrived on main
+    afterwards illegal. That is how PR #808 reached Mark with red CI on 2026-07-13
+    (Item [#1305](https://github.com/wainwright1000/spem-tools/issues/1305)). If
+    the gate fails, stop: do not open or update the PR, and fix the branch first.
 
   - **Non-zero, rebase conflicts** — abort the rebase, report which files
     conflicted, and ask the user. Manual resolution required.
@@ -281,7 +293,20 @@ and idempotent** — it must not re-bump on a `redo-pr` re-run:
    **Confirm the tip**. A version merely *equal* to the floor is NOT bumped. That
    is the collision this rule exists to prevent, so bump it clear.
 
-3. Otherwise read the change type from the branch commits
+3. **Does this PR change app source at all?** If it does not, **no bump is owed** and
+   one is a defect: go to **Confirm the tip**. CI enforces this
+   (`.github/workflows/version-check.yml`), and it FAILS a bump that is not owed, so an
+   unowed bump cannot be cleared except by reverting it. App source is everything under
+   `packages/pwa/` (bar the version file, tests, e2e and the lint/Playwright configs),
+   `packages/scores/src/`, and `pnpm-lock.yaml`. A change confined to `packages/monitor/`,
+   `packages/scores/build/`, `.github/` or `doc/` is not app source, however it is typed.
+   `doc/CI.md` § `version-check.yml` is the single definition; this step follows it.
+
+   ```console
+   git diff --name-only origin/main...<branch>
+   ```
+
+4. Otherwise read the change type from the branch commits
    (`git log origin/main..<branch> --oneline`) and bump **up from the floor**,
    not up from main:
 
@@ -294,7 +319,7 @@ and idempotent** — it must not re-bump on a `redo-pr` re-run:
    - only internal commits (`build:` / `ci:` / `docs:` / `refactor:` / `test:`, or
      a build-only `perf:`) → no bump; go to **Confirm the tip**.
 
-4. Edit `packages/pwa/package.json` and commit it on its own: `chore: bump version to X.Y.Z`.
+5. Edit `packages/pwa/package.json` and commit it on its own: `chore: bump version to X.Y.Z`.
    The fix is already committed by `work` / `redo-pr`; this is a separate,
    reviewable commit — do not amend the existing one.
 
@@ -466,64 +491,46 @@ block it; do not apply it in redo-pr mode. Both trust gates settle earlier
 
 #### Conflict-gate procedure
 
+**Call the shared gate. Do not hand-roll the trial merge.** The logic lives in
+one tested place, `scripts/conflict_check.py`, which `sweep_publish.py` also
+calls, so the supervised and the unattended paths cannot drift apart (Item
+[#1305](https://github.com/wainwright1000/spem-tools/issues/1305)).
+
 1. **List open Review PRs.** Get board items with status Review
    (`python scripts/board_check.py`), then for each ticket number find
    the matching open PR. Skip items with no associated open PR.
 
-2. **Snapshot the candidate.** `candidate_head=$(git rev-parse <branch>)`.
+2. **For each Review PR** (call it PR_R, ticket `R_num`), fetch its head and ask
+   the gate:
 
-3. **For each Review PR** (call it PR_R, ticket `R_num`):
+   ```console
+   git fetch origin "pull/<R_num>/head:refs/tmp/r-<R_num>"
+   python scripts/conflict_check.py <branch> "refs/tmp/r-<R_num>"
+   git update-ref -d "refs/tmp/r-<R_num>"
+   ```
 
-   a. Fetch the PR head into a temp ref:
+   Exit 0 (`clean`): no conflict; continue to the next Review PR.
+   Exit 1 (`conflict`): record the conflicting PR number and go to the decision
+   below.
+   Exit 2: an error (a ref did not resolve); stop and report, do not guess.
 
-      ```bash
-      git fetch origin "pull/<R_num>/head:refs/tmp/r-<R_num>"
-      ```
+3. **No conflict after every Review PR.** The workspace is still at its detached
+   rest point from step 6 (this step does not check out). Proceed to the decision.
 
-   b. **File-overlap early exit.** If candidate and PR_R touch disjoint
-      file sets, a textual conflict is impossible — skip this PR.
+**Why the old recipe is gone, so nobody re-adds it.** Step 7 used to compute the
+trial merge with `--merge-base origin/main`, and to pre-filter on file lists taken
+with a two-dot `git diff origin/main <head>`. Both are only valid when **both**
+heads are current with main, and a Review PR often is not. On 2026-07-13 PR #808
+sat two commits behind main, so measured against main it read as *reverting* main's
+version bump; healthy PR #711 was then flagged as conflicting with it over
+`packages/pwa/package.json`, a file the two branches do not share, and would have
+been parked on a phantom. The two-dot diff had the same defect from the other end:
+for a head behind main it reports main's own commits as that branch's changes.
 
-      ```bash
-      candidate_files=$(git diff --name-only origin/main "$candidate_head")
-      review_files=$(git diff --name-only origin/main "refs/tmp/r-<R_num>")
-      ```
-
-      Semantic conflicts (e.g. one branch changes an interface, another
-      changes the only caller) are out of scope.
-
-   c. **PR_R freshness check.** If PR_R does not merge cleanly into
-      `origin/main`, PR_R itself is stale — skip this iteration.
-
-      ```bash
-      git merge-tree --write-tree origin/main "refs/tmp/r-<R_num>" >/dev/null
-      ```
-
-      Exit non-zero: stale; skip.
-
-   d. **Conflict check.** Three-way merge with `origin/main` as base,
-      candidate and PR_R as sides:
-
-      ```bash
-      git merge-tree --write-tree --merge-base origin/main \
-          "$candidate_head" "refs/tmp/r-<R_num>" >/dev/null
-      ```
-
-      `--merge-base origin/main` is required: without it, `merge-tree`
-      auto-computes the base between the two side-commits and gives a
-      different, looser conflict reading. The old positional 3-arg form
-      (`origin/main "$candidate_head" "refs/tmp/r-<R_num>"`) is rejected
-      by recent git with exit 129.
-
-      Exit 0: no conflict; continue to the next Review PR.
-      Exit non-zero: **a conflict has been found** — the merge path is
-      not available; record the conflicting PR number and proceed to
-      step 7's decision below.
-
-   e. Clean up the temp ref: `git update-ref -d "refs/tmp/r-<R_num>"`.
-
-4. **No conflicts after all Review PRs are checked.** The workspace is
-   still at its detached rest point from step 6 (no checkout in this step); proceed to
-   the decision below.
+`conflict_check.py` bases the merge on the **two heads' own merge-base**, which is
+the correct base for the question "if these two land, do they clash?", and is
+therefore immune to either side being stale. Semantic conflicts (one branch changes
+an interface, another changes its only caller) remain out of scope, as before.
 
 Why `refs/tmp/r-<R_num>` instead of a feature-style branch?
 `merge-tree` needs only a commit-ish, and refs under `refs/tmp/` do not
