@@ -1,10 +1,10 @@
 # Refactor Report — `packages/pwa/src/test/keyboard.test.ts`
 
 - **Generated:** 2026-06-23 10:11 UTC
-- **Updated:** 2026-06-27 (post-merge #654, 51ca83a: items 1/2/3/7 resolved)
-- **Commit:** 51ca83a
+- **Updated:** 2026-07-13 (post-merge #711, 7adab98: two NumpadEnter tests added; inventory refreshed)
+- **Commit:** 7adab98
 - **Scope:** packages/pwa/src/test/keyboard.test.ts
-- **Target file hash:** 2c9d0d36071ef91047c966664b6b6addbacec975f80a9d85658a17b39de244fc
+- **Target file hash:** ecbd05d9cfa34d719e098df730815378a37483894cdd6a20711123016757e5d5
 - **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
@@ -21,7 +21,7 @@
 
 ## File-level summary
 
-`packages/pwa/src/test/keyboard.test.ts` (559 lines, 49 tests) is an integration test that loads the full application (`packages/pwa/index.ts`, `MusicCanvas`, `MusicScore`, `MusicControls`, `MusicCanvasWatcher`) and tests keyboard shortcut handling. It verifies that Space toggles play/pause when the document body is focused, that Space and certain digit/letter keys are suppressed when input-like elements are focused, scroll-key swallowing for iPad, modifier seek shortcuts, non-Latin keyboard layouts, and auto-repeat guards.
+`packages/pwa/src/test/keyboard.test.ts` (810 lines, 48 tests) is an integration test that loads the full application (`packages/pwa/index.ts`, `MusicCanvas`, `MusicScore`, `MusicControls`, `MusicCanvasWatcher`) and tests keyboard shortcut handling. It verifies that Space and NumpadEnter toggle play/pause when the document body is focused, that Space and certain digit/letter keys are suppressed when input-like elements are focused, scroll-key swallowing for iPad, modifier seek shortcuts, non-Latin keyboard layouts, and auto-repeat guards.
 
 ## Code character
 
@@ -34,7 +34,7 @@ No markers, no console output, no commented-out code.
 - **Mapped markers:** None.
 - **Unmapped markers:** None.
 - **Placeholder:** None.
-- **Keyboard shortcut coverage gap:** `keyboardTapped` in `packages/pwa/index.ts` handles ~20 shortcuts; only a handful are tested (Space, Enter, ArrowLeft/Right, Alt+Arrow, Ctrl/Cmd+Arrow, Digit2, KeyD, and the implicit absence of action on input-like elements).
+- **Keyboard shortcut coverage gap:** `keyboardTapped` in `packages/pwa/index.ts` handles ~20 shortcuts; only a handful are tested (Space, Enter, NumpadEnter, ArrowLeft/Right, Alt+Arrow, Ctrl/Cmd+Arrow, Digit2, KeyD, and the implicit absence of action on input-like elements).
 - **Control-class blocking untested:** Elements with class `control` should block shortcuts (line 255 of `packages/pwa/index.ts`), but the test only checks `HTMLInputElement`, `HTMLTextAreaElement`, and `HTMLSelectElement`.
 
 ## Test coverage
