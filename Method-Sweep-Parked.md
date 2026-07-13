@@ -102,6 +102,46 @@ Release the lock before chaining `publish`:
 python ~/.local/bin/lock.py release
 ```
 
+#### Re-validate the rebased branch. A clean rebase is NOT a working branch
+
+**Run the check gate now, before the branch goes anywhere near Mark**, on the
+rebased tip and lock-free:
+
+```console
+pnpm --filter @spem/pwa check
+pnpm test
+```
+
+**Why, and do not skip it.** A rebase detects clashing *text*. It cannot know that
+the branch's own new rule makes a file that landed on main afterwards illegal. On
+2026-07-13 PR #808 added an ESLint rule banning direct `@playwright/test` imports;
+`splitter-cursor.spec.ts` arrived on main from PR #743 six days after that branch
+was written; the unpark rebased cleanly, with no conflict of any kind; and the
+branch's own rule then failed a file it had never seen. **Mark saw the red CI
+before we did.** `work` runs this gate, and the rebase is precisely what
+invalidates its result.
+
+**If the gate fails, the branch does not go to Mark, and the ticket is not
+touched.** The ticket is not wrong; the branch went stale, mechanically. So:
+
+- Do **not** open a PR, and do **not** run `redo-pr`. Reworking the ticket is for
+  when Mark rejects the work, never for our own drift.
+- Set the **`stale-gate`** label
+  (`python scripts/op.py issue-label <NNN> --repo wainwmr/spem-player --add "stale-gate"`)
+  and record what actually failed in a ticket comment. **Not `conflict`**: the
+  self-heal pass in `rebase_all_parked.py` clears `conflict` from any branch that
+  now rebases clean, and a branch that fails this gate rebases clean *by
+  definition*, so the flag would be wiped on the next merge wake and the branch
+  would loop through the sweep forever, telling nobody.
+- Leave the branch parked, and take the next candidate.
+
+The usual remedy is a small repair on the branch by whoever unparks it: #808's was
+one line and two minutes.
+
+**Do not record the step-3 checkpoint until the gate has passed** (or until a
+failing branch has been labelled, commented, and left parked). The checkpoint
+asserts the re-validation happened.
+
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method sweep-parked --from-step "2 Verify Review is below the WIP limit" --to-step "3 Rebase candidate"
 ```

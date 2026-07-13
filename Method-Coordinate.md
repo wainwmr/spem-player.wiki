@@ -69,6 +69,35 @@ Andrew cannot see KIMI's or ZIMI's context window, so you are the **sole** monit
 - **Compacted means untrusted until rebooted -- then verify the reboot.** An agent that has auto-compacted (or been `/compact`ed) has lost its working copy of `AGENTS-LOCAL` and its task context, so it *drifts*: it skips gates and conventions (delint, the Clive gate, `sync_tools`, the reuse-survey) even on a self-contained brief. WHENEVER an agent has compacted, reboot it (soft or hard) before relying on it for a new job -- a self-contained brief does not restore the doctrine it lost, and artifact-verification does not reliably catch convention drift (drift is skipped steps, not wrong output). Then **confirm the reboot landed before you dispatch**: the agent's context must be back at its boot floor (~40% for a Kimi; the widget's red-to-green line); a reboot still in flight is not a booted agent, and dispatching into it repeats the failure.
 - **Low context is a warning, not headroom.** Below its boot floor a Kimi is mid-boot or freshly compacted, so AGENTS-LOCAL is not loaded and it will skip conventions. Treat it as not-ready and wait for green before dispatching.
 - **Read their thinking, not just the numbers.** Context and file-age cannot separate 'slow or mid-think' from 'stopped'; read the latest bubble (`recover_extract --thinking`). No new thinking for ~20 minutes is stopped, whereas a climbing token count with sparse events is a long turn.
+
+- **Judge the runway by PHASE, not by percentage (Andrew, 2026-07-13).** The
+  percentage is the wrong instrument for the stop-or-let-run decision: it is
+  coarse, it **lags** (Matt polls once a minute, so three reads 20s apart give
+  the identical number and a stalled-looking gauge), and above all it cannot tell
+  you whether the expensive part is ahead of the agent or behind it. One thought
+  tells you, for almost no tokens:
+
+  ```console
+  python ~/.local/bin/recover_extract.py --thinking 1 --agent <AGENT>
+  ```
+
+  Then ask one question: **has it started producing the deliverable?**
+
+  - **Not yet** (still reading, still deriving the design, nothing written): the
+    whole build is ahead of it and the percentage is telling the truth. Stop it,
+    and re-dispatch with the design **pre-baked from its own reasoning** (read it
+    off the wire; do not make it derive the design twice).
+  - **Yes** (code written, tests going green): the expensive part is **done**, and
+    what remains is short procedural thinking that costs almost nothing. Let it run
+    to its compaction point. Do **not** stop it at 70% because the number frightens
+    you. Check the output hard afterwards: post-compact work is often excellent and
+    always reads as perfect, so it needs proving either way.
+
+  Worked case, Item #1305: ZIMI stopped at 68% with the design unsettled and no
+  code written was correct. ZIMI stopped at 72% with both files written and five
+  tests green would have thrown away a finished build. Do not check its worktree
+  with `git status` to see whether it has written anything: `scripts/` is
+  git-excluded and shared, so a tree full of new work still reads clean.
 - **A stop is a poke, not a restart.** Kimis sometimes just halt where a method would await a user. A doorbell nudge (`wake.py bump <AGENT>`) revives them losing nothing, so poke first, and read their log to salvage what they did rather than requeue and discard it.
 - **Bound scope up front.** For an open-ended job like a scrutinise, have the Kimi hand back a proposed scope first, bound it, then let it run, so a small target cannot balloon into a multi-file cluster.
 - **afk is on for the headless workers.** KIMI and ZIMI boot in afk mode (the `kimi acp` adapter injects `/afk`), so the runtime tells them no user is present and they hand genuine forks back instead of stalling; the interactive panels stay afk-off because a user is there.

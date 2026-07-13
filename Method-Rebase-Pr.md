@@ -144,6 +144,22 @@ For each PR, in order:
      never leave the repo mid-rebase.
 4. **Verify clean and push**:
    - Run `git diff --check` to catch leftover conflict markers.
+   - **Re-run the check gate on the rebased tip, before the push.** A clean rebase
+     is not a working branch: git detects clashing *text*, and cannot know that
+     this branch's own new rule makes a file that arrived on main afterwards
+     illegal. This push goes to origin, in front of Mark, so it has the same
+     exposure as `publish`, and this is a rare manual command, so one run costs
+     nothing.
+
+     ```console
+     pnpm --filter @spem/pwa check
+     pnpm test
+     ```
+
+     If the gate fails, **do not push**. Leave the PR on its old base, note it for
+     the step 4 report, and move to the next PR: the branch needs a repair, not a
+     rebase. (PR #808 reached Mark with red CI exactly this way on 2026-07-13; Item
+     [#1305](https://github.com/wainwright1000/spem-tools/issues/1305).)
    - Check for external commits:
      `git log origin/main..<branch> --format='%an' | sort -u`.
      If any author other than the agent appears, do not force-push; release the
