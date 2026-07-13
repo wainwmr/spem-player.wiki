@@ -1,7 +1,7 @@
 # Refactor Report: `packages/pwa/src/scss/style.scss`
 
 - **Generated:** 2026-06-11 21:28 UTC
-- **Updated:** 2026-06-24 03:52 UTC
+- **Updated:** 2026-07-13 01:00 UTC
 - **Commit:** `3981fb2`
 - **Scope:** `packages/pwa/src/scss/style.scss`
 - **Target file hash:** `c82a47790cdcef1e3df2ff071b728e9546ca20650873365c7a35b293d25af618`
@@ -9,7 +9,7 @@
 
 ## Summary
 
-- Defects: 0 (user-facing: 0, internal: 0)
+- Defects: 2 (user-facing: 2, internal: 0)
 - Tech Debt: 10
 - Investigations: 0
 - False Positives: 0
@@ -74,7 +74,8 @@ All previously failed WCAG AA (4.5:1 for normal text, 3:1 for large text/UI comp
 
 ## Defects
 
-None identified.
+- **D1 (user-facing) [#796](https://github.com/wainwmr/spem-player/issues/796) — header hover tooltips make the page horizontally pannable at rest.** `.tooltip .tooltiptext` (lines 179-194): 124px boxes centred (`left: 50%; transform: translateX(-50%)`) under the right-edge header icons extend past the viewport at phone widths; `visibility: hidden` keeps them in layout, hidden boxes still contribute to scrollable overflow, and no ancestor clips overflow-x, so `documentElement.scrollWidth` is 459 against a 375px viewport and the page pans to scrollX 84. Surfaced by the 2026-07-13 feedback-modal e2e-hardening probe; cold-verified (defect-verifier: defect; defect-weigher: fix, route bug, no floor).
+- **D2 (user-facing) [#797](https://github.com/wainwmr/spem-player/issues/797) — header row min-content exceeds narrow phone widths.** The `header` flex row (lines 91-200: non-shrinking nowrap title group at 2rem, recording label, four icons) exceeds 375px with production fonts: `#darkswitch` renders half-clipped at x 366-386 there and fully off-screen at 360px, with `documentElement.scrollWidth` 440. Distinct root cause from D1; the two together account for the measured at-rest horizontal overflow. Same probe; cold-verified (defect-verifier: defect; defect-weigher: fix, route bug, no floor).
 
 ## Tech Debt
 
