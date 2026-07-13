@@ -85,8 +85,9 @@ New tests added 2026-05-22 (PR #107):
   - `detectFalseRelations` edge case where note name changes but accidental does not (lines 123-124).
   - Fraction behaviour with non-trivial denominators.
 - Skip:
-  - `romanise()` is fully tested.
-  - `noteToPitchClass()` is fully tested.
+  - (None. The `romanise()` and `noteToPitchClass()` entries were dropped on
+    2026-07-13: both functions were deleted in the #693 move, so there is no
+    longer any coverage decision to record for them.)
 - Fixed:
   - `processLilypond()` duplicate entry behaviour on repeated calls — resolved by #107.
 
@@ -142,7 +143,7 @@ Most items below are **RR-only Tech Debt** under BT-v2: real, not broken on a re
 
 #### 1. Replace `var` with `let`/`const` throughout `open`
 
-**Location:** Lines 29, 35, 37, 38, 53, 54, 55, 56, 170, 172, 173, 177, 187, 213, 220, 221, 235, 284, 289, 291, 294, 326, 329, 331, 333, 336, 350, 386.
+**Location:** Lines 49, 62, 149, 152, 155, 202, 216, 312, 315, 317, 319, 322, re-derived 2026-07-13 against the relocated file `packages/scores/src/lily/lily.ts` (merge commit 7ad3a8b). The previous list indexed the deleted `packages/pwa/src/ts/lily.ts`; the `romanise()`-internal instances went with the function.
 
 **BT-v2 reclassification 2026-06-17:** Tech Debt (RR-only). Q6-qualifying in aggregate (removes one variable-declaration regime), but each change is a one-line substitution and not worth a standalone ticket.
 
