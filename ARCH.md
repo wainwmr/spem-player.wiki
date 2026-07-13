@@ -2783,6 +2783,50 @@ incrementally.
 - **Lifecycle:** activates `onStartupFinished`, dies with the window. Read-only,
   no shared state.
 
+### Render lag and generation rate (`render_lag.py`, `genrate.py`, `spem-rate-widget`)
+
+- **What:** how far each panel's DISPLAY trails the agent feeding it, plus how fast
+  the agents are generating (Item #1304, out of #500). A panel's webview does work
+  proportional to the whole transcript already on screen for every chunk it
+  receives, so a long session falls behind: measured at ~2s in a fresh chat and
+  163s in a 19-hour one, still drawing nearly three minutes after the agent had
+  gone idle. So a stalled-looking panel is weak evidence about the agent behind it:
+  it is usually a finished agent and a slow renderer. Judge liveness from the
+  agent's own log (`recover_extract.py --thinking`), not from the display. The
+  `killfix.py` entry in `AGENTS-LOCAL` makes the neighbouring point, that a
+  hung-looking Kimi may instead be mid-think.
+
+  The claim is deliberately narrow: **display stillness is not evidence of agent
+  stillness.** The panel is not off limits, and this tool reads it. This makes that
+  lag a number instead of a feeling.
+
+- **The pieces:** `render_lag.py` reads each panel's rendered text over the Chrome
+  DevTools protocol (VS Code is Electron, and `spem-launch.ps1` opens it with
+  `--remote-debugging-port=9222`) and publishes
+  `~/.local/share/agents/render-lag.json`. `genrate.py` publishes generation-rate
+  bands to `~/.local/share/agents/agent-rate-bands.json`. `agent_rate_widget.py`
+  presents both, and the `spem-rate-widget` VS Code extension paints them in the
+  status bar.
+
+- **On:** a Windows Scheduled Task (`spem-render-lag-poll`) fires every 60s via a
+  windowless `wscript` launcher (`scripts/render_lag_launch.vbs`) calling
+  `scripts/render_lag_tick.cmd`, which invokes
+  `python ~/.local/bin/render_lag.py` once per firing (no `--loop`): a single
+  measure-and-write, short-lived and OS-scheduled like Matt (2026-07-13).
+
+- **Off / lifecycle:** disable or delete the scheduled task. Because it is
+  OS-managed it survives a reboot and stays out of the bgtask registry (like Matt
+  and Argus); the resident bgtask (`sauron-render-lag-poller-1304`) was retired
+  2026-07-13 once the task was proven writing unattended (Item #1304, job #72),
+  so the reboot gap this entry recorded is CLOSED. Liveness is the freshness of
+  the snapshot's `at` (rewritten every firing, like Argus's sweep-due.json);
+  unlike Matt there is no boot heartbeat check on it yet.
+
+- **Reading it honestly:** a shut DevTools port, and an open port with no matching
+  webview target, are different failures and are not the same as a zero. Both are
+  "cannot measure"; the snapshot's `why` field says which. A code change takes
+  effect on the next 60s firing, since each invocation is a fresh process.
+
 ### TELE and its supervisor (`start-tele.ps1`)
 
 - **What:** the always-on agent owning the Telegram channel, run by a restart

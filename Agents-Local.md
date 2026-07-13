@@ -690,11 +690,26 @@ process tree (the `kimi.exe` launcher plus its `python.exe` workers, matched on
 the `--work-dir spem-<name>` leaf, never the process name) so a jammed VS Code
 stop button can take effect on the respawned process. The VS Code extension
 respawns the CLI on the **same** session, so this is an unstick, not a clean
-stop; issue the in-band stop and a fresh boot afterwards. A hung-looking Kimi
-may just be mid-think — think bubbles flush to `wire.jsonl` as each completes,
-so read its live thinking with `recover_extract.py --thinking 2 --agent <name>`
-(#1095), or check the UI, before reaching for this. Spem-friendly Python port of the retired
-`killfix-kimi.ps1`.
+stop; issue the in-band stop and a fresh boot afterwards. Spem-friendly Python
+port of the retired `killfix-kimi.ps1`.
+
+**Before you reach for this, read the agent's log, not its panel.** A
+hung-looking Kimi is usually not hung, for either of two reasons, and neither is
+visible on screen:
+
+- It may be **mid-think**. Think bubbles flush to `wire.jsonl` as each completes,
+  so read its live thinking: `recover_extract.py --thinking 2 --agent <name>`
+  (#1095).
+
+- It may have **finished**, with the display still catching up. A panel's webview
+  redraws work proportional to the whole transcript on screen, so it trails the
+  agent feeding it: measured at ~2s in a fresh chat and **163s in a 19-hour
+  session** (Item #1304, `render_lag.py`, below). Display stillness is not evidence
+  of agent stillness.
+
+(This entry told agents to "check the UI" until 2026-07-13, when the render-lag
+measurement disproved it. The panel is the one place not to look when judging
+whether an agent is alive.)
 
 - **Usage**: `python ~/.local/bin/killfix.py <kimi|zimi> [--force] [--json]`.
   Previews the target PIDs by default; `--force` actually kills.
@@ -704,6 +719,37 @@ so read its live thinking with `recover_extract.py --thinking 2 --agent <name>`
 
 - **Tests**: `~/.local/bin/test_killfix.py` (20 cases; process enumeration,
   killing, and sleeping all injected).
+
+#### `~/.local/bin/render_lag.py`, `genrate.py` and `agent_rate_widget.py`
+
+The render-lag and generation-rate instruments (Item #1304, out of #500). They
+answer the question the `killfix.py` entry above raises: a panel that looks hung
+usually is not.
+
+`render_lag.py` measures how far a panel's **display** trails the agent feeding
+it. A panel's webview redraws work proportional to the whole transcript on
+screen, so a long session falls behind: about 2 seconds in a fresh chat, 163
+seconds in a 19-hour one. So a "hung" panel is typically a finished agent and a
+slow renderer, and the agent's own log is the truth. It reads the panels over the
+Chrome DevTools protocol (`spem-launch.ps1` opens VS Code with
+`--remote-debugging-port=9222`) and publishes
+`~/.local/share/agents/render-lag.json`. `genrate.py` publishes generation-rate
+bands to `~/.local/share/agents/agent-rate-bands.json`, and
+`agent_rate_widget.py` presents both for the `spem-rate-widget` VS Code extension
+to paint in the status bar.
+
+- **When to run**: normally never; a poller runs it (`--loop 60`). To see the
+  per-panel lag now: `python ~/.local/bin/render_lag.py --text`.
+
+- **A dash is not a zero.** A shut DevTools port, or no matching webview target,
+  means *cannot measure*, never *caught up*. The snapshot's `why` field says
+  which. Reading a failed measurement as a healthy one is the failure this entry
+  exists to prevent.
+
+- **It does not survive a reboot.** It is a bgtask, not a scheduled task like
+  Matt. See `ARCH.md` § Background components.
+
+- **Tests**: `~/.local/bin/test_render_lag.py` (24 cases).
 
 #### `~/.local/bin/eric_store.py` (and `op.py eric`)
 
