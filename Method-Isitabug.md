@@ -209,10 +209,30 @@ you proceed on your own (hot) verdict.
 4. **Proceed on hot.** Continue to Step 7 on your own verdict. When hot and cold
    disagree, note it in the finding's outcome line so the pilot review can find it.
 
-**Then the matching weigher (Item #1293, same shadow discipline).** After the DV1
-line is logged, run the ONE weigher DV1's cold fork selects, on the same raw
-pointers, and log a per-branch line. Still shadow-only: the cold weigh does **not**
-override your Step 6/7 disposition during the pilot.
+**Then the matching weigher (Item #1293).** After the DV1 line is logged, run the ONE
+weigher DV1's cold fork selects, on the same raw pointers, and log a per-branch line.
+
+**The ticketability gate is LIVE. The other two branches stay in shadow.** Promoted by
+Andrew on 2026-07-12, on the evidence of a sweep of every open board ticket: the
+**smell** branch (DV3, *does this deserve a board ticket?*) disagreed with the human
+call on **11 of 25** open tech-debt tickets, and every one of the eleven was a real,
+qualifying finding that simply did not deserve a standalone ticket. The **broken**
+branch (DV2) agreed on 14 of 15, and DV1 on 9 of 10, so promoting those would add risk
+while changing almost no outcomes.
+
+- **`smell-weigher` (DV3) DECIDES.** Its verdict, not yours, settles whether a
+  not-broken finding earns a board ticket:
+  - `ticketable` -> it may be filed as a Tech Debt ticket (8.2).
+  - `qualifying-but-ride-along` or `rr-only` -> **refactor-report note only (8.1). Do
+    NOT file a ticket.** The finding is real and worth doing; it is just not worth a
+    ticket of its own, so it rides along with adjacent work.
+  - `insufficient-evidence` -> Defer (8.5).
+- **You may not overrule it.** If you think a verdict is wrong, say so in the outcome
+  line and **escalate to Andrew**. Do not quietly file the ticket anyway: your stake in
+  the finding is precisely the bias this gate exists to remove, and it is the bias that
+  produced the eleven.
+- **`defect-verifier` (DV1) and `defect-weigher` (DV2) remain shadow.** Log them, and
+  proceed on your own verdict.
 
 1. **Pick the weigher by DV1's cold verdict** (never both):
    - `defect` -> **`defect-weigher`** (DV2): the broken branch -- the harm-floor
@@ -222,8 +242,9 @@ override your Step 6/7 disposition during the pilot.
      Q5-Q7 ticketability.
    - `false-positive` or `uncertain` -> run neither (nothing to weigh; `uncertain`
      already routes to Defer/Investigation).
-   Run the weigher on **every** such finding during the pilot; do not pre-scope
-   "obvious" ones -- that is exactly where the parent's stake bites.
+   Run the weigher on **every** such finding; do not pre-scope "obvious" ones. That
+   is exactly where the parent's stake bites, and it is the whole reason the gate
+   exists.
 2. **Spawn cold, raw pointers only, tier pinned per family.** Same two routes as DV1 (named
    where registered, else the fixed pointer-prompt template: *"Read
    `tests-local/reviewers/vendored/<defect-weigher|smell-weigher>.md` and follow it
@@ -247,9 +268,12 @@ override your Step 6/7 disposition during the pilot.
    A weigher `insufficient-evidence` or `escalate` is a pilot signal, not an
    instruction to re-route during the pilot; proceed on your hot disposition.
 
-(The pilot's measure is not hot==cold; it is whether cold catches hot's misfiles.
-After 20 findings `tests-local/defect-verifier-shadow.jsonl` is reviewed and this
-step, with its weigher extension, is removed or promoted per Items #1289 / #1293.)
+(**The pilot concluded on 2026-07-12** with 54 rows in
+`tests-local/defect-verifier-shadow.jsonl`. Its measure was never hot==cold; it was
+whether cold catches hot's misfiles. It did. The **ticketability** branch is promoted
+to a live gate, above. The **real/broken** and **worth-fixing** branches agreed with
+the human call almost always, so they stay in shadow: they cost little, and they keep
+measuring. Items #1289 / #1293.)
 
 ### Step 7: Worth-it gate (Bug and Tooling bug only)
 
