@@ -442,6 +442,29 @@ camelCase-normalised, cached per scope in `tests-local/perseus-cache-*.json`
   net and invalidates explicitly. `perseus.invalidate(scope)` stays available
   for that case.
 
+- **Board labels are on the ITEM, not the CONTENT.** This trap cost an evening on
+  2026-07-13 (Item [#1316](https://github.com/wainwright1000/spem-tools/issues/1316)):
+
+  ```python
+  item["labels"]              # ['parked', '.WS2', 'conflict', ...]   correct
+  item["content"]["labels"]   # None                                  the trap
+  ```
+
+  The split is principled once you see it: `content` carries the **issue's** fields
+  (`number`, `title`, `body`, `state`), and the **item** carries the **board's** view
+  (`labels`, `status`, `area`, `difficulty`, `assignees`). But `content` is where
+  `number` and `title` live, so it is the obvious place to look, and `.get("labels")`
+  returns `None` there rather than raising. A caller reads that as "no labels" and
+  gets a confident, silent, wrong answer.
+
+- **A working consumer disproves a broken-tool claim.** Before you conclude a shared
+  tool is defective, find another caller of the same tool that works, and explain why
+  it works. If you cannot, the tool is probably fine and you are holding it wrong.
+  On 2026-07-13 TELE concluded perseus did not fetch labels; the sweep
+  (`sweep_parked_helper.py:196`) had been reading those same labels correctly all
+  evening, and TELE cited the sweep's correct behaviour as evidence in the same breath
+  as the false diagnosis. The disproof was in the argument.
+
 - **Tests**: `scripts/test/test_perseus.py`.
 
 ### `scripts/check_rr_freshness.py`

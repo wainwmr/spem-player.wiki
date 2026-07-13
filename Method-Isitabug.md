@@ -172,13 +172,16 @@ defer — do not guess. Defer is the fuzzy third prong, and it is itself a
 committed action: it files the deferred-decision item in 8.5 (with mandatory
 fields, refused if empty), it does not leave the finding open.
 
-### Step 6a: Cold defect-verifier (shadow pilot — Item #1289, time-boxed)
+### Step 6a: Cold classification gates (Item #1289 — DV1 and DV3 decide; DV2 retired)
 
-**Shadow pilot (time-boxed; remove when the 20-finding pilot concludes).** For
-each finding you classify on the spot in Step 6, also run the cold
-`defect-verifier` subagent and log the comparison. This is **shadow-only**: the
-cold verdict does **not** override your Step 6 classification during the pilot;
-you proceed on your own (hot) verdict.
+For each finding you classify in Step 6, run the cold `defect-verifier` (DV1), then
+the one weigher DV1's verdict selects. **Both surviving gates DECIDE.**
+
+The pilot is over. `defect-verifier` (DV1) settles whether a finding is real and
+broken; `smell-weigher` (DV3) settles whether a not-broken finding earns a board
+ticket. Neither is advisory any more, and there is no longer a third weigher: the
+cold worth-it weigher (DV2) was **retired** on 2026-07-14. The worth-it call is
+yours, and Step 7 now makes you show your working for it.
 
 1. **Spawn cold, on raw pointers only.** Spawn a cold subagent to run the
    `defect-verifier` persona. Two equivalent routes; use whichever your runtime
@@ -212,72 +215,121 @@ you proceed on your own (hot) verdict.
 4. **Proceed on hot.** Continue to Step 7 on your own verdict. When hot and cold
    disagree, note it in the finding's outcome line so the pilot review can find it.
 
-**Then the matching weigher (Item #1293).** After the DV1 line is logged, run the ONE
-weigher DV1's cold fork selects, on the same raw pointers, and log a per-branch line.
+**Then the matching weigher.** After the DV1 line is logged, run the weigher DV1's
+cold fork selects, on the same raw pointers, and log a per-branch line.
 
-**The ticketability gate is LIVE. The other two branches stay in shadow.** Promoted by
-Andrew on 2026-07-12, on the evidence of a sweep of every open board ticket: the
-**smell** branch (DV3, *does this deserve a board ticket?*) disagreed with the human
-call on **11 of 25** open tech-debt tickets, and every one of the eleven was a real,
-qualifying finding that simply did not deserve a standalone ticket. The **broken**
-branch (DV2) agreed on 14 of 15, and DV1 on 9 of 10, so promoting those would add risk
-while changing almost no outcomes.
+#### What decides what, and on what evidence
 
-- **`smell-weigher` (DV3) DECIDES.** Its verdict, not yours, settles whether a
-  not-broken finding earns a board ticket:
+- **`defect-verifier` (DV1) DECIDES Q1/Q2** — is the finding real, and is it broken?
+  Promoted from shadow by Andrew on **2026-07-14**. Evidence: **3 disagreements in 23
+  shadow verdicts, correcting in BOTH directions**, and in two of the three the cold
+  verifier caught a defect the hot agent had waved through as a mere refactor. That is
+  precisely the motivated-reasoning bias this gate exists to remove: the agent who found
+  the finding has a stake in it being real. And unlike the worth-it call, "is this claim
+  true of the code?" is **checkable from the artefact**, which is what a context-cold
+  agent does well.
+  - `defect` -> the broken branch. Proceed to Step 7.
+  - `refactor` -> the not-broken branch. Run DV3.
+  - `false-positive` -> RR note (8.1). Stop.
+  - `uncertain` -> Defer / Investigation (8.5).
+
+- **`smell-weigher` (DV3) DECIDES ticketability** — does a not-broken finding earn a
+  board ticket? Promoted by Andrew on 2026-07-12, on a sweep of every open board ticket:
+  it disagreed with the human call on **11 of 25** open tech-debt tickets, and every one
+  of the eleven was a real, qualifying finding that simply did not deserve a standalone
+  ticket.
   - `ticketable` -> it may be filed as a Tech Debt ticket (8.2).
   - `qualifying-but-ride-along` or `rr-only` -> **refactor-report note only (8.1). Do
     NOT file a ticket.** The finding is real and worth doing; it is just not worth a
     ticket of its own, so it rides along with adjacent work.
   - `insufficient-evidence` -> Defer (8.5).
-- **You may not overrule it.** If you think a verdict is wrong, say so in the outcome
-  line and **escalate to Andrew**. Do not quietly file the ticket anyway: your stake in
-  the finding is precisely the bias this gate exists to remove, and it is the bias that
-  produced the eleven.
-- **`defect-verifier` (DV1) and `defect-weigher` (DV2) remain shadow.** Log them, and
-  proceed on your own verdict.
 
-1. **Pick the weigher by DV1's cold verdict** (never both):
-   - `defect` -> **`defect-weigher`** (DV2): the broken branch -- the harm-floor
-     (Q8-Q10) floor-first, then the Q3 cost-vs-harm weigh and the Q4 Bug/Tooling-Bug
-     route.
-   - `refactor` -> **`smell-weigher`** (DV3): the not-broken branch -- the #484
-     Q5-Q7 ticketability.
-   - `false-positive` or `uncertain` -> run neither (nothing to weigh; `uncertain`
-     already routes to Defer/Investigation).
-   Run the weigher on **every** such finding; do not pre-scope "obvious" ones. That
-   is exactly where the parent's stake bites, and it is the whole reason the gate
-   exists.
-2. **Spawn cold, raw pointers only, tier pinned per family.** Same two routes as DV1 (named
-   where registered, else the fixed pointer-prompt template: *"Read
-   `tests-local/reviewers/vendored/<defect-weigher|smell-weigher>.md` and follow it
-   exactly. Judge only the finding below. Return only the JSON verdict."* then the
-   raw pointers). Pass ONLY raw pointers -- the target `file:line`, a neutral finding
-   summary, the evidence pointer, the arch-page path, and the finding's **Area** --
-   never a value or a leaning; the weigher re-derives every value itself. **Pin the
-   spawn tier** to control cost (unpinned, a spawn can inherit the parent's tier and
-   cost triples): `defect-weigher` a stronger reasoning tier, `smell-weigher` the
-   cheapest. Map the tier to your family's own model at the spawn (a shared def names
-   no vendor model): a Claude spawn sets the Agent tool `model`, a Kimi spawn uses the
-   worker's configured model.
-3. **Parse-and-reject.** The weigher returns JSON with a `verdict` field. Not valid
-   JSON carrying `verdict` -> re-spawn once; still bad -> log `"cold": "malformed"`
-   and proceed. Never a silent pass, never a block.
-4. **Log one per-branch line via `op.py shadow-log --branch`** to
-   `tests-local/defect-verifier-shadow.jsonl`. The branch label must separate
-   them (a Q3 disagreement is fixed by sharpening a preference, a Q5-Q7
-   disagreement by sharpening policy text):
-   - DV2: `python scripts/op.py --agent <AGENT> shadow-log --target "<file:line>" --branch weigh --hot <fix|accept|none> --cold <fix|accept|insufficient-evidence> --agree|--disagree --floor <none|data-loss|security|crash>` appends `{"target": ..., "branch": "weigh", "hot": ..., "cold": ..., "agree": ..., "floor": ...}` -- `hot` is your Step 7 verdict (Fix-it->`fix`, Accept-it->`accept`), or `none` if your hot classification never reached Step 7. Record the floor status on every DV2 line, even when a floor short-circuits the weigh.
-   - DV3: `python scripts/op.py --agent <AGENT> shadow-log --target "<file:line>" --branch smell --hot <ticketable|rr-only> --cold <ticketable|qualifying-but-ride-along|rr-only|insufficient-evidence> --agree|--disagree` appends `{"target": ..., "branch": "smell", "hot": ..., "cold": ..., "agree": ...}` -- `hot` is `rr-only` (the default refactor disposition) unless you filed or bundled a ticket for it (`ticketable`).
-   A weigher `insufficient-evidence` or `escalate` is a pilot signal, not an
-   instruction to re-route during the pilot; proceed on your hot disposition.
+- **You may not overrule either of them.** If you think a verdict is wrong, say so in
+  the finding's outcome line and **escalate to Andrew**. Do not quietly file the ticket
+  anyway, and do not quietly downgrade a defect: your stake in the finding is exactly
+  the bias these gates exist to remove.
 
-(**The pilot concluded on 2026-07-12** with 54 rows in
-`tests-local/defect-verifier-shadow.jsonl`. Its measure was never hot==cold; it was
-whether cold catches hot's misfiles. It did. The **ticketability** branch is promoted
-to a live gate, above. The **real/broken** and **worth-fixing** branches agreed with
-the human call almost always, so they stay in shadow: they cost little, and they keep
-measuring. Items #1289 / #1293.)
+- **`defect-weigher` (DV2) is RETIRED.** Do not spawn it, and do not log a `weigh`
+  line; `op.py shadow-log --branch weigh` now refuses the write.
+
+#### Why DV2 went, stated so the next agent can check it
+
+Retired by Andrew on 2026-07-14, on two independent analyses that reached the same
+conclusion. The evidence is checkable in `tests-local/defect-verifier-shadow.jsonl`:
+
+**The hot verdict was `fix` 24 times out of 24.** Not a judgement, a constant. The agent
+never once declined a finding on worth-it grounds. So the "4% disagreement" that made
+DV2 look redundant measured nothing about DV2 at all: an agreement rate against a
+constant function tells you only how often the *cold* agent said `fix`. The experiment
+had no discriminating power, and the number everyone quoted was an artefact of it.
+
+DV2 was retired on the doctrine instead, which had been there all along.
+`AGENTS-LOCAL.md` § Using subagents: *"A call that needs the whole context (worth-it,
+which fix, merge or not, the next TDD cycle) stays with the parent... delegate the check
+that context corrupts, keep the judgement that context informs."* Worth-it is named
+there explicitly. DV2's single dissent across 24 findings argued to accept
+[#792](https://github.com/wainwmr/spem-player/issues/792), which the team then went and
+fixed anyway.
+
+**A retracted argument, kept because the retraction is the useful part.** It was argued
+that DV3 should go too, on the grounds that a cold agent cannot see what adjacent work
+is in flight and so defaults to `qualifying-but-ride-along`. **That argument is wrong
+and was withdrawn.** `ride-along` does not mean "rides along with work currently in
+flight"; per `what-is-a-bug.md` § the tech-debt qualifier it means *a trivial qualifying
+change rides along in the refactor report rather than becoming a standalone ticket* — a
+judgement about the finding's own triviality, which a cold agent reads straight off the
+artefact. DV3 stays. Do not weaken it while editing around it.
+
+**The open question this decision rests on, and its disproof.** The hot agent's action
+bias is visible on **both** branches: `fix` 24/24, and `ticketable` 29/34. If that bias
+is miscalibration rather than correctness, retiring DV2 removed the only brake on it.
+Item [#1318](https://github.com/wainwright1000/spem-tools/issues/1318) carries the
+falsifier: audit the tickets those 24 `fix` verdicts produced, and if a material number
+were closed as not-worth-doing or should plainly have been YeahWeKnow, this decision was
+wrong and DV2 should come back.
+
+#### Running the gates
+
+1. **Spawn cold, on raw pointers only.** Two equivalent routes; use whichever your
+   runtime has:
+   - **Named (ergonomics, where registered):** spawn `defect-verifier` or
+     `smell-weigher` directly (Claude Agent tool `subagent_type:`; Kimi `subagent_type=`
+     when the `--agent-file` registration is loaded).
+   - **Pointer-prompt (always available, no registration, works on panels):** spawn a
+     builtin subagent with this FIXED template, verbatim: *"Read
+     `tests-local/reviewers/vendored/<defect-verifier|smell-weigher>.md` and follow it
+     exactly. Judge only the finding below. Return only the JSON verdict."* then the raw
+     pointers. Use the template as-is; do not add your own framing.
+
+   Pass ONLY raw pointers: the target `file:line`, a neutral one-line finding summary,
+   the evidence pointer, the target's architecture-page path, and (for DV3) the
+   finding's **Area**. Never pass your own classification or leaning; a context-cold
+   ruling is the whole point. Run the gate on **every** finding; do not pre-scope the
+   "obvious" ones, because that is exactly where your stake bites.
+
+   **Pin the spawn tier** to control cost (unpinned, a spawn inherits the parent's tier
+   and costs several times more): `smell-weigher` takes the cheapest tier. Map the tier
+   to your family's own model at the spawn; a shared definition names no vendor model.
+
+2. **Parse-and-reject.** Each returns JSON with a `verdict` field. Not valid JSON
+   carrying `verdict` -> re-spawn once; still bad -> log `"cold": "malformed"` and
+   **escalate to Andrew** rather than proceeding on your own verdict, because these
+   gates now decide. A malformed verdict never silently passes and never blocks.
+
+3. **Log one line per gate via `op.py shadow-log`** — the single validated writer (Item
+   #1303; never a hand-written heredoc append). The log is now an audit trail of
+   decisions rather than a pilot's scorecard, and it is the evidence base for #1318:
+   - DV1: `python scripts/op.py --agent <AGENT> shadow-log --target "<file:line>" --hot <defect|refactor|false-positive> --cold <its verdict> --agree|--disagree [--note "..."]`
+   - DV3: `python scripts/op.py --agent <AGENT> shadow-log --target "<file:line>" --branch smell --hot <ticketable|rr-only> --cold <ticketable|qualifying-but-ride-along|rr-only|insufficient-evidence> --agree|--disagree`
+
+   `--hot` is still your own verdict, recorded so the gates' calibration stays
+   measurable. Keep recording it honestly even though it no longer decides: an audit that
+   cannot see where hot and cold parted company is worthless.
+
+(The 81 historical rows in `tests-local/defect-verifier-shadow.jsonl` — including the 24
+on the retired `weigh` branch — are **kept**. They are the evidence for this decision and
+the input to #1318. Readers must go on tolerating a `weigh` branch; only the writer
+refuses it.)
 
 ### Step 7: Worth-it gate (Bug and Tooling bug only)
 
