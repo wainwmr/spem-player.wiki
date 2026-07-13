@@ -1,7 +1,7 @@
 # Refactor Report — common.ts
 
 - **Generated:** 2026-06-24 01:03 UTC
-- **Updated:** 2026-06-27 (post-merge #653, 60cda8b: items 5/9/11/13/14/19/21 resolved, items 30-32 added)
+- **Updated:** 2026-06-27 (post-merge #653, 60cda8b: items 5/9/11/13/14/19/21 resolved, items 30-32 added); 2026-07-13 (post-merge #772, 11257f0: `State.status` removed; see File-level summary)
 - **Commit:** 60cda8b
 - **Scope:** packages/pwa/src/ts/common.ts
 - **Target file hash:** 5c5ece1c75f9d6ef6f2edcf6a294321684c44f5ec7927229fcb06a4f9c0ff2c2
@@ -33,6 +33,8 @@ parse + optional clamp + `HDSQTIME` floor-snap), `toRecordingIndex()` (narrows t
 `RecordingIndex` 0|1, construct-don't-cast), `getBarFromTime()` /
 `getTimeFromBar()` (bidirectional audio-to-bar mapping), and the `HDSQTIME`
 constant.
+
+**Post-merge note (2026-07-13, [#772](https://github.com/wainwmr/spem-player/issues/772), 11257f0):** the `State` type lost its `status` field. Playback status is no longer stored; it is derived at read time in `packages/pwa/index.ts` (`deriveFeedbackStatus()`). The `Status` union is retained as the derivation's return type.
 
 The module has no internal state beyond a cached `loadedColors` object. It
 depends on `./config` for tempo arrays and on the DOM for CSS custom properties.
