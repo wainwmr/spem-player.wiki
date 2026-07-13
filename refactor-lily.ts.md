@@ -1,6 +1,6 @@
 <!-- authoritative: true -->
 <!-- canonical_source: wiki -->
-<!-- last_reviewed: 2026-06-24 -->
+<!-- last_reviewed: 2026-07-13 -->
 
 > [!CAUTION]
 > **Authoritative source.** This refactor report is maintained in the wiki. The agent reads this page directly. Edits here affect how the agent investigates and specifies tickets.
@@ -13,9 +13,10 @@
 
 - **Generated:** 2026-06-13 16:10 UTC
 - **Updated:** 2026-06-30 (post-merge #700, 59dd7cc: items 24/25 resolved; items 700-01 to 700-06 added)
-- **Commit:** 59dd7cc
-- **Scope:** packages/pwa/src/ts/lily.ts
-- **Target file hash:** 0c70745709675fa52585e2cf959a494c2e2019361f140f8b2d2edc4ac5c420e8
+- **Updated:** 2026-07-13 (post-merge #693/#703, 7ad3a8b: items 20/27/16 resolved; romanise/noteToPitchClass dropped in the move; file relocated to packages/scores/src/lily/lily.ts)
+- **Commit:** 7ad3a8b
+- **Scope:** packages/scores/src/lily/lily.ts (relocated from packages/pwa/src/ts/lily.ts by #693)
+- **Target file hash:** 2caa91073a0fcb13138b175dc74735698e5aef5d0f19ee7ee169a534f9b0afb0
 - **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
@@ -35,17 +36,17 @@
 
 ## 1. File-level summary
 
-`packages/pwa/src/ts/lily.ts` is the LilyPond parser module. It uses Ohm.js grammar semantics to parse `spem.ly` into data structures returned by `processLilypond()`: `notesByQuant` (sparse map of notes by position), `ranges` (singing sections per choir/part), `barCount` (total bars), and `frLocations` (false-relation hotspot locations). `scores` (raw AST per choir/part) remains a module-level variable. It also provides `noteToPitchClass()`, `detectFalseRelations()`, and a `romanise()` helper.
+`packages/scores/src/lily/lily.ts` is the LilyPond parser module, relocated from `packages/pwa/src/ts/lily.ts` by [#693](https://github.com/wainwmr/spem-player/issues/693) (PR [#804](https://github.com/wainwmr/spem-player/pull/804), merge commit 7ad3a8b). It uses Ohm.js grammar semantics to parse `spem.ly` into the data structures returned by `processLilypond(source)`: `notesByQuant` (sparse map of notes by position), `ranges` (singing sections per choir/part), `barCount` (total bars), and `frLocations` (false-relation hotspot locations). `scores` (raw AST per choir/part) remains a module-level variable. The parse now runs once at build time (`packages/scores/build/buildLilyData.ts`, via tsx) and the result ships as the committed `packages/scores/src/lily/lilyData.json`; `serialise.ts` provides the plain-JSON projection (`serialise`) and the validating loader (`loadLilyData`). The dead `romanise()` and `noteToPitchClass()` helpers were dropped in the move ([#703](https://github.com/wainwmr/spem-player/issues/703)'s approved disposition).
 
-**Consumption path:** Imported by `MusicCanvas.ts` (calls `processLilypond()` in `#init()` and destructures result), `MusicControls.ts` (imports `barCount` global — backward-compat export, see HACK comment in source), `lily.test.ts`, `canvas.test.ts`, `controls.test.ts`, and `spem.test.ts`.
+**Consumption path:** the pwa no longer parses at runtime. `packages/pwa/src/ts/lilyData.ts` imports `lilyData.json` via the `@scores` alias and exports `lilyData = loadLilyData(raw)` plus `barCount` as a plain const (replacing the old module-level HACK export). `MusicCanvas.ts` imports `lilyData` from `./lilyData`; `config.ts` imports `choirNames`/`parts` from `@scores/lily/structure`. Parser/grammar tests moved to `packages/scores/test/` (`lily.test.ts`, `lily-precompute.test.ts`); the pwa keeps `lily-types.test.ts` (type guards) and `bundle-composition.test.ts` (guards Ohm out of the pwa bundle).
 
-**File size:** 407 lines.
+**File size:** 393 lines (was 407).
 
 ## 2. Code character
 
 - Complex parser with Ohm.js semantic actions.
 - `processLilypond()` returns `LilypondData` (`notesByQuant`, `ranges`, `barCount`, `frLocations`); `scores` and `semantics` remain module-level.
-- `barCount` still exported as a module-level variable for `MusicControls.ts` backward compatibility (HACK comment in source).
+- `barCount` no longer a module-level export (#693): a returned `LilypondData` field, re-exported by the pwa as a plain const from the loaded data.
 - Closure state inside `setupLilypondParser()` (`lastNote`, `lastDuration`).
 - Scattered `var` usage throughout.
 - Active history: 36 commits, last modified 2026-05-22.
@@ -55,14 +56,14 @@
 ### Markers
 
 - **HACK** (line ~235): fraction denominator handling in `durationScaled`/`fraction`.
-- **HACK** (`barCount` export): backward-compat global for `MusicControls.ts`.
+- **HACK** (`barCount` export): resolved by #693; the global is gone and `barCount` is a plain pwa const from the loaded data.
 
 ### Attack vectors
 
 - `lastNote`/`lastDuration` closure state is invisible to callers.
 - Fraction parsing is fixed on `main` but the HACK comment remains.
 - Parse failure throws; no garbage semantics call follows.
-- `barCount` global still mutated as a side effect for `MusicControls.ts`.
+- `barCount` global mutation: resolved by #693 (no global remains).
 
 ## 4. Test coverage
 
@@ -91,20 +92,19 @@ New tests added 2026-05-22 (PR #107):
 
 ## 5. Call frequency
 
-`processLilypond()` is called from `MusicCanvas` `#init()` (in turn from `connectedCallback()`) and from `beforeAll`/`beforeEach` in `lily.test.ts`, `canvas.test.ts`, `controls.test.ts`, and `spem.test.ts`.
+`processLilypond(source)` runs once at build time, called by `packages/scores/build/buildLilyData.ts` (via `pnpm build:lilydata`), and from the scores test suite (`lily.test.ts`, `spem.test.ts`, `lily-precompute.test.ts`). The runtime no longer calls it: the pwa loads the emitted `lilyData.json` at module init (`packages/pwa/src/ts/lilyData.ts`).
 
-**Module-level caching (PR [#376](https://github.com/wainwmr/spem-player/issues/376)).** Only the first call performs the full Ohm parse (~500–700ms isolated, longer under suite load). Subsequent calls return the cached `LilypondData` reference directly; `barCount` is re-synced from the cached value on every call. The `LilypondData` fields are `readonly` to flag the cache contract — consumers must not mutate. Tests that need a fresh parse call `exportedForTesting.resetLilypondCache()`.
-
-`setupLilypondParser()` runs once at module load (eager init, line 35). The previous `if (!semantics)` fallback inside `processLilypond` was unreachable given eager init and has been removed.
+**Module-level caching (PR [#376](https://github.com/wainwmr/spem-player/issues/376)): superseded by #693.** The `lilypondCache` described in earlier revisions of this report was removed with the runtime parse; a single build-time call needs no cache, and `exportedForTesting.resetLilypondCache()` went with it.
 
 ### Import sites
 
-- `MusicCanvas.ts`: imports `processLilypond`, `Dictionary`, `Range`, `FRlocation` (uses return value; `notesByQuant`, `ranges`, `frLocations`, `barCount` now instance properties).
-- `MusicControls.ts`: imports `barCount` (global backward-compat export).
-- `lily.test.ts`: imports `processLilypond`, `detectFalseRelations`, `exportedForTesting`.
-- `canvas.test.ts`: imports `processLilypond`.
-- `controls.test.ts`: imports `processLilypond`, `barCount`.
-- `spem.test.ts`: imports `processLilypond` (destructures return value).
+- `packages/scores/build/buildLilyData.ts`: imports `processLilypond` and `serialise`.
+- `packages/pwa/src/ts/lilyData.ts`: imports `loadLilyData` / `PlainLilypondData` from `@scores/lily/serialise` and `lilyData.json`; exports `lilyData` and `barCount`.
+- `MusicCanvas.ts`: imports `lilyData` from `./lilyData` and the `LilypondData` type from `@scores/lily/lily`.
+- `config.ts`: imports `choirNames` / `parts` from `@scores/lily/structure`.
+- `canvas.test.ts`: imports `barCount as lilyBarCount` from `../ts/lilyData`; `Duration`, `Note` from `@scores/lily/music-classes`.
+- `controls.test.ts`: imports `barCount` from `../ts/lilyData`.
+- scores tests (`lily.test.ts`, `spem.test.ts`): import `processLilypond`, `detectFalseRelations`, `exportedForTesting` from `../src/lily/lily`.
 
 ## 6. Static analysis findings
 
@@ -156,11 +156,13 @@ Most items below are **RR-only Tech Debt** under BT-v2: real, not broken on a re
 
 **BT-v2 reclassification 2026-06-17:** Tech Debt (RR-only). Q7-qualifying in aggregate (removes a specific class of silent-coercion hazards), but several checks intentionally distinguish `null`/`undefined` and the refactor is low value on its own.
 
-#### 4. Replace `for...in` with `Object.entries` in `romanise()` `open`
+#### 4. Replace `for...in` with `Object.entries` in `romanise()` `RESOLVED`
 
 **Location:** Lines 55-60.
 
 **BT-v2 reclassification 2026-06-17:** Tech Debt (RR-only). Q6-qualifying (clearer iteration), trivial.
+
+**Status:** RESOLVED (moot) 2026-07-13: `romanise()` was deleted in the #693 move (see item 21); nothing left to refactor.
 
 #### 5. Extract magic number `0.0625` to a named constant `open`
 
@@ -178,9 +180,11 @@ Most items below are **RR-only Tech Debt** under BT-v2: real, not broken on a re
 
 **Re-verified 2026-07-05 (#1206 candidate 5, verification queue):** confirmed inert, and stronger — the hardcoded `""` is the **correct** octave for a repeated note in `\relative` mode. A repeat applies zero octave adjustment relative to the reference pitch, so inheriting `lastNote.octave` (which may carry the previous note's own `'`/`,` shift) would *double-apply* that shift and be the actual defect. So the "should use `lastNote.octave`" title is itself a false lead; `""` is right. No change warranted. Item [#1206](https://github.com/wainwright1000/spem-tools/issues/1206) closed.
 
-#### 7. `noteToPitchClass` should throw or warn on unknown notename instead of silently returning 0 (line 74) `open`
+#### 7. `noteToPitchClass` should throw or warn on unknown notename instead of silently returning 0 (line 74) `RESOLVED`
 
 **BT-v2 reclassification 2026-06-17:** Tech Debt (ticketable as a coherent unit with items 6, 8–9). Q7-qualifying (fail-fast instead of silent 0), but the current source never produces unknown notenames.
+
+**Status:** RESOLVED (moot) 2026-07-13: `noteToPitchClass` was dropped in the #693 move ([#703](https://github.com/wainwmr/spem-player/issues/703)'s approved disposition, merge commit 7ad3a8b); `git grep noteToPitchClass origin/main` returns nothing.
 
 #### 8. Wrap `semantics(result).parse()` in a try-catch that re-throws with "Lilypond semantic parse failed" `open`
 
@@ -240,11 +244,13 @@ When a note omits its duration before any `lastDuration` has been set, `getDurat
 
 ### State-coupling items (RR-only)
 
-#### 16. `barCount` global is mutated before `detectFalseRelations` returns (line 386) `open`
+#### 16. `barCount` global is mutated before `detectFalseRelations` returns (line 386) `RESOLVED`
 
 If `detectFalseRelations` ever throws, the global reflects the current parse but `processLilypond()` will not return, leaving `MusicCanvas` instance fields stale while `MusicControls` (reading the global) sees the new value. Currently latent — `detectFalseRelations` does not throw today.
 
 **BT-v2 reclassification 2026-06-17:** Tech Debt (RR-only). Q7-qualifying (atomicity hazard), but the throw path is not reachable and the global export is already scheduled for removal as part of the `barCount` migration.
+
+**Status:** RESOLVED by [#693](https://github.com/wainwmr/spem-player/issues/693) (merge commit 7ad3a8b). The module-level `barCount` global is gone: `barCount` is a returned `LilypondData` field, and the pwa re-exports it as a plain const from the loaded data (`packages/pwa/src/ts/lilyData.ts`). There is no longer a global to mutate out of order.
 
 #### 17. `lastNote`/`lastDuration` closure state has no reset between `RelativeClause` blocks (`lily.ts:185-191`) `open`
 
@@ -268,7 +274,7 @@ A parse failure throws inside `processLilypond()`; the rejection is unhandled, `
 
 ### Performance (2026-06-19 perf-lens pass — biggie candidate, pending a design call)
 
-#### 20. Precompute the LilyPond parse at build time `open`
+#### 20. Precompute the LilyPond parse at build time `RESOLVED`
 
 `processLilypond()` parses `spem.ly` with Ohm at runtime (~500-700 ms, blocking, in `MusicCanvas.#init()` at cold load). The module-level cache (#376) only spares repeats within a process — every fresh page load re-parses. But the input is **static** and the output **invariant** (the cache comment at `lily.ts:283` says so): `spem.ly` is the fixed score, so the runtime parse re-derives a build-time constant on every cold load.
 
@@ -280,15 +286,19 @@ Not filed: it is an architectural change (build step, data format, runtime load 
 
 **Filed 2026-06-22 as [#693](https://github.com/wainwmr/spem-player/issues/693)** (tech debt, Area Lily; `question` to Mark for the architecture call). The under-filed-#484 sweep first parked this; a confirming measurement (~500 ms cold parse) settled the cost, and it was filed as a question ticket carrying the design decision to Mark.
 
+**Status:** RESOLVED by [#693](https://github.com/wainwmr/spem-player/issues/693) (PR [#804](https://github.com/wainwmr/spem-player/pull/804), merge commit 7ad3a8b). The parse moved to build time in `@spem/scores` as proposed: `buildLilyData.ts` parses `spem.ly` via tsx and writes the committed `lilyData.json`; the pwa loads it once at module init (a ~15 ms JSON parse replacing the ~500-700 ms Ohm parse), and ohm-js plus the grammar left the pwa runtime bundle (guarded by `bundle-composition.test.ts`).
+
 ### Widened-hunt findings (2026-06-22 design + toolkit lenses, VERA) `RR-only`
 
 The 2026-06-22 hunt re-ran with the widened method (design lens + the five pr-review-toolkit reviewers under `has-vera`). All items below are real, not broken on the static-score path, and RR-only individually. They could bundle into a `lily.ts` typing/hygiene unit (items 22, 24, 25, 26 share the parser-typing theme).
 
-#### 21. `romanise()` is production-dead (test-only) `open`
+#### 21. `romanise()` is production-dead (test-only) `RESOLVED`
 
 **Location:** Lines 37-62 (+ `exportedForTesting` line 399).
 
 `romanise()` has no production consumer — a repo-wide grep finds only its definition and `lily.test.ts`. It is kept alive by the test import, so knip (exit 0) and 100% function coverage both miss it. Q6 Simplify (delete ~26 lines + its test). Routed RR-TD; bundle candidate with Item [#1043](https://github.com/wainwright1000/spem-tools/issues/1043) (`noteToPitchClass`, also test-only). Deleting it would also retire the `var`/`for...in` items (1, 4) that live inside it.
+
+**Status:** RESOLVED by [#703](https://github.com/wainwmr/spem-player/issues/703) (folded into PR [#804](https://github.com/wainwmr/spem-player/pull/804), merge commit 7ad3a8b). `romanise()` was deleted in the move to `@spem/scores`; `git grep romanise origin/main` returns nothing. The `for...in` item (4) that lived inside it went with it; the wider `var` item (1) stays open (`var scores` and others remain).
 
 #### 22. `NoteEntry` and `ActiveNote` are structurally identical types `open`
 
@@ -322,11 +332,13 @@ Extract `makeLoc(note, pos)`; collapses ~6 duplicated lines and reduces the `0.0
 
 Both carry an ordering invariant (`from = pos`, `to = pos + 0.0625`) that no type enforces. Beyond [#652](https://github.com/wainwmr/spem-player/issues/652) (which covers deep-readonly on `Range`, not ordering). A shared interval type with a smart-constructor would guard both. Q7. RR-TD.
 
-#### 27. `readonly`-fields comment block is stale post-#598 `open`
+#### 27. `readonly`-fields comment block is stale post-#598 `RESOLVED`
 
 **Location:** Lines 267-275.
 
 The comment claims `canvas.test.ts` mutates `LilypondData.notesByQuant` to exercise `seek()`'s defensive path. Post-#598 that is false: the test mutates the `MusicCanvas` instance field, and `canvas.test.ts:369` records "seek no longer reads notesByQuant (#598)". A maintainer trusting it would preserve a non-readonly Map for a test that no longer exists. Q7 (misleading comment). Minor adjuncts: the unverifiable "~500-700 ms" in the cache comment (283-288) and "index of the last bar" (295) imprecision. RR-TD.
+
+**Status:** RESOLVED (folded into [#693](https://github.com/wainwmr/spem-player/issues/693), merge commit 7ad3a8b). The comment block was rewritten in the reshape: the stale `canvas.test.ts` claim and the cache timing comment are gone, and the surviving comments describe the type-level versus runtime-freeze split accurately (`packages/scores/src/lily/lily.ts:259-282`).
 
 ### Vera-gate #700 follow-ups (deferred from cycle 1, Item #1054)
 
