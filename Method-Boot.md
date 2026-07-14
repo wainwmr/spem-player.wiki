@@ -192,9 +192,12 @@ python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "4 Eric boo
   and lets the supervisor relaunch it, bounded by a marker file
   (`~/.local/share/agents/tele-channel-restart.json`): exactly one automatic
   restart per hour. On the second deaf boot it stops and DMs Andrew for `/mcp`
-  instead of cycling. Report the outcome in the boot report, and while the channel
-  is down never read silence from Andrew as agreement: his messages are not
-  reaching you. False: skip silently.
+  instead of cycling. The marker is a budget, not a record: a healthy boot clears
+  it (restoring the one restart), so it cannot tell you whether a self-heal fired.
+  The durable record is `~/.local/share/agents/tele-channel-restarts.jsonl`,
+  appended on every self-heal and never cleared. Report the outcome in the boot
+  report, and while the channel is down never read silence from Andrew as
+  agreement: his messages are not reaching you. False: skip silently.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "5 Gather" --to-step "6 MCP check"
@@ -480,17 +483,44 @@ stamps `<AGENT>.monitor.heartbeat`; the `UserPromptSubmit` liveness hook reads i
 freshness to catch a Monitor that died at a process teardown and prompt a re-arm
 (#1169).
 
-**Then check the inbox once.** A freshly-armed monitor fires only on the *next* doorbell increment, so a job dispatched while you were down (a crash, a panel-kill, or simply between sessions) rang the doorbell with no one home and will not re-fire. Immediately after arming, run the wake handler once to catch it:
-
-```console
-python scripts/op.py job check <AGENT>; python scripts/op.py job handbacks <AGENT>
-```
-
-Work anything it surfaces, exactly as for a live wake -- but deliver the boot report first, so the boot visibly completes before the job's work begins. A surfaced job worked silently inside the boot turn reads, from outside, as a boot hung for twenty minutes (the 2026-07-12 YASMIN audit).
+The inbox check that used to live here is now step 17, and it runs for **every**
+agent. It was inside this step's True branch, so an agent with no Monitor skipped it
+along with the arm and never saw a job recorded for it while it was down.
 
 This is the consumer half of the channel whose producers are `op.py job record` (rings the executor) and `op.py job returned` (rings the dispatcher); the
 architecture is `ARCH.md` § Background components -> Wake channel.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "15 Refresh search index" --to-step "16 Wake-Monitor boot-arm"
+```
+
+### 17. Check the inbox
+
+**Every agent, ungated.** Run the wake handler once, now:
+
+```console
+python scripts/op.py job check <AGENT>; python scripts/op.py job handbacks <AGENT>
+```
+
+A job recorded for you while you were down (a crash, a panel-kill, a restart, or
+simply the gap between sessions) rang your doorbell with no one home. It will not
+ring again, so nothing else in your session will surface it for you.
+
+This is deliberately **not** gated on `wake-via-monitor`, and the reason is worth
+stating because the gate used to swallow it (fixed 2026-07-14). The check exists
+because a ring with no live watcher is lost, and that applies with more force, not
+less, to an agent with no wake mechanism: a Claude agent's Monitor and a headless
+Kimi's `acp` adapter each wake it on the *next* ring, whereas an interactive Kimi
+panel (JACKIE, YASMIN) has neither, so short of a human typing "check for jobs" at
+it, boot is where the job surfaces. While the check sat inside step 16's `True`
+branch, those panels skipped it along with the arm, and a job dispatched to them sat
+`fresh` until someone thought to ask.
+
+Work anything it surfaces, exactly as for a live wake -- but **deliver the boot report
+first**, so the boot visibly completes before the job's work begins. A surfaced job
+worked silently inside the boot turn reads, from outside, as a boot hung for twenty
+minutes (the 2026-07-12 YASMIN audit).
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "16 Wake-Monitor boot-arm" --to-step "17 Check the inbox"
 ```

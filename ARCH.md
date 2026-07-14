@@ -2897,9 +2897,12 @@ a producer rings, a consumer's always-on Monitor wakes it to check its sources.
   newer one. A fresh re-arm bumps the token and the older survivor
   self-terminates -- no kill-by-pid; `bgtask ls` folds the gen-file in read-only
   as the discoverable handle. Boot also runs the handler
-  **once at arm time**, because a fresh monitor baselines to the current counter
-  and fires only on the next increment -- so a job rung while the agent was down
-  (crash/panel-kill/between sessions) is caught, not lost.
+  once, as its own **ungated step 17** (every agent, whatever its wake mechanism),
+  because a ring with no live watcher is lost -- so a job rung while the agent was
+  down (crash/panel-kill/between sessions) is caught, not lost. It sat inside the
+  Monitor-arm step until 2026-07-14, gated on `wake-via-monitor`, so the agents that
+  skipped it were exactly those with no wake mechanism to fall back on (the
+  interactive Kimi panels, and Copilot) -- the ones for which it was load-bearing.
 
 - **Resume/liveness re-arm (Claude-family, #1169).** A `/clear` keeps the Monitor alive (the gen token above dedups the re-arm), but a **process teardown** (reload / restart / dormancy) kills it and a resume does not re-run boot, so it stays dead and a job rung meanwhile is missed (#1159). Three triggers re-arm + drain: the harness `stopped` task-notification (primary, behavioural -- `AGENTS-LOCAL.md` § Working a dispatched job), a `SessionStart(resume)` hook, and a `UserPromptSubmit` liveness backstop. A shell hook cannot arm the harness Monitor (that is an agent tool-call), so the two hooks (`wake_rearm_hook.py`) only drain the inbox and inject an `additionalContext` telling the agent to re-arm. The `UserPromptSubmit` one gates on a **heartbeat** the watch loop stamps each tick (`<doorbell>.monitor.heartbeat`) and no-ops while it is fresh (a fork-free shell pre-check, `wake_rearm_precheck.sh`, does the freshness compare so the common per-prompt path spawns no Python, invoking `wake_rearm_hook.py` only when the heartbeat is stale; the #1169 trigger-3 cost fix) -- the gen token cannot signal liveness (a dead loop never changes it). Registered `SessionStart` globally, `UserPromptSubmit` per Claude-monitor worktree; Claude hooks merge additively across scopes, so a project block never drops the global one.
 
