@@ -1100,6 +1100,27 @@ Use the linked form for all new document writing.
   `scripts/`, IDE configs, backup files). Not tracked; never leaves this
   clone.
 
+**The split has a consequence for READING, not just for committing.** Anything that
+reads the tree **through git** — `git show <ref>:<path>`, a diff against a ref, and
+therefore **our own Vera-gate reviewers** — cannot see the excluded paths at all.
+Invisible by that route: `scripts/`, `tests-local/`, `probes/`, `wiki/`, `temp/`,
+`AGENTS-LOCAL.md`. They are present in every worktree; only the **ref** cannot reach
+them. Read them from the working tree.
+
+**The danger is not the blindness. It is how it gets reported.** A reviewer does not
+say "I cannot see this". It says the file **does not exist**, and an absence stated as
+a fact reads as a finding. Two live cases, both 2026-07-14, both on the Vera gate: one
+reviewer reported `scripts/sweep_publish.py` (24KB) as absent from the repo, which
+invites the next agent to write a second copy of it; another concluded that Mark's
+ratified #630 steer "is not codified", called it "a rule with no author", and told the
+agent to **stop citing it**. It is codified, in `tests-local/what-is-a-bug.md` Q7 —
+one of the invisible files. The first misses our code. The second overrules our
+governance.
+
+So **discount any reviewer claim about local tooling or about our own rules, and check
+it in the working tree yourself.** A reviewer that cannot find one of these has not
+discovered that we lack a rule; it has discovered the limit of its own read.
+
 ### Build Prerequisites
 
 After a fresh clone, run `pnpm build:ohm` before `pnpm test` or `pnpm dev`.

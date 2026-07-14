@@ -270,14 +270,30 @@ Two instructions, and put both in the invocation prompt:
   an agent to stop applying it. So state the authorities in the invocation prompt, with
   their paths, and say they are read from the **working tree**:
 
-  - `tests-local/what-is-a-bug.md` -- the classification authority (Q1-Q10, the six
-    terminal buckets). Untracked.
-  - `doc/CONTRIBUTING.md` § Principles -- the ratified criteria it implements. Tracked, so
-    a ref-read does reach this one.
-  - `AGENTS-LOCAL.md` -- the operating rules. Untracked.
+  - `doc/CONTRIBUTING.md` § Principles -- the **ratified criteria**. Tracked, so a
+    ref-read already reaches it. This is the permanent one.
+  - `tests-local/what-is-a-bug.md` -- the classification gloss (Q1-Q10, the six terminal
+    buckets). Untracked. **TEMPORARY: cut this line when Ticket #855 merges.** It is named
+    here only because Mark's #630 build/tooling steer is currently *misfiled* into it, and
+    a reviewer that cannot see it keeps concluding the steer does not exist. #855 moves the
+    steer back into CONTRIBUTING, where a ratified criterion belongs and where reviewers
+    already read it. When it lands, this naming is dead weight and goes.
+
+  `AGENTS-LOCAL.md` is deliberately **not** given to them, and neither is anything else.
+  It is our operating manual, and a reviewer judging what a finding *is* has no use for how
+  we hold locks or move board columns; handing it over invites reasoning about our workflow,
+  which is scope a reviewer should not have.
+
+  **The test, when someone next says the reviewers need file X.** Do not ask "is X useful":
+  everything is useful, and that question *is* the wedge (Andrew, 2026-07-14). Ask **"is the
+  rule misfiled?"** If it is a ratified criterion, its home is CONTRIBUTING and they already
+  read it, so fix the filing rather than widen the access. If it is genuinely ours (locking,
+  methods, the board, dispatch), they do not need it, because none of it changes what a
+  finding IS. Useful is unbounded; well-formed is bounded.
 
   A reviewer that cannot find one of these has not discovered that we lack a rule. It has
-  discovered the limit of its own read.
+  discovered the limit of its own read. **That honesty rule is permanent and survives #855**,
+  because it is about truthfulness rather than access, and it holds for tracked files too.
 
 (This is framing, so it belongs here at the call site. Do **not** edit the vendored
 persona definitions: `tests-local/reviewers/README.md` § The adoption rule.)
