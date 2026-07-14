@@ -413,8 +413,8 @@ None identified.
 - [#568](https://github.com/wainwmr/spem-player/issues/568) — (closed — not_planned) Courtesy accidentals are silently dropped during LilyPond parsing. RR-only Tech Debt (see F5).
 - [#644](https://github.com/wainwmr/spem-player/issues/644) — (closed — not_planned) Engage the typed Ohm action dict: type safety already present (see F3).
 - [#321](https://github.com/wainwmr/spem-player/issues/321) — (closed — completed) Restore fraction denominator parsing. Fixed in PR [#346](https://github.com/wainwmr/spem-player/pull/346); two regression tests added.
-- [#105](https://github.com/wainwmr/spem-player/issues/105) — (closed — completed, child of #508) `dict` global in `lily.ts` has vague name and opaque nested-array type.
-- [#106](https://github.com/wainwmr/spem-player/issues/106) — (closed — completed, child of #508) `ranges` triple-nested array in `lily.ts` lacks semantic type.
+- [#105](https://github.com/wainwmr/spem-player/issues/105) — (closed — completed) `dict` global in `lily.ts` has vague name and opaque nested-array type.
+- [#106](https://github.com/wainwmr/spem-player/issues/106) — (closed — completed) `ranges` triple-nested array in `lily.ts` lacks semantic type.
 - [#107](https://github.com/wainwmr/spem-player/issues/107) — (closed — completed) `processLilypond()` mutates global variables instead of returning parsed data.
 - [#170](https://github.com/wainwmr/spem-player/issues/170) — (closed — completed) Protect against grammar/switch divergence in Duration parsing.
 - [#176](https://github.com/wainwmr/spem-player/issues/176) — (closed — completed) `getBarFromTime` and `getTimeFromBar` return 0 at final boundary, breaking audio sync at end of piece.

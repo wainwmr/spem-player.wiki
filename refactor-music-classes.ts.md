@@ -238,7 +238,7 @@ None identified.
 ### Previously tracked
 
 - [#229](https://github.com/wainwmr/spem-player/issues/229) — (closed — completed) fixed double-dot duration formula.
-- [#105](https://github.com/wainwmr/spem-player/issues/105) — (closed — completed, child of #508) `dict` global in `lily.ts` has vague name (related consumption path).
+- [#105](https://github.com/wainwmr/spem-player/issues/105) — (closed — completed) `dict` global in `lily.ts` has vague name (related consumption path).
 - Item [#159](https://github.com/wainwright1000/spem-tools/issues/159) — (closed — completed) Triple-dot duration accuracy in music-classes.ts
 - Item [#160](https://github.com/wainwright1000/spem-tools/issues/160) — (closed — completed) Duration switch coverage gap in music-classes.ts
 

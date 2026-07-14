@@ -148,7 +148,7 @@ None identified.
 
 ### Resolved by #808 merge (2026-07-13)
 
-- [#775](https://github.com/wainwmr/spem-player/issues/775) — (was Tech Debt
+- [#775](https://github.com/wainwmr/spem-player/issues/775) — (closed — completed) (was Tech Debt
   item 2) e2e-wide page-error capture, hunt findings F5/F9. Resolved by PR
   [#808](https://github.com/wainwmr/spem-player/pull/808), merge commit `cd38416`:
   the shared fixture `e2e/helpers/page-errors.ts` captures `pageerror`,

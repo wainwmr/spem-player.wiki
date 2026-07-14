@@ -128,5 +128,5 @@ None identified.
 - [#537](https://github.com/wainwmr/spem-player/issues/537) — (closed — completed) spem.test.ts has broken assertions and incomplete part loops (merged 32ea49e; refactor items 1 and 2). Verified on `main`: line 30 uses `===` and loops at lines 17 and 28 cover all 5 parts. Open preventions remain: [#544](https://github.com/wainwmr/spem-player/issues/544) (now also covers no-return-assign).
 - [#107](https://github.com/wainwmr/spem-player/issues/107) — (closed — completed) `processLilypond()` mutates global variables instead of returning parsed data.
 - [#178](https://github.com/wainwmr/spem-player/issues/178) — (closed — completed) `processLilypond()` accumulates duplicate entries in `dict` on repeated calls.
-- [#105](https://github.com/wainwmr/spem-player/issues/105) — (closed — completed, child of #508) `dict` global in `lily.ts` has vague name and opaque nested-array type.
-- [#106](https://github.com/wainwmr/spem-player/issues/106) — (closed — completed, child of #508) `ranges` triple-nested array in `lily.ts` lacks semantic type.
+- [#105](https://github.com/wainwmr/spem-player/issues/105) — (closed — completed) `dict` global in `lily.ts` has vague name and opaque nested-array type.
+- [#106](https://github.com/wainwmr/spem-player/issues/106) — (closed — completed) `ranges` triple-nested array in `lily.ts` lacks semantic type.

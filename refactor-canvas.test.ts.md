@@ -106,7 +106,7 @@ None identified.
 - [#245](https://github.com/wainwmr/spem-player/issues/245) — (closed — completed) Duplicate animation loops waste CPU and shimmer fails to restart on reconnect
 - [#326](https://github.com/wainwmr/spem-player/issues/326) — (closed — completed) touchmove commits canvas state during drag
 - [#388](https://github.com/wainwmr/spem-player/issues/388) — (closed — completed) getTouchPos reads empty targetTouches and throws
-- [#400](https://github.com/wainwmr/spem-player/issues/400) — (closed) touchstart/touchmove fixture coordination
+- [#400](https://github.com/wainwmr/spem-player/issues/400) — (open (not on board)) touchstart/touchmove fixture coordination
 - [#517](https://github.com/wainwmr/spem-player/issues/517) — (closed — completed) remove dead setTimeout and console.log from canvas.test.ts
 - [#554](https://github.com/wainwmr/spem-player/issues/554) — (closed — completed) remove wall-clock draw throttle that dropped frames on 120Hz displays
 - Item [#416](https://github.com/wainwright1000/spem-tools/issues/416) — (closed — completed) zero-added-LOC refactor sweep
