@@ -261,6 +261,24 @@ Two instructions, and put both in the invocation prompt:
   been there for weeks (TELE, 2026-07-14). A confident wrong finding of that shape invites
   the next agent to go and create a second copy of a file we already have.
 
+- **Our rules are in that invisible half, so name them to the reviewers.** The blast radius
+  is not only missing code. On Ticket #785 the next day, a reviewer told the working agent
+  that Mark's #630 build/tooling steer "is not codified", was "a rule with no author", and
+  that reviewers should stop citing it. It is codified, in Q7 of
+  `tests-local/what-is-a-bug.md`, and that file is untracked like the rest. An instrument
+  that cannot see our governance had concluded the governance did not exist and was telling
+  an agent to stop applying it. So state the authorities in the invocation prompt, with
+  their paths, and say they are read from the **working tree**:
+
+  - `tests-local/what-is-a-bug.md` -- the classification authority (Q1-Q10, the six
+    terminal buckets). Untracked.
+  - `doc/CONTRIBUTING.md` § Principles -- the ratified criteria it implements. Tracked, so
+    a ref-read does reach this one.
+  - `AGENTS-LOCAL.md` -- the operating rules. Untracked.
+
+  A reviewer that cannot find one of these has not discovered that we lack a rule. It has
+  discovered the limit of its own read.
+
 (This is framing, so it belongs here at the call site. Do **not** edit the vendored
 persona definitions: `tests-local/reviewers/README.md` § The adoption rule.)
 
