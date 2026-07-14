@@ -30,12 +30,25 @@ post-merge docs, code investigations; `Local` for tooling, process, ideas) and
 exactly one **readiness label**: `buildable` (has a plan, dispatchable),
 `blocked` (waiting on a dependency: a native `blockedBy` issue (set or clear it with `op.py block`/`unblock`, #1217), or a non-issue
 block such as a throttle or an external real-world dependency, recorded in a body
-note), or `undecided` (needs a decision first). To **defer** an item, make it
-`blocked` — there is no embargo/date gate; it clears when the blocker resolves. A `doc`/`pr` subtype filed with no
+note), or `undecided` (needs a decision first). A `doc`/`pr` subtype filed with no
 readiness flag defaults to `blocked`: both wait on their dependency (ticket
 merge / queue drain) by nature (#1046).
+
+To **deprioritise** an item, give it the `not-yet` flag (Andrew, 2026-07-14). It is a
+**flag, not a readiness value**, so it sits beside `listed` rather than inside the
+three-way enum, and the readiness underneath survives: an item stays `buildable` (or
+`undecided`) while it is set, so lifting the flag restores it with nothing to re-derive.
+Do not reach for `blocked` or `undecided` instead. `blocked` means a **dependency**, so
+an agent reading it goes hunting for a blocker that does not exist; `undecided` means
+**awaiting Andrew's decision**, which is backwards, because he has *made* one and it is
+"not now". Unlike `listed`, which only orders SAURON's picks, `not-yet` **gates** them,
+and it gates both computed sets: out of Dispatchable (so nothing is built) and out of
+`undecided` (so nothing is raised with him). Because it hides an item from both, the
+`list` render carries a single **count row** for it, which is what stops the pile
+becoming a graveyard.
+
 The computed **Dispatchable** set (`op.py perseus dispatchable`) is open +
-`buildable` + not `blocked`/`undecided` + no live job. Full model:
+`buildable` + not `blocked`/`undecided`/`not-yet` + no live job. Full model:
 `tests-local/spec-workbench-readiness.md`.
 
 ```text

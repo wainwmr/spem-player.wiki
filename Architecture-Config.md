@@ -2,7 +2,7 @@
 
 - **Area(s):** Config
 - **Related files:** `packages/pwa/public/spem.json`, `packages/pwa/public/site.webmanifest`, `packages/pwa/src/ts/common.ts`, `packages/pwa/src/ts/config.ts`, `packages/pwa/src/ts/url.ts`, `package.json`
-- **Verified against:** origin/main@110b599 (2026-07-08)
+- **Verified against:** origin/main@96cdf0a (2026-07-14)
 This page documents the Spem Player's runtime configuration and shared application state. It is the canonical reference for any ticket touching `spem.json`, the `State` interface, or bar-time mappings.
 
 ## Overview
@@ -35,24 +35,24 @@ Consumers:
 ## The URL seam
 
 `url.ts` exports one function, `parseURLSearch`, called once at startup from
-`parseURL()` (`packages/pwa/index.ts:180`) to seed `State` from
+`parseURL()` (`packages/pwa/index.ts:204`) to seed `State` from
 `window.location.search`. Three invariants govern any finding about it, all
 established by the 2026-07-08 bug hunt:
 
 - **The application has no URL writer.** The only `URLSearchParams` in the package
-  (`index.ts:626`) builds the feedback-form POST body; nothing calls `pushState`,
+  (`index.ts:744`) builds the feedback-form POST body; nothing calls `pushState`,
   `replaceState`, or writes `location.search`. Every query string reaching the
   parser is hand-authored, or produced by an e2e spec. Under *What is a Bug* Q2, a
   wrong result reachable only through a hand-authored URL is real but **not broken**
   — which is why this parser has many recorded tech-debt items and no defects.
 - **The parser does not range-check; the setters clamp.** `setChoir`
-  (`index.ts:127`) clamps with `Math.min`/`Math.max`; `setBar` (`index.ts:161-166`)
+  (`index.ts:147`) clamps with `Math.min`/`Math.max`; `setBar` (`index.ts:183-190`)
   resets `>= 140` to 0 and `< 0` to 139; `setRecording` narrows via
   `toRecordingIndex`. A parser-side guard for `choir` or `bar` would be dead code —
   two such findings were reclassified as False Positives once the consumers were
   traced. Trace the consumer before flagging a missing guard here.
 - **`part` is the exception: it has no downstream clamp.** `setPart`
-  (`index.ts:142-146`) assigns bare, and `PartType` is `"all" | number`
+  (`index.ts:166-170`) assigns bare, and `PartType` is `"all" | number`
   (`common.ts:6`), so a non-integer survives into `State`. It is floored three
   layers away by `toNum` inside `MusicElement.setPart`, which is a coincidence, not
   an invariant. See `refactor-common.ts.md` item 22.
@@ -72,4 +72,4 @@ spelling `"ALC"` and the index `"0"` the app writes into the DOM. Tracked as
 ## Cross-cutting interactions
 
 - `common.ts` is imported by nearly every module in `packages/pwa/src/ts/`. Changes to the `State` interface or `Position` type propagate across all custom elements.
-- The `Config` type shape in `common.ts` is deliberately narrower than the runtime config object (it omits `barno`, `bartime`, `choirHues`) to keep the interface stable. The full object is imported directly where needed.
+- The `Config` type shape in `common.ts` is deliberately narrower than the runtime config object (it omits `barno`, `bartime`, `choirHues`) to keep the interface stable, although it currently still declares a `lilypond` field that the runtime object does not define. The full object is imported directly where needed.

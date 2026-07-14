@@ -2,7 +2,7 @@
 
 - **Area(s):** Build/Deploy
 - **Related files:** `.github/workflows/*.yml`, `netlify.toml`, `packages/scores/build/*`
-- **Verified against:** origin/main@72010503a0d1b302218feea0a81d2ade323469d1 (2026-07-04)
+- **Verified against:** origin/main@96cdf0a (2026-07-14)
 
 This page documents the build pipeline, continuous integration, and deployment infrastructure. It is the canonical reference for any ticket touching `.github/workflows/`, `netlify.toml`, or the two-stage build process.
 
@@ -29,7 +29,7 @@ Triggered on push/PR when `packages/scores/src/` or `packages/scores/build/` cha
 - Commits regenerated SVGs to `packages/pwa/src/scores/` (no `[skip ci]`) and pushes with `.github/scripts/push-with-rebase.sh`
 - Requires `permissions: contents: write`
 
-The SVG commit then triggers the app stage because `packages/scores/src/` is excluded from Netlify's `ignore` filter.
+The SVG commit then triggers the app stage because `packages/pwa/src/scores/` is watched by Netlify's `ignore` filter.
 
 ### App stage
 
@@ -102,7 +102,7 @@ Netlify configuration (`netlify.toml`):
 - Publish directory: `packages/pwa/dist`
 - Deploy on push to `main` (production) and on PR (preview)
 - `ignore` filter skips builds when only excluded paths changed
-- `packages/scores/src/` is intentionally excluded from the ignore list — `.ly` changes trigger the LilyPond workflow, which commits updated SVGs, and the SVG commit then triggers Netlify
+- `packages/scores/src/lily` is intentionally watched because the PWA build consumes its precomputed `lilyData.json`; the rest of `packages/scores/src/` is excluded — `.ly` changes trigger the LilyPond workflow, which commits updated SVGs, and the SVG commit then triggers Netlify
 
 Live site: [www.spemplayer.net](https://www.spemplayer.net)
 

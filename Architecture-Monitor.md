@@ -2,7 +2,7 @@
 
 - **Area(s):** Tooling
 - **Related files:** `packages/monitor/constants.mjs`, `packages/monitor/monitor-resources.mjs`, `packages/monitor/render-burndown.mjs`, `.github/workflows/monitor-*.yml`
-- **Verified against:** origin/main@b750665d4917b11eb9e793dd1cf02b87d6c1cc02 (2026-07-07)
+- **Verified against:** origin/main@96cdf0a (2026-07-14)
 This page documents the build-resource monitor under `packages/monitor/`. The monitor tracks Netlify and GitHub Actions monthly build-minute usage, posts a daily burndown chart to Telegram, and opens a critical issue when usage is on track to exhaust the quota. It also exposes a reusable GitHub Actions -> Telegram + issue alert pattern that any workflow can adopt without adding secrets or local polling infrastructure.
 
 For operational runbook details (local commands, environment variables, troubleshooting), see [`doc/MONITOR.md`](doc/MONITOR.md). For the repository's broader build and deploy pipeline, see [Architecture-Build](Architecture-Build).
@@ -11,13 +11,13 @@ For operational runbook details (local commands, environment variables, troubles
 
 ### `monitor-resources.mjs`
 
-The main monitor module. It fetches usage, computes status, updates `.github/monitor-series.json`, renders and posts the burndown chart, and opens critical issues. Key exported functions:
+The main monitor module. It fetches usage, computes status, updates `.github/monitor-series.json`, posts the burndown chart rendered by `render-burndown.mjs`, and opens critical issues. Key exported functions:
 
 - `getNetlifyUsage()` — fetches the current billing-period usage from the Netlify API for the site in `NETLIFY_SITE_ID`.
 - `getGitHubUsage(runs)` — sums workflow-run durations for the current calendar month, defaulting to a 2,000-minute quota.
 - `computeUsageStatus(usage, now)` — turns a raw usage record into actual percentage, linear end-of-period projection, and rate-relative status.
 - `buildSummary(date, netlify, github, mergedPRs)` — builds the daily status snapshot stored in the series file.
-- `renderBurndown(...)` and `sendTelegramPhoto(...)` — chart rendering and Telegram photo post for the daily report.
+- `sendTelegramPhoto(...)` — Telegram photo post for the daily report.
 - `main()` — the daily run entry point: fetch, update series, decide whether to skip, render and post, then open a critical issue if the overall status is `stop`.
 - `refresh()` — the lightweight merge-time entry point used by `monitor-refresh.yml`; updates today's series entry only, with no Telegram, chart, or critical-issue logic.
 
@@ -67,7 +67,7 @@ Combines the two channels:
 2. Opens the GitHub issue.
 3. Swallows any secondary-alert failure and logs it with `onErrorLog`, so an alert-path failure never masks the caller's own error.
 
-Used by `main()` when a primary API (Netlify, GitHub, PR search, chart render) fails, and when the overall status reaches `stop` and a critical issue must be opened.
+Used by `main()` when a primary API (Netlify, GitHub, PR search, chart render) fails.
 
 ### The GHA -> Telegram + issue pattern
 

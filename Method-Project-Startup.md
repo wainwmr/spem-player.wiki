@@ -248,8 +248,14 @@ Read `workbench` from the artifact and act:
   (any Type) whose labels include `undecided`. Route each to Andrew
   for a decision.
 
-- **`local_items`** — Local items with no subtype. Triage each: read
-  title/body, assign a subtype (`investigate`/`doc`/`pr`).
+- **`local_items`** — the open Local items. **Do not give them a subtype.**
+  Subtypes (`investigate`/`doc`/`pr`) are a **Spem**-item concept: they name what
+  a Spem item is waiting on (an investigation, a post-merge doc update, a parked
+  PR). A Local item has no such lifecycle, so a subtype on one means nothing, and
+  an agent that invents one pollutes the field Spem items key on (Andrew's ruling,
+  2026-07-14). List them, and check each carries exactly one readiness label
+  (`buildable` / `blocked` / `undecided`); an item with none is the only thing here
+  that needs an action.
 
 Sub-step (a) is mandatory if any unblocked PR-subtype items exist; (b)–(e)
 are list-and-decide; the user may want to act in this session or

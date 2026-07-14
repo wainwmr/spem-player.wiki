@@ -2,7 +2,7 @@
 
 - **Area(s):** UI, SCSS, SVG
 - **Related files:** `packages/pwa/index.html`, `packages/pwa/src/scss/style.scss`, `packages/pwa/src/icons/*.svg`, `packages/pwa/src/ts/pwa-update.ts`, `packages/pwa/src/ts/MusicElement.ts`, `packages/pwa/index.ts`
-- **Verified against:** origin/main@92fc621b233a4fd6535d13524becbc31a19f5cb9 (2026-06-21)
+- **Verified against:** origin/main@96cdf0a (2026-07-14)
 
 This page documents the user-interface shell, theming system, and inline SVG icons. It is the canonical reference for any ticket touching `packages/pwa/index.html`, `packages/pwa/src/scss/style.scss`, or `packages/pwa/src/icons/`.
 
@@ -71,16 +71,14 @@ This allows dynamic injection into the DOM. Most icons use `currentColor` for fi
 
 ### Icon inventory
 
-| File | Usage |
-| --- | --- |
-| `darkswitch.svg` | Dark/light mode toggle |
-| `feedback.svg` | Feedback modal trigger |
-| `help.svg` | Help panel trigger |
-| `loading.svg` | Audio loading spinner |
-| `pause.svg` | Playback pause |
-| `play.svg` | Playback play |
-| `recordingswitch.svg` | Recording toggle |
-| `scoreswitch.svg` | Score viewmode toggle |
+- `darkswitch.svg` - Dark/light mode toggle
+- `feedback.svg` - Feedback modal trigger
+- `help.svg` - Help panel trigger
+- `loading.svg` - Audio loading spinner
+- `pause.svg` - Playback pause
+- `play.svg` - Playback play
+- `recordingswitch.svg` - Recording toggle
+- `scoreswitch.svg` - Score viewmode toggle
 
 ## SCSS Structure
 
@@ -90,7 +88,7 @@ This allows dynamic injection into the DOM. Most icons use `currentColor` for fi
 - Layout (`#backdrop`, `.viewportDiv`, flex containers)
 - Component-specific rules for `music-score`, `music-canvas`, `music-controls`, `music-canvas-watcher`
 - Help panel and feedback modal styling
-- Print media query
+- Narrow-viewport media queries
 
 ## Progressive Web App
 
@@ -121,7 +119,7 @@ The toast is injected directly into `document.body`. It is not a custom element 
 
 - **Single SCSS file** — all UI styling is in one file. Cross-cutting changes risk unintended side effects on unrelated components.
 - **Manual choir hue sync** — `config.choirHues` and `--color-c1`..`--color-c8` must be kept in sync by hand. See `Architecture-Config`.
-- **Feedback modal mobile layout** — `#feedback-modal` uses `position: absolute; max-width: 80%; left: 10%` with no narrow-viewport media query. The flex footer overflows on ~375 px screens. See [#513](https://github.com/wainwmr/spem-player/issues/513).
+- **Feedback modal mobile layout** — `#feedback-modal` uses `position: absolute; max-width: 80%; left: 10%` by default and switches to full-width with a stacked footer below `35rem`. See [#513](https://github.com/wainwmr/spem-player/issues/513).
 - **Duplicate BMC script** — the Buy Me a Coffee button script is loaded in both the help panel and the feedback modal. Second execution may not be idempotent.
 - **Engine split on trailing margins in `inline-block`** — Chromium includes an element's trailing margin in its `inline-block` parent's shrink-to-fit box; Firefox (and WebKit while the tooltip boxes are in layout) does not, so the margin projects past the span and counts toward `documentElement.scrollWidth`. Keep trailing header spacing as padding, never margin. Bit as [#818](https://github.com/wainwmr/spem-player/issues/818) (5px horizontal pan at rest), sibling of [#796](https://github.com/wainwmr/spem-player/issues/796) and [#797](https://github.com/wainwmr/spem-player/issues/797).
 - **Missing `<main>` landmark** — affects screen reader navigation.

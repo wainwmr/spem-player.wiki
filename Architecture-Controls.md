@@ -2,7 +2,7 @@
 
 - **Area(s):** Audio, Controls
 - **Related files:** `MusicControls.ts`, `MusicElement.ts`, `packages/pwa/index.ts`
-- **Verified against:** origin/main@7adab98acc9813866805a412521e22330c926afd (2026-07-13)
+- **Verified against:** origin/main@96cdf0a (2026-07-14)
 
 This page documents the `music-controls` custom element, the HTML5 Audio playback system, and the bar-to-time synchronisation mechanism. It is the canonical reference for any ticket touching `MusicControls.ts`, audio playback, input widgets, or the bar/time mapping.
 
@@ -117,17 +117,18 @@ Defined in `packages/pwa/src/ts/common.ts`:
 
 ```typescript
 type State = {
-  recording: number;    // 0 = ALC, 1 = CotE
+  recording: RecordingIndex; // 0 = ALC, 1 = CotE (a narrowed union, not a bare number)
   viewmode: Brightness; // "dark" | "light"
   period: ScoreType;    // "early" | "modern"
   choir: number;        // 0 to 7
   part: PartType;       // "all" | 0 to 4
   bar: number;          // 0 to 139
-  status: Status;       // "playing" | "paused" | "loading"
 };
 ```
 
-The canonical `current: State` object lives in `packages/pwa/index.ts` and is initialised to `{ recording: 0, viewmode: "dark", period: "modern", choir: 0, part: "all", bar: 0, status: "paused" }`.
+Playback `status` is not stored on `State`. It is derived at read time from the audio element via `deriveFeedbackStatus()` in `packages/pwa/index.ts` (#807).
+
+The canonical `current: State` object lives in `packages/pwa/index.ts` and is initialised to `{ recording: 0, viewmode: "dark", period: "modern", choir: 0, part: "all", bar: 0 }`.
 
 ### Event Flow
 

@@ -4,12 +4,12 @@
 
 - **Area(s):** Tooling
 - **Related files:** `packages/pwa/vite.config.ts`, `packages/pwa/playwright.config.ts`, `packages/pwa/tsconfig.json`, `packages/pwa/eslint.config.js`, `packages/pwa/index.html`, `packages/pwa/worktree-ports.ts`, `packages/pwa/src/ts/escapeHtml.ts`, `package.json`, `.nvmrc`
-- **Verified against:** origin/main@b750665d4917b11eb9e793dd1cf02b87d6c1cc02 (2026-07-07)
+- **Verified against:** origin/main@96cdf0a (2026-07-14)
 This page documents the Vite build pipeline, Ohm.js grammar bundling, version injection, test configuration, and CI/CD setup. It is the canonical reference for any ticket touching `packages/pwa/vite.config.ts`, the build scripts, or CI workflows.
 
 ## Overview
 
-The project uses Vite 8 as both the development server and the production bundler. Vitest 4 handles unit tests. Playwright handles end-to-end browser tests. The Ohm.js grammar is pre-compiled into a CommonJS bundle that Vite converts to ES modules at build time.
+The project uses Vite 8 as both the development server and the production bundler. Vitest 4 handles unit tests. Playwright handles end-to-end browser tests. The Ohm.js grammar is pre-compiled into an ESM bundle in `packages/scores` that the PWA consumes via the `@scores` alias.
 
 ## Vite Configuration
 
@@ -19,26 +19,10 @@ File: `packages/pwa/vite.config.ts`
 
 - `globals: true` — test globals (`describe`, `it`, `expect`) are available without import
 - `environment: "jsdom"` — DOM simulation for component tests
-- `exclude: ["packages/pwa/e2e/**", "node_modules/**"]` — e2e tests run via Playwright, not Vitest
-- Coverage excludes SVG, SCSS, LilyPond, grammar bundle, and test files
-
-### Asset handling
-
-`assetsInclude: ["**/*.ohm", "**/*.ly"]` allows Vite to import Ohm grammar files and LilyPond source as strings via `?raw` suffix.
+- `exclude: ["e2e/**", "node_modules/**"]` — e2e tests run via Playwright, not Vitest
+- Coverage excludes SVG, SCSS, and test files
 
 ### Plugins
-
-#### vite-plugin-commonjs
-
-The Ohm.js CLI generates `packages/pwa/src/ohmjs/ly-grammar.ohm-bundle.js` as a CommonJS module. `vite-plugin-commonjs` converts it to ES modules during the build. The plugin is filtered to only process this file:
-
-```typescript
-commonjs({
-  filter(id) {
-    return id.match(/[/]src[/]ohmjs[/]ly-grammar.ohm-bundle.js/) !== null;
-  },
-});
-```
 
 #### html-version
 
@@ -54,12 +38,12 @@ The branch name is detected from `process.env.BRANCH` or by running `git branch 
 
 ### Module resolution
 
-The `@lilypond` alias resolves `packages/pwa/src/ts/lily.ts` imports to `packages/scores/src/Hugh Keyte` at build time. It was introduced in #610 to replace a tracked symlink that checks out as a plain text file on Windows when `core.symlinks` is false.
+The `@scores` alias resolves imports from the PWA to the sibling `@spem/scores` package at build time. It was introduced in #693 to replace a tracked symlink that checks out as a plain text file on Windows when `core.symlinks` is false.
 
 ```typescript
 resolve: {
   alias: {
-    "@lilypond": resolve(__dirname, "../scores/src/Hugh Keyte"),
+    "@scores": resolve(__dirname, "../scores/src"),
   },
 },
 ```
@@ -121,10 +105,7 @@ Vite dev server with hot module replacement. `--host` flag makes it accessible o
 npm run build
 ```
 
-Runs in sequence:
-
-1. `pnpm run build:ohm` — regenerates `ly-grammar.ohm-bundle.js` from `packages/pwa/src/ohmjs/ly-grammar.ohm` (via `prebuild`)
-2. `vite build` — bundles to `packages/pwa/dist/`
+Runs `vite build` in `packages/pwa`, bundling to `packages/pwa/dist/`. The Ohm grammar bundle is generated separately by `pnpm run build:ohm` in `packages/scores`; run it before tests or deployment when the grammar changes.
 
 In CI this is the **app stage** of the two-stage build: `scores-ci.yml` regenerates and commits SVGs, then Netlify builds and deploys the app without running LilyPond. See [Architecture-Build](Architecture-Build) for the full CI/deploy picture.
 
@@ -134,9 +115,9 @@ In CI this is the **app stage** of the two-stage build: `scores-ci.yml` regenera
 npm run build:ohm
 ```
 
-`build:ohm` first runs `packages/pwa/build/build-ohm.mjs`, which normalises `ly-grammar.ohm` to LF in place so a CRLF working copy cannot bake carriage returns into the generated bundle (a Windows hazard `.gitattributes` fixes only for fresh checkouts; [#648](https://github.com/wainwmr/spem-player/issues/648)), then `@ohm-js/cli` compiles the `.ohm` grammar into a self-contained JavaScript bundle. This step is required before tests can run because `lily.ts` imports the bundle. Caveat: the normaliser runs under a main-module check that is junction-sensitive — invoked through a junction or symlink path it silently skips ([#755](https://github.com/wainwmr/spem-player/issues/755) hardens this).
+`build:ohm` runs `packages/scores/build/build-ohm.mjs`, which normalises `packages/scores/src/lily/ly-grammar.ohm` to LF in place so a CRLF working copy cannot bake carriage returns into the generated bundle (a Windows hazard `.gitattributes` fixes only for fresh checkouts; [#648](https://github.com/wainwmr/spem-player/issues/648)), then `@ohm-js/cli` compiles the `.ohm` grammar into the self-contained ESM bundle `packages/scores/src/lily/ly-grammar.ohm-bundle.{js,d.ts}`. This step is required before tests can run because `packages/scores/src/lily/lily.ts` imports the bundle. Caveat: the normaliser runs under a main-module check that is junction-sensitive — invoked through a junction or symlink path it silently skips ([#755](https://github.com/wainwmr/spem-player/issues/755) hardens this).
 
-The generated bundle files are tracked in git at `packages/pwa/src/ohmjs/ly-grammar.ohm-bundle.{js,d.ts}`. They are regenerated by `pnpm run build:ohm` (chained into `prebuild` and `check`), so CI and local builds always see a fresh bundle.
+The generated bundle files are tracked in git at `packages/scores/src/lily/ly-grammar.ohm-bundle.{js,d.ts}`. Run `pnpm run build:ohm` before tests or deployment when the grammar changes.
 
 ### Score generation
 
@@ -174,14 +155,12 @@ These tags are not void elements in HTML5 and should have explicit closing tags 
 Module scripts load in dependency order:
 
 1. `packages/pwa/src/ts/common.ts` — shared types and utilities
-2. `packages/pwa/src/ts/music-classes.ts` — domain models
-3. `packages/pwa/src/ts/lily.ts` — Ohm.js grammar and LilyPond parsing
-4. `packages/pwa/src/ts/MusicCanvas.ts` — deferred
-5. `packages/pwa/src/ts/MusicControls.ts` — deferred
-6. `packages/pwa/src/ts/MusicScore.ts` — deferred
-7. `packages/pwa/index.ts` — application bootstrap, deferred
+2. `packages/pwa/src/ts/MusicCanvas.ts` — deferred
+3. `packages/pwa/src/ts/MusicControls.ts` — deferred
+4. `packages/pwa/src/ts/MusicScore.ts` — deferred
+5. `packages/pwa/index.ts` — application bootstrap, deferred
 
-The first three scripts have no `defer` attribute, but `type="module"` implies defer by default. The explicit `defer` on scripts 4–7 is redundant but harmless.
+The first script has no `defer` attribute, but `type="module"` implies defer by default. The explicit `defer` on scripts 2–5 is redundant but harmless.
 
 ### Placeholders consumed by `html-version` plugin
 
@@ -216,8 +195,7 @@ The Vite `html-version` plugin replaces placeholders at build time:
 - The BMC double-embed is intended (one button per modal; verified live, recorded as a False Positive in refactor-index.html.md), but both embeds are parser-blocking scripts in body and `init()` waits for `window load`, so render and interactivity are hostage to third-party hosts (#799).
 - The FOUC guard (inline `.viewportDiv { visibility: hidden }`) has no failure path: its only release ships inside the bundled CSS, so a first visit whose CSS fetch fails stays blank (#801).
 - Missing `<main>` landmark affects screen reader navigation.
-- Custom element tags without explicit closers are invalid HTML5.
-- Commented-out dead code (lines 181–188) should be removed.
+- Commented-out dead code (lines 183–190) should be removed.
 
 ## Test Configuration
 
@@ -253,7 +231,7 @@ For CI/CD workflows, deployment, and the two-stage build architecture, see [Arch
 
 ### New assets
 
-If a feature requires importing a new file type (for example, a new grammar or data format), add the extension to `assetsInclude` in `packages/pwa/vite.config.ts`.
+If a feature requires importing a new file type as a raw string (for example, a new grammar or data format), configure `assetsInclude` in `packages/pwa/vite.config.ts`.
 
 ### New environment variables
 
@@ -261,4 +239,4 @@ The build reads `process.env.BRANCH` before falling back to `git branch --show-c
 
 ### Grammar changes
 
-Modifying `packages/pwa/src/ohmjs/ly-grammar.ohm` requires running `npm run build:ohm` before tests or deployment. The grammar is only a subset of LilyPond syntax; extending it may require careful testing against the `spem.ly` source structure.
+Modifying `packages/scores/src/lily/ly-grammar.ohm` requires running `npm run build:ohm` before tests or deployment. The grammar is only a subset of LilyPond syntax; extending it may require careful testing against the `spem.ly` source structure.

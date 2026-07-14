@@ -2,13 +2,13 @@
 
 - **Area(s):** Canvas
 - **Related files:** `MusicCanvas.ts`, `MusicCanvasWatcher.ts`, `MusicElement.ts`, `packages/pwa/index.ts`
-- **Verified against:** origin/main@72010503a0d1b302218feea0a81d2ade323469d1 (2026-07-04)
+- **Verified against:** origin/main@96cdf0a (2026-07-14)
 
 This page documents the `music-canvas` custom element and the Canvas 2D overview it renders. It is the canonical reference for any ticket touching `MusicCanvas.ts`, canvas rendering, colour theming, or the visual overview of all 40 parts.
 
 ## Overview
 
-`MusicCanvas.ts` renders a single Canvas 2D overview showing all 8 choirs by 5 voice parts across 140 bars. The canvas displays singing ranges as coloured rectangles and animates pulses during playback. It handles mouse, touch, and wheel input for navigation.
+`MusicCanvas.ts` renders a single Canvas 2D overview showing all 8 choirs by 5 voice parts across 140 bars. The canvas displays singing ranges as coloured rectangles and animates pulses during playback. It handles mouse and touch input for navigation and consumes wheel events to prevent vertical page scrolling.
 
 The canvas is a custom element extending `MusicElement`. It is instantiated once per page load (`<music-canvas>` in `packages/pwa/index.html`).
 
@@ -16,14 +16,14 @@ For state management, event flow, keyboard input, and URL parameter handling, se
 
 ## Data Sources
 
-The canvas consumes data produced by `lily.ts`:
+The canvas consumes precomputed LilyPond data loaded by `packages/pwa/src/ts/lilyData.ts`:
 
 - **`notesByQuant`** — a `Map<number, NoteEntry[]>` keyed by fractional bar position (quantised to hemidemisemiquaver resolution; `pos = sfths / 128`). `notesByQuant.get(quant)` returns all notes and rests at that position, tagged with choir and part indices.
 - **`ranges`** — a `Map<string, Range[]>` keyed by `"choir-part"` strings. `ranges.get("${c}-${p}")` returns the singing sections for that choir and part, each with `{ from, to }` bar boundaries.
 - **`barCount`** — total number of bars derived from the parsed music.
 - **`frLocations`** — false-relation locations identified by `detectFalseRelations()`.
 
-All four are returned together in a `LilypondData` object by `processLilypond()`. `MusicCanvas.#init()` stores this object in `this.lilyData` and reads from it. `processLilypond()` caches the result after the first parse, so later calls return the same readonly object without re-parsing.
+All four are stored together in a `LilypondData` object exported by `lilyData.ts`. `MusicCanvas.#init()` assigns this object to `this.lilyData` and reads from it. The data is produced at build time in `@spem/scores` and serialised to `lilyData.json`; `lilyData.ts` loads and deserialises it once at module initialisation, so every canvas instance shares the same readonly object.
 
 ## Rendering
 
@@ -83,7 +83,7 @@ During playback, a vertical line advances across the canvas at the current bar p
 
 ### Wheel events
 
-Wheel events scroll the score horizontally. The canvas listens for `wheel` events and dispatches `music-canvas-scroll` to `packages/pwa/index.ts`, which updates the bar position.
+Wheel events are consumed by the canvas to prevent vertical page scrolling. `MusicCanvas.#init()` attaches the `wheel` listener with `{ passive: false }`, which is load-bearing: a passive listener's `preventDefault()` is ignored by the browser, so the handler could not stop the page scrolling. It calls `preventDefault()` only when `deltaY` is non-zero, leaving horizontal deltas to the page. There is no `music-canvas-scroll` event, and `packages/pwa/index.ts` does not handle canvas wheel input.
 
 ### seek()
 
@@ -93,7 +93,7 @@ Wheel events scroll the score horizontally. The canvas listens for `wheel` event
 
 ## DOM Lifecycle
 
-`connectedCallback()` initialises the canvas, attaches listeners, and calls `#init()` to run `processLilypond()`. `disconnectedCallback()` removes all listeners and cancels both animation loops (fixed in PR #485): the handlers are stored as bound fields (`#boundCanvasClicked` and the like) so `removeEventListener` can match them, and `connectedCallback` restarts the play/shimmer loops on a reconnect during playback ([#554](https://github.com/wainwmr/spem-player/issues/554)).
+`connectedCallback()` initialises the canvas, attaches listeners, and calls `#init()` to assign the precomputed `lilyData` and set up drawing state. `disconnectedCallback()` removes all listeners and cancels both animation loops (fixed in PR #485): the handlers are stored as bound fields (`#boundCanvasClicked` and the like) so `removeEventListener` can match them, and `connectedCallback` restarts the play/shimmer loops on a reconnect during playback ([#554](https://github.com/wainwmr/spem-player/issues/554)).
 
 The same `.bind(this)` listener leak that `MusicCanvas` used to have still exists in `MusicCanvasWatcher.ts` (inline `.bind(this)`, no `disconnectedCallback`) and `MusicControls.ts` (inline `.bind(this)`, no `disconnectedCallback`).
 
@@ -102,7 +102,7 @@ The same `.bind(this)` listener leak that `MusicCanvas` used to have still exist
 - `draw()` renders on every `requestAnimationFrame` tick during playback. The wall-clock throttle (`secondsPassed < 0.01`) was removed by [#554](https://github.com/wainwmr/spem-player/issues/554) because it dropped frames on high-refresh displays.
 - `setBar` skips its direct draw while playing — the play loop already renders every frame, and the controls loop drives `setBar` at the same rate. `setChoir`/`setPart` stay unconditional, rate-limited by `packages/pwa/index.ts`'s current-state guard. `connectedCallback` restarts the play loop when playing with no loop (the reconnect path).
 - While paused, the shimmer loop redraws at most once per `SHIMMER_IDLE_INTERVAL_MS` (100 ms, about 10fps) and is skipped entirely when there are no false-relation hotspots to breathe, since the rest of the scene is static while paused ([#649](https://github.com/wainwmr/spem-player/issues/649)). The throttle keys off the `requestAnimationFrame` timestamp, not `Date.now()`.
-- `processLilypond()` runs inside `#init()`. The result is cached after the first call, so multiple canvas instances share the same `LilypondData` object and only pay the parse cost once. Tests can force a re-parse via `exportedForTesting.resetLilypondCache()`.
+- The LilyPond data is loaded once at module initialisation by `lilyData.ts` from the precomputed `lilyData.json`. Multiple canvas instances share the same `LilypondData` object and pay no runtime parse cost.
 
 ## Implications for Features
 

@@ -2,13 +2,13 @@
 
 - **Area(s):** Test
 - **Related files:** `packages/pwa/src/test/*.test.ts`, `packages/pwa/src/test/helpers.ts`, `packages/pwa/e2e/*.spec.ts`, `packages/pwa/e2e/helpers/computed-style.ts`, `packages/pwa/e2e/helpers/page-errors.ts`, `packages/scores/test/*.test.ts`, `packages/monitor/*.test.mjs`
-- **Verified against:** origin/main@7adab98acc9813866805a412521e22330c926afd (2026-07-13)
+- **Verified against:** origin/main@96cdf0a (2026-07-14)
 
 This page documents the test architecture — unit tests via Vitest, end-to-end tests via Playwright, and shared dependencies. It is the canonical reference for any ticket touching `packages/pwa/src/test/`, `packages/pwa/e2e/`, or the test configuration.
 
 ## Overview
 
-Unit tests run in Vitest with jsdom. E2E tests run in Playwright with Chromium, Firefox, and WebKit. The suite (as of 2026-07-13): 21 unit test files (319 tests) plus 11 Playwright specs.
+Unit tests run in Vitest with jsdom. E2E tests run in Playwright with Chromium, Firefox, and WebKit. The suite (as of 2026-07-14): 21 unit test files (352 tests) plus 11 Playwright specs.
 
 ## Files in scope
 
@@ -25,9 +25,10 @@ Unit tests run in Vitest with jsdom. E2E tests run in Playwright with Chromium, 
   ([#775](https://github.com/wainwmr/spem-player/issues/775)). It wraps Playwright's
   `test` with an automatic per-test fixture collecting `pageerror`, `console.error`,
   and failed or wrongly-typed `/audio/` responses, failing the test at teardown on
-  any capture. Every spec imports `test`/`expect` from it (ESLint-enforced; see
-  `doc/TESTING.md` § Page-error capture). New with #775; no refactor report of its
-  own yet.
+  any capture. It also stubs Cloudflare Web Analytics so its beacon never fires in
+  e2e ([#822](https://github.com/wainwmr/spem-player/issues/822)). Every spec imports
+  `test`/`expect` from it (ESLint-enforced; see `doc/TESTING.md` § Page-error capture).
+  New with #775; no refactor report of its own yet.
 - `packages/scores/test/buildScores.security.test.ts` — the #624 command-injection regression suite (whitelist, `LILYPOND_CMD` parsing, no-shell exec). Runs **only** via the path-filtered scores workflow (`scores-ci.yml` → `pnpm --filter @spem/scores test`); the root `test`/`test:unit`/`ci` scripts filter to pwa, and `test:lilypond` globs only `*.integration.test.ts`.
 - `packages/monitor/*.test.mjs` — node:test suites for the build-resource monitor (not Vitest). Run via `pnpm --filter @spem/monitor test`, CI-gated by `monitor-ci.yml` path-filtered to `packages/monitor/**`. The monitor system itself is documented in `Architecture-Monitor`.
 - See `Architecture-Tooling` for test configuration details (packages/pwa/vite.config.ts, packages/pwa/playwright.config.ts).
@@ -49,7 +50,7 @@ E2E tests cover (eleven specs in `packages/pwa/e2e/`):
   handler, native button activation (#634), button circularity (#398).
 - Computed-style assertions (`computed-style.spec.ts`) — real-browser cascade
   reads via `packages/pwa/e2e/helpers/computed-style.ts` (#714).
-- Feedback modal (`feedback-modal.spec.ts`) — mobile-viewport horizontal-overflow checks (375px, 412px) and Cancel-button visibility. Hardening (stub the external Buy Me A Coffee widget, assert viewport-level overflow) is tracked in [#795](https://github.com/wainwmr/spem-player/issues/795).
+- Feedback modal (`feedback-modal.spec.ts`) — mobile-viewport horizontal-overflow checks (375px, 412px), Cancel-button visibility, and the failure path from [#798](https://github.com/wainwmr/spem-player/issues/798) (a failed send keeps the modal, message and rating intact). Hardening (stub the external Buy Me A Coffee widget, assert viewport-level overflow) is tracked in [#795](https://github.com/wainwmr/spem-player/issues/795).
 - Light-mode contrast (`lightmode-contrast.spec.ts`) — theme contrast checks.
 - PWA update toast (`pwa-update-toast.spec.ts`) — service-worker update prompt.
 - Tooltip (`tooltip.spec.ts`) — tooltip behaviour.
@@ -72,10 +73,10 @@ merged as PR [#808](https://github.com/wainwmr/spem-player/pull/808), commit
 lack an `audio/*` content-type (SPA hosting serves index.html with a 200 for a
 missing file, so content-type, not status, is the reliable signal). The test fails
 at teardown if any arrive, after a flush round trip that delivers in-transit
-events. A narrow ALLOWLIST exempts third-party script load failures, and service
-workers are blocked suite-wide (`serviceWorkers: "block"` in
-`packages/pwa/playwright.config.ts`) so they cannot intercept `/audio/` requests
-and blind the channel.
+events. A narrow ALLOWLIST exempts third-party script load failures and the expected
+`Feedback send failed:` log from the #798 failure specs; service workers are blocked
+suite-wide (`serviceWorkers: "block"` in `packages/pwa/playwright.config.ts`) so
+they cannot intercept `/audio/` requests and blind the channel.
 
 jsdom limitations matter for custom-element tests. `music-canvas` requires the `canvas` package. `music-score` requires SVG parsing and `getBoundingClientRect` mocking.
 
