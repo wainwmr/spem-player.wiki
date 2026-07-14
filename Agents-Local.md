@@ -1426,6 +1426,28 @@ The jobs table is the dispatch channel for any agent, not only the coordinator. 
 
 The receive-side drill is below.
 
+### Restarting an agent: `is_busy` is not enough
+
+Clearing an agent's context (a CDP or butler restart, a `/clear`, a hard restart) destroys its live
+method state. Before clearing one, establish that it is **at rest**, not merely between turns.
+
+**A paused agent reads `idle`.** `is_busy` is a **turn-boundary** flag: it reports whether a turn is
+in flight, not whether the agent holds live method state. An agent parked at a human gate (a
+`publish` sign-off, a Bob consult, an ask) reads `idle` and is not safe to clear. VERA was wiped
+mid-`publish` on exactly that reading (2026-07-14), losing 733k of context; her work survived only
+because it was already committed.
+
+**The decisive test is the worktree.** Every agent rests **detached at `origin/main`** between
+methods, so **an agent whose worktree has a named branch checked out is mid-work**: its method state
+lives in its context, and clearing it throws that away. Weigh two further signals the same way: a
+`running` or `returned`-but-unprocessed job of its own, and a held workspace lock.
+
+`~/.local/bin/panel_restart.py` runs all three checks (`mid_method`), reports what it finds, and
+declines by default. `--force` overrules it, because the caller may hold facts the check cannot see.
+It also asserts the target panel before typing a character (§ the assert-before-type guard, Item
+#1294): a generic "first input box" selector matches Monaco's hidden textarea, or another agent's
+panel entirely.
+
 ### Working a dispatched job (the jobs-table lifecycle)
 
 When you are handed a **job** (a jobs-table id; `op.py job`), you are the executor (**B**) and you drive its lifecycle — never leave a job you are working on `fresh`:

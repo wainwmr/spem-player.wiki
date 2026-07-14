@@ -90,6 +90,21 @@ allowed, so a failure leaves you free to retry, never stuck.
   Report: "Ticket `#<NNN>` is an epic (`<N>` sub-issues), an umbrella with no
   branch of its own. Run `work` on a child instead: `#<AAA>`, `#<BBB>`."
 
+- **Check for an existing open PR from anyone.** Before creating a branch, ask
+  perseus whether this ticket already has an open PR. Mark's PRs matter most:
+  they do not enter the Review column, so anything keyed on board status is
+  blind to them; key on the open PR instead.
+
+  ```console
+  python scripts/work_preflight.py <NNN>
+  ```
+
+  The helper searches open PR bodies for a reference to `#<NNN>` (`Fixes`,
+  `See`, `Closes`, `Refs`, `Addresses`, `Towards`, or bare `#<NNN>`). If it
+  exits non-zero, stop and report its message verbatim: "Ticket `#<NNN>`
+  already has open PR `#<MMM>`, by `<author>`. Do not create a branch. Ask the
+  coordinator whether to review that PR, wait, or take a different ticket."
+
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method work --step "1 Pre-flight"
 ```
