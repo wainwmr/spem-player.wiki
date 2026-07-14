@@ -202,21 +202,18 @@ yours, and Step 7 now makes you show your working for it.
    context-cold ruling is the whole point.
 2. **Parse-and-reject the verdict.** It returns a JSON object with a `verdict`
    field. If the output is not valid JSON carrying `verdict`, re-spawn once; if it
-   fails again, log `"cold": "malformed"` and proceed on your hot verdict. A
-   malformed verdict never silently passes and never blocks.
-3. **Log one line via `op.py shadow-log`.** Map your Step 6 outcome to the cold
-   vocabulary (`defect` = a Bug or Tooling-bug tentative; `refactor` = Refactor;
-   `false-positive` = False positive) and log it through the single validated
-   writer (Item #1303; never a hand-written heredoc append):
-   `python scripts/op.py --agent <AGENT> shadow-log --target "<file:line>" --hot <defect|refactor|false-positive> --cold <its verdict> --agree|--disagree [--note "..."]`.
-   It appends `{"target": ..., "hot": ..., "cold": ..., "agree": ...}` to
-   `tests-local/defect-verifier-shadow.jsonl`, validating the vocabulary and
-   rejecting schema drift at write time.
-4. **Proceed on hot.** Continue to Step 7 on your own verdict. When hot and cold
-   disagree, note it in the finding's outcome line so the pilot review can find it.
+   fails again, log `"cold": "malformed"` and **escalate to Andrew** rather than
+   proceeding on your own verdict, because this gate now decides. A malformed
+   verdict never silently passes and never blocks.
+3. **Act on the cold verdict.** DV1 decides Q1/Q2, so route on ITS verdict, not
+   yours: `defect` goes to the broken branch (Step 7), `refactor` to the
+   not-broken branch (run DV3), `false-positive` to an RR note (8.1), `uncertain`
+   to Defer / Investigation (8.5). If you think the verdict is wrong, say so in
+   the finding's outcome line and escalate to Andrew. Your stake in the finding
+   is exactly the bias this gate exists to remove.
 
-**Then the matching weigher.** After the DV1 line is logged, run the weigher DV1's
-cold fork selects, on the same raw pointers, and log a per-branch line.
+**Then the matching weigher.** Run the weigher DV1's cold fork selects, on the
+same raw pointers.
 
 #### What decides what, and on what evidence
 
@@ -249,8 +246,7 @@ cold fork selects, on the same raw pointers, and log a per-branch line.
   anyway, and do not quietly downgrade a defect: your stake in the finding is exactly
   the bias these gates exist to remove.
 
-- **`defect-weigher` (DV2) is RETIRED.** Do not spawn it, and do not log a `weigh`
-  line; `op.py shadow-log --branch weigh` now refuses the write.
+- **`defect-weigher` (DV2) is RETIRED.** Do not spawn it.
 
 #### Why DV2 went, stated so the next agent can check it
 
@@ -316,16 +312,6 @@ wrong and DV2 should come back.
    **escalate to Andrew** rather than proceeding on your own verdict, because these
    gates now decide. A malformed verdict never silently passes and never blocks.
 
-3. **Log one line per gate via `op.py shadow-log`** — the single validated writer (Item
-   #1303; never a hand-written heredoc append). The log is now an audit trail of
-   decisions rather than a pilot's scorecard, and it is the evidence base for #1318:
-   - DV1: `python scripts/op.py --agent <AGENT> shadow-log --target "<file:line>" --hot <defect|refactor|false-positive> --cold <its verdict> --agree|--disagree [--note "..."]`
-   - DV3: `python scripts/op.py --agent <AGENT> shadow-log --target "<file:line>" --branch smell --hot <ticketable|rr-only> --cold <ticketable|qualifying-but-ride-along|rr-only|insufficient-evidence> --agree|--disagree`
-
-   `--hot` is still your own verdict, recorded so the gates' calibration stays
-   measurable. Keep recording it honestly even though it no longer decides: an audit that
-   cannot see where hot and cold parted company is worthless.
-
 (The 81 historical rows in `tests-local/defect-verifier-shadow.jsonl` — including the 24
 on the retired `weigh` branch — are **kept**. They are the evidence for this decision and
 the input to #1318. Readers must go on tolerating a `weigh` branch; only the writer
@@ -342,6 +328,30 @@ ongoing maintenance, build-minute impact, risk of forcing expensive rebuilds)
 against the harm of the bug (likelihood × severity). The reason recorded for an
 Accept-it verdict must cite the principle that makes the cost disproportionate.
 
+**This call is yours alone.** The cold worth-it weigher (DV2) was retired on
+2026-07-14 (Step 6a), so nothing checks you here. That is deliberate: worth-it needs
+the whole context, and a context-cold agent was the wrong instrument for it. What
+replaces the weigher is not another agent, it is a record.
+
+**Show your working. Every worth-it verdict records three things, in the finding's
+outcome line, before the verdict:**
+
+1. **Fix cost** — what the fix would actually cost, in this codebase, named concretely
+   (a new abstraction, a migration, an expensive rebuild, or simply "a two-line change
+   in a file already under edit").
+2. **Harm** — likelihood times severity, both named. Not "low"; *who* hits it, *how
+   often*, and *what they lose*.
+3. **The verdict, and the principle it rests on.**
+
+This is not paperwork. Across the 24 worth-it verdicts of the DV2 shadow pilot, the
+agent said **`fix` 24 times out of 24** and never once declined a finding. That is either
+correct or it is a miscalibration, and **nobody can tell which, because the reasoning was
+never written down.** A recorded cost-and-harm makes the next such run visible while it is
+happening rather than a year later. If you find yourself writing "fix" without being able
+to state the harm concretely, that is the finding talking, not the evidence: stop and
+weigh it properly. Item [#1318](https://github.com/wainwright1000/spem-tools/issues/1318)
+audits whether that 24/24 was bias.
+
 <!-- BEGIN guard_defer_unclear_accept -->
 
 **Guard (b) — direct-accept only when the disproportion is obvious without
@@ -357,19 +367,37 @@ designing the fix**
 
 <!-- END guard_defer_unclear_accept -->
 
-#### Harm-floor — never accepted
+#### Harm-floor — never accepted (an explicit checklist, not a judgement)
 
-Regardless of fix cost, do **not** accept (classify as YeahWeKnow) if the
-defect involves:
+The floor is a **rule, not a weighing**, and it **overrides the cost-versus-harm call
+entirely**. Answer all three, explicitly, and record the answers. You may not skip them,
+and you may not fold them into the weigh: a floor defect is fixed however expensive it is.
 
-- data loss  → concern `data`
-- security   → concern `security`
-- crash on a common user path → concern `crash`
+- **Q8. Data loss?** Would the user lose work or state that cannot be recovered?
+  → yes / no. Concern `data`.
+- **Q9. Security?** An exposure, injection, auth/credential, or privacy defect?
+  → yes / no. Concern `security`.
+- **Q10. Crash on a common path?** An unhandled failure on an action a typical user
+  performs in normal use — reachable **and** on a mainstream flow, not an edge or
+  developer-only path? → yes / no. Concern `crash`.
 
-A harm-floor defect that looks expensive to fix is escalated to Andrew: file it
-as a Bug or Tooling bug ticket and flag it for Andrew's decision. This
-escalation is the one deliberate human touchpoint in the gate; all other
-worth-it verdicts are applied by the agent without a human round-trip.
+**Any yes** → the finding is **never** a YeahWeKnow, whatever the fix costs. It rejoins
+the must-fix path and is classified by Q4 (user-facing → Bug; contributor-facing →
+Tooling bug).
+
+**All three no** → proceed to the worth-it verdicts below.
+
+Three recorded answers, not a model. The floor fired exactly **once** in the 81 rows of
+the shadow pilot (a `data-loss` case, which hot and cold both called correctly), so it is
+rare — and rare is precisely why it must be a checklist you cannot skip rather than a
+judgement you might not make. It is also the one place on this branch where a hot agent's
+bias runs the wrong way: an agent who has just talked itself into "not worth fixing" has
+a live motive not to look hard at the floor.
+
+A harm-floor defect that looks expensive to fix is escalated to Andrew: file it as a Bug
+or Tooling bug ticket and flag it for Andrew's decision. This escalation is the one
+deliberate human touchpoint in the gate; all other worth-it verdicts are applied by the
+agent without a human round-trip.
 
 #### Worth-it verdicts
 

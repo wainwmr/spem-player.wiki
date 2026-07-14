@@ -177,6 +177,25 @@ python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "4 Eric boo
   `python ~/.local/bin/reinject_telegram_diaglog.py --quiet`. False: skip
   silently (the other agents share the cache but never disturb it).
 
+- **TELE only:** verify the channel is actually live, gated on the same
+  capability. True: run
+  `python ~/.local/bin/tele_channel_guard.py check --self-heal`. It passes when
+  the newest channel server reached `polling` and is still running. A failure
+  means TELE can still SEND (the raw Bot API works) but cannot RECEIVE, because
+  the plugin's tools are gone; the plugin allows one poller, so any competing
+  launch that evicts the incumbent and then exits leaves nothing polling.
+
+  **No session can reconnect its own MCP server** (verified 2026-07-14: no CLI
+  flag, no control request, `/mcp` is an interactive picker, and upstream closed
+  the feature requests as not-planned). **But a restart IS a reconnect**, because
+  a fresh session spawns a fresh server. So `--self-heal` kills this session once
+  and lets the supervisor relaunch it, bounded by a marker file
+  (`~/.local/share/agents/tele-channel-restart.json`): exactly one automatic
+  restart per hour. On the second deaf boot it stops and DMs Andrew for `/mcp`
+  instead of cycling. Report the outcome in the boot report, and while the channel
+  is down never read silence from Andrew as agreement: his messages are not
+  reaching you. False: skip silently.
+
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "5 Gather" --to-step "6 MCP check"
 ```

@@ -2534,6 +2534,16 @@ for Windows-specific operations only when Bash cannot do the job.
 
 - **Use `git stash` for a negative control, never `git checkout -- <file>`.** `git checkout -- <file>` (and `git restore <file>`) silently discards uncommitted changes, with no confirmation and no recovery (working-tree changes are not in the reflog). To revert a file to confirm a test fails without the fix, `git stash` it (recoverable) and `git stash pop` after.
 
+- **A negative control that does not go red has not run.** `git stash` moves **uncommitted** changes only. If the fix is already committed, stashing reverts nothing: the build under test still contains the fix, every test passes, and the control proves precisely nothing while looking like proof. Sibling of the vacuous-lint trap, and it cost a false all-clear on 2026-07-14 (#796). When the change is committed, revert to the true base ref instead, rebuild, run, then restore:
+
+  ```console
+  git checkout origin/main -- <paths>   # recoverable: the commit still holds your work
+  pnpm build && <run the tests>         # MUST go red here
+  git checkout HEAD -- <paths>          # restore
+  ```
+
+  The check is the red, not the ceremony: if you expected a failure and did not get one, suspect your control before you believe your code.
+
 - To read a file at a ref that is NOT checked out, use `python ~/.local/bin/gitshow.py <ref> <path>`: it joins `ref:path` internally and never goes through the shell, so Git Bash's MSYS conversion cannot mangle the colon. When the ref IS checked out (worktrees usually rest at `origin/main`), just Read the working-tree file instead.
 
 ### GitHub CLI

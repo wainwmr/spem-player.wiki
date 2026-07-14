@@ -2811,8 +2811,25 @@ incrementally.
 - **On:** a Windows Scheduled Task (`spem-render-lag-poll`) fires every 60s via a
   windowless `wscript` launcher (`scripts/render_lag_launch.vbs`) calling
   `scripts/render_lag_tick.cmd`, which invokes
-  `python ~/.local/bin/render_lag.py` once per firing (no `--loop`): a single
-  measure-and-write, short-lived and OS-scheduled like Matt (2026-07-13).
+  `python ~/.local/bin/render_lag.py --burst 6 --interval 10` once per firing (no
+  `--loop`): a six-sample burst, ten seconds apart, short-lived and OS-scheduled
+  like Matt (2026-07-13; the burst added 2026-07-14, Item #1304). The burst sleep
+  is **cadence-based** (the interval minus the sample's own cost, as in Matt's
+  daemon loop), not a fixed sleep: a live sample costs about 2.5s, so a fixed 10s
+  sleep stretches six samples to about 62s and the 55s budget guard clips the
+  sixth.
+
+- **The snapshot** (`~/.local/share/agents/render-lag.json`) carries the newest
+  reading in the flat `claude` / `kimi` keys, plus `history` (samples
+  `{at, claude, kimi}`, pruned to the 180s window, capped at 100 entries, and
+  persisted **across** invocations, since one burst spans only ~50s of a 3-minute
+  window) and `max_3m` (`{claude, kimi}`: the maximum over the **measurable**
+  samples in that window). **The widget paints `max_3m`, not the newest reading.**
+  The lag spikes and drains within seconds, so a once-a-minute instantaneous
+  sample lands in the troughs and reads 0.0 while the display is genuinely half a
+  minute behind (proved live on VERA's panel, 2026-07-13: her messages surfaced 3s,
+  30s and 7s after she wrote them while the widget read 0.0 throughout). A null
+  maximum means CANNOT MEASURE and renders as a dash; it is never 0.
 
 - **Off / lifecycle:** disable or delete the scheduled task. Because it is
   OS-managed it survives a reboot and stays out of the bgtask registry (like Matt
