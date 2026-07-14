@@ -1,10 +1,10 @@
 # Refactor Report: packages/pwa/src/test/feedback.test.ts
 
 - **Generated:** 2026-07-04 15:39 UTC
-- **Updated:** 2026-07-13 09:31 UTC
-- **Commit:** 7f314e3
+- **Updated:** 2026-07-14 (post-merge #798, 96cdf0a: failure-path coverage added)
+- **Commit:** 96cdf0a
 - **Scope:** packages/pwa/src/test/feedback.test.ts
-- **Target file hash:** 4e1a6218c93531074c380af9c000c6b546c2a5b93cc92b9abc67a0bf59377a56
+- **Target file hash:** a80e2cf90d502f2b3461a24adc99a70dc67b7d1ae3c3cae9a154e5b88fc8eaf5
 - **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
@@ -20,13 +20,16 @@
 
 ## 1. File-level summary
 
-Vitest jsdom integration suite (11 tests) for the feedback-modal feature added
+Vitest jsdom integration suite (38 tests, 1050 lines) for the feedback-modal feature added
 by [#175](https://github.com/wainwmr/spem-player/issues/175). The code under
 test is the feedback section of `packages/pwa/index.ts` (element lookups,
 `showFeedback` / `resetFeedbackForm` / `showFeedbackResult` /
-`updateFeedbackContext` / the rating and message sync helpers, and the event
-wiring in `init()`). Setup goes through the shared `setupIntegrationFixture`
-helper (`helpers.ts`, extracted by
+`showFeedbackError` / `updateFeedbackContext` / the rating and message sync
+helpers, and the event wiring in `init()`). The suite now covers the failure
+path added by [#798](https://github.com/wainwmr/spem-player/issues/798): message
+and rating preserved, no auto-close, the error shown inline, and the logged
+cause. Setup goes through the shared `setupIntegrationFixture` helper
+(`helpers.ts`, extracted by
 [#694](https://github.com/wainwmr/spem-player/issues/694) /
 PR [#740](https://github.com/wainwmr/spem-player/pull/740)) with a configure
 callback that injects the feedback-specific markup. Collected by Vitest's
@@ -61,8 +64,8 @@ uncovered. KeyF and body-level Escape are covered by
 `keyboard.test.ts:561-614`, so their absence here is correct (the body-Escape
 test here is in fact a duplicate — Tech Debt 7).
 
-- **Pinned (solid):** open via trigger; close via cancel/backdrop/Escape (including Escape from inside the textarea, which pins the input-exemption branch of `keyboardTapped`); rating→hidden sync; message→hidden sync; the three fetch-outcome messages.
-- **Must:** the Netlify POST contract; the 1500 ms auto-close (Tech Debt 1-2).
+- **Pinned (solid):** open via trigger; close via cancel/backdrop/Escape (including Escape from inside the textarea, which pins the input-exemption branch of `keyboardTapped`); rating→hidden sync; message→hidden sync; the three fetch-outcome messages; failure-path message/rating preservation; no auto-close on failure; inline error rendering; the logged cause.
+- **Must:** the Netlify POST contract (Tech Debt 1).
 - **Should:** Enter-submit; close-path assertion depth and context JSON (Tech Debt 3-4).
 - **Skip:** focus-on-open (cosmetic convenience).
 
@@ -92,9 +95,9 @@ the cold ticketability judge's ruling (Item
 qualifying, but not worth a standalone ticket). All six are RR-only and ride
 along with adjacent work; the #752 citations are kept for traceability.
 
-1. **Pin the Netlify POST contract.** [#752](https://github.com/wainwmr/spem-player/issues/752) All three submission tests stub fetch but never read its call arguments (lines 149-184), so the URL, method, urlencoded content-type, and body fields `form-name`/`bot-field`/`rating`/`message`/`context` (`index.ts:626-637`) are unguarded by any layer; Netlify silently drops mismatched submissions. Q7 (Maintainable): parse the body back through `URLSearchParams` in each test. Top-rated gap by pr-test-analyzer; found independently by silent-failure-hunter.
-2. **Pin the 1500 ms auto-close and modal reuse.** [#752](https://github.com/wainwmr/spem-player/issues/752) Fake timers are armed (line 136) but never advanced, so `showFeedbackResult`'s close path (`index.ts:428-435`: modal+backdrop hide, `resetFeedbackForm` for the next open) never fires in any test. Q7: `vi.advanceTimersByTime(1500)` in the success test.
-3. **Test the Enter-in-textarea submit path.** [#752](https://github.com/wainwmr/spem-player/issues/752) `index.ts:594-600` (preventDefault + `requestSubmit`, Shift+Enter exempt) is uncovered (coverage lines 597-598); the modal's primary send gesture. Q7: dispatch Enter / Shift+Enter with a `requestSubmit` spy. Cross-ref: `refactor-index.ts.md` item on uncovered regions already names this handler.
+1. **Pin the Netlify POST contract.** [#752](https://github.com/wainwmr/spem-player/issues/752) All three submission tests stub fetch but never read its call arguments (lines 149-184), so the URL, method, urlencoded content-type, and body fields `form-name`/`bot-field`/`rating`/`message`/`context` (`index.ts:746-753`) are unguarded by any layer; Netlify silently drops mismatched submissions. Q7 (Maintainable): parse the body back through `URLSearchParams` in each test. Top-rated gap by pr-test-analyzer; found independently by silent-failure-hunter.
+2. **Pin the 1500 ms auto-close and modal reuse.** [#752](https://github.com/wainwmr/spem-player/issues/752) Fake timers are armed (line 136) but never advanced, so `showFeedbackResult`'s close path (`index.ts:499-507`: modal+backdrop hide, `resetFeedbackForm` for the next open) never fires in any test. Q7: `vi.advanceTimersByTime(1500)` in the success test.
+3. **Test the Enter-in-textarea submit path.** [#752](https://github.com/wainwmr/spem-player/issues/752) `index.ts:711-716` (preventDefault + `requestSubmit`, Shift+Enter exempt) is uncovered (coverage lines 597-598); the modal's primary send gesture. Q7: dispatch Enter / Shift+Enter with a `requestSubmit` spy. Cross-ref: `refactor-index.ts.md` item on uncovered regions already names this handler.
 4. **Deepen close-path assertions; stop cross-test state leak.** [#752](https://github.com/wainwmr/spem-player/issues/752) Cancel/Escape tests assert only `modal.style.display` — not backdrop hidden, not form reset; the context JSON is never parsed; the star-4/message state from earlier tests leaks into the submission tests because the submission `beforeEach` (lines 135-142) resets only display and result text. Q7.
 5. **Remove the duplicate `#feedback-modal`.** [#752](https://github.com/wainwmr/spem-player/issues/752) `helpers.ts:22` ships an empty stub in BASE_INTEGRATION_FIXTURE and the `beforeAll` injects a second modal (lines 19-38); the injected one wins `getElementById` (tests AND `index.ts:50`) only by tree order of the `afterend` insertion. A fixture reorder silently rebinds everything to the empty stub. Q7; flagged independently by all three reviewers.
 6. **Source the fixture from production markup (design).** [#752](https://github.com/wainwmr/spem-player/issues/752) The injected markup is a hand-copy of `index.html:125-161` and has drifted: production radios are DOM-ordered 5,4,3,2,1 (fixture 1..5, so `stars[3]` means value "4" in test, "2" in production); the production visible form's load-bearing `name="feedback-visible"` (must NOT match `index.ts:55`'s `form[name="feedback"]` selector) is absent from the fixture, so that invariant is untested; production hides the modal via CSS, the fixture via inline style. The class bit before (commit 4b74674). Q7 (design lens): extract `#feedback-modal` + `form[name="feedback"]` from `index.html` in the configure callback so drift breaks the test; subsumes items 4-5's fixture halves. *(Updated 2026-07-13: the index.html hunt re-verified the coupling (field sets identical today) and added the priority evidence: on drift, three layers stay silent at once — this fixture-pinned test passes, Netlify returns 200 and discards unknown fields, and the user sees "Thank you" — so user feedback would be lost with no signal anywhere. Recorded against the hidden form in refactor-index.html.md; still rr-only per the #752 ruling, surfaced to Andrew in the hunt report.)*

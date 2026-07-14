@@ -1,10 +1,10 @@
 # Refactor Report: `packages/pwa/src/scss/style.scss`
 
 - **Generated:** 2026-06-11 21:28 UTC
-- **Updated:** 2026-07-13 01:00 UTC
-- **Commit:** `3981fb2`
+- **Updated:** 2026-07-14 (post-merge #798, 96cdf0a: inline feedback-error styling added)
+- **Commit:** `96cdf0a`
 - **Scope:** `packages/pwa/src/scss/style.scss`
-- **Target file hash:** `c82a47790cdcef1e3df2ff071b728e9546ca20650873365c7a35b293d25af618`
+- **Target file hash:** `25ed7d883a8d9a4c02a6afb8b73d3443989be17908ff8db63d3ca6db10ecf702`
 - **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary

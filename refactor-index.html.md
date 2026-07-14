@@ -1,7 +1,7 @@
 - **Generated:** 2026-07-13 09:31 UTC
-- **Updated:** 2026-07-13 09:31 UTC
-- **Commit:** 6be91ca
-- **Target file hash:** b8955eb89a36226320f467c18a9ea2d93e530acbeb5d57d676d38d7868c4200c
+- **Updated:** 2026-07-14 (post-merge #798, 96cdf0a: inline error region added to feedback modal)
+- **Commit:** 96cdf0a
+- **Target file hash:** 054a74e241be8a702b0876177f50323b78c74e985f1a3826b34477110be5d9d1
 - **Reviewers:** spawned: spem-code-reviewer, spem-type-design-analyzer, spem-silent-failure-hunter
 - **Scope:** packages/pwa/index.html
 

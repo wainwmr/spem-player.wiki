@@ -1,10 +1,10 @@
 # Refactor Report: feedback-modal.spec.ts
 
 - **Generated:** 2026-07-12 15:01 UTC
-- **Updated:** 2026-07-13 03:05 UTC
-- **Commit:** 6be91ca
+- **Updated:** 2026-07-14 (post-merge #798, 96cdf0a: failure-path e2e coverage added)
+- **Commit:** 96cdf0a
 - **Scope:** packages/pwa/e2e/feedback-modal.spec.ts
-- **Target file hash:** 1d34b24332f12bdab6754871ac2f05ef22f490d5018f013ef6396060429bf9ce
+- **Target file hash:** 063d222a91876c51c8d73d56b8c688a02e592fe437c79388ebc44d1cdb67fbca
 - **Reviewers:** spawned: spem-code-reviewer, spem-pr-test-analyzer, spem-silent-failure-hunter, spem-type-design-analyzer
 
 ## Summary
@@ -20,14 +20,20 @@
 
 ## 1. File-level summary
 
-A Playwright end-to-end spec (48 lines, three tests) that is the regression net
+A Playwright end-to-end spec (251 lines, eight tests) that is the regression net
 for [#513](https://github.com/wainwmr/spem-player/issues/513) ("Prevent feedback
-modal overflow on narrow viewports"). The three tests open the feedback modal via
-`#feedback-trigger` and check: horizontal overflow on a 375px viewport, the same
-on a 412px viewport, and that the Cancel button (`#feedback-cancel`) has a
-non-zero bounding box. It is consumed only by `pnpm run e2e` (Playwright), which
-runs nightly via `.github/workflows/pwa-e2e.yml` (cron 02:00 + `workflow_dispatch`)
-against `npm run preview`; it is a detector, not a merge gate.
+modal overflow on narrow viewports") and the failure path added by
+[#798](https://github.com/wainwmr/spem-player/issues/798). The three viewport
+tests open the feedback modal via `#feedback-trigger` and check horizontal
+overflow on a 375px viewport, the same on a 412px viewport, and that the Cancel
+button (`#feedback-cancel`) has a non-zero bounding box. The five failure-path
+tests use the `failTheSend` fetch-stub helper to assert that a failed send keeps
+the modal open with the message and rating intact, greys Send out while the POST
+is in flight, announces the error to assistive technology, meets WCAG AA contrast
+in both themes, and does not claim the confirmation's full height. It is consumed
+only by `pnpm run e2e` (Playwright), which runs nightly via
+`.github/workflows/pwa-e2e.yml` (cron 02:00 + `workflow_dispatch`) against
+`npm run preview`; it is a detector, not a merge gate.
 
 ## 2. Code character
 
