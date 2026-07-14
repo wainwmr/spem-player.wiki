@@ -150,6 +150,23 @@ rewrite.
    length-equality assertion would close it but the marginal risk does not
    justify the noise. RR-only.
 
+7. **The guard reads the `.ohm` source; the shipped parser reads the generated
+   bundle.** `grammar-consistency.test.ts:29` reads `src/lily/ly-grammar.ohm`,
+   but `lily.ts:6` imports `./ly-grammar.ohm-bundle`, a checked-in artefact
+   embedding its own copy of the grammar text. `build:ohm` runs in neither CI
+   path, and nothing compares bundle to source, so the guard is a two-party
+   check over a three-party system and the third party is what ships. Fix
+   shape: roughly six lines in `ohm-eol.test.ts` (which already reads the
+   bundle) asserting the embedded source equals the `.ohm` file after LF
+   normalisation. Was Ticket
+   [#842](https://github.com/wainwmr/spem-player/issues/842), closed to this
+   report 2026-07-15 on retro-triage: cold `defect-verifier` ruled refactor
+   (it diffed the bundle's embedded grammar against the source; they match
+   today, so divergence needs a developer edit that skips the regen), and cold
+   `smell-weigher` ruled qualifying-but-ride-along (Q7 only, area-weighted
+   down as build tooling; rides with adjacent Ohm work). Provenance: #756 Vera
+   gate cycle 1 finding 756-10, two independent reviewers.
+
 ## 9. Investigations
 
 None identified.
