@@ -246,7 +246,25 @@ fixes are not pushed until publish-merge (after the gate), so `gh pr diff` refle
 the stale PR head and the gate would review the wrong code. The ref-based form is
 correct whether the workspace is at its detached rest point or the branch.
 
-Reviewers must also **write no files to disk — return prose only**, and never create worktrees, run installs, or delete `node_modules`; ref-based reads only. Under pnpm, `node_modules` contains junctions and links into the shared global store, and a recursive delete can follow them out of the worktree (pnpm #10707); the gate has no need to touch dependency trees at all.
+**A ref-based read cannot see our local tooling, so tell the reviewers what to do about
+it.** `scripts/`, `tests-local/`, `probes/`, `wiki/` and `AGENTS-LOCAL.md` are
+git-excluded (`.gitignore` / `.git/info/exclude`) and therefore **untracked**, so
+`git show <branch>:<path>` finds nothing there, however plainly the file exists on disk.
+Two instructions, and put both in the invocation prompt:
+
+- **Read those paths from the working tree**, not from the ref. They are present in every
+  worktree; only the ref cannot reach them.
+- **An absence is not a negative.** A file you cannot find is a file you *cannot see*, and
+  that is what you report. Never report it as not existing. This is the rule that matters,
+  and it holds for tracked paths too: a reviewer on Ticket #762 reported that
+  `scripts/sweep_publish.py` "does not exist anywhere in the repo" when it is 24KB and has
+  been there for weeks (TELE, 2026-07-14). A confident wrong finding of that shape invites
+  the next agent to go and create a second copy of a file we already have.
+
+(This is framing, so it belongs here at the call site. Do **not** edit the vendored
+persona definitions: `tests-local/reviewers/README.md` § The adoption rule.)
+
+Reviewers must also **write no files to disk — return prose only**, and never create worktrees, run installs, or delete `node_modules`; ref-based reads only for tracked source. Under pnpm, `node_modules` contains junctions and links into the shared global store, and a recursive delete can follow them out of the worktree (pnpm #10707); the gate has no need to touch dependency trees at all.
 
 **Computed-CSS findings need a real-browser proof.** Cue the reviewers (pr-test-analyzer especially): when a finding or fix turns on a *computed* CSS property or the cascade (cursor, `display`/`opacity` visibility, specificity, `!important`, inheritance), a jsdom `style.*`-string assertion does **not** prove it. jsdom stores the inline string and does not compute the cascade, so it is falsely green (#709). The proof of record is a real-browser read; see step 4's *test of record*.
 
