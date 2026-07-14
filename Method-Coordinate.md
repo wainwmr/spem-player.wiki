@@ -152,7 +152,22 @@ The jobs table (`op.py job`, #1086 View B) is the dispatch channel. The send-sid
 - **Cancel before take-off.** Withdraw a job only while it is still `fresh`; once it is `running` you normally coordinate the stand-down with B, but `op.py job cancel <id> --force` lets A cancel a running job when B is dead/compacted (orphaned-job recovery).
 - **Process, don't just read.** Verify the hand-back before marking it `processed`.
 - **Recycle when quiet.** Reset ids once every job is terminal.
-- **Panels need the user relay; only the headless workers auto-wake.** KIMI and ZIMI run headless on the wake channel, so recording a job rings them directly. JACKIE and YASMIN are interactive panels with no auto-wake, so a job recorded for them sits `fresh` until they are told to check. Whenever you dispatch to JACKIE or YASMIN, in the same turn ask Andrew to tell that panel to *check for jobs*: he is the relay.
+- **Panels need the user relay; only the headless workers auto-wake.** KIMI and ZIMI run headless on the wake channel, so recording a job rings them directly. JACKIE and YASMIN are interactive panels with no auto-wake, so a job recorded for them sits `fresh` until they are told to check. Two ways to tell them: ask Andrew to type *check for jobs* into that panel, or restart the panel yourself with `panel_restart.py`, whose boot seed makes it find the job at boot (step 17).
+
+- **A panel needs an EXIT path too, and `/afk` is it.** A panel that takes a job will do the work, end its turn, and **stop without handing back**, because it is afk-OFF: its runtime believes a user is sitting in front of it, so it waits for one. A brief that says "hand back" does not beat that, and on 2026-07-14 it did not: JACKIE and YASMIN each finished a job (44 and 52 tests green) and stranded it, and neither panel was reachable over CDP to poke afterwards. **So seed `/afk` ahead of the work**, which is the same mechanism the `acp` adapter injects for the headless pair and the reason they hand back rather than stall:
+
+  ```console
+  python ~/.local/bin/panel_restart.py --target <cdp-id> --agent <PANEL> \
+    --expect "<fingerprint from ITS OWN log>" --refuse-if "<a string only ANOTHER panel has>" \
+    --seed "/afk
+  Welcome back. Run method-boot.md from ~/.local/bin, then work the job you find."
+  ```
+
+  Verify the hand-back landed rather than assuming it: a panel that stops mid-job looks
+  identical, from the jobs table, to one still working. `op.py job list` showing `running`
+  long after the deliverable is on disk and green is the tell.
+
+- **`--poke` revives a stopped panel without wiping it.** The doctrine above ("a stop is a poke, not a restart") had no instrument for a panel, because a panel has no doorbell and `panel_restart` cleared context before typing. `panel_restart.py --poke` types the message and nothing else, and does not decline on a `running` job, because mid-work is the reason to poke rather than a reason to refuse. It reaches the panel over CDP, so it fails on a panel whose webview is saturated: a very long transcript blocks the main thread that CDP runs on, and the connection times out. When that happens, Andrew is the only route in.
 
 ## Sprints
 
