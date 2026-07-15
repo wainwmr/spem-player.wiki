@@ -2777,6 +2777,23 @@ incrementally.
   Matt does not register in the bgtask registry (it stays out, like Argus).
   Boot's `matt_check.py` warns when the heartbeat is older than 180s.
 
+### kimi_watch: coordinator runway/stall watch (`kimi_watch.py`)
+
+- **What:** the coordinator's trouble-only watch over Kimi-family agents that
+  hold a running job. It reads Matt's snapshot and `op.py job list` and emits
+  only `DEAD` / `RUNWAY` / `STALL` / `WATCH BLIND` (precedence and thresholds in
+  the script docstring); silence means healthy. A `RUNWAY` is second-sourced by
+  a live `context.py` re-read, so the post-restart mtime flip-flop (a dead
+  session read as the newest file) cannot false-warn a healthy agent.
+
+- **On:** the coordinator arms it via the `Monitor` tool as a persistent watch;
+  it is not OS-scheduled and not a boot step. It reads the jobs table by running
+  `scripts/op.py` from its cwd, so a wrong cwd (or unset `KIMI_WATCH_JOBS_CWD`)
+  makes it emit `WATCH BLIND` rather than watch nothing in silence.
+
+- **Off / lifecycle:** stop the Monitor. A harness Monitor is not in the bgtask
+  registry (the harness owns its lifecycle), like the other harness watches.
+
 ### Usage widget (`spem-usage-widget` VS Code extension)
 
 - **What:** the status-bar quota display polling `usage_limits.py` (see § Usage

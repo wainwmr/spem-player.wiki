@@ -811,6 +811,27 @@ to paint in the status bar.
 
 - **Tests**: `~/.local/bin/test_render_lag.py` (24 cases).
 
+#### `~/.local/bin/kimi_watch.py`
+
+Coordinator watch over the Kimi-family agents (`KIMI`, `ZIMI`, `JACKIE`,
+`YASMIN`) that hold a running job. Silence means healthy; it emits only on
+trouble, at most one line per agent per tick in the precedence `DEAD` (a
+running job but no readable snapshot sample), `RUNWAY` (context at or past 70%
+of the ~262k window), `STALL` (no fresh sample for 15 min), plus `WATCH BLIND`
+(the jobs table itself could not be read). A `RUNWAY` is second-sourced by a
+live `context.py` re-read, so a post-restart snapshot flip-flop (a dead session
+read as the newest file) cannot false-warn a healthy agent. Reads Matt's
+snapshot (`context-telemetry.json`) and `op.py job list`.
+
+- **When to run**: the coordinator arms it via the `Monitor` tool as a
+  persistent watch; it is not a boot step. It resolves `scripts/op.py` from its
+  cwd, so run it from a Spem worktree root or set `KIMI_WATCH_JOBS_CWD`; a wrong
+  cwd makes it emit `WATCH BLIND` rather than watch nothing in silence.
+  `KIMI_WATCH_SNAPSHOT` overrides the snapshot path.
+- **Lifecycle**: a Monitor-driven loop, not OS-scheduled; see `tests-local/ARCH.md`
+  § Background components.
+- **Tests**: `~/.local/bin/test_kimi_watch.py` (23 cases).
+
 #### `~/.local/bin/eric_store.py` (and `op.py eric`)
 
 Eric, the instruction-estate store (spec `tests-local/spec-eric.md`;
