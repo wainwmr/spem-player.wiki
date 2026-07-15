@@ -67,6 +67,7 @@ If updating an existing page:
 - Read `tests-local/architecture-<topic>.md`.
 - Merge the new content into the appropriate section. Do not append blindly; integrate.
 - Update the freshness-contract block. Set `Verified against` to the current `origin/main` SHA **only when you have reconciled this page's content against that commit's tree** — never copy a SHA from an unrelated edit, nor bump it because the page was touched for an unrelated reason (that false-freshness bug is exactly what the contract exists to prevent). Keep `Area(s)` and `Related files` current with what the page covers.
+- After genuinely reconciling a drifted page, run `op.py archidoc restamp --force <page>`; a bare restamp of a drifted page is refused by design.
 
 If creating a new page:
 
