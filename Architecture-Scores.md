@@ -255,6 +255,10 @@ this.svg.prepend(this.highlightBar);
 
 `scrollSmooth()` calculates the ideal scroll position to keep the current bar at 25% of the viewport width.
 
+### Panel-resize layout cost
+
+The injected SVG is inline DOM (~14,300 nodes for `Choir I A.svg`) and its layout height tracks the score panel (`svg { height: 100% }` under `.score-scroll-area` in `packages/pwa/src/scss/style.scss`), so any panel-height write re-lays out the whole subtree, twice counting the clef-overlay clone. Measured at 33.8-40.6 ms per relayout against a 16.7 ms frame budget (headless Chromium, `Performance.LayoutDuration`; see [#856](https://github.com/wainwmr/spem-player/issues/856)), which is what the splitter drag pays per height write. `contain: strict` does not help, because the element whose own size changes must re-lay regardless. [#759](https://github.com/wainwmr/spem-player/issues/759) coalesces the writes per frame; the per-layout cost is [#856](https://github.com/wainwmr/spem-player/issues/856)'s subject.
+
 ## Score Switching and Wiggle
 
 Ticket [#219](https://github.com/wainwmr/spem-player/issues/219) reports that SVG scores "wiggle horizontally and vertically when switching choirs."

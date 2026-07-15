@@ -379,7 +379,7 @@ python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "5 Prepa
 ### 7. Conflict gate
 
 Five triggers park a candidate, and they coexist: a **throttle** on usage (work mode, only High publishes while usage is throttled; the check below); a **blocked-by** dependency (the candidate's ticket has an OPEN blocker, the check below); a **conflict** with an open
-PR already in Review (merge difficulty — the gate below); in work mode, the
+PR to `main` (merge difficulty — the gate below); in work mode, the
 **Review WIP limit** already reached (queue depth — the check below); and, in
 work mode, an **expensive** candidate when an expensive PR is already in Review
 (SVG-cache-bust batching — the check below). Absent all five, proceed to a PR
@@ -508,31 +508,43 @@ one tested place, `scripts/conflict_check.py`, which `sweep_publish.py` also
 calls, so the supervised and the unattended paths cannot drift apart (Item
 [#1305](https://github.com/wainwright1000/spem-tools/issues/1305)).
 
-1. **List open Review PRs.** Get board items with status Review
-   (`python scripts/board_check.py`), then for each ticket number find
-   the matching open PR. Skip items with no associated open PR.
+1. **List the open PRs to `main`.** The conflict candidates are every
+   open PR based on `main`, minus the candidate's own (a redo-pr
+   candidate already has its PR in Review, and a branch never conflicts
+   with itself). This drops the board-Review-column dependency, so a PR
+   Mark opened directly (his ticket never enters Review) is now seen.
+   `board_check.py` still serves the expensive check above; it just
+   stops being the conflict gate's source.
 
-2. **For each Review PR** (call it PR_R, ticket `R_num`), fetch its head and ask
+   ```console
+   python -c "import sys; sys.path.insert(0,'scripts'); import perseus; [print(p['number']) for p in perseus.prs('wainwmr/spem-player', state='open') if p.get('baseRefName')=='main' and p.get('headRefName')!='<branch>']"
+   ```
+
+   Each printed number is an open PR to trial-merge against. An empty
+   list means there is no open PR to `main` but this one; proceed to the
+   decision.
+
+2. **For each candidate PR** (number `<PR_num>`), fetch its head and ask
    the gate:
 
    ```console
-   git fetch origin "pull/<R_num>/head:refs/tmp/r-<R_num>"
-   python scripts/conflict_check.py <branch> "refs/tmp/r-<R_num>"
-   git update-ref -d "refs/tmp/r-<R_num>"
+   git fetch origin "pull/<PR_num>/head:refs/tmp/r-<PR_num>"
+   python scripts/conflict_check.py <branch> "refs/tmp/r-<PR_num>"
+   git update-ref -d "refs/tmp/r-<PR_num>"
    ```
 
-   Exit 0 (`clean`): no conflict; continue to the next Review PR.
+   Exit 0 (`clean`): no conflict; continue to the next candidate PR.
    Exit 1 (`conflict`): record the conflicting PR number and go to the decision
    below.
    Exit 2: an error (a ref did not resolve); stop and report, do not guess.
 
-3. **No conflict after every Review PR.** The workspace is still at its detached
+3. **No conflict after every candidate PR.** The workspace is still at its detached
    rest point from step 6 (this step does not check out). Proceed to the decision.
 
 **Why the old recipe is gone, so nobody re-adds it.** Step 7 used to compute the
 trial merge with `--merge-base origin/main`, and to pre-filter on file lists taken
 with a two-dot `git diff origin/main <head>`. Both are only valid when **both**
-heads are current with main, and a Review PR often is not. On 2026-07-13 PR #808
+heads are current with main, and a candidate PR often is not. On 2026-07-13 PR #808
 sat two commits behind main, so measured against main it read as *reverting* main's
 version bump; healthy PR #711 was then flagged as conflicting with it over
 `packages/pwa/package.json`, a file the two branches do not share, and would have
@@ -544,7 +556,7 @@ the correct base for the question "if these two land, do they clash?", and is
 therefore immune to either side being stale. Semantic conflicts (one branch changes
 an interface, another changes its only caller) remain out of scope, as before.
 
-Why `refs/tmp/r-<R_num>` instead of a feature-style branch?
+Why `refs/tmp/r-<PR_num>` instead of a feature-style branch?
 `merge-tree` needs only a commit-ish, and refs under `refs/tmp/` do not
 appear in `git branch` output or in `branch_tidy_helper`'s view, so they cannot
 collide with real work or leave debris. `git update-ref -d` removes the
@@ -552,7 +564,7 @@ ref unconditionally.
 
 #### Decision: route to merge or park
 
-- **Conflict found** with PR_R → `method-publish-merge.md`'s sibling
+- **Conflict found** with that PR → `method-publish-merge.md`'s sibling
   `method-publish-park.md`: push to fork, set the `parked` label, file the park
   item naming the conflict, run the closing steps.
 
