@@ -158,6 +158,7 @@ Mode: work (Vera ran during initial development, before PR open)
 Cycle: K
 Generated: YYYY-MM-DD HH:MM
 Last run:  YYYY-MM-DD HH:MM
+Gated at base: <origin/main sha the reviewed diff sat on>
 
 See also: [Original Report (cycle K)](LINK_TO_BE_FILLED_AFTER_ORIGINAL_POSTED)
 (Earlier cycles: [Synthesis (cycle K-1)](...), ...)
@@ -341,7 +342,12 @@ Collect every critical and important finding from all seven reviewers into the
 synthesis format above. Number them NNN-01, NNN-02, and so on. Record
 suggestions too, marked as such. Leave the Summary paragraph as a
 placeholder; it is finalised at close-out when you know how the cycle
-actually went.
+actually went. Fill **`Gated at base`** with `git rev-parse origin/main` (the
+base commit `git diff origin/main...<branch>` was reviewed against): it is the
+datum a later unpark uses to detect that `main` has since moved through the
+branch's footprint, so a clean rebase and green suite cannot hide semantic rot
+(Item #1342). One line, recorded now so the expiry check has its datum whenever
+that design lands.
 
 ```console
 git checkout <branch>

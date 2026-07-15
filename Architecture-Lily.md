@@ -1,8 +1,8 @@
 # Architecture — Lily (Build-Time Parsing and Grammar)
 
 - **Area(s):** Lily, Ohm
-- **Related files:** `packages/scores/src/lily/lily.ts`, `packages/scores/src/lily/music-classes.ts`, `packages/scores/src/lily/ly-grammar.ohm`, `packages/scores/src/lily/serialise.ts`, `packages/scores/src/lily/structure.ts`, `packages/scores/src/lily/lilyData.json`, `packages/scores/build/buildLilyData.ts`, `packages/pwa/src/ts/lilyData.ts`
-- **Verified against:** origin/main@7ad3a8bc0070d89432163458ba9218f55c75a810 (2026-07-13)
+- **Related files:** `packages/scores/src/lily/lily.ts`, `packages/scores/src/lily/music-classes.ts`, `packages/scores/src/lily/ly-grammar.ohm`, `packages/scores/src/lily/serialise.ts`, `packages/scores/src/lily/structure.ts`, `packages/scores/build/buildLilyData.ts`, `packages/pwa/src/ts/lilyData.ts`
+- **Verified against:** origin/main@96cdf0a (2026-07-15)
 
 This page documents how the Spem Player parses LilyPond source, and the Ohm grammar that drives it. Since [#693](https://github.com/wainwmr/spem-player/issues/693) (PR [#804](https://github.com/wainwmr/spem-player/pull/804), merge commit `7ad3a8b`) the parse runs **at build time** in `@spem/scores`; the pwa runtime loads the precomputed result. It is the canonical reference for any ticket touching `packages/scores/src/lily/lily.ts`, `packages/scores/src/lily/ly-grammar.ohm`, the `lilyData.json` precompute, or the parsed score data structures (`notesByQuant`, `ranges`).
 
@@ -12,7 +12,7 @@ For how the LilyPond source is **built** into SVG scores, and how those SVGs are
 
 File: `packages/scores/src/lily/lily.ts`
 
-The parser was relocated from `packages/pwa/src/ts/lily.ts` by #693. It still parses LilyPond source with Ohm.js, but no longer in the browser: `processLilypond(source)` takes the raw `spem.ly` text as a parameter and is called once at build time. The module-level `lilypondCache` (PR [#376](https://github.com/wainwmr/spem-player/issues/376)) is gone (a single build-time call needs no cache), and so is the module-level `barCount` HACK export. The dead `romanise()` and `noteToPitchClass()` helpers were dropped in the move ([#703](https://github.com/wainwmr/spem-player/issues/703)'s approved disposition).
+The parser was relocated out of the pwa runtime by #693. It still parses LilyPond source with Ohm.js, but no longer in the browser: `processLilypond(source)` takes the raw `spem.ly` text as a parameter and is called once at build time. The module-level `lilypondCache` (PR [#376](https://github.com/wainwmr/spem-player/issues/376)) is gone (a single build-time call needs no cache), and so is the module-level `barCount` HACK export. The dead `romanise()` and `noteToPitchClass()` helpers were dropped in the move ([#703](https://github.com/wainwmr/spem-player/issues/703)'s approved disposition).
 
 ### The build-time precompute
 

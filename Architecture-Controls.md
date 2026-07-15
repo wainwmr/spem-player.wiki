@@ -206,7 +206,7 @@ Because the browser does not await these callbacks, the returned promises are fi
 - `score=early` — switch to early notation period
 - `dark` — presence enables dark mode; absence enables light mode
 
-**Bugs:** `?dark=0` has no effect (#236). `parseURL` uses ALC intro beats even when CotE is requested (#241). Non-numeric `choir` or `bar` produces `NaN` state (#235).
+**History:** the parser bugs formerly listed here are closed — `?dark=0` ignored ([#236](https://github.com/wainwmr/spem-player/issues/236)), ALC intro beats used for CotE's initial bar ([#241](https://github.com/wainwmr/spem-player/issues/241)), `NaN` state from non-numeric `choir` or `bar` ([#235](https://github.com/wainwmr/spem-player/issues/235)). For the parser's current invariants see [Architecture-Config](Architecture-Config) § The URL seam.
 
 ## Global Toggles
 

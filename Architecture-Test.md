@@ -70,7 +70,7 @@ merged as PR [#808](https://github.com/wainwmr/spem-player/pull/808), commit
 `cd38416`): each spec imports `test`/`expect` from the helper rather than from
 `@playwright/test`, and the fixture collects uncaught `pageerror` exceptions,
 `console.error` messages, and failed `/audio/` requests or `/audio/` responses that
-lack an `audio/*` content-type (SPA hosting serves index.html with a 200 for a
+lack an `audio/`-prefixed content-type (SPA hosting serves index.html with a 200 for a
 missing file, so content-type, not status, is the reliable signal). The test fails
 at teardown if any arrive, after a flush round trip that delivers in-transit
 events. A narrow ALLOWLIST exempts third-party script load failures and the expected
@@ -134,7 +134,7 @@ Branch coverage gaps tend to cluster around defensive paths (error handling, nul
 - **`vi.clearAllMocks()` clears calls but not implementations.** A `mockImplementation` installed in one test survives into the next. Only `vi.resetAllMocks()` / `restoreMocks: true` undo it. `packages/scores/vitest.config.ts` sets none of these.
 - **A partial `vi.mock("fs", ...)` leaves the unlisted functions real.** Spreading `importOriginal()` and overriding only `existsSync`/`mkdirSync` means `rmSync`, `statSync`, `globSync` and `realpathSync` still touch the disk.
 - **Every vitest matcher is generic in the expected type** (`toBe: <E>(expected: E) => void`), so `expect(someString).toBe(123)` compiles. Type-checking a test file never validates its assertions; never read "it typechecks" as "the assertions are sound".
-- **`packages/scores` type-checks its source but not its tests.** The package has its own `tsconfig.json` (`strict: true`, `typescript` devDependency) whose `include` covers only `src/lily` and `build/buildLilyData.ts`, and `check:types` runs in scores-ci; everything under `packages/scores/test/` stays outside it, type-stripped by esbuild, unchecked. Was tracked as [#787](https://github.com/wainwmr/spem-player/issues/787), declined (closed not_planned); recorded in `refactor-grammar-consistency.test.ts.md` item 8 (with the #756 cycle-2 gate's evidence) so it is not re-flagged.
+- **`packages/scores` type-checks its source but not its tests.** The package has its own `tsconfig.json` (`strict: true`, `typescript` devDependency) whose `include` covers only `src/lily` and the buildLilyData entry (`packages/scores/build/buildLilyData.ts`), and `check:types` runs in scores-ci; everything under `packages/scores/test/` stays outside it, type-stripped by esbuild, unchecked. Was tracked as [#787](https://github.com/wainwmr/spem-player/issues/787), declined (closed not_planned); recorded in `refactor-grammar-consistency.test.ts.md` item 8 (with the #756 cycle-2 gate's evidence) so it is not re-flagged.
 - **Ambient environment leaks into scores tests.** `buildScores.mjs` reads `LILYPOND_CMD`, which `doc/BUILD.md` tells developers to set. `buildScores.integration.test.ts:429-431` guards with `delete envNoLilypond.LILYPOND_CMD`; the security suite did not, so it was red for any developer following the build doc while CI stayed green ([#785](https://github.com/wainwmr/spem-player/issues/785)). Any new scores test that reaches `lilypondCommand` must neutralise the variable.
 
 ### Playwright harness facts that surprise (established by the 2026-07-08 computed-style hunt)

@@ -5,6 +5,7 @@
 - **Area(s):** Tooling
 - **Related files:** `packages/pwa/vite.config.ts`, `packages/pwa/playwright.config.ts`, `packages/pwa/tsconfig.json`, `packages/pwa/eslint.config.js`, `packages/pwa/index.html`, `packages/pwa/worktree-ports.ts`, `packages/pwa/src/ts/escapeHtml.ts`, `package.json`, `.nvmrc`
 - **Verified against:** origin/main@96cdf0a (2026-07-14)
+
 This page documents the Vite build pipeline, Ohm.js grammar bundling, version injection, test configuration, and CI/CD setup. It is the canonical reference for any ticket touching `packages/pwa/vite.config.ts`, the build scripts, or CI workflows.
 
 ## Overview
@@ -36,6 +37,20 @@ Values are escaped via `escapeHtml()` from `packages/pwa/src/ts/escapeHtml.ts` b
 
 The branch name is detected from `process.env.BRANCH` or by running `git branch --show-current`. On non-main branches the version string becomes `version-branch` (for example, `2.3.0-fix-123`).
 
+#### manifest-version
+
+The `manifest-version` plugin updates `dist/site.webmanifest` during `writeBundle` to include the same version string as `html-version` injects into `index.html`.
+
+#### vite-plugin-pwa
+
+`vite-plugin-pwa` configures service-worker behaviour:
+
+- `registerType: "prompt"` with `injectRegister: false` — the app manually registers the update worker via `pwa-update.ts`.
+- Runtime caching for audio files (`*.mp3`, `*.ogg`, `*.wav`) in a `CacheFirst` `audio-cache` with a one-year expiration.
+- Runtime caching for Google Fonts (stylesheets `StaleWhileRevalidate`, static fonts `CacheFirst`).
+- Precaching of the app shell assets (`js,css,html,svg,png,ico,json,webmanifest`) but **not** the audio files.
+- `navigateFallback: "index.html"` for offline SPA navigation.
+
 ### Module resolution
 
 The `@scores` alias resolves imports from the PWA to the sibling `@spem/scores` package at build time. It was introduced in #693 to replace a tracked symlink that checks out as a plain text file on Windows when `core.symlinks` is false.
@@ -47,18 +62,6 @@ resolve: {
   },
 },
 ```
-
-A second plugin, `manifest-version`, updates `dist/site.webmanifest` during `writeBundle` to include the same version string.
-
-#### vite-plugin-pwa
-
-`vite-plugin-pwa` configures service-worker behaviour:
-
-- `registerType: "prompt"` with `injectRegister: false` — the app manually registers the update worker via `pwa-update.ts`.
-- Runtime caching for audio files (`*.mp3`, `*.ogg`, `*.wav`) in a `CacheFirst` `audio-cache` with a one-year expiration.
-- Runtime caching for Google Fonts (stylesheets `StaleWhileRevalidate`, static fonts `CacheFirst`).
-- Precaching of the app shell assets (`js,css,html,svg,png,ico,json,webmanifest`) but **not** the audio files.
-- `navigateFallback: "index.html"` for offline SPA navigation.
 
 Because the target directory name contains a space, the resolved path may need quoting or URL-encoding in any context that treats it as a raw string. The dev server is configured to serve files from outside the PWA package:
 

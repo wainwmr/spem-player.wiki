@@ -12,14 +12,15 @@ Agents should read the relevant architecture page before specifying or working o
 - Config - [Config](Architecture-Config) - `packages/pwa/src/ts/common.ts`, `packages/pwa/src/ts/config.ts`, `packages/pwa/src/ts/url.ts`, `package.json` - per-file
 - Config - [Config](Architecture-Config) - `packages/pwa/public/spem.json`, `packages/pwa/public/site.webmanifest` - group-json
 - Controls - [Audio and Playback Controls](Architecture-Controls) - `MusicControls.ts`, `MusicElement.ts`, `packages/pwa/index.ts` - per-file
-- Lily - [Lily (Runtime Parsing and Grammar)](Architecture-Lily) - `packages/pwa/src/ts/lily.ts`, `packages/pwa/src/ts/music-classes.ts` - per-file
+- Lily - [Lily (Build-Time Parsing and Grammar)](Architecture-Lily) - `packages/scores/src/lily/lily.ts`, `packages/scores/src/lily/music-classes.ts`, `packages/scores/src/lily/serialise.ts`, `packages/scores/src/lily/structure.ts`, `packages/scores/build/buildLilyData.ts`, `packages/pwa/src/ts/lilyData.ts` - per-file
 - Lily - [Scores and SVG Rendering](Architecture-Scores) - `packages/scores/src/**/*.ly` - group-lilypond
-- Ohm - [Lily (Runtime Parsing and Grammar)](Architecture-Lily) - `packages/pwa/src/ohmjs/ly-grammar.ohm` - per-file
+- Ohm - [Lily (Build-Time Parsing and Grammar)](Architecture-Lily) - `packages/scores/src/lily/ly-grammar.ohm` - per-file
 - Score - [Scores and SVG Rendering](Architecture-Scores) - `MusicScore.ts`, `MusicElement.ts`, `packages/pwa/index.ts` - per-file
 - Score - [Scores and SVG Rendering](Architecture-Scores) - `packages/pwa/src/scores/Hugh Keyte/**/*.svg` - group-svg-scores
+- Score - [Scores and SVG Rendering](Architecture-Scores) - `packages/scores/build/buildScores.mjs`, `packages/scores/build/postprocessSvg.mjs` - per-file
 - SCSS - [UI](Architecture-UI) - `packages/pwa/src/scss/style.scss` - per-file
 - SVG - [UI](Architecture-UI) - `packages/pwa/src/icons/*.svg` - group-svg
-- Test - [Test](Architecture-Test) - `packages/pwa/src/test/*.test.ts`, `packages/pwa/src/test/helpers.ts`, `packages/pwa/e2e/*.spec.ts`, `packages/pwa/e2e/helpers/computed-style.ts`, `packages/scores/test/*.test.ts`, `packages/monitor/*.test.mjs` - per-file
+- Test - [Test](Architecture-Test) - `packages/pwa/src/test/*.test.ts`, `packages/pwa/src/test/helpers.ts`, `packages/pwa/e2e/*.spec.ts`, `packages/pwa/e2e/helpers/computed-style.ts`, `packages/pwa/e2e/helpers/page-errors.ts`, `packages/scores/test/*.test.ts`, `packages/monitor/*.test.mjs` - per-file
 - Tooling - [Tooling](Architecture-Tooling) - `packages/pwa/vite.config.ts`, `packages/pwa/playwright.config.ts`, `packages/pwa/tsconfig.json`, `packages/pwa/eslint.config.js`, `packages/pwa/index.html`, `packages/pwa/worktree-ports.ts`, `packages/pwa/src/ts/escapeHtml.ts`, `package.json`, `.nvmrc` - per-file
 - Tooling - [Monitor](Architecture-Monitor) - `packages/monitor/monitor-resources.mjs`, `packages/monitor/render-burndown.mjs` - per-file
 - Tooling - [Monitor](Architecture-Monitor) - `packages/monitor/constants.mjs`, `.github/workflows/monitor-*.yml` - group-monitor
@@ -36,7 +37,7 @@ Agents should read the relevant architecture page before specifying or working o
 
 ### Exclusions (do not bug-hunt)
 
-- Generated artefacts: `packages/pwa/src/ohmjs/ly-grammar.ohm-bundle.js`, `packages/pwa/src/ohmjs/ly-grammar.ohm-bundle.d.ts`
+- Generated artefacts: `packages/scores/src/lily/ly-grammar.ohm-bundle.js`, `packages/scores/src/lily/ly-grammar.ohm-bundle.d.ts`, `packages/scores/src/lily/lilyData.json`
 - Binary content: `packages/pwa/public/audio/**/*.mp3`, `*.png`, `*.ico`
 - `package-lock.json`
 - Local-only directories: `.claude/`, `.mcp/`, `temp/`, `probes/`, `wiki/`
