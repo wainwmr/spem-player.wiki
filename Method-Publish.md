@@ -319,17 +319,20 @@ and idempotent** — it must not re-bump on a `redo-pr` re-run:
    ```
 
 4. Otherwise read the change type from the branch commits
-   (`git log origin/main..<branch> --oneline`) and bump **up from the floor**,
-   not up from main:
+   (`git log origin/main..<branch> --oneline`). The exact mapping from commit
+   subject to bump/no-bump is enforced by CI in `.github/scripts/version-check.mjs`;
+   treat that file as the single source of truth and do not re-derive it here.
+   The semantic intent this step keeps in prose is the `perf:` distinction: a
+   `perf:` change the user perceives (a stall removed, a faster load) is a
+   patch-level bump; a `perf:` change only in build or tooling is internal and
+   owes no bump. Ruled by TELE when publishing PR #804.
 
-   - any `feat:` commit → bump the **minor** version (2.5.0 → 2.6.0)
-   - else any `fix:` commit, or a **user-facing** `perf:` commit → bump the
-     **patch** version (2.5.0 → 2.5.1). A `perf:` change the user perceives (a
-     stall removed, a faster load) is a patch; a `perf:` change only in the build
-     or tooling is internal, and falls to the line below. Ruled by TELE when
-     publishing PR #804, and written here so the next agent does not re-derive it.
-   - only internal commits (`build:` / `ci:` / `docs:` / `refactor:` / `test:`, or
-     a build-only `perf:`) → no bump; go to **Confirm the tip**.
+   Bump **up from the floor**, not up from main:
+
+   - user-facing change to app source → bump by the minimum needed;
+     `.github/scripts/version-check.mjs` decides whether the subject calls for
+     **minor** or **patch**.
+   - internal change, or no app-source change → no bump; go to **Confirm the tip**.
 
 5. Edit `packages/pwa/package.json` and commit it on its own: `chore: bump version to X.Y.Z`.
    The fix is already committed by `work` / `redo-pr`; this is a separate,
