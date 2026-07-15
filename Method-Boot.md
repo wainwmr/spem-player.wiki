@@ -69,17 +69,25 @@ Read the following **in full, not as a reference**. Partial reads miss constrain
 If `./AGENTS.md` does not exist, bail — this method cannot run without it.
 
 - `./AGENTS.md`
-- `~/.kimi/skills/user/SKILL.md` — **skip-if-present:** if your session
-  already carries this file verbatim (the `CLAUDE.md` `@import` in a
-  Claude-family system context, or the `/skill:user` injection in a
-  headless Kimi boot prompt), do not re-read it; re-reading duplicates
-  thousands of tokens every boot. Otherwise (interactive Kimi panels
-  included) read it in full and verify the line count.
+- `~/.kimi/skills/user/SKILL.md` — **skip-if-present** (see below).
 - `~/.kimi/skills/ai-coach/SKILL.md` (Clive)
 - `~/.kimi/skills/andrea/SKILL.md` (Andrea) -- the reader-model of Andrew.
-  Read in full; her six questions run before EVERY composed artefact a human
-  will read (tickets, PR summaries, handbacks, reports, replies), per
-  Andrew's every-output ruling, 2026-07-11.
+  Her six questions run before EVERY composed artefact a human will read
+  (tickets, PR summaries, handbacks, reports, replies), per Andrew's
+  every-output ruling, 2026-07-11. **skip-if-present** (see below).
+
+**Skip-if-present.** The exemption is a property of the delivery channel, not of
+one file. The global `~/.claude/CLAUDE.md` `@import`s BOTH the user skill and
+Andrea, so a Claude-family session already carries each verbatim in its system
+context; a headless Kimi boot prompt carries the user skill the same way via its
+`/skill:user` injection. Do not re-read a file your session already holds
+verbatim -- it duplicates thousands of tokens every boot. Read it in full, and
+verify the line count, whenever it is NOT already there: every interactive Kimi
+panel, and any Kimi for Andrea.
+
+The test is your own system prompt, and it has a falsifiable answer: if you
+cannot see the file's text in it, you do not have it, and you read it. "I think I
+already know this" is not the test.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "1 Refresh tree" --to-step "2 Core docs"
@@ -499,7 +507,7 @@ python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "15 Refresh
 **Every agent, ungated.** Run the wake handler once, now:
 
 ```console
-python scripts/op.py job check <AGENT>; python scripts/op.py job handbacks <AGENT>
+python scripts/op.py job check <AGENT>; python scripts/op.py job handbacks <AGENT>; python scripts/op.py job list --to <AGENT> --status running
 ```
 
 A job recorded for you while you were down (a crash, a panel-kill, a restart, or
@@ -520,6 +528,16 @@ Work anything it surfaces, exactly as for a live wake -- but **deliver the boot 
 first**, so the boot visibly completes before the job's work begins. A surfaced job
 worked silently inside the boot turn reads, from outside, as a boot hung for twenty
 minutes (the 2026-07-12 YASMIN audit).
+
+This step also catches a job your previous session claimed but never finished. Boot
+means a fresh session, so a `running` job you have no memory of is orphaned by
+definition: the previous session was killed mid-job (a restart, a crash, a panel-kill,
+a compaction). Read it with `op.py job show <id>` and work it exactly as for a live
+wake. Only if it genuinely cannot be resumed, close it honestly with
+`op.py job fail <id>` and a reason, so the dispatcher sees a failure rather than a
+job frozen in `running` forever. This is the same class as the stale self-lock and
+stale bug-hunt marker checks in the boot preamble: state a dead session left behind
+that only the reborn agent can clear.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "16 Wake-Monitor boot-arm" --to-step "17 Check the inbox"

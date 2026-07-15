@@ -526,9 +526,12 @@ Extended by live experiment (Andrew-run panel drill plus worker arms,
   a Claude fan-out pays the full ambient token tax per spawn, so estate-diet
   savings multiply across Claude subagent launches.
 
-- **Claude-family contrast:** the user skill arrives verbatim via the
-  `~/.claude/CLAUDE.md` `@import`; `method-boot` step 2's skip-if-imported
-  clause keys on exactly this asymmetry (Kimi boots must still read it).
+- **Claude-family contrast:** the user skill AND Andrea both arrive verbatim
+  via the `~/.claude/CLAUDE.md` `@import`; `method-boot` step 2's
+  skip-if-present clause keys on exactly this asymmetry, and is written as a
+  property of that import channel rather than of either file, so a third
+  imported skill is covered without a third copy of the rule (Kimi boots must
+  still read them).
 
 ## Startup
 

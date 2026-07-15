@@ -1487,6 +1487,7 @@ panel entirely.
 When you are handed a **job** (a jobs-table id; `op.py job`), you are the executor (**B**) and you drive its lifecycle — never leave a job you are working on `fresh`:
 
 - **Take it.** A job addressed to you is an instruction, not an offer. When `op.py job check <you>` finds a fresh job (including when you are told to check for jobs), claim it immediately with `op.py job claim <you>` (or the older `op.py job running <id>` two-step form) and begin the work. Do not ask the user for permission to pick it up.
+- **Orphaned claims.** At boot, `op.py job list --to <you> --status running` surfaces claims your previous session left behind; see `method-boot.md` step 17.
 - **Run it.** The dispatch body is the work — run whatever method it calls for (`work`, `metawork`, and so on), honouring `sharpen-then-run`.
 - **Hand back.** `op.py job returned <id> --response "<handback>"` for short safe text, or `op.py job returned <id> --response-file <path>` for anything with backticks, newlines, or fences. A job that *ran* goes `returned` even if it produced errors. Run Andrea's six questions against the handback text before returning it.
 - **Attach a result file; never inline it.** Write it in your OWN worktree scratch (`temp/artefacts/<job-id>.<ext>`) and attach the absolute path: `op.py job returned <id> --artefact <path>` (#1272 transport, 2026-07-10). The dispatcher verifies and homes it; inlining hundreds of lines into the response text, or writing into another agent's directories, are the two failure modes this replaces.
@@ -2124,6 +2125,23 @@ and `AGENTS-LOCAL.md` are a **single copy symlinked into every worktree**, so
 editing one edits the file every agent sees. That is shared state: claim the
 lock first. Only `temp/` is a real per-worktree directory, isolated to you.
 (See `tests-local/ARCH.md` § Multi-agent VS Code runtime.)
+
+**Three things are called "temp"; use the precise word (Item #1094).** An
+unqualified "temp" is usually understood inside a workflow, but bites the moment
+talk crosses into tool scratch or system paths:
+
+- **worktree `temp/`** — `~/Spem/spem-<agent>/temp/`, the per-worktree scratch this
+  section is about. `temp_tidy.py` clears it at `bye`; old or bulky items are safe to
+  delete.
+- **system temp** — `C:/Users/Andrew/AppData/Local/Temp/`, owned by Windows and many
+  apps (browser and Playwright profiles, installer caches, pip and npm scratch). It
+  holds live app state, so it is not ours to clear; leave each tool its own scratch
+  there. Nothing auto-cleans it, and that is accepted (the reclaim is not worth the
+  risk of deleting live state).
+- **Claude scratchpad** — the `AppData/Local/Temp/claude/...` session directories,
+  per-session and unsafe to delete while a session is live.
+
+Say "worktree `temp/`", "system temp", or "Claude scratchpad" rather than a bare "temp".
 
 Locations, ranked:
 
