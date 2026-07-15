@@ -167,6 +167,33 @@ rewrite.
    down as build tooling; rides with adjacent Ohm work). Provenance: #756 Vera
    gate cycle 1 finding 756-10, two independent reviewers.
 
+8. **Nothing type-checks this file** (`packages/scores/tsconfig.json` includes only
+   `src/lily` and `build/buildLilyData.ts`, so `check:types` never sees `test/`;
+   vitest's transform strips types unchecked). Surfaced by two reviewers on the
+   #756 cycle-2 Vera gate (2026-07-15, finding 756-29) and cold-verified
+   `refactor` (real, not broken: the cold verifier ran `tsc` over `test/` with
+   the package's own options and found latent type errors, a stale
+   `buildScores.d.mts` declaring 2 of 7 runtime exports among them, all
+   runtime-benign). **Already ticketed and declined:**
+   [#787](https://github.com/wainwmr/spem-player/issues/787) (closed
+   not_planned) covers exactly this; recorded here so the finding is not
+   re-flagged. If the decline is ever revisited, the cold verifier's error list
+   is the sizing evidence.
+
+9. **Two unpinned hardening details** (pass-2 of the #756 cycle-2 gate,
+   2026-07-15, pr-test-analyzer; both Q2-No, rr-grade, deliberately not patched
+   post-panel). (a) The `ruleEnd` head-pattern widening to `[+:]?=` is exercised
+   by no fixture; the regression direction is a loud false red, and the
+   ready-made pin is a rider fixture, `duration = ("\\longa") "."*` followed by
+   `noteName += "x"`, expecting `["\\longa"]` (verified red under the old
+   `\s*=` pattern). (b) `Object.freeze(DURATION_SFTHS)` is unpinned, matching
+   the package's convention (the `serialise.ts:91` and `lily.ts:377` freezes are
+   equally unpinned). Both ride along with the next touch of this file.
+
+10. **The tail tolerates zero `"."*` occurrences** (#756 cycle-2 gate, finding 756-37, silent-failure-hunter, LOW; adjudicated rr-only with the working recorded in the gate synthesis). Deleting the dot-modifier suffix outright leaves an all-whitespace tail and both scans stay green while every dotted form leaves the parseable set. Not fixed on the branch: the one-line presence pin breaks four legitimate suffix-less fixtures, and the harm is structurally incapable of silence (~1,260 dotted durations in spem.ly fail the build immediately). If the extractor contract is ever reworked, a suffix-presence assertion belongs in the main test.
+
+11. **Four Low wording nits from gate passes 4-5** (2026-07-15, comment-analyzer; queued for the next comment touch, deliberately not churned post-panel): (a) "the exact `\".\"*` suffix" admits layout variants and repeats, all Ohm-identical, which the wording does not say; (b) a hard-wrapped header line reads awkwardly; (c) the header bullet's "cannot resolve those shapes" clause is inaccurate for the ordering item (the scan resolves it fine; the set comparison is order-blind); (d) the prefix fixture's "that ordering is now enforced" overstates: the check enforces prefix-safety, not longest-first as such (any admitted order is language-identical).
+
 ## 9. Investigations
 
 None identified.
