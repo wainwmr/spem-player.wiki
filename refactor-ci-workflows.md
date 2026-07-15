@@ -8,7 +8,7 @@
 ## Summary
 
 - Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 6
+- Tech Debt: 7
 - Investigations: 0
 - False Positives: 1
 - Known / Yeah-We-Know: 0
@@ -136,6 +136,10 @@ Nothing in CI lints or schema-validates the `.github` YAML. A malformed workflow
 **Recommended fix:** a single `yamllint`/`actionlint` job would cover every workflow and the dependabot config at once — better value than a per-file check. Defence-in-depth, not a current defect.
 
 **BT-v2 classification:** Tech Debt, **RR-only**. Q7 (Maintenance: a guard making the config robust), but no current waste (Q5 fails) and GitHub already validates server-side; area-weighted weak. A future call on whether the defence-in-depth earns a standalone tooling ticket. Surfaced by the #641 Vera gate (pr-test-analyzer).
+
+### 10. Monitor-only PRs are never linted (`monitor-ci.yml` has no lint step)
+
+`.github/workflows/monitor-ci.yml:15-26` runs the monitor tests but no lint step; `pwa-ci.yml` (the only workflow running the root `check`, which includes `pnpm --filter @spem/monitor lint`) is path-filtered to `packages/pwa/**` and root files, not `packages/monitor/**`. A PR touching only `packages/monitor/` therefore triggers `monitor-ci.yml` and never runs the monitor linter, so lint errors in monitor code can reach `main` undetected. **BT-v2:** Tech Debt, RR-only. Cold-verified (defect-verifier: refactor, real but not broken; smell-weigher: qualifying-but-ride-along, Q7 maintainability, tooling-weighted per [#630](https://github.com/wainwmr/spem-player/issues/630)). Was ticket [#838](https://github.com/wainwmr/spem-player/issues/838), closed as rr-only by the 2026-07-15 cold-verify sweep. Fix: add a lint step to `monitor-ci.yml`, or widen the `pwa-ci.yml` path filter to cover `packages/monitor/**`.
 
 ## Investigations
 
