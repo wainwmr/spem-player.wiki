@@ -136,6 +136,15 @@ Run `scripts/ticket_helper.py` with the approved title and body.
   omit it when the set is `none`. Do not add concern labels in the user-invoked
   flow.
 - Do not pass `--difficulty`. Difficulty is deferred to specification time.
+- A classified type (`--type bug`, `tooling bug`, or `tech debt`) asserts a
+  cold-judge verdict, so the script **refuses** it without `--verdict
+  <artefact>` and a matching `--target` (Item #1340). The artefact comes from
+  `isitabug` Step 6a; a delegate from a classified pipeline passes it through.
+  Two filings are exempt, deliberately: `--type feature` (features are
+  approved, not classified; the `approved` label is their gate) and an untyped
+  ticket (this method's user-invoked flow, where classification is deferred to
+  `specify`). Do not "fix" the exemptions: the gate binds at the moment a
+  classification is asserted.
 - The script always sets **Status = Todo**.
 - The script also paints the **`.WS0`** spine label (raw ticket: Todo, not yet
   specified). `specify` transitions it to `.WS1`; see

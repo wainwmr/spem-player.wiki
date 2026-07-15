@@ -2408,7 +2408,7 @@ script under test lives.
 Tests for scripts in `scripts/`, `build/`, and cross-project helpers imported
 from `~/.local/bin/`. The pytest config at `scripts/pytest.ini` points here.
 
-- Run from the `scripts/` directory: `cd scripts && python -m pytest`
+- Run from the worktree root: `python -m pytest scripts/test -q`. Do not `cd scripts` first: Python resolves the junction to the shared physical directory, which is not inside a worktree, so `sweep_publish`'s import-time guard aborts the whole collection.
 - Also launched at project startup (step 3, or via the `--pytest` flag on step 1's gather) as a background task.
 - `scripts/test/conftest.py` adds `scripts/`, `~/.local/bin/`, `temp/`, and
   `build/` to `sys.path` so tests can import any of these without relative

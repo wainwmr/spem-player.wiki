@@ -312,6 +312,15 @@ wrong and DV2 should come back.
    **escalate to Andrew** rather than proceeding on your own verdict, because these
    gates now decide. A malformed verdict never silently passes and never blocks.
 
+3. **Record the verdict artefact (the filing key, Item #1340).** Write the parsed
+   verdict to `temp/verdict-<target-basename>.json` as a JSON object with fields
+   `target` (the finding's file path, exactly as you will pass `--target` when
+   filing), `finding` (the neutral one-line summary), `judge` (`defect-verifier`
+   or `smell-weigher`), `verdict` (the judge's verdict string), and `timestamp`
+   (ISO UTC, now). `ticket_helper.py` refuses a classified filing (`--type bug`,
+   `tooling bug`, or `tech debt`) without a matching, fresh (under 24h) artefact,
+   so skipping this step makes outcome 8.2 impossible. One artefact per finding.
+
 (The 81 historical rows in `tests-local/defect-verifier-shadow.jsonl` — including the 24
 on the retired `weigh` branch — are **kept**. They are the evidence for this decision and
 the input to #1318. Readers must go on tolerating a `weigh` branch; only the writer
@@ -454,9 +463,12 @@ one each (the #716/#717 lesson). De-duplicate against open tickets and Workbench
 items first. When bundling, the ticket's `Concerns` is the union of each bundled
 finding's concerns.
 
-File via `python scripts/ticket_helper.py "<title>" --type <bug|tooling bug> --body-file <path> --concerns <concerns>`,
+File via `python scripts/ticket_helper.py "<title>" --type <bug|tooling bug|tech debt> --body-file <path> --concerns <concerns> --target <finding-file> --agent <AGENT> --verdict temp/verdict-<target-basename>.json`,
 where `<concerns>` is the union of the bundled findings' concerns, the set
-passed by the caller, or the harm-floor-derived set for a single finding.
+passed by the caller, or the harm-floor-derived set for a single finding. The
+`--verdict` artefact is the one recorded at Step 6a (Running the gates, step 3);
+the script refuses a classified filing without it (Item #1340). For a bundled
+ticket, pass the lead finding's artefact and make `--target` that finding's file.
 Use the `Specification-Template-XS-S` or `Specification-Template-M-L` template.
 For Tooling bug, set `Type=tooling bug` and `Area=Tooling`. Omit `--concerns`
 when the concern set is `none`.
