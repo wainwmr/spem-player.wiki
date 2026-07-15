@@ -1137,7 +1137,7 @@ discovered that we lack a rule; it has discovered the limit of its own read.
 ### Build Prerequisites
 
 After a fresh clone, run `pnpm build:ohm` before `pnpm test` or `pnpm dev`.
-This generates `packages/pwa/src/ohmjs/ly-grammar.ohm-bundle.{js,d.ts}` from the Ohm grammar
+This generates `packages/scores/src/lily/ly-grammar.ohm-bundle.{js,d.ts}` from the Ohm grammar
 source.
 
 ### Staying current

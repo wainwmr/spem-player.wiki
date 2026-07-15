@@ -109,7 +109,8 @@ Spem-specific documents **in full**. Partial reads miss constraints that later s
 
 (`tests-local/ARCH.md` is no longer read at boot. It is loaded only by the
 system-touching methods — metawork, fixnow, coordinate, scrutinise, audit,
-sub-update-architecture, restructure-architecture — which read it when they run;
+sub-update-architecture — which read it when they run (restructure-architecture
+states its own no-ARCH policy);
 `AGENTS-LOCAL.md` stays universal. This removes the ~2,200-line ARCH read from
 the common workflow boot, shrinking the doc-read cost #399 targets.)
 

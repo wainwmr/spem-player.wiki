@@ -52,7 +52,7 @@ python ~/.local/bin/lock.py update <AGENT> --method metawork --from-step "<n-1 T
 The opening step (1) uses the re-init form (`--step "1 Pre-flight"`, no
 `--from-step`). On failure, do not checkpoint — fix and re-run the step.
 
-**Load ARCH (system-touching method).** Boot no longer loads `tests-local/ARCH.md`; the system-touching methods load it themselves. Read it in full before the steps below.
+**Load ARCH (system-touching method).** Boot no longer loads `tests-local/ARCH.md`; the system-touching methods load it themselves. Read it in full before the steps below. Exception: when metawork wraps a method that states its own ARCH policy (for example `restructure-architecture`'s "No ARCH load" line), the inner method's policy wins — it knows its own subject matter.
 
 ## Steps
 
