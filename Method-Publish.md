@@ -138,9 +138,10 @@ python ~/.local/bin/lock.py update <AGENT> --method publish --step "1 Detect mod
   If the total is greater than 0, **refuse and redirect**: "`#<NNN>` is an epic;
   publish its children, not the umbrella." Do not open a PR for the parent.
 
-```console
-python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "1 Detect mode" --to-step "2 Verify entry state"
-```
+Step 2 records **no checkpoint of its own**: a `### N.` heading with a
+`### Na.` sibling is dropped from the parsed step list (#1080), so the T18
+gate refuses a `--to-step "2 ..."` (exit 4). Step 2a's checkpoint below
+covers both steps; do not re-add a step-2 checkpoint command here.
 
 ### 2a. Likelihood gate (work mode; Item #1354)
 
@@ -155,7 +156,9 @@ python scripts/publish_hold_actions.py hold <NNN>
 
 - `proceed` (no overlap, a whitelisted overlap, or a `high` candidate clear of
   in-review and `high` overlaps): continue to step 3.
-- `hold`: re-run with `--execute` (under the workspace lock it pushes the
+- `hold`: re-run as
+  `python scripts/publish_hold_actions.py --agent <AGENT> --execute hold <NNN>`
+  (the flags precede the subcommand; under the workspace lock it pushes the
   branch to fork, sets the native blockedBy on the named blocker, posts the
   one-line ticket comment naming the intersecting files, and idempotently
   bumps the blocker to the top of its column), then EXIT publish. The ticket
@@ -166,9 +169,11 @@ python scripts/publish_hold_actions.py hold <NNN>
   and does NOT touch `~/.tele-sweep-on`.
 
 Redo-pr mode skips this gate: an open PR is already in play by definition.
+A skipped gate still **records the checkpoint below** (a skip completes the
+step), or step 3's gate refuses the advance.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "2 Verify entry state" --to-step "2a Likelihood gate"
+python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "1 Detect mode" --to-step "2a Likelihood gate"
 ```
 
 ### 3. Vera gate
@@ -240,7 +245,7 @@ Checkpoint step 3 on every path that does not hand off (the not-capable
 hand-off above exits the method without advancing):
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "2 Verify entry state" --to-step "3 Vera gate"
+python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "2a Likelihood gate" --to-step "3 Vera gate"
 ```
 
 ### 4. UI sign-off
