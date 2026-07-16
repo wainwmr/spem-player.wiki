@@ -240,7 +240,13 @@ on ~/.local/share/agents/sweep-trigger.monitor.gen: arming bumps it via
 `wake_marker.py bump-gen`, and the loop exits once a newer gen has armed, so a
 re-arm makes the older sweep Monitor self-terminate (pid-free, no kill-by-pid
 stacking). Read the counter (e.g. `cat`), keep the baseline
-current, and on an increase: if ~/.tele-sweep-on is PRESENT, (a) run `python
+current, and on an increase: FIRST, on every wake regardless of the switch, run
+`python scripts/rebase_review_prs.py --execute` so surviving open Review PRs
+that went BEHIND on the merge are rebased before Mark next looks (Item #1346
+Part 3, Andrew's after-EVERY-merge ruling; the helper skips a PR he is
+actively reviewing and bails to the agent on a conflict or a red gate; the
+switch gates only the unpark half below). Then, if ~/.tele-sweep-on is
+PRESENT, (a) run `python
 scripts/rebase_all_parked.py` to re-freshen every parked branch's local copy, then
 (b) read sweep-due.json and, if `due` is true, run the sweep-parked method
 repeatedly until it bails (merge queue at its WIP limit, or nothing parked),
@@ -251,7 +257,9 @@ updated). Keep a long fallback cron (e.g. hourly) in case an edge is missed.
 
 **Boot-arm (auto-resume).** On TELE boot, arm the always-on Monitor above
 UNCONDITIONALLY (it no longer depends on the switch -- the flag gates action, not
-the Monitor's life). Then, if `~/.tele-sweep-on` is present, run the catch-up: a
+the Monitor's life). Then run a `python scripts/rebase_review_prs.py --execute`
+pass (a merge may have landed while TELE was down, leaving a Review PR behind);
+then, if `~/.tele-sweep-on` is present, run the catch-up: a
 `rebase_all_parked.py` pass, then read `~/.local/share/agents/sweep-due.json` and
 sweep if `due` (TELE may have been down when the edge fired).
 
