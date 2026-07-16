@@ -240,8 +240,11 @@ on ~/.local/share/agents/sweep-trigger.monitor.gen: arming bumps it via
 `wake_marker.py bump-gen`, and the loop exits once a newer gen has armed, so a
 re-arm makes the older sweep Monitor self-terminate (pid-free, no kill-by-pid
 stacking). Read the counter (e.g. `cat`), keep the baseline
-current, and on an increase: FIRST, on every wake regardless of the switch, run
-`python scripts/rebase_review_prs.py --execute` so surviving open Review PRs
+current, and on an increase: FIRST, on every wake regardless of the switch,
+claim the workspace lock and run
+`python scripts/rebase_review_prs.py --execute` (it force-pushes origin
+branches, the mutation class the lock guards; release the lock when the pass
+returns) so surviving open Review PRs
 that went BEHIND on the merge are rebased before Mark next looks (Item #1346
 Part 3, Andrew's after-EVERY-merge ruling; the helper skips a PR he is
 actively reviewing and bails to the agent on a conflict or a red gate; the
@@ -264,8 +267,10 @@ updated). Keep a long fallback cron (e.g. hourly) in case an edge is missed.
 
 **Boot-arm (auto-resume).** On TELE boot, arm the always-on Monitor above
 UNCONDITIONALLY (it no longer depends on the switch -- the flag gates action, not
-the Monitor's life). Then run a `python scripts/rebase_review_prs.py --execute`
-pass (a merge may have landed while TELE was down, leaving a Review PR behind)
+the Monitor's life). Then, under a workspace-lock claim (the pass force-pushes
+origin branches), run a `python scripts/rebase_review_prs.py --execute`
+pass (a merge may have landed while TELE was down, leaving a Review PR behind;
+release the lock when it returns)
 and a `python scripts/publish_hold_actions.py unblock-scan` pass (a blocker may
 have closed while TELE was down; same room-check-then-publish drill as the wake);
 then, if `~/.tele-sweep-on` is present, run the catch-up: a

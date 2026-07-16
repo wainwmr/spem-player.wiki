@@ -224,6 +224,38 @@ use `--execute` to mutate.
 - **Tests**: `scripts/test/test_op.py`, `scripts/test/test_boot_data.py`,
   `scripts/test/test_apply_shared.py`.
 
+### `scripts/rebase_all_parked.py`
+
+Mechanical freshening half of the autonomous park-sweep. Rebases every parked,
+non-stopped branch's local copy onto ``origin/main``, adds the machine-set
+``conflict`` label on rebase failure, and auto-clears it when a previously
+conflict-flagged branch now rebases clean. Lock-free and local-only; the full
+judgment work (squashing, inline conflict resolution, fork push) stays in
+`method-rebase-parked.md`.
+
+- **When to run**: Invoked by the autonomous sweep (`method-sweep-parked.md` §
+  Enabling autonomous mode) and by `method-boot.md` step 14 (TELE boot-arm
+  catch-up). Not normally run by hand.
+
+- **Tests**: `scripts/test/test_rebase_all_parked.py`.
+
+### `scripts/rebase_review_prs.py`
+
+Auto-rebase helper for open PRs targeting ``main``. After a merge, it checks out
+each behind branch, rebases it onto ``origin/main``, runs the check gate, bumps
+``packages/pwa/package.json`` when the version floor has risen, and force-pushes
+the result. PRs with recent reviewer activity are skipped; conflicts or red
+gates bail to the agent.
+
+- **When to run**: Invoked by the autonomous sweep (`method-sweep-parked.md` §
+  Enabling autonomous mode) when the sweep wakes, before the park-sweep, and by TELE's
+  boot-arm catch-up. Defaults to dry-run; pass ``--execute`` to mutate.
+
+- **Flags**: ``--execute`` to rebase, check, bump and push; ``--dry-run`` to
+  report only; ``--repo``, ``--reviewer``, ``--window-hours`` configurable.
+
+- **Tests**: `scripts/test/test_rebase_review_prs.py`.
+
 ### `scripts/scrutinise_cluster.py`
 
 Runtime cluster discovery for `scrutinise`, with a built-in context estimate
