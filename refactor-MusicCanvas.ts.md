@@ -1,14 +1,14 @@
 - **Generated:** 2026-06-23 08:01 UTC
-- **Updated:** 2026-07-08 (four-cell measurement run; #790, #791 filed; #704 resolved)
-- **Commit:** 110b599
+- **Updated:** 2026-07-16 (post-merge updates for #790/#791, merged via #857)
+- **Commit:** 92d6b37
 - **Scope:** packages/pwa/src/ts/MusicCanvas.ts
-- **Target file hash:** bce03bc7772b9bf1549d0667066cf76a7f8757fcb85e99417de8c33fd6c93c99
+- **Target file hash:** bdacbe7a60278e54edd093d477b460b5048b44d1b84f09b5737cfc45dd3eea63
 - **Reviewers:** spawned: spem-code-reviewer, spem-pr-test-analyzer, spem-silent-failure-hunter, spem-type-design-analyzer (2026-07-08, VERA cell, each a fresh-context subagent fenced from `wiki/` and from any git history past the snapshot). spem-code-simplifier, spem-comment-analyzer, spem-domain and spem-performance were not run.
 
 ## Summary
 
-- Defects: 2 (user-facing: 2, internal: 0)
-- Tech Debt: 27
+- Defects: 0 (user-facing: 0, internal: 0)
+- Tech Debt: 29
 - Investigations: 0
 - False Positives: 7
 - Known / Yeah-We-Know: 1
@@ -194,11 +194,7 @@ findings 1, 2, 3, 10, and 11 are now Resolved.
 
 ## Defects
 
-`user-facing` **The bar hit-test does not invert the bar drawing** [#790](https://github.com/wainwmr/spem-player/issues/790). `draw()` lays the overview out in **140** equal bar slices (`:272`, `:482`), while `#projectToPosition` maps a click back through `barCount` (`:730`), which `lily.ts:341` documents as the *index of the last bar* (139, pinned by `lily.test.ts:81`). The two are not inverses. Clicking the visual centre of any bar from 70 to 139 selects the bar before it (bar 100 returns 99; bar 139 returns 138), independent of viewport width, verified at 200/800/1400 CSS px. The playhead is drawn at the bar centre (`:446`), so hovering it during bar 100 makes `MusicCanvasWatcher` read "Bar 99". The same misreading makes `:442` and `:531` treat the whole of bar 139 as past the end, so the playhead vanishes and all 40 rows brighten during the final bar (reachable by `Alt+ArrowRight` from bar 139; playback alone cannot, because `getBarFromTime` clamps at `barno[last]`). **Introduced by PR #526** (`a8071d9`, the #204 fix), which correctly scaled the padding into CSS pixels and, in the same edit, replaced the literal `140` with `this.barCount`. **Six tests pin the defect** and turn red when it is fixed (measured by applying the fix on `main`): `canvas.test.ts:1061`, `:1204`, `:1748`, `:1759` assert `floor(barCount / 2)` = 69 at the exact centre, where bar 70 is drawn.
-
-`user-facing` **The bottom band of the canvas selects Choir VIII Soprano, not Bass** [#791](https://github.com/wainwmr/spem-player/issues/791). `#projectToPosition` clamps the choir index (`:724-727`) but derives the part index from the *unclamped* row fraction (`:728`, `:736-738`). At the bottom clamp `rowFraction` is exactly `8.0`, so `choir = min(7, 8) = 7` (right) while `part = floor((8 % 1) * 5) = 0` (wrong; Bass is 4). Independent of #650 and **survives it**: correcting the padding scale still leaves `rowFraction` at 8.0. Not reachable via touch, which hard-codes `part: "all"`. `canvas.test.ts:1749-1753` pins the wrong value: `clickAt(1400, 398)` asserts `{choir: 7, part: 0, ...}`.
-
-**Resolved since the last pass.** The #704 pulse-quant defect below is **fixed on `main`** by `95e7c883`: `:392` now reads `Math.floor(this.bar * 128) / 128`, the producer's grid. Retained here for the record; see Resolved.
+**Resolved since the last pass.** The #790 and #791 canvas hit-test defects are fixed in PR [#857](https://github.com/wainwmr/spem-player/pull/857) (commit `a8b9455`); see Resolved. The #704 pulse-quant defect below is **fixed on `main`** by `95e7c883`: `:392` now reads `Math.floor(this.bar * 128) / 128`, the producer's grid. Retained here for the record; see Resolved.
 
 `user-facing` — **`#updatePulses` drops 16th-note onsets off the 1/16 quant grid** [#704](https://github.com/wainwmr/spem-player/issues/704). `#updatePulses` (line 392) looks up note onsets at `Math.floor(this.bar * 16) / 16` (a 1/16-bar grid), but `lily.ts processLilypond` keys `notesByQuant` at the native `sfths/128` (1/128-bar) resolution. A note onsetting off the 1/16 grid — the second 16th of a pair onsets at +1/32, and the figure `a16 \ficta bes a8` is in the shipped score (`Hugh Keyte/spem.ly` ~bar 1237) — is keyed in the map but the lookup never produces that key, so `get()` returns `undefined` and the note silently never pulses on the canvas during playback. Fix: quantise to the producer's grid (`Math.floor(this.bar * 128) / 128`). Same producer/consumer grid-mismatch class as #598/`seek()` (fixed in #631), but the pulse path was left on the coarse grid — which is why the BT-v2/2026-06-17 passes missed it. **Corroborated 2026-06-23** by a blind has-vera reviewer pass: 3 of 5 reviewers (silent-failure-hunter, pr-test-analyzer, comment-analyzer) independently surfaced it with no hint; probe `probe-pulse-quant-drop.cjs` confirms (onset 0.03125 -> quant 0 -> undefined); silent-failure-hunter ruled out float-drift on on-grid onsets, bounding the fix.
 
@@ -238,29 +234,33 @@ still RR-only as the offset is a few CSS pixels and not a wrong-result.
 
 3. **`#moveToPosition()` should call typed setters instead of direct assignment** (lines 667-671) for validation and consistent event dispatch. RR-only — the desync concern was investigated and is a **False Positive** (Investigation 3: `#getMousePos`/`#getTouchPos` already clamp, and the setters re-sync identical values); this is a defensive refactor only.
 
-4. **`#calculateCanvasSize()` (line 261) and `#drawSelectionHighlight()` (line 462) use the hardcoded literal `140`** instead of `this.barCount`. RR-only — latent (the piece is always 140 bars); Q7, no ticket.
+4.**`config.choirs[0]` is hardcoded ~8 times** (lines 232, 263, 384, 479, 655, 659, 705, 709); evaluate `config.choirs[this.recording]` for defensive consistency. RR-only — Item [#156](https://github.com/wainwright1000/spem-tools/issues/156), latent.
 
-5. **`config.choirs[0]` is hardcoded ~8 times** (lines 232, 263, 384, 479, 655, 659, 705, 709); evaluate `config.choirs[this.recording]` for defensive consistency. RR-only — Item [#156](https://github.com/wainwright1000/spem-tools/issues/156), latent.
+5.**Introduce `DerivedPosition` type for `#getMousePos` and `#getTouchPos`** so "derived positions are never `'all'`" is a compile-time invariant. Blocked on board ticket [#327](https://github.com/wainwmr/spem-player/issues/327); Item [#295](https://github.com/wainwright1000/spem-tools/issues/295). RR-only — blocked.
 
-6. **Introduce `DerivedPosition` type for `#getMousePos` and `#getTouchPos`** so "derived positions are never `'all'`" is a compile-time invariant. Blocked on board ticket [#327](https://github.com/wainwmr/spem-player/issues/327); Item [#295](https://github.com/wainwright1000/spem-tools/issues/295). RR-only — blocked.
+6.**Add boundary and padding tests for `#getTouchPos`** (upper-edge clamp, top-padding region, multi-touch). The production clamping math is correct; the gaps leave invariants unguarded. Item [#296](https://github.com/wainwright1000/spem-tools/issues/296). RR-only — Q7 test-hardening.
 
-7. **Add boundary and padding tests for `#getTouchPos`** (upper-edge clamp, top-padding region, multi-touch). The production clamping math is correct; the gaps leave invariants unguarded. Item [#296](https://github.com/wainwright1000/spem-tools/issues/296). RR-only — Q7 test-hardening.
+7.**Make timing state `#`-private (Vera 554-04).** `playLoopId`/`shimmerLoopId` (lines 36-37) and the `fpsFrameCount`/`fpsLastTime`/`fpsValue` trio (33-35) are public mutable timing state with only private consumers. RR-only — Q7 encapsulation.
 
-8. **Make timing state `#`-private (Vera 554-04).** `playLoopId`/`shimmerLoopId` (lines 36-37) and the `fpsFrameCount`/`fpsLastTime`/`fpsValue` trio (33-35) are public mutable timing state with only private consumers. RR-only — Q7 encapsulation.
+8.**Touch handlers draw unconditionally during playback (Vera 554-21).** `#touchStarted`/`#touchMoved`/`#touchEnded` (721, 732, 738) call `draw()` every gesture even while the play loop already renders every frame — a per-gesture duplicate of the redundant-draw class `setBar` removed in #554. RR-only.
 
-9. **Touch handlers draw unconditionally during playback (Vera 554-21).** `#touchStarted`/`#touchMoved`/`#touchEnded` (721, 732, 738) call `draw()` every gesture even while the play loop already renders every frame — a per-gesture duplicate of the redundant-draw class `setBar` removed in #554. RR-only.
+9.**Connectedness check after `connectedCallback`'s await (Vera 554-24).** Add `if (!this.isConnected) return;` after `await this.#init()` (line 94) so a detached element does not revive the play/shimmer loops. RR-only — latent (nothing reparents `<music-canvas>`).
 
-10. **Connectedness check after `connectedCallback`'s await (Vera 554-24).** Add `if (!this.isConnected) return;` after `await this.#init()` (line 94) so a detached element does not revive the play/shimmer loops. RR-only — latent (nothing reparents `<music-canvas>`).
+10.**Restart the shimmer loop on reconnect-while-playing (Vera 554-25).** `connectedCallback` (line 95) only restarts the shimmer loop when `!playing`, so reconnect-while-playing then pause leaves no draw loop (cosmetic: false-relation breathing freezes). RR-only.
 
-11. **Restart the shimmer loop on reconnect-while-playing (Vera 554-25).** `connectedCallback` (line 95) only restarts the shimmer loop when `!playing`, so reconnect-while-playing then pause leaves no draw loop (cosmetic: false-relation breathing freezes). RR-only.
+11.**Scale Y padding consistently in canvas coordinate helpers.** `#getMousePos` (650-653) and `#getTouchPos` (699-702) clamp Y with the unscaled `this.canvasPadding`, while X uses the scaled `cssPadding`; on narrow viewports the effective drawable height shifts by a few CSS pixels. RR-only — possible minor mobile-touch offset, but not a wrong-result; align Y with X (`cssPaddingY = this.canvasPadding * (rect.height / this.canvas.height)`). **Fixed in [#650](https://github.com/wainwmr/spem-player/issues/650)** (merged dd3c6c7): the shared `#projectToPosition` now scales padding on both axes (`cssPaddingX`/`cssPaddingY`), so the row mapping stays consistent on short viewports (the Y-twin of #204); a degenerate zero-area canvas returns the origin rather than NaN. Resolved.
 
-12. **Scale Y padding consistently in canvas coordinate helpers.** `#getMousePos` (650-653) and `#getTouchPos` (699-702) clamp Y with the unscaled `this.canvasPadding`, while X uses the scaled `cssPadding`; on narrow viewports the effective drawable height shifts by a few CSS pixels. RR-only — possible minor mobile-touch offset, but not a wrong-result; align Y with X (`cssPaddingY = this.canvasPadding * (rect.height / this.canvas.height)`). **Fixed in [#650](https://github.com/wainwmr/spem-player/issues/650)** (merged dd3c6c7): the shared `#projectToPosition` now scales padding on both axes (`cssPaddingX`/`cssPaddingY`), so the row mapping stays consistent on short viewports (the Y-twin of #204); a degenerate zero-area canvas returns the origin rather than NaN. Resolved.
+12.**`seek()` with no target teleports to the piece end/start.** With no further section boundary ahead (or a choir silent for the whole piece) `seek()` returns `barCount`/`0` (lines 327, 330) rather than staying put. Confirmed still present in the #631 rewrite. RR-only — real-but-not-broken: normal section navigation is correct, the no-target case is an edge with no stated stay-put contract (no floor defect). Surfaced by the #598 Vera gate (598-01).
 
-13. **`seek()` with no target teleports to the piece end/start.** With no further section boundary ahead (or a choir silent for the whole piece) `seek()` returns `barCount`/`0` (lines 327, 330) rather than staying put. Confirmed still present in the #631 rewrite. RR-only — real-but-not-broken: normal section navigation is correct, the no-target case is an edge with no stated stay-put contract (no floor defect). Surfaced by the #598 Vera gate (598-01).
+13.**Replace `var` with `let`/`const`.** Loop counters and locals in `#init()` (232, 236), `#updatePulses()` (375, 384, 385), `#drawSelectionHighlight()` (441, 496), `#drawVoiceParts()` (479, 480) and `#getTouchPos()` (684) use `var`. RR-only — Q6, matches project conventions.
 
-14. **Replace `var` with `let`/`const`.** Loop counters and locals in `#init()` (232, 236), `#updatePulses()` (375, 384, 385), `#drawSelectionHighlight()` (441, 496), `#drawVoiceParts()` (479, 480) and `#getTouchPos()` (684) use `var`. RR-only — Q6, matches project conventions.
+14.**Symmetric `#detachListeners()` (Vera 651-08 / silent-failure-hunter, deferred from #651).** After #651 the *add* side of the six listeners is centralised in `#attachListeners()`, but the *remove* side stays inline in `disconnectedCallback`. Extracting a mirror `#detachListeners()` called from `disconnectedCallback` would make the add/remove pair symmetric and retire the "change both together" comment. RR-only — Q7 maintainability, out of #651's registration-only scope.
 
-15. **Symmetric `#detachListeners()` (Vera 651-08 / silent-failure-hunter, deferred from #651).** After #651 the *add* side of the six listeners is centralised in `#attachListeners()`, but the *remove* side stays inline in `disconnectedCallback`. Extracting a mirror `#detachListeners()` called from `disconnectedCallback` would make the add/remove pair symmetric and retire the "change both together" comment. RR-only — Q7 maintainability, out of #651's registration-only scope.
+1. **`barWidth` is frozen at the `#barSlots` `?? 139` fallback (Vera 790-01).** `#calculateCanvasSize` runs in `#init` before `lilyData` loads and never re-runs, so `barWidth` is computed from the fallback (140) while the inverse map and guards read the live `barCount + 1`. They invert exactly only because `barCount` is invariantly 139 (closed corpus; the app assumes 140 bars in `config` and the 0-139 range). RR-only, maintainability: real-but-not-broken, a latent decay risk the corpus never triggers. When made dynamic, add the non-139 round-trip test (stub `lilyData.barCount` to a non-139 value and assert the round-trip holds; it fails against the current frozen-`barWidth` design). Q7.
+
+2. **The part precondition is enforced per-caller, not at the choke point (Vera 790-03).** The `partResolver` offset can be exactly 1.0 at the bottom edge, so the mouse resolver must clamp the top part; a future numeric resolver must remember to. Documented in `#projectToPosition`'s signature. Centralising the clamp needs an epsilon or a callback-contract redesign, declined on proportionality. RR-only, maintainability. Q7.
+
+3. **Pointer-path `this.lilyData!` non-null assertions rest on the synchronous-window invariant (Vera 790-08).** Listeners attach before `lilyData` is set, with no `await` between, so an early pointer event cannot interleave. Safe now; pre-existing, not this diff. Worth a one-line comment tying the `!` to the invariant if the file is touched again. RR-only.
 
 ### 2026-06-17 bh3 lens/reviewer pass (CLAUDE)
 
@@ -591,6 +591,12 @@ resolved by #631 (see below). The entries are retained as the analysis record.
 1. **`#updatePulses()` exact-key assumption at the 1/128 grid** (Vera-704 finding 704-02): `#updatePulses()` looks up onsets by an exact `notesByQuant` key at the current 1/128-bar position. This is valid for the shipped repertoire: every duration produces integer `sfths` on the 1/128 grid, and the only score scalings are integer multipliers on rests (`R\\breve*N`, `r4*5`), so no real onset lands off-grid. A future fractional-duration / tuplet onset (non-integer `sfths`) would be silently missed; the robust interval-scan fix is tracked as [#712](https://github.com/wainwmr/spem-player/issues/712). Recorded as a known limitation, not an active defect, because such onsets are unreachable in the shipped scores.
 
 ## Resolved
+
+### Resolved by #790 merge (PR #857, commit a8b9455)
+
+- **Defect #790** (the bar hit-test does not invert the bar drawing): fixed. The `#barSlots` accessor (barCount + 1) now governs both the forward map (`#calculateCanvasSize`, `#drawSelectionHighlight`) and the inverse map (`#projectToPosition`), which is clamped to the last bar index; the end-of-piece tests in `#drawBarHighlight`/`#drawVoiceParts` compare against `#barSlots`.
+- **Defect #791** (the bottom band selected Choir VIII Soprano, not Bass): fixed, folded into #790. The part is resolved from the offset within the clamped choir (`rowFraction - choir`), clamped to the last part.
+- **Tech Debt item 4** (hard-coded `140` in `#calculateCanvasSize` and `#drawSelectionHighlight`): resolved, folded into #790 via `#barSlots`.
 
 ### Resolved at the 2026-07-08 four-cell measurement run
 

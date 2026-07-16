@@ -2,7 +2,7 @@
 
 - **Area(s):** Canvas
 - **Related files:** `MusicCanvas.ts`, `MusicCanvasWatcher.ts`, `MusicElement.ts`, `packages/pwa/index.ts`
-- **Verified against:** origin/main@96cdf0a (2026-07-14)
+- **Verified against:** origin/main@92d6b37 (2026-07-16)
 
 This page documents the `music-canvas` custom element and the Canvas 2D overview it renders. It is the canonical reference for any ticket touching `MusicCanvas.ts`, canvas rendering, colour theming, or the visual overview of all 40 parts.
 
@@ -80,6 +80,8 @@ During playback, a vertical line advances across the canvas at the current bar p
 **Narrow viewport handling (was [#204](https://github.com/wainwmr/spem-player/issues/204), fixed in PR #526):** `#getMousePos`/`#getTouchPos` scale the canvas padding into CSS pixels (`cssPadding = canvasPadding * rect.width / canvas.width`) before mapping, so bar indices stay correct at narrow viewport widths.
 
 **Short viewport handling (the Y-twin of #204, [#650](https://github.com/wainwmr/spem-player/issues/650), merged dd3c6c7):** `#getMousePos` and `#getTouchPos` now share a single `#projectToPosition` helper that scales padding into CSS pixels on **both** axes (`cssPaddingX` and `cssPaddingY`), so the choir/part row mapping stays consistent at short viewport heights, not just narrow widths. A degenerate zero-area canvas (collapsed `getBoundingClientRect`) returns the origin rather than `NaN`.
+
+The hit-test inverts through the bar-slot count (`barCount + 1`), not `barCount`, so a click at a bar's drawn centre returns that bar.
 
 ### Wheel events
 
