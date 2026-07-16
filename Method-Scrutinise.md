@@ -292,13 +292,25 @@ subagent epic, followability signals to a Clive-gated rewording (make the
 instruction obligatory and name the anti-pattern -- the #458/#459/#460 fix
 shape), and reuse signals to the efficiency epic (Item #1122).
 
-Run `spem-comment-analyzer` (the in-housed copy; `tests-local/reviewers/vendored/`) on every code member of
-the cluster as a default step. Brief it for scrutinise rather than PR
-review: full file content, look for comments that contradict code,
-docstrings that overstate or misrepresent behaviour, stale references,
-and markers older than the surrounding code's last change. Skip style
-nits. The first scrutinise trial (lock.py, 2026-05-26) confirmed it
-surfaces real findings that manual reading misses.
+Run the `spem-comment-analyzer` **subagent** (not a script; the persona is
+`tests-local/reviewers/vendored/comment-analyzer.md`, frontmatter name
+`spem-comment-analyzer`) on every code member of the cluster as a default
+step. Spawn per family:
+
+- **Claude family:** spawn a subagent with agent type
+  `spem-comment-analyzer` (registered via the `.claude/agents` junction to
+  the vendored set).
+- **Kimi family:** a headless worker has it registered by name (the ACP
+  adapter loads `.kimi/agents/spem-reviewers.yaml`, which maps it to
+  `.kimi/agents/spem-comment-analyzer.yaml`); an unregistered Kimi (a
+  panel) spawns a builtin subagent pointed at that yaml and told to act as
+  it (the pointer-prompt floor; `tests-local/reviewers/README.md`).
+
+Brief it for scrutinise rather than PR review: full file content, look for
+comments that contradict code, docstrings that overstate or misrepresent
+behaviour, stale references, and markers older than the surrounding code's
+last change. Skip style nits. The first scrutinise trial (lock.py,
+2026-05-26) confirmed it surfaces real findings that manual reading misses.
 
 ### 4a. Verify against reality (the headline check)
 

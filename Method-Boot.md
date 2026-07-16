@@ -21,8 +21,6 @@ agent name.
 
 **Stale hunt-marker check (Spem only).** Same class: a bug hunt is not a process that survives a boot, so a `status: "running: <AGENT>"` you left in `tests-local/bughunt-list.json` is stale by definition (#535, the sibling of #343). In a Spem worktree, clear any self-owned one now with `python scripts/op.py --agent <AGENT> bughunt clear-stale`. It touches only your own marker (never a peer's active hunt), is fail-open, and no-ops when there is nothing to clear or the list is absent, so it never blocks boot.
 
-**Stale scrutinise-claim check (Spem only).** Same class again: a scrutinise claim does not survive a boot, so clear any self-owned one now with `python scripts/op.py scrutinise clear-stale --agent <AGENT>` (Item #1360). Self-only, fail-open, and a no-op when there is nothing to clear.
-
 ## Steps
 
 This method is **T18-gated**: at the **end of every step**, record the

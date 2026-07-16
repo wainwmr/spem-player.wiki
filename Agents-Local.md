@@ -452,6 +452,16 @@ List board items assigned to you that are not Done.
 - **When to run**: When you want to see your active assignments.
 - **Quality note:** Clean.
 
+### `scripts/generate_kimi_reviewers.py`
+
+Generate Kimi-format agent definitions from the vendored reviewer markdown files
+in `tests-local/reviewers/vendored/`. Called by `kimi_wake_launcher.py` before
+spawning a Kimi-family worker so the worker can spawn named reviewers.
+
+- **When to run**: Before launching a Kimi worker, or after editing reviewer
+  source files.
+- **Quality note**: Clean. Uses ``utf-8`` encoding on every file operation; tested.
+
 ### `scripts/validate_refactor_report.py`
 
 Validate a refactor report against the section template.
