@@ -1,16 +1,16 @@
 # Refactor Report: `packages/pwa/src/scss/style.scss`
 
 - **Generated:** 2026-06-11 21:28 UTC
-- **Updated:** 2026-07-14 (post-merge #798, 96cdf0a: inline feedback-error styling added)
-- **Commit:** `96cdf0a`
+- **Updated:** 2026-07-16 (post-merge #799, 282a7d7: own static BMC button, help link exclusion, contrast fix)
+- **Commit:** `282a7d7`
 - **Scope:** `packages/pwa/src/scss/style.scss`
-- **Target file hash:** `25ed7d883a8d9a4c02a6afb8b73d3443989be17908ff8db63d3ca6db10ecf702`
+- **Target file hash:** `95735036027497f66ffac4c28415eca1736988282269c5f657d2e89909bf8150`
 - **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
 
 - Defects: 2 (user-facing: 2, internal: 0)
-- Tech Debt: 11
+- Tech Debt: 12
 - Investigations: 0
 - False Positives: 0
 - Known / Yeah-We-Know: 0
@@ -94,6 +94,10 @@ All previously failed WCAG AA (4.5:1 for normal text, 3:1 for large text/UI comp
 
 10. (Decline-leaning) Merge the three plain `body { }` blocks. Lines 11-18, 49-63, 65-68 set distinct properties on `body` and could merge into one (the `body.light-theme` override at 42 and `body[data-branch]` at 20 are different selectors and stay). code-simplifier flags this BORDERLINE: it brushes the house "keep existing patterns, don't re-standardise" rule, and the split may be deliberate (dark defaults, then theme override at 42, then theme-independent tokens at 49). Recommend decline. (Q6; RR-only, likely decline.)
 11. **Orphaned fieldset/legend rules in the feedback-modal block** [#800](https://github.com/wainwmr/spem-player/issues/800). Lines 575 and 590-609 style `#feedback-modal fieldset`/`legend`, elements that exist nowhere in the package (the rating markup became div/span without updating the CSS): 20 dead lines, 3 selectors, actively suggesting a structure the markup no longer has. Ruled ticketable by the live smell-weigher (Q6+Q7) and folded into the #800 assistive-technology campaign, whose rating fix decides fieldset-restore versus delete. Found 2026-07-13 (index.html hunt, type-design reviewer; the related display:none rating operability defect is #800 D4 in refactor-index.html.md).
+
+12. **`.bmc-btn` specificity vs. `#help a` (resolved by #799).** The new `.bmc-btn` block added by [#799](https://github.com/wainwmr/spem-player/issues/799) / PR [#860](https://github.com/wainwmr/spem-player/pull/860) (merged `282a7d7`, 2026-07-16) paints the Buy Me a Coffee button label with its own colours, but `#help a` (specificity `(1,1,1)`) outranks `.bmc-btn` (`(0,2,0)`), which painted the label dark-on-dark at a measured 1.0012:1 contrast. The help panel's link rule now excludes the button: `#help a:not(.bmc-btn)`. The fix ships in `282a7d7`.
+
+13. **Dead mobile shrink rule for `.bmc-wrapper`.** The `#feedback-modal` mobile media query sets `transform: scale(0.65)` on `.bmc-wrapper` at specificity `(1,1,0)`, but the non-media rule is `(1,2,0)`, so the mobile shrink never wins. Media queries add no specificity. RR-only tech debt. Pre-existing; surfaced by the #799 domain reviewer.
 
 _Reviewer pass (2026-06-24, byte-identical reviewers-only fast-path, TELE): code-simplifier + comment-analyzer re-run, 0 false all-clears, 0 bugs. Items 6-10 are new this pass. The one escalation — code-simplifier read item 1's same-rule `height` override as a candidate bug ("350px silently defeats 50%") — failed verify-before-file: `index.ts:115` sets `score.style.height` inline on splitter drag, so 350px is the shipped initial height and the score is resizable; the 50% on line 291 is dead, exactly item 1._
 

@@ -1,16 +1,16 @@
 - **Generated:** 2026-07-13 09:31 UTC
-- **Updated:** 2026-07-14 (post-merge #798, 96cdf0a: inline error region added to feedback modal)
-- **Commit:** 96cdf0a
-- **Target file hash:** 054a74e241be8a702b0876177f50323b78c74e985f1a3826b34477110be5d9d1
+- **Updated:** 2026-07-16 (post-merge #799, 282a7d7: stop third-party hosts dead-locking render and interactivity)
+- **Commit:** 282a7d7
+- **Target file hash:** 7cc1a49e9d3bb93b627d591f21798849e02d2e6d05447b08d84a6d115c8e718b
 - **Reviewers:** spawned: spem-code-reviewer, spem-type-design-analyzer, spem-silent-failure-hunter
 - **Scope:** packages/pwa/index.html
 
 ## Summary
 
-- Defects: 4 (user-facing: 4, internal: 0)
-- Tech Debt: 10
+- Defects: 3 (user-facing: 3, internal: 0)
+- Tech Debt: 9
 - Investigations: 0
-- False Positives: 1
+- False Positives: 2
 - Known / Yeah-We-Know: 0
 - Bugs filed: 4
 - Tech debt filed: 0
@@ -67,10 +67,9 @@ play/pause button debris remain (Tech Debt 1).
 
 ## Defects
 
-- **D1 (user-facing) [#799](https://github.com/wainwmr/spem-player/issues/799) — third-party script stalls dead-lock render and interactivity.** Both BMC embeds (lines 113-116, 142-145) are classic parser-blocking scripts inside body; the first precedes all player markup, so a stalled cdnjs.buymeacoffee.com halts DOM construction before the score/canvas/controls exist, and `window load` (which gates `init()`, `index.ts:554`) cannot fire, leaving a dead page for the browser timeout window on every affected visit. The bundled second half (painted-but-inert UI while any of the four third-party hosts delays `load`; deep-link params unapplied) lives in `refactor-index.ts.md` D1. Cold-verified (defect-verifier traced the parser halt, the absent service-worker route, and the build preserving the tags; defect-weigher: fix/bug, no floor). Found 2026-07-13 (VERA hunt; three reviewers corroborated).
-- **D2 (user-facing) [#801](https://github.com/wainwmr/spem-player/issues/801) — blank page when the stylesheet fails (FOUC guard has no fallback).** The inline guard (lines 13-18) hides `.viewportDiv`; the only release is `visibility: visible` inside the bundled CSS (`style.scss:88`), with no link onerror, timeout, or noscript. First visits whose CSS fetch fails stay permanently blank; workbox precache defends repeat visits only. Cold-verified with a real-Chromium probe (CSS aborted: computed visibility hidden 3 s after load, empty body; control renders); defect-weigher: fix/bug. Found 2026-07-13 (silent-failure reviewer).
-- **D3 (user-facing) [#800](https://github.com/wainwmr/spem-player/issues/800) — help overlay opens without dialog semantics.** `#help` (line 80) is a bare div and `showHelp` toggles display only, so a screen-reader user gets no announcement and no focus move while the backdrop blocks the pointer: the help feature wholly fails in that modality, unlike the sibling `#feedback-modal` (line 125, full dialog semantics plus focus move). Cold-verified (defect-verifier; defect-weigher: fix/bug). Found 2026-07-13; the feedback modal's asserted-but-unenforced `aria-modal` (focus not trapped or restored) is folded into the same ticket.
-- **D4 (user-facing) [#800](https://github.com/wainwmr/spem-player/issues/800) — star rating invisible and inoperable to keyboard and screen-reader users.** The rating radios (lines 131-135) are `display: none` (`style.scss:705-707`), removing focusability and the arrow-key group path; the labels are tabIndex -1 with no role; Tab traversal of the open modal never stops at the rating and the dialog aria snapshot contains no radio, while mouse label clicks work. Cold-verified with a real-Chromium trace; defect-weigher: fix/bug. Found 2026-07-13 (surfaced by a cold verifier examining the rating-semantics finding).
+- **D1 (user-facing) [#801](https://github.com/wainwmr/spem-player/issues/801) — blank page when the stylesheet fails (FOUC guard has no fallback).** The inline guard (lines 13-18) hides `.viewportDiv`; the only release is `visibility: visible` inside the bundled CSS (`style.scss:88`), with no link onerror, timeout, or noscript. First visits whose CSS fetch fails stay permanently blank; workbox precache defends repeat visits only. Cold-verified with a real-Chromium probe (CSS aborted: computed visibility hidden 3 s after load, empty body; control renders); defect-weigher: fix/bug. Found 2026-07-13 (silent-failure reviewer).
+- **D2 (user-facing) [#800](https://github.com/wainwmr/spem-player/issues/800) — help overlay opens without dialog semantics.** `#help` (line 80) is a bare div and `showHelp` toggles display only, so a screen-reader user gets no announcement and no focus move while the backdrop blocks the pointer: the help feature wholly fails in that modality, unlike the sibling `#feedback-modal` (line 125, full dialog semantics plus focus move). Cold-verified (defect-verifier; defect-weigher: fix/bug). Found 2026-07-13; the feedback modal's asserted-but-unenforced `aria-modal` (focus not trapped or restored) is folded into the same ticket.
+- **D3 (user-facing) [#800](https://github.com/wainwmr/spem-player/issues/800) — star rating invisible and inoperable to keyboard and screen-reader users.** The rating radios (lines 131-135) are `display: none` (`style.scss:705-707`), removing focusability and the arrow-key group path; the labels are tabIndex -1 with no role; Tab traversal of the open modal never stops at the rating and the dialog aria snapshot contains no radio, while mouse label clicks work. Cold-verified with a real-Chromium trace; defect-weigher: fix/bug. Found 2026-07-13 (surfaced by a cold verifier examining the rating-semantics finding).
 
 ## Tech Debt
 
@@ -88,7 +87,7 @@ Delete the commented-out ungap polyfill script and the commented-out play/pause 
 
 **Location:** Lines 36-44.
 
-The gtag.js scripts sit between `</head>` and `<body>`. Move them inside `<head>`; the `async` attribute already prevents blocking. **BT-v2:** RR-only — real, not broken (browsers hoist the stray nodes and analytics loads); Q5 perf is marginal (`async` already non-blocking), no ticket.
+The gtag.js scripts sit between `</head>` and `<body>`. Move them inside `<head>`; the `async` attribute already prevents blocking. **Amended 2026-07-16 (post-merge #799, `282a7d7`):** the INLINE gtag config block is parser-blocking, and an inline classic script cannot execute while a stylesheet is pending, so under a stalled `fonts.googleapis.com` the parser halts there, ahead of every player element, and the DOM is never built. That is the proximate cause of the fonts leg of [#839](https://github.com/wainwmr/spem-player/issues/839), and it was proven by probe (removing the block made `toBeAttached` start passing while paint and interactivity still failed). This raises the item from cosmetic to load-bearing. **BT-v2:** RR-only — real, not broken in normal conditions (browsers hoist the stray nodes and analytics loads); Q5 perf is marginal (`async` already non-blocking for the external tag), no ticket.
 
 ### 3. Add `<main>` landmark
 
@@ -112,7 +111,7 @@ Add a concise description:
 
 **Location:** Lines 27-30.
 
-Remove `defer` from the four module script tags; it has no effect on `type="module"` scripts (deferred by default). The attributes are also **inconsistent**: lines 24-26 (`common.ts`, `music-classes.ts`, `lily.ts`) are the same `type="module"` with no `defer`, so the four `defer` tokens are both redundant and inconsistent with the first three. **BT-v2:** RR-only — Q6 simplify (redundant attribute), trivial. (Inconsistency confirmed by code-simplifier, 2026-06-23.)
+Remove `defer` from the four module script tags; it has no effect on `type="module"` scripts (deferred by default). The attributes are also **inconsistent**: lines 24-26 (`common.ts`, `music-classes.ts`, `lily.ts`) are the same `type="module"` with no `defer`, so the four `defer` tokens are both redundant and inconsistent with the first three. **Resolved**, folded into [#799](https://github.com/wainwmr/spem-player/issues/799) via PR [#860](https://github.com/wainwmr/spem-player/pull/860) (merged `282a7d7`, 2026-07-16). RR-fold, Item [#620](https://github.com/wainwright1000/spem-tools/issues/620). (Inconsistency confirmed by code-simplifier, 2026-06-23.)
 
 ### 6. Unclosed `<p>` before `<table>` in the help panel
 
@@ -124,7 +123,7 @@ The help-panel paragraph `<p><em>Spem in alium...</em><br />Thomas Tallis (1505 
 
 **Location:** Lines 13-18 (FOUC guard) and 19-21 (font `@import`).
 
-Two separate adjacent `<style>` elements; the second holds only the Google Fonts `@import`. They could merge into one `<style>` block, removing one open/close pair. **RR-TD 2026-06-23:** Q6 simplify, trivial and optional — the FOUC rule and font import may be kept separate deliberately; leave if separation is preferred (code-simplifier). Note 2026-07-13: the [#801](https://github.com/wainwmr/spem-player/issues/801) fallback lands in this region; reconcile there.
+Two separate adjacent `<style>` elements; the second holds only the Google Fonts `@import`. They could merge into one `<style>` block, removing one open/close pair. **Amended 2026-07-16 (post-merge #799, `282a7d7`):** the `@import` now also carries `family=Cookie`, which the coffee button needs. Cross-ref [#839](https://github.com/wainwmr/spem-player/issues/839), which will make that stylesheet non-blocking. **RR-TD 2026-06-23:** Q6 simplify, trivial and optional — the FOUC rule and font import may be kept separate deliberately; leave if separation is preferred (code-simplifier). Note 2026-07-13: the [#801](https://github.com/wainwmr/spem-player/issues/801) fallback lands in this region; reconcile there.
 
 ### 8. Header controls lack focus and ARIA affordances [#800](https://github.com/wainwmr/spem-player/issues/800)
 
@@ -154,11 +153,17 @@ None identified.
 
 2. **The four component module scripts each become their own Vite entry chunk** (lines 24-28). **False Positive (2026-07-14, cold `defect-verifier` at the #799 Vera gate.)** The claim is falsified by the artefact: building the current source with the project's own Vite emits **one** entry chunk (`assets/index-*.js`) and **one** module script tag in `dist/index.html`, with no `common-*`/`MusicCanvas-*`/`MusicControls-*`/`MusicScore-*` chunks and no modulepreload links. `packages/pwa/index.ts` imports all four components, so Rolldown subsumes those four HTML inputs into `index.ts`'s module graph and folds all five into a single chunk. The production bundle is identical in shape to a single-tag `index.html`, so there is no request-count, bundle-size or double-execution cost (an ES module evaluates once per URL). The residual point, that the four tags are redundant because `index.ts` already imports them, is real but cosmetic and carries no Q5 performance win; it is adjacent to Tech Debt item 1 above (the redundant `defer` tokens on the same tags) and rides along with it. Do not re-flag this as a performance finding without first checking `dist/`.
 
+3. **The removed Buy Me a Coffee vendor script uses `document.currentScript` to self-locate.** **False Positive (2026-07-16, post-merge #799 verification.)** The vendor script does NOT use `document.currentScript` (0 occurrences in its 12,439 bytes); it self-locates via `querySelector('script[data-name="bmc-button"]')`. Any future reviewer reasoning from the old comment (which assumed `currentScript`) would repeat the mistake.
+
 ## Known / Yeah-We-Know
 
 None identified.
 
 ## Resolved
+
+### Fixed
+
+- **Third-party script stalls dead-lock render and interactivity** ([#799](https://github.com/wainwmr/spem-player/issues/799)). **Fixed in [#860](https://github.com/wainwmr/spem-player/pull/860)** (merged `282a7d7`, 2026-07-16). The Buy Me a Coffee vendor scripts were removed entirely; the button is now our own static anchor. The fix was NOT the ticket's prescription (`async` on the embeds): the vendor script renders with `document.writeln`, which the browser discards from any script that is not parser-inserted, so `async` and `defer` each delete the button silently. The parser-blocking half is in this file; the `init()` half (gated on `window load`) is fixed in `refactor-index.ts.md`. Cold-verified (defect-verifier: defect; defect-weigher: fix/bug, no floor). Found 2026-07-13 (VERA hunt; three reviewers corroborated).
 
 ### Previously tracked
 
