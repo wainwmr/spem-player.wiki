@@ -1,8 +1,8 @@
 - **Generated:** 2026-07-04 01:05 UTC
-- **Updated:** 2026-07-04 01:05 UTC
-- **Commit:** 7201050
+- **Updated:** 2026-07-16 (post-merge #749 via PR #859, commit 0a0f43c: `paceBucket` and `seedBackfillSeries` removed; cross-refs updated).
+- **Commit:** 92d6b373be5653af12147d1f0e8ee578cf304b17
 - **Scope:** packages/monitor/monitor-resources.test.mjs
-- **Target file hash:** 100409191f2d3cdcf5e9c25e21fa35bb2da34b854a25ed0734b7b34a67799fb9
+- **Target file hash:** e7a18975a877f95438ec0e8803eb4a7368384ab4c499be60f5bf05347adc2d2d
 - **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
@@ -59,9 +59,9 @@ branch / 91.49% functions.
   title attribution; request construction (the #491 `merged:>=` query pin).
 - **Should**: the PR-count update catch (945-946); the alpha-nesting
   invariant assertion.
-- **Skip**: `seedBackfillSeries` (827-859, dead; removal filed as
-  [#749](https://github.com/wainwmr/spem-player/issues/749)); the `isMain`
-  CLI block (1032-1037).
+- **Skip**: the `isMain` CLI block (1032-1037). `seedBackfillSeries` (827-859)
+  was removed in [#749](https://github.com/wainwmr/spem-player/issues/749)
+  (merged PR #859, commit 0a0f43c).
 
 ## 5. Call frequency
 
@@ -99,7 +99,9 @@ time.
 2. Dead exports: `paceBucket` (superseded by the #724 curves; kept alive only
    by its three tests) and `seedBackfillSeries` (the one-shot #566 seed,
    unconsumed, untested). Filed bundled as
-   [#749](https://github.com/wainwmr/spem-player/issues/749).
+   [#749](https://github.com/wainwmr/spem-player/issues/749); resolved in
+   [#749](https://github.com/wainwmr/spem-player/issues/749) (merged PR #859,
+   commit 0a0f43c).
 3. Orchestration layer executed-but-unasserted (everyday send path, alert
    branches, PR-count persistence, critical-issue title, request construction,
    `run_duration_ms` fixture drift — the real list-runs payload lacks the

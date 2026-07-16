@@ -1,8 +1,8 @@
 - **Generated:** 2026-06-24 00:38 UTC
-- **Updated:** 2026-07-04 (cross-refs from the test-file hunt, see refactor-monitor-resources.test.mjs: new Defect 1 `dispatchAlert` coupling [#748](https://github.com/wainwmr/spem-player/issues/748); TD 9/11/12 promoted into ticket [#747](https://github.com/wainwmr/spem-player/issues/747); stale untouched-paths list refreshed, remaining orchestration gaps [#750](https://github.com/wainwmr/spem-player/issues/750); `seedBackfillSeries` removal [#749](https://github.com/wainwmr/spem-player/issues/749)). 2026-07-12 refile: [#747](https://github.com/wainwmr/spem-player/issues/747) and [#750](https://github.com/wainwmr/spem-player/issues/750) closed not-planned (qualifying-but-ride-along, per the cold ticketability judge of Item #1293); TD 9/11/12 reverted to RR-only and the #750 orchestration gaps recorded as TD 15
-- **Commit:** d405cd2
+- **Updated:** 2026-07-04 (cross-refs from the test-file hunt, see refactor-monitor-resources.test.mjs: new Defect 1 `dispatchAlert` coupling [#748](https://github.com/wainwmr/spem-player/issues/748); TD 9/11/12 promoted into ticket [#747](https://github.com/wainwmr/spem-player/issues/747); stale untouched-paths list refreshed, remaining orchestration gaps [#750](https://github.com/wainwmr/spem-player/issues/750); `seedBackfillSeries` removal [#749](https://github.com/wainwmr/spem-player/issues/749)). 2026-07-12 refile: [#747](https://github.com/wainwmr/spem-player/issues/747) and [#750](https://github.com/wainwmr/spem-player/issues/750) closed not-planned (qualifying-but-ride-along, per the cold ticketability judge of Item #1293); TD 9/11/12 reverted to RR-only and the #750 orchestration gaps recorded as TD 15. 2026-07-16 post-merge #749 (PR #859, commit 0a0f43c): `paceBucket` and `seedBackfillSeries` removed; report header and coverage gap updated.
+- **Commit:** 92d6b373be5653af12147d1f0e8ee578cf304b17
 - **Scope:** packages/monitor/monitor-resources.mjs, packages/monitor/constants.mjs
-- **Target file hash:** a4124d56f7f876d4b702db1fce6b47fe733dea0a314c190ba170c299a95c9950
+- **Target file hash:** 2af559a2e262bbebd5f1e2f201e09af92509ca3a8aaa5fab3aa26735618529ea
 - **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
@@ -53,8 +53,6 @@ mocked tests in #658, so the old untouched-paths list was stale):
   persistence, critical-issue attribution, and request construction; was filed as
   [#750](https://github.com/wainwmr/spem-player/issues/750), closed not-planned 2026-07-12 (qualifying-but-ride-along) and
   recorded as TD 15.
-- `seedBackfillSeries` — untested and dead; removal filed as
-  [#749](https://github.com/wainwmr/spem-player/issues/749), do not test.
 
 ## 5. Call frequency
 
@@ -154,3 +152,5 @@ None identified.
    - Coverage for the network and orchestration paths is 0%; add mocked `fetch` tests.
 
 2. **Module-level JSDoc threshold drift** — the module docstring cited stale alert thresholds (50/75) against the code's `WATCH_THRESHOLD_PCT=75` / `THROTTLE_THRESHOLD_PCT=82`. **Fixed in [#664](https://github.com/wainwmr/spem-player/issues/664)** (merged PR #685): the docstring's skip/watch/throttle values now match the constants.
+
+3. **Remove dead exports `paceBucket` and `seedBackfillSeries`** — ticketable (Simplify). See [#749](https://github.com/wainwmr/spem-player/issues/749). **Fixed in [#749](https://github.com/wainwmr/spem-player/issues/749)** (merged PR #859, commit 0a0f43c): 76 deletions, two public concepts removed; function coverage rises with the untested function gone.
