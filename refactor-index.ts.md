@@ -2,9 +2,9 @@
 
 - **Generated:** 2026-07-04 18:27 UTC
 - **Updated:** 2026-07-16 (post-merge #799, 282a7d7: init runs at module scope, third-party stalls no longer block interactivity)
-- **Commit:** 282a7d7
+- **Commit:** 92d6b37
 - **Scope:** packages/pwa/index.ts
-- **Target file hash:** 5aed12cace2c5f0c2f8a0fe76bb6d8875ffc4805242f4023b9fc93eb1f7a3a23
+- **Target file hash:** cd45d134bd4a65f3a62155642b1179d902deba5fe15e690977c01504dfd31ad4
 - **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary

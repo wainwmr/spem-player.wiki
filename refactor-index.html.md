@@ -1,7 +1,7 @@
 - **Generated:** 2026-07-13 09:31 UTC
 - **Updated:** 2026-07-16 (post-merge #799, 282a7d7: stop third-party hosts dead-locking render and interactivity)
-- **Commit:** 282a7d7
-- **Target file hash:** 7cc1a49e9d3bb93b627d591f21798849e02d2e6d05447b08d84a6d115c8e718b
+- **Commit:** 92d6b37
+- **Target file hash:** 670182830f490aca837ac2ccdd5a8eadcefc511b7d01bafddff60ec4ad3c59e7
 - **Reviewers:** spawned: spem-code-reviewer, spem-type-design-analyzer, spem-silent-failure-hunter
 - **Scope:** packages/pwa/index.html
 

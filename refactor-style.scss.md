@@ -2,9 +2,9 @@
 
 - **Generated:** 2026-06-11 21:28 UTC
 - **Updated:** 2026-07-16 (post-merge #799, 282a7d7: own static BMC button, help link exclusion, contrast fix)
-- **Commit:** `282a7d7`
+- **Commit:** 92d6b37
 - **Scope:** `packages/pwa/src/scss/style.scss`
-- **Target file hash:** `95735036027497f66ffac4c28415eca1736988282269c5f657d2e89909bf8150`
+- **Target file hash:** 919d78de7daeeced6c959b902357ae4a60b4b3e53596525c38724ab9b8d4d2bc
 - **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
