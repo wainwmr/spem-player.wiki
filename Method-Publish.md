@@ -539,6 +539,10 @@ calls, so the supervised and the unattended paths cannot drift apart (Item
    Exit 0 (`clean`): no conflict; continue to the next candidate PR.
    Exit 1 (`conflict`): record the conflicting PR number and go to the decision
    below.
+   Exit 3 (`version-line-only`): the only overlap with that PR is the
+   top-level `version` line of `packages/pwa/package.json`. Record the
+   conflicting PR number and both versions, then go to the decision below;
+   this route opens the PR with a version-line overlap note rather than parking.
    Exit 2: an error (a ref did not resolve); stop and report, do not guess.
 
 3. **No conflict after every candidate PR.** The workspace is still at its detached
@@ -570,6 +574,11 @@ ref unconditionally.
 - **Conflict found** with that PR → `method-publish-merge.md`'s sibling
   `method-publish-park.md`: push to fork, set the `parked` label, file the park
   item naming the conflict, run the closing steps.
+
+- **Version-line-only overlap** with that PR → `method-publish-merge.md`
+  (not park): open/update the PR, append a one-sentence note naming the
+  overlapping PR and both versions, verify it, move the board item to Review,
+  run the closing steps.
 
 - **No conflict** → `method-publish-merge.md`: open/update the PR, verify it,
   move the board item to Review, run the closing steps.
