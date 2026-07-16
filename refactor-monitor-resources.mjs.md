@@ -1,5 +1,5 @@
 - **Generated:** 2026-06-24 00:38 UTC
-- **Updated:** 2026-07-04 (cross-refs from the test-file hunt, see refactor-monitor-resources.test.mjs: new Defect 1 `dispatchAlert` coupling [#748](https://github.com/wainwmr/spem-player/issues/748); TD 9/11/12 promoted into ticket [#747](https://github.com/wainwmr/spem-player/issues/747); stale untouched-paths list refreshed, remaining orchestration gaps [#750](https://github.com/wainwmr/spem-player/issues/750); `seedBackfillSeries` removal [#749](https://github.com/wainwmr/spem-player/issues/749)). 2026-07-12 refile: [#747](https://github.com/wainwmr/spem-player/issues/747) and [#750](https://github.com/wainwmr/spem-player/issues/750) closed not-planned (qualifying-but-ride-along, per the cold ticketability judge of Item #1293); TD 9/11/12 reverted to RR-only and the #750 orchestration gaps recorded as TD 15. 2026-07-16 post-merge #749 (PR #859, commit 0a0f43c): `paceBucket` and `seedBackfillSeries` removed; report header and coverage gap updated.
+- **Updated:** 2026-07-04 (cross-refs from the test-file hunt, see refactor-monitor-resources.test.mjs: new Defect 1 `dispatchAlert` coupling [#748](https://github.com/wainwmr/spem-player/issues/748); TD 9/11/12 promoted into ticket [#747](https://github.com/wainwmr/spem-player/issues/747); stale untouched-paths list refreshed, remaining orchestration gaps [#750](https://github.com/wainwmr/spem-player/issues/750); `seedBackfillSeries` removal [#749](https://github.com/wainwmr/spem-player/issues/749)). 2026-07-12 refile: [#747](https://github.com/wainwmr/spem-player/issues/747) and [#750](https://github.com/wainwmr/spem-player/issues/750) closed not-planned (qualifying-but-ride-along, per the cold ticketability judge of Item #1293); TD 9/11/12 reverted to RR-only and the #750 orchestration gaps recorded as TD 15. 2026-07-16 post-merge #749 (PR #859, commit 0a0f43c): `paceBucket` and `seedBackfillSeries` removed; report header and coverage gap updated. 2026-07-16 post-merge #748 (PR #815, commit cff7c1a): `dispatchAlert` decoupled into per-leg try/catch; a Telegram failure no longer suppresses the tracking issue; log lines tagged `[telegram]`/`[issue]` for diagnosability.
 - **Commit:** 92d6b373be5653af12147d1f0e8ee578cf304b17
 - **Scope:** packages/monitor/monitor-resources.mjs, packages/monitor/constants.mjs
 - **Target file hash:** 2af559a2e262bbebd5f1e2f201e09af92509ca3a8aaa5fab3aa26735618529ea
@@ -7,7 +7,7 @@
 
 ## Summary
 
-- Defects: 1 (user-facing: 0, internal: 1)
+- Defects: 0 (user-facing: 0, internal: 0)
 - Tech Debt: 15
 - Investigations: 0
 - False Positives: 2
@@ -46,13 +46,16 @@ Invoked daily by `.github/workflows/monitor-run.yml`. Imports `packages/monitor/
 - `render-burndown.mjs`: 100% line / 93.18% branch / 100% function (post-#724 re-run).
 - `constants.mjs`: 100% line / 100% branch / 100% function (new file in #724).
 
-Remaining gaps (refreshed 2026-07-04; the network helpers and `main()` gained
+Remaining gaps (refreshed 2026-07-16; the network helpers and `main()` gained
 mocked tests in #658, so the old untouched-paths list was stale):
 
 - `main()`'s everyday send path, three of four failure-alert branches, PR-count
   persistence, critical-issue attribution, and request construction; was filed as
   [#750](https://github.com/wainwmr/spem-player/issues/750), closed not-planned 2026-07-12 (qualifying-but-ride-along) and
   recorded as TD 15.
+- New pinning tests from #748 (PR #815, commit cff7c1a): a Telegram-leg failure
+  still opens the tracking issue, and both legs failing log both `[telegram]` and
+  `[issue]` tagged lines.
 
 ## 5. Call frequency
 
@@ -67,15 +70,7 @@ mocked tests in #658, so the old untouched-paths list was stale):
 
 ## 7. Defects
 
-1. internal — `dispatchAlert` couples `sendTelegram` and `openIssue` in one try
-   block (lines 557-559): a Telegram-leg failure prevents the tracking issue
-   from being attempted, so an alert degrades to a single console.error line
-   with no durable record. Found by the 2026-07-04 hunt on the test file;
-   corroborated by [#659](https://github.com/wainwmr/spem-player/issues/659)/
-   [#660](https://github.com/wainwmr/spem-player/issues/660) (the issue-only
-   chart branch survived the fork's Telegram-404 spell; the telegramText-bearing
-   branches would not have). Filed as
-   [#748](https://github.com/wainwmr/spem-player/issues/748) (tooling bug).
+None identified.
 
 ## 8. Tech Debt
 
@@ -154,3 +149,5 @@ None identified.
 2. **Module-level JSDoc threshold drift** — the module docstring cited stale alert thresholds (50/75) against the code's `WATCH_THRESHOLD_PCT=75` / `THROTTLE_THRESHOLD_PCT=82`. **Fixed in [#664](https://github.com/wainwmr/spem-player/issues/664)** (merged PR #685): the docstring's skip/watch/throttle values now match the constants.
 
 3. **Remove dead exports `paceBucket` and `seedBackfillSeries`** — ticketable (Simplify). See [#749](https://github.com/wainwmr/spem-player/issues/749). **Fixed in [#749](https://github.com/wainwmr/spem-player/issues/749)** (merged PR #859, commit 0a0f43c): 76 deletions, two public concepts removed; function coverage rises with the untested function gone.
+
+4. **Decouple `dispatchAlert` Telegram and issue legs** — ticketable (Maintainable). See [#748](https://github.com/wainwmr/spem-player/issues/748). **Fixed in [#815](https://github.com/wainwmr/spem-player/pull/815)** (merge commit cff7c1a): split into per-leg try/catch; a Telegram failure no longer suppresses the tracking issue; log lines now carry `[telegram]`/`[issue]` leg tags for network-level fetch-failed diagnosability.
