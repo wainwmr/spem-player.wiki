@@ -573,6 +573,21 @@ argv or stdin and prints one of `cheap`, `incremental-scores`, or `expensive`.
 - **When to run**: `work` step 13a and `publish` step 7 derive the diff's SVG-cache-bust cost; `sweep_publish.py` reuses it when unparking.
 - **Tests**: `scripts/test/test_expensive_check.py`.
 
+### `scripts/conflict_check.py`
+
+Shared merge-tree gate for the publish conflict check. Compares two refs via
+their own merge-base (three-dot diff) so the verdict is immune to either side
+being stale; special-cases the top-level ``"version"`` line of
+``packages/pwa/package.json`` as ``version-line-only``.
+
+- **When to run**: `publish` step 7 and `sweep_publish.py` trial-merge each open
+  Review PR; `park_planner.py` and `publish_hold_gate.py` reuse its footprint
+  primitive.
+- **CLI**: `python scripts/conflict_check.py <head> <ref>` prints `clean`,
+  `conflict` or `version-line-only`; exit 0 clean, 1 conflict, 2 error,
+  3 version-line-only.
+- **Tests**: `scripts/test/test_conflict_check.py`.
+
 ### `scripts/channel_log.py`, `scripts/channel_read.py`, `scripts/channel_search.py`
 
 The Telegram channel-read and search tooling (Item #1002). `channel_log.py`
@@ -2579,6 +2594,7 @@ Board and tickets:
 - `mark`: report Mark's recent activity. `tests-local/method-mark.md`.
 - `ticket-status`: ticket status summary. `tests-local/method-ticket-status.md`.
 - `issue-label <NNN> [--repo OWNER/NAME] [--add|--remove|--remove-if-present LABEL ...]`: the canonical label edit; validates labels, uses UTF-8, clears the matching Perseus cache. Default repo `wainwmr/spem-player`.
+- `high-review`: review the board's `high` labels against Andrew's ratified criteria (wanted-out-fast; makes-our-life-easier). `tests-local/method-high-review.md`.
 - `block <dependent> --by <blocker> [--repo]` / `unblock <dependent> --by <blocker>`: set or clear GitHub's native blocked-by, read by the publish gate (`perseus open-blockers`). A REST mutation: hold the workspace lock. Default repo `wainwmr/spem-player`.
 
 Work and publishing:
