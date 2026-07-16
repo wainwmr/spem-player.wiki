@@ -52,12 +52,30 @@ still cited reads as a broken reference to the next agent (`AGENTS-LOCAL.md`
   `scripts/channel_read.py` and `scripts/channel_search.py`. Item #1002.
 - **Why `KNIP_DISABLE_RAW_TRANSFER=1` is set machine-wide** (2026-07-07) — below,
   in this file.
+- **Why `check_monorepo_paths.py` is standalone and narrow** (2026-07-16) —
+  below, in this file.
 
 Created 2026-07-10 on Andrew's call, reversing the 2026-07-07 "no third tier
 below ARCH" deferral once ARCH's length showed up as a cost in every metawork,
 fixnow and scrutinise load. Became a directory-with-index on 2026-07-13, before
 filling rather than after, so it does not become the monolith it exists to
 prevent.
+
+## Why check_monorepo_paths.py is standalone and narrow (2026-07-16)
+
+`scripts/check_monorepo_paths.py` detects pre-monorepo path assumptions
+(unfiltered `pnpm exec vitest`/`vite`; bare `src/ts|test|scores/` not preceded
+by `packages/`). Decision (Andrew, 2026-07-16, Item
+[#1351](https://github.com/wainwright1000/spem-tools/issues/1351)): it stays a
+standalone, manually-run tripwire, documented in `AGENTS-LOCAL.md` § Scripts and
+wired into nothing. The #604 migration it guards is complete and its default run
+is clean, so a change-time gate would charge every `work`/`redo-pr` run for a
+finished migration, while retiring it would lose a cheap regression guard.
+Coverage stays at the two documented assumptions: probes showed bare
+`src/scss/`, `src/lilypond/`, `src/ohmjs/` produce no findings, and root
+`package.json` scripts sit outside its scan scope; extending was declined as
+guarding paths nothing regresses toward. Analogue: `check_encoding.py`, the
+standing manual self-test.
 
 ## Why KNIP_DISABLE_RAW_TRANSFER=1 is set machine-wide (2026-07-07)
 

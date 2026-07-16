@@ -37,6 +37,20 @@ the same level of scrutiny is applied to every member of the cluster.
 Read-mostly. Claim the workspace lock only around Fix-now writes in step 8.
 Between findings the lock is free.
 
+**T18 checkpoints (#1350).** This method is T18-gated: record a checkpoint at
+the end of every numbered step, including the last, in the lockless form
+(`--method scrutinise` is required; the lock is only ever held around step-8
+writes):
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method scrutinise --from-step "<n-1 label>" --to-step "<n label>"
+```
+
+Open with the re-init form on step 1 (`--step "1 Pre-flight"`, no
+`--from-step`). A step whose condition does not hold still completes and still
+records its checkpoint; a step that fails records nothing (fix or report it,
+never checkpoint past a failure).
+
 **Load ARCH (system-touching method).** Boot no longer loads `tests-local/ARCH.md`; the system-touching methods load it themselves. You do not need the whole file up front: step 2 scans its section headings for the cluster and step 3 pulls the sections relevant to the target. Read *Design Principles* now (the drift checks in step 4 lean on it); load the cluster sections as steps 2 and 3 select them.
 
 ## Steps
