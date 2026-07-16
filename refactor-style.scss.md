@@ -1,7 +1,7 @@
 # Refactor Report: `packages/pwa/src/scss/style.scss`
 
 - **Generated:** 2026-06-11 21:28 UTC
-- **Updated:** 2026-07-16 (post-merge #801, a99917e: .viewportDiv visibility release is the FOUC-guard release)
+- **Updated:** 2026-07-16 (post-merge #798, 96cdf0a: inline feedback-error styling added; post-merge #801, a99917e: .viewportDiv visibility release is the FOUC-guard release)
 - **Commit:** 92d6b37
 - **Scope:** `packages/pwa/src/scss/style.scss`
 - **Target file hash:** 919d78de7daeeced6c959b902357ae4a60b4b3e53596525c38724ab9b8d4d2bc

@@ -2,7 +2,7 @@
 
 - **Generated:** 2026-07-12 15:01 UTC
 - **Updated:** 2026-07-14 (post-merge #798, 96cdf0a: failure-path e2e coverage added)
-- **Commit:** 96cdf0a
+- **Commit:** 92d6b37
 - **Scope:** packages/pwa/e2e/feedback-modal.spec.ts
 - **Target file hash:** 063d222a91876c51c8d73d56b8c688a02e592fe437c79388ebc44d1cdb67fbca
 - **Reviewers:** spawned: spem-code-reviewer, spem-pr-test-analyzer, spem-silent-failure-hunter, spem-type-design-analyzer

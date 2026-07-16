@@ -1,5 +1,5 @@
 - **Generated:** 2026-07-13 09:31 UTC
-- **Updated:** 2026-07-16 (post-merge #801, a99917e: FOUC-guard fallback reveals the app when the stylesheet fails)
+- **Updated:** 2026-07-16 (post-merge #798, 96cdf0a: inline error region added to feedback modal; post-merge #801, a99917e: FOUC-guard fallback reveals the app when the stylesheet fails)
 - **Commit:** 92d6b37
 - **Target file hash:** 670182830f490aca837ac2ccdd5a8eadcefc511b7d01bafddff60ec4ad3c59e7
 - **Reviewers:** spawned: spem-code-reviewer, spem-type-design-analyzer, spem-silent-failure-hunter

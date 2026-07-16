@@ -2,7 +2,7 @@
 
 - **Generated:** 2026-07-04 15:39 UTC
 - **Updated:** 2026-07-14 (post-merge #798, 96cdf0a: failure-path coverage added)
-- **Commit:** 96cdf0a
+- **Commit:** 92d6b37
 - **Scope:** packages/pwa/src/test/feedback.test.ts
 - **Target file hash:** a80e2cf90d502f2b3461a24adc99a70dc67b7d1ae3c3cae9a154e5b88fc8eaf5
 - **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
