@@ -105,6 +105,19 @@ None identified.
    Corrected in this hunt (see § Resolved). RR-only doc-accuracy fix, not
    ticketed.
 
+4. **Pause-on-forward-wrap is documented but unasserted** (spec header comment;
+   `setBar`, packages/pwa/index.ts). The forward wrap (`b >= 140`) also calls
+   `controls.pause()`; the backward wrap does not, deliberately. The #794 tests
+   run on a paused page, so the pause is a no-op there and is not asserted: a
+   regression removing that `controls.pause()` would pass the suite silently
+   (playback runs off the end and loops). Pinning it needs a play-then-wrap
+   e2e test (start playback near bar 139, ArrowRight across the wrap, assert
+   paused). Raised by the Vera gate on
+   [#794](https://github.com/wainwmr/spem-player/issues/794) (cycle 3,
+   2026-07-16, pr-test lens); no open ticket covers it (board searched,
+   parked included). Maintainable, RR-only ride-along for the next
+   playback-adjacent e2e change.
+
 ## 9. Investigations
 
 None identified.
