@@ -223,7 +223,11 @@ whether a human visual check is still owed:
 - `UI skip` or `UI done` (trustworthy): no sign-off is owed. Skip to step 5.
 - `UI...` (a sign-off is owed): list the UI-facing changes (each file with a
   one-line description of the visible change), then pause and ask the user to
-  review in a browser and reply "sign off" or describe fixes. Wait for
+  review in a browser and reply "sign off" or describe fixes. When the review
+  runs against a served production build (`pnpm preview`), tell the reviewer to
+  use a private window or unregister the site's service worker first: a
+  previously cached PWA bundle otherwise serves the OLD app and silently
+  invalidates the review (#861 sign-off, 2026-07-16). Wait for
   explicit sign-off. If fixes are requested, make them as new commits, rerun
   tests, and re-present this step. On sign-off, flip `UI...` to `UI done`
   (`python scripts/op.py issue-label <NNN> --repo wainwmr/spem-player --add "UI done" --remove "UI..."`).
