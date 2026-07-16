@@ -247,6 +247,18 @@ Force extremes: null, empty, maximum, concurrent calls.
   repo root run `NODE_PATH=packages/pwa/node_modules node probes/probe-<vector>.cjs`;
   alternatively run the probe from inside `packages/pwa` so `require("jsdom")` resolves.
 
+- **Real-browser (Playwright) probes, for what jsdom cannot observe.** When an
+  attack vector turns on real-browser behaviour (focus semantics, keyboard
+  activation, cross-handler ordering, computed style), author the probe as
+  `probes/probe-<vector>.spec.ts` (the canonical copy), importing `test`/`expect`
+  from the e2e page-errors fixture (`./helpers/page-errors` — the import
+  resolves once the probe is copied beside it). Playwright collects only from
+  its `testDir`, so to run: copy the file into `packages/pwa/e2e/`, run
+  `pnpm exec playwright test --project=chromium probe-<vector>.spec.ts` from
+  `packages/pwa`, and delete the e2e copy immediately after the run — a probe
+  left in `e2e/` runs in every future e2e pass. The `.spec.ts` name is safe in
+  `probes/`: the vitest roots are the packages, so `probes/` is outside
+  unit-test collection (the #603/#491 hazard was pre-monorepo).
 - Quantify memory findings (before/after counts, not just "leaks")
 - Clean up DOM state between probes
 - One assertion per probe; do not bundle multiple vectors

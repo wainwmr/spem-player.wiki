@@ -1020,11 +1020,15 @@ each session.
 
 #### Conventions
 
-- Use the `.cjs` extension, and **never** `.test.ts`/`.spec.ts`. `.cjs` because
-  `package.json` is `"type": "module"`, so `.js` files are ESM and `require()`
-  is unavailable; not a Vitest test extension because Vitest's repo-wide default
-  collects those and then fails module resolution on the junctioned `probes/`
-  (a stray `probes/*.test.ts` broke `test:unit`; #603/#491).
+- Node/jsdom probes use the `.cjs` extension: `package.json` is
+  `"type": "module"`, so `.js` files are ESM and `require()` is unavailable.
+  (The old ban on Vitest test extensions in `probes/` guarded a pre-monorepo
+  hazard — the repo-wide default collected them and broke `test:unit`
+  (#603/#491); post-#604 the vitest roots are the packages, so `probes/` is
+  outside collection.)
+- Real-browser (Playwright) probes use `.spec.ts`: canonical copy in `probes/`,
+  copy-run-delete through `packages/pwa/e2e/`. The full convention is
+  `tests-local/method-bug-hunt-3-analyse.md` step 7.
 
 - One probe per attack vector. Do not bundle multiple checks.
 - Use jsdom where DOM is needed (already in `node_modules` from Vitest).
