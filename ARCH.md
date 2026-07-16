@@ -110,14 +110,12 @@ half-done) instead of claiming done. The evidence is the deliverable, as the
 action is under "Dispose, don't assess". This is "Verify reality, not
 paperwork" applied at record-time.
 
-### Review a wide-blast-radius plan with a second agent
+### Get reviews of specs and plans
 
-The author of a plan is blind to its own gaps: the file it did not grep, the
-sample that hides a corpus-wide regression. A fresh agent reading the plan cold,
-before any edit lands, catches these cheaply, and the read costs little against
-executing a wrong interlocking change. Reserve it for coordinated multi-file or
-migration-scale plans, not routine work (an unneeded gate is waste). It
-generalises the Vera gate from code to plans.
+Strongly consider multiple reviews for any spec or plan whose execution would
+be expensive to unwind. Choose whether to provide framing to deepen the
+question or to ask for a cold pass with `sharpen-then-run`. Both have their
+place and rarely disappoint. (Andrew's wording, 2026-07-16.)
 
 ### Authoring briefs: prompts and dispatches
 
@@ -2377,8 +2375,9 @@ The tidy step (`method-bug-hunt-7-tidy.md`) marks the target done via `op.py bug
 ## Scrutinise-list
 
 The scrutinise analogue of `bughunt-list.json` (Item #1158):
-`tests-local/scrutinise-list.json` holds every method file
-(`tests-local/method-*.md` and `~/.local/bin/method-*.md`) with the date it was
+`tests-local/scrutinise-list.json` holds every method file and script
+(`tests-local/method-*.md`, `~/.local/bin/method-*.md`, `scripts/*.py` and
+`~/.local/bin/*.py`) with the date it was
 last scrutinised (`last_run`, null = never). **No ranking**: selection goes off
 dates alone, so entries carry no priority, reason, or status fields, and there
 is no claim marker (a duplicated scrutinise pass is cheap, unlike a duplicated
