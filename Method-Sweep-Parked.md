@@ -245,7 +245,14 @@ current, and on an increase: FIRST, on every wake regardless of the switch, run
 that went BEHIND on the merge are rebased before Mark next looks (Item #1346
 Part 3, Andrew's after-EVERY-merge ruling; the helper skips a PR he is
 actively reviewing and bails to the agent on a conflict or a red gate; the
-switch gates only the unpark half below). Then, if ~/.tele-sweep-on is
+switch gates only the unpark half below). SECOND, run `python
+scripts/publish_hold_actions.py unblock-scan` (Item #1354): for each held
+ticket it reports ready (all blockers closed, high first then board order),
+check queue room FIRST (the WIP and throttle reads are cheap) and only then
+invoke `publish` on it, so a fresh Vera gate is never spent on a ticket that
+immediately parks; this unblock loop runs BEFORE the park-sweep on the same
+wake, because held tickets were deliberately sequenced behind their merged
+blocker. Then, if ~/.tele-sweep-on is
 PRESENT, (a) run `python
 scripts/rebase_all_parked.py` to re-freshen every parked branch's local copy, then
 (b) read sweep-due.json and, if `due` is true, run the sweep-parked method
@@ -258,7 +265,9 @@ updated). Keep a long fallback cron (e.g. hourly) in case an edge is missed.
 **Boot-arm (auto-resume).** On TELE boot, arm the always-on Monitor above
 UNCONDITIONALLY (it no longer depends on the switch -- the flag gates action, not
 the Monitor's life). Then run a `python scripts/rebase_review_prs.py --execute`
-pass (a merge may have landed while TELE was down, leaving a Review PR behind);
+pass (a merge may have landed while TELE was down, leaving a Review PR behind)
+and a `python scripts/publish_hold_actions.py unblock-scan` pass (a blocker may
+have closed while TELE was down; same room-check-then-publish drill as the wake);
 then, if `~/.tele-sweep-on` is present, run the catch-up: a
 `rebase_all_parked.py` pass, then read `~/.local/share/agents/sweep-due.json` and
 sweep if `due` (TELE may have been down when the edge fired).

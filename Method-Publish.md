@@ -142,6 +142,35 @@ python ~/.local/bin/lock.py update <AGENT> --method publish --step "1 Detect mod
 python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "1 Detect mode" --to-step "2 Verify entry state"
 ```
 
+### 2a. Likelihood gate (work mode; Item #1354)
+
+Before spending a Vera gate, hold a candidate that is likely to conflict with
+work already in play, so gate verdicts stop going stale in the park. Run the
+decision (dry-run prints it; the classifier, whitelist and blocker choice live
+in `scripts/publish_hold_gate.py`):
+
+```console
+python scripts/publish_hold_actions.py hold <NNN>
+```
+
+- `proceed` (no overlap, a whitelisted overlap, or a `high` candidate clear of
+  in-review and `high` overlaps): continue to step 3.
+- `hold`: re-run with `--execute` (under the workspace lock it pushes the
+  branch to fork, sets the native blockedBy on the named blocker, posts the
+  one-line ticket comment naming the intersecting files, and idempotently
+  bumps the blocker to the top of its column), then EXIT publish. The ticket
+  stays In Progress with its `.WS2` spine, no `parked` label and no gate run;
+  the sweep cannot select it, and the merge-wake unblock scan
+  (`method-sweep-parked.md`) picks it up when its blocker closes. The hold
+  path does NOT set the `ready` label, does NOT file a Workbench park item,
+  and does NOT touch `~/.tele-sweep-on`.
+
+Redo-pr mode skips this gate: an open PR is already in play by definition.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method publish --from-step "2 Verify entry state" --to-step "2a Likelihood gate"
+```
+
 ### 3. Vera gate
 
 The Vera **decision** is made at `specify` (the trust label `vera...` or
