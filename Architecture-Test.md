@@ -52,7 +52,7 @@ E2E tests cover (eleven specs in `packages/pwa/e2e/`):
   reads via `packages/pwa/e2e/helpers/computed-style.ts` (#714).
 - Feedback modal (`feedback-modal.spec.ts`) — mobile-viewport horizontal-overflow checks (375px, 412px), Cancel-button visibility, and the failure path from [#798](https://github.com/wainwmr/spem-player/issues/798) (a failed send keeps the modal, message and rating intact). Hardening (stub the external Buy Me A Coffee widget, assert viewport-level overflow) is tracked in [#795](https://github.com/wainwmr/spem-player/issues/795).
 - Light-mode contrast (`lightmode-contrast.spec.ts`) — theme contrast checks.
-- PWA update toast (`pwa-update-toast.spec.ts`) — service-worker update prompt.
+- PWA update toast (`pwa-update-toast.spec.ts`) — service-worker update prompt. Drives the production-shipped `window.__pwaShowUpdateToast` seam: it ships in production deliberately, because the suite runs the production preview build with service workers blocked, so an env-gate would strip it from exactly the build under test — the opposite convention from the env-gated, tree-shaken `MusicScore.testSvgLoader` seam. See `wiki/refactor-pwa-update-toast.spec.ts.md`.
 - Tooltip (`tooltip.spec.ts`) — tooltip behaviour.
 - Touch drag (`touch-drag.spec.ts`) — touch interaction on the canvas/splitter.
 - Splitter drag cursor (`splitter-cursor.spec.ts`): regression for

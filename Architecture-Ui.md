@@ -106,8 +106,9 @@ When a new service-worker version is ready:
 1. `pwa-update.ts` creates a `.pwa-update-toast` div with "Update available", "Refresh", and "Dismiss" buttons.
 2. "Refresh" calls `updateSW(true)` (the registration callback from `registerSW`), which activates the waiting worker and reloads the page.
 3. "Dismiss" removes the toast; the update remains pending until the next page load.
+4. On show, the toast moves keyboard focus to the Refresh button (`refreshBtn.focus()`) and installs a document-level Escape keydown handler for its own dismissal; `removeToast` removes that listener but restores no focus.
 
-The toast is injected directly into `document.body`. It is not a custom element and does not participate in the `MusicElement` event system.
+The toast is injected directly into `document.body`. It is not a custom element and does not participate in the `MusicElement` event system. A production-shipped test seam, `window.__pwaShowUpdateToast`, drives `showUpdateToast()` for the e2e spec (deliberate: the e2e suite runs the production preview build with service workers blocked; see `Architecture-Test`).
 
 ### Build implications
 
@@ -123,4 +124,5 @@ The toast is injected directly into `document.body`. It is not a custom element 
 - **Duplicate BMC script** — the Buy Me a Coffee button script is loaded in both the help panel and the feedback modal. Second execution may not be idempotent.
 - **Engine split on trailing margins in `inline-block`** — Chromium includes an element's trailing margin in its `inline-block` parent's shrink-to-fit box; Firefox (and WebKit while the tooltip boxes are in layout) does not, so the margin projects past the span and counts toward `documentElement.scrollWidth`. Keep trailing header spacing as padding, never margin. Bit as [#818](https://github.com/wainwmr/spem-player/issues/818) (5px horizontal pan at rest), sibling of [#796](https://github.com/wainwmr/spem-player/issues/796) and [#797](https://github.com/wainwmr/spem-player/issues/797).
 - **Missing `<main>` landmark** — affects screen reader navigation.
+- **Two unarbitrated document-level Escape consumers** — `keyboardTapped` (`index.ts`, which deliberately lets Escape through from input-like targets so the modal-close paths fire) and the update toast's transient handler (`pwa-update.ts:51`) both fire on one keypress. The toast's buttons also carry no `control` class, so the [#634](https://github.com/wainwmr/spem-player/issues/634) exemption in `keyboardTapped` does not cover them: after the toast's focus steal, Space toggles playback and Enter natively activates Refresh. One Escape dismisses the toast AND closes an open feedback modal or help panel. Tracked as [#861](https://github.com/wainwmr/spem-player/issues/861). The `control` class on a focusable widget is what opts it out of `keyboardTapped`.
 - **PWA toast styling** — the `.pwa-update-toast` element is styled in `style.scss` (`position: fixed` bottom-right, `z-index: 1000`, themed via CSS custom properties). The earlier "unstyled" note was stale, corrected on 2026-06-18.

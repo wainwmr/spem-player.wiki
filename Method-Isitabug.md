@@ -4,6 +4,10 @@ Called inline by any finding-producing method (vera-gate, bug-hunt classify,
 work, redo-pr, investigate). Routes a single finding to one of six outcomes.
 Eliminates duplicated disposition logic across callers.
 
+`specify` runs its own parallel cold `defect-verifier` gate in Step 5 (Bit 1),
+so a specified ticket is cold-verified by construction. This is separate from
+the inline `isitabug` calls above; the earlier grep-confusion cannot recur.
+
 This method is lockless — it performs only read-only evidence gathering and
 issue filing. The caller claims the lock around any write the outcome requires.
 

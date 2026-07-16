@@ -152,6 +152,15 @@ against `scripts/board_baseline.json`.
 
 - **Flags**: `--update-baseline` to accept detected changes.
 
+### `scripts/absolutes_scan.py`
+
+Detects candidate absolute language in agent-instruction markdown.
+`apply-shared` runs it as an advisory lens over each edit's new text and
+prints any candidates; the write still proceeds, so the judgement stays with
+the agent. Standalone: `audit` scans the rule base, `file` scans one file.
+
+- **When to run**: during a scrutinise pass, or before editing rule-base docs.
+
 ### `scripts/op.py` and `scripts/boot_data.py`
 
 The project-startup gather. `op.py boot-data` is the entry point;
@@ -507,6 +516,17 @@ calls missing an explicit `encoding=` parameter.
   modifies scripts.
 
 - **Exit codes**: `0` — all calls specify encoding; `1` — missing encoding found.
+
+### `scripts/check_monorepo_paths.py`
+
+Scans method files and Python scripts for pre-monorepo path assumptions:
+`pnpm exec vitest`/`vite` without `--filter @spem/<pkg>`, and bare `src/ts/`,
+`src/test/`, `src/scores/` not preceded by `packages/`.
+
+- **When to run**: manually, after editing method files or scripts. Not wired
+  into any method; its standing role is undecided (Item #1351).
+- **Exit codes**: `0` — clean; `1` — findings.
+- **Tests**: `scripts/test/test_check_monorepo_paths.py`.
 
 ### `scripts/expensive_check.py`
 
@@ -2143,8 +2163,9 @@ Spem excludes `temp/`, `scripts/`, `tests-local/`, `probes/`, `wiki/`,
 and `AGENTS-LOCAL.md` via `.git/info/exclude`, so git does not carry them
 on a feature branch. But "excluded from git" is not "isolated from other
 agents": the tooling dirs (`scripts/`, `tests-local/`, `probes/`, `wiki/`)
-and `AGENTS-LOCAL.md` are a **single copy symlinked into every worktree**, so
-editing one edits the file every agent sees. That is shared state: claim the
+are a **single copy symlinked into every worktree**; `AGENTS-LOCAL.md` is a
+single copy too, but canonical-only at `~/Spem` and read by absolute path,
+not symlinked. Either way, editing one edits the file every agent sees. That is shared state: claim the
 lock first. Only `temp/` is a real per-worktree directory, isolated to you.
 (See `tests-local/ARCH.md` § Multi-agent VS Code runtime.)
 
