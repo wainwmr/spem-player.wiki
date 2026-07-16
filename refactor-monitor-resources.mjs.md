@@ -1,6 +1,6 @@
 - **Generated:** 2026-06-24 00:38 UTC
 - **Updated:** 2026-07-04 (cross-refs from the test-file hunt, see refactor-monitor-resources.test.mjs: new Defect 1 `dispatchAlert` coupling [#748](https://github.com/wainwmr/spem-player/issues/748); TD 9/11/12 promoted into ticket [#747](https://github.com/wainwmr/spem-player/issues/747); stale untouched-paths list refreshed, remaining orchestration gaps [#750](https://github.com/wainwmr/spem-player/issues/750); `seedBackfillSeries` removal [#749](https://github.com/wainwmr/spem-player/issues/749)). 2026-07-12 refile: [#747](https://github.com/wainwmr/spem-player/issues/747) and [#750](https://github.com/wainwmr/spem-player/issues/750) closed not-planned (qualifying-but-ride-along, per the cold ticketability judge of Item #1293); TD 9/11/12 reverted to RR-only and the #750 orchestration gaps recorded as TD 15. 2026-07-16 post-merge #749 (PR #859, commit 0a0f43c): `paceBucket` and `seedBackfillSeries` removed; report header and coverage gap updated. 2026-07-16 post-merge #748 (PR #815, commit cff7c1a): `dispatchAlert` decoupled into per-leg try/catch; a Telegram failure no longer suppresses the tracking issue; log lines tagged `[telegram]`/`[issue]` for diagnosability.
-- **Commit:** 92d6b373be5653af12147d1f0e8ee578cf304b17
+- **Commit:** 92d6b37
 - **Scope:** packages/monitor/monitor-resources.mjs, packages/monitor/constants.mjs
 - **Target file hash:** 2af559a2e262bbebd5f1e2f201e09af92509ca3a8aaa5fab3aa26735618529ea
 - **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)

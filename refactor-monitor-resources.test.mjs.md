@@ -1,6 +1,6 @@
 - **Generated:** 2026-07-04 01:05 UTC
 - **Updated:** 2026-07-16 (post-merge #749 via PR #859, commit 0a0f43c: `paceBucket` and `seedBackfillSeries` removed; cross-refs updated).
-- **Commit:** 92d6b373be5653af12147d1f0e8ee578cf304b17
+- **Commit:** 92d6b37
 - **Scope:** packages/monitor/monitor-resources.test.mjs
 - **Target file hash:** e7a18975a877f95438ec0e8803eb4a7368384ab4c499be60f5bf05347adc2d2d
 - **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)

@@ -5,7 +5,7 @@
 - **Commit:** b6e1821
 - **Scope:** packages/pwa/e2e/helpers/page-errors.ts
 - **Target file hash:** 11a8f03d4c2e874457404079c53bb163acef501e303baf16d72dd234edcba016
-- **Reviewers:** cold-verify sweep (defect-verifier + smell-weigher), 2026-07-15
+- **Reviewers:** spawned: cold-verify sweep (defect-verifier + smell-weigher), 2026-07-15
 
 ## Summary
 
