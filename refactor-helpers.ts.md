@@ -214,6 +214,14 @@ ticket citations are kept for traceability.
     refactor-MusicElement.ts.md item 4) — and the prior module's `load`
     listener stacks stale bootstrap onto shared `document`/`window`. Latent:
     all four consumers call once per file and Vitest file isolation holds.
+    *(Updated 2026-07-16, Vera gate on
+    [#779](https://github.com/wainwmr/spem-player/issues/779) cycle 2: the
+    branch removes the swallow, so a second in-file bootstrap now fails loud
+    at the first `define()`, the contract is documented in the fixture doc
+    comment, and helpers-once.test.ts pins the rejection with a red control.
+    Residual TD: the error names a tag, not the fixture; a module-level
+    `bootstrapped` guard throwing "setupIntegrationFixture called twice in one
+    test file" would aim the error at the actual mistake.)*
 
 15. Typed event-map overload for `waitForEvent` (post-#777 signature; from the
     Vera gate on [#777](https://github.com/wainwmr/spem-player/issues/777),

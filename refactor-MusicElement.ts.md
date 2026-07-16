@@ -314,6 +314,59 @@ Every `music-*` `CustomEvent` is created with `cancelable: true`, but `dispatchE
 
 BT-v3 (2026-06-24): RR-only, cosmetic. Found by the silent-failure reviewer.
 
+### 13. define() detached call silently no-ops at runtime
+
+**Location:** `MusicElement.ts:114-118` (post-#779 shape).
+
+The `this: typeof MusicElement` parameter makes a detached call
+(`const d = X.define; d(tag)`) a compile error, but at runtime (a JS caller, an
+`as any` escape, `.call(undefined, tag)`) `existing === this` collides on
+`undefined === undefined` for an unregistered tag and silently no-ops; with a
+registered tag it reaches `this.name` and throws a bare TypeError instead of
+the crafted message. All in-repo callers are type-checked, and the
+`@ts-expect-error` pin in musicelement.test.ts fails `check:types` if the
+guard decays, so the runtime hole has no reachable path today.
+
+**Recommended fix:** one line at the top of `define`:
+`if (this === undefined) throw new TypeError("MusicElement.define called detached")`,
+and flip the detached-call test from pinning the no-op to pinning the throw.
+
+Vera gate on [#779](https://github.com/wainwmr/spem-player/issues/779)
+(cycle 2, 2026-07-16), silent-failure + type-design lenses convergent.
+Maintainable, RR-only; rides along with the next MusicElement.ts change.
+
+### 14. Mismatch error message is least actionable in the stale-module case
+
+**Location:** `MusicElement.ts:123-131` (post-#779 shape).
+
+In the motivating scenario (same source re-imported after `vi.resetModules()`)
+the thrown message shows identical class names asserting they are "different"
+(`registered: MusicControls, attempted: MusicControls`). The source comment
+decodes this, but the developer reads the message in a vitest failure, not the
+source.
+
+**Recommended fix:** when `existingName === this.name`, append a clause such as
+"(identical names indicate a stale module instance; call
+setupIntegrationFixture at most once per test file)".
+
+Vera gate on [#779](https://github.com/wainwmr/spem-player/issues/779)
+(cycle 2, 2026-07-16). Maintainable, RR-only ride-along.
+
+### 15. The `existing as { name?: string }` cast is probably unnecessary
+
+**Location:** `MusicElement.ts:126-127` (post-#779 shape).
+
+`CustomElementConstructor` should already expose `Function.name: string`
+through the apparent members of construct-signature types, so the plain
+property read should type-check; the cast is sound (least-assertive, widens
+rather than lies) but is one more assertion to keep true.
+
+**Recommended fix:** delete the cast and run `check:types`; keep it only if the
+compiler objects.
+
+Vera gate on [#779](https://github.com/wainwmr/spem-player/issues/779)
+(cycle 2, 2026-07-16), type-design lens. RR-only, cosmetic.
+
 ## Investigations
 
 ### A. config.choirs[0] hardcoding — latent divergence risk
