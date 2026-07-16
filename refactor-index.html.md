@@ -1,5 +1,5 @@
 - **Generated:** 2026-07-13 09:31 UTC
-- **Updated:** 2026-07-16 (post-merge #799, 282a7d7: stop third-party hosts dead-locking render and interactivity)
+- **Updated:** 2026-07-16 (post-merge #801, a99917e: FOUC-guard fallback reveals the app when the stylesheet fails)
 - **Commit:** 92d6b37
 - **Target file hash:** 670182830f490aca837ac2ccdd5a8eadcefc511b7d01bafddff60ec4ad3c59e7
 - **Reviewers:** spawned: spem-code-reviewer, spem-type-design-analyzer, spem-silent-failure-hunter
@@ -7,7 +7,7 @@
 
 ## Summary
 
-- Defects: 3 (user-facing: 3, internal: 0)
+- Defects: 2 (user-facing: 2, internal: 0)
 - Tech Debt: 9
 - Investigations: 0
 - False Positives: 2
@@ -67,9 +67,8 @@ play/pause button debris remain (Tech Debt 1).
 
 ## Defects
 
-- **D1 (user-facing) [#801](https://github.com/wainwmr/spem-player/issues/801) — blank page when the stylesheet fails (FOUC guard has no fallback).** The inline guard (lines 13-18) hides `.viewportDiv`; the only release is `visibility: visible` inside the bundled CSS (`style.scss:88`), with no link onerror, timeout, or noscript. First visits whose CSS fetch fails stay permanently blank; workbox precache defends repeat visits only. Cold-verified with a real-Chromium probe (CSS aborted: computed visibility hidden 3 s after load, empty body; control renders); defect-weigher: fix/bug. Found 2026-07-13 (silent-failure reviewer).
-- **D2 (user-facing) [#800](https://github.com/wainwmr/spem-player/issues/800) — help overlay opens without dialog semantics.** `#help` (line 80) is a bare div and `showHelp` toggles display only, so a screen-reader user gets no announcement and no focus move while the backdrop blocks the pointer: the help feature wholly fails in that modality, unlike the sibling `#feedback-modal` (line 125, full dialog semantics plus focus move). Cold-verified (defect-verifier; defect-weigher: fix/bug). Found 2026-07-13; the feedback modal's asserted-but-unenforced `aria-modal` (focus not trapped or restored) is folded into the same ticket.
-- **D3 (user-facing) [#800](https://github.com/wainwmr/spem-player/issues/800) — star rating invisible and inoperable to keyboard and screen-reader users.** The rating radios (lines 131-135) are `display: none` (`style.scss:705-707`), removing focusability and the arrow-key group path; the labels are tabIndex -1 with no role; Tab traversal of the open modal never stops at the rating and the dialog aria snapshot contains no radio, while mouse label clicks work. Cold-verified with a real-Chromium trace; defect-weigher: fix/bug. Found 2026-07-13 (surfaced by a cold verifier examining the rating-semantics finding).
+- **D1 (user-facing) [#800](https://github.com/wainwmr/spem-player/issues/800) — help overlay opens without dialog semantics.** `#help` (line 80) is a bare div and `showHelp` toggles display only, so a screen-reader user gets no announcement and no focus move while the backdrop blocks the pointer: the help feature wholly fails in that modality, unlike the sibling `#feedback-modal` (line 125, full dialog semantics plus focus move). Cold-verified (defect-verifier; defect-weigher: fix/bug). Found 2026-07-13; the feedback modal's asserted-but-unenforced `aria-modal` (focus not trapped or restored) is folded into the same ticket.
+- **D2 (user-facing) [#800](https://github.com/wainwmr/spem-player/issues/800) — star rating invisible and inoperable to keyboard and screen-reader users.** The rating radios (lines 131-135) are `display: none` (`style.scss:705-707`), removing focusability and the arrow-key group path; the labels are tabIndex -1 with no role; Tab traversal of the open modal never stops at the rating and the dialog aria snapshot contains no radio, while mouse label clicks work. Cold-verified with a real-Chromium trace; defect-weigher: fix/bug. Found 2026-07-13 (surfaced by a cold verifier examining the rating-semantics finding).
 
 ## Tech Debt
 
@@ -164,6 +163,8 @@ None identified.
 ### Fixed
 
 - **Third-party script stalls dead-lock render and interactivity** ([#799](https://github.com/wainwmr/spem-player/issues/799)). **Fixed in [#860](https://github.com/wainwmr/spem-player/pull/860)** (merged `282a7d7`, 2026-07-16). The Buy Me a Coffee vendor scripts were removed entirely; the button is now our own static anchor. The fix was NOT the ticket's prescription (`async` on the embeds): the vendor script renders with `document.writeln`, which the browser discards from any script that is not parser-inserted, so `async` and `defer` each delete the button silently. The parser-blocking half is in this file; the `init()` half (gated on `window load`) is fixed in `refactor-index.ts.md`. Cold-verified (defect-verifier: defect; defect-weigher: fix/bug, no floor). Found 2026-07-13 (VERA hunt; three reviewers corroborated).
+
+- **Blank page when the stylesheet fails (FOUC guard has no fallback)** ([#801](https://github.com/wainwmr/spem-player/issues/801)). **Fixed in [#834](https://github.com/wainwmr/spem-player/pull/834)** (merged `a99917e`, 2026-07-16). The fix adds two independent reveal paths in `<head>`: a `link` `error` listener and a `window.load` backstop that checks computed `visibility` of `.viewportDiv`. Both paths are load-bearing: measured on 2026-07-14 on the built app, for a hashed asset gone because a deploy landed under an open tab (served back as 200 `text/html`), Chromium fires `load` (backstop path), while Firefox and WebKit fire `error` (fast path). Deleting either path breaks that failure on one or more engines. `e2e/fouc-fallback.spec.ts` pins each path. The fallback also mirrors `#help`, `#feedback-modal` and header tooltips in a separate `<style id="fallback-hide">` so revealing the unstyled app does not undress it ([#829](https://github.com/wainwmr/spem-player/issues/829)). A stylesheet request that hangs is still not covered ([#828](https://github.com/wainwmr/spem-player/issues/828)). The release rule remains `.viewportDiv { visibility: visible }` in `style.scss`; see `refactor-style.scss.md` for the coupling note.
 
 ### Previously tracked
 

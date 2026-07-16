@@ -1,7 +1,7 @@
 # Refactor Report: `packages/pwa/src/scss/style.scss`
 
 - **Generated:** 2026-06-11 21:28 UTC
-- **Updated:** 2026-07-16 (post-merge #799, 282a7d7: own static BMC button, help link exclusion, contrast fix)
+- **Updated:** 2026-07-16 (post-merge #801, a99917e: .viewportDiv visibility release is the FOUC-guard release)
 - **Commit:** 92d6b37
 - **Scope:** `packages/pwa/src/scss/style.scss`
 - **Target file hash:** 919d78de7daeeced6c959b902357ae4a60b4b3e53596525c38724ab9b8d4d2bc
@@ -98,6 +98,8 @@ All previously failed WCAG AA (4.5:1 for normal text, 3:1 for large text/UI comp
 12. **`.bmc-btn` specificity vs. `#help a` (resolved by #799).** The new `.bmc-btn` block added by [#799](https://github.com/wainwmr/spem-player/issues/799) / PR [#860](https://github.com/wainwmr/spem-player/pull/860) (merged `282a7d7`, 2026-07-16) paints the Buy Me a Coffee button label with its own colours, but `#help a` (specificity `(1,1,1)`) outranks `.bmc-btn` (`(0,2,0)`), which painted the label dark-on-dark at a measured 1.0012:1 contrast. The help panel's link rule now excludes the button: `#help a:not(.bmc-btn)`. The fix ships in `282a7d7`.
 
 13. **Dead mobile shrink rule for `.bmc-wrapper`.** The `#feedback-modal` mobile media query sets `transform: scale(0.65)` on `.bmc-wrapper` at specificity `(1,1,0)`, but the non-media rule is `(1,2,0)`, so the mobile shrink never wins. Media queries add no specificity. RR-only tech debt. Pre-existing; surfaced by the #799 domain reviewer.
+
+14. **`.viewportDiv { visibility: visible }` is the release for the inline FOUC guard.** Lines 88-96 set `visibility: visible` on `.viewportDiv`. It looks redundant because `visible` is the initial value, but it is the deliberate release that the inline `#fouc-guard` style in `packages/pwa/index.html` waits for. If it is removed, the fallback added by [#801](https://github.com/wainwmr/spem-player/issues/801) reveals the page at `window.load` on every visit instead of only when the stylesheet fails, because the guard would never see its release. Before #801, removing it blanked the page instantly. The healthy-load guard is now pinned by `e2e/fouc-fallback.spec.ts`, `e2e/smoke.spec.ts`, `e2e/feedback-modal.spec.ts` and `e2e/tooltip.spec.ts` (see `refactor-index.html.md`). Do not remove it as a no-op.
 
 _Reviewer pass (2026-06-24, byte-identical reviewers-only fast-path, TELE): code-simplifier + comment-analyzer re-run, 0 false all-clears, 0 bugs. Items 6-10 are new this pass. The one escalation — code-simplifier read item 1's same-rule `height` override as a candidate bug ("350px silently defeats 50%") — failed verify-before-file: `index.ts:115` sets `score.style.height` inline on splitter drag, so 350px is the shipped initial height and the score is resizable; the 50% on line 291 is dead, exactly item 1._
 
