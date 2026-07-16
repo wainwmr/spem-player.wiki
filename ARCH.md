@@ -2394,6 +2394,15 @@ never-scrutinised first, then oldest, the read surface for the coordinator
 dashboard's code-needing-scrutiny panel (Item #8). `method-scrutinise.md`
 step 9 records the pass at tidy time, mirroring bug-hunt tidy's `bughunt done`.
 
+The context diet (Item #1357) adds two runtime gadgets beside the list:
+`scripts/scrutinise_cluster.py` (on-demand cluster discovery with a bytes/4
+context estimate; a floor not a ceiling, no silent caps -- dropped members
+and the grep scope are printed) and `scripts/scrutinise_precheck.py`
+(`op.py scrutinise precheck`, kind-dispatched mechanical pre-checks whose
+JSON report guides the deep-read budget). `search_index.py query` grew an
+uncapped-total header for the method's step-4a reality check. The method
+file is the consumer; `AGENTS-LOCAL.md` § Scripts carries the entries.
+
 ---
 
 ## Local Python Testing
@@ -2446,6 +2455,10 @@ pytest patterns that have caused false test failures in this codebase.
 `scripts/check_encoding.py` scans `scripts/*.py` for `subprocess.run(..., text=True)`
 calls missing an explicit `encoding=` parameter. Run it after adding a new script
 or before publishing a PR that modifies scripts. Exit code 1 if any are found.
+`check_file_opens` extends the scan to text-mode file opens (`open()`,
+`Path.read_text`/`write_text`); the standalone gate includes it only with
+`--opens` (opt-in so the estate migrates deliberately), while
+`scrutinise_precheck.py` calls both checks directly (Item #1357).
 
 ---
 

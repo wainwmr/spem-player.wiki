@@ -51,7 +51,7 @@ Open with the re-init form on step 1 (`--step "1 Pre-flight"`, no
 records its checkpoint; a step that fails records nothing (fix or report it,
 never checkpoint past a failure).
 
-**Load ARCH (system-touching method).** Boot no longer loads `tests-local/ARCH.md`; the system-touching methods load it themselves. You do not need the whole file up front: step 2 scans its section headings for the cluster and step 3 pulls the sections relevant to the target. Read *Design Principles* now (the drift checks in step 4 lean on it); load the cluster sections as steps 2 and 3 select them.
+**Load ARCH (system-touching method).** Boot no longer loads `tests-local/ARCH.md`; the system-touching methods load it themselves. You do not need the whole file up front: step 2's cluster helper matches its section headings and step 3 pulls the matched sections. Read *Design Principles* now (the drift checks in step 4 lean on it); load the cluster sections as steps 2 and 3 select them.
 
 ## Steps
 
@@ -72,18 +72,28 @@ The lock-claim in step 8 will detect unexpected state if a Fix-now needs it.
 ### 2. Cluster discovery
 
 Discover the ecosystem around the target through evidence, not registry.
+Run the cluster helper; its output is the **starting cluster**:
 
-- Grep for cross-references in both directions: who calls, imports, or
-  mentions the target; who the target calls, imports, or mentions.
+```console
+python scripts/scrutinise_cluster.py <target>
+```
 
-- Scan `tests-local/ARCH.md` section headings. Each heading is a candidate
-  cluster (Locking Mechanism, GitHub CLI Subsystem, Workflow Methods,
-  Bug Hunt System, Reading Session Logs, Compaction Control, Wiki,
-  Spem-tools Repository, Local Python Testing, and so on). Pull the section
-  bodies relevant to the target.
+- The JSON carries the cluster members (with roles and a why per member),
+  the matched `ARCH.md` headings, a `dropped` field (members beyond the
+  cap -- glance at it; the cap is never silent), the grep `scope` it
+  searched (so any remaining blindness is named on the face of the
+  output), and an `estimates` block.
 
-- List the cluster: typically 3 to 10 files. Clusters overlap; that is
-  normal. ARCH.md headings are a hint, not a prescription.
+- The output is a **floor, not a ceiling**: extend the cluster with any
+  member your own judgement adds, recording a one-line justification. Do
+  not read the helper's list as a scope limit -- clusters overlap, and
+  that is normal.
+
+- Surface `estimates.estimated_tokens` beside the step-1 context figure.
+  If the estimate exceeds the remaining budget, do **not** degrade the
+  work: surface the mismatch and offer to split the target, run a
+  subagent-assisted pass, or file a meta-item for a longer-runway agent.
+  The estimate is a guard, not a throttle.
 
 State the cluster (in your running commentary, or the hand-back for a
 dispatched run) and proceed straight to reading; do not stop for
@@ -94,11 +104,15 @@ the user to confirm scope only when the dispatch explicitly requests it.
 
 ### 3. Read everything
 
-Read the target and every cluster member end to end. In addition:
+Read the target and every cluster member end to end -- the step-2 cluster
+(helper members plus your justified extensions), not the whole
+neighbourhood. In addition:
 
-- Relevant `tests-local/ARCH.md` sections.
-- Relevant `AGENTS-LOCAL.md` sections: `§ Commands`, `§ Scripts`, and any
-  section whose subject matches the cluster.
+- The `tests-local/ARCH.md` sections the helper's `arch_headings` named,
+  plus any your own reading shows relevant.
+- The `AGENTS-LOCAL.md` sections from the cluster's `operations` entry
+  (typically `§ Commands` and `§ Scripts`), and any section whose
+  subject matches the cluster.
 
 - Relevant `doc/` pages: `doc/CONTRIBUTING.md`, `doc/TESTING.md`,
   `doc/BUILD.md`, `doc/CI.md` (those that touch the cluster's area). Note
@@ -106,6 +120,13 @@ Read the target and every cluster member end to end. In addition:
   only if one exists.
 
 ### 4. Scrutinise the cluster
+
+Run the mechanical pre-checks first and read their report; it guides where
+the deep-reading budget goes (it replaces none of the judgement below):
+
+```console
+python scripts/op.py --agent <AGENT> scrutinise precheck <target>
+```
 
 Apply the same checklist to each cluster member, not only to the target.
 
@@ -290,10 +311,28 @@ and often the most valuable one.
   drives it. A flag that does not exist, output that does not match the help, or
   a docstring that overstates what runs is a finding.
 
-- **For a method file:** sample recent session logs for real invocations
-  (`recover_extract.py`, the search index) and check whether agents actually
-  follow the prescribed steps. A step routinely skipped, reordered, or worked
-  around in practice is method-to-practice drift: treat it as a finding, not an
+- **For a method file:** two instruments, each doing what it can actually
+  see. Who invoked or discussed the target, and its command output:
+
+  ```console
+  python ~/.local/bin/search_index.py query "<target>" --scope all --order recency --limit 10
+  ```
+
+  Name `--scope all` explicitly: the default scope is conversation-only, so
+  it sees what agents SAID, not what they RAN (`tool_call` is never
+  ingested; only echoed command output is searchable). The header's
+  uncapped total says how much lies beyond the snippet window. Whether
+  agents follow the prescribed steps is the T18 step-log's question, not
+  FTS -- checkpoints print nothing on success:
+
+  ```console
+  python ~/.local/bin/session_audit.py --check-checkpoints <method-name>
+  ```
+
+  When snippets are inconclusive, fall back to a bounded
+  `recover_extract.py --search` sample (it scans the tool-call detail the
+  index cannot). A step routinely skipped, reordered, or worked around in
+  practice is method-to-practice drift: treat it as a finding, not an
   agent fault (the method, or its followability, is the cause).
 
 This is a required check, not an optional one: a clean read of the prose proves

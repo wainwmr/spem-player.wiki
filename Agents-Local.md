@@ -217,6 +217,40 @@ agent, so there is no per-agent subdirectory).
 - **Tests**: `scripts/test/test_op.py`, `scripts/test/test_boot_data.py`,
   `scripts/test/test_apply_shared.py`.
 
+### `scripts/scrutinise_cluster.py`
+
+Runtime cluster discovery for `scrutinise`, with a built-in context estimate
+(Item #1357). Prints one JSON object: the bounded cluster (roles and a why
+per member), matched `ARCH.md` headings, the members the cap dropped, the
+grep scope it searched, and `estimated_tokens` (bytes/4 over the actual
+cluster bytes). The output is a floor, not a ceiling: the agent may extend
+it with a one-line justification.
+
+- **When to run**: `scrutinise` step 2 (automatic); standalone to size a
+  target before dispatching it.
+
+- **Flags**: `--top N` (cluster cap, default 8), `--repo-root`, `--home`.
+- **Tests**: `scripts/test/test_scrutinise_cluster.py` (golden files over
+  the committed fixture estate; property tests over the live tree).
+
+### `scripts/scrutinise_precheck.py`
+
+Mechanical pre-checks for `scrutinise`, surfaced as
+`op.py scrutinise precheck <target>` (Item #1357). Kind-dispatched: method
+targets get step-heading (via `lock.py`'s T18 parser), claim/release
+(advisory), agent-hardcode, dead-link, and absolutes checks; script targets
+get a help-vs-docstring flag diff, encoding (via `check_encoding`, extended
+to file opens), argparse-consistency, and exit-code-docs checks; a
+capability section (literal matrix-key mentions with no gate) always runs.
+One JSON report of advisory/warning findings; the judgement stays with the
+agent.
+
+- **When to run**: `scrutinise` step 4 (automatic), before the deep read.
+- **Flags**: `--repo-root`, `--home`, `--capabilities` (test overrides).
+- **Tests**: `scripts/test/test_scrutinise_precheck.py` (fixture estate,
+  the spec's negative controls 1 and 2, criterion 4, and wrapper-vs-direct
+  fidelity).
+
 ### `scripts/bughunt_list.py`
 
 The bug-hunt list gadget behind `op.py bughunt`. Provides the single interface
@@ -510,7 +544,10 @@ used when creating the `Target file hash:` header.
 ### `scripts/check_encoding.py`
 
 Self-test script that scans `scripts/*.py` for `subprocess.run(..., text=True)`
-calls missing an explicit `encoding=` parameter.
+calls missing an explicit `encoding=` parameter. `check_file_opens` extends
+the scan to text-mode file opens; pass `--opens` to include it in the gate
+(opt-in), and `scrutinise_precheck.py` calls both checks directly (Item
+#1357).
 
 - **When to run**: After adding a new script, or before publishing a PR that
   modifies scripts.
