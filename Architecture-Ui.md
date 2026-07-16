@@ -2,23 +2,13 @@
 
 - **Area(s):** UI, SCSS, SVG
 - **Related files:** `packages/pwa/index.html`, `packages/pwa/src/scss/style.scss`, `packages/pwa/src/icons/*.svg`, `packages/pwa/src/ts/pwa-update.ts`, `packages/pwa/src/ts/MusicElement.ts`, `packages/pwa/index.ts`
-- **Verified against:** origin/main@282a7d7 (2026-07-16)
+- **Verified against:** origin/main@96cdf0a (2026-07-14)
 
 This page documents the user-interface shell, theming system, and inline SVG icons. It is the canonical reference for any ticket touching `packages/pwa/index.html`, `packages/pwa/src/scss/style.scss`, or `packages/pwa/src/icons/`.
 
 ## Overview
 
 The UI is a single-page application hosted in `packages/pwa/index.html`. Four autonomous custom elements (`music-score`, `music-canvas`, `music-controls`, `music-canvas-watcher`) render the main content. All styling lives in one SCSS file (`style.scss`). Icons are inline SVGs loaded as strings via Vite's `?raw` suffix.
-
-## Loading contract
-
-The app's render and interactivity must depend only on same-origin assets. This contract was violated by [#799](https://github.com/wainwmr/spem-player/issues/799) (third-party hosts dead-locking render and interactivity) and is now enforced as follows:
-
-- Third-party scripts must be `async` (never `defer`, which shares an ordered execution queue with the module scripts).
-- `init()` in `packages/pwa/index.ts` runs at module scope (never on `window load`, which waits on every subresource).
-- No parser-blocking classic script may sit on the page.
-
-The guard is `packages/pwa/e2e/third-party-stall.spec.ts`.
 
 ## Custom element event system
 
@@ -125,11 +115,6 @@ The toast is injected directly into `document.body`. It is not a custom element 
 - `vite-plugin-pwa` generates the service worker and precache manifest at build time.
 - The `manifest-version` custom plugin (in `packages/pwa/vite.config.ts`) injects the current version string into `dist/site.webmanifest` after the PWA plugin has copied the static manifest.
 - `globPatterns` in the Workbox config precache `js,css,html,svg,png,ico,json,webmanifest` files.
-
-## Related work
-
-- [#839](https://github.com/wainwmr/spem-player/issues/839) — the fonts stylesheet is the fourth host and is NOT fixed by [#799](https://github.com/wainwmr/spem-player/issues/799). Blocked by [#801](https://github.com/wainwmr/spem-player/issues/801).
-- [#840](https://github.com/wainwmr/spem-player/issues/840) — `assertReadableInMode` does not measure readability (it compares colour strings), so it passes on invisible text. [#799](https://github.com/wainwmr/spem-player/issues/799) carries its own `contrastRatio` until [#840](https://github.com/wainwmr/spem-player/issues/840) lands, at which point that computation moves into the helper and the spec imports it back.
 
 ## Known fragility
 

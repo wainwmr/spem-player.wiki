@@ -2,7 +2,7 @@
 
 - **Area(s):** Test
 - **Related files:** `packages/pwa/src/test/*.test.ts`, `packages/pwa/src/test/helpers.ts`, `packages/pwa/e2e/*.spec.ts`, `packages/pwa/e2e/helpers/computed-style.ts`, `packages/pwa/e2e/helpers/page-errors.ts`, `packages/scores/test/*.test.ts`, `packages/monitor/*.test.mjs`
-- **Verified against:** origin/main@96cdf0a (2026-07-14)
+- **Verified against:** origin/main@92d6b37 (2026-07-16)
 
 This page documents the test architecture — unit tests via Vitest, end-to-end tests via Playwright, and shared dependencies. It is the canonical reference for any ticket touching `packages/pwa/src/test/`, `packages/pwa/e2e/`, or the test configuration.
 
@@ -42,7 +42,7 @@ Unit tests cover:
 - State helpers (`common.test.ts`, `config.test.ts`) — bar/time conversion, URL parsing.
 - Integration (`spem.test.ts`) — event wiring, global state.
 
-E2E tests cover (eleven specs in `packages/pwa/e2e/`):
+E2E tests cover (twelve specs in `packages/pwa/e2e/`):
 
 - Smoke tests (`smoke.spec.ts`) — page loads, basic interaction.
 - Bar navigation (`bar-navigation.spec.ts`) — ArrowRight boundary wrap (last bar to bar 0). The symmetric ArrowLeft wrap and click navigation are not yet covered; hardening is tracked in [#794](https://github.com/wainwmr/spem-player/issues/794).
@@ -63,6 +63,14 @@ E2E tests cover (eleven specs in `packages/pwa/e2e/`):
   ([#775](https://github.com/wainwmr/spem-player/issues/775)). Positive cases inject
   each error class and verify capture; a `test.fail()` case verifies that a
   non-empty capture fails the test at teardown.
+- Third-party stall matrix (`third-party-stall.spec.ts`): regression suite for
+  [#799](https://github.com/wainwmr/spem-player/issues/799) (PR #860, 2026-07-16).
+  Generated per-host stall tests (`waitUntil: "commit"`, a true init()-ran probe via
+  the `choir` attribute), the donation-button pinning (own markup, measured WCAG
+  contrast), and self-checking completeness of its host list in both directions.
+  Known-failing hosts run as declared `fixme` (#839). See
+  `wiki/refactor-third-party-stall.spec.ts.md`; hardening tracked in
+  [#864](https://github.com/wainwmr/spem-player/issues/864).
 
 Every spec installs page-error capture through the shared fixture
 `packages/pwa/e2e/helpers/page-errors.ts` ([#775](https://github.com/wainwmr/spem-player/issues/775),
@@ -175,6 +183,14 @@ computed-CSS claims, and three of its own comments asserted the opposite of thes
   locator errors quote the selector too. A regex matching a substring of the fixture
   id (for example `/transparent/` against `#transparent-fixture`) proves nothing.
   Anchor on guard prose no Playwright error can produce.
+- **`waitForLoadState` waits for nothing already reached, and event delivery is
+  asynchronous.** After a default `goto` (waitUntil "load"), a later
+  `page.waitForLoadState("load")` resolves immediately from known lifecycle state,
+  and a `page.on("request")`/console event raised in the browser may not yet have
+  reached the Node client when an assertion reads the collected array. The real
+  bound is a flush round trip (`page.evaluate(() => undefined)`, the
+  page-errors.ts teardown pattern) before asserting on collected events
+  (established by the 2026-07-16 third-party-stall hunt).
 - **e2e is a nightly detector, not a merge gate.** `.github/workflows/pwa-e2e.yml`
   triggers only on `schedule` (02:00) and `workflow_dispatch`, and `ci` is
   `check && build && test:unit`. This is deliberate (`doc/CI.md`: "without adding
