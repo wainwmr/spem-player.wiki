@@ -146,6 +146,7 @@ Every file in the repository belongs to a group with a canonical refactor report
 - [feedback-modal.spec.ts](refactor-feedback-modal.spec.ts)
 - [setbar.test.ts](refactor-setbar.test.ts)
 - [smoke.spec.ts](refactor-smoke.spec.ts)
+- [third-party-stall.spec.ts](refactor-third-party-stall.spec.ts)
 - [worktree-ports.test.ts](refactor-worktree-ports.test.ts)
 
 ### Build Scripts and Grammar
