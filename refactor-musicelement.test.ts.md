@@ -1,8 +1,8 @@
 - **Generated:** 2026-05-19 07:22 UTC
-- **Updated:** 2026-06-23 05:43 UTC
-- **Commit:** c2ad87f
+- **Updated:** 2026-06-23 05:43 UTC; 2026-07-16 (post-merge #813, a1fa4ae: added compile-time exhaustiveness probe)
+- **Commit:** 92d6b37
 - **Scope:** packages/pwa/src/test/musicelement.test.ts
-- **Target file hash:** fd59732a95fe8194d316614ff9bcc58305bc4c3e498d0e65b1f14a4eebed2462
+- **Target file hash:** 0f2b1ebe5c3393fe2540877b419c47d5e351ba50f6f8d3b157fbe6adbf720efa
 - **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
@@ -18,7 +18,7 @@
 
 ## File-level summary
 
-`packages/pwa/src/test/musicelement.test.ts` (126 lines, 5 tests) tests the `MusicElement` base class. It verifies that `adoptedCallback` is callable and mutates no state; that `attributeChangedCallback` ignores unknown attributes and short-circuits on duplicate values; that `define()` catches duplicate custom-element registration and keeps the first class; and (added by #673/#646) that `fireEvent`'s typed `CustomEvent<MusicEventDetail>` contract holds, with a `@ts-expect-error` compile-time guard that `fireEvent` rejects non-`MusicEventType` names.
+`packages/pwa/src/test/musicelement.test.ts` (126 lines, 5 tests) tests the `MusicElement` base class. It verifies that `adoptedCallback` is callable and mutates no state; that `attributeChangedCallback` ignores unknown attributes and short-circuits on duplicate values; that `define()` catches duplicate custom-element registration and keeps the first class; and (added by #673/#646) that `fireEvent`'s typed `CustomEvent<MusicEventDetail>` contract holds, with a `@ts-expect-error` compile-time guard that `fireEvent` rejects non-`MusicEventType` names. PR #813 added a second `@ts-expect-error` probe (`_ProbeMap`/`_ProbeUnion`/`_ProbeExhaustive`) that pins the `AssertNever<Exclude<...>>` exhaustiveness mechanism used to keep `MusicEventType` and `HTMLElementEventMap` in lockstep in `common.ts`.
 
 ## Code character
 
@@ -81,6 +81,8 @@ None identified. 0 defects: nothing produces a wrong result on a path reachable 
 **Location:** `musicelement.test.ts:105-125`.
 
 The #646 compile-guard cluster has four precision gaps (type-design + silent-failure + pr-test): (a) `@ts-expect-error` is statement-scoped, so it pins "a type error on that line", not specifically the event-NAME contract — a future second argument would silently lose the name test (empirically verified: a valid name + bad 2nd arg still satisfies it); (b) the line dispatches a real runtime `CustomEvent("not-a-music-event")` with no assertion — use an unexecuted arrow to keep it type-only; (c) only 1 of 12 event names is exercised (mitigated by the common.ts coverage assertion, see cross-cutting note); (d) the contract is enforced by `check:types`, not by `vitest run` — a green test run does not validate it. The intended "widen `MusicEventType` back to `string` -> tsc TS2578" direction IS still load-bearing.
+
+PR #813 added a separate exhaustiveness probe (`_ProbeMap`/`_ProbeUnion`/`_ProbeExhaustive`, lines 9-17) that validates the `AssertNever<Exclude<...>>` guard in `common.ts`; it does not close the four #646 precision gaps above, but it does pin the mechanism that protects the real `MusicEventType`/`HTMLElementEventMap` lockstep.
 
 **Recommended fix:** keep the bad name the sole argument (comment that no 2nd arg may be added); make the call an unexecuted arrow; note the guard is enforced by `check:types`.
 

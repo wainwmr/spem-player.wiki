@@ -1,16 +1,16 @@
 # Refactor Report — common.ts
 
 - **Generated:** 2026-06-24 01:03 UTC
-- **Updated:** 2026-06-27 (post-merge #653, 60cda8b: items 5/9/11/13/14/19/21 resolved, items 30-32 added); 2026-07-13 (post-merge #772, 11257f0: `State.status` removed; see File-level summary)
-- **Commit:** 60cda8b
+- **Updated:** 2026-06-27 (post-merge #653, 60cda8b: items 5/9/11/13/14/19/21 resolved, items 30-32 added); 2026-07-13 (post-merge #772, 11257f0: `State.status` removed; see File-level summary); 2026-07-16 (post-merge #813, a1fa4ae: item 20 resolved; see Tech Debt item 20)
+- **Commit:** 92d6b37
 - **Scope:** packages/pwa/src/ts/common.ts
-- **Target file hash:** 5c5ece1c75f9d6ef6f2edcf6a294321684c44f5ec7927229fcb06a4f9c0ff2c2
+- **Target file hash:** f9d83a859ca4f3725ec49367436322f4e9fcfe336db5c1ddd259232109275c7b
 - **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
 ## Summary
 
 - Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 22
+- Tech Debt: 21
 - Investigations: 0
 - False Positives: 0
 - Known / Yeah-We-Know: 0
@@ -35,6 +35,8 @@ parse + optional clamp + `HDSQTIME` floor-snap), `toRecordingIndex()` (narrows t
 constant.
 
 **Post-merge note (2026-07-13, [#772](https://github.com/wainwmr/spem-player/issues/772), 11257f0):** the `State` type lost its `status` field. Playback status is no longer stored; it is derived at read time in `packages/pwa/index.ts` (`deriveFeedbackStatus()`). The `Status` union is retained as the derivation's return type.
+
+**Post-merge note (2026-07-13, [#813](https://github.com/wainwmr/spem-player/pull/813), a1fa4ae):** the module now exports the compile-time-only types `AssertNever` and `MusicEventMapIsExhaustive`, which enforce that every `MusicEventType` member has a matching key in the `HTMLElementEventMap` augmentation. See Tech Debt item 20 for the full resolution.
 
 The module has no internal state beyond a cached `loadedColors` object. It
 depends on `./config` for tempo arrays and on the DOM for CSS custom properties.
@@ -383,29 +385,28 @@ cached object with `Object.freeze` after construction.
 
 ### 20. No compile-time link between `MusicEventType` and the `HTMLElementEventMap` augmentation
 
-**Location:** Lines 18-30 (the `MusicEventType` union) and 54-67 (the
-`HTMLElementEventMap` augmentation).
+**Status:** RESOLVED by [#813](https://github.com/wainwmr/spem-player/pull/813) (a1fa4ae, 2026-07-13).
 
-The 12-member event-name union and the 12-key event-map augmentation are two
-hand-kept lists with no type-level cross-check. Adding a name to the union but
-not the map compiles on the `fireEvent` side (`MusicElement.ts:94`), and only
-fails at a consumer's `addEventListener`, where the listener silently falls back
-to `Event` and loses `.detail` typing — an impossible-state-representable gap
-(a "valid" event whose listener is untyped). The reverse drift (map key absent
-from the union) is also unguarded. The lists match exactly today, so this is a
-latent maintainability risk, not a current defect. The author's comment notes the
-DRY `Record<MusicEventType, ...>` form is blocked by `eslint no-empty-object-type`.
+**Location:** Lines 18-30 (the `MusicEventType` union) and 54-67 (the
+`HTMLElementEventMap` augmentation), plus the new guard at lines 70-93.
+
+The 12-member event-name union and the 12-key event-map augmentation were two
+hand-kept lists with no type-level cross-check. PR #813 added the exported
+`AssertNever<_T extends never>` helper and `MusicEventMapIsExhaustive` assertion
+(`AssertNever<Exclude<MusicEventType, keyof HTMLElementEventMap>>`), so adding a
+name to the union without a matching map key now fails `tsc` at the definition
+site. The reverse direction (a map key with no union member) remains unguarded
+because `HTMLElementEventMap` is the global DOM map; it is low-harm because
+`fireEvent`'s `MusicEventType` parameter rejects dispatching orphan names.
 
 Surfaced 2026-06-23 by the `musicelement.test.ts` bug-hunt (type-design reviewer,
 empirically verified: removing the `music-controls-changed` map entry produced
 `TS2339` at the test listener and at `index.ts:567`). Q7 — a compiler-enforced
-invariant that removes a specific way to use the event system wrongly; RR-only
-ride-along, consistent with this report's convention.
+invariant; promoted to board ticket [#716](https://github.com/wainwmr/spem-player/issues/716) and fixed in PR #813.
 
-**Recommended fix:** one module-scope compile assertion, e.g.
-`type _AssertEventMapCoverage = MusicEventType extends keyof HTMLElementEventMap ? true : never; const _c: _AssertEventMapCoverage = true;` — converts a silent
-drift into an immediate `tsc` failure at the definition site, with no eslint
-conflict.
+**Resolution:** `AssertNever` and `MusicEventMapIsExhaustive` are exported from
+`common.ts` and pinned by a `@ts-expect-error` probe in
+`musicelement.test.ts` (see `refactor-musicelement.test.ts.md`).
 
 ### 21. Missing module-load guard: choirHues.length vs choirs[0].length
 
