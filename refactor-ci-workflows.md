@@ -1,8 +1,8 @@
 # Refactor Report: CI/CD Workflows
 
 - **Generated:** 2026-06-08 13:09 UTC
-- **Updated:** 2026-06-30 (post-merge #727, c94ba81: added push-with-rebase helper and push-helper-test workflow to inventory)
-- **Commit:** c94ba81
+- **Updated:** 2026-07-16 (post-merge [#810](https://github.com/wainwmr/spem-player/issues/810), merge commit 1f7be55; added `version-check.yml`, updated `push-helper-test.yml` path filter)
+- **Commit:** 92d6b37
 - **Scope:** `.github/workflows/*.yml`, `.github/dependabot.yml`, `.github/scripts/*.mjs`
 
 ## Summary
@@ -44,7 +44,9 @@ The group comprises six workflow files, one Dependabot configuration, and one mo
 
 10. **`push-with-rebase.sh`** — Shared helper under `.github/scripts/` (landed in [#727](https://github.com/wainwmr/spem-player/issues/727), commit c94ba81). Bot-commit steps call it in place of a bare `git push` to main. On non-fast-forward rejection it fetches the current main tip, rebases the single bot commit onto `FETCH_HEAD` with `--autostash -X theirs`, and retries, bounded by `PUSH_RETRIES` (default 5). The rebase preserves concurrent changes to other files; `-X theirs` resolves conflicts on the rewritten file in favour of the replayed commit. Used by the score-SVG regeneration and monitor-series refresh jobs.
 
-11. **`push-helper-test.yml`** — Regression workflow for `push-with-rebase.sh` (landed in [#727](https://github.com/wainwmr/spem-player/issues/727), commit c94ba81). Runs `bash .github/scripts/push-with-rebase.test.sh` on pushes to `main` and on pull requests that touch `.github/scripts/**` or this workflow. Added because changes under `.github/scripts/` otherwise only triggered `test-noop`, leaving the helper unexercised.
+11. **`push-helper-test.yml`** — Regression workflow for `push-with-rebase.sh` and the version-check guard (landed in [#727](https://github.com/wainwmr/spem-player/issues/727), commit c94ba81; extended by [#810](https://github.com/wainwmr/spem-player/issues/810), merge commit 1f7be55). Runs `bash .github/scripts/push-with-rebase.test.sh` and `node --test .github/scripts/version-check.test.mjs` on pushes to `main` and on pull requests that touch `.github/scripts/**`, this workflow, `.github/workflows/version-check.yml`, or `packages/monitor/merge-monitor-series.mjs`. Added because changes under `.github/scripts/` otherwise only triggered `test-noop`, leaving the helper unexercised.
+
+12. **`version-check.yml`** — Advisory CI guard for the app version (landed in [#810](https://github.com/wainwmr/spem-player/issues/810), merge commit 1f7be55). Triggered on every pull request to `main` (`opened`, `synchronize`, `reopened`, `edited`; not path-filtered, deliberately, so the guard sees every PR). Job `version` checks out the PR head with `filter: blob:none` plus `sparse-checkout: .github` plus `fetch-depth: 0` (the pair is load-bearing: dropping the sparse checkout while keeping the filter re-introduces the 775.8 MiB audio download). It runs `node .github/scripts/version-check-cli.mjs`. The job is advisory until `version` is added to the "Main should be golden" ruleset (Item [#1307](https://github.com/wainwright1000/spem-tools/issues/1307)).
 
 Entry points: All workflows are event-driven (GitHub Actions triggers). The monitoring script is invoked only by its workflow. No local developer calls these files directly.
 
