@@ -1952,9 +1952,11 @@ The blocked-by relationship is read **and** write. `perseus.open_blockers` reads
 the OPEN slice the gate consumes (#633); `op.py block <dep> --by <blocker>` and
 `unblock` (perseus `add_blocked_by` / `remove_blocked_by`, #1217) set and clear it
 over REST, so the sequencing the gate enforces can be established by tooling
-rather than a hand-rolled `gh api` call. The write keys on the blocker's numeric
-database id (resolved from its issue number); the read helpers are live GraphQL
-queries (uncached), so a write needs no cache invalidation.
+rather than a hand-rolled `gh api` call. The executable hold path lives in
+`scripts/publish_hold_actions.py` (the `hold` subcommand), driven by
+`method-publish.md` and the autonomous sweep. The write keys on the blocker's
+numeric database id (resolved from its issue number); the read helpers are live
+GraphQL queries (uncached), so a write needs no cache invalidation.
 
 #### Evolution
 

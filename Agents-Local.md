@@ -195,6 +195,13 @@ agent, so there is no per-agent subdirectory).
   multi-file set is atomic. Short-hold lock discipline by construction (Item
   #401), not by memory. See `scripts/apply_shared.py`.
 
+### `scripts/publish_hold_actions.py`
+
+Hold-action verbs for the publish-entry likelihood gate (`Item #1354`):
+`hold`, `unblock-scan`, and `recompute`. Driven by `method-publish.md` step 2a
+and the autonomous park-sweep (`method-sweep-parked.md`). Default is dry-run;
+use `--execute` to mutate.
+
 - **`op.py sub-issue-link <parent> <child...> [--repo OWNER/NAME]`**: link one or
   more **existing** issues as native GitHub sub-issues of a parent epic, in batch
   and idempotently. Exposes `ticket_helper.link_sub_issue` (the db-id lookup plus
