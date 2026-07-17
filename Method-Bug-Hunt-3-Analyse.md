@@ -232,6 +232,27 @@ low-risk target a light scan. A lens that surfaces nothing records **"none"** â€
 do not manufacture a finding to fill a lens. The evidence rule below is what
 keeps this a thinking prompt, not a rote checklist.
 
+**Insured-hunt narrowing (Item #1382-D).** On an insured per-file hunt (`has-vera`
+AND a `per-file` target, so step 9's reviewers run), do not re-run in this parent
+sweep the lenses the reviewer set already covers at **every** per-file tier:
+
+- **Skip** the **Performance** lens and the **comment-accuracy** and **type-design**
+  parts of **Maintainability**. `spem-performance`, `spem-comment-analyzer`, and
+  `spem-type-design-analyzer` all run at both the low/medium six-reviewer set and
+  the high eight-reviewer set (step 9).
+- **Still run** the **Simplify** lens, the **test-pinning** and **naming** parts of
+  Maintainability, the **Reuse** lens, the **design lens**, and
+  **duplicate-merging**. Their reviewers (`spem-code-simplifier`,
+  `spem-pr-test-analyzer`) run only at high risk or on a test-file target, so at
+  low/medium nothing else covers them and the parent is the only pass.
+
+The **full universal sweep stays** for a group target and any `has-vera=false`
+run, where step 9 does not run and step 8 is the only lens pass. This narrowing
+rests on the 2026-07-17 retro per-lens breakdown (the step-9 reviewers out-found
+the recorded parent sweeps across the retro targets), not on the Item #1382-A
+reviewer-tier trial: A's refind table does not measure lens coverage, so **A does
+not gate D**.
+
 **Evidence at hunt time.** Record every improvement finding ticket-ready using
 the **Finding record format** above, with `Kind: improvement` and the lens name
 in `Lens`: name the **#484 qualifier** it satisfies (Q5 Performance / Q6 Simplify
