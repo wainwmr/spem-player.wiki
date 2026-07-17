@@ -157,6 +157,7 @@ Every file in the repository belongs to a group with a canonical refactor report
 - [buildScores.mjs](refactor-buildScores.mjs)
 - [buildScores.integration.test.ts](refactor-buildScores.integration.test.ts)
 - [buildScores.security.test.ts](refactor-buildScores.security.test.ts)
+- [buildScores.test.ts](refactor-buildScores.test.ts)
 - [ci group: workflows + netlify.toml](refactor-ci)
 - [ly-grammar.ohm](refactor-ly-grammar.ohm)
 - [monitor-resources.mjs](refactor-monitor-resources.mjs)
