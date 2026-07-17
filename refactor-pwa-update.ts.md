@@ -291,6 +291,23 @@ clears the harm-floor (no data loss, security exposure, or crash on a common
 path). A known defect we ship. If the cost ever rises, await `updateSW` before
 removing the toast, or keep it until `beforeunload`.
 
+**Re-ruled at the #861 gate (Andrew, 2026-07-17):** stays a YeahWeKnow. The
+[#861](https://github.com/wainwmr/spem-player/issues/861) work added logging on
+the failure path (the former TD5), and the surfaced option of a ticket for a
+visible failure message or toast re-show was declined; the silent-no-retry
+trade stands as shipped.
+
+### Escape with a native dropdown open while a toast is up
+
+**Location:** the toast Escape handler (interaction with native `<select>`
+dropdown dismissal).
+
+Escape pressed while a native choir/part dropdown is open AND the update toast
+is showing cannot be exercised by automation (no engine synthesises the native
+dropdown-open state), and was judged low-risk at the #861 Vera gate. Accepted
+without a manual probe (Andrew, 2026-07-17, #861 sign-off rider): the worst
+plausible outcome is the dropdown and the toast both closing on one press.
+
 ## Resolved
 
 ### Previously tracked
