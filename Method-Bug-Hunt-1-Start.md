@@ -74,6 +74,20 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-1-start --from-step
 
 ### 4. Determine treatment
 
+**Run the mechanical preflight first** (Item #1382-B):
+
+```console
+python scripts/bughunt_preflight.py <target>
+```
+
+It returns one JSON carrying `treatment`, `report` + `freshness`, markers,
+churn, size, open board/Workbench refs, test files, a `risk` estimate, and an
+`estimated_cost` block (spawn/parent token split, provisional). Keep the JSON
+for this hunt: it supplies this step's treatment, step 7's report and freshness,
+and the survey step-1 mechanicals, so read those from it rather than re-deriving
+them by hand. Use its `treatment` field here; the fallback detail below applies
+only when preflight is unavailable or reports the target not in the list.
+
 Read `tests-local/bughunt-list.json`. The entry for the current target
 has a `treatment` field. Use that as the primary source.
 
@@ -117,7 +131,9 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-1-start --from-step
 Resolve the report by its `Scope:` field, not by reconstructing the filename:
 filenames lag path moves, so after a restructure a live report can carry an
 old-path stem while its Scope still names the target (Item #507). Run the
-canonical resolver, which scans Scope and so tolerates a stranded name:
+canonical resolver (the preflight JSON from step 4 already carries this as
+`report.path` and `report.freshness`; use those and skip the call unless you
+need to re-resolve):
 
 ```console
 python scripts/bughunt_check.py --find-report "<target>"

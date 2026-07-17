@@ -21,6 +21,13 @@ checkpoint — fix and re-run it.
 
 ### 1. Query in parallel
 
+The bug-hunt preflight (start step 4, `python scripts/bughunt_preflight.py
+<target>`) already gathered the mechanical half of this step: open
+board/Workbench refs (a, c), test files (b), churn and last modifier (d), size
+and encoding (e), and the `risk` inputs. Read them from that JSON; run the
+sub-steps below only for what it does not carry (the cross-file pattern grep at
+f, and coverage, which needs a run and lands in step 3).
+
 a. GitHub Project board — open tickets related to target
 
 ```console

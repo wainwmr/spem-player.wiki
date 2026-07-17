@@ -340,6 +340,24 @@ by a fine-grained file lock on a sibling `.filelock`.
 - **Quality note**: Clean. Pure operations are separate from locked I/O; tests
   cover the concurrency contract.
 
+### `scripts/bughunt_preflight.py`
+
+Mechanical bug-hunt preflight with a cost estimate (Item #1382-B), the
+`scrutinise_cluster.py` sibling. One JSON gathering the mechanical halves of
+`method-bug-hunt-1-start.md` steps 4-7 and `method-bug-hunt-2-survey.md` step 1:
+treatment (from the list), report + freshness, markers with line numbers, git
+churn, size/encoding, open board tickets and Workbench items mentioning the
+target (perseus, fail-soft), test files importing the target, the risk cascade
+(markers + churn; coverage is a separate run), and an `estimated_cost` block
+splitting `spawn_tokens` from `parent_tokens` (so in-session chaining compares
+parent runway) at the frontier review tier, coefficients provisional. Read-only;
+called directly like `scrutinise_cluster.py`, no `op.py` wrapper.
+
+- **When to run**: `bug-hunt` start step 4 (automatic); standalone to size a
+  target before dispatching a hunt.
+- **Exit codes**: `0` JSON printed; `2` target file not found.
+- **Tests**: `scripts/test/test_bughunt_preflight.py`.
+
 ### `scripts/rerank_bughunt.py`
 
 Deterministic bug-hunt priority re-rank. Scores every available target on
