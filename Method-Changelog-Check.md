@@ -20,7 +20,8 @@ blocks startup. Full design and rationale: `tests-local/spec-changelog-check-v2.
 python ~/.local/bin/changelog_check_helper.py check --json
 ```
 
-Emits, per source (Claude / Kimi / VS Code), `{"error": ..., "new": [{version,
+Emits, per source (the `SOURCES` registry in `changelog_check_helper.py`:
+claude, kimi, kimi-code, vscode, kimi-ext, kimi-news), `{"error": ..., "new": [{version,
 date, body}, ...]}` against the single shared marker set. **No `--bump`**: the
 marker advances only on engagement (step 5). A source with a non-null `error` is
 noted and skipped (per-source fail-soft); a source with empty `new` has nothing to
