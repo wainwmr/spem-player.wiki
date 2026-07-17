@@ -86,10 +86,14 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-6-report --step "1 
    insurance). It states whether the step-9 toolkit reviewers ran, and how, so a
    zero-defect result can be trusted from the report alone rather than by reading
    the hunter's session. `spawned` means launched as subagents in their own fresh
-   context (Claude family). `hand-applied` means their definitions were read and
-   their prompts applied as lenses by the hunting agent itself (Kimi family, which
-   cannot spawn them; a weaker, self-anchored review, so say so plainly). Anything
-   not run is `SKIPPED` with its reason, exactly as the group track records.
+   context — any family: Claude by registry name, Kimi by registry name where
+   the session carries the agent-spec registration, or by pointer-prompt via a
+   builtin subagent (still a fresh-context spawn; the mechanism is
+   `tests-local/reviewers/README.md`). `hand-applied` means the hunting agent
+   read the definitions and applied their prompts as lenses in its own window —
+   a weaker, self-anchored review, so say so plainly; since the 2026-07-16
+   registration fix no family is forced into it. Anything not run is `SKIPPED`
+   with its reason, exactly as the group track records.
    Examples:
 
    ```text

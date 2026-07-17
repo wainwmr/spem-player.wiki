@@ -461,10 +461,14 @@ keep it. So `spem-code-reviewer` is
 - **Claude family:** spawn each selected reviewer as a subagent by its registry
   name; the worktree's `.claude/agents` junction registers them.
 
-- **Kimi family:** spawn each selected reviewer as a generic built-in subagent
-  (`coder`) with a pointer prompt: read the persona from
-  `tests-local/reviewers/vendored/<file>.md`, read the target, and return
-  findings in the persona's format. Run them in parallel where the method's
+- **Kimi family:** spawn by registry name too, where the session carries the
+  agent-spec registration (headless workers launched via `--agent-file`;
+  worktree copies seeded by `seed_kimi_agents.py`). Where it does not (panels),
+  spawn a generic built-in subagent (`coder`) with a pointer prompt: read the
+  persona from `tests-local/reviewers/vendored/<file>.md`, read the target, and
+  return findings in the persona's format. Both routes are fresh-context spawns
+  — record `spawned`, not `hand-applied`; the mechanism is
+  `tests-local/reviewers/README.md`. Run them in parallel where the method's
   fan-out guard allows.
 
 **Namespaced reviewer scratch.** Each spawned reviewer that writes any
@@ -493,7 +497,7 @@ checkpoint (a capability- or risk-no-op), but **mark the skip** in the findings
 file so the hunt is not mistaken for full. Add exactly one of these single lines:
 
 ```text
-Toolkit reviewers SKIPPED (has-vera=false) — universal lenses complete; re-run on a Claude agent with per-file high-risk to add spem-code-reviewer / spem-code-simplifier / spem-comment-analyzer / spem-type-design-analyzer / spem-pr-test-analyzer / spem-silent-failure-hunter / spem-performance.
+Toolkit reviewers SKIPPED (has-vera=false) — universal lenses complete; re-run on a has-vera agent with per-file high-risk to add spem-code-reviewer / spem-code-simplifier / spem-comment-analyzer / spem-type-design-analyzer / spem-pr-test-analyzer / spem-silent-failure-hunter / spem-performance.
 ```
 
 ```text
