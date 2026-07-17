@@ -390,7 +390,7 @@ reading it back.
 
 - **When to run**: During bug-hunt tidy, or manually to correct one entry.
 - **Flags**: `--refactor`, `--investigation`, `--bugs`,
-  `--ticketable-tech-debt`, `--hunt-date`, `--report-type`.
+  `--ticketable-tech-debt`, `--hunt-date`, `--report-type`, `--reviewers`.
 
 ### Report
 
