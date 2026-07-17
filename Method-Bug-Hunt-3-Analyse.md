@@ -300,9 +300,9 @@ The four lenses:
   `vite-bundle-visualizer`); layout thrashing (interleaved DOM read/write in
   `MusicScore` / `MusicCanvas` / `MusicControls`); redundant recomputation (e.g.
   repeated `getBars()` parsing, recomputed SVG transforms per frame);
-  service-worker cache-strategy mismatches. **No toolkit reviewer covers
-  performance** — write a targeted probe (step 7 conventions) to size the win
-  when it is in doubt. Evidence: the specific waste and why the saving is
+  service-worker cache-strategy mismatches. `spem-performance` (step 9) covers
+  this lens at every per-file tier (2026-07-17); the targeted probe (step 7
+  conventions) remains the sizing tool when a win is in doubt. Evidence: the specific waste and why the saving is
   perceptible (responsiveness, build/CI time, bundle size).
 
 - **Simplify (Q6 — count the reduction).** Fowler's code-smell catalogue is the
