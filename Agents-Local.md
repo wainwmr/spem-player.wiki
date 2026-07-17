@@ -1631,7 +1631,7 @@ The jobs table is the dispatch channel for any agent, not only the coordinator. 
   executor's context from Matt's snapshot (`agent_context_poll.py --report`)
   or the driver's live reading, noting the sample's age; never dispatch
   against a stale checkpoint figure. Prefer several bounded jobs (one
-  coherent move each, restarts between) over one large dispatch: an executor
+  coherent move each, restarts as required) over one large dispatch: an executor
   that auto-compacts mid-job pays a full re-boot and loses its working
   state, costing more than the split would have. Dispatching multi-move work
   to an executor near its compaction trigger is the named anti-pattern

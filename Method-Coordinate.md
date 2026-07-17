@@ -92,9 +92,13 @@ Andrew cannot see KIMI's or ZIMI's context window, so you are the **sole** monit
     off the wire; do not make it derive the design twice).
   - **Yes** (code written, tests going green): the expensive part is **done**, and
     what remains is short procedural thinking that costs almost nothing. Let it run
-    to its compaction point. Do **not** stop it at 70% because the number frightens
-    you. Check the output hard afterwards: post-compact work is often excellent and
-    always reads as perfect, so it needs proving either way.
+    **through** its compaction point, not merely up to it: a producing worker that
+    compacts almost always finishes and hands back, and the stop-load-recover loop
+    below is the net for the case it does not. Do **not** stop it at 90% because the
+    number frightens you. The same holds for a job you sized **tight but doable**:
+    let it run, it often finishes just in time (Andrew, 2026-07-16). Check the output
+    hard afterwards: post-compact work is often excellent and always reads as
+    perfect, so it needs proving either way.
 
   Worked case, Item #1305: ZIMI stopped at 68% with the design unsettled and no
   code written was correct. ZIMI stopped at 72% with both files written and five
@@ -143,7 +147,7 @@ on the item, and add it above if it is new. The `job_stats` row (cost as `ctx_af
 `ctx_before`) is the evidence, and a mis-sized job is visible in it as a large burn with
 no deliverable.
 
-- **Long jobs via stop-load-recover (the unlimited-runs loop; Andrew, 2026-07-08).** A long-lasting job no longer needs to fit one Kimi window. Give the worker the long task, let it run to the compact, then on each compact: (1) read its log first (`recover_extract --tail`) and stop only a turn that is actually degraded; a post-compact turn that is finishing cleanly (tests running, close-out checks) is left to end, because a stop must be essential, never precautionary (Andrew, 2026-07-16: a stop fired on read-only close-out probes hit a job that was already finished). Then `op.py job stop <AGENT>` aborts the degraded post-compact turn (the #1237 mid-turn stop: the session survives, and a stop only ever hits a turn in flight); (2) record ONE recovery job telling it to read `AGENTS-LOCAL.md` in full, then look back at the original job, retrace its steps against its own artifacts, verify its previous work, and carry on; (3) confirm via its logs (`recover_extract --thinking`) that doctrine reloaded and the work resumed, then let it run, trusting the log rather than the queue: compaction loss is RANDOM and can include the job machinery itself (the wake prompt carries the literal `job check` command for exactly this reason). Repeat for as many compacts as the job takes; the per-compact cost is a stop, a job record, and a log check. Prefer this loop over the hard restart when the same-session trail is worth keeping; the hard restart remains the tool for a wedged worker, a dead adapter, or post-compact mischief in the logs.
+- **Long jobs via stop-load-recover (the unlimited-runs loop; Andrew, 2026-07-08).** A long-lasting job no longer needs to fit one Kimi window. Give the worker the long task, let it run to the compact, then on each compact: (1) read its log first (`recover_extract --tail`) and stop only a turn that is actually degraded; a post-compact turn that is finishing cleanly (tests running, close-out checks) is left to end, because a stop must be essential, never precautionary (Andrew, 2026-07-16: a stop fired on read-only close-out probes hit a job that was already finished). Then `op.py job stop <AGENT>` aborts the degraded post-compact turn (the #1237 mid-turn stop: the session survives, and a stop only ever hits a turn in flight); (2) record ONE recovery job telling it to read `AGENTS-LOCAL.md` in full, then look back at the original job, retrace its steps against its own artifacts, verify its previous work, and carry on -- a reconstructed handback must **re-run its test suites in the recovery session**, never quote results from the pre-compaction transcript (ZIMI's #58 reconstruction claimed green while six tests were red, caught by TELE's re-verification, 2026-07-17); (3) confirm via its logs (`recover_extract --thinking`) that doctrine reloaded and the work resumed, then let it run, trusting the log rather than the queue: compaction loss is RANDOM and can include the job machinery itself (the wake prompt carries the literal `job check` command for exactly this reason). Repeat for as many compacts as the job takes; the per-compact cost is a stop, a job record, and a log check. Prefer this loop over the hard restart when the same-session trail is worth keeping; the hard restart remains the tool for a wedged worker, a dead adapter, or post-compact mischief in the logs. **If the recovery job's doorbell does not wake the worker** (a silent overnight worker whose ACP adapter has died -- wire silent, doorbell rings ignored, 2026-07-17), the recovery job cannot reach it: hard-restart FIRST, then the fresh boot drains the inbox and works the recovery job at step 17.
 
 ## Jobs table
 
