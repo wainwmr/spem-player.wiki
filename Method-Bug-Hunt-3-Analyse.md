@@ -463,10 +463,11 @@ keep it. So `spem-code-reviewer` is
 
 **Namespaced reviewer scratch.** Each spawned reviewer that writes any
 scratch, probe, or working file must use its own directory under
-`temp/reviewer-<name>/` (where `<name>` is the registry name, e.g.
-`spem-code-reviewer`). Do not write to `probes/`, `temp/`, or any other shared
+`temp/bughunt-runs/<target>-<date>/reviewers/<name>/` (where `<name>` is the
+registry name, e.g. `spem-code-reviewer`, and `<target>-<date>` is the hunt's
+run directory). Do not write to `probes/`, `temp/`, or any other shared
 location without the per-reviewer namespace. This keeps parallel reviewers from
-overwriting each other's files.
+overwriting each other's files and scopes the tidy delete to the run.
 
 **Record what actually ran, and skip loudly.** Name each reviewer applied, and
 how, in the report's `Reviewers:` header field (the insurance record; format and

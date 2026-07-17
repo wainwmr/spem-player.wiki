@@ -36,6 +36,8 @@ Canonical destinations for files this bug hunt created:
 - Refactor reports → `wiki/` (already committed) → no local copy remains
 - Probe scripts → deleted in step 1
 - Scratch notes, coverage dumps → delete from `temp/`
+- Reviewer scratch → `temp/bughunt-runs/<target>-<date>/reviewers/` (deleted as
+  one unit with the run's archive at step 9)
 
 Do not delete method files, `wiki/` files, `scripts/`, `HANDOVER-*.md` files, the
 findings file (`temp/findings-<AGENT>.md` — the count consumers in steps 5 and 8
@@ -258,12 +260,17 @@ Use this structure:
   during the hunt. Bugs, tooling bugs, and code refactors are never
   actioned during bug hunt; they are documented for future work.
 
+- **Incidents** — any destructive-op incident from the run (for example, a
+  reviewer scratch dir deleted wholesale instead of scoped to the run), with
+  the harm and the fix applied.
+
 Example:
 
 ```text
 Refactor items: 8 (2 new and documented in the refactor report,
 5 pre-existing confirmed unchanged, 1 refined with probe evidence)
 Bugs: 0
+Incidents: none
 ```
 
 ```console
