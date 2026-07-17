@@ -539,6 +539,21 @@ spawning a Kimi-family worker so the worker can spawn named reviewers.
   source files.
 - **Quality note**: Clean. Uses ``utf-8`` encoding on every file operation; tested.
 
+### `scripts/seed_kimi_agents.py`
+
+Distribute the canonical Kimi reviewer set (`tests-local/reviewers/kimi/`,
+written by `generate_kimi_reviewers.py`) into each worktree's `.kimi/agents/`
+(Item #1366). Copies overwrite, so a drifted or stale worktree copy
+self-heals from canonical.
+
+- **When to run**: `clone-kimi` step 6 seeds a new worktree by name;
+  `spem-launch.ps1` runs `--all` on every launch. Run `--census` for a
+  read-only coverage report (exit 1 on incomplete), or seed by hand to repair
+  drift.
+- **Exit codes**: `0` seeded / census complete; `1` census incomplete;
+  `2` bad arguments or a missing canonical/worktree directory.
+- **Tests**: `scripts/test/test_seed_kimi_agents.py` (12 cases).
+
 ### `scripts/validate_refactor_report.py`
 
 Validate a refactor report against the section template.

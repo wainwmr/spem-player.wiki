@@ -360,7 +360,10 @@ python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "10 Session
   fields `effortLevel` and/or `fastMode`, or any equivalent the agent is aware
   of) and report what you find. The UI indicator is often hidden behind a flap
   and easy to leave in an unintended state, so showing it every boot is valuable.
-  False: skip silently.
+  When the gather JSON's `context.effort` is non-null (2.1.212+ transcripts
+  record the effort each message actually ran at), report it beside the
+  configured value; config is intent, the transcript is fact, so flag a
+  mismatch rather than assuming either. False: skip silently.
 
 - **Self-check before handing back:** the boot report has two required sections —
   the environment summary (the gather, step 5) and the session-history block
