@@ -81,7 +81,13 @@ from it.
    - `"<name>.workDirOverride": "C:\\Users\\Andrew\\Spem\\spem-<name>"`
    - `"<name>.executablePath": "C:\\Users\\Andrew\\.local\\bin\\kimi.exe"`
 
-6. **Reload Window** on the host window — a reload re-activates the extension and
+6. **Seed the worktree's Kimi subagent set** (idempotent; Item #1366):
+   `python scripts/seed_kimi_agents.py spem-<name>`, run from any Spem
+   worktree. Copies the canonical reviewer/verifier yamls
+   (`tests-local/reviewers/kimi/`) into `spem-<name>/.kimi/agents/`, so the
+   panel is born with the full set; the launcher re-syncs it on every launch.
+
+7. **Reload Window** on the host window — a reload re-activates the extension and
    re-runs its CLI check; clicking the activity-bar icon only toggles the panel, it
    does not re-launch. Confirm the clone activates (a second Kimi-style icon in the
    activity bar; the panel boots in spem-`<name>`, not the host folder). If launch
@@ -89,7 +95,7 @@ from it.
    `executablePath` override is missing (step 5). For other failures, read
    `~/AppData/Roaming/Code/logs/*/window*/exthost/exthost.log`.
 
-7. Remove the previous `<name>.<name>-code-<old>` folder (optional cleanup).
+8. Remove the previous `<name>.<name>-code-<old>` folder (optional cleanup).
 
 ## One-time setup (per new identity; not part of a re-clone)
 

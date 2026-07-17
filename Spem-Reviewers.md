@@ -35,7 +35,12 @@ only** (probe-verified 2026-07-04, three sessions: `/clear` starts a new
 conversation in the same process and does NOT rescan): a process older than
 the junction, or than a newly added definition, cannot spawn it. Restart VS
 Code (or the extension host), not just the session, first.
-Kimi-format emission is live (Item #1258): `generate_kimi_reviewers.py` writes `.kimi/agents/` and the ACP adapter loads it with `--agent-file` for headless workers.
+Kimi-format emission is live (Item #1258): `generate_kimi_reviewers.py` writes
+the canonical set at `tests-local/reviewers/kimi/`; each worktree's
+`.kimi/agents/` is a derived copy distributed by `scripts/seed_kimi_agents.py`
+(seeded by `clone-kimi` step 6, re-synced on every `spem-launch.ps1` run;
+Item #1366), and the ACP adapter loads the worktree copy with `--agent-file`
+for headless workers.
 
 ### Upstream fingerprints (sha256, first 16 hex; vendored 2026-07-04)
 

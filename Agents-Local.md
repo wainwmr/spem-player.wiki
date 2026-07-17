@@ -152,6 +152,18 @@ against `scripts/board_baseline.json`.
 
 - **Flags**: `--update-baseline` to accept detected changes.
 
+### `scripts/set_categories.py`
+
+Set the `Category` field on every board ticket according to the `a:*`
+classification rules. Classifies `Done`, `Review`, `parked`, assigned-to-me,
+and Todo specified/unspecified states; idempotent over repeated runs.
+
+- **When to run**: When the Category column needs backfilling or refreshing
+  after board changes. Default mutates; pass `--dry-run` to preview.
+
+- **Exit codes**: `0` — all items classified; `1` — an item mapped to an unknown
+  category option.
+
 ### `scripts/absolutes_scan.py`
 
 Detects candidate absolute language in agent-instruction markdown.
