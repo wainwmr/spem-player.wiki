@@ -152,7 +152,8 @@ c. Write `tests-local/bughunt-stats.json` using the dedicated script. Do not
    python scripts/update_bughunt_stats.py <target> \
        --investigation <N> --bugs <N> \
        --ticketable-tech-debt <N> --hunt-date <YYYY-MM-DD> \
-       [--reviewers {spawned,hand-applied,skipped,unrecorded}]
+       [--reviewers {spawned,hand-applied,skipped,unrecorded}] \
+       [--reviewer-yield <registry-name>=<N> ...]
    ```
 
    Pass the total bug count (bugs + tooling bugs) to `--bugs`. Pass the count of
@@ -161,6 +162,15 @@ c. Write `tests-local/bughunt-stats.json` using the dedicated script. Do not
    If `--reviewers` is omitted, the script reads the coverage from the report's
    `- **Reviewers:**` header. Group reports and hunts predating the field are
    recorded as `unrecorded`.
+
+   For each reviewer the hunt spawned in step 9, pass one
+   `--reviewer-yield <registry-name>=<N>`, where N counts the candidates the
+   findings file attributes to that reviewer before cold-gate verdicts (0 is
+   valid and worth recording: the reviewer ran and yielded nothing). This is
+   the accumulating evidence tier revisions run on (Andrew, 2026-07-17:
+   heuristic selection stays; revised occasionally from this data). For a hunt
+   with no spawned reviewers omit the flags; the entry then has no
+   `reviewer_yield` key, which reads as unrecorded, not zero.
 
    `refactor_items` records the Summary "Tech Debt:" TOTAL (rr-only plus
    ticketed; the one convention, Item #1192), and the script derives it from

@@ -393,9 +393,12 @@ Read the treatment and risk level from the HANDOVER Target/Survey block (set in
 Select the reviewer set by treatment and risk, mirroring the coverage/probe gating:
 
 - **per-file AND risk = high** — run all eight reviewers.
-- **per-file AND risk = low/medium** — run `spem-code-reviewer`,
-  `spem-type-design-analyzer`, `spem-silent-failure-hunter` and
-  `spem-domain` only.
+- **per-file AND risk = low/medium** — run six: `spem-code-reviewer`,
+  `spem-type-design-analyzer`, `spem-silent-failure-hunter`, `spem-domain`,
+  `spem-performance` and `spem-comment-analyzer`. The last two were added by
+  the retro-detection revision (Andrew, 2026-07-17): over 18 blind runs they
+  were the two highest-yield lenses in the set, and `spem-comment-analyzer`
+  had barely run before. `spem-code-simplifier` stays high-tier only.
 - **`spem-domain` runs at every per-file tier** (Andrew, 2026-07-17,
   closing the "hunt step 9 unchanged for now" deferral on Item #245): it is
   built from this project's own mined defect classes, and its admission
@@ -410,11 +413,14 @@ Select the reviewer set by treatment and risk, mirroring the coverage/probe gati
   low/medium, exactly where the cascade would otherwise gate the reviewer out
   (hand-adding it surfaced the load-bearing findings, 2026-06-23). A test file
   matches `*.test.ts`, `*.spec.ts`, `*.test.mjs`, or a path under a test directory
-  (`packages/*/test/`, `packages/pwa/e2e/`). At high risk the full six already
-  include it, so this only changes the low/medium case (the default three, plus
+  (`packages/*/test/`, `packages/pwa/e2e/`). At high risk the full eight already
+  include it, so this only changes the low/medium case (the six above, plus
   spem-pr-test-analyzer).
 
-- **group-*/shallow target** — run no reviewers. This skip is the group track per the insurance rule (`method-bug-hunt.md` and `ARCH.md` § Defect-detection insurance): `group-*` targets are recorded as universal-lens-only, so a zero-finding result is not an insured clean. Mark it with the `Toolkit reviewers SKIPPED (group/shallow target)` line below.
+- **group-*/shallow target** — run no reviewers, unless the target's entry in
+  `tests-local/bughunt-list.json` carries `"reviewers_opt_in": true` (a
+  code-like group; only `ci` today; Andrew, 2026-07-17) — an opted-in group
+  selects as per-file low/medium. Without the opt-in, this skip is the group track per the insurance rule (`method-bug-hunt.md` and `ARCH.md` § Defect-detection insurance): `group-*` targets are recorded as universal-lens-only, so a zero-finding result is not an insured clean. Mark it with the `Toolkit reviewers SKIPPED (group/shallow target)` line below.
 
 Then gate on the capability:
 
@@ -435,8 +441,8 @@ python ~/.local/bin/capability.py <AGENT> has-vera
   Maintainability.
 
 - `spem-performance` -> Performance (Q5: named waste, perceptible saving; our
-  own adopted definition, Item #1060 step 4, 2026-07-04). High-risk set only;
-  at low/medium the Performance lens stays the step-8 probe.
+  own adopted definition, Item #1060 step 4, 2026-07-04). Every per-file tier
+  (retro-detection revision, Andrew, 2026-07-17); the step-8 probe still runs.
 - `spem-domain` -> defect screen (the project's own domain invariants and
   mined defect classes; ours, Item #245 Phase 2b, admitted 2026-07-04).
   Every per-file tier.

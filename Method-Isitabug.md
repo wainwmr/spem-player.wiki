@@ -201,8 +201,8 @@ yours, and Step 7 now makes you show your working for it.
      always. `.kimi/agents/` is storage for `--agent-file` consumers, not a
      discovery path.
    - **Pointer-prompt (always available, no registration, works on panels):**
-     spawn a builtin subagent (`coder` / `explore`, or Claude's general agent)
-     with this FIXED template, verbatim: *"Read
+     spawn the read-only builtin (`explore`; Claude `Explore`, cheap `haiku`
+     tier) with this FIXED template, verbatim: *"Read
      `tests-local/reviewers/vendored/defect-verifier.md` and follow it exactly.
      Judge only the finding below. Return only the JSON verdict."* then the raw
      pointers. Use the template as-is; do not add your own framing.
@@ -302,8 +302,9 @@ wrong and DV2 should come back.
      `smell-weigher` directly (Claude Agent tool `subagent_type:`; Kimi `subagent_type=`
      when the registration is loaded: `--agent-file`, headless workers only;
      a panel cannot receive it and always uses pointer-prompt, as above).
-   - **Pointer-prompt (always available, no registration, works on panels):** spawn a
-     builtin subagent with this FIXED template, verbatim: *"Read
+   - **Pointer-prompt (always available, no registration, works on panels):** spawn the
+     read-only builtin (`explore`; Claude `Explore`, cheap `haiku` tier) with this
+     FIXED template, verbatim: *"Read
      `tests-local/reviewers/vendored/<defect-verifier|smell-weigher>.md` and follow it
      exactly. Judge only the finding below. Return only the JSON verdict."* then the raw
      pointers. Use the template as-is; do not add your own framing.
