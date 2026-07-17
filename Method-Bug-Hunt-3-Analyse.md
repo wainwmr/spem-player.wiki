@@ -384,17 +384,24 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-3-analyse --from-st
 ### 9. Toolkit-enriched reviewers (risk-gated, capability-gated on `has-vera`)
 
 The in-housed reviewers (`tests-local/reviewers/vendored/`, Item #1060: the
-six vendored toolkit definitions plus our adopted `spem-performance`) sharpen
-the defect screen and all four lenses, but they are
+six vendored toolkit definitions plus our adopted `spem-performance` and
+`spem-domain`) sharpen the defect screen and all four lenses, but they are
 **additive, never load-bearing**: a hunt without them is lighter, not invalid.
 
 Read the treatment and risk level from the HANDOVER Target/Survey block (set in
 `method-bug-hunt-1-start.md` step 5 and `method-bug-hunt-2-survey.md` step 4).
 Select the reviewer set by treatment and risk, mirroring the coverage/probe gating:
 
-- **per-file AND risk = high** — run all seven reviewers.
+- **per-file AND risk = high** — run all eight reviewers.
 - **per-file AND risk = low/medium** — run `spem-code-reviewer`,
-  `spem-type-design-analyzer` and `spem-silent-failure-hunter` only.
+  `spem-type-design-analyzer`, `spem-silent-failure-hunter` and
+  `spem-domain` only.
+- **`spem-domain` runs at every per-file tier** (Andrew, 2026-07-17,
+  closing the "hunt step 9 unchanged for now" deferral on Item #245): it is
+  built from this project's own mined defect classes, and its admission
+  evidence (three real defects found at ~zero false-positive cost) is the
+  strongest of any reviewer we own. Detection stays additive; the cold
+  gates still judge every candidate.
 
 - **Test-file target — always add `spem-pr-test-analyzer`**, on top
   of whatever the risk rule above selects, regardless of risk. For a test file it
@@ -430,6 +437,9 @@ python ~/.local/bin/capability.py <AGENT> has-vera
 - `spem-performance` -> Performance (Q5: named waste, perceptible saving; our
   own adopted definition, Item #1060 step 4, 2026-07-04). High-risk set only;
   at low/medium the Performance lens stays the step-8 probe.
+- `spem-domain` -> defect screen (the project's own domain invariants and
+  mined defect classes; ours, Item #245 Phase 2b, admitted 2026-07-04).
+  Every per-file tier.
 
 **Exit 0 (has-vera) and the selected set is non-empty:** run the selected
 reviewers against the target and fold their findings into the findings file,
