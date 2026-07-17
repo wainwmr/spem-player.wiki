@@ -2251,7 +2251,7 @@ The reviewer step is the defect-detection insurance, and it is **per-file only**
   - `last_audited`, `last_hunt` (dates)
   - `report_type` (`per-file` or `group`)
   - `reviewer_coverage` (`spawned`, `hand-applied`, `skipped`, `unrecorded`;
-    absent on entries written before Item #1301 or by `backfill_bughunt_stats.py`)
+    absent only on entries written before Item #1301)
 - Written at tidy time; count fields refreshed by the housekeeper
   (`method-audit-refactor-reports.md` step 6) and reconstructible by
   `scripts/backfill_bughunt_stats.py`. Used by rerank for reason hygiene.

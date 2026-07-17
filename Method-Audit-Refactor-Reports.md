@@ -170,7 +170,8 @@ list.
      "ticketable_tech_debt": null,
      "last_audited": "YYYY-MM-DD",
      "last_hunt": "YYYY-MM-DD",
-     "report_type": "per-file"
+     "report_type": "per-file",
+     "reviewer_coverage": "spawned|hand-applied|skipped|unrecorded"
    }
    ```
 
@@ -178,9 +179,15 @@ list.
    **Investigations** count: the stats keys keep their old names so
    `rerank_bughunt.py` is unaffected; only the report section names changed.
 
+   `reviewer_coverage` follows the report's `- **Reviewers:**` header, the
+   shared rule in `validate_refactor_report.extract_reviewer_coverage`:
+   `spawned` / `hand-applied` / `skipped` from the header, `unrecorded` for a
+   group report or a missing/malformed header.
+
    Preserve existing entries for reports not processed in this run.
    Preserve existing `bugs_filed` and `ticketable_tech_debt` values if they
-   are not null (set by tidy).
+   are not null (set by tidy). Preserve an existing `reviewer_coverage` value
+   when already set.
 
 7. Validate modified reports.
 
