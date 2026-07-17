@@ -193,9 +193,11 @@ yours, and Step 7 now makes you show your working for it.
    - **Named (ergonomics, where registered):** spawn `defect-verifier` directly
      (Claude Agent tool `subagent_type: defect-verifier`; Kimi
      `subagent_type="defect-verifier"` when the `--agent-file` registration is
-     loaded — headless workers only. An interactive panel has no `--agent-file`,
-     so on a panel go straight to pointer-prompt; the named form fails there
-     (seven failed spawns in one hunt, 2026-07-17).
+     loaded, or the worktree's seeded `.kimi/agents/` definitions for a panel,
+     #1366). Kimi reads the registry at session start, so a session older than
+     its worktree's seeding cannot see the names: fall back to pointer-prompt
+     on the first not-found rather than retrying (seven failed spawns in one
+     hunt, 2026-07-17, a session predating that morning's seed).
    - **Pointer-prompt (always available, no registration, works on panels):**
      spawn a builtin subagent (`coder` / `explore`, or Claude's general agent)
      with this FIXED template, verbatim: *"Read
@@ -296,8 +298,9 @@ wrong and DV2 should come back.
    runtime has:
    - **Named (ergonomics, where registered):** spawn `defect-verifier` or
      `smell-weigher` directly (Claude Agent tool `subagent_type:`; Kimi `subagent_type=`
-     when the `--agent-file` registration is loaded — headless workers only; a
-     panel goes straight to pointer-prompt, as above).
+     when the registration is loaded: `--agent-file` for headless workers, the
+     seeded `.kimi/agents/` for panels, both read at session start — fall back
+     to pointer-prompt on the first not-found, as above).
    - **Pointer-prompt (always available, no registration, works on panels):** spawn a
      builtin subagent with this FIXED template, verbatim: *"Read
      `tests-local/reviewers/vendored/<defect-verifier|smell-weigher>.md` and follow it
