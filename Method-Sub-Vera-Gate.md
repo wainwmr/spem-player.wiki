@@ -12,20 +12,23 @@ members of the same parallel batch (Item #245 Phase 2, 2026-07-04):
 correctness lens) — seven agents in all. The gate iterates until every
 critical and important finding is resolved or explicitly deferred.
 
-**Executor modes (Item #245 Phase 1, probed 2026-07-04; spawn substrate
-corrected 2026-07-17).** A Claude-family executor spawns the reviewers as
-registered agent types (`spem-code-reviewer` etc., via the `.claude/agents`
-junction), falling back to a pointer prompt on the `Explore` builtin at the
-cheap `haiku` tier where a type is not registered. A Kimi-family executor
-spawns the `explore` builtin with a pointer prompt: read your persona from
-`tests-local/reviewers/vendored/<file>.md`, read the diff, return findings in
-the persona's format. The reviewers are read-only by contract, so the pointer
-substrate is the read-only builtin (`explore` / `Explore`), not `coder`: a
-`coder` spawn grants the write tools the persona forbids. A reviewer that
-needs probes returns the probe spec and the parent writes it. Five in
-parallel worked on a panel harness (job #41), and headless KIMI/ZIMI workers
-have since confirmed one- and four-way fan-out works; no re-emitted spec
-format is needed.
+**Executor modes (Item #245 Phase 1; spawn resolution via the recipe helper
+since 2026-07-17, Item #1379).** For each persona in the batch, resolve the
+spawn with the recipe helper and make one Agent tool call with exactly what
+it prints, one call per persona, any family:
+
+```console
+python scripts/op.py spawn-recipe --need review --persona tests-local/reviewers/vendored/<file>.md
+```
+
+A named recipe carries its pointer fallback in `on_spawn_failure` (on a
+spawn error, retry once with it); a pointer recipe is the read-only builtin
+at the cheap tier with the fixed template. The reviewers are read-only by
+contract, and the helper never routes a `review` need to a write-capable
+builtin. A reviewer that needs probes returns the probe spec and the parent
+writes it. Five in parallel worked on a panel harness (job #41), and
+headless KIMI/ZIMI workers have since confirmed one- and four-way fan-out
+works; no re-emitted spec format is needed.
 
 The gate holds **no workspace lock**: it reviews the diff, commits to the
 feature branch, and posts ticket comments, all in its own per-agent worktree,

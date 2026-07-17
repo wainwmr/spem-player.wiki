@@ -233,6 +233,16 @@ use `--execute` to mutate.
   the dashboard's code-needing-scrutiny read surface; `precheck` runs mechanical pre-checks. See
   `scripts/scrutinise_list.py`.
 
+- **`op.py spawn-recipe --need <n> [--persona <p>] [--tier cheap|inherit]`**:
+  resolve a capability-correct subagent spawn recipe (Item #1379): the
+  family-correct builtin or registered type, tier from
+  `~/.local/share/agents/model-tiers.json`, the fixed pointer template, and
+  a named route's `on_spawn_failure` pointer fallback. Methods name the
+  need (verify / review / review-with-probes / search / code) and spawn
+  exactly what it prints; family branching lives in
+  `scripts/spawn_helper.py`, tested. Argv passes verbatim; both `--agent`
+  positions work.
+
 - **Tests**: `scripts/test/test_op.py`, `scripts/test/test_boot_data.py`,
   `scripts/test/test_apply_shared.py`.
 
@@ -2456,6 +2466,11 @@ for source state; everything else, rebuild it if you need it.**
 A subagent runs a slice of work in its own context window and returns only a
 compact result, so the parent never pays the iteration cost. Reach for one when
 the shape fits; do not spawn one reflexively.
+
+**Resolve the spawn with `op.py spawn-recipe`** when the work matches a named
+need (verify / review / review-with-probes / search / code): it emits the
+family-correct subagent type, tier, and template (Item #1379), so a spawn
+site never hand-branches on family.
 
 **The shape that fits.** A large read or a wide fan-out (many files, sessions,
 clusters, reports) returning a small, structured result (counts, flags,

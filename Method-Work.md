@@ -250,8 +250,9 @@ sub-step — re-running an unrecorded step is always allowed.
 **Wide multi-cluster failure: fan out the triage.** When a green-gate rerun (10b
 or 10c) returns many failures spanning *several distinct clusters* (different
 files or subsystems, not one cluster's cascade), triage them in parallel rather
-than in-window: spawn one haiku `Agent` subagent (`subagent_type="Explore"`,
-`model="haiku"`) per cluster, each returning a one-line root cause for its
+than in-window: resolve the spawn with the recipe helper
+(`python scripts/op.py spawn-recipe --need search`) and spawn one such
+subagent per cluster, each returning a one-line root cause for its
 cluster. A single-cluster failure stays in-window; do not fan out on a narrow
 failure. The fan-out is a #359 batch: spawn with `run_in_background`, treat any
 subagent past ~15 minutes as a stall and `TaskStop` it, and on a stopped member

@@ -292,19 +292,17 @@ subagent epic, followability signals to a Clive-gated rewording (make the
 instruction obligatory and name the anti-pattern -- the #458/#459/#460 fix
 shape), and reuse signals to the efficiency epic (Item #1122).
 
-Run the `spem-comment-analyzer` **subagent** (not a script; the persona is
-`tests-local/reviewers/vendored/comment-analyzer.md`, frontmatter name
-`spem-comment-analyzer`) on every code member of the cluster as a default
-step. Spawn per family:
+Run the `spem-comment-analyzer` **subagent** (not a script) on every code
+member of the cluster as a default step. Resolve the spawn with the recipe
+helper and spawn exactly what it prints (any family; the persona file
+resolves the registered type):
 
-- **Claude family:** spawn a subagent with agent type
-  `spem-comment-analyzer` (registered via the `.claude/agents` junction to
-  the vendored set).
-- **Kimi family:** a headless worker has it registered by name (the ACP
-  adapter loads `.kimi/agents/spem-reviewers.yaml`, which maps it to
-  `.kimi/agents/spem-comment-analyzer.yaml`); an unregistered Kimi (a
-  panel) spawns a builtin subagent pointed at that yaml and told to act as
-  it (the pointer-prompt floor; `tests-local/reviewers/README.md`).
+```console
+python scripts/op.py spawn-recipe --need review --persona tests-local/reviewers/vendored/comment-analyzer.md
+```
+
+A named recipe carries its pointer fallback in `on_spawn_failure`; on a
+spawn error, retry once with it.
 
 Brief it for scrutinise rather than PR review: full file content, look for
 comments that contradict code, docstrings that overstate or misrepresent

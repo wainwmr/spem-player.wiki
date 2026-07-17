@@ -187,25 +187,19 @@ ticket. Neither is advisory any more, and there is no longer a third weigher: th
 cold worth-it weigher (DV2) was **retired** on 2026-07-14. The worth-it call is
 yours, and Step 7 now makes you show your working for it.
 
-1. **Spawn cold, on raw pointers only.** Spawn a cold subagent to run the
-   `defect-verifier` persona. Two equivalent routes; use whichever your runtime
-   has:
-   - **Named (ergonomics, where registered):** spawn `defect-verifier` directly
-     (Claude Agent tool `subagent_type: defect-verifier`; Kimi
-     `subagent_type="defect-verifier"` when the `--agent-file` registration is
-     loaded). Source-verified 2026-07-17: kimi_cli has NO directory
-     discovery; named subagents exist only in a session launched from an
-     agent spec file (`--agent-file`, which our headless launcher passes).
-     The panel extension exposes no args channel, so an interactive panel
-     can NEVER named-spawn as launched today: panels use pointer-prompt,
-     always. `.kimi/agents/` is storage for `--agent-file` consumers, not a
-     discovery path.
-   - **Pointer-prompt (always available, no registration, works on panels):**
-     spawn the read-only builtin (`explore`; Claude `Explore`, cheap `haiku`
-     tier) with this FIXED template, verbatim: *"Read
-     `tests-local/reviewers/vendored/defect-verifier.md` and follow it exactly.
-     Judge only the finding below. Return only the JSON verdict."* then the raw
-     pointers. Use the template as-is; do not add your own framing.
+1. **Spawn cold, on raw pointers only.** Resolve the spawn with the recipe
+   helper (Item #1379) and make ONE Agent tool call with exactly what it
+   prints:
+
+   ```console
+   python scripts/op.py spawn-recipe --need verify --persona tests-local/reviewers/vendored/defect-verifier.md
+   ```
+
+   A named recipe carries its pointer fallback in `on_spawn_failure`: on a
+   spawn error, retry once with that recipe verbatim, no re-resolution. A
+   non-zero exit stops this step in front of you; never improvise a spawn.
+   The helper pins the cheap tier and, on a pointer route, emits the fixed
+   template; add no framing of your own.
    Either route passes ONLY the raw pointers: the target `file:line`, a neutral
    one-line finding summary, the evidence pointer, and the target's
    architecture-page path. Never pass your own classification or leaning; a
@@ -296,18 +290,18 @@ wrong and DV2 should come back.
 
 #### Running the gates
 
-1. **Spawn cold, on raw pointers only.** Two equivalent routes; use whichever your
-   runtime has:
-   - **Named (ergonomics, where registered):** spawn `defect-verifier` or
-     `smell-weigher` directly (Claude Agent tool `subagent_type:`; Kimi `subagent_type=`
-     when the registration is loaded: `--agent-file`, headless workers only;
-     a panel cannot receive it and always uses pointer-prompt, as above).
-   - **Pointer-prompt (always available, no registration, works on panels):** spawn the
-     read-only builtin (`explore`; Claude `Explore`, cheap `haiku` tier) with this
-     FIXED template, verbatim: *"Read
-     `tests-local/reviewers/vendored/<defect-verifier|smell-weigher>.md` and follow it
-     exactly. Judge only the finding below. Return only the JSON verdict."* then the raw
-     pointers. Use the template as-is; do not add your own framing.
+1. **Spawn cold, on raw pointers only.** Resolve each gate's spawn with the
+   recipe helper and make one Agent tool call with exactly what it prints
+   (`defect-verifier.md` or `smell-weigher.md` as the persona):
+
+   ```console
+   python scripts/op.py spawn-recipe --need verify --persona tests-local/reviewers/vendored/smell-weigher.md
+   ```
+
+   A named recipe carries its pointer fallback in `on_spawn_failure` (on a
+   spawn error, retry once with it, no re-resolution); a non-zero exit stops
+   the step. The pointer template is fixed by the helper; add no framing of
+   your own.
 
    Pass ONLY raw pointers: the target `file:line`, a neutral one-line finding summary,
    the evidence pointer, the target's architecture-page path, and (for DV3) the
@@ -315,9 +309,9 @@ wrong and DV2 should come back.
    ruling is the whole point. Run the gate on **every** finding; do not pre-scope the
    "obvious" ones, because that is exactly where your stake bites.
 
-   **Pin the spawn tier** to control cost (unpinned, a spawn inherits the parent's tier
-   and costs several times more): `smell-weigher` takes the cheapest tier. Map the tier
-   to your family's own model at the spawn; a shared definition names no vendor model.
+   **The helper pins the spawn tier** (the `verify` need takes the family's
+   cheap model from the tier config), so an unpinned inherit-the-parent
+   spawn cannot recur; do not pass `--tier` here.
 
 2. **Parse-and-reject.** Each returns JSON with a `verdict` field. Not valid JSON
    carrying `verdict` -> re-spawn once; still bad -> log `"cold": "malformed"` and

@@ -21,9 +21,10 @@ list.
 2. Fan out the per-report read across haiku subagents (the default path).
 
    Each report is a large read returning a small structured result, and there are
-   30+ reports per run, so never read them in the main window. Spawn one `Agent`
-   tool subagent per report (or a small batch per subagent) with
-   `subagent_type="Explore"` and `model="haiku"`, each reading ONE report and
+   30+ reports per run, so never read them in the main window. Resolve the
+   spawn with the recipe helper (`python scripts/op.py spawn-recipe --need search`)
+   and spawn one such subagent per report (or a small batch per subagent),
+   each reading ONE report and
    returning only its counts and audit flags. Do not rely on regex to count items:
    they vary (`1.` vs `###` vs prose), which is exactly why this is haiku-shaped
    read-and-understand work, not a script (#422). Each subagent reads its sections

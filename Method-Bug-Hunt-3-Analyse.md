@@ -451,25 +451,24 @@ python ~/.local/bin/capability.py <AGENT> has-vera
 reviewers against the target and fold their findings into the findings file,
 with the same evidence stamp as step 8.
 
-**How you run them differs by family, and the registry names are NOT the
-filenames.** The list above gives each reviewer's registry name; the vendored
-file drops the `spem-` prefix, except our own two adopted definitions, which
-keep it. So `spem-code-reviewer` is
-`tests-local/reviewers/vendored/code-reviewer.md`, while `spem-domain` is
-`tests-local/reviewers/vendored/spem-domain.md`.
+**Resolve each reviewer's spawn with the recipe helper (Item #1379) — one
+call per reviewer; the method stays family-agnostic.** The vendored file
+drops the `spem-` prefix, except our own two adopted definitions
+(`spem-performance.md`, `spem-domain.md`); pass the FILE and the helper
+resolves the registered type from its frontmatter:
 
-- **Claude family:** spawn each selected reviewer as a subagent by its registry
-  name; the worktree's `.claude/agents` junction registers them.
+```console
+python scripts/op.py spawn-recipe --need review --persona tests-local/reviewers/vendored/<file>.md --tier inherit
+```
 
-- **Kimi family:** spawn by registry name too, where the session carries the
-  agent-spec registration (headless workers launched via `--agent-file`;
-  worktree copies seeded by `seed_kimi_agents.py`). Where it does not (panels),
-  spawn a generic built-in subagent (`coder`) with a pointer prompt: read the
-  persona from `tests-local/reviewers/vendored/<file>.md`, read the target, and
-  return findings in the persona's format. Both routes are fresh-context spawns
-  — record `spawned`, not `hand-applied`; the mechanism is
-  `tests-local/reviewers/README.md`. Run them in parallel where the method's
-  fan-out guard allows.
+Spawn exactly what the recipe prints. A named recipe carries its pointer
+fallback in `on_spawn_failure` (on a spawn error, retry once with it); both
+routes are fresh-context spawns — record `spawned`, not `hand-applied`
+(`tests-local/reviewers/README.md`). `--tier inherit` keeps the step-9
+reviewers at the parent (frontier) tier until the Item #1382-A
+reviewer-tier trial reports; its verdict then lands in the helper's tier
+data and this flag is removed here (one edit each). Run them in parallel
+where the method's fan-out guard allows.
 
 **Namespaced reviewer scratch.** Each spawned reviewer that writes any
 scratch, probe, or working file must use its own directory under

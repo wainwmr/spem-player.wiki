@@ -54,10 +54,10 @@ use `method-recover.md` instead.
 2. Spawn a search subagent (the default path, always).
 
    Run the keyword-search loop in a subagent, never inline in the main window:
-   call the `Agent` tool with the read-only search agent type as your
-   environment's registry names it (`Explore` in the Claude family) and the cheapest
-   search-suitable model your environment supports (for example, `haiku` for
-   Claude-family agents). The search is now FTS5-index-backed (~100ms per query,
+   resolve the spawn with the recipe helper
+   (`python scripts/op.py spawn-recipe --need search --thoroughness medium`)
+   and call the `Agent` tool with exactly what it prints (the read-only
+   search builtin at the cheap tier). The search is now FTS5-index-backed (~100ms per query,
    #1123), so the loop is cheap subagent-tier work; running
    `recover_extract --search` directly in the parent is the main-window-cost
    anti-pattern this method exists to
