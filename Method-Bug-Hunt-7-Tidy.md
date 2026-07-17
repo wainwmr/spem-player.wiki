@@ -248,6 +248,29 @@ Things worth drawing on — not exhaustive:
 If context is worth exploiting, suggest up to three targets. For each: the
 target, one sentence on why now beats later, and when it was last run.
 
+**Chaining the top pick (the default when the runway math allows).** Do
+not end the session by default: if the top pick fits the remaining runway,
+begin `bug-hunt <target>` in this same session once the rest of tidy
+completes, so boot is paid once across two or three hunts instead of once
+per hunt. The check is mechanical:
+
+1. Run `python scripts/bughunt_preflight.py <target>` and read
+   `estimated_cost.parent_tokens` for the top pick.
+2. Read the remaining runway: `python ~/.local/bin/context.py` (tokens
+   used and the window).
+3. Chain when the remaining runway comfortably exceeds `parent_tokens`,
+   with margin to spare before the compaction trigger. Otherwise
+   recommend a restart or a dispatch for that target instead.
+
+Compare against `parent_tokens`, **not** the full-hunt estimate: the
+reviewer spawns (`spawn_tokens`) burn their own subagent windows, not the
+parent's runway, so only the parent cost gates in-session chaining.
+
+Chaining is the stated default when the math allows, not a mandate: a
+restart stays legitimate whenever context is tired or the next hunt
+deserves a cold start (Andrew's "bounded jobs, restarts as required"
+ruling, 2026-07-17).
+
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-7-tidy --from-step "6 Bob post-mortem" --to-step "7 Next hunt recommendation"
 ```
