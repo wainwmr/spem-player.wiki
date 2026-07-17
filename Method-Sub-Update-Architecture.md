@@ -23,7 +23,7 @@ Follow these instructions step by step. Do not proceed until the current step is
 
 ## Steps
 
-### Step 1: Assess whether the finding is cross-cutting
+### 1. Assess whether the finding is cross-cutting
 
 Ask these questions:
 
@@ -39,7 +39,7 @@ If you are uncertain on any question, default to yes. An architecture page
 that is slightly over-specific is better than one that misses cross-cutting
 knowledge. Only skip if you can state explicitly why each question is no.
 
-### Step 2: Identify target architecture page
+### 2. Identify target architecture page
 
 Consult `wiki/Architecture.md`. Check the Pages table:
 
@@ -48,7 +48,7 @@ Consult `wiki/Architecture.md`. Check the Pages table:
 
 If creating a new page, follow the naming convention `Architecture-<Topic>.md`. Create the source file at `tests-local/architecture-<topic>.md` (lowercase). Update `tests-local/architecture.md` with a new row in the Pages table.
 
-### Step 3: Extract content
+### 3. Extract content
 
 Write the cross-cutting content in a temporary file (`temp/arch-<topic>-draft.md`). The content should:
 
@@ -58,7 +58,7 @@ Write the cross-cutting content in a temporary file (`temp/arch-<topic>-draft.md
 - Note version-specific behaviour (e.g., LilyPond version, browser quirks).
 - Avoid duplicating per-file refactor report content.
 
-### Step 4: Update or create the architecture page
+### 4. Update or create the architecture page
 
 Always edit the source file in `tests-local/`, never `wiki/` directly. `update_wiki.py` treats `tests-local/architecture-*.md` as canonical and overwrites the wiki from it on every sync. Edits made directly to `wiki/` will be silently lost on the next sync run.
 
@@ -75,11 +75,11 @@ If creating a new page:
 - Include the freshness-contract block: `Area(s)`, `Related files` (real, current path globs), and `Verified against: origin/main@<sha> (<date>)` set per the reconciliation rule above.
 - Add the page to `tests-local/architecture.md` Pages table.
 
-### Step 5: Apply linkback policy
+### 5. Apply linkback policy
 
 If the architecture page references a refactor report, ensure the refactor report links back to the architecture page. Update `wiki/Architecture.md` to reflect the relationship.
 
-### Step 6: Validate
+### 6. Validate
 
 Run `markdownlint-cli2` on all modified files. Fix any errors.
 
@@ -87,7 +87,7 @@ Run `python scripts/archidoc_freshness.py validate --table --spot-check` and res
 
 Run `python scripts/update_wiki.py --agent <AGENT> --dry-run` to preview wiki sync changes.
 
-### Step 7: Sync and commit
+### 7. Sync and commit
 
 Run `update_wiki.py` to copy the updated source files to `wiki/`, commit, and push:
 
@@ -97,7 +97,7 @@ python scripts/update_wiki.py --agent <AGENT> --called-from sub-update-architect
 
 If the script reports lint errors or push failures, fix them and re-run. Do not commit to the wiki repo directly.
 
-### Step 8: Trigger restructure review
+### 8. Trigger restructure review
 
 After committing architecture changes, run `method-restructure-architecture.md` to review the updated documents for structural clarity and area alignment. The diff gate in the restructure method will assess whether the changes are substantial enough to warrant a full review. If the gate passes, the restructure method performs the audit.
 
