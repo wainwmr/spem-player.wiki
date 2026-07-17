@@ -68,6 +68,15 @@ registration is NOT barred from any reviewer or `defect-verifier`; it uses the
 pointer-prompt form. Do not conflate "no named registration" with "cannot use the
 subagent" (the #1291 error, 2026-07-12).
 
+**What "named registration" IS, per family (source-verified 2026-07-17):**
+Claude-family agents get names from the `.claude/agents` junction to
+`vendored/`. Kimi-family names exist only in a session launched from an agent
+spec file: the ACP launcher passes `--agent-file` pointing into the seeded
+`.kimi/agents/` (headless workers). kimi_cli has no directory discovery, and
+the panel extension has no args channel, so interactive Kimi panels can never
+named-spawn as launched today; they always use pointer-prompt. The seeded
+`.kimi/agents/` copies are input for `--agent-file`, not a discovery path.
+
 ## `defect-verifier` — a classifier, not a detection reviewer
 
 `defect-verifier.md` lives here because `vendored/` is the one place that
