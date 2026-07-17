@@ -771,9 +771,9 @@ silently for agents whose session log is not discoverable.
 
 - Kimi Code CLI: `~/.kimi/sessions/<hash>/<uuid>/context.jsonl` with
   per-turn `{"role": "_usage", "token_count": N}`. Default window: the full
-  `max_context_size` read from `~/.kimi/config.toml` (falls back to 262,144 if
-  config is missing) — matching Kimi's own UI, which reports against the full
-  window with no reserved-margin subtraction.
+  `max_context_size` read from `~/.kimi/config.toml` (falls back to 1,048,576
+  if config is missing) — matching Kimi's own UI, which reports against the
+  full window with no reserved-margin subtraction.
 
 The script prefers the session under the running agent's own working-directory
 project slug, so each agent reads its own session even when several
@@ -837,14 +837,14 @@ resolution and writes a snapshot the coordinator reads cheaply (Item #440).
   (UTC ISO).
 
 - **Headroom-to-trigger, not raw %** — the actionable number is closeness to
-  compaction. The triggers are known: **Kimi/Zimi** compact at ~81% of the
-  window; the **Claude family** at ~100% (the window itself). And fill
-  *improves* quality, so headroom is runway to be used, not a deadline to fear
-  — do not wind an agent down early. (Matt now computes these directly: the Kimi/Zimi trigger is
-  `max_context - reserved` (~81% of the window) and the Claude-family
-  trigger is the window itself (~100%), with NEAR firing once headroom is
-  within ~2% of the window of the trigger (Item #440). Copilot is not
-  probed yet.)
+  compaction. The triggers are known: **Kimi/Zimi** compact at ~95% of the
+  window (K3's 1M window minus 50k reserve); the **Claude family** at ~100%
+  (the window itself). And fill *improves* quality, so headroom is runway to
+  be used, not a deadline to fear — do not wind an agent down early. (Matt now
+  computes these directly: the Kimi/Zimi trigger is `max_context - reserved`
+  (~95% of the window under K3) and the Claude-family trigger is the window
+  itself (~100%), with NEAR firing once headroom is within ~2% of the window
+  of the trigger (Item #440). Copilot is not probed yet.)
 
 - **Reading it (the trap):** newest is `agents[<NAME>][0]`; its time field is
   `timestamp`; `last_change` is UTC (a legacy `last_poll` key may linger in old

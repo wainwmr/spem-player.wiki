@@ -983,7 +983,7 @@ Coordinator watch over the Kimi-family agents (`KIMI`, `ZIMI`, `JACKIE`,
 `YASMIN`) that hold a running job. Silence means healthy; it emits only on
 trouble, at most one line per agent per tick in the precedence `DEAD` (a
 running job but no readable snapshot sample), `RUNWAY` (context at or past 70%
-of the ~262k window), `STALL` (no fresh sample for 15 min), plus `WATCH BLIND`
+of the configured window), `STALL` (no fresh sample for 15 min), plus `WATCH BLIND`
 (the jobs table itself could not be read). A `RUNWAY` is second-sourced by a
 live `context.py` re-read, so a post-restart snapshot flip-flop (a dead session
 read as the newest file) cannot false-warn a healthy agent. Reads Matt's
@@ -1621,9 +1621,10 @@ The jobs table is the dispatch channel for any agent, not only the coordinator. 
   state, costing more than the split would have. Dispatching multi-move work
   to an executor near its compaction trigger is the named anti-pattern
   (2026-07-04). **The numbers, for every Kimi-family executor, panels
-  included** (KIMI, ZIMI, JACKIE, YASMIN): a ~262k window compacting at ~81%,
-  a quarter of a Claude's -- so one bounded target per job, and 70% on their
-  gauge is nearly out. A panel cannot take a second job mid-run (extension
+  included** (KIMI, ZIMI, JACKIE, YASMIN): a ~1M window compacting at ~95%,
+  similar to a Claude's -- so one bounded target per job still applies (a
+  multi-move job that compacts mid-run pays a full re-boot), and 70% on their
+  gauge still leaves roughly 300k of headroom. A panel cannot take a second job mid-run (extension
   errors): wait or cancel, never stack an addendum (2026-07-10). The fuller
   runway doctrine is `method-coordinate.md` § Kimi-family context.
 

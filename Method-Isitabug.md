@@ -322,7 +322,7 @@ wrong and DV2 should come back.
    filing), `finding` (the neutral one-line summary), `judge` (`defect-verifier`
    or `smell-weigher`), `verdict` (the judge's verdict string), and `timestamp`
    (ISO UTC, now). `ticket_helper.py` refuses a classified filing (`--type bug`,
-   `tooling bug`, or `tech debt`) without a matching, fresh (under 24h) artefact,
+   `tooling bug`, or `tech debt`) without a matching, fresh (24h or fresher) artefact,
    so skipping this step makes outcome 8.2 impossible. One artefact per finding.
 
 (The 81 historical rows in `tests-local/defect-verifier-shadow.jsonl` — including the 24
