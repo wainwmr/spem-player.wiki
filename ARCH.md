@@ -354,6 +354,29 @@ in spem-tools), so it lives here in ARCH, not in the app-archidoc namespace
 against `origin/main`). `archidoc_freshness` now fails a page whose Related files
 are all outside the repo, so the same misfiling cannot recur silently.
 
+### Spawn subagents through the recipe helper; tier by task, not cost
+
+Every subagent spawn resolves through one family-agnostic surface,
+`op.py spawn-recipe` (backed by `scripts/spawn_helper.py`, Item #1379): a method
+names a *need* (verify / review / review-with-probes / search / code) and spawns
+exactly what the recipe prints, so no method branches on agent family. Builtin
+names, the named-registration probe, the pointer fallback, and the per-family
+cheap model all live in the helper alone. Same reflex as the Driver Contract
+above: when about to hard-code `model="haiku"` or a family-specific
+`subagent_type`, name the need instead.
+
+**Tier by task, not by cost.** The tier a need takes is fixed by what the task
+is, not by a wish to spend less. Detection work (the `review` need: the
+vera-gate, scrutinise, and bug-hunt reviewers) runs at the **frontier** tier:
+Item #1382 trial A measured four cheap tiers (haiku, sonnet, K2.7 Coding,
+Highspeed) on defect review and none re-detected more than ~67% of the frontier
+findings, so a cheap reviewer silently drops findings. Verdict work on a single
+finding (`verify`), plus search and summarise, run **cheap** (the per-family
+`cheap` model in `~/.local/share/agents/model-tiers.json`), where the task is
+narrow enough that the cheap tier holds. The tier lives once, in the helper's
+need-to-tier map; a measured re-tiering is one edit there. Operational detail:
+`AGENTS-LOCAL.md` § Using subagents.
+
 ### Context is the scarce resource
 
 An agent full of *relevant* context is at its most capable; an agent near its

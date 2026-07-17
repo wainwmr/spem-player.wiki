@@ -29,13 +29,15 @@ report.
 
 ### 2. Tailor each source with news (a subagent per source)
 
-For each source whose `new` is non-empty, spawn a **haiku** subagent (escalate
-only if its output is shallow) with the source's new changelog bodies and the
-usage brief `tests-local/tool-usage-brief.md`, read verbatim. Brief it to return,
+For each source whose `new` is non-empty, resolve the spawn with
+`python scripts/op.py spawn-recipe --need search` and spawn what it prints (the
+family-correct read-only builtin at the cheap tier; re-run at a higher tier only
+if the output is shallow), briefing it with the source's new changelog bodies
+and the usage brief `tests-local/tool-usage-brief.md`, read verbatim. Brief it to return,
 per change, a structured item (`category`, `source`, `version`, `item`,
 `rationale`) flagging what we might adopt, use differently, or should note. For VS
 Code, whose release body is usually just a link, the subagent follows the link
-(WebFetch) for real content. If the running agent has no subagent capability,
+(WebFetch) for real content. If `spawn-recipe` exits non-zero (no subagent capability, e.g. COPILOT),
 present that source's raw structured news without tailoring (degraded, still
 surfaced).
 

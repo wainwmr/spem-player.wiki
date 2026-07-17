@@ -2485,6 +2485,12 @@ the tier only when the per-unit reasoning is genuinely hard (design, adversarial
 verification, nuanced trade-offs). Pass the tier explicitly at the spawn point
 (`model="haiku"`); do not leave it to the agent's default.
 
+**For a named need, the helper sets the tier**, so do not pass `model=` yourself:
+`op.py spawn-recipe` gives review/detection the frontier tier and verify/search/
+summarise the cheap tier (Item #1382 trial A; a cheap reviewer drops findings).
+The cheapest-that-does-the-job guidance here is for ad-hoc spawns outside the
+need taxonomy.
+
 **The frontier judgement stays with the parent, but distinguish two kinds of
 call.** A call that needs the whole context (worth-it, which fix, merge or not,
 the next TDD cycle) stays with the parent: never hand it to a subagent holding
