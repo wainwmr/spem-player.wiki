@@ -134,6 +134,20 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-3-analyse --from-st
 
 ### 6. Coverage run (per-file AND risk >= medium)
 
+Run the coverage summariser: it runs the vitest coverage command scoped to the
+target and returns the target's line-coverage percentage and uncovered line
+ranges as one JSON object, so you read a summary rather than the wall-of-tables
+vitest text report (Item #1382-C):
+
+```console
+python scripts/bughunt_coverage.py <target>
+```
+
+It encodes the package resolution, the test-file include/exclude override, and
+the integration-spec skip described below, and reports a `skipped` reason rather than
+a false 0% when coverage cannot be resolved. The manual commands below are the
+fallback for when the summariser cannot resolve a target.
+
 Determine the package from the target path:
 
 - `packages/pwa/**` → `@spem/pwa`

@@ -358,6 +358,25 @@ called directly like `scrutinise_cluster.py`, no `op.py` wrapper.
 - **Exit codes**: `0` JSON printed; `2` target file not found.
 - **Tests**: `scripts/test/test_bughunt_preflight.py`.
 
+### `scripts/bughunt_coverage.py`
+
+One-JSON coverage summariser for a bug-hunt target (Item #1382-C), the
+`bughunt_preflight.py` sibling. Runs the target package's vitest suite with
+coverage and returns the target's line-coverage percentage and uncovered line
+ranges as one JSON object, so the analyse step reads a summary rather than the
+wall-of-tables vitest text report. Reads the **lcov** reporter
+(`coverage/lcov.info`) as the single source, so `pct` and `uncovered_lines` stay
+mutually consistent (the istanbul `statementMap` undercounts uncovered lines).
+Preserves the two analyse-step-6 nuances: the test-file include/exclude override
+and the integration-spec skip, each reported as a `skipped` reason rather than a
+false 0%. Read-only.
+
+- **When to run**: `bug-hunt` analyse step 6 (automatic); standalone to read one
+  target's coverage as JSON.
+- **Exit codes**: `0` summary JSON printed (a success or a recorded skip); `2`
+  target file not found.
+- **Tests**: `scripts/test/test_bughunt_coverage.py`.
+
 ### `scripts/rerank_bughunt.py`
 
 Deterministic bug-hunt priority re-rank. Scores every available target on
