@@ -78,46 +78,9 @@ POSIX-tolerant, Windows-wrong patterns that visual review misses.
 python scripts/grep_windows_antipatterns.py <target>
 ```
 
-Maintained signatures (add a new one for every Windows/platform-divergence
-incident that closes the loop):
-
-- **W01** `new URL(process.argv[1], ...)` main-module check broken on Windows
-  drive letters.
-
-- **W02** module-level `import ... from "virtual:*"` outside mocks — virtual
-  modules leak into runtime code.
-
-- **W03** `exec`/`spawn` of an extensionless executable path — PATHEXT skips it
-  on Windows.
-
-- **W04** `fileURLToPath` or `file://` strings without drive-letter handling. The canonical `fileURLToPath(import.meta.url)` is drive-letter-safe and is excluded.
-- **W05** strict `mtime` comparisons used as cache/test gates — NTFS timing
-  spread causes flakes.
-
-- **W06** recursive deletes that may follow junctions or symlinks out of the
-  tree.
-
-- **W08** package-runner builtin collisions — script names like `ci` that
-  shadow runner commands (`pnpm ci`).
-
-- **W09** renamed guarded directories (`node_modules.something`) that escape
-  name-anchored ignore/exclude/watcher rules.
-
-- **W10** `import.meta.url === pathToFileURL(argv[1]).href` main-module check
-  without `realpath` — Node realpaths the ESM entry URL but not `argv[1]`, so a
-  junction/symlink/subst component makes the guard silently no-op. Suppressed
-  when `realpath` appears in the file.
-
-- **W11** unquoted path glob in an npm-script value
-  (`"x": "tool run dir/*.ts"`) — Windows cmd does not expand it, so the tool
-  receives the literal glob and matches nothing. A glob inside escaped quotes
-  (handed to a tool that globs itself) is safe and not flagged. First seen at
-  #548 (fixed by #597 with a vitest substring filter), silently regressed by
-  #600's package move; a heuristic, so triage each hit against whether the tool
-  globs internally.
-
-(There is no **W07**: it was retired for producing only false positives; the
-numbering gap is deliberate — the other signatures keep their original numbers.)
+Signature meanings (W01-W11): see `method-bug-hunt-reference.md`
+§ Windows anti-pattern signatures. `grep_windows_antipatterns.py` carries the
+live signatures; the catalogue is the human-readable gloss.
 
 Record any matches in the findings file as finding records: use `Kind: defect` when the pattern is demonstrably broken on Windows (a bug or tooling bug), otherwise `Kind: improvement` or `Kind: design` with the appropriate `#484` Qualifier. Do not use `Kind: investigation`; the finding-record format has no such Kind. An unsettled match is recorded with the best available Kind and routed to Investigation by `isitabug` only if it cannot be classified in one pass.
 Do not record the checkpoint until the grep has run and its results are noted.
@@ -231,37 +194,8 @@ Force extremes: null, empty, maximum, concurrent calls.
 
 **Covered-but-unasserted blind spot.** Probes derive from UNCOVERED branches and are structurally blind to COVERED-but-unasserted code; that class is caught by the `has-vera` reviewers, not the probe. Do not build mutation-style probing to close it — that is explicitly out of scope.
 
-#### Probe conventions
-
-- Use `.cjs` extension for all probe scripts. The project has
-  `"type": "module"` in `package.json`; `.js` files are treated as ESM
-  and `require()` is unavailable. See `probes/README.md`.
-
-- Copy the appropriate template from `tests-local/`
-  (`probe-template-logic.cjs` or `probe-template-jsdom.cjs`) and rename to
-  `probes/probe-<vector>.cjs`.
-
-- Use jsdom where DOM is needed; note jsdom limitations inline
-- **Run jsdom probes for `packages/pwa` targets with the right `NODE_PATH`.**
-  `jsdom` lives under `packages/pwa/node_modules`, not the project root. From the
-  repo root run `NODE_PATH=packages/pwa/node_modules node probes/probe-<vector>.cjs`;
-  alternatively run the probe from inside `packages/pwa` so `require("jsdom")` resolves.
-
-- **Real-browser (Playwright) probes, for what jsdom cannot observe.** When an
-  attack vector turns on real-browser behaviour (focus semantics, keyboard
-  activation, cross-handler ordering, computed style), author the probe as
-  `probes/probe-<vector>.spec.ts` (the canonical copy), importing `test`/`expect`
-  from the e2e page-errors fixture (`./helpers/page-errors` — the import
-  resolves once the probe is copied beside it). Playwright collects only from
-  its `testDir`, so to run: copy the file into `packages/pwa/e2e/`, run
-  `pnpm exec playwright test --project=chromium probe-<vector>.spec.ts` from
-  `packages/pwa`, and delete the e2e copy immediately after the run — a probe
-  left in `e2e/` runs in every future e2e pass. The `.spec.ts` name is safe in
-  `probes/`: the vitest roots are the packages, so `probes/` is outside
-  unit-test collection (the #603/#491 hazard was pre-monorepo).
-- Quantify memory findings (before/after counts, not just "leaks")
-- Clean up DOM state between probes
-- One assertion per probe; do not bundle multiple vectors
+Probe conventions (extension, jsdom/Playwright running, cleanup): see
+`method-bug-hunt-reference.md` § Probe conventions.
 
 For group targets where file type is executable (shell, ohm, MJS, Python):
 write probes where the runtime supports it.
