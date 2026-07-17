@@ -68,14 +68,39 @@ registration is NOT barred from any reviewer or `defect-verifier`; it uses the
 pointer-prompt form. Do not conflate "no named registration" with "cannot use the
 subagent" (the #1291 error, 2026-07-12).
 
-**What "named registration" IS, per family (source-verified 2026-07-17):**
-Claude-family agents get names from the `.claude/agents` junction to
-`vendored/`. Kimi-family names exist only in a session launched from an agent
-spec file: the ACP launcher passes `--agent-file` pointing into the seeded
-`.kimi/agents/` (headless workers). kimi_cli has no directory discovery, and
-the panel extension has no args channel, so interactive Kimi panels can never
-named-spawn as launched today; they always use pointer-prompt. The seeded
-`.kimi/agents/` copies are input for `--agent-file`, not a discovery path.
+**What "named registration" IS, per family (source-verified 2026-07-17; the
+full Kimi mechanism established by YASMIN the same day, so this loop stops
+recurring):**
+
+- **Claude family:** names come from the `.claude/agents` junction to
+  `vendored/`; the registry is scanned at extension-host process start only.
+- **Kimi family:** subagent types are registered at session startup from the
+  ROOT agent spec the session was launched with, and nowhere else
+  (`kimi_cli/soul/agent.py` loops the spec's `agent.subagents` map into the
+  labor market). There is NO directory discovery of `.kimi/agents/`: the
+  seeded yamls are input files for `--agent-file`, inert on their own.
+  Four load-bearing facts:
+  1. **The root spec is the registry.** `spem-reviewers.yaml` (generated) is
+     a root spec: `extend: default` plus the `subagents:` map.
+  2. **Replace, not merge** (`agentspec.py:157`): a declared `subagents:`
+     REPLACES the base map, so the emission re-declares the three builtins
+     (`coder`/`explore`/`plan`) as passthroughs copied from the live install
+     (`generate_kimi_reviewers.builtin_passthroughs`, 2026-07-17). Before
+     that fix, `--agent-file` workers had silently lost the builtins, and
+     with them the pointer-prompt route.
+  3. **Startup-only.** A running session cannot gain types; re-registration
+     needs a fresh session (headless: the launcher passes `--agent-file` per
+     respawn; panels: see 4).
+  4. **Panels.** The panel extension exposes only `<name>.executablePath`
+     (no args channel), so a panel launched on the bare CLI has only what
+     `default` registers. To give a panel the named set, point its
+     `executablePath` at a wrapper that injects
+     `--agent-file <worktree>/.kimi/agents/spem-reviewers.yaml` (pilot shim:
+     `.kimi/kimi-with-agents.cmd` in the worktree). Until a panel runs the
+     shim, it uses pointer-prompt.
+
+**Do not follow kimi-code docs for any of this:** the TypeScript rewrite
+removed custom subagent types entirely (MoonshotAI/kimi-code#502).
 
 ## `defect-verifier` — a classifier, not a detection reviewer
 

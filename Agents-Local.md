@@ -2099,6 +2099,13 @@ that did complete breaks the next step's `--from-step` gate and, while you hold
 the lock, leaves peers reading a stale step — so record one at the end of each
 completed step regardless.
 
+Batching several bells in one call is legal when the chain starts at your
+recorded position. When you only know the target step, use
+`update --catch-up --to-step "<n Title>"` (2026-07-17): it derives the
+intermediate transitions from the method's step list and records each one
+(printed as it fills), forward-only and same-method-only, so a hand-assembled
+chain can never start past the recorded position and trip the gate.
+
 ### Step-transition assertions
 
 When you pass `--from-step "<n-1 Title>"` on an `update` call, the
