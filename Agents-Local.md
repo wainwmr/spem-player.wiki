@@ -256,6 +256,20 @@ gates bail to the agent.
 
 - **Tests**: `scripts/test/test_rebase_review_prs.py`.
 
+### `scripts/roster_sweep.py`
+
+Find stale agent-roster references across docs, method files, skills, scripts
+and ``~/.github/copilot-instructions.md``. Flags retired names still present,
+count phrases (``N agents``) that no longer match the live roster, and retired
+names left in the capability matrix.
+
+- **When to run**: After adding or retiring an agent, or flipping a capability.
+  Also run manually when reviewing agent-estate documentation.
+- **Flags**: ``--checklist`` prints the manual-review checklist; pass paths to
+  scan a custom file set.
+- **Exit codes**: ``0`` clean, ``1`` findings.
+- **Tests**: `scripts/test/test_roster_sweep.py`.
+
 ### `scripts/scrutinise_cluster.py`
 
 Runtime cluster discovery for `scrutinise`, with a built-in context estimate
@@ -303,6 +317,18 @@ by a fine-grained file lock on a sibling `.filelock`.
 
 - **Quality note**: Clean. Pure operations are separate from locked I/O; tests
   cover the concurrency contract.
+
+### `scripts/rerank_bughunt.py`
+
+Deterministic bug-hunt priority re-rank. Scores every available target on
+age, stats risk, Workbench mentions, recent git changes, open PRs/board
+items, and under-filed #484 candidates, then assigns contiguous priorities
+and rebuilds reason strings. Reachable as `op.py bughunt rerank` and run
+at project startup via `boot-data --rerank`.
+
+- **When to run**: At project startup (`--rerank`) or whenever the queue
+  looks stale.
+- **Flags**: `--dry-run` previews changes without writing.
 
 ### `scripts/bughunt_check.py`
 
@@ -509,6 +535,13 @@ Validate a refactor report against the section template.
 - **Checks**: Header block, required sections, no empty sections, list items in
   section 4, call frequency hints, ticket references, no pipe tables,
   lint pass, per-file Reviewers header field (missing or malformed value fails).
+
+### `scripts/refactor_audit_staleness.py`
+
+Boot-time staleness backstop for `wiki/refactor-*.md` reports (Item #518). Hashes each report and re-validates only those whose content changed since the baseline in `tests-local/refactor-report-hashes.json`, refreshing the baseline only on a pass. Run by `method-project-startup.md` step 1b.
+
+- **When to run**: Automatically at project startup; manually after bulk edits to reports.
+- **Quality note**: Delegates validation to `validate_refactor_report.py`; failures are reported, not fatal, so boot is not blocked.
 
 ### `scripts/_gh_runner.py`
 

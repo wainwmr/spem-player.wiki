@@ -2381,9 +2381,10 @@ The scrutinise analogue of `bughunt-list.json` (Item #1158):
 (`tests-local/method-*.md`, `~/.local/bin/method-*.md`, `scripts/*.py` and
 `~/.local/bin/*.py`) with the date it was
 last scrutinised (`last_run`, null = never). **No ranking**: selection goes off
-dates alone, so entries carry no priority, reason, or status fields, and there
-is no claim marker (a duplicated scrutinise pass is cheap, unlike a duplicated
-hunt, so bughunt's claim machinery is deliberately omitted).
+dates alone, so entries carry no priority or reason fields. A **soft claim**
+marker (`status: "running: <AGENT>"`, `cluster: [<files>]`) guards parallel
+passes (Item #1360): `op.py scrutinise next` skips running targets and members
+of their clusters. Claims are cleared at `done` or by `clear-stale`.
 
 `scripts/scrutinise_list.py` is the gadget behind `op.py scrutinise`, reusing
 `bughunt_list`'s file lock and atomic writes: `sync` scans the two method dirs
