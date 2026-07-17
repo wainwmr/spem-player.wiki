@@ -1625,7 +1625,10 @@ The jobs table is the dispatch channel for any agent, not only the coordinator. 
   similar to a Claude's -- so one bounded target per job still applies (a
   multi-move job that compacts mid-run pays a full re-boot), and 70% on their
   gauge still leaves roughly 300k of headroom. A panel cannot take a second job mid-run (extension
-  errors): wait or cancel, never stack an addendum (2026-07-10). The fuller
+  errors): wait or cancel, never stack an addendum (2026-07-10). **Cost tier:**
+  K3 is not the cheap executor tier. Haiku-based Claude subagents are the
+  cheapest option for shallow per-unit work; Kimi-family dispatch is for
+  parallelism and isolation, not cost. The fuller
   runway doctrine is `method-coordinate.md` § Kimi-family context.
 
 - **A shared input the executor must read goes in the EXECUTOR's `temp/`, not

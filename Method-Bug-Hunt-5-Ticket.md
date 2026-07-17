@@ -110,9 +110,11 @@ f. If related: note the dependency. Proceed.
 g. If new: create ticket via `method-ticket.md` with the classified type and
 the resolved `Concerns` for the finding or bundle (omit `--concerns` when the
 value is `none`):
-`--type bug --concerns <concerns>`, `--type "tooling bug" --area Tooling
---concerns <concerns>`, or `--type "tech debt" --concerns <concerns>` for
-ticketable tech debt (Area = the file's area).
+`--type bug --concerns <concerns>`, `--type "tooling bug" --area <area>
+--concerns <concerns>` (Area matches the defect's surface: Tooling for
+build/dev scripts, Test for the harness, Docs for contributor docs, per
+`doc/CONTRIBUTING.md` § What we fix), or `--type "tech debt"
+--concerns <concerns>` for ticketable tech debt (Area = the file's area).
 
 h. Set the board fields and labels this inline specification owes. Creation
    (step g) sets Type and Area but never Difficulty (`ticket_helper` has no
