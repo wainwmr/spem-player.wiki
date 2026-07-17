@@ -308,6 +308,15 @@ dropdown-open state), and was judged low-risk at the #861 Vera gate. Accepted
 without a manual probe (Andrew, 2026-07-17, #861 sign-off rider): the worst
 plausible outcome is the dropdown and the toast both closing on one press.
 
+### Screen-reader announcement unverified by ear
+
+The toast's `role="status"` polite live-region announcement is verified at the
+markup level only; no automation can hear actual speech. The one-off NVDA
+listening pass was offered and declined: accepted on the strength of the
+standard pattern (Andrew, 2026-07-17, #861 sign-off rider). If a screen-reader
+user ever reports silence, the first check is the live-region population
+timing.
+
 ## Resolved
 
 ### Previously tracked
