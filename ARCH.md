@@ -2602,6 +2602,24 @@ Git's MSYS tar and misparses the `c:` drive-letter, so first launch fails to
 extract the CLI; the panel clones sidestep it (as Kimi does) by spawning the
 uv-installed PATH CLI via `<name>.executablePath`.
 
+**The extraction failure, and the trap.** Three things the recurring
+re-diagnosis keeps missing (it has been re-derived on 2026-07-03, 07-06 and
+07-18). The extension falls back to PowerShell only when `tar` is *entirely
+absent* from PATH, so any GNU tar ahead of System32's (Git Bash, GAMS) takes the
+failing branch; the launching shell is irrelevant, and this was twice
+mis-diagnosed as a PATH or shortcut problem. The extension **wipes `bin/kimi`
+before every extraction attempt**, so hand-placing a binary there looks like it
+works and is silently deleted at the next launch. And each brand reads its own
+key (`kimi.executablePath`, `jackie.executablePath`, `yasmin.executablePath`),
+which the clone engine renames **without carrying the value across**, so a
+freshly cloned panel starts unset and fails until the key is set (in the Default
+profile, plus any per-profile copy). Known-good CLI: `~/.local/bin/kimi.exe` at
+1.49.0; the `archive.zip` bundled in 0.5.10 is 1.43.0, so pinning the path also
+escapes the stale bundle. **Kimi extension 0.6.0 removes `kimi.executablePath`
+outright** (`KIMI_CODE_HOME` is the stated successor), so accepting that update
+breaks every Kimi panel at once: treat 0.6.x as the Item #350 migration, not a
+version bump.
+
 **Unsticking a jammed Kimi/Zimi.** Because every instance is named
 `kimi.exe` and only the `--work-dir spem-<name>` leaf tells KIMI from ZIMI, a
 jammed agent (a stuck stop button) is force-respawned by killing its process
