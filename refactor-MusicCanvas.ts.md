@@ -1,22 +1,24 @@
 - **Generated:** 2026-06-23 08:01 UTC
-- **Updated:** 2026-07-16 (post-merge updates for #790/#791, merged via #857)
-- **Commit:** 92d6b37
+- **Updated:** 2026-07-18 00:00 UTC (eight-reviewer re-hunt, VERA; the #1382 pilot)
+- **Commit:** f5e7a74
 - **Scope:** packages/pwa/src/ts/MusicCanvas.ts
-- **Target file hash:** bdacbe7a60278e54edd093d477b460b5048b44d1b84f09b5737cfc45dd3eea63
-- **Reviewers:** spawned: spem-code-reviewer, spem-pr-test-analyzer, spem-silent-failure-hunter, spem-type-design-analyzer (2026-07-08, VERA cell, each a fresh-context subagent fenced from `wiki/` and from any git history past the snapshot). spem-code-simplifier, spem-comment-analyzer, spem-domain and spem-performance were not run.
+- **Target file hash:** bdacbe7a60278e54edd093d477b460b5048b44d1b84f09b5737cfc45dd3eea63 (unchanged; the file is byte-identical since 92d6b37 -- the 3 commits to HEAD are chore/docs and do not touch it)
+- **Reviewers:** spawned: spem-code-reviewer, spem-code-simplifier, spem-comment-analyzer, spem-type-design-analyzer, spem-pr-test-analyzer, spem-silent-failure-hunter, spem-performance, spem-domain (2026-07-18, VERA, all eight, each a fresh-context subagent fenced from `wiki/` and from any git history past the snapshot; closes the four-reviewer gap of the 2026-07-08 cell, which ran only code-reviewer/pr-test-analyzer/silent-failure-hunter/type-design-analyzer; spem-domain first run on this file).
 
 ## Summary
 
-- Defects: 0 (user-facing: 0, internal: 0)
-- Tech Debt: 29
+- Defects: 1 (user-facing: 1, internal: 0)
+- Tech Debt: 35
 - Investigations: 0
 - False Positives: 7
 - Known / Yeah-We-Know: 1
-- Bugs filed: 2
-- Audited: 2026-06-23
+- Bugs filed: 0
+- Tech debt filed: 1
+- Audited: 2026-07-18
 - BT-v2 reclassified: 2026-06-17
 - bh3 lens/reviewer pass: 2026-06-17 (CLAUDE) — 7 new Tech Debt (3 surfaced ticketable-TD), 2 new FP; 0 bugs
 - 2026-06-23 proof-hunt (TELE, blind 5-reviewer pass): surfaced the #704 pulse-quant defect (3 of 5 reviewers caught it blind — the prior passes had missed it); 0 new tickets (deduped to #704); F2-F6 confirm existing Tech Debt items / tickets #650/#651
+- 2026-07-18 eight-reviewer re-hunt (VERA, #1382 pilot): file byte-identical since 92d6b37, 100% line coverage, 0 markers. 0 new broken defects (all 8 reviewers; spem-domain deep-cleared grid-drift/boundary/lifecycle). One new ticketable-TD, the covered-but-unasserted test-hardening cluster, filed as [#867](https://github.com/wainwmr/spem-player/issues/867). #816 (below) reconciled from tech-debt into an open Defect. Reconnect-shimmer TD10 got a third independent confirmation (spem-domain + spem-code-reviewer). See the dated pass section below.
 
 ## File-level summary
 
@@ -193,6 +195,8 @@ findings 1, 2, 3, 10, and 11 are now Resolved.
     individual parts via the canvas.
 
 ## Defects
+
+`user-facing` — **`#getHotspotLightness` inverts the light-mode false-relation hotspot emphasis** [#816](https://github.com/wainwmr/spem-player/issues/816). `#getHotspotLightness` (`:720-731`) returns `(baseLight + 50) % 100`. In light mode the selected part's hotspot lands at lightness 95..83 (distance 5..17 from the white background, near-invisible) while an unselected part wraps via `% 100` to 30..18 (distance 70..82, dark and prominent), so the emphasis is inverted: the part the user selected is the one they cannot see. Dark mode is correct, which is why it went unnoticed. Reachable on the normal play-and-practise path by any light-mode user who selects a choir/part containing a false relation. Filed and specified 2026-07-13 (YASMIN), surfaced during the #706 re-gate; the recommended fix is a mode-aware contrast direction (dark glow on the light theme). **This supersedes the "comment the magic formula" tech-debt framing** of the 2026-06-17 comment-analyzer pass (item 5 below) and the 2026-07-08 FR_PULSE discussion: the `% 100` wrap is a defect to fix, not an intended contrast to annotate. The dead `FR_PULSE_*` constants stay #816's explicitly-deferred scope (ride with the pulse-path change). Confirmed still present at `:730` on 2026-07-18.
 
 **Resolved since the last pass.** The #790 and #791 canvas hit-test defects are fixed in PR [#857](https://github.com/wainwmr/spem-player/pull/857) (commit `a8b9455`); see Resolved. The #704 pulse-quant defect below is **fixed on `main`** by `95e7c883`: `:392` now reads `Math.floor(this.bar * 128) / 128`, the producer's grid. Retained here for the record; see Resolved.
 
@@ -412,6 +416,25 @@ inconsistency, the redundant `touchmove` draw) were re-found and are not duplica
     ranked this first and tagged it `[LIVE]` and user-visible. It is **not** a defect by our own rule:
     `what-is-a-bug.md` Q2 excludes "malformed input the application never generates (e.g. a hand-edited
     URL param)". Real, not broken. A one-word fix, and the adjacent method shows the right form.
+
+### 2026-07-18 eight-reviewer re-hunt (VERA, #1382 pilot)
+
+Full eight-reviewer spawn on a file byte-identical since 92d6b37 (100% line coverage, up from 96.75%; 0 markers). Zero new broken-in-normal-use defects: all eight reviewers cleared the defect screen, and spem-domain (first run on this file) deep-cleared the high-risk domain classes with cross-file verification: the #704 grid-drift class (every note onset is an exact dyadic `k/128`, consumer `Math.floor(bar*128)/128` matches), the bar-range `[139,140)` boundary (unreachable), listener add/remove symmetry, and `play()` re-entry. The reconnect-during-playback shimmer freeze (Tech Debt item "Restart the shimmer loop on reconnect-while-playing", Vera 554-25) got a third independent blind confirmation from spem-domain and spem-code-reviewer; still RR-only cosmetic (nothing reparents `<music-canvas>` in-app).
+
+**Ticketable-TD filed as [#867](https://github.com/wainwmr/spem-player/issues/867)** (tech debt, Area Test). The spem-pr-test-analyzer pass surfaced a coherent cluster of six covered-but-unasserted tests in `canvas.test.ts`: paths that run (100% coverage) but assert nothing that fails when the guarded MusicCanvas behaviour regresses. (1) `choirHeight`/`partHeight` never pinned against their formula, unlike `barWidth` at `canvas.test.ts:2757`, the Y-twin of #790's divisor divergence; (2) `seek()` strict `>`/`<` advance unpinned (no seed exactly on a flip edge); (3) the `voicePart == "all"` selected-highlight disjunct unpinned; (4) the shimmer `if(!playing)` draw-suppression unpinned; (5) the wheel guard tests `deltaY` 10/0 only, never negative; (6) a tautological seek range assertion. Cold-confirmed ticketable by the smell-weigher (Q7 maintainable, app-weighted, per Andrew's #795 ruling).
+
+New RR-TD (ride-alongs, not filed):
+
+1. **Empty constructor** (`:99-101`, code-simplifier). `constructor() { super(); }` reproduces the default; delete. Q6, trivial.
+2. **`setBar` comment is stale about the shimmer throttle** (`:184-188`, comment-analyzer). It says the paused shimmer loop "redraws every rAF tick", but #649 throttled it to `SHIMMER_IDLE_INTERVAL_MS` (~10fps) and skips entirely with no hotspots, contradicting the throttle documented at `:143-146`. Q7 comment-rot; reword.
+3. **`pulses` array comment mislabels it "min transparency"** (`:228-229`, comment-analyzer). It is a per-part lightness multiplier (1 at rest, eased away during a note), not alpha, and 1 is not its minimum; `transparency` is the separate alpha var. Q7 comment-rot.
+4. **`Math.sqrt(1 - t)` FR-pulse decay has no rationale note** (`:459`, comment-analyzer). One line: bright initial flash, slow tail. Q7, trivial.
+5. **Public-writable derived geometry fields** (`canvas`, `canvasPadding`, `barWidth`, `choirHeight`, `partHeight`, `shimmerLoopId`, `playLoopId`; type-design-analyzer). Computed by private helpers, read only by private consumers, but exposed public-writable. Make `#private` (or `readonly` where fixed). Q7 encapsulation, latent.
+6. **`#drawBarHighlight` `bar <= 0` vs `#drawVoiceParts` `bar === 0`** diverge on negative `bar` (code-reviewer). Unreachable (`bar` clamped `[0,139]`); align on one intro rule if the file is touched. Q7, noted.
+
+**Report-freshness tooling note.** `bughunt_preflight.py` reported this report `fresh` (hash-based) while `check_rr_freshness.py` reported `stale` (commit-based: `92d6b37` vs HEAD `f5e7a74`), though the file is byte-identical. The two checks diverge whenever commits land that do not touch the target, and the survey method would then wrongly distrust a content-fresh report. Tracked as a Local tooling item.
+
+Reviewer re-finds already recorded above (corroboration, no new entry): getContext-null (2026-07-08 item 3), the vestigial "Loading..." overwrite (2026-07-08 item 1), dead `source` field (2026-06-17 item 6), dead `FR_PULSE_*` constants and the refuted "too dark in dark mode" inference (Tech Debt 2 of 2026-07-08 / False Positive 4), the `transparency`-invariant (2026-06-17 item 7), the `self` closure (2026-06-17 item 2), the parallel arrays (2026-07-08 item 4), `Position`/`PartType` illegal states (2026-07-08 item 4), pointer-path `lilyData!` (Vera 790-08), the magic-formula comments (2026-06-17 item 5), and `ranges.get()!` versus `seek`'s tolerant lookup (documented by the `:550-551` comment).
 
 ## Investigations
 
