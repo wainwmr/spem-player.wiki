@@ -2641,6 +2641,15 @@ in `~/.local/bin` (each keeps a `.orig` backup):
 - `patch_kimi_timeout.py` — raises Kimi's hard-coded foreground shell-timeout
   cap (`MAX_FOREGROUND_TIMEOUT` in the UV-cache `kimi_cli`) from 300s to 24h.
 
+- `patch_kimi_resume.py`: injects a newest-session lookup into the Kimi panel
+  Session constructor's id fallback, so a panel can resume its latest session
+  instead of generating a fresh id. Its reach is narrower than it looks; see
+  Item #381.
+
+- `patch_diagnostics_noshow.py`: neutralises the unconditional
+  `outputChannel.show()` in the diagnostics-mcp extension's `activate()`, which
+  otherwise force-opens the VS Code bottom panel at every window start.
+
 These live inside the VS Code extensions dir and the UV cache, **which
 extension/Kimi updates wipe** — so re-run them after an update. The `Spem`
 launcher (`~/.local/bin/spem-launch.ps1`) re-asserts the patch scripts before
@@ -2651,6 +2660,17 @@ never repoints the static PATH copy itself, and the target must be
 resolution), shows a component-version table, and conditionally refreshes the
 renamed clones (the Vera / Jackie / Yasmin re-clones above). The patch *technique* is
 durable; the patched files are disposable.
+
+**A write to one of these scripts is the go-live.** The launcher re-asserts them
+every run, so a patch script in `~/.local/bin` reaches the live bundles at the
+next launch with no further decision. Stage patch work in `temp/`, and treat a
+write to any launcher-re-asserted patch script, new file or edit, as the go-live
+act, named in the handback. Note the two objects a brief can conflate: "temp
+copies only" usually means the **bundles being patched**, and does not stage the
+**patch script** itself. Nothing enforces this mechanically; it buys only that
+going live is explicit rather than a side effect of the next launch (Item #1384,
+after an edit to `patch_kimi_resume.py` auto-applied on 2026-07-17 and took both
+Kimi panels down).
 
 ### cwd is reliable; the environment is not
 

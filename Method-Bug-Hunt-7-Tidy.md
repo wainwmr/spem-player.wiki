@@ -248,11 +248,13 @@ Things worth drawing on — not exhaustive:
 If context is worth exploiting, suggest up to three targets. For each: the
 target, one sentence on why now beats later, and when it was last run.
 
-**Chaining the top pick (the default when the runway math allows).** Do
-not end the session by default: if the top pick fits the remaining runway,
-begin `bug-hunt <target>` in this same session once the rest of tidy
-completes, so boot is paid once across two or three hunts instead of once
-per hunt. The check is mechanical:
+**Chaining the top pick (sweep sessions only; hunts are atomic by
+default).** A hunt normally ends here: one hunt per session, work kept
+atomic. Chaining is reserved for a declared sweep (the user or a dispatch
+said this session is a sweep of several hunts). Inside a sweep, if the
+top pick fits the remaining runway, begin `bug-hunt <target>` in this
+same session once the rest of tidy completes, so boot is paid once across
+the sweep instead of once per hunt. The check is mechanical:
 
 1. Run `python scripts/bughunt_preflight.py <target>` and read
    `estimated_cost.parent_tokens` for the top pick.
@@ -266,8 +268,10 @@ Compare against `parent_tokens`, **not** the full-hunt estimate: the
 reviewer spawns (`spawn_tokens`) burn their own subagent windows, not the
 parent's runway, so only the parent cost gates in-session chaining.
 
-Chaining is the stated default when the math allows, not a mandate: a
-restart stays legitimate whenever context is tired or the next hunt
+Outside a declared sweep, end the session after tidy and let the
+recommendation above feed a fresh session or a dispatch (Andrew,
+2026-07-18: hunts stay atomic; chaining is for sweeps). A restart inside
+a sweep also stays legitimate whenever context is tired or the next hunt
 deserves a cold start (Andrew's "bounded jobs, restarts as required"
 ruling, 2026-07-17).
 

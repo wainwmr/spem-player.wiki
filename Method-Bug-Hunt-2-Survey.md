@@ -93,13 +93,20 @@ python scripts/check_rr_freshness.py --target <target> --report <report-path>
 (`python scripts/bughunt_check.py --find-report "<target>"`). Do not
 reconstruct the filename from the target — filenames lag path moves, so a
 reconstructed name misses a live report whose Scope still names the target
-(Item #507). The script compares the report's recorded
-`Commit:` and `Target file hash:` against the current HEAD and the target's
+(Item #507). The verdict turns on the target's **content**: the script compares the report's
+recorded `Target file hash:` against the target's current EOL-normalised
 SHA-256.
 
 - If the report is **fresh**: record `RR freshness: fresh` in the HANDOVER
   Survey block and use the report normally.
-- If the report is **stale**: record `RR freshness: stale (<reason>)` and
+- A `fresh` verdict may carry a **`commit-stamp lag`** note, meaning the
+  report's recorded `Commit:` has fallen behind HEAD while the target file
+  itself is unchanged. That is not staleness. The report's statements are
+  current, it needs no extra scrutiny, and nothing is owed from you here: the
+  report phase re-stamps `Commit:` when it writes the report. Record it as
+  `fresh` and carry on (Item #1385).
+- If the report is **stale**: the target's content has changed since the
+  report was written. Record `RR freshness: stale (<reason>)` and
   treat the report's scope, coverage, and marker statements as historical,
   not current. Do not skip analysis based on a stale report's "no markers"
   or "full coverage" claims.
