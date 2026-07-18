@@ -9,7 +9,7 @@
 
 ## Summary
 
-- Defects: 0 (user-facing: 0, internal: 1)
+- Defects: 1 (user-facing: 0, internal: 1)
 - Tech Debt: 13
 - Investigations: 0
 - False Positives: 1
