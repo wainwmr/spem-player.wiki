@@ -92,6 +92,14 @@ outcome.
 > `isitabug` only: refactors to the refactor report, bugs and tooling bugs to
 > board tickets. Do not route bug hunt findings through `fixnow`.
 
+**Do not record this step's checkpoint until `validate_findings.py` exits 0**
+and every finding has reached an outcome line. The validator is the seam's only
+guard, and a bell rung over an unvalidated findings file certifies nothing: on
+2026-07-18 a hunt ran through classify, report and tidy with its `F0` record
+still carrying the `Concerns: ?` placeholder, because the checkpoint was never
+tied to the gate. This is the same tie `method-bug-hunt-5-ticket.md` step 1
+already uses for its terminal dispositions.
+
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-4-classify --step "1 Triage"
 ```

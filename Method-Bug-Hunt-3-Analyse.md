@@ -171,17 +171,24 @@ pnpm --filter @spem/pwa exec vitest run --coverage src/test/<file>.test.ts
 pnpm --filter @spem/scores exec vitest run --coverage test/<file>.test.ts
 ```
 
-**Test-file targets need an exclude override.** `packages/pwa/vite.config.ts`
-excludes `**/test/**` from coverage instrumentation, so the commands above
-report 0%/empty when the hunt target itself lives under a test directory.
-Scope the include to the target and replace the exclude list on the CLI
-(CLI flags replace the config lists, they do not merge):
+**Test-file targets: `skipped` is the correct answer, not a failure.**
+`packages/pwa/vite.config.ts` excludes `**/test/**` from coverage
+instrumentation. Scoping the include to the target and replacing the exclude
+list on the CLI looks like it should recover a number, and was recorded here as
+verified on the 2026-07-07 helpers.ts hunt:
 
 ```console
 pnpm --filter @spem/pwa exec vitest run --coverage --coverage.include="src/test/<target-file>" --coverage.exclude="**/node_modules/**"
 ```
 
-(Verified on the helpers.ts hunt, 2026-07-07.)
+**It no longer does.** A live probe on 2026-07-17 found that under the current
+vitest v8 the override still yields no instrumented coverage for the scoped test
+file, so `bughunt_coverage.py` reports such a target `skipped` with that reason
+rather than a false 0% (see its module docstring). Record the skip and move on.
+Do not re-run the override by hand to be sure: it costs a full instrumented
+suite, measured at 60-90s per package, and returns nothing. For a test-file
+target, judge coverage by what the suite pins in its subject, not by an
+instrumented percentage.
 
 For a subprocess-driven integration spec (the code under test runs in spawned
 children, e.g. `packages/scores/test/*.integration.test.ts`), instrumented
