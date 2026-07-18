@@ -24,7 +24,7 @@ here otherwise push nothing, so every checkpoint is the lockless form
 and re-run it.
 
 If step 4 found no bugs, tooling bugs, or ticketable tech debt, this method is
-skipped: record step 1 and step 2 as no-op checkpoints so the sequence stays
+skipped: record steps 1, 2 and 3 as no-op checkpoints so the sequence stays
 intact, and move on.
 
 ### 1. Create tickets for confirmed findings
@@ -97,37 +97,68 @@ build/dev scripts, Test for the harness, Docs for contributor docs, per
 `doc/CONTRIBUTING.md` § What we fix), or `--type "tech debt"
 --concerns <concerns>` for ticketable tech debt (Area = the file's area).
 
-h. Set the board fields and labels this inline specification owes. Creation
-   (step g) sets Type and Area but never Difficulty (`ticket_helper` has no
-   flag; it is deferred to specification), so set it here as
-   `method-specify.md` step 6 does, sized from the hunt context. Then set the
-   wait-state and trust labels as step 9 does: the ticket carries `.WS0` from
-   creation; `ws.py set` clears `.WS0` and computes `.WS1` from ground truth so
-   the ticket keeps exactly one spine label. Choose the Vera and UI labels per
-   `method-specify.md` step 9.
-
-   ```console
-   python scripts/populate_board_fields.py <number> --difficulty <XS|S|M|L>
-   python scripts/op.py issue-label <number> --repo wainwmr/spem-player \
-     --add "<vera... | vera skip>" --add "<UI... | UI skip>"
-   python scripts/ws.py set <number>
-   ```
-
-i. Delete any specification test code from the working tree.
+h. Delete any specification test code from the working tree.
 
 This step's terminal artifacts are load-bearing. Do not record the checkpoint
 until every confirmed finding has reached a terminal disposition: a new ticket
-created and set to `.WS1` with trust labels and Difficulty (g, h), skipped as a duplicate with
+created (g), skipped as a duplicate with
 `already #NNN` recorded by `method-ticket.md` Step 5, a duplicate comment posted
 (e), or a one-line recorded reason for not ticketing (a). The created ticket
-numbers are captured for the step 2 HANDOVER write. A finding silently dropped
-here never becomes a ticket.
+numbers carry into step 2, and into the step 3 HANDOVER write. A finding
+silently dropped here never becomes a ticket.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-5-ticket --step "1 Create tickets"
 ```
 
-### 2. Update HANDOVER
+### 2. Set the board state each new ticket owes
+
+A hunt-filed ticket arrives **already specified**: step 1c wrote its
+specification into the body. So it owes the board state `specify` would
+otherwise set, and until it carries that state the board reads it as raw.
+
+This is a step of its own because it needs a bell of its own. While it sat as
+one lettered sub-action inside step 1, a run could create the ticket, skip
+this, ring step 1's single checkpoint and pass every gate; that is exactly what
+happened to [#868](https://github.com/wainwmr/spem-player/issues/868) (Item
+#1387), and it is the same class that silently dropped the bug-hunt stats-write
+across 14 hunts (`AGENTS-LOCAL.md` § Step-transition assertions, "the bell
+guards sequence, not sub-step completion").
+
+For each ticket created in step 1:
+
+- **Difficulty.** Creation sets Type and Area but never Difficulty
+  (`ticket_helper` has no flag; it is deferred to specification), so set it
+  here as `method-specify.md` step 6 does, sized from the hunt context.
+- **Trust labels.** Choose the Vera and UI labels per `method-specify.md`
+  step 9.
+- **Spine.** Then `ws.py set`, which clears `.WS0` and computes the spine from
+  ground truth so the ticket keeps exactly one spine label.
+
+**Run them in that order.** A trust label is the *only* signal that specify has
+run, so `compute_ws` advances `.WS0` to `.WS1` on the strength of the trust
+label being there (`scripts/ws.py`; `tests-local/spec-wait-states.md`, "Is it
+specified has one signal"). Run `ws set` before the labels and it correctly
+computes `.WS0` again, leaving the ticket reading as raw.
+
+```console
+python scripts/populate_board_fields.py <number> --difficulty <XS|S|M|L>
+python scripts/op.py issue-label <number> --repo wainwmr/spem-player \
+  --add "<vera... | vera skip>" --add "<UI... | UI skip>"
+python scripts/ws.py set <number>
+```
+
+Verify before checkpointing: every ticket created in step 1 now carries a
+Difficulty, exactly one `vera` label, exactly one `UI` label, and `.WS1`. A
+ticket left at `.WS0` with no trust label is indistinguishable from a raw
+unspecified one, so `specify` redoes work already done and `publish` has no
+trust decision to read.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-5-ticket --from-step "1 Create tickets" --to-step "2 Set board state"
+```
+
+### 3. Update HANDOVER
 
 In the Tickets block, fill in:
 
@@ -137,9 +168,9 @@ In the Tickets block, fill in:
 
 Update Submethod timings: Ticket timestamp.
 
-The Tickets block is the durable record of what step 1 produced. Do not record
-the checkpoint until it lists every created number.
+The Tickets block is the durable record of what steps 1 and 2 produced. Do not
+record the checkpoint until it lists every created number.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-5-ticket --from-step "1 Create tickets" --to-step "2 Update HANDOVER"
+python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-5-ticket --from-step "2 Set board state" --to-step "3 Update HANDOVER"
 ```
