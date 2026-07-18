@@ -14,8 +14,8 @@
 - Investigations: 0
 - False Positives: 1
 - Known / Yeah-We-Know: 0
-- Bugs filed: TBD
-- Tech debt filed: TBD
+- Bugs filed: 1 ([#868](https://github.com/wainwmr/spem-player/issues/868), tooling bug)
+- Tech debt filed: 0
 - Audited: 2026-07-18
 
 ## 1. File-level summary
