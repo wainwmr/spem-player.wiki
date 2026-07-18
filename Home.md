@@ -165,6 +165,7 @@ Every file in the repository belongs to a group with a canonical refactor report
 - [render-burndown.mjs](refactor-render-burndown.mjs)
 - [render-burndown.test.mjs](refactor-render-burndown.test.mjs)
 - [postprocessSvg.mjs](refactor-postprocessSvg.mjs)
+- [postprocessSvg.cli.integration.test.ts](refactor-postprocessSvg.cli.integration.test.ts)
 - [postprocessSvg.py](refactor-postprocessSvg.py) (archived — Python version, ported in PR #336)
 - [Ohm grammar](refactor-ohm)
 - [ly-grammar.ohm-bundle.d.ts](refactor-ly-grammar.ohm-bundle.d.ts)

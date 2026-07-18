@@ -73,7 +73,7 @@ Untested branches:
 - Namespace-prefixed SVG.
 - Existing `<defs>` element.
 - Anchor tags whose `href` does not match expected patterns.
-- Malformed percent-encoding in href (the happy path is tested; the catch branch is exercised by spawn tests but not counted by v8 coverage).
+- Malformed percent-encoding in href (the happy path is tested; the catch branch is exercised in-process at `postprocessSvg.test.ts:130-145` (`not.toThrow()` on malformed inputs), not by spawn tests; subprocess runs are not counted by v8 coverage). *(Corrected 2026-07-18, cli.integration hunt.)*
 - `main()` CLI argument parsing and error paths (spawn tests run in a child process, so v8 coverage does not include them).
 
 Categorisation:
@@ -152,7 +152,7 @@ shebang #360, `decodeURIComponent` #356) moved to Resolved.
     The "never crash the importer" clause is not strictly true — non-ENOENT fs errors rethrow by design. Reword to "ENOENT is treated as not-main; other fs errors propagate". (Partly addressed: the JSDoc now adds "Other fs errors stay loud", but still says "never crash the importer".) **BT-v2:** RR-only — Q7 maintainability (a named case: replacing a misleading comment), one-line.
 
 12. **Refactor `main()` for unit testing (lines 263-302).**
-    `main()` reads `process.argv` directly, so the CLI argument-parsing logic is only exercised by spawn integration tests. Extract the parser into a function that accepts an args array, then unit-test the parser and route the result to `postprocessSvg`. **BT-v2:** RR-only — the CLI behaviour is already pinned by the 7 spawn tests (just not counted by v8 coverage), so the gain is marginal (faster tests, coverage attribution); Q7, not worth a standalone ticket.
+    `main()` reads `process.argv` directly, so the CLI argument-parsing logic is only exercised by spawn integration tests. Extract the parser into a function that accepts an args array, then unit-test the parser and route the result to `postprocessSvg`. **BT-v2:** RR-only — the CLI behaviour is already pinned by the 7 spawn tests (just not counted by v8 coverage), so the gain is marginal (faster tests, coverage attribution); Q7, not worth a standalone ticket. *(Updated 2026-07-18, cli.integration hunt: measured — each error-path spawn re-pays Node bootstrap plus the `@xmldom/xmldom` module load (~0.3-0.8s each, ~2s per suite run on Windows, ~0.5s warm Linux; spem-performance). Extracting the parser converts 6 of 7 spawns to in-process calls, keeping the repro as the sole end-to-end smoke.)*
 
 ### 13. Duplicated href-classification blocks (lines 209-221)
 
