@@ -682,10 +682,15 @@ camelCase-normalised, cached per scope in `tests-local/perseus-cache-*.json`
 ### `scripts/check_rr_freshness.py`
 
 Check whether a per-file refactor report is still fresh against its target
-file. Recomputes the target's SHA-256 over EOL-normalised bytes and compares
-the report's recorded `Commit:` and `Target file hash:` against the current
-HEAD. Used by the bug-hunt survey and report methods; `--hash` is the writer
-used when creating the `Target file hash:` header.
+file. Recomputes the target's SHA-256 over EOL-normalised bytes and compares it
+with the report's recorded `Target file hash:`. **Content is the whole verdict**
+(Item #1385): a matching hash is FRESH however far HEAD has moved, and when the
+report's recorded `Commit:` has fallen behind, the verdict carries a
+`commit-stamp lag` note rather than reading stale. Only a hash mismatch is
+stale. The commit comparison does its real work inside `--rebaseline`, where it
+separates an EOL artifact from genuine drift. Used by the bug-hunt survey and
+report methods; `--hash` is the writer used when creating the
+`Target file hash:` header.
 
 - **When to run**: During `bug-hunt` survey (per-file targets) or when writing
   a per-file report header.
