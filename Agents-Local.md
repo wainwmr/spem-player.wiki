@@ -1202,7 +1202,11 @@ the VS Code panel (they share one session hash dir). A marker whose paired
   **soft** -- queue a `/compact` the live adapter injects on its next wake; the
   call also rings the agent's doorbell, so an idle worker wakes and compacts
   promptly rather than at the next dispatch. Recovers runway in place (same
-  session), bounded (drifts back toward the ~40% boot floor).
+  session), bounded (drifts back toward the boot floor, near 10% for a Kimi on
+  k3; the authority is `~/.local/share/agents/agent-context-bands.json`, whose
+  red-to-green line per family is the floor. The ~40% once quoted here was a
+  pre-K3 leftover: a roughly flat ~120k boot was ~47% of the smaller window and
+  is ~11% of 1M).
 
 - `op.py job stop <AGENT>`: **mid-turn stop** (#1237) -- cancel the worker's
   in-flight turn via an ACP `session/cancel` the adapter sends from inside the
@@ -2871,6 +2875,13 @@ for Windows-specific operations only when Bash cannot do the job.
   reinterpreted and the command silently fails.
 
 - `~` is not expanded in Git Bash arguments; use absolute paths or `$USERPROFILE`.
+- **Git Bash `ps` does not enumerate native Windows processes.** `ps -p <pid>` returns
+  a bare header for a live `python.exe`, which reads exactly like a dead process.
+  Settle Windows process liveness with `tasklist //FI "PID eq <n>"` instead. On
+  2026-07-20 the `ps` reading had a healthy KIMI adapter declared dead and queued for
+  a needless mid-sweep restart; `kimi_wake_launcher.py status` had said `running` all
+  along, so a second instrument disagreeing is the signal to check which one is blind
+  (Item #1391).
 - Do not pipe `update_wiki.py` or `sync_tools.py` through `tail` / `grep` /
   `head`, and do not background them: the pipe makes the shell (and the
   harness's exit code) see the filter's exit — `0` — not the script's, so a

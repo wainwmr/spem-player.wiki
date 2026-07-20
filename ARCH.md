@@ -2204,7 +2204,9 @@ The bug hunt method has seven submethods which run sequentially:
 
 - **Survey** — high-level scan: file size, dependency count, entry points,
   comment density, test file existence and rough coverage. Sets `risk` (low /
-  medium / high) which gates the coverage run and probe writing in step 3.
+  medium / high) which gates the coverage run and probe writing in step 3. The
+  mechanical half (treatment, report freshness, markers, churn, open refs, a
+  cost estimate) is gathered by `scripts/bughunt_preflight.py`.
 
 - **Analyse (v3)** — the main investigation. Reads the file end to end, uses
   the architecture sub-page to identify invariants and fragile areas, then:
@@ -2219,8 +2221,9 @@ The bug hunt method has seven submethods which run sequentially:
   - Consumption-path verification: traces how the file is invoked and flags
     unverified paths as investigation items.
 
-  - Coverage run (per-file and risk >= medium): `pnpm test:coverage` or targeted
-    vitest. Categorises gaps as Must / Should / Skip.
+  - Coverage run (per-file and risk >= medium): `scripts/bughunt_coverage.py`
+    (one-JSON summary of the targeted vitest coverage run). Categorises gaps as
+    Must / Should / Skip.
 
   - Probe writing (per-file and risk = high): one `.cjs` probe per attack
     vector in `probes/`; forces extremes (null, empty, maximum, concurrent).
@@ -3013,7 +3016,9 @@ a producer rings, a consumer's always-on Monitor wakes it to check its sources.
   (`wake_marker.py`; see Session file locations). Two refresh levers: **soft** --
   `op.py job refresh <AGENT>` (or launcher `refresh`) queues a `/compact` the live
   adapter injects on its next wake (recover runway in place, same uuid; bounded,
-  it drifts back toward the ~40% boot floor); **hard** -- launcher `restart`
+  it drifts back toward the boot floor, near 10% for a Kimi on k3; the authority
+  is `~/.local/share/agents/agent-context-bands.json`, not a figure quoted in
+  prose); **hard** -- launcher `restart`
   (fresh session/uuid, a true reset; boots itself, A1). Delivery is
   **turn-synchronous**: the adapter blocks on each prompt's RESULT before
   delivering the next wake, so a wake never lands mid-turn (bumps coalesce and
