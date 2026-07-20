@@ -632,6 +632,18 @@ Validate a refactor report against the section template.
   section 4, call frequency hints, ticket references, no pipe tables,
   lint pass, per-file Reviewers header field (missing or malformed value fails).
 
+### `scripts/validate_findings.py`
+
+The analyse-to-classify seam gate (Item #1041): validates each `### F<N>`
+finding record in a bug-hunt findings file — required fields, the Kind /
+Qualifier / Concerns enums, the Kind ties, and a mis-headed-heading warning.
+A file with no records passes (a legitimate clean hunt).
+
+- **When to run**: `method-bug-hunt-4-classify.md` step 1 (automatic), after
+  the `Concerns: ?` placeholders are populated; by hand to check a findings
+  file.
+- **Tests**: `scripts/test/test_validate_findings.py`.
+
 ### `scripts/refactor_audit_staleness.py`
 
 Boot-time staleness backstop for `wiki/refactor-*.md` reports (Item #518). Hashes each report and re-validates only those whose content changed since the baseline in `tests-local/refactor-report-hashes.json`, refreshing the baseline only on a pass. Run by `method-project-startup.md` step 1b.

@@ -441,10 +441,11 @@ Spawn exactly what the recipe prints. A named recipe carries its pointer
 fallback in `on_spawn_failure` (on a spawn error, retry once with it); both
 routes are fresh-context spawns — record `spawned`, not `hand-applied`
 (`tests-local/reviewers/README.md`). `--tier inherit` keeps the step-9
-reviewers at the parent (frontier) tier until the Item #1382-A
-reviewer-tier trial reports; its verdict then lands in the helper's tier
-data and this flag is removed here (one edit each). Run them in parallel
-where the method's fan-out guard allows.
+reviewers at the parent (frontier) tier — the Item #1382-A verdict
+(2026-07-19): no cheap tier re-detected more than ~67% of the frontier
+findings, so detection work stays frontier (ARCH § Spawn subagents through
+the recipe helper). Run them in parallel where the method's fan-out guard
+allows.
 
 **Namespaced reviewer scratch.** Each spawned reviewer that writes any
 scratch, probe, or working file must use its own directory under
