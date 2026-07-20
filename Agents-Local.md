@@ -854,6 +854,20 @@ hit and exits 1 when found, exits 0 silently otherwise.
   references it (the message names the PR).
 - **Tests**: `scripts/test/test_work_preflight.py`.
 
+### `scripts/windows_test_tripwire.py`
+
+Post-merge Windows test tripwire: compares the current `origin/main` HEAD
+against the marker in `scripts/.last_windows_test` and fires when it has
+advanced, prompting the startup agent to run the full Vitest suite on Windows
+(CI is macOS/Linux only). Rationale: `tests-local/ARCH.md` § Post-merge
+Windows test tripwire.
+
+- **When to run**: read via the `boot-data` gather at project startup
+  (automatic); `--update <SHA>` after the suite run sets the marker.
+- **Exit codes**: `0` on every path; state (including a git failure) is
+  reported in the JSON, not by exit code.
+- **Tests**: `scripts/test/test_windows_test_tripwire.py`.
+
 ### Windows anti-pattern scanner
 
 Three cooperating pieces that detect POSIX-tolerant, Windows-wrong patterns in code and config files.

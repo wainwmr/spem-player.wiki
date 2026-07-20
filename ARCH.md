@@ -597,26 +597,10 @@ The startup sequence has two layers: **boot** (cross-project) and **project star
    briefing. See AGENTS-LOCAL § Ticket and item references.
 
    Step 1c runs the post-merge Windows test tripwire
-   (`scripts/windows_test_tripwire.py`). CI runs macOS/Linux only; the dev
-   platform is Windows, so platform-divergent defects (drive-letter paths, case
-   sensitivity, line endings) merge green on CI and surface locally days later.
-   The tripwire stores the last-tested `origin/main` SHA in
-   `scripts/.last_windows_test`, compares it to the current `origin/main` HEAD at
-   startup, and fires when `origin/main` has advanced. The agent then runs the
-   full Vitest suite on Windows, reports any red files as ACTION REQUIRED in the
-   briefing, and updates the marker. A quiet week never fires it; a Mark merge
-   fires it once, on the next boot. See `tests-local/method-project-startup.md`.
+   (`scripts/windows_test_tripwire.py`); see § Post-merge Windows test
+   tripwire below and `tests-local/method-project-startup.md`.
 
-### Post-merge Windows test tripwire
-
-CI runs macOS/Linux only; our dev platform is Windows. Platform-divergent
-defects (drive-letter paths, case sensitivity, line endings) merge green on CI
-and surface locally a week later. The tripwire closes the detection gap by
-comparing the current `origin/main` HEAD to the marker in
-`scripts/.last_windows_test` at every project startup. When `origin/main` has
-advanced, the agent runs the full Vitest suite on Windows, surfaces any red
-files as ACTION REQUIRED in the startup briefing, and updates the marker. A
-quiet week produces no output; a Mark merge fires it once.
+The agent phase then runs:
 
 1. Read project documentation (`doc/CONTRIBUTING.md`, `doc/TESTING.md`,
    `doc/BUILD.md`).
@@ -633,6 +617,17 @@ quiet week produces no output; a Mark merge fires it once.
 5. Wait for script test results and report.
 
 Startup is the user's first interaction with the project in a session. It ensures the workspace is clean, the board is current, and the agent has full context before doing work.
+
+### Post-merge Windows test tripwire
+
+CI runs macOS/Linux only; our dev platform is Windows. Platform-divergent
+defects (drive-letter paths, case sensitivity, line endings) merge green on CI
+and surface locally a week later. The tripwire closes the detection gap by
+comparing the current `origin/main` HEAD to the marker in
+`scripts/.last_windows_test` at every project startup. When `origin/main` has
+advanced, the agent runs the full Vitest suite on Windows, surfaces any red
+files as ACTION REQUIRED in the startup briefing, and updates the marker. A
+quiet week produces no output; a Mark merge fires it once.
 
 ---
 

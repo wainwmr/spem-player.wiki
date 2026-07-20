@@ -205,7 +205,7 @@ python ~/.local/bin/lock.py update <AGENT> --method project-startup --from-step 
 
 **If step 1 was invoked with `--pytest`, this step is a no-op** -- the
 results are already in the artifact under the `pytest` key; record its
-checkpoint and proceed. Otherwise, launch two background tasks:Otherwise, launch two background tasks:
+checkpoint and proceed. Otherwise, launch two background tasks:
 
 - `cd scripts; python -m pytest -q` — covers `scripts/test/`.
 - `python -m pytest "C:/Users/Andrew/.local/bin/" -q` — covers
@@ -304,7 +304,7 @@ python ~/.local/bin/lock.py update <AGENT> --method project-startup --from-step 
 **If step 1 was invoked with `--pytest`**, the artifact's `pytest` key
 already holds `{returncode, passed, failed, skipped, ...}` per suite;
 surface that summary directly, then record this step's checkpoint.
-Otherwise (background tasks from step 3):Otherwise (background tasks from step 3):
+Otherwise (background tasks from step 3):
 
 - Use `TaskOutput` with each task ID from step 3.
 - If still running, wait until completion.
