@@ -591,6 +591,18 @@ string-level assertions missed.
   not wired into any method.
 - **Tests**: `scripts/test/test_dashboard_dom_check.py` (the verdict logic).
 
+### `scripts/dashboard_summaries.py`
+
+Background summariser for the dashboard hover cards (Item #1380): generates a
+short summary of each open board ticket, Workbench item, and PR (Kimi K2.7
+Coding, non-thinking) into the dashboard-local `summaries.json` cache,
+skipping unchanged issues by their `updatedAt`. Spawned detached by the
+extension at launch; `dashboard_data.py` reads the cache.
+
+- **When to run**: Automatically at extension launch; by hand with
+  `--limit N` / `--force` to refresh or backfill.
+- **Tests**: `scripts/test/test_dashboard_summaries.py`.
+
 ### `scripts/find_assigned.py`
 
 List board items assigned to you that are not Done.
