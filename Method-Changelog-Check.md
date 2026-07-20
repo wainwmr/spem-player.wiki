@@ -74,6 +74,7 @@ re-shows, which is acceptable.
 ## Marker files
 
 One JSON per source under `~/.local/share/agents/changelog-markers/`
-(`claude.json`, `kimi.json`, `vscode.json`), a single shared set: any agent
+(one per entry in the helper's `SOURCES` registry: claude, kimi, kimi-code,
+vscode, kimi-ext, kimi-news), a single shared set: any agent
 running project-startup reads and advances the same markers, so a bump is global.
 Each holds `last_check` (ISO timestamp) and `last_version` (string).
