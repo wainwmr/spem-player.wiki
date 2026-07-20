@@ -2925,8 +2925,9 @@ incrementally.
 - **The pieces:** `render_lag.py` reads each panel's rendered text over the Chrome
   DevTools protocol (VS Code is Electron, and `spem-launch.ps1` opens it with
   `--remote-debugging-port=9222`) and publishes
-  `~/.local/share/agents/render-lag.json`. `genrate.py` publishes generation-rate
-  bands to `~/.local/share/agents/agent-rate-bands.json`. `agent_rate_widget.py`
+  `~/.local/share/agents/render-lag.json`. The generation-rate colour bands live in
+  `~/.local/share/agents/agent-rate-bands.json` (hand-maintained config; nothing
+  publishes it). `agent_rate_widget.py`
   presents both, and the `spem-rate-widget` VS Code extension paints them in the
   status bar.
 

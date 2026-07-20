@@ -1109,10 +1109,10 @@ seconds in a 19-hour one. So a "hung" panel is typically a finished agent and a
 slow renderer, and the agent's own log is the truth. It reads the panels over the
 Chrome DevTools protocol (`spem-launch.ps1` opens VS Code with
 `--remote-debugging-port=9222`) and publishes
-`~/.local/share/agents/render-lag.json`. `genrate.py` publishes generation-rate
-bands to `~/.local/share/agents/agent-rate-bands.json`, and
-`agent_rate_widget.py` presents both for the `spem-rate-widget` VS Code extension
-to paint in the status bar.
+`~/.local/share/agents/render-lag.json`. The generation-rate colour bands live
+in `~/.local/share/agents/agent-rate-bands.json` (hand-maintained config;
+nothing publishes it), and `agent_rate_widget.py` presents both for the
+`spem-rate-widget` VS Code extension to paint in the status bar.
 
 - **When to run**: normally never; a poller runs it (`--loop 60`). To see the
   per-panel lag now: `python ~/.local/bin/render_lag.py --text`.
