@@ -1013,7 +1013,8 @@ can be read while it is running) in Playwright format; `auth_browse.cjs <url>
 as the logged-in user. Use when a task must read the user's logged-in state
 (e.g. his GitHub account settings) and an anonymous browser would hit a login
 wall. Firefox must be logged in to the site; the transplant reflects the live
-session. See `~/.local/bin/method-auth-browse.md`.
+session. Delete the extracted cookies file when the run is done (plaintext
+credentials). See `~/.local/bin/method-auth-browse.md`.
 
 - **Tests**: `~/.local/bin/test_ff_cookies.py` (11 pytest cases — the cookie
   mapping).
@@ -3056,8 +3057,10 @@ If a `gh project` call fails with "API rate limit exceeded":
 Scripts in `~/.local/bin/` are shared across projects.
 
 - `~/.local/bin/gh_project_helper.py` — safe wrapper for `gh project` JSON
-  parsing. Uses `encoding="utf-8-sig"` for BOM handling. On Windows, place
-  `--project` and `--owner` AFTER the subcommand.
+  parsing. Uses `encoding="utf-8-sig"` as defensive BOM-tolerant decoding (gh
+  itself emits no BOM). The old Windows rule to place `--project` and
+  `--owner` after the subcommand is convention, not a requirement: gh 2.90.0
+  parses either order identically.
 
 - `~/.local/bin/fix_markdown.py` — fix common markdownlint errors that
   `markdownlint-cli2 --fix` cannot auto-fix (MD040 bare fences, MD036

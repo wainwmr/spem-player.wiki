@@ -43,6 +43,10 @@ destructive actions in someone's live account without explicit instruction.
    redirect to `/login` means the borrowed session is not authenticated — see
    the caveat.
 
+4. **Delete the cookies file** when the run is done (`rm temp/cookies.json`).
+   It carries live session credentials in plaintext and should not outlive
+   the task it was extracted for.
+
 ## Caveat — it borrows a live session
 
 The transplant is only as good as the source session. If Firefox is logged

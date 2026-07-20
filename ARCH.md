@@ -1749,7 +1749,7 @@ The GitHub CLI subsystem is a layered stack of helpers that addresses four probl
 
 The encoding split (`utf-8-sig` for `gh project`, `utf-8` for everything else) is the single source of truth for this project-wide rule. Scripts must not inline `subprocess.run` with `encoding="utf-8-sig"` themselves.
 
-**`~/.local/bin/gh_project_helper.py`** — higher-level board item and field fetch, on PATH for interactive use. Provides `get_project_items()`, `get_project_fields()`, and `inspect_option_keys()`. Also has a CLI (`python gh_project_helper.py fields --project 3 --owner wainwright1000`). Uses `utf-8-sig` internally. Use this rather than raw `gh project` one-liners to avoid BOM and schema-shape surprises.
+**`~/.local/bin/gh_project_helper.py`** — higher-level board item and field fetch, on PATH for interactive use. Provides `get_project_items()`, `get_project_fields()`, and `inspect_option_keys()`. Also has a CLI (`python gh_project_helper.py fields --project 3 --owner wainwright1000`). Uses `utf-8-sig` internally (the defensive superset above, not a response to any real `gh` BOM). Use this rather than raw `gh project` one-liners for schema-shape safety.
 
 **`~/.local/bin/gh_safe_post.py`** — mandatory wrapper for all free-text posts to GitHub (issue comments, PR bodies). Never passes `--body` inline; always writes content to a temp file and posts with `--body-file`. Before posting, validates the file for common PowerShell escape corruption: backtick-n patterns, backslash escape leakage, and suspicious backtick counts at line starts. Aborts with a clear error if validation fails.
 
