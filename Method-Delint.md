@@ -66,12 +66,12 @@ Before running `fix_markdown.py`, scan the file for:
 
 1. Run `prettier --write <file>`.
 2. Run `eslint --fix <file>`.
-3. If the file is a TypeScript source under `packages/pwa/src/`, run `npx tsc --noEmit` to catch type errors.
+3. If the file is a TypeScript source under `packages/pwa/src/`, run `tsc --noEmit` to catch type errors (`delint` runs it as `pnpm --filter @spem/pwa exec tsc --noEmit`).
 4. Run `get_all_diagnostics`.
 
 ## Python
 
-1. Only for a NEW file (or one you authored wholly this session): run `black <file>` or `ruff format <file>`. For a small edit to a pre-existing file, SKIP this step: the formatter reflows the whole file, burying a two-line fix in unrelated churn (KIMI job #28, 2026-07-12).
+1. Only for a NEW file (or one you authored wholly this session): run `black <file>` or `ruff format <file>`. For a small edit to a pre-existing file, SKIP this step: the formatter reflows the whole file, burying a two-line fix in unrelated churn (KIMI job #28, 2026-07-12). `delint` matches this rule: it runs the formatter only with `--format`; the default skips it.
 2. Run `ruff check --fix <file>`.
 3. Run `get_all_diagnostics`.
 
