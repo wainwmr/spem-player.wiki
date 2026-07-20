@@ -528,8 +528,8 @@ before reporting numbers.
   (`tests-local/method-ticket-status.md`). Usually invoked indirectly.
 
 - **Coverage note**: The summary covers open bugs, Todo (with/without the
-  `.WS1` specified label), In Progress, and Todo items assigned to you. It does
-  not report the Review queue; derive that separately if the caller needs it.
+  `.WS1` specified label), In Progress, the Review queue (count and titles),
+  and items assigned to you.
 
 ### `scripts/update_wiki.py`
 
