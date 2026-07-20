@@ -281,8 +281,10 @@ Two kinds of documentation, handled differently.
 `tests-local/method-sub-doc-review.md` in **verify** mode. Repo docs ship in
 this PR, so they must already match the branch — work/redo-pr's "Review repo
 docs" step should have updated them. If the gate finds drift, follow the
-sub-method's verify-mode reconcile: claim the lock and fix it on the branch
-here, or abort back to work/redo-pr if the drift shows the code is wrong.
+sub-method's verify-mode reconcile: fix it on the branch here (a local
+commit, no lock), or abort back to work/redo-pr if the drift shows the code
+is wrong. Carry any upstream miss forward to the child method's
+retrospective.
 
 **Archidocs (refactor reports, architecture pages) — post-merge.** For every
 file touched on the branch (`git diff --name-only origin/main...HEAD`), locate

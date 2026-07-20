@@ -1874,20 +1874,25 @@ lives in publish, and each step ends with a lockless T18 checkpoint. It has no
 Vera step — the Vera decision is made at `specify`, the gate runs in publish. Work ends with a
 bug-hunt-opportunity assessment, then hands to publish.
 
-**Publish** (`method-publish.md`) — the keystone of the workflow. Twelve
-steps: detect mode (an open PR for the branch means redo-pr mode, none means
-work mode); verify entry state; the Vera gate (decision now at `specify`); UI sign-off;
-prepare the post-merge documentation update; push; the conflict gate (trial
-merge against each open Review PR); open
-or update the PR; move the board item to Review; retrospective. Publish owns
-the Vera gate (the decision moved to `specify`), and claims the lock only around
-its own mutations.
+**Publish** (`method-publish.md`) — the keystone of the workflow. Seven
+mainline steps plus a 2a likelihood gate (work mode, Item #1354): detect mode
+(an open PR for the branch means redo-pr mode, none means work mode); verify
+entry state; the Vera gate (decision at `specify`, with a capability hand-off
+when the agent lacks `has-vera`); UI sign-off; prepare documentation updates;
+finalise the branch; the conflict gate (five park triggers, cheapest-first:
+throttle, blocked-by, WIP limit, expensive, then the trial merge), routing to
+`method-publish-merge.md` (open/update the PR, board to Review) or
+`method-publish-park.md` (push to fork, park). The child methods own the push,
+the PR, the board move, and the retrospective. Publish owns the Vera-gate
+decision-read and hand-off; its mainline is lockless (the T18 decouple),
+claiming only around the step-3 hand-off mutations.
 
 **Redo PR** (`method-redo-pr.md`) — reworks a PR after Mark requests changes,
-signalled by a `CHANGES_REQUESTED` review or a comment. Seven steps:
-pre-flight, gather PR state and feedback, evaluate each point (valid /
-debatable / wrong), consult Bob, prepare the branch, implement, then hand to
-publish. It releases the lock before handing over.
+signalled by a `CHANGES_REQUESTED` review or a comment. Seven steps, the sixth
+split into sub-steps 6a-6g: pre-flight, gather PR state and feedback, evaluate
+each point (valid / debatable / wrong), consult Bob, prepare the branch,
+implement, then hand to publish. It is lockless throughout (the T18
+decouple).
 
 **Pause / Resume** (`method-pause-work.md`, `method-resume.md`) — `pause work`
 suspends a session: commit any WIP, repoint to detached `origin/main`, release the lock.

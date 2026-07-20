@@ -14,6 +14,10 @@ Called in two modes, set by the caller:
 
 ## Steps
 
+This sub-method runs inside the caller's numbered step and records no
+checkpoints of its own; the caller's step checkpoint (`work` 11, `redo-pr`
+6d, `publish` 5) covers the call.
+
 ### 1. Map the change to doc areas
 
 ```console
@@ -44,10 +48,12 @@ inside them; only reading the whole doc against reality does that.
 - **update mode** — edit `doc/X.md` to match, then run `delint doc/X.md`. Leave
   the edits uncommitted; the caller's commit step takes them in with the code.
 - **verify mode** — the docs should already match. If they do, pass. If you
-  find drift, the upstream update was skipped: claim the lock, make the fix,
-  `delint`, commit it on the branch, and record the upstream miss in the
-  retrospective so the skip is visible. Abort back to `work`/`redo-pr` only when
-  the drift shows the *code* is wrong, not when only the doc lags.
+  find drift, the upstream update was skipped: make the fix, `delint`, and
+  commit it on the branch (a local commit, no lock — the same lock-free
+  practice as every sibling's branch commit), and record the upstream miss in
+  your report back to the caller so the skip is visible (publish carries it
+  to the child method's retrospective). Abort back to `work`/`redo-pr` only
+  when the drift shows the *code* is wrong, not when only the doc lags.
 
 ### 4. Record the outcome
 

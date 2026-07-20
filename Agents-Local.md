@@ -1993,6 +1993,9 @@ describes that area.
 - `packages/pwa/vite.config.ts` → `doc/BUILD.md` (build) and `doc/TESTING.md` (test config)
 - `packages/pwa/tsconfig.json`, `.nvmrc` → `doc/BUILD.md` and `doc/CI.md`
 - `netlify.toml` → `doc/BUILD.md`
+- `packages/monitor/**`, `.github/monitor-series.json` → `doc/MONITOR.md` (the
+  build-resource monitor; also `doc/MONITOR-WORKSPACE.md` for the
+  workspace-monitor feature area)
 - `packages/pwa/src/ohmjs/*.ohm` → `doc/BUILD.md`
 - `packages/pwa/src/test/*`, `packages/scores/test/*`, `packages/pwa/playwright.config.ts`, `packages/pwa/e2e/*` → `doc/TESTING.md`
 - `packages/pwa/eslint.config.js`, prettier config → `doc/CONTRIBUTING.md` (code style)
