@@ -1806,6 +1806,14 @@ call. The dividing rule (settled in #637):
   (`issue()` attaches the issue's `comments`; `issues()` lists bodies) and
   PR touched-paths (`pr_files()`).
 
+  `issue()` falls back to **GraphQL on a 5xx only** (2026-07-20: the REST
+  single-issue endpoint returned 503 for authenticated requests while GraphQL
+  served the same content). A 404 still raises, so an absent issue is never
+  reported as a transport fault, and the GraphQL node is adapted back into the
+  REST shape so `normalise_issue` stays the one normaliser. The comments call is
+  deliberately not covered: it stayed healthy throughout, and an untested
+  fallback is worse than none.
+
 Some reads **stay raw `gh` by design** (perseus has no equivalent; do not build
 one reflexively):
 

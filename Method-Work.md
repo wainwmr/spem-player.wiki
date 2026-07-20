@@ -100,7 +100,8 @@ allowed, so a failure leaves you free to retry, never stuck.
   ```
 
   The helper searches open PR bodies for a reference to `#<NNN>` (`Fixes`,
-  `See`, `Closes`, `Refs`, `Addresses`, `Towards`, or bare `#<NNN>`). If it
+  `Closes`, `See`, `Refs`, `References`, `Addresses`, `Towards`, `For`, or
+  bare `#<NNN>`). If it
   exits non-zero, stop and report its message verbatim: "Ticket `#<NNN>`
   already has open PR `#<MMM>`, by `<author>`. Do not create a branch. Ask the
   coordinator whether to review that PR, wait, or take a different ticket."

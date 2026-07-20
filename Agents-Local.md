@@ -668,6 +668,13 @@ camelCase-normalised, cached per scope in `tests-local/perseus-cache-*.json`
   (and `issue`/`pr-files` a positional number); `board-items`/`workbench-items` are pinned to
   their projects. Run `op.py perseus <sub> --help` for each subcommand's flags.
 
+- **A single-issue read survives a REST 5xx.** `perseus.issue()` falls back to
+  GraphQL when the REST endpoint 5xxes, so **do not hand-roll a retry or your
+  own GraphQL query** when a single-item read fails. A 404 still raises: an
+  absent issue is an answer, not an outage. The attached comments are REST-only
+  and have no fallback. Rationale and the boundary it crosses: `ARCH.md`
+  § perseus coverage boundary.
+
 - **Invalidation is automatic**: every `gh project` mutation
   (item-edit/-add/-archive) self-clears the affected scope's cache at the
   runner boundary (`_gh_runner.run`), so no caller — script or hand-run —
@@ -820,6 +827,20 @@ overrides the default path.
   sweep itself; run by hand to check or clear the switch state.
 
 - **Tests**: `scripts/test/test_sweep_switch.py`.
+
+### `scripts/work_preflight.py`
+
+Duplicate-work guard for `work` step 1: detects an existing open PR for the
+ticket before a branch is created. Searches open PR bodies (via perseus) for
+a reference to the ticket number (`Fixes` / `Closes` / `See` / `Refs` /
+`References` / `Addresses` / `Towards` / `For`, or a bare `#NNN`); prints the
+hit and exits 1 when found, exits 0 silently otherwise.
+
+- **When to run**: `work` step 1 (automatic); standalone before hand-creating
+  a branch.
+- **Exit codes**: `0` no open PR references the ticket; `1` an open PR
+  references it (the message names the PR).
+- **Tests**: `scripts/test/test_work_preflight.py`.
 
 ### Windows anti-pattern scanner
 
