@@ -48,7 +48,11 @@ from it.
 
 2. **Re-patch** it: `python ~/.local/bin/patch_kimi_cwd.py` and
    `python ~/.local/bin/patch_kimi_timeout.py` (both idempotent; each derives its
-   target locally and aborts loudly if the getter/timeout shape changed).
+   target locally and aborts loudly if the getter/timeout shape changed). The
+   launcher re-asserts only those plus `patch_kimi_resume.py`; a hand-run must
+   also re-apply `patch_kimi_resume.py`, `patch_kimi_doorbell.py`, and
+   `patch_kimi_render.py` to every Kimi-family bundle (each wipes on update or
+   re-clone, and nothing else re-asserts them).
 
 3. **Clone + rename:**
    `python ~/.local/bin/clone_kimi_extension.py --target <name> --display <Display> <src> <dst>`,
@@ -74,12 +78,16 @@ from it.
    "update" it away). Additive and idempotent. **Copying the folder is not enough —
    VS Code ignores unregistered folders.** TDD-covered by `test_register_clone.py`.
 
-5. **Confirm the host overrides** are set in the host window's
-   `spem-copilot/.vscode/settings.json` (set once — see One-time setup — and
-   persist across re-clones; verify, do not duplicate; they live in the host
-   settings, **not** in spem-`<name>`):
-   - `"<name>.workDirOverride": "C:\\Users\\Andrew\\Spem\\spem-<name>"`
-   - `"<name>.executablePath": "C:\\Users\\Andrew\\.local\\bin\\kimi.exe"`
+5. **Confirm the overrides** are set (set once — see One-time setup — and
+   persist across re-clones; verify, do not duplicate):
+   - `"<name>.workDirOverride": "C:\\Users\\Andrew\\Spem\\spem-<name>"` in the
+     host window's `spem-copilot/.vscode/settings.json` (per-host; the clone's
+     cwd override).
+   - `"<name>.executablePath": "C:\\Users\\Andrew\\.local\\bin\\kimi.exe"` in
+     VS Code **user** settings (`%APPDATA%/Code/User/settings.json`), not the
+     workspace file: a workspace-only key resolves in one window and dies in
+     every other (the Item #1390 trap), and the clone engine's post-clone
+     `verify_executable_path` requires a user-level scope.
 
 6. **Seed the worktree's Kimi subagent set** (idempotent; Item #1366):
    `python scripts/seed_kimi_agents.py spem-<name>`, run from any Spem
@@ -104,8 +112,10 @@ launcher/wake wiring are the **runbook** half
 (`tests-local/runbook-add-worktree-agent.md`), done once per identity. The
 clone-specific pieces:
 
-- **Override:** add `<name>.workDirOverride` and `<name>.executablePath` to the
-  host `spem-copilot/.vscode/settings.json` (step 5). `executablePath` points at
+- **Override:** add `<name>.workDirOverride` to the host
+  `spem-copilot/.vscode/settings.json` and `<name>.executablePath` to VS Code
+  **user** settings (`%APPDATA%/Code/User/settings.json`) (step 5).
+  `executablePath` points at
   the uv-installed Kimi CLI on PATH (`C:\Users\Andrew\.local\bin\kimi.exe`): Kimi's
   bundled-CLI extractor shells `tar`, which in VS Code's PATH resolves to Git's
   MSYS tar and misparses the `c:` drive-letter, so first launch fails with "Failed
@@ -128,7 +138,7 @@ clone-specific pieces:
 The hazard, sharper than for Vera, is that the bare brand string `kimi` is used
 for BOTH VS Code identity (rename) AND things that must be preserved
 byte-for-byte. `clone_kimi_extension.py` encodes the split as an **explicit
-allow-list** (`_RENAME`) plus a preserve tripwire (`_PRESERVE`); in words:
+allow-list** (`_RENAME_SOURCES`) plus a preserve tripwire (`_PRESERVE`); in words:
 
 - **Rename** (VS Code identity, must be unique per extension): the config section
   (`getConfiguration("kimi")`, `affectsConfiguration("kimi")`,
@@ -156,7 +166,7 @@ If `clone_kimi_extension.py` aborts on a changed preserve count or a surviving i
 the new bundle reorganised its identity surface. Re-extract the `kimi` token
 inventory from the new `extension.js` / `webview.js` / `package.json` (which quoted
 ids are commands/views/config vs filenames/URLs/binary names) and extend
-`_RENAME` / `_PRESERVE` before trusting the rename. The abort is the signal to
+`_RENAME_SOURCES` / `_PRESERVE` before trusting the rename. The abort is the signal to
 re-derive, never to force.
 
 ## Tooling
