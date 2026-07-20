@@ -2484,8 +2484,9 @@ from `~/.local/bin/`. The pytest config at `scripts/pytest.ini` points here.
 
 Tests for cross-project scripts that live outside the Spem repo. Test files
 sit alongside the scripts they test (e.g. `test_recover_extract.py` next to
-`recover_extract.py`). Each test file adds `~/.local/bin/` to `sys.path`
-directly via `sys.path.insert`.
+`recover_extract.py`). Imports of the modules under test resolve because
+pytest's prepend import mode puts the test file's own directory on `sys.path`;
+some test files also add `~/.local/bin/` explicitly via `sys.path.insert`.
 
 - Run with an explicit path: `python -m pytest "C:/Users/Andrew/.local/bin/test_<name>.py"`
 - Also launched at project startup (step 3, or via the `--pytest` flag on step 1's gather) as a background task:
@@ -2493,10 +2494,9 @@ directly via `sys.path.insert`.
 
 - A shared `~/.local/bin/conftest.py` provides the session-log **substrate**
   test fixtures (synthetic Claude/Kimi/Copilot logs: `claude_log`, `kimi_log`,
-  `copilot_log`, and the like) plus the `sys.path` setup that lets the
-  substrate modules under test win over a same-named script already in
-  `~/.local/bin`. Test files that do not use those fixtures stay
-  self-contained, each adding `~/.local/bin/` to `sys.path` itself.
+  `copilot_log`, and the like) and prepends `~/.local/bin` to `sys.path`
+  (redundant with pytest's prepend import mode for these tests; kept as
+  insurance).
 
 ### Before writing the first test for a new script
 
