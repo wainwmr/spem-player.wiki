@@ -969,7 +969,7 @@ Compaction detection helper for Copilot sessions. Stores a session secret and
 turn counter in `<cwd>/temp/compaction-state.json` (state lives per-project;
 invoke from a project root). The agent remembers the secret in working memory
 and passes it to `--check` at the start of each turn. A mismatch means
-context compaction occurred. Boot's step 7 calls `--init` for Copilot only;
+context compaction occurred. Boot's step 8 calls `--init` for Copilot only;
 Kimi and Claude skip.
 
 - **Usage**:
