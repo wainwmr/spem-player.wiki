@@ -43,9 +43,10 @@ checkpoint past a failure.
 Before reading any tracked source, repoint a **resting** worktree onto a
 fresh snapshot of `origin/main`. This is a hard gate, not a courtesy: repoint **ONLY** if the working
 tree is clean **and** HEAD is not ahead of `origin/main` **and** HEAD is
-detached at `origin/main`. If a feature branch is checked out, the tree is
-dirty, or HEAD is ahead, **do NOT repoint** — that worktree is mid-work and
-`resume`/`work` owns its HEAD.
+detached at `origin/main` (or on a legacy agent home branch, the pre-detached
+rest state — no current worktree uses it, but the helper honours it). If a
+feature branch is checked out, the tree is dirty, or HEAD is ahead, **do NOT
+repoint** — that worktree is mid-work and `resume`/`work` owns its HEAD.
 
 The helper enforces the predicate (and degrades gracefully if the fetch
 fails, so being offline never blocks boot):
@@ -422,9 +423,10 @@ find what the team did before the boot. The index serves pre-boot history; your
 own post-boot work is already in context, and because the index is shared every
 agent's boot keeps it current.
 
-Run the boot refresh. It is **fail-open by construction** -- like
-`boot_refresh.py` it always exits 0 and degrades to a one-line notice, so a
-missing, empty, locked, or corrupt index can never block boot:
+Run the boot refresh. It is **fail-open by construction** -- it degrades to
+a one-line notice, so a missing, empty, locked, or corrupt index can never
+block boot (a degrade-gracefully posture like `boot_refresh.py`'s failed-fetch
+path, not a literal always-exit-0):
 
 ```console
 python ~/.local/bin/search_index.py boot-refresh
