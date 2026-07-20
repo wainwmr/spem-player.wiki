@@ -2498,7 +2498,7 @@ directly via `sys.path.insert`.
 
 ### Before writing the first test for a new script
 
-Consult `tests-local/method-test-new-script.md`. It documents seven recurring
+Consult `tests-local/method-test-new-script.md`. It documents eight recurring
 pytest patterns that have caused false test failures in this codebase.
 
 ### Encoding self-test
