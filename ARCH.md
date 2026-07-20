@@ -678,7 +678,7 @@ Handover backup is handled by `sync_tools.py`, which copies each worktree's
 
 **Persistent handover (opt-in).** An agent whose continuity must survive a
 restart, not just a single boot, appends the marker `BOOT-KEEP` on its own
-line. Boot step 10 then preserves the file instead of deleting it, and the
+line. Boot step 11 then preserves the file instead of deleting it, and the
 agent overwrites it with current state next session. TELE and SAURON use this for
 cross-restart continuity; the staleness risk (a kept handover left
 unrefreshed) is the writer's to manage by keeping it dated. See
@@ -717,13 +717,13 @@ mismatch the agent reports it and asks the user rather than guessing.
 
 ### Boot handover check
 
-Boot step 7 reads the agent's own handover file if it exists. If the previous
+Boot step 9 reads the agent's own handover file if it exists. If the previous
 session ended cleanly, the handover is already there and resumption is
 immediate.
 
 ### Boot session-history watermark
 
-Boot step 9 orients the agent on cross-agent activity *since its own last
+Boot step 10 orients the agent on cross-agent activity *since its own last
 boot*, not a fixed rolling window. `~/.local/bin/boot_marker.py` holds a
 per-agent watermark: one file per identity (`<AGENT>.json`) under
 `~/.local/share/agents/last-boot/`. The directory and case-insensitive
@@ -756,10 +756,10 @@ lookups (`--agent vera`) narrow back to that worktree's own slug. See
 
 `scripts/channel_read.py` (Component A) and `scripts/channel_search.py`
 (Component B), over the core library `scripts/channel_log.py`, give a
-restarting agent the recent Telegram *channel* context that step 9's
+restarting agent the recent Telegram *channel* context that step 10's
 session-log summary does not cover. Component A reads the in-window slice of
 `~/.claude/channels/telegram/logs/messages.jsonl` (window
-`min(boot_marker watermark, now - 48h)`, read before step 9's bump) and
+`min(boot_marker watermark, now - 48h)`, read before step 10's bump) and
 folds a "Recent channel context" block into the boot recent-activity report;
 it is TELE-gated (`owns-telegram-channel`) in `method-boot.md` step 10.
 Component B builds an in-memory keyword/structured index over the full log:

@@ -2720,8 +2720,9 @@ single global reaper, run at boot and by hand, then finds and kills the orphans,
 runaways, and leaks that no per-task pid-file singleton can see across lineages
 (the 2026-06-30 three-day orphan poller was exactly such a cross-lineage stray).
 It consolidates the formerly scattered pid conventions behind one inventory and
-reuses `wake_marker` liveness. Adoption is incremental: the existing launchers
-(boot wake-monitor, ACP worker, poller) are wired in as #463 follow-ups.
+reuses `wake_marker` liveness. Adoption is incremental: `run`/`register`
+write rows today, but the launchers (boot wake-monitor, ACP worker, poller)
+are not yet wired to register — the pending #463 follow-ups.
 
 Verbs:
 
