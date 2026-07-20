@@ -1751,7 +1751,7 @@ The encoding split (`utf-8-sig` for `gh project`, `utf-8` for everything else) i
 
 **`~/.local/bin/gh_project_helper.py`** — higher-level board item and field fetch, on PATH for interactive use. Provides `get_project_items()`, `get_project_fields()`, and `inspect_option_keys()`. Also has a CLI (`python gh_project_helper.py fields --project 3 --owner wainwright1000`). Uses `utf-8-sig` internally (the defensive superset above, not a response to any real `gh` BOM). Use this rather than raw `gh project` one-liners for schema-shape safety.
 
-**`~/.local/bin/gh_safe_post.py`** — mandatory wrapper for all free-text posts to GitHub (issue comments, PR bodies). Never passes `--body` inline; always writes content to a temp file and posts with `--body-file`. Before posting, validates the file for common PowerShell escape corruption: backtick-n patterns, backslash escape leakage, and suspicious backtick counts at line starts. Aborts with a clear error if validation fails.
+**`~/.local/bin/gh_safe_post.py`** — mandatory wrapper for all free-text posts to GitHub (issue comments, PR bodies). Never passes `--body` inline; always writes content to a temp file and posts with `--body-file`. Before posting, validates the file for common PowerShell escape corruption: UTF-16/UTF-32 transcodes (the Out-File default, detected by BOM or NUL bytes), backtick-n patterns, backslash escape leakage, and suspicious backtick counts at line starts. Aborts with a clear error naming the line or the encoding problem. A gh exit 0 with empty stdout prints a verify-before-retry advisory (the post may have landed; a blind retry double-posts).
 
 Use this whenever the body text contains markdown, newlines, or user-generated content. Plain single-word arguments (titles, labels) can go inline.
 
@@ -3194,7 +3194,7 @@ Phase 1.3 (Item #1248) added the Claude-family annunciator
 error text rides the payload's `error` field), fire log + heartbeat at
 `~/.local/share/agents/`, fail-open, signature set mtime-cached. Phase 1.4
 (Item #1249) added the Kimi-family relay (`eric_relay.py`): because
-`PostToolUse` is fire-and-forget in kimi_cli 1.48, `--post` (subscribing both `PostToolUse` and `PostToolUseFailure`, Item #1269) appends hits
+(`PostToolUse` is fire-and-forget in kimi_cli (1.48 and 1.49 alike), `--post` (subscribing both `PostToolUse` and `PostToolUseFailure`, Item #1269) appends hits
 to a per-session queue (`eric-relay-queue.db`) and `--pre` drains it,
 blocking the next tool call with the steer text. Per-agent gating enables
 the headless pair (`KIMI`/`ZIMI`) and the panel canary `JACKIE`

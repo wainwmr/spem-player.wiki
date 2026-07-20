@@ -1215,7 +1215,8 @@ silent loss of the success path.
 #### `~/.local/bin/eric_relay.py`
 
 Eric's Kimi-family relay annunciator (Item #1249; spec-eric.md §5): a
-two-hook relay for kimi_cli 1.48, where `PostToolUse` is fire-and-forget.
+two-hook relay for kimi_cli (1.48 and 1.49 alike), where `PostToolUse`
+is fire-and-forget.
 `--post` handles both `PostToolUse` and `PostToolUseFailure` (both wired in
 `config.toml`), greps the tool output/error against Eric's symptom
 signatures, and on a hit appends a marker record to a per-session queue
