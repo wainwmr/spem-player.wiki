@@ -1829,7 +1829,7 @@ The `prs` scope is GraphQL but is not cleared by a `gh project` mutation hook
 
 ## Capability Probing
 
-`~/.local/bin/capability.py` reads `~/.local/share/agents/capabilities.json` and exits `0` (true), `1` (false), or `2` (matrix missing). Used to gate agent-specific features — for example, `can-see-context-usage`, `has-vera`, and `owns-telegram-channel`. The matrix also carries an `actual-agent` field mapping each identity to its session-log format (VERA and TELE → CLAUDE), consumed by `context.py` and `op.py` so an identity name resolves to a probe format. The matrix is agent-level, not per-repo; it moved to `~/.local/` in 2026-05-27.
+`~/.local/bin/capability.py` reads `~/.local/share/agents/capabilities.json` and exits `0` (true), `1` (false), or `2` (matrix missing). Used to gate agent-specific features — for example, `can-see-context-usage`, `has-vera`, and `owns-telegram-channel`. The matrix also carries an `actual-agent` field mapping each identity to its session-log format (VERA and TELE → CLAUDE), consumed by `context.py` and `op.py` so an identity name resolves to a probe format. The matrix is agent-level, not per-repo; it moved to `~/.local/` in 2026-05-27. Path resolution and parsing are shared through `~/.local/bin/agent_capabilities.py` (`load` / `agents` / `get`), imported by `capability.py`, `context.py`, `op.py`, and `dashboard_data.py`.
 
 ---
 

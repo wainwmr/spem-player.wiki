@@ -985,7 +985,9 @@ Kimi and Claude skip.
 #### `~/.local/bin/capability.py`
 
 Look up an agent capability from `~/.local/share/agents/capabilities.json`
-(honours `$XDG_DATA_HOME` if set). Used by method files to branch on
+(honours `$XDG_DATA_HOME` if set). Path resolution and parsing live in
+`agent_capabilities.py` (the shared reader: `load` / `agents` / `get`);
+capability.py is the CLI over it. Used by method files to branch on
 capability rather than agent identity — for example, `method-publish.md`
 step 3 checks `has-vera` before running the Vera gate. The matrix lists
 each agent and the features it currently supports; flip a value when a
