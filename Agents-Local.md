@@ -940,7 +940,9 @@ in this repo.
   session — choices are data-driven from the capability matrix (`auto`, the
   probe formats `claude`/`kimi`, plus identity names `tele`/`vera`/`copilot`
   resolved via `actual-agent`). Default `auto` prefers the running agent's own
-  cwd session, falling back to most-recent mtime.
+  cwd session, falling back to most-recent mtime. `--session <path>` reads one
+  named session file, bypassing identity resolution (the handback.py sibling
+  flag).
 
 - **Tests**: `~/.local/bin/test_context.py` (59 pytest cases; counted 2026-07-08, after three separate documents had asserted 26, 57 and 60 without anyone counting).
 

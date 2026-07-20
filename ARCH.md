@@ -787,7 +787,7 @@ silently for agents whose session log is not discoverable.
   per-turn `message.usage.{input_tokens, output_tokens, cache_read_input_tokens,
   cache_creation_input_tokens}`. Default window: the session's REAL auto-compact window, resolved per session by `drivers/base.resolve_claude_window` (#1155): env `CLAUDE_CODE_AUTO_COMPACT_WINDOW`, then the session cwd's settings env block, then the model-default table with family floors (1,000,000 for Fable 5 and Opus 4.8; an unknown fable/opus id never falls below its family floor; 200,000 otherwise). The denominator and its source are printed on the face.
 
-- Kimi Code CLI: `~/.kimi/sessions/<hash>/<uuid>/context.jsonl` with
+- Kimi CLI: `~/.kimi/sessions/<hash>/<uuid>/context.jsonl` with
   per-turn `{"role": "_usage", "token_count": N}`. Default window: the full
   `max_context_size` read from `~/.kimi/config.toml` (falls back to 1,048,576
   if config is missing) — matching Kimi's own UI, which reports against the
@@ -798,7 +798,9 @@ project slug, so each agent reads its own session even when several
 Claude-family agents (a VS Code CLAUDE and a terminal TELE/VERA) are active. It
 falls back to the most-recently-modified session only when the cwd has none.
 `--agent <name>` forces a specific agent's session, resolved to its log format
-via the matrix's `actual-agent` field.
+via the matrix's `actual-agent` field. For a Kimi identity the headless worker
+and the VS Code panel share one hash dir, so resolution prefers the worker's
+live `.session` marker over mtime (§ Session file locations, #1102).
 
 **Canonical window in the substrate (#1086 D4).** The per-format window logic
 lives in `drivers/base` (`claude_window_for_model`, `kimi_window`) -- the one
