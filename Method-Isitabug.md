@@ -72,7 +72,7 @@ If no rr exists:
 
 ### Step 2: Match against the rr
 
-Scan the rr's Refactor items and Investigation items sections for existing
+Scan the rr's Tech Debt and Investigations sections for existing
 entries that cover the same evidence gap or proposed action.
 
 The bar is **exact match** — same location, same root cause, same fix shape.

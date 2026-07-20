@@ -297,7 +297,7 @@ Record in HANDOVER: Architecture update needed (yes | no).
 python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-6-report --from-step "3 Summary block" --to-step "4 Arch update check"
 ```
 
-### 5. Validate (per-file only until `--group` flag ships)
+### 5. Validate
 
 ```console
 python scripts/validate_refactor_report.py wiki/refactor-<name>.md
