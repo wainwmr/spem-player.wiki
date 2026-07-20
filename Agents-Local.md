@@ -569,6 +569,28 @@ you want a quick snapshot.
 - **When to run**: Manually.
 - **Quality note:** Uses Perseus for both board and PR reads.
 
+### `scripts/dashboard_data.py`
+
+Coordinator dashboard aggregator (Item #8): assembles the agents strip, the
+board pipeline, the PULL REQUESTS section, the Workbench categories, the
+coordination strip, and the ACTION-REQUIRED alerts into one JSON blob the
+`spem-agent-dashboard` webview renders. Read-only and fail-open per source;
+zero-network on refresh except one re-warming live read on a cold scope cache.
+
+- **When to run**: The webview polls it; by hand with `--text` for debugging.
+- **Tests**: `scripts/test/test_dashboard_data.py`.
+
+### `scripts/dashboard_dom_check.py`
+
+Real-browser render check for the dashboard webview (Item #1386): loads the
+real `main.js`/`main.css` in headless Chromium with a real aggregator blob
+and measures painted geometry and hover behaviour — the render bugs
+string-level assertions missed.
+
+- **When to run**: After editing the webview's `media/` or the aggregator;
+  not wired into any method.
+- **Tests**: `scripts/test/test_dashboard_dom_check.py` (the verdict logic).
+
 ### `scripts/find_assigned.py`
 
 List board items assigned to you that are not Done.

@@ -1181,6 +1181,15 @@ coordinator's index to them, plus the few that are coordinator-specific. See
   several completed hunts can be processed in one pass without waiting.
   See `AGENTS-LOCAL.md` § Scripts for usage.
 
+- **Coordinator dashboard (`scripts/dashboard_data.py`, `scripts/dashboard_dom_check.py`)** —
+  the `spem-agent-dashboard` webview's data and verification layers (Items #8
+  and #1386). The aggregator assembles the blob (agents strip, board pipeline,
+  PULL REQUESTS section, Workbench categories, coordination strip, alerts),
+  read-only and fail-open per source, zero-network on refresh except one
+  re-warming live read on a cold scope cache. The DOM check renders the real
+  webview media in headless Chromium against a real blob and measures painted
+  geometry and hover zones — the render bugs string-level assertions missed.
+
 ## Jobs table (View B)
 
 The coordinator's dispatch/handback queue as a SQLite store: `jobs_store.py`
