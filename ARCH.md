@@ -3197,7 +3197,8 @@ error text rides the payload's `error` field), fire log + heartbeat at
 `PostToolUse` is fire-and-forget in kimi_cli 1.48, `--post` (subscribing both `PostToolUse` and `PostToolUseFailure`, Item #1269) appends hits
 to a per-session queue (`eric-relay-queue.db`) and `--pre` drains it,
 blocking the next tool call with the steer text. Per-agent gating enables
-only the headless pair (`KIMI`/`ZIMI`) for now. Both annunciators share
+the headless pair (`KIMI`/`ZIMI`) and the panel canary `JACKIE`
+(`YASMIN` stays off as the control). Both annunciators share
 the same fire log and heartbeat convention. Fires begin when #1250
 populates symptom rows; until then every call is the ~150ms no-op fast
 path. Quotation hardening (2026-07-08): success-path scans are Bash-only
@@ -3205,8 +3206,8 @@ path. Quotation hardening (2026-07-08): success-path scans are Bash-only
 command is self-induced and suppressed, Eric's own artifacts are
 path-exempt, and suppressions are fire-logged with `delivered: false` and
 a reason; the failure event stays unconditional.
-`eric_annunciate.suppression_reason` is the shared rule the Kimi relay
-(#1249) imports. Boot and every method are untouched until the spec's
+`eric_rules.suppression_reason` is the shared one-copy rule both
+annunciators import (#1249). Boot and every method are untouched until the spec's
 Phase 4 cutover.
 
 The audience field + two-axis tracking (job #84, 2026-07-10) add the test-harness
