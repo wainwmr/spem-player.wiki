@@ -49,10 +49,11 @@ from it.
 2. **Re-patch** it: `python ~/.local/bin/patch_kimi_cwd.py` and
    `python ~/.local/bin/patch_kimi_timeout.py` (both idempotent; each derives its
    target locally and aborts loudly if the getter/timeout shape changed). The
-   launcher re-asserts only those plus `patch_kimi_resume.py`; a hand-run must
-   also re-apply `patch_kimi_resume.py`, `patch_kimi_doorbell.py`, and
-   `patch_kimi_render.py` to every Kimi-family bundle (each wipes on update or
-   re-clone, and nothing else re-asserts them).
+   launcher re-asserts `patch_kimi_cwd.py`, `patch_kimi_timeout.py`,
+   `patch_kimi_resume.py` and `patch_kimi_doorbell.py` (the list lives at
+   `spem-launch.ps1` line 204), so a clone the next launch picks up needs no
+   hand-run for those four. Apply a patch by hand when you are patching between
+   launches, or when it is not on that list; each wipes on update or re-clone.
 
 3. **Clone + rename:**
    `python ~/.local/bin/clone_kimi_extension.py --target <name> --display <Display> <src> <dst>`,

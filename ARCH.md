@@ -2689,6 +2689,13 @@ in `~/.local/bin` (each keeps a `.orig` backup):
   instead of generating a fresh id. Its reach is narrower than it looks; see
   Item #381.
 
+- `patch_kimi_doorbell.py`: injects a namespaced `submitPrompt` command
+  (`kimi.submitPrompt`, `jackie.submitPrompt`, `yasmin.submitPrompt`) into each
+  Kimi-family bundle's command handlers, so tooling can deliver a prompt to a
+  panel by command instead of driving its UI (Item #1294). The butler
+  (`spem.spem-butler`) is the caller; its allowlist admits the three namespaces
+  by prefix.
+
 - `patch_diagnostics_noshow.py`: neutralises the unconditional
   `outputChannel.show()` in the diagnostics-mcp extension's `activate()`, which
   otherwise force-opens the VS Code bottom panel at every window start.
