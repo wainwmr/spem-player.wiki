@@ -13,11 +13,12 @@
 - False Positives: 0
 - Known / Yeah-We-Know: 0
 - Bugs filed: 0
-- Tech debt filed: 0
+- Tech debt filed: 1
 - Audited: 2026-07-20
 - bh1 hunt: 2026-07-20 (CLAUDE), first hunt, never previously audited. 1 finding by
   mutation probe (TD1), 4 below-threshold from spem-domain (TD2-TD5). Cold gate
-  (`smell-weigher`, DV3) returned `qualifying-but-ride-along` on TD1, so 0 filed.
+  (`smell-weigher`, DV3) returned `qualifying-but-ride-along` on TD1; after the
+  2026-07-21 rule repair the re-run gate returned `ticketable`, so 1 filed (#876).
 
 ## File-level summary
 
@@ -89,7 +90,8 @@ re-processing every def path has a unique `d`, so no group reaches size 2.
 
 ### TD1: the suite cannot fail when the per-group id increment breaks (maint)
 
-**Status:** active, rr-only.
+**Status:** ticket filed,
+[#876](https://github.com/wainwmr/spem-player/issues/876).
 
 Every fixture contains at most one duplicated shape, so the increment at
 `postprocessSvg.mjs:179` is never exercised, and `i` is always 0.
@@ -106,11 +108,12 @@ Fix shape: one fixture with two distinct duplicated shapes, asserting that the d
 ids are distinct AND that each `<use>` href matches the id of the def carrying its
 own `d`, so a mis-mapped `<use>` fails too and not only a collision.
 
-Cold gate (`smell-weigher`, DV3, 2026-07-20): `qualifying-but-ride-along`. Q7
-qualifies, but it area-weighted the finding as build-tooling and judged the fix
-trivial (2-3 lines), so it rides along rather than earning a standalone ticket.
-Recorded disagreement, surfaced to Andrew: Q7 says a test is weighted by what it
-guards, and what this guards is the emitted SVG a singer reads.
+Cold gate (`smell-weigher`, DV3, 2026-07-20): `qualifying-but-ride-along`,
+resting on the pre-repair "trivial change" gloss and an area-weighting that
+missed the Q7 test clause. Andrew ruled both readings wrong (2026-07-21); the
+rule texts were repaired, and the re-run cold gate returned `ticketable`
+(app-weighted) while a negligible negative control held at `rr-only`. Filed as
+[#876](https://github.com/wainwmr/spem-player/issues/876).
 
 ### TD2: id namespace is document-global, the counter is file-local (maint)
 
