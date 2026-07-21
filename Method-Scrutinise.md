@@ -37,7 +37,7 @@ the same level of scrutiny is applied to every member of the cluster.
 Read-mostly. Claim the workspace lock only around Fix-now writes in step 8.
 Between findings the lock is free.
 
-**T18 checkpoints (#1350).** This method is T18-gated: record a checkpoint at
+**T18 checkpoints (#1350).** Record a checkpoint at
 the end of every numbered step, including the last, in the lockless form
 (`--method scrutinise` is required; the lock is only ever held around step-8
 writes):
@@ -50,6 +50,18 @@ Open with the re-init form on step 1 (`--step "1 Pre-flight"`, no
 `--from-step`). A step whose condition does not hold still completes and still
 records its checkpoint; a step that fails records nothing (fix or report it,
 never checkpoint past a failure).
+
+**Recorded, not yet enforced.** Whether a method's step sequence is *enforced*
+is decided by the T18 allow-list (`~/.local/share/agents/t18-methods.json`),
+not by this file, and `scrutinise` is not on it. The checkpoints above are
+written to the step-log and no transition is refused, so a clean run is not
+evidence that the sequence was followed.
+
+Enrolling it is not a one-line change, and step 4 is why: the parser treats
+`### 4.` as a container once a `### 4a.` child exists, and drops it (ARCH
+§ Step checkpoints, #1080). An enrolled agent obeying "every numbered step"
+would be refused on step 4. `scripts/test/test_t18_enrolment.py` keeps that
+debt visible, and lists the other seven methods in the same position.
 
 **Load ARCH (system-touching method).** Boot no longer loads `tests-local/ARCH.md`; the system-touching methods load it themselves. You do not need the whole file up front: step 2's cluster helper matches its section headings and step 3 pulls the matched sections. Read *Design Principles* now (the drift checks in step 4 lean on it); load the cluster sections as steps 2 and 3 select them.
 

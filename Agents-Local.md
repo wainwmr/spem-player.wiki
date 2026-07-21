@@ -263,18 +263,32 @@ judgment work (squashing, inline conflict resolution, fork push) stays in
 
 ### `scripts/rebase_review_prs.py`
 
-Auto-rebase helper for open PRs targeting ``main``. After a merge, it checks out
-each behind branch, rebases it onto ``origin/main``, runs the check gate, bumps
-``packages/pwa/package.json`` when the version floor has risen, and force-pushes
-the result. PRs with recent reviewer activity are skipped; conflicts or red
-gates bail to the agent.
+Auto-rebase helper for **our own** open PRs targeting ``main``. After a merge, it
+checks out each behind branch, rebases it onto ``origin/main``, runs the check
+gate, bumps ``packages/pwa/package.json`` when the version floor has risen, and
+force-pushes the result. PRs with recent reviewer activity are skipped;
+conflicts or red gates bail to the agent.
+
+Because every candidate is force-pushed and version-bumped, the pass takes only
+PRs authored by ``wainwright1000``. Widening it takes the ``--author`` flag:
+applied to a PR we did not open, the pass rewrites another author's
+branch and lands an app version bump on, for instance, a dependency update.
+Dependabot had six PRs open and behind ``main`` on 2026-07-21, every one of
+which the unfiltered pass would have taken (Item #1409).
+
+It reads review activity through ``gh pr view --json reviews,comments``, the
+route ``tests-local/ARCH.md`` § perseus coverage boundary names for single-PR
+review detail: one call rather than two paginated REST reads, and served over
+GraphQL, which stayed up through the 19-20 July 2026 REST outage that left the
+old REST read unable to judge a PR and silently skipping its rebase.
 
 - **When to run**: Invoked by the autonomous sweep (`method-sweep-parked.md` §
   Enabling autonomous mode) when the sweep wakes, before the park-sweep, and by TELE's
   boot-arm catch-up. Defaults to dry-run; pass ``--execute`` to mutate.
 
 - **Flags**: ``--execute`` to rebase, check, bump and push; ``--dry-run`` to
-  report only; ``--repo``, ``--reviewer``, ``--window-hours`` configurable.
+  report only; ``--repo``, ``--author``, ``--reviewer``, ``--window-hours``
+  configurable. ``--author ""`` removes the author restriction.
 
 - **Tests**: `scripts/test/test_rebase_review_prs.py`.
 
