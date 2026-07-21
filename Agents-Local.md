@@ -1818,10 +1818,20 @@ The receive-side drill is below.
 
 The butler (`spem.spem-butler`) runs allowlisted VS Code commands from a queue
 file, so tooling outside a window can deliver a prompt to a panel inside it.
-Append `{"id":<lastId+1>,"command":"<ns>.submitPrompt","args":["<text>"]}` to
-`~/.local/share/agents/butler/<windowKey>.jsonl`, reading `lastId` from
-`<windowKey>.state.json`. Architecture and its known defects:
-`tests-local/ARCH.md` § The butler.
+Use `~/.local/bin/butler.py` rather than appending by hand:
+`python ~/.local/bin/butler.py send <ns>.submitPrompt --arg "<text>"`, or
+`butler.send(command, args)` from Python. It allocates the queue id under a lock
+(ids are allocated by writers, so two hand-rolled appends collide and one command
+is silently dropped), refuses to queue into a window with no live butler instead
+of waiting out a timeout, and returns the butler's raw result. Architecture and
+its known defects: `tests-local/ARCH.md` § The butler.
+
+**The butler cannot make a panel DISPLAY anything.** It reaches the extension
+host; session selection belongs to the webview, and no host-to-webview event
+exists for it. So a delivered prompt can be invisible on screen. Drive the
+display with `~/.local/bin/panel_drive.py` (`list` / `read` / `select-session`),
+or use `panel_drive.deliver_and_show(...)`, which delivers then selects the
+newest session and returns both what was sent and what is now shown.
 
 **A butler result is not delivery confirmation.** `{"ok":true}` means
 `executeCommand` resolved, which says nothing about whether the target received

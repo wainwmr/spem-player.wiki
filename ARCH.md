@@ -3011,6 +3011,20 @@ incrementally.
   function returned, nothing more. Confirm at the destination (the target's own
   log). See `AGENTS-LOCAL.md` § Driving a panel through the butler.
 
+- **The butler reaches the HOST; it cannot drive the webview.** The extension
+  broadcasts only `focusInput`, `insertMention`, `newConversation` and
+  `rollbackInput`, so anything the webview owns (session selection above all) is
+  out of reach. A prompt can therefore land in the host's session while the panel
+  on screen shows an empty conversation: delivered and invisible, which for a
+  wake channel is barely better than not delivered (measured 2026-07-21).
+
+- **The other half is CDP.** `~/.local/bin/panel_drive.py` attaches to a panel's
+  webview and drives its DOM (open History, select a session), which is the only
+  route to the parts the host cannot reach. `~/.local/bin/butler.py` is the queue
+  client, and `panel_drive.deliver_and_show` composes the two: butler delivers,
+  CDP makes the display follow. CDP requires the debug port, so the cold-start
+  rule under § Render lag applies.
+
 - **On:** installed as an extension, activation `onStartupFinished`; it writes
   `<windowKey>.hello.json` (windowKey, pid, since) on activate. Liveness is that
   pid, checked with `tasklist`, since Git Bash `ps` cannot see Windows processes.
