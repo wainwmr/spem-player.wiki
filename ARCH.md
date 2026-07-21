@@ -1912,12 +1912,12 @@ rather than burning CI and Netlify previews on every push. Five T18 steps with
 an open-only guard (refuses on a closed/merged PR); the branch is kept locally,
 only the origin head and the PR go. Hands off to `specify` / `work` / `publish`.
 
-**Bt-reclassify** (`method-bt-reclassify.md`) — re-buckets the findings in one
-refactor report under the ratified BT-v2 rules (`tests-local/what-is-a-bug.md`;
+**Bh-reclassify** (`method-bh-reclassify.md`) — re-buckets the findings in one
+refactor report under the ratified BH v5 classification rules (`tests-local/what-is-a-bug.md`;
 `doc/CONTRIBUTING.md § Principles`). The per-target runner of the "fruit bush"
 (Item [#524](https://github.com/wainwright1000/spem-tools/issues/524), the
 corpus-wide re-judgement sweep): the sweep is many runs of this method, fanned
-out across agents. `scripts/bt_reclassify.py` owns the deterministic
+out across agents. `scripts/bh_reclassify_helper.py` owns the deterministic
 scaffolding — target→report resolution, swept-detection and stamping, ranked
 next-target selection, and the corpus-wide `underfiled` pass that surfaces
 Tech Debt rated #484-qualifying but lacking a board ticket — while the method

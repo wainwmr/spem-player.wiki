@@ -2932,7 +2932,7 @@ Hunts, audits, findings:
 - `scrutinise <target>` / `scrutinise next`: audit a method or script and its ecosystem. `tests-local/method-scrutinise.md`.
 - `audit <agent> <ticket|item|named-run>`: review an agent's run. `tests-local/method-audit.md`.
 - `audit-refactor-reports`: refresh refactor-report summaries and stats. `tests-local/method-audit-refactor-reports.md`.
-- `bt-reclassify [<target>|underfiled]`: re-bucket a report's findings under BT-v2. `tests-local/method-bt-reclassify.md`.
+- `bh-reclassify [<target>|underfiled]`: re-bucket a report's findings under BT-v2. `tests-local/method-bh-reclassify.md`.
 
 Local items and the list:
 

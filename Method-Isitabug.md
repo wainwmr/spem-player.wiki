@@ -542,7 +542,7 @@ tag: the YeahWeKnow classification *is* the decision (see
 
 If the section does not exist, create it at the end of the report.
 
-Under BT v2 nothing is surfaced specially to Mark: a YeahWeKnow defect's
+Under BH v5 nothing is surfaced specially to Mark: a YeahWeKnow defect's
 visibility is simply that it is listed in the rr.
 
 Commit + push the wiki change in the same step the caller commits its own

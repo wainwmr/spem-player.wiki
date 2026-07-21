@@ -137,7 +137,7 @@ list.
    existing values on every update; write `N/A` for both only when inserting a
    block where no count has ever been recorded.
 
-   5b. Known / Yeah-We-Know. Under BT v2 this is a hand-written classification
+   5b. Known / Yeah-We-Know. Under BH v5 this is a hand-written classification
    section (a bucket), not a generated index — the bug-hunter writes its
    entries directly. The housekeeper only counts it in the Summary (5a); it
    does not regenerate or rewrite it. See `tests-local/what-is-a-bug.md`.

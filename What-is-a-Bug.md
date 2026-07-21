@@ -140,7 +140,39 @@ Q7, and its brevity is irrelevant (Andrew, 2026-07-21).
   to use the code wrongly removed (a compiler-enforced invariant; a fragile
   structure made robust). Two named cases count: replacing misleading or verbose
   comments with clear ones, and pinning a currently-unverified behaviour with a
-  fast test shown to fail if that behaviour breaks. **Area-weighted:** maintainability is a weaker argument for ticketability in build or tooling code than in app/production code (Mark's steer, [#630](https://github.com/wainwmr/spem-player/issues/630)). **A test is weighted by what it guards, not by being a test file.** A test that pins app-facing behaviour counts as app code, so tightening a test that passes even when the behaviour it guards is broken (so it cannot fail when it should) earns a ticket. Ordinary tidying of that same test (renames, removing duplication, dead code) guards nothing and stays a refactor-report note. (Andrew's ruling, 2026-07-12, from the [#795](https://github.com/wainwmr/spem-player/issues/795) feedback-modal case.) "What it guards" follows the **user-visible consequence** of the pinned behaviour, not the location of the code under test: a test guarding the output of build-time code (the emitted score SVGs) is app-weighted, while a non-test maintainability finding in that same build code keeps the #630 weighting (Andrew, 2026-07-21, the postprocessSvgDedup case).
+  to use the code wrongly removed (a compiler-enforced invariant; a fragile
+  structure made robust). Two named cases count: replacing misleading or verbose
+  comments with clear ones, and pinning a currently-unverified behaviour with a
+  fast test shown to fail if that behaviour breaks.
+
+  **Area weighting applies to Q7 only.** A finding in build, tooling or test code
+  takes the #630 down-weighting by default: maintainability is a weaker argument
+  for ticketability there than in app/production code (Mark's steer,
+  [#630](https://github.com/wainwmr/spem-player/issues/630)).
+
+  A **test** escapes that down-weighting only when **both** hold:
+
+  1. the behaviour it pins determines the content or correctness of something
+     **a user of the application receives**, in Q4's sense of user (the score
+     SVGs, the audio, the shipped PWA, `lilyData.json`); and
+  2. the finding states **what that user would see or hear** if it broke.
+
+  **One step, not a chain.** If the argument needs an intermediate ("which
+  affects X, which affects Y"), it does not qualify. Contributor-facing
+  artefacts (CI output, the burndown chart, logs, dashboards) are not
+  user-facing under Q4, however visible they are to us. A **non-test** finding
+  in build or tooling code keeps the #630 weighting regardless.
+  (Andrew, 2026-07-21, after a re-judgement sample returned app weight on 8 of 8
+  build-and-tooling findings, which showed the down-weighting had become
+  unreachable.)
+
+  Within that, **a test is weighted by what it guards, not by being a test
+  file**: tightening a test that passes even when the behaviour it guards is
+  broken (so it cannot fail when it should) earns a ticket, while ordinary
+  tidying of that same test (renames, removing duplication, dead code) guards
+  nothing and stays a refactor-report note. (Andrew's ruling, 2026-07-12, from
+  the [#795](https://github.com/wainwmr/spem-player/issues/795) feedback-modal
+  case.)
 
 ### The harm-floor (Q8–Q10)
 
