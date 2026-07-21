@@ -1,4 +1,4 @@
-# Method: `bh-reclassify` — Per-target BT-v2 re-classification
+# Method: `bh-reclassify` — Per-target re-classification
 
 ```text
 bh-reclassify [<target>]
