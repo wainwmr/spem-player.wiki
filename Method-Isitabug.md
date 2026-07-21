@@ -234,15 +234,16 @@ same raw pointers.
   - `false-positive` -> RR note (8.1). Stop.
   - `uncertain` -> Defer / Investigation (8.5).
 
-- **`smell-weigher` (DV3) DECIDES ticketability** — does a not-broken finding earn a
-  board ticket? Promoted by Andrew on 2026-07-12, on a sweep of every open board ticket:
+- **`smell-weigher` (DV3) DECIDES ticketability** — does a not-broken finding match
+  Q5, Q6 or Q7? Promoted by Andrew on 2026-07-12, on a sweep of every open board ticket:
   it disagreed with the human call on **11 of 25** open tech-debt tickets, and every one
   of the eleven was a real, qualifying finding that simply did not deserve a standalone
-  ticket.
+  ticket. **(That promotion evidence is under review, 2026-07-21: as worded it describes
+  a finding that matched one of Q5-Q7 yet was not ticketable, which the corrected test
+  says cannot occur. Item #1414.)**
   - `ticketable` -> it may be filed as a Tech Debt ticket (8.2).
-  - `qualifying-but-ride-along` or `rr-only` -> **refactor-report note only (8.1). Do
-    NOT file a ticket.** The finding is real and worth doing; it is just not worth a
-    ticket of its own, so it rides along with adjacent work.
+  - `rr-only` -> **refactor-report note only (8.1). Do NOT file a ticket.** The finding
+    is real but matches none of Q5-Q7, so it rides along with adjacent work.
   - `insufficient-evidence` -> Defer (8.5).
 
 - **You may not overrule either of them.** If you think a verdict is wrong, say so in

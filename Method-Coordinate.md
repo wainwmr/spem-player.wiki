@@ -53,7 +53,7 @@ The tools the moves run on (the rules for using them are in Principles).
 
 Andrew cannot see KIMI's or ZIMI's context window, so you are the **sole** monitor of their runway — and this has gone wrong repeatedly (a Kimi found full only once a job was already failing on it). Make it a standing duty, not an afterthought.
 
-- **Calibrate to the small window.** A Kimi is ~1M and compacts at ~95% (~999k); a Claude family is 920k. Read their numbers against the Kimi trigger, never against Claude's headroom. The working stop-loss for a dispatched Kimi job is 95 percent (Andrew, 2026-07-17; raised from 75): put it in the brief, and the executor halts cleanly there and hands back what it has. **Cost tier:** K3 is not the cheap option. Haiku-based Claude subagents are the cheapest executor tier; Kimi-family dispatch is for parallel hands and isolation, not cost.
+- **Calibrate to the executor's window.** A Kimi is ~1M and compacts at ~95% (~999k); a Claude family is 920k -- near parity since k3 (2026-07-17; before that a Kimi was ~262k, so sizing instincts or verdicts formed earlier are stale unless re-dated). Read each executor's numbers against its own trigger, never another family's. The working stop-loss for a dispatched Kimi job is 95 percent (Andrew, 2026-07-17; raised from 75): put it in the brief, and the executor halts cleanly there and hands back what it has. **Cost tier:** K3 is not the cheap option. Haiku-based Claude subagents are the cheapest executor tier; Kimi-family dispatch is for parallel hands and isolation, not cost.
 - **One job in play at a time; establish idle before dispatching.** A Kimi with anything in play has an unknowable real context (its reading is a rising lower bound), so never record a second job into it. In play is measured two ways, and either suffices to hold off: a `fresh` or `running` job addressed to it **from any dispatcher, not only you** (`op.py job list`); or its busy signal (`python ~/.local/bin/is_busy.py <AGENT>`, driven by the turn-boundary flag in `~/.local/share/agents/busy/<AGENT>.json` with a log fallback, so it also catches Andrew driving the panel directly). If anything is in play, wait for the hand-back or route the job to another agent. Incident this bars: the 2026-07-12 double-dispatcher compactions, SAURON and TELE both feeding JACKIE/YASMIN.
 - **Check often; never on one reading.** Glance `python scripts/lock_radar.py --bench` before dispatching to a Kimi and after each hand-back. Their per-turn figure lags real usage (a rising lower bound), so re-read before acting near a threshold — the reading traps are in § Instruments (Peer-context survey).
 - **Two readings that will lie to you about runway, both hit on 2026-07-14.** **Matt goes stale**: he writes on change, so a snapshot can be tens of points out. His report said KIMI was at 45% when a live `context.py` put him at **75%**, three points from his stop-loss; a job was recorded into him on that false reading and had to be pulled back. Force a live read (`context.py --agent <X>`) before dispatching, not the snapshot. **And a panel's displayed percentage is render-lagged**: JACKIE's panel showed 67.5% while she was truly at 78.3%, because her display was **13.8 minutes behind her agent**. A panel's figure can be minutes stale and you cannot tell from looking at it, so `context.py` is the reading to act on.
@@ -126,17 +126,25 @@ small one. Pre-baking the design does not rescue it, because the expense is in
 
 **The shape list.** Each entry is a SHAPE and its verdict. A shape transfers to the next
 dispatch; an anecdote does not. Consult it when sizing, and add to it when you get a
-sizing wrong and the shape is not already here.
+sizing wrong and the shape is not already here. **A verdict is calibrated data**: it
+carries the window it was measured on, and it is re-tested when the window changes.
+Figure-less verdicts survive figure-keyed recalibration sweeps -- five k3 passes
+(2026-07-17 to 07-20) updated every number in this file and missed this list
+(found 2026-07-21).
 
 - **A new file** (a script plus its tests): **fits**. There is nothing to anchor into, so
   the whole window goes on the work.
 - **A single-function change in a small file**: **fits**.
 - **A multi-site anchored edit into a large core file** (`lock.py`, `perseus.py`,
-  `AGENTS-LOCAL.md`): **too big**. Route it to a Claude-family window, or decompose it so
-  each piece anchors in one place. (Item #1083, 2026-07-14: dispatched to KIMI twice, no
-  code written either time. Both windows went on working out the anchors, and the second
-  attempt carried his own design pre-baked, which is what proved the cost was the
-  anchoring rather than the thinking.)
+  `AGENTS-LOCAL.md`): **was too big on the pre-k3 ~262k window; untested on k3's ~1M**.
+  The evidence (Item #1083, 2026-07-14: dispatched to KIMI twice, no code written
+  either time, both windows spent working out the anchors) predates the 2026-07-17
+  window change by three days, so the verdict was measured at a quarter of today's
+  runway. The mechanism above (cost scales with the FILE) still holds; the verdict's
+  arithmetic does not transfer. Until a k3 datum lands, treat the shape as
+  dispatchable-with-measurement: dispatch one such job, watch its `job_stats` delta,
+  and replace this verdict with what you measure (Item #1395, six anchored edits into
+  the 3,191-line `op.py`, is the queued probe).
 - **"The precision is the work"** (tuning an allowlist, a heuristic, a set of false
   positives): **unbounded**, unless the cases are enumerated and capped. Name the cases,
   and say what to do on finding one more: record it and stop, do not tune.

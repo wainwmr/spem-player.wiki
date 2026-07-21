@@ -65,10 +65,10 @@ hinge: one category with two homes.
 - **Ticket: Tooling Bug** — real, broken, worth fixing (or floored), not
   user-facing (build / CI / dev tooling).
 - **Ticket: Tech Debt** (shorthand **Ticketable-TD**) — real, not broken, and it
-  qualifies under at least one of Performance / Simplify / Maintainable (Q5–Q7)
+  matches at least one of Performance / Simplify / Maintainable (Q5–Q7)
   → board ticket.
-- **RR: Tech Debt** (shorthand **RR-TD**) — real, not broken, and it qualifies
-  under none of Q5–Q7. Refactor-report-only; it rides along with adjacent real work.
+- **RR: Tech Debt** (shorthand **RR-TD**) — real, not broken, but it matches
+  none of Q5–Q7. Refactor-report-only; it rides along with adjacent real work.
 - **RR: YeahWeKnow** — real, broken, not worth fixing, and not a floor defect. A
   **known defect we ship**. Listed in the RR; that listing is its visibility.
 - **RR: False Positive** — not real. Recorded so it is not re-flagged.
@@ -104,20 +104,25 @@ A severity label from a reviewer or bug hunt is an **input** to these questions,
   contributor / CI / build-facing does not. Yes means **Bug**. No means **Tooling
   Bug**.
 
-### The tech-debt qualifier (Q5–Q7, the #484 test)
+### The tech-debt test (Q5–Q7, the #484 test)
 
-A not-broken finding earns a **board ticket** only if it qualifies under at least
-one of these; otherwise it is RR-only. Qualifying makes a finding **potentially
-ticketable**; a board ticket is earned only when the improvement is worth the
-cost of a standalone ticket. **Worth is measured by the size of the improvement,
-never the size of the diff** (the symmetric face of CONTRIBUTING's "cheapness
-alone is never the reason"): a qualifying change whose improvement is negligible
-(a one-line `const` self→arrow refactor, a `switch`→lookup that only reformats)
-rides along in the refactor report, while a small diff that removes real harm (a
-three-line test fixture that turns silent user-visible corruption into a caught
-regression) earns its ticket. The ride-along disposition assumes adjacent work
-will arrive; on a file with no churn nothing is coming, so a ride-along there is
-in practice a decision not to fix, and is weighed as one (Andrew, 2026-07-21).
+A finding that is real and not broken is **Ticket: Tech Debt** if it matches at
+least one of Q5, Q6 or Q7, and **RR: Tech Debt** if it matches none. That is the
+whole test. Nothing after it moves a finding out of the bucket it lands in.
+
+**There is no separate "too small to ticket" step, because each of the three
+carries its own size bar**: Q5 needs a **discernible** benefit, Q6 a
+**countable** reduction, Q7 a **specific** future change made safer. A negligible
+improvement fails those words, so "matched one of the three but is too small"
+cannot occur. If a finding feels too small, it failed the question; answer the
+question again rather than declining after it (Andrew, 2026-07-21).
+
+**Answering Q5–Q7, measure the improvement, never the diff** (the symmetric face
+of CONTRIBUTING's "cheapness alone is never the reason"). A one-line `const`
+self→arrow refactor and a `switch`→lookup that only reformats fail Q6 because
+neither is a countable reduction, not because they are short. A three-line test
+fixture turning silent user-visible corruption into a caught regression matches
+Q7, and its brevity is irrelevant (Andrew, 2026-07-21).
 
 - **Q5 performance?** A **discernible** benefit to responsiveness, build/CI time
   or cost, or bundle size, where you can name the specific waste removed (a
@@ -160,7 +165,7 @@ There is no escalation step: if it hits the floor, it is a bug and we fix it.
   design` (`method-bug-hunt-3-analyse.md` § Finding record format). A **design**
   finding (should-this-exist? / better-shape? / build-vs-reuse, from the analyse
   design lens) is real but **not broken**, so it travels the same tech-debt branch
-  as the improvement lenses: Q2 No -> the #484 qualifier (Q5-Q7) -> Ticketable-TD
+  as the improvement lenses: Q2 No -> the Q5-Q7 test -> Ticketable-TD
   if it clears #484, else RR-TD; an unsettled design question is an Investigation.
   There is **no separate design bucket** — `Kind` records what surfaced a finding,
   not a new terminal home.
