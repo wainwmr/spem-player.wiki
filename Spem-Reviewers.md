@@ -35,12 +35,14 @@ only** (probe-verified 2026-07-04, three sessions: `/clear` starts a new
 conversation in the same process and does NOT rescan): a process older than
 the junction, or than a newly added definition, cannot spawn it. Restart VS
 Code (or the extension host), not just the session, first.
-Kimi-format emission is live (Item #1258): `generate_kimi_reviewers.py` writes
-the canonical set at `tests-local/reviewers/kimi/`; each worktree's
-`.kimi/agents/` is a derived copy distributed by `scripts/seed_kimi_agents.py`
-(seeded by `clone-kimi` step 6, re-synced on every `spem-launch.ps1` run;
-Item #1366), and the ACP adapter loads the worktree copy with `--agent-file`
-for headless workers.
+Kimi-family agents run these personas via the **pointer route only**: spawn
+a builtin subagent (`coder`/`explore`) told to read the vendored file and
+act as it. The named-registration machinery (the Kimi-format emission, the
+per-worktree `.kimi/agents/` seeding, the adapter's `--agent-file`) was
+dismantled on 2026-07-21 (Item #1394, closing Andrew's 2026-07-17 removal
+decision): the named spawn never worked on the headless path, and the
+emitted registration once silently unregistered the builtins
+(YASMIN's 2026-07-17 finding).
 
 ### Upstream fingerprints (sha256, first 16 hex; vendored 2026-07-04)
 

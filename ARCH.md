@@ -1942,7 +1942,7 @@ vendored **verbatim** from the upstream plugin (system prompts byte-identical;
 only the frontmatter `name:` gains the `spem-` prefix) into
 `tests-local/reviewers/vendored/`, registered by a `.claude/agents` junction to
 that directory in each Claude-family worktree (a new worktree needs the
-junction created once; the Kimi-format emission is canonical at `tests-local/reviewers/kimi/`, written by `generate_kimi_reviewers.py`, with each worktree's `.kimi/agents/` a derived copy `seed_kimi_agents.py` distributes at clone-kimi onboarding and every launch, loaded by the ACP adapter, Items #1258/#1366). Named registration is ergonomics, not capability: any agent can also run a vendored persona via a builtin subagent pointed at the file (pointer-prompt), so a missing registration bars nothing (see `tests-local/reviewers/README.md`). The upstream plugin
+junction created once). Kimi-family agents use the **pointer route only**: a builtin subagent pointed at the vendored file. The named agent-file machinery (emission, seeding, `--agent-file`) was dismantled 2026-07-21 (Item #1394, closing Andrew's 2026-07-17 removal decision; the named spawn never worked on the headless path). The upstream plugin
 is unversioned (`anthropics/claude-plugins-official` reports
 `version: unknown`), so `tests-local/reviewers/README.md` carries per-file
 content fingerprints, superseding the history on closed Item #195. The same

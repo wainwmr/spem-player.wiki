@@ -90,11 +90,10 @@ from it.
      every other (the Item #1390 trap), and the clone engine's post-clone
      `verify_executable_path` requires a user-level scope.
 
-6. **Seed the worktree's Kimi subagent set** (idempotent; Item #1366):
-   `python scripts/seed_kimi_agents.py spem-<name>`, run from any Spem
-   worktree. Copies the canonical reviewer/verifier yamls
-   (`tests-local/reviewers/kimi/`) into `spem-<name>/.kimi/agents/`, so the
-   panel is born with the full set; the launcher re-syncs it on every launch.
+6. **(Retired 2026-07-21.)** The Kimi subagent seeding step was dismantled
+   with the named-subagent machinery (Item #1394; Andrew's 2026-07-17 removal
+   decision). Persona spawns use the pointer route, so a new worktree needs
+   no `.kimi/agents/` set.
 
 7. **Reload Window** on the host window — a reload re-activates the extension and
    re-runs its CLI check; clicking the activity-bar icon only toggles the panel, it
