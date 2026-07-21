@@ -51,17 +51,16 @@ Open with the re-init form on step 1 (`--step "1 Pre-flight"`, no
 records its checkpoint; a step that fails records nothing (fix or report it,
 never checkpoint past a failure).
 
-**Recorded, not yet enforced.** Whether a method's step sequence is *enforced*
-is decided by the T18 allow-list (`~/.local/share/agents/t18-methods.json`),
-not by this file, and `scrutinise` is not on it. The checkpoints above are
-written to the step-log and no transition is refused, so a clean run is not
-evidence that the sequence was followed.
+**Enforced.** Whether a method's step sequence is *enforced* is decided by the
+T18 allow-list (`~/.local/share/agents/t18-methods.json`), not by this file,
+and `scrutinise` is on it: a skipped or out-of-order step is refused, not
+merely unrecorded.
 
-Enrolling it is not a one-line change, and step 4 is why: the parser treats
-`### 4.` as a container once a `### 4a.` child exists, and drops it (ARCH
-§ Step checkpoints, #1080). An enrolled agent obeying "every numbered step"
-would be refused on step 4. `scripts/test/test_t18_enrolment.py` keeps that
-debt visible, and lists the other seven methods in the same position.
+One carve-out an agent cannot infer from "every numbered step": **step 4 is a
+container**. Checkpoint `4a` and `4b`, never a bare `4`, because the parser
+drops a numeric heading once a letter-suffixed child exists (ARCH § Step
+checkpoints, #1080). `scripts/test/test_t18_enrolment.py` tracks the methods
+still awaiting the same treatment.
 
 **Load ARCH (system-touching method).** Boot no longer loads `tests-local/ARCH.md`; the system-touching methods load it themselves. You do not need the whole file up front: step 2's cluster helper matches its section headings and step 3 pulls the matched sections. Read *Design Principles* now (the drift checks in step 4 lean on it); load the cluster sections as steps 2 and 3 select them.
 
@@ -132,6 +131,12 @@ neighbourhood. In addition:
   only if one exists.
 
 ### 4. Scrutinise the cluster
+
+Two parts, each with its own checkpoint: **4a** applies the checklist and the
+four lenses to every cluster member, and **4b** checks what the cluster says
+against what it does. Checkpoint the children, not a bare `4`.
+
+### 4a. The cluster checklist
 
 Run the mechanical pre-checks first and read their report; it guides where
 the deep-reading budget goes (it replaces none of the judgement below):
@@ -322,7 +327,7 @@ behaviour, stale references, and markers older than the surrounding code's
 last change. Skip style nits. The first scrutinise trial (lock.py,
 2026-05-26) confirmed it surfaces real findings that manual reading misses.
 
-### 4a. Verify against reality (the headline check)
+### 4b. Verify against reality (the headline check)
 
 Documentation describes intent; reality is what the code or method actually
 does. Check the two against each other. Drift between them is itself a finding,

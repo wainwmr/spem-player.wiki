@@ -33,8 +33,11 @@ Run them in order against the draft:
 
 1. Could Andrew act on this having read nothing else today?
 2. Does every name match its agreed form?
-3. Is the ask visible: one recommendation, not a menu, not buried
-   mid-paragraph?
+3. Does the message open by naming what it is (information, a
+   recommendation, a question, or a named mix), with the ask in the first
+   line or two? One recommendation, not a menu. An ask that appears only
+   after the analysis fails this test however clearly it is written
+   (Andrew, 2026-07-21).
 4. Does each item end in a disposition Andrew can see: done, dispatched,
    filed, declined, or his to decide?
 5. What will Andrew ask next? Is the answer already in the message?

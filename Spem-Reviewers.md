@@ -141,6 +141,18 @@ worse; the 2026-07-04 audit of nine gates found no prompt-side problem to fix
 (diff-mode vs whole-file, output format, bucket mapping) belong in the
 *invocation* prompt at the call site, never in the vendored definitions.
 
+Adoption log:
+
+- 2026-07-21 (CLAUDE): `smell-weigher.md` wording repair. Restored the
+  what-is-a-bug Q7 test clause ("weighted by what it guards") dropped when the
+  rule was transcribed into the persona, and recast the triviality call as the
+  **worth call** (improvement-size, never diff-size; Andrew's ruling,
+  2026-07-21). A judge persona, so the finder reference set does not apply; the
+  analogue was a two-sided verdict test: the wrongly-blocked dedup test-gap
+  finding flipped to `ticketable` with the judge citing the new clauses
+  unprompted, and a negligible negative control (the clef-overlay duplicate
+  `<defs>`) held at `rr-only`.
+
 ## Other files (not part of the live set)
 
 - `performance.md` — retired 2026-07-04: trialled, adopted, and moved into

@@ -275,10 +275,10 @@ fixed anyway.
 that DV3 should go too, on the grounds that a cold agent cannot see what adjacent work
 is in flight and so defaults to `qualifying-but-ride-along`. **That argument is wrong
 and was withdrawn.** `ride-along` does not mean "rides along with work currently in
-flight"; per `what-is-a-bug.md` § the tech-debt qualifier it means *a trivial qualifying
-change rides along in the refactor report rather than becoming a standalone ticket* — a
-judgement about the finding's own triviality, which a cold agent reads straight off the
-artefact. DV3 stays. Do not weaken it while editing around it.
+flight"; per `what-is-a-bug.md` § the tech-debt qualifier it means *a qualifying change
+whose improvement is negligible rides along in the refactor report rather than becoming a
+standalone ticket* — a judgement about the improvement's own size, which a cold agent
+reads straight off the artefact. DV3 stays. Do not weaken it while editing around it.
 
 **The open question this decision rests on, and its disproof.** The hot agent's action
 bias is visible on **both** branches: `fix` 24/24, and `ticketable` 29/34. If that bias

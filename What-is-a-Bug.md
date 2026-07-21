@@ -109,9 +109,15 @@ A severity label from a reviewer or bug hunt is an **input** to these questions,
 A not-broken finding earns a **board ticket** only if it qualifies under at least
 one of these; otherwise it is RR-only. Qualifying makes a finding **potentially
 ticketable**; a board ticket is earned only when the improvement is worth the
-cost of a standalone ticket. A trivial qualifying change (for example, a one-line
-`const` self→arrow refactor, or a `switch`→lookup that only reformats) rides
-along in the refactor report rather than becoming a standalone ticket.
+cost of a standalone ticket. **Worth is measured by the size of the improvement,
+never the size of the diff** (the symmetric face of CONTRIBUTING's "cheapness
+alone is never the reason"): a qualifying change whose improvement is negligible
+(a one-line `const` self→arrow refactor, a `switch`→lookup that only reformats)
+rides along in the refactor report, while a small diff that removes real harm (a
+three-line test fixture that turns silent user-visible corruption into a caught
+regression) earns its ticket. The ride-along disposition assumes adjacent work
+will arrive; on a file with no churn nothing is coming, so a ride-along there is
+in practice a decision not to fix, and is weighed as one (Andrew, 2026-07-21).
 
 - **Q5 performance?** A **discernible** benefit to responsiveness, build/CI time
   or cost, or bundle size, where you can name the specific waste removed (a
@@ -125,7 +131,7 @@ along in the refactor report rather than becoming a standalone ticket.
   to use the code wrongly removed (a compiler-enforced invariant; a fragile
   structure made robust). Two named cases count: replacing misleading or verbose
   comments with clear ones, and pinning a currently-unverified behaviour with a
-  fast test shown to fail if that behaviour breaks. **Area-weighted:** maintainability is a weaker argument for ticketability in build or tooling code than in app/production code (Mark's steer, [#630](https://github.com/wainwmr/spem-player/issues/630)). **A test is weighted by what it guards, not by being a test file.** A test that pins app-facing behaviour counts as app code, so tightening a test that passes even when the behaviour it guards is broken (so it cannot fail when it should) earns a ticket. Ordinary tidying of that same test (renames, removing duplication, dead code) guards nothing and stays a refactor-report note. (Andrew's ruling, 2026-07-12, from the [#795](https://github.com/wainwmr/spem-player/issues/795) feedback-modal case.)
+  fast test shown to fail if that behaviour breaks. **Area-weighted:** maintainability is a weaker argument for ticketability in build or tooling code than in app/production code (Mark's steer, [#630](https://github.com/wainwmr/spem-player/issues/630)). **A test is weighted by what it guards, not by being a test file.** A test that pins app-facing behaviour counts as app code, so tightening a test that passes even when the behaviour it guards is broken (so it cannot fail when it should) earns a ticket. Ordinary tidying of that same test (renames, removing duplication, dead code) guards nothing and stays a refactor-report note. (Andrew's ruling, 2026-07-12, from the [#795](https://github.com/wainwmr/spem-player/issues/795) feedback-modal case.) "What it guards" follows the **user-visible consequence** of the pinned behaviour, not the location of the code under test: a test guarding the output of build-time code (the emitted score SVGs) is app-weighted, while a non-test maintainability finding in that same build code keeps the #630 weighting (Andrew, 2026-07-21, the postprocessSvgDedup case).
 
 ### The harm-floor (Q8–Q10)
 

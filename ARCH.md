@@ -2435,7 +2435,13 @@ last scrutinised (`last_run`, null = never). **No ranking**: selection goes off
 dates alone, so entries carry no priority or reason fields. A **soft claim**
 marker (`status: "running: <AGENT>"`, `cluster: [<files>]`) guards parallel
 passes (Item #1360): `op.py scrutinise next` skips running targets and members
-of their clusters. Claims are cleared at `done` or by `clear-stale`.
+of their clusters, and (Item #1393) also skips a candidate whose OWN cluster
+intersects a running one, which membership alone missed. Each intersection test
+costs one `scrutinise_cluster.py` subprocess, so probes are capped
+(`DEFAULT_MAX_PROBES`) and `ARCH.md` and `AGENTS-LOCAL.md` are exempt
+(`CLUSTER_EXEMPT`): they sit in nearly every cluster and are safe to share
+because `apply-shared` re-reads under the lock, so counting them would serialise
+the sweep to one worker. Claims are cleared at `done` or by `clear-stale`.
 
 `scripts/scrutinise_list.py` is the gadget behind `op.py scrutinise`, reusing
 `bughunt_list`'s file lock and atomic writes: `sync` scans the two method dirs
@@ -2933,7 +2939,14 @@ incrementally.
 
 - **The pieces:** `render_lag.py` reads each panel's rendered text over the Chrome
   DevTools protocol (VS Code is Electron, and `spem-launch.ps1` opens it with
-  `--remote-debugging-port=9222`) and publishes
+  `--remote-debugging-port=9222`). **The flag takes effect on a cold start only**:
+  with any VS Code process already running, the `code` shim forwards to it and a
+  process-level Chromium flag is dropped without error. That silence read as a
+  platform regression for four days (Item #1349 concluded a VS Code update had
+  disabled remote debugging; it had not), so the launcher now warns on a warm
+  start and reports whether the port actually bound. Attaching to a webview also
+  needs the client's `Origin` header suppressed, or Chromium refuses the
+  WebSocket handshake with a 403. It publishes
   `~/.local/share/agents/render-lag.json`. The generation-rate colour bands live in
   `~/.local/share/agents/agent-rate-bands.json` (hand-maintained config; nothing
   publishes it). `agent_rate_widget.py`

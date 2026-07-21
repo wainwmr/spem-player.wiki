@@ -233,6 +233,18 @@ use `--execute` to mutate.
   the dashboard's code-needing-scrutiny read surface; `precheck` runs mechanical pre-checks. See
   `scripts/scrutinise_list.py`.
 
+- **`next` now returns a target whose cluster is disjoint from every live
+  claim** (Item #1393), which is the hand-check a coordinator was doing before
+  each dispatch. It already skipped a candidate named in a live claim's cluster;
+  it now also computes the candidate's own cluster and skips it when the two
+  intersect. That closes the case a coordinator could only
+  catch by reading both clusters. `tests-local/ARCH.md` and `AGENTS-LOCAL.md`
+  never count as a collision, because every cluster contains them and
+  `apply-shared` already makes concurrent edits safe. **A `None` from `next` now
+  has two meanings:** nothing is available, or every probed candidate collided
+  and the probe cap was reached. The second is a stall to wait out, not an empty
+  queue, so check the live claims before concluding the sweep is done.
+
 - **`op.py spawn-recipe --need <n> [--persona <p>] [--tier cheap|inherit]`**:
   resolve a capability-correct subagent spawn recipe (Item #1379): the
   family-correct builtin or registered type, tier from
@@ -334,7 +346,7 @@ capability section (literal matrix-key mentions with no gate) always runs.
 One JSON report of advisory/warning findings; the judgement stays with the
 agent.
 
-- **When to run**: `scrutinise` step 4 (automatic), before the deep read.
+- **When to run**: `scrutinise` step 4a (automatic), before the deep read.
 - **Flags**: `--repo-root`, `--home`, `--capabilities` (test overrides).
 - **Tests**: `scripts/test/test_scrutinise_precheck.py` (fixture estate,
   the spec's negative controls 1 and 2, criterion 4, and wrapper-vs-direct
