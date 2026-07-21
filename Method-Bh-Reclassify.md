@@ -71,7 +71,7 @@ Investigations / False Positives / Known / Resolved); the work is re-judging the
 findings inside it, not renaming sections.
 
 Note the **run-start date** (today) now and reuse it for every dated mark in this
-run -- the per-entry BH-v5 annotations (step 3) and the stamp (step 4) -- so a run
+run -- the report's `Audited` date (step 3) and the stamp (step 4) -- so a run
 that crosses midnight stays internally consistent.
 
 ```console
@@ -143,7 +143,7 @@ python ~/.local/bin/lock.py update <AGENT> --method bh-reclassify --from-step "2
 
 Mark the report swept so the sweep is visible and it is never redone. Pass the
 **run-start date** from step 1 (not the default today), so a run crossing midnight
-stamps the same date as its annotations:
+stamps the same date it sets as `Audited`:
 
 ```console
 python scripts/bh_reclassify_helper.py stamp wiki/refactor-<name>.md --date <run-start-date>
