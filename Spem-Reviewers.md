@@ -145,6 +145,24 @@ worse; the 2026-07-04 audit of nine gates found no prompt-side problem to fix
 
 Adoption log:
 
+- 2026-07-21 evening (CLAUDE): `smell-weigher.md` **second-size-test removal**.
+  **Supersedes the morning entry below**, which recast a "worth call" that this
+  change deletes outright. The persona now decides one thing, whether the finding
+  matches Q5, Q6 or Q7, and returns `ticketable` or `rr-only`; the verdict
+  `qualifying-but-ride-along` is retired because it named a state that cannot
+  occur (each of the three already carries its own size bar). Also: the word
+  "qualifier" was used in the file for both the whole test and one of the three
+  and now has one sense; and step 1's area-weighting is scoped to **Q7 only**, per
+  #630, after a cold reader read it as a blanket modifier over Q5 and Q6 too.
+  Driver: Andrew's ruling, 2026-07-21, Workbench Item #1414.
+  **The measured-comparison requirement above was WAIVED for this change by
+  Andrew (2026-07-21), deliberately and not by omission.** The evidence taken
+  instead was a single live behavioural probe by the pointer route: the
+  `style.scss` twenty-line dead-CSS finding, which returned
+  `qualifying-but-ride-along` from this persona that morning, returned
+  `ticketable` afterwards, citing Q6's dead-code clause rather than reasoning
+  about size.
+
 - 2026-07-21 (CLAUDE): `smell-weigher.md` wording repair. Restored the
   what-is-a-bug Q7 test clause ("weighted by what it guards") dropped when the
   rule was transcribed into the persona, and recast the triviality call as the
