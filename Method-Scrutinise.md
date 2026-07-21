@@ -51,16 +51,16 @@ Open with the re-init form on step 1 (`--step "1 Pre-flight"`, no
 records its checkpoint; a step that fails records nothing (fix or report it,
 never checkpoint past a failure).
 
-**Enforced.** Whether a method's step sequence is *enforced* is decided by the
-T18 allow-list (`~/.local/share/agents/t18-methods.json`), not by this file,
-and `scrutinise` is on it: a skipped or out-of-order step is refused, not
-merely unrecorded.
+**Enforced.** T18 gating is `lock.py`'s default for any method whose steps
+parse (the rollout-era allow-list `t18-methods.json` was retired 2026-07-21),
+so a skipped or out-of-order step here is refused, not merely unrecorded.
 
 One carve-out an agent cannot infer from "every numbered step": **step 4 is a
 container**. Checkpoint `4a` and `4b`, never a bare `4`, because the parser
 drops a numeric heading once a letter-suffixed child exists (ARCH § Step
-checkpoints, #1080). `scripts/test/test_t18_enrolment.py` tracks the methods
-still awaiting the same treatment.
+checkpoints, #1080). `scripts/test/test_t18_conformance.py` guards the class:
+every checkpoint-instructing method must parse cleanly and keep its declared
+transitions adjacent.
 
 **Load ARCH (system-touching method).** Boot no longer loads `tests-local/ARCH.md`; the system-touching methods load it themselves. You do not need the whole file up front: step 2's cluster helper matches its section headings and step 3 pulls the matched sections. Read *Design Principles* now (the drift checks in step 4 lean on it); load the cluster sections as steps 2 and 3 select them.
 
