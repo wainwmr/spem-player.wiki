@@ -125,8 +125,12 @@ reproduce it -- the anchor cycle proved local, ~30 lines a site, under 2% of a 1
 window for six sites in a 3,191-line file, with the burn dominated by fixed method
 overhead (boot plus the mandated ARCH read, ~8 points). The #1083 burn at ~262k is
 now best read as fixed-overhead sensitivity at quarter scale. Ask the sizing
-question above regardless; the file-size premise awaits a second datum on a
-lock.py-class target before it is retired outright.
+question above regardless. The file-size premise is now RETIRED on two measured
+data: job #59 (op.py, 3,191 lines, six sites, <2% of 1M on the edit) and job #73
+(Item #1400: lock.py, the very file class #1083 burned on, plus analyse_headings,
+multi-site across both, anchoring cost "almost nothing", the window going to
+reads and test runs). What limits a Kimi window is the surrounding read/verify
+loop, not the anchor target's size (2026-07-21).
 
 **The shape list.** Each entry is a SHAPE and its verdict. A shape transfers to the next
 dispatch; an anecdote does not. Consult it when sizing, and add to it when you get a
