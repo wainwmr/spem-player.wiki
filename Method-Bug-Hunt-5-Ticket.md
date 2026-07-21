@@ -40,15 +40,15 @@ The filing set, read from the findings file `temp/findings-<AGENT>.md`, is:
 - every confirmed **bug** and **tooling bug**; and
 - every **ticketable tech-debt** finding (the `method-bug-hunt-4-classify.md`
   step 2 *Ticketable tech debt* set: a Refactor finding the analyse step judged
-  to clear the #484 bar and worth a standalone ticket).
+  to match at least one of Q5, Q6 or Q7).
 
 RR-TD, False positives, and YeahWeKnow stay in the report, unchanged. For each
 finding in the filing set:
 
 a. **Definition check.** For a bug or tooling bug, re-read the bug and tooling
 bug definitions in `AGENTS-LOCAL.md` and confirm the finding meets one. For a
-ticketable tech-debt finding, confirm it clears the #484 bar
-(`doc/CONTRIBUTING.md § Principles`) and is worth a standalone ticket, per the
+ticketable tech-debt finding, confirm it matches at least one of Q5, Q6 or Q7
+(`tests-local/what-is-a-bug.md` § The tech-debt test is canonical), per the
 analyse step's classification. If the finding meets none of these, stop: it
 stays in the refactor report, not a ticket.
 

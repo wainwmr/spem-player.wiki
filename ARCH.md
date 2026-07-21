@@ -542,10 +542,15 @@ Extended by live experiment (Andrew-run panel drill plus worker arms,
   AGENTS.md preload, the environment block -- no user-skill body, no boot
   doctrine, no parent history. A Claude subagent inherits the parent's whole
   ambient context: the full CLAUDE.md import (user skill included), the
-  memory index, and the parent's session-start skills snapshot. Consequences:
-  a Kimi fan-out prompt must carry every rule and fact its subagent needs;
-  a Claude fan-out pays the full ambient token tax per spawn, so estate-diet
-  savings multiply across Claude subagent launches.
+  memory index, and the parent's session-start skills snapshot. **"Ambient" is
+  narrower than it sounds: it EXCLUDES the documents the parent read at boot
+  (AGENTS-LOCAL, ARCH, CONTRIBUTING, what-is-a-bug) and the whole conversation,
+  which live in the parent's session, not in its ambient context.** Consequences:
+  BOTH families' fan-out prompts must carry every rule and fact the subagent
+  needs, a Kimi's because it holds almost nothing, a Claude's because what it
+  holds excludes everything the parent has read or learned; and a Claude fan-out
+  additionally pays the full ambient token tax per spawn, so estate-diet savings
+  multiply across Claude subagent launches.
 
 - **Claude-family contrast:** the user skill AND Andrea both arrive verbatim
   via the `~/.claude/CLAUDE.md` `@import`; `method-boot` step 2's

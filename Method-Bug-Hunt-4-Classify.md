@@ -111,8 +111,8 @@ Count by outcome and write the category totals to the findings file:
 - **Bugs** — `new-ticket` with `Type=bug`
 - **Tooling bugs** — `new-ticket` with `Type=tooling bug, Area=Tooling`
 - **YeahWeKnow** — `yeahweknow` (real + broken + not worth fixing, in the rr's Known / Yeah-We-Know section)
-- **Ticketable tech debt** — a `modify-rr` Refactor finding that the analyse step (`method-bug-hunt-3-analyse.md` step 8) classified as clearing the #484 bar (`doc/CONTRIBUTING.md § Principles`: Performance / Simplify / Maintainable) and worth a standalone ticket. `isitabug` still records it as a Refactor item in the rr; `method-bug-hunt-5-ticket.md` step 1 also files it, bundled per coherent unit. List these separately so step 5 has its filing set.
-- **RR-TD (refactor-report-only)** — a `modify-rr` Refactor finding that does not clear the #484 bar, or a trivial qualifier that rides along with adjacent work: it stays in the report's Refactor section, not filed.
+- **Ticketable tech debt** — a `modify-rr` Refactor finding that the analyse step (`method-bug-hunt-3-analyse.md` step 8) judged to match at least one of Q5, Q6 or Q7 (`tests-local/what-is-a-bug.md` § The tech-debt test is canonical). `isitabug` still records it as a Refactor item in the rr; `method-bug-hunt-5-ticket.md` step 1 also files it, bundled per coherent unit. List these separately so step 5 has its filing set.
+- **RR-TD (refactor-report-only)** — a `modify-rr` Refactor finding that matches none of Q5-Q7 (`tests-local/what-is-a-bug.md` § The tech-debt test): it stays in the report's Refactor section, not filed.
 - **Investigations** — `defer` (Spem/investigate: `--type Spem --subtype investigate`)
 - **False positives** — discarded in step 1, or `modify-rr` (False
   positive note)

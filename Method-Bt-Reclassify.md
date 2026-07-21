@@ -93,11 +93,11 @@ would for a fresh finding. Apply the same guards:
 - **Worth-it + harm-floor** (`isitabug` step 7) for any real, broken finding:
   not-worth-fixing + clears-the-floor → **YeahWeKnow**; clears the #484 bar →
   ticket.
-- **#484 qualifier (Q5–Q7)** for any real-but-not-broken finding: it earns a
-  board ticket only if it qualifies under Performance / Simplify / Maintainable
-  **and** the improvement is worth a standalone ticket; a trivial qualifying
-  change (a one-line refactor) rides along **RR-only**, per the worth-the-cost
-  tie in `tests-local/what-is-a-bug.md`. Otherwise it stays **RR-only Tech Debt**.
+- **The Q5–Q7 test** for any real-but-not-broken finding: it is **Ticket: Tech
+  Debt** if it matches at least one of Performance / Simplify / Maintainable, and
+  **RR-only Tech Debt** if it matches none. The size bar lives inside each of the
+  three, so there is no further test after them; `tests-local/what-is-a-bug.md` § The tech-debt test
+  is canonical.
 
 **Verify "still real" against the source, not only history.** Judging Q1 (is the
 finding still real on `main`?) means reading the **current source** the finding

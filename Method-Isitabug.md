@@ -238,9 +238,12 @@ same raw pointers.
   Q5, Q6 or Q7? Promoted by Andrew on 2026-07-12, on a sweep of every open board ticket:
   it disagreed with the human call on **11 of 25** open tech-debt tickets, and every one
   of the eleven was a real, qualifying finding that simply did not deserve a standalone
-  ticket. **(That promotion evidence is under review, 2026-07-21: as worded it describes
-  a finding that matched one of Q5-Q7 yet was not ticketable, which the corrected test
-  says cannot occur. Item #1414.)**
+  ticket. **That stated reason was wrong and is withdrawn (Andrew, 2026-07-21):** the
+  eleven were recorded as real, qualifying findings that did not deserve a standalone
+  ticket, which the corrected Q5-Q7 test says cannot occur. They matched one of the
+  three, so they were ticketable and should have been filed. The gate keeps its
+  authority to decide whether a finding matches Q5-Q7; it never had authority to
+  decline a match on size. Item #1414.
   - `ticketable` -> it may be filed as a Tech Debt ticket (8.2).
   - `rr-only` -> **refactor-report note only (8.1). Do NOT file a ticket.** The finding
     is real but matches none of Q5-Q7, so it rides along with adjacent work.
@@ -272,14 +275,18 @@ there explicitly. DV2's single dissent across 24 findings argued to accept
 [#792](https://github.com/wainwmr/spem-player/issues/792), which the team then went and
 fixed anyway.
 
-**A retracted argument, kept because the retraction is the useful part.** It was argued
-that DV3 should go too, on the grounds that a cold agent cannot see what adjacent work
-is in flight and so defaults to `qualifying-but-ride-along`. **That argument is wrong
-and was withdrawn.** `ride-along` does not mean "rides along with work currently in
-flight"; per `what-is-a-bug.md` § the tech-debt qualifier it means *a qualifying change
-whose improvement is negligible rides along in the refactor report rather than becoming a
-standalone ticket* — a judgement about the improvement's own size, which a cold agent
-reads straight off the artefact. DV3 stays. Do not weaken it while editing around it.
+**A retracted argument, and both it and its rebuttal are now superseded.** It was argued
+that DV3 should go too, on the grounds that a cold agent cannot see what adjacent work is
+in flight and so defaults to a ride-along. That argument was withdrawn at the time, and
+the rebuttal given was that ride-along meant a judgement about the improvement's own
+size, which a cold agent reads off the artefact.
+
+**Both are moot as of 2026-07-21 (Item #1414).** There is no ride-along verdict for a
+finding that matches Q5, Q6 or Q7, so a cold agent cannot default to one. DV3 stays, for
+a cleaner reason than the rebuttal gave: it decides whether the finding matches one of
+the three, and that is exactly the kind of claim a context-cold agent checks well,
+because it is answerable from the artefact alone. Do not weaken it while editing around
+it.
 
 **The open question this decision rests on, and its disproof.** The hot agent's action
 bias is visible on **both** branches: `fix` 24/24, and `ticketable` 29/34. If that bias

@@ -2630,6 +2630,14 @@ need (verify / review / review-with-probes / search / code): it emits the
 family-correct subagent type, tier, and template (Item #1379), so a spawn
 site never hand-branches on family.
 
+**Carry the facts; a subagent does not inherit what you know.** Neither family's
+subagent holds the documents you read at boot or any of this conversation. A Kimi
+subagent holds almost nothing; a Claude subagent inherits your *ambient* context
+(the CLAUDE.md import, the memory index) but NOT your boot reads and NOT your
+session. So open every fan-out prompt with the facts and rules it needs, marked as
+given so it does not re-derive them, and name the files it should read. The
+architecture is `ARCH.md` § Kimi-family context assembly.
+
 **The shape that fits.** A large read or a wide fan-out (many files, sessions,
 clusters, reports) returning a small, structured result (counts, flags,
 root-cause lines, a ~500-token summary), where the per-unit work needs
