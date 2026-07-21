@@ -2989,6 +2989,40 @@ incrementally.
   "cannot measure"; the snapshot's `why` field says which. A code change takes
   effect on the next 60s firing, since each invocation is a fresh process.
 
+### The butler (`spem.spem-butler`)
+
+- **What:** a small installed VS Code extension that executes allowlisted
+  commands on behalf of local tooling, so an agent outside a window can drive a
+  panel inside one. Agents append JSONL lines to
+  `~/.local/share/agents/butler/<windowKey>.jsonl`
+  (`{"id":N,"command":"...","args":[]}`); it polls, runs each new line via
+  `vscode.commands.executeCommand`, and appends the outcome to
+  `<windowKey>.results.jsonl`. `windowKey` is the basename of the window's first
+  workspace folder. Built under Item #1294 as the panel-restart channel; the
+  Kimi panels' `<ns>.submitPrompt` (from `patch_kimi_doorbell.py`) is its main
+  payload.
+
+- **A result is NOT delivery.** `executeCommand` resolving means the command
+  function returned, nothing more. Confirm at the destination (the target's own
+  log). See `AGENTS-LOCAL.md` § Driving a panel through the butler.
+
+- **On:** installed as an extension, activation `onStartupFinished`; it writes
+  `<windowKey>.hello.json` (windowKey, pid, since) on activate. Liveness is that
+  pid, checked with `tasklist`, since Git Bash `ps` cannot see Windows processes.
+  Allowlist: `spemButler.allowPrefixes`, matched by prefix, defaulting to the
+  Claude/Vera/Kimi-family namespaces plus `spem` and
+  `workbench.action.reloadWindow`.
+
+- **Off / lifecycle:** disable the extension, or empty the allowlist. `lastId`
+  persists in `<windowKey>.state.json`, so a reload does not re-run old lines.
+  Dies with its window; nothing restarts it.
+
+- **Four known defects (measured 2026-07-21, Item #1410).** One queue serves
+  every panel in a window, so the panels are many-to-one on it, not one file
+  each. The queue grows unbounded and is re-parsed whole on every poll. `lastId`
+  persists before the command executes, so a reload between the two drops it
+  silently. Ticks overlap, because `setInterval` never awaits `tick`.
+
 ### TELE and its supervisor (`start-tele.ps1`)
 
 - **What:** the always-on agent owning the Telegram channel, run by a restart

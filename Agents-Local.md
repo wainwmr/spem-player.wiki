@@ -1839,6 +1839,26 @@ The jobs table is the dispatch channel for any agent, not only the coordinator. 
 
 The receive-side drill is below.
 
+### Driving a panel through the butler
+
+The butler (`spem.spem-butler`) runs allowlisted VS Code commands from a queue
+file, so tooling outside a window can deliver a prompt to a panel inside it.
+Append `{"id":<lastId+1>,"command":"<ns>.submitPrompt","args":["<text>"]}` to
+`~/.local/share/agents/butler/<windowKey>.jsonl`, reading `lastId` from
+`<windowKey>.state.json`. Architecture and its known defects:
+`tests-local/ARCH.md` § The butler.
+
+**A butler result is not delivery confirmation.** `{"ok":true}` means
+`executeCommand` resolved, which says nothing about whether the target received
+anything: the injected `submitPrompt` does not await the bridge, so the value is
+a constant. Verify at the destination, by reading the target's own log, exactly
+as you would for any other claim. A retry, a health check or a dispatch gate
+keyed to that value is keyed to a constant (Item #1404, #1410).
+
+**One queue serves every panel in a window**, and ids are allocated by reading
+`lastId`, so two writers race. Until the butler owns allocation, do not run two
+automated writers against one window.
+
 ### Restarting an agent: `is_busy` is not enough
 
 Clearing an agent's context (a CDP or butler restart, a `/clear`, a hard restart) destroys its live
