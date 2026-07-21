@@ -131,7 +131,11 @@ Q7, and its brevity is irrelevant (Andrew, 2026-07-21).
 - **Q6 simplification?** A **countable** net reduction in production-code
   complexity: fewer lines, branches, abstractions, or indirection; dead code or a
   redundant layer removed; or fewer distinct or special cases. Not "feels
-  cleaner".
+  cleaner". **Dead code matches regardless of size: one inert line counts as much
+  as twenty** (Andrew, 2026-07-21). What fails Q6 is a change that only reformats,
+  such as a `switch`→lookup that reshuffles equivalent code, or shortening
+  `padding: 0 0.2rem 0 0.2rem` to `padding: 0 0.2rem`, because neither removes a
+  line, a branch or a case.
 - **Q7 maintenance?** A **specific** future change made safer, or a specific way
   to use the code wrongly removed (a compiler-enforced invariant; a fragile
   structure made robust). Two named cases count: replacing misleading or verbose

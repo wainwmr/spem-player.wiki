@@ -119,10 +119,14 @@ change anchor into?**
 
 Shared files are edited with `op.py apply-shared`, which takes anchored `old -> new`
 edits. To craft an anchor that matches uniquely, the executor must hold enough of the
-target file's structure in context. **So the cost scales with the FILE, not the change.**
-A one-line change to a large core file can cost more than a hundred-line change to a
-small one. Pre-baking the design does not rescue it, because the expense is in
-*expressing* the edit, not in deciding it.
+target file's structure in context. The 2026-07-14 claim here was **cost scales with
+the FILE, not the change**; the first k3 measurement (job #59, 2026-07-21) did not
+reproduce it -- the anchor cycle proved local, ~30 lines a site, under 2% of a 1M
+window for six sites in a 3,191-line file, with the burn dominated by fixed method
+overhead (boot plus the mandated ARCH read, ~8 points). The #1083 burn at ~262k is
+now best read as fixed-overhead sensitivity at quarter scale. Ask the sizing
+question above regardless; the file-size premise awaits a second datum on a
+lock.py-class target before it is retired outright.
 
 **The shape list.** Each entry is a SHAPE and its verdict. A shape transfers to the next
 dispatch; an anecdote does not. Consult it when sizing, and add to it when you get a
@@ -136,15 +140,13 @@ Figure-less verdicts survive figure-keyed recalibration sweeps -- five k3 passes
   the whole window goes on the work.
 - **A single-function change in a small file**: **fits**.
 - **A multi-site anchored edit into a large core file** (`lock.py`, `perseus.py`,
-  `AGENTS-LOCAL.md`): **was too big on the pre-k3 ~262k window; untested on k3's ~1M**.
-  The evidence (Item #1083, 2026-07-14: dispatched to KIMI twice, no code written
-  either time, both windows spent working out the anchors) predates the 2026-07-17
-  window change by three days, so the verdict was measured at a quarter of today's
-  runway. The mechanism above (cost scales with the FILE) still holds; the verdict's
-  arithmetic does not transfer. Until a k3 datum lands, treat the shape as
-  dispatchable-with-measurement: dispatch one such job, watch its `job_stats` delta,
-  and replace this verdict with what you measure (Item #1395, six anchored edits into
-  the 3,191-line `op.py`, is the queued probe).
+  `AGENTS-LOCAL.md`): **fits at k3** (measured 2026-07-21, job #59 / Item #1395: six
+  sites in the 3,191-line `op.py`, one `apply-shared` attempt, zero anchor misses,
+  10.9% -> 19.4% of 1M with ~8 of the 9 points being boot-plus-ARCH overhead, not
+  the edit). The prior verdict (too big; Item #1083, 2026-07-14, two windows burned
+  on `lock.py` anchors) was measured on the ~262k window, where fixed overhead alone
+  ate half the runway. Still bound the job: enumerate the sites, pre-verify the
+  locations against the live file, and put the stop-loss in the brief.
 - **"The precision is the work"** (tuning an allowlist, a heuristic, a set of false
   positives): **unbounded**, unless the cases are enumerated and capped. Name the cases,
   and say what to do on finding one more: record it and stop, do not tune.
