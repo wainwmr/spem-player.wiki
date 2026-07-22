@@ -27,7 +27,7 @@ agent name.
 PY=/c/Users/Andrew/AppData/Local/Python/bin/python.exe; [ -x "$PY" ] && "$PY" ~/.local/bin/heal_shell_snapshot.py || true
 ```
 
-A Claude session's shell snapshot occasionally captures a Windows-format PATH, after which every external command in the session fails with exit 127; the script rewrites the snapshot's PATH line to the correct POSIX value (keeping a `.bak`), so the next command works. It no-ops silently on a healthy PATH, which is always the case for Kimi agents (no shell snapshots), so every agent runs it ungated. The interpreter is called by absolute path because PATH may be the thing that is broken; `|| true` keeps a missing interpreter from breaking boot.
+A Claude session's shell snapshot occasionally captures a Windows-format PATH, after which every external command in the session fails with exit 127; the script rewrites the snapshot's PATH line to the correct POSIX value (keeping a `.bak`), so the next command works. It no-ops silently on a healthy PATH, the case for any agent whose shell was not started from a broken snapshot (Kimi agents have no snapshots at all), so every agent runs it ungated. The interpreter is called by absolute path because PATH may be the thing that is broken; `|| true` keeps a missing interpreter from breaking boot.
 
 ## Steps
 
