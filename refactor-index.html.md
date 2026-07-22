@@ -80,7 +80,7 @@ linked ticket says otherwise.
 
 **Location:** Lines 23 and 182-189.
 
-Delete the commented-out ungap polyfill script and the commented-out play/pause button div. If either feature is needed in future, it can be retrieved from git history. **BT-v2:** RR-only — Q6 simplify (dead-code removal), trivial.
+Delete the commented-out ungap polyfill script and the commented-out play/pause button div. If either feature is needed in future, it can be retrieved from git history. **BT-v2:** RR-only — Q6 simplify (dead-code removal), trivial. **Judged 2026-07-22 by the cold smell-weigher, SUPERSEDING the verdict recorded above:** matched simplify, area weight app; Ticket: Tech Debt, filed as [#893](https://github.com/wainwmr/spem-player/issues/893).
 
 ### 2. Move Google Analytics scripts into `<head>`
 

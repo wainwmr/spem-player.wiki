@@ -89,7 +89,7 @@ None identified. The package lints clean (`eslint . --max-warnings 0` → exit 0
 
 **Location:** Line 26 (the `src/**/*.ts` block).
 
-`ecmaVersion: 'latest'` defers the ECMAScript target to the installed ESLint, unstable across upgrades. Replace with `'2022'`/`'2023'`. Re-confirmed RR-only (BT-v2): real but not broken — `'latest'` parses current source correctly; the concern is future parser drift. Weak Q7 Maintainable, a one-line change that rides along rather than earning a standalone ticket. The code-simplifier reviewer this hunt rated `'latest'` "appropriate for a no-type-aware setup", reinforcing the weak-ticketability call.
+`ecmaVersion: 'latest'` defers the ECMAScript target to the installed ESLint, unstable across upgrades. Replace with `'2022'`/`'2023'`. Re-confirmed RR-only (BT-v2): real but not broken — `'latest'` parses current source correctly; the concern is future parser drift. Weak Q7 Maintainable, a one-line change that rides along rather than earning a standalone ticket. The code-simplifier reviewer this hunt rated `'latest'` "appropriate for a no-type-aware setup", reinforcing the weak-ticketability call. **Judged 2026-07-22 by the cold smell-weigher, SUPERSEDING the verdict recorded above:** matched maintainable, area weight build-tooling; Ticket: Tech Debt, filed as [#892](https://github.com/wainwmr/spem-player/issues/892).
 
 ### 2. Dead `ignores` entries `tests-local/` and `probes/` (+ stale comment)
 

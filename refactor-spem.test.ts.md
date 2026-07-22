@@ -3,7 +3,7 @@
 - **Generated:** 2026-06-10 15:21 UTC
 - **Updated:** 2026-06-23 15:57 UTC
 - **Commit:** 3981fb2
-- **Scope:** packages/pwa/src/test/spem.test.ts
+- **Scope:** packages/scores/test/spem.test.ts (corrected 2026-07-22; the header still carried the pre-monorepo path `packages/pwa/src/test/spem.test.ts`, which no longer exists)
 - **Target file hash:** 775ae09556eaa8280e175e12289a3f71b262373b189a95a697c7588af022b101
 - **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
 
@@ -69,7 +69,7 @@ None identified.
 
 ## Tech Debt
 
-1. `spem.test.ts:4` — `processLilypond()` is called at the `describe` level, outside any `beforeAll` or `beforeEach` hook. This causes it to run at module-evaluation time and mutate `lily.ts` global state (`scores`, `barCount`) before any test executes. The test relies on Vitest's default per-file module isolation to prevent cross-file pollution. BT-v2: real, not broken, RR-only Tech Debt (Maintainable — module-level side effect; not ticketable under #484).
+1. `spem.test.ts:4` — `processLilypond()` is called at the `describe` level, outside any `beforeAll` or `beforeEach` hook. This causes it to run at module-evaluation time and mutate `lily.ts` global state (`scores`, `barCount`) before any test executes. The test relies on Vitest's default per-file module isolation to prevent cross-file pollution. BT-v2: real, not broken, RR-only Tech Debt (Maintainable — module-level side effect; not ticketable under #484). **Judged 2026-07-22 by the cold smell-weigher, confirming the verdict recorded above:** matched none of Q5-Q7, area weight build-tooling; RR: Tech Debt, rides along with adjacent real work.
 
 2. `spem.test.ts` — `var` usages instead of `let` or `const` (lines 8, 9, 16, 17, 27, 28, 38, 39, 53, 54, 68, 69). BT-v2: real, not broken, RR-only Tech Debt (style; no countable simplification under #484).
 

@@ -129,7 +129,7 @@ my verdict is RR-only ride-along (latent — nothing reparents `<music-controls>
 
 4. **Replace `var` with `let`/`const` in `controls.test.ts`.** RR-only — the originally-named `expectedBar`/`Choir`/`Part` vars are gone, but ~9 `var` usages remain; Q6.
 
-5. **Remove the unused `recordingselect` property** (line 18) — dead code. RR-only — Q6 simplify.
+5. **Remove the unused `recordingselect` property** (line 18) — dead code. RR-only — Q6 simplify. **Judged 2026-07-22 by the cold smell-weigher, SUPERSEDING the verdict recorded above:** matched simplify, area weight app; Ticket: Tech Debt, filed as [#889](https://github.com/wainwmr/spem-player/issues/889).
 
 6. **Replace `for...in` array iteration in `#buildChoirDropdown()`** (line 155) with `for...of`/`forEach`. `for...in` iterates string indices and any enumerable props. RR-only — works today (the array carries no extra enumerable props); Q7 robustness.
 

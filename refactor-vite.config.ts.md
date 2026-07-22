@@ -86,7 +86,7 @@ None open. The file's one broken finding (the `skipWaiting`/`clientsClaim` vs `r
 
    The script `npm run ohm` does not exist. The correct command is `npm run build:ohm`. A developer following this comment gets a "missing script" error.
 
-   BT-v2 (2026-06-17): re-confirmed RR-only. Misleading comment = Q7 Maintainable, but a one-line fix rides along rather than earning a standalone ticket.
+   BT-v2 (2026-06-17): re-confirmed RR-only. Misleading comment = Q7 Maintainable, but a one-line fix rides along rather than earning a standalone ticket. **Judged 2026-07-22 by the cold smell-weigher, SUPERSEDING the verdict recorded above:** the behaviour described here is no longer present in the file, so the finding is not real as written; RR: False Positive. The code was changed after this report. Recorded so it is not re-flagged.
 
 3. html-version regex is fragile against HTML formatting variations
 

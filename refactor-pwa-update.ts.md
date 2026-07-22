@@ -161,7 +161,7 @@ as a momentary pre-reload flash. The fix is one assertion, so this is RR-only te
 debt that rides along with adjacent work. (Surfaced by the pr-test-analyzer
 reviewer, 2026-06-18 hunt.)
 
-**Recommended fix:** add `expect(getToast()).toBeNull()` to the refresh-click test.
+**Recommended fix:** add `expect(getToast()).toBeNull()` to the refresh-click test. **Judged 2026-07-22 by the cold smell-weigher, SUPERSEDING the verdict recorded above:** matched maintainable, area weight app; Ticket: Tech Debt, filed as [#887](https://github.com/wainwmr/spem-player/issues/887).
 
 ### 3. Toast uses `role="alert"` with explicit `aria-live="polite"`
 
@@ -219,7 +219,7 @@ never-silently-fail charter. Q7 Maintainable, RR-only — a smaller change than 
 independent of it. (Surfaced by the silent-failure reviewer, 2026-06-24 hunt.)
 
 **Recommended fix:** `updateSW(true).catch(logError)` (or `.finally`) before/around `removeToast()`.
-Observability only; does not re-open the YeahWeKnow UX decision.
+Observability only; does not re-open the YeahWeKnow UX decision. **Judged 2026-07-22 by the cold smell-weigher, SUPERSEDING the verdict recorded above:** matched maintainable, area weight app; Ticket: Tech Debt, filed as [#887](https://github.com/wainwmr/spem-player/issues/887).
 
 ### 6. `registerSW` has no `onRegisterError` callback
 

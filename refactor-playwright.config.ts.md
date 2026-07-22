@@ -93,7 +93,7 @@ All e2e tests run serially, one worker, no parallelism across browser projects. 
 
 **Recommended fix:** evaluate whether `fullyParallel: true` and `workers: undefined` (or a higher number) can be used safely. Some tests may need to be marked with `test.describe.configure({ mode: "serial" })` if they share mutable state.
 
-BT-v2 (2026-06-17): re-confirmed RR-only — **ticketable candidate surfaced for the gate (Q5 Performance, CI-time)**. Real, not broken; parallelising e2e is a nameable CI-time win, so it qualifies. But the current e2e suite is small (mainly `e2e/smoke.spec.ts`), so the wall-clock saving is modest, and parallel e2e against a single preview server carries real flakiness risk. Worth-the-cost: rides along RR-only unless the suite grows; surfaced for the coherent-unit gate to decide.
+BT-v2 (2026-06-17): re-confirmed RR-only — **ticketable candidate surfaced for the gate (Q5 Performance, CI-time)**. Real, not broken; parallelising e2e is a nameable CI-time win, so it qualifies. But the current e2e suite is small (mainly `e2e/smoke.spec.ts`), so the wall-clock saving is modest, and parallel e2e against a single preview server carries real flakiness risk. Worth-the-cost: rides along RR-only unless the suite grows; surfaced for the coherent-unit gate to decide. **Judged 2026-07-22 by the cold smell-weigher, SUPERSEDING the verdict recorded above:** matched performance, area weight build-tooling; Ticket: Tech Debt, filed as [#886](https://github.com/wainwmr/spem-player/issues/886).
 
 ### 3. Trace capture only on retry
 
@@ -117,7 +117,7 @@ If a developer accidentally commits a test with `.only`, Playwright will run onl
 
 **Recommended fix:** add `forbidOnly: !!process.env.CI` to the config object.
 
-BT-v2 (2026-06-17): re-confirmed RR-only — **ticketable candidate surfaced for the gate (Q7 Maintainable, CI-integrity)**. Not broken now (no committed `.only`), but the missing guard is a real footgun: a stray `.only` would make CI run that one test and report green, silently skipping the suite. Adding `forbidOnly: !!process.env.CI` removes that way-to-use-it-wrongly. It is a one-line ride-along by the trivial-change tie, but the harm removed (silent CI test-skipping) could justify a small Tooling-area ticket — surfaced for the gate to weigh.
+BT-v2 (2026-06-17): re-confirmed RR-only — **ticketable candidate surfaced for the gate (Q7 Maintainable, CI-integrity)**. Not broken now (no committed `.only`), but the missing guard is a real footgun: a stray `.only` would make CI run that one test and report green, silently skipping the suite. Adding `forbidOnly: !!process.env.CI` removes that way-to-use-it-wrongly. It is a one-line ride-along by the trivial-change tie, but the harm removed (silent CI test-skipping) could justify a small Tooling-area ticket — surfaced for the gate to weigh. **Judged 2026-07-22 by the cold smell-weigher, SUPERSEDING the verdict recorded above:** matched maintainable, area weight build-tooling; Ticket: Tech Debt, filed as [#886](https://github.com/wainwmr/spem-player/issues/886).
 
 ### 5. `webServer.command` uses `npm` in a pnpm workspace
 

@@ -240,7 +240,7 @@ The tests set both `code` and `key` (`ы`, `ф`, …), but production part-selec
 
 **Recommended fix:** drop the `key` field, or add a comment that part selection is code-based.
 
-**BT-v2 classification:** Tech Debt, Q6 (Simplify) / clarity. RR-TD. Surfaced by type-design-analyzer, 2026-06-23.
+**BT-v2 classification:** Tech Debt, Q6 (Simplify) / clarity. RR-TD. Surfaced by type-design-analyzer, 2026-06-23. **Judged 2026-07-22 by the cold smell-weigher, confirming the verdict recorded above:** matched none of Q5-Q7, area weight build-tooling; RR: Tech Debt, rides along with adjacent real work.
 
 ## Investigations
 

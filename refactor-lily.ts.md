@@ -369,7 +369,7 @@ The new test guards against a future `any`-regression by asserting the parse res
 
 **Location:** `packages/pwa/src/ts/lily.ts`, `RelativeClause` action.
 
-The `RelativeClause` action returns `scores[v[0]]`, but that return value is discarded by `processLilypond` (it reads `scores` directly). The action can be reduced to an optional `return;` or no return at all. Behaviourally inert; Q6 Simplify.
+The `RelativeClause` action returns `scores[v[0]]`, but that return value is discarded by `processLilypond` (it reads `scores` directly). The action can be reduced to an optional `return;` or no return at all. Behaviourally inert; Q6 Simplify. **Judged 2026-07-22 by the cold smell-weigher, SUPERSEDING the verdict recorded above:** matched simplify, area weight build-tooling; Ticket: Tech Debt, filed as [#895](https://github.com/wainwmr/spem-player/issues/895).
 
 ## 8. Investigations
 

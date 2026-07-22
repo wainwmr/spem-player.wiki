@@ -80,7 +80,7 @@ None identified.
 
 6. Missing test: direct `setBar()` call on `MusicControls` or `MusicElement` (not via event dispatch). BT-v2: real, not broken, RR-only Tech Debt (Maintainable).
 
-7. Test file imports the full application via `packages/pwa/index.ts`. Consider whether these tests could be lighter-weight unit tests of `packages/pwa/index.ts setBar()` in isolation. BT-v2: real, not broken, RR-only Tech Debt (Performance / Maintainable — slow integration test; not ticketable without a concrete refactor plan).
+7. Test file imports the full application via `packages/pwa/index.ts`. Consider whether these tests could be lighter-weight unit tests of `packages/pwa/index.ts setBar()` in isolation. BT-v2: real, not broken, RR-only Tech Debt (Performance / Maintainable — slow integration test; not ticketable without a concrete refactor plan). **Judged 2026-07-22 by the cold smell-weigher, SUPERSEDING the verdict recorded above:** matched performance, area weight build-tooling; Ticket: Tech Debt, filed as [#897](https://github.com/wainwmr/spem-player/issues/897).
 
 8. **Assert the overflow `controls.pause()` side-effect (and its asymmetry).** The 140/141 tests assert only the `b=0` half of the overflow branch; `controls.pause()` (`index.ts:162`) is executed but never observed — deleting it leaves all three tests green (playback would run past the end of the work; cf. the loop-never-finishes note at `index.ts:99`). Add `vi.spyOn(controls,"pause")` and assert it fires on 140 and does NOT fire on -1 (pinning the deliberate forward-pauses / backward-no-pause asymmetry). BT-v2: real, not broken, RR-only Tech Debt (Maintainable — pins a load-bearing side-effect). (pr-test-analyzer, 2026-06-23.)
 

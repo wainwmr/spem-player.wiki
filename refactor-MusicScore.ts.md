@@ -475,13 +475,13 @@ Source byte-identical to this report (hash `8063863e`); all 5 toolkit reviewers 
 
 **Location:** field line 25; clone cast line 478.
 
-`svg: SVGGraphicsElement | null` is assigned `this.scrollArea?.querySelector("svg")` (line 234, `SVGSVGElement | null`) and the clef-overlay clone is cast `as SVGSVGElement` (line 478). The widened type loses `SVGSVGElement` members and forces the cast; narrowing the field to `SVGSVGElement | null` removes it. The `| null` half is correctly guarded (160/236/316/385/473). Q6 simplify. (type-design reviewer.)
+`svg: SVGGraphicsElement | null` is assigned `this.scrollArea?.querySelector("svg")` (line 234, `SVGSVGElement | null`) and the clef-overlay clone is cast `as SVGSVGElement` (line 478). The widened type loses `SVGSVGElement` members and forces the cast; narrowing the field to `SVGSVGElement | null` removes it. The `| null` half is correctly guarded (160/236/316/385/473). Q6 simplify. (type-design reviewer.) **Judged 2026-07-22 by the cold smell-weigher, SUPERSEDING the verdict recorded above:** matched simplify, area weight app; Ticket: Tech Debt, filed as [#884](https://github.com/wainwmr/spem-player/issues/884).
 
 ### 15. SVG namespace literal repeated at 7 `createElementNS` sites
 
 **Location:** lines 41, 45, 49, 53, 81, 88, 393.
 
-The literal `"http://www.w3.org/2000/svg"` is hand-typed at 7 call sites; a module-level `const SVG_NS` (or a typed `createSvgEl<T>(tag)` helper) collapses all 7 (~12 lines) and removes the silent wrong-namespace-on-typo risk. Q6 simplify (countable: 7 → 1). Strongest simplify of this pass; trivial one-const change, rides along RR-only. (code-simplifier reviewer.)
+The literal `"http://www.w3.org/2000/svg"` is hand-typed at 7 call sites; a module-level `const SVG_NS` (or a typed `createSvgEl<T>(tag)` helper) collapses all 7 (~12 lines) and removes the silent wrong-namespace-on-typo risk. Q6 simplify (countable: 7 → 1). Strongest simplify of this pass; trivial one-const change, rides along RR-only. (code-simplifier reviewer.) **Judged 2026-07-22 by the cold smell-weigher, SUPERSEDING the verdict recorded above:** matched simplify, maintainable, area weight app; Ticket: Tech Debt, filed as [#884](https://github.com/wainwmr/spem-player/issues/884).
 
 ### 16. `maskLine` x1/x2 compute the same expression twice per frame
 

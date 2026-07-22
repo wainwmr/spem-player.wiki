@@ -327,7 +327,7 @@ the rest are RR-only ride-alongs. Each carries lens / #484 qualifier / evidence 
 
 6. **Remove dead `source` field (simplify lens, Q6 — RR-TD, trivial).** `source: string | null = null`
     (28) is never assigned or read (grep-confirmed; `MusicElement` has no `source`; knip misses
-    instance fields). One-line dead-code removal. Tool: grep + code read.
+    instance fields). One-line dead-code removal. Tool: grep + code read. **Judged 2026-07-22 by the cold smell-weigher, SUPERSEDING the verdict recorded above:** matched simplify, area weight app; Ticket: Tech Debt, filed as [#888](https://github.com/wainwmr/spem-player/issues/888).
 
 7. **Hoist invariant `transparency = 1` in `#drawVoiceParts` (code-simplifier, Q6 — RR-TD, trivial).**
     `transparency` is assigned `1` in all four branches of the colour cascade (497-517); it is
