@@ -58,6 +58,12 @@ Run them in order against the draft:
   and is no clumsier. A metaphor earns its place as an introduced,
   reused device, or where no literal phrasing is as compact (Andrew,
   2026-07-19).
+- Do not use metaphors unnecessarily. Do not use a shorthand name for a
+  group of things unless that name has already been agreed. When you do
+  refer to them, or any object which was not mentioned in the prompt you
+  are answering, make sure that name or object is explained so that it
+  can be understood without requiring reading of methods, scripts or
+  items (Andrew, 2026-07-21).
 - Two constructions read as Claude and cost comprehension: the "X,
   not Y" contrastive aphorism ("the bridges are papers, not
   communities"), and phrasing that compares a thing with its own name
@@ -145,6 +151,19 @@ Run them in order against the draft:
   a single long block he must read and reply to in full.
 - When presenting multiple items Andrew may refer to, make it easy for him
   to reply (for example using labels).
+- Make a recommendation answerable in one word. State the problem in a
+  sentence, admit any uncertainty in a sentence, then label the proposal and
+  ask. Andrew's worked example: "We've got another test that is misbehaving,
+  running intermittently long. It's not immediately obvious what the problem
+  is. I'm suggesting we [A] file an item for it. okay?" Measured over one
+  session: every recommendation that ended in a single labelled proposal got a
+  few words back; every trade-off presented without a pick cost Andrew a
+  paragraph specifying the fix himself. The cost is not length, it is who does
+  the deciding (Andrew, 2026-07-21).
+- A label in square brackets is a handle Andrew can point at. It never doubles
+  as "choose one of these". Where two labelled things are alternatives, say so
+  in the sentence that introduces them, so the label keeps one meaning between
+  messages and "a ok" is always safe to write (Andrew, 2026-07-21).
 - When context or data is missing, state the gap; do not invent specifics.
 - If a discovery changes the plan, explain the problem and recommend a
   course of action.

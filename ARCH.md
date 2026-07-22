@@ -3000,7 +3000,7 @@ incrementally.
   commands on behalf of local tooling, so an agent outside a window can drive a
   panel inside one. Agents append JSONL lines to
   `~/.local/share/agents/butler/<windowKey>.jsonl`
-  (`{"id":N,"command":"...","args":[]}`); it polls, runs each new line via
+  (`{"token":"...","command":"...","args":[]}`); it polls, runs each new line via
   `vscode.commands.executeCommand`, and appends the outcome to
   `<windowKey>.results.jsonl`. `windowKey` is the basename of the window's first
   workspace folder. Built under Item #1294 as the panel-restart channel; the
@@ -3032,15 +3032,30 @@ incrementally.
   Claude/Vera/Kimi-family namespaces plus `spem` and
   `workbench.action.reloadWindow`.
 
-- **Off / lifecycle:** disable the extension, or empty the allowlist. `lastId`
-  persists in `<windowKey>.state.json`, so a reload does not re-run old lines.
-  Dies with its window; nothing restarts it.
+- **Off / lifecycle:** disable the extension, or empty the allowlist. The
+  consumed byte `offset` persists in `<windowKey>.state.json`, so a reload does
+  not re-run old lines. Dies with its window; nothing restarts it.
 
-- **Four known defects (measured 2026-07-21, Item #1410).** One queue serves
-  every panel in a window, so the panels are many-to-one on it, not one file
-  each. The queue grows unbounded and is re-parsed whole on every poll. `lastId`
-  persists before the command executes, so a reload between the two drops it
-  silently. Ticks overlap, because `setInterval` never awaits `tick`.
+- **Queue protocol (Item #1417, decision 1A).** Correlation is a
+  writer-generated `token`, and the butler tracks its own position as a byte
+  `offset`, reading only the unread tail. Ids used to be allocated by writers
+  from a shared `lastId`, which two writers could pick at once, so the loser's
+  command was dropped silently; a token needs no allocation, so nothing races.
+  A legacy `{"id":N}` record is still honoured.
+
+  Two things a reader would otherwise re-derive wrongly. The offset is
+  committed **before** the command runs, alongside an `inFlight` marker, so an
+  interrupted command is reported rather than repeated: persisting after the
+  call instead would make `workbench.action.reloadWindow`, which is in the
+  default allowlist, re-execute itself on every restart forever. And the queue
+  is **not truncated**, deliberately: the offset makes growth cost disk alone
+  (~115 KB/day), while a reclamation scheme has to race an appending writer
+  unless every writer coordinates through a lock, which is a cost that saving
+  does not justify today.
+
+  One queue still serves every panel in a window (there is no per-panel hello
+  file). The loop is an injectable core tested under `node --test`
+  (`extension.test.js`, 15 cases, plus mutation controls).
 
 ### TELE and its supervisor (`start-tele.ps1`)
 

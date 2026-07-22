@@ -356,6 +356,7 @@ agent.
 
 The bug-hunt list gadget behind `op.py bughunt`. Provides the single interface
 to `tests-local/bughunt-list.json`: pick next target, claim/done/prune,
+rename a moved target (carrying its `bughunt-stats.json` key with it),
 clear stale `running:` markers, normalise priorities, apply a re-order,
 refresh a reason, and validate. All mutations are atomic and most are guarded
 by a fine-grained file lock on a sibling `.filelock`.
@@ -1820,11 +1821,10 @@ The butler (`spem.spem-butler`) runs allowlisted VS Code commands from a queue
 file, so tooling outside a window can deliver a prompt to a panel inside it.
 Use `~/.local/bin/butler.py` rather than appending by hand:
 `python ~/.local/bin/butler.py send <ns>.submitPrompt --arg "<text>"`, or
-`butler.send(command, args)` from Python. It allocates the queue id under a lock
-(ids are allocated by writers, so two hand-rolled appends collide and one command
-is silently dropped), refuses to queue into a window with no live butler instead
-of waiting out a timeout, and returns the butler's raw result. Architecture and
-its known defects: `tests-local/ARCH.md` § The butler.
+`butler.send(command, args)` from Python. It generates the correlation token,
+refuses to queue into a window with no live butler instead of waiting out a
+timeout, and returns the butler's raw result. Architecture:
+`tests-local/ARCH.md` § The butler.
 
 **The butler cannot make a panel DISPLAY anything.** It reaches the extension
 host; session selection belongs to the webview, and no host-to-webview event
@@ -1840,9 +1840,13 @@ a constant. Verify at the destination, by reading the target's own log, exactly
 as you would for any other claim. A retry, a health check or a dispatch gate
 keyed to that value is keyed to a constant (Item #1404, #1410).
 
-**One queue serves every panel in a window**, and ids are allocated by reading
-`lastId`, so two writers race. Until the butler owns allocation, do not run two
-automated writers against one window.
+**One queue serves every panel in a window** (there is no per-panel hello file;
+Jackie and Yasmin are both served from `spem-copilot`). **The former ban on
+running two automated writers against one window is lifted** (Item #1417): ids
+allocated from a shared `lastId` were what raced, and correlation is now a
+writer-generated token with the butler tracking its own position, so there is no
+shared counter left to collide on. If you are working from memory of the old
+rule, that is why it changed.
 
 ### Restarting an agent: `is_busy` is not enough
 
@@ -1998,8 +2002,9 @@ Andrea (`~/.kimi/skills/andrea/SKILL.md`, boot step 2) and runs her six
 questions before composing ANY artefact a human will read. Judy, the model-based
 turn-end judge (Item #1167), was retired by Andrew on 2026-07-11 (both
 toggles removed; her verdict log stays as archive). Pru, the deterministic
-Stop-hook scan (`dispose_check_hook.py`), remains live and blocking (Claude
-family; the Kimi family is not wired, Item #1407): it
+Stop-hook scan (`dispose_check_hook.py`), remains live and blocking in both
+families (Kimi wired 2026-07-21, Item #1407; its runner blocks on exit 2
+with the reason on stderr): it
 catches bare-finding phrases (a problem named with no action) and the
 banned characters (em-dash, ellipsis). Quote a flagged phrase in backticks
 to discuss it without tripping her. Details: `tests-local/ARCH.md`
