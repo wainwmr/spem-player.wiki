@@ -2,8 +2,7 @@
 
 - **Area(s):** UI, SCSS, SVG
 - **Related files:** `packages/pwa/index.html`, `packages/pwa/src/scss/style.scss`, `packages/pwa/src/icons/*.svg`, `packages/pwa/src/ts/pwa-update.ts`, `packages/pwa/src/ts/MusicElement.ts`, `packages/pwa/index.ts`
-- **Verified against:** origin/main@96cdf0a (2026-07-14)
-
+- **Verified against:** origin/main@ac4b9c6 (2026-07-22)
 This page documents the user-interface shell, theming system, and inline SVG icons. It is the canonical reference for any ticket touching `packages/pwa/index.html`, `packages/pwa/src/scss/style.scss`, or `packages/pwa/src/icons/`.
 
 ## Overview

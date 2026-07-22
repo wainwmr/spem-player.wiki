@@ -4,8 +4,7 @@
 
 - **Area(s):** Tooling
 - **Related files:** `packages/pwa/vite.config.ts`, `packages/pwa/playwright.config.ts`, `packages/pwa/tsconfig.json`, `packages/pwa/eslint.config.js`, `packages/pwa/index.html`, `packages/pwa/worktree-ports.ts`, `packages/pwa/src/ts/escapeHtml.ts`, `package.json`, `.nvmrc`
-- **Verified against:** origin/main@96cdf0a (2026-07-14)
-
+- **Verified against:** origin/main@ac4b9c6 (2026-07-22)
 This page documents the Vite build pipeline, Ohm.js grammar bundling, version injection, test configuration, and CI/CD setup. It is the canonical reference for any ticket touching `packages/pwa/vite.config.ts`, the build scripts, or CI workflows.
 
 ## Overview

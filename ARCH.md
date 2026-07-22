@@ -580,7 +580,7 @@ The startup sequence has two layers: **boot** (cross-project) and **project star
    `temp/startup-data.json` with the read-only data sources
    (lock_status, project_startup_marker, workbench, mark_activity,
    ticket_status, branch_tidy, bug_hunt_next, windows_test_tripwire,
-   consequences_check, number_boundary, fill_rate; `boot_data._GATHERS`
+   consequences_check, number_boundary; `boot_data._GATHERS`
    is the authoritative registry). The default gather is read-only;
    opt-in flags run mutating pre-steps before it — `--sync`,
    `--update-status` (apply_board_status), `--rerank` — and `--pytest`
@@ -1924,8 +1924,10 @@ refactor report under the ratified BH v5 classification rules (`tests-local/what
 corpus-wide re-judgement sweep): the sweep is many runs of this method, fanned
 out across agents. `scripts/bh_reclassify_helper.py` owns the deterministic
 scaffolding — target→report resolution, swept-detection and stamping, ranked
-next-target selection, and the corpus-wide `underfiled` pass that surfaces
-Tech Debt rated #484-qualifying but lacking a board ticket — while the method
+next-target selection, and a manual `underfiled` pass that surfaces
+Tech Debt rated #484-qualifying but lacking a board ticket (run by hand only;
+its automated consumers were retired by Item #1425, and the script's own
+docstring records the defects to fix before rewiring it) — while the method
 owns the judgement of re-classifying each finding. Lockless until its wiki
 commit.
 
@@ -2211,8 +2213,6 @@ All list mutations go through `scripts/bughunt_list.py` (the gadget behind
 - **Open PRs** mentioning the target — +25 per match
 - **Git commits on main** — +8 per commit in last 30 days
 - **Git commits on other branches** — +12 per commit (work-in-progress bonus)
-- **Under-filed #484-qualifying items** in the target's refactor report — +10
-  each, capped at +30 (Item #1042)
 
 Higher score = higher priority = lower priority number. After sorting, the script assigns contiguous priorities 1..N.
 
@@ -2426,7 +2426,7 @@ The script rewrites all priorities and reasons from canonical sources every time
 ### Reranking Mechanism
 
 The deterministic script `scripts/rerank_bughunt.py` is the baseline and the only
-writer (weighted heuristic: age + risk + topical signals + under-filed #484;
+writer (weighted heuristic: age + risk + topical signals;
 contiguous priorities). `method-bughunt-rerank.md` adds LLM judgment on top when
 invoked (`rerank list`), applying its order through `op.py bughunt set-order`
 (the #445 compose design). Use the script alone when context is tight or a quick

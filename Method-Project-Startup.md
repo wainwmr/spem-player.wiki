@@ -36,7 +36,7 @@ python scripts/op.py --agent <AGENT> boot-data [--sync] [--update-status] [--rer
 Writes `temp/startup-data.json` with data sources:
 `lock_status`, `project_startup_marker`, `workbench`, `mark_activity`,
 `ticket_status`, `branch_tidy`, `bug_hunt_next`, `windows_test_tripwire`,
-`consequences_check`, `number_boundary`, `fill_rate`
+`consequences_check`, `number_boundary`
 (`boot_data._GATHERS` is the authoritative registry). Each source has `ok` and `error`
 fields; one failure does not abort the others. The gather itself runs
 read-only.

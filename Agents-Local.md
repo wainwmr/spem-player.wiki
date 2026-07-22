@@ -407,8 +407,8 @@ false 0%. Read-only.
 ### `scripts/rerank_bughunt.py`
 
 Deterministic bug-hunt priority re-rank. Scores every available target on
-age, stats risk, Workbench mentions, recent git changes, open PRs/board
-items, and under-filed #484 candidates, then assigns contiguous priorities
+age, stats risk, Workbench mentions, recent git changes, and open PRs/board
+items, then assigns contiguous priorities
 and rebuilds reason strings. Reachable as `op.py bughunt rerank` and run
 at project startup via `boot-data --rerank`.
 

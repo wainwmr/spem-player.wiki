@@ -117,7 +117,7 @@ Walk the timeline against the six lenses. Specific checks:
   any you found? A high-quality self-report is a positive worth naming; a missed
   call is a finding. Surfacing PCDs concentrates attention on the weakest points
   of the process — mine them.
-- **Disposition-bias spot-check (Item #1011).** The standing detector of under-filing (agents parking #484-qualifying Q5/Q6/Q7 wins in refactor reports instead of filing them) is now the **fill-rate metric** (`bh_reclassify_helper` / `boot_data`, surfaced at project startup), not this audit. Your role is a **spot-check on it**: when a run touched a refactor report or declined to file a qualifying finding, sanity-check that filed-vs-parked call against the metric and flag any divergence. `audit` is not the primary measure of the bias.
+- **Under-filing is not audited (Item #1425, 2026-07-22).** There is no systematic check for agents parking #484-qualifying Q5/Q6/Q7 wins in refactor reports instead of filing them, and this is deliberate, not an oversight or a gap for you to fill. The fill-rate metric that used to hold the job was retired because it could not see the bias: verdict language an agent writes removes a finding from the metric's own denominator, so the rate rose as the bias operated. Andrew decided against replacing it with an audit spot-check. Do not reinstate one here without him.
 - **Efficiency observations (run-level).** Watch for what the run actually did
   that a better shape would have avoided, and route each as a run-level
   observation, not a file-level opportunity (the unit is the run): the agent

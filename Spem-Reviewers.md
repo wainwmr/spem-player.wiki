@@ -131,18 +131,33 @@ per-family call-site concern (isitabug Step 6a), never a vendor model baked into
 shared definition: `defect-weigher` a stronger tier, `smell-weigher` the cheapest,
 each family mapping the tier to its own model.
 
-## The adoption rule (the #1060 measurement gate)
+## Adopting a change to a vendored prompt
 
-**No change to a vendored prompt, and no new reviewer, is adopted without a
-comparison against the current baseline on a small reference set of diffs or
-files.** The reference set, defined at the first trial (#1060 step 4,
-2026-07-04): `MusicCanvas.ts`, `MusicScore.ts`, `MusicControls.ts`, `lily.ts`,
-plus `MusicCanvasWatcher.ts` as the low-signal control (a candidate must be
-able to answer "none" there). Earlier tweaking demonstrated it is easy to make detection
-worse; the 2026-07-04 audit of nine gates found no prompt-side problem to fix
-(75% of critical/important findings fixed in-gate). Framing changes
-(diff-mode vs whole-file, output format, bucket mapping) belong in the
-*invocation* prompt at the call site, never in the vendored definitions.
+Run the changed prompt on **at least one real case the change should affect**,
+and record in the adoption log what the verdict was before and after. If nothing
+moved, say so: that is a result, and it usually means the change was cosmetic or
+the case was badly chosen.
+
+That is the whole rule. It exists because a prompt tweak can silently make a
+reviewer worse and nobody notices. One before-and-after is the least that makes
+that visible, and the log is what makes it visible to whoever comes next.
+
+For a detection reviewer, prefer a file it should find something in and one it
+should not. That is a hint, not a gate.
+
+Framing changes (diff-mode vs whole-file, output format, bucket mapping) belong
+in the *invocation* prompt at the call site, never in the vendored definitions.
+
+(This replaced the #1060 measurement gate on 2026-07-22, by Andrew's decision.
+That gate required a comparison against a five-file reference set:
+`MusicCanvas.ts`, `MusicScore.ts`, `MusicControls.ts`, `lily.ts`, plus
+`MusicCanvasWatcher.ts` as a low-signal control. It ran once, at the 2026-07-04
+trial, and was waived on both later uses, because a reference set of source
+files cannot gate a classifier: run one over a file and it has nothing to judge.
+Log entries dated before 2026-07-22 that mention waiving "the measured-comparison
+requirement above" refer to that gate. The reference-set technique is not
+forbidden, it is simply no longer required; reach for it deliberately if a
+detection change warrants it.)
 
 Adoption log:
 
