@@ -872,8 +872,9 @@ hit and exits 1 when found, exits 0 silently otherwise.
 
 Post-merge Windows test tripwire: compares the current `origin/main` HEAD
 against the marker in `scripts/.last_windows_test` and fires when it has
-advanced, prompting the startup agent to run the full Vitest suite on Windows
-(CI is macOS/Linux only). Rationale: `tests-local/ARCH.md` § Post-merge
+advanced and the advance touches source paths (a data-only advance, the daily
+`monitor-series.json` append, does not), prompting the startup agent to run
+the full Vitest suite on Windows (CI is macOS/Linux only). Rationale: `tests-local/ARCH.md` § Post-merge
 Windows test tripwire.
 
 - **When to run**: read via the `boot-data` gather at project startup

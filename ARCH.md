@@ -630,9 +630,14 @@ defects (drive-letter paths, case sensitivity, line endings) merge green on CI
 and surface locally a week later. The tripwire closes the detection gap by
 comparing the current `origin/main` HEAD to the marker in
 `scripts/.last_windows_test` at every project startup. When `origin/main` has
-advanced, the agent runs the full Vitest suite on Windows, surfaces any red
-files as ACTION REQUIRED in the startup briefing, and updates the marker. A
-quiet week produces no output; a Mark merge fires it once.
+advanced **and the advance touches a path a Windows-divergent defect could
+live in** (2026-07-21, job #91: it used to fire on the commit identifier
+alone, so the daily `monitor-series.json` data append owed a full suite run
+every day), the agent runs the full Vitest suite on Windows, surfaces any red
+files as ACTION REQUIRED in the startup briefing, and updates the marker. The
+non-source list is a small exact-match set inside the script; anything not on
+it fires, and an unreadable diff fires. A quiet week produces no output; a
+Mark merge fires it once.
 
 ---
 

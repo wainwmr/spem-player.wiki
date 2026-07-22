@@ -145,10 +145,13 @@ Q7, and its brevity is irrelevant (Andrew, 2026-07-21).
   comments with clear ones, and pinning a currently-unverified behaviour with a
   fast test shown to fail if that behaviour breaks.
 
-  **Area weighting applies to Q7 only.** A finding in build, tooling or test code
-  takes the #630 down-weighting by default: maintainability is a weaker argument
-  for ticketability there than in app/production code (Mark's steer,
-  [#630](https://github.com/wainwmr/spem-player/issues/630)).
+  **Q7 is asked at a higher bar in build, tooling and test code.** Such a
+  finding takes the #630 down-weighting by default: maintainability is a weaker
+  argument for ticketability there than in app/production code (Mark's steer,
+  [#630](https://github.com/wainwmr/spem-player/issues/630)). The weighting is
+  part of answering Q7, not a further test applied once Q7 has matched, so a
+  finding that matches Q7 has already cleared it. Q5 and Q6 are not
+  area-weighted (Andrew, 2026-07-22).
 
   A **test** escapes that down-weighting only when **both** hold:
 
