@@ -122,7 +122,8 @@ cold slice does not have. Its definition is kept below, marked retired, as the r
 of what was asked. Do not spawn it. `defect-weigher` (DV2) and `smell-weigher` (DV3)
 were its two cold-weighing siblings
 (Item #1293): the worth-it decider (Q3 + the Q8-Q10 harm-floor + the Q4 route) and
-the ticketability decider (the #484 Q5-Q7, area-weighted), run by `isitabug`
+the ticketability decider (the #484 Q5-Q7 test, in which Q7 alone is asked
+at a higher bar in build and tooling code), run by `isitabug`
 Step 6a after `defect-verifier` on its fork (`defect` -> DV2, `refactor` -> DV3).
 Same governance: adopted via the shadow pilot, not the reference-set detection
 trial; both families register them by their living in `vendored/`. Spawn tiers are a
@@ -144,6 +145,27 @@ worse; the 2026-07-04 audit of nine gates found no prompt-side problem to fix
 *invocation* prompt at the call site, never in the vendored definitions.
 
 Adoption log:
+
+- 2026-07-22 (CLAUDE): `smell-weigher.md` **area-weighting rewording**. Step 1
+  said "the area-weighting applies to **Q7 only**", which reads as ordering
+  ("apply it to the Q7 result") when it was meant as scoping ("not to Q5 or
+  Q6"). Cold judges took the ordering sense: seven of seven Q7 findings in build
+  or tooling code returned `ticketable`, one reasoning that the finding
+  "receives the #630 down-weighting, but the Q7 match is not eliminated". Step 1
+  now states that Q7 is asked at a higher bar there, that the weighting is part
+  of answering Q7 rather than a test applied to the answer afterwards, and that
+  Q5 and Q6 are not area-weighted. The same rewrite landed in
+  `tests-local/what-is-a-bug.md` Q7. Driver: Andrew's ruling, 2026-07-22, that
+  the #630 decision is part of the Q7 decision.
+  **The measured-comparison requirement above was WAIVED for this change by
+  Andrew (2026-07-22), who added that the gate is not serving us well here.**
+  The evidence taken instead was a seven-finding before-and-after by the pointer
+  route, over findings judged under the old wording hours earlier: two flipped
+  to `rr-only` (`postprocessSvg.mjs` item 12, `spem.test.ts` item 1), two had
+  their ground corrected (`canvas.test.ts` item 17 from Q7 to Q6; item 18 from
+  build-tooling to app weight via the test-escape clause), and three stood while
+  now naming the higher bar explicitly. The movement in both directions is the
+  point: the rewrite sharpened the judgement rather than only tightening it.
 
 - 2026-07-21 evening (CLAUDE): `smell-weigher.md` **second-size-test removal**.
   **Supersedes the morning entry below**, which recast a "worth call" that this

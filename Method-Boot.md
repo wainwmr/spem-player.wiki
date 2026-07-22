@@ -21,6 +21,14 @@ agent name.
 
 **Stale hunt-marker check (Spem only).** Same class: a bug hunt is not a process that survives a boot, so a `status: "running: <AGENT>"` you left in `tests-local/bughunt-list.json` is stale by definition (#535, the sibling of #343). In a Spem worktree, clear any self-owned one now with `python scripts/op.py --agent <AGENT> bughunt clear-stale`. It touches only your own marker (never a peer's active hunt), is fail-open, and no-ops when there is nothing to clear or the list is absent, so it never blocks boot.
 
+**Shell-snapshot PATH heal (fail-open).** Run the heal before anything that needs PATH:
+
+```console
+PY=/c/Users/Andrew/AppData/Local/Python/bin/python.exe; [ -x "$PY" ] && "$PY" ~/.local/bin/heal_shell_snapshot.py || true
+```
+
+A Claude session's shell snapshot occasionally captures a Windows-format PATH, after which every external command in the session fails with exit 127; the script rewrites the snapshot's PATH line to the correct POSIX value (keeping a `.bak`), so the next command works. It no-ops silently on a healthy PATH, which is always the case for Kimi agents (no shell snapshots), so every agent runs it ungated. The interpreter is called by absolute path because PATH may be the thing that is broken; `|| true` keeps a missing interpreter from breaking boot.
+
 ## Steps
 
 This method is **T18-gated**: at the **end of every step**, record the
@@ -188,26 +196,36 @@ python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "4 Eric boo
   silently (the other agents share the cache but never disturb it).
 
 - **TELE only:** verify the channel is actually live, gated on the same
-  capability. True: run
-  `python ~/.local/bin/tele_channel_guard.py check --self-heal`. It passes when
-  the newest channel server reached `polling` and is still running. A failure
-  means TELE can still SEND (the raw Bot API works) but cannot RECEIVE, because
-  the plugin's tools are gone; the plugin allows one poller, so any competing
-  launch that evicts the incumbent and then exits leaves nothing polling.
+  capability. True: launch the check in the **background** and carry straight on
+  with boot, with
+  `python ~/.local/bin/bgtask.py run --purpose tele-channel-guard --owner-agent TELE -- python ~/.local/bin/tele_channel_guard.py check`.
+  It waits for the newest channel server to reach `polling` and alerts Andrew on
+  the DM only if it never does. A dead channel means TELE can still SEND (the raw
+  Bot API works) but cannot RECEIVE, because the plugin's tools are gone; the
+  plugin allows one poller, so any competing launch that evicts the incumbent and
+  then exits leaves nothing polling.
+
+  **Background it; do not wait for it.** The server can take minutes to appear
+  (2026-07-22: two consecutive sessions waited seven and nine minutes for one that
+  used to arrive in under a second), and what triggers the connect may be TELE
+  itself first reaching for a channel tool. A blocking check would then stall boot
+  waiting for something only the rest of boot can cause. The wait window lives in
+  `tele_channel_guard.py` and is deliberately provisional; do not restate it here.
+
+  **Its verdict is asynchronous, so it is not a boot-report item.** Say the check
+  is running and move on. If the channel never comes up, the alert reaches Andrew
+  on the DM directly, without going through you.
 
   **No session can reconnect its own MCP server** (verified 2026-07-14: no CLI
   flag, no control request, `/mcp` is an interactive picker, and upstream closed
-  the feature requests as not-planned). **But a restart IS a reconnect**, because
-  a fresh session spawns a fresh server. So `--self-heal` kills this session once
-  and lets the supervisor relaunch it, bounded by a marker file
-  (`~/.local/share/agents/tele-channel-restart.json`): exactly one automatic
-  restart per hour. On the second deaf boot it stops and DMs Andrew for `/mcp`
-  instead of cycling. The marker is a budget, not a record: a healthy boot clears
-  it (restoring the one restart), so it cannot tell you whether a self-heal fired.
-  The durable record is `~/.local/share/agents/tele-channel-restarts.jsonl`,
-  appended on every self-heal and never cleared. Report the outcome in the boot
-  report, and while the channel is down never read silence from Andrew as
-  agreement: his messages are not reaching you. False: skip silently.
+  the feature requests as not-planned). The automatic self-restart that used to
+  live here was **removed on 2026-07-22**: its premise was that a fresh session
+  brings a fresh server, but when the server is merely late the replacement waits
+  the same minutes, so the restart spent a whole session to learn nothing and then
+  escalated to Andrew anyway. Waiting is the cure; the alert is the last resort.
+
+  While the channel is down never read silence from Andrew as agreement: his
+  messages are not reaching you. False: skip silently.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "5 Gather" --to-step "6 MCP check"

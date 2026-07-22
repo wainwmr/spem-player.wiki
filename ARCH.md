@@ -2310,6 +2310,15 @@ The reviewer step is the defect-detection insurance, and it is **per-file only**
   - `report_type` (`per-file` or `group`)
   - `reviewer_coverage` (`spawned`, `hand-applied`, `skipped`, `unrecorded`;
     absent only on entries written before Item #1301)
+  - `schema` (integer): the BH method version in force **when that hunt ran**,
+    never the version at read time, so an old entry stays historically honest as
+    the number climbs. The version-to-date table is
+    `tests-local/bughunt-schema.json`, and the writer stamps the highest version
+    in it, so landing a new version is one row there and no code change. An
+    **absent** `schema` means the hunt ran before stamping began (2026-07-22):
+    there is no backfill, by decision (Item #1416), and the table's dates come
+    from daily backup syncs with overlapping ranges, so they cannot support a
+    date-to-version lookup anyway.
 - Written at tidy time; count fields refreshed by the housekeeper
   (`method-audit-refactor-reports.md` step 6) and reconstructible by
   `scripts/backfill_bughunt_stats.py`. Used by rerank for reason hygiene.

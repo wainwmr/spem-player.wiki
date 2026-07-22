@@ -460,7 +460,10 @@ behind completed hunts, or when a target has `last_run` but no stats entry.
 Updates a single `tests-local/bughunt-stats.json` entry, typically called by
 `method-bug-hunt-7-tidy.md` at hunt end. Derives `refactor_items` from the
 report Summary (TOTAL convention, Item #1192) and verifies the write by
-reading it back.
+reading it back. Stamps each entry with the BH `schema` version read from
+`tests-local/bughunt-schema.json` (Item #1416); `backfill_bughunt_stats.py`
+deliberately does **not** stamp, because it reconstructs hunts whose version is
+unknown.
 
 - **When to run**: During bug-hunt tidy, or manually to correct one entry.
 - **Flags**: `--refactor`, `--investigation`, `--bugs`,
