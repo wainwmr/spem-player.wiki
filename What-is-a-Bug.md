@@ -11,7 +11,7 @@ capability is not such a finding and has no bucket here. Running one through the
 questions is a category error: a feature is not broken (Q2), so it is pushed down the
 tech-debt branch, where it cannot clear the #484 bar by construction, and terminates as
 a refactor-report note. A feature is gated instead by the `approved` label, which only
-Andrew sets, after he and Mark agree the capability is wanted. See `tests-local/spec-feature-handling.md`.
+Andrew sets, after he and Mark agree the capability is wanted. See `tests-local/spec-feature-handling.md`. A **ratified instruction** (a change Andrew or Mark has already ruled should happen) is the sibling case: approved, not classified, and not a finding to verify. It is filed as its own ticket, never mixed into a defect ticket (`method-ticket.md` step 1; Item #1427).
 
 It is **classification only**. *What a finding is* is decided by written rules
 with no process. *Where it is in its lifecycle* (open, closed, investigation) is

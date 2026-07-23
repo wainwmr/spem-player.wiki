@@ -1843,6 +1843,8 @@ The `prs` scope is GraphQL but is not cleared by a `gh project` mutation hook
 
 `~/.local/bin/capability.py` reads `~/.local/share/agents/capabilities.json` and exits `0` (true), `1` (false), or `2` (matrix missing). Used to gate agent-specific features — for example, `can-see-context-usage`, `has-vera`, and `owns-telegram-channel`. The matrix also carries an `actual-agent` field mapping each identity to its session-log format (VERA and TELE → CLAUDE), consumed by `context.py` and `op.py` so an identity name resolves to a probe format. The matrix is agent-level, not per-repo; it moved to `~/.local/` in 2026-05-27. Path resolution and parsing are shared through `~/.local/bin/agent_capabilities.py` (`load` / `agents` / `get`), imported by `capability.py`, `context.py`, `op.py`, and `dashboard_data.py`.
 
+The key vocabulary is pinned by `~/.local/bin/test_capability_matrix.py` (Item #1399): each key is declared there with the consumer that reads it, so an inert key cannot accrete ahead of a consumer again (eleven had by 2026-07, forward-markers and provisioning metadata, pruned then). `is-coordinator` is the sole optional key (coordinator-only); every other key appears on every agent, so absence-means-false is reserved for that one, not an accidental omission.
+
 ---
 
 ## Workflow Methods

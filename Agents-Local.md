@@ -1008,7 +1008,7 @@ level, not per-repo).
   unknown keys also exit 1 — the matrix fails closed); `2` matrix file
   missing or unparseable.
 
-- **Tests**: `~/.local/bin/test_capability.py` (11 pytest cases).
+- **Tests**: `~/.local/bin/test_capability.py` (11 pytest cases); `~/.local/bin/test_capability_matrix.py` (the key-vocabulary guard, Item #1399).
 
 #### `~/.local/bin/ff_cookies.py` and `~/.local/bin/auth_browse.cjs`
 
