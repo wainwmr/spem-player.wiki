@@ -2689,6 +2689,12 @@ only when the source extension has moved past the existing clone — so it is
 rarely a manual step. (Supersedes the earlier note that a second same-agent panel
 was impossible.)
 
+`register_clone` derives the source folder from the registered
+`anthropic.claude-code` *entry*, not the newest folder on disk. A stuck update
+can leave a newer, unregistered source folder present; keying off it repointed
+the clone at the base folder and orphaned the real clone, which VS Code then
+deleted on the next clean boot (the 2026-07-23 Vera-vanished incident).
+
 ### Extension patches, and why they need re-asserting
 
 The cwd overrides are not stock features; they are small in-place patches to the

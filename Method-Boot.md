@@ -372,6 +372,13 @@ python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "10 Session
   context cost): `<tokens> tokens (~<pct>% of <window>)`. When `context` is null
   (capability off, or no session log discoverable), skip silently.
 
+- **Surface the running agent's versions** from the gather JSON's `versions`
+  block: the CLI version and the installed VS Code extension build. When more
+  than one extension build is installed (`versions.extension_all` non-null),
+  flag it as drift (a clone running a different extension build from its base
+  is the failure this surfaces, the Vera-vs-Claude mismatch that cost an
+  evening). When `versions` is null or both fields are empty, skip silently.
+
 - **Surface the agent's reasoning/effort setting prominently** when the gather
   JSON's `capabilities.can-see-effort-level` is true. This read stays a method
   step (not in the gather) because the config path is Claude-specific: probe the
