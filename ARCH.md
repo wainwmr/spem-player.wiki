@@ -3040,7 +3040,13 @@ incrementally.
   rule under § Render lag applies.
 
 - **On:** installed as an extension, activation `onStartupFinished`; it writes
-  `<windowKey>.hello.json` (windowKey, pid, since) on activate. Liveness is that
+  `<windowKey>.hello.json` (windowKey, pid, since) on activate. **The live copy
+  is `~/.vscode/extensions/spem.spem-butler-0.1.0/`.**
+  `~/.local/share/spem-butler/` is the source, and the launcher now deploys it:
+  `deploy_butler.py` sits in `spem-launch.ps1`'s patch loop and copies each
+  runtime file (test files excluded) whose bytes differ into the installed
+  extension, so a source edit goes live at the next launch, exactly like the
+  patch scripts (Item #1426, closed; the gap cost #1417 a hand-copy on 2026-07-22). Liveness is that
   pid, checked with `tasklist`, since Git Bash `ps` cannot see Windows processes.
   Allowlist: `spemButler.allowPrefixes`, matched by prefix, defaulting to the
   Claude/Vera/Kimi-family namespaces plus `spem` and
