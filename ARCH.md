@@ -3021,7 +3021,9 @@ incrementally.
   `<windowKey>.results.jsonl`. `windowKey` is the basename of the window's first
   workspace folder. Built under Item #1294 as the panel-restart channel; the
   Kimi panels' `<ns>.submitPrompt` (from `patch_kimi_doorbell.py`) is its main
-  payload.
+  payload. It is also the panel **wake** mechanism (#1410):
+  `wake_adapters.deliver_wake` pushes `<ns>.submitPrompt` at ring for a
+  `wake-mechanism: butler` panel (JACKIE, YASMIN); see § Wake channel, Panel push.
 
 - **A result is NOT delivery.** `executeCommand` resolving means the command
   function returned, nothing more. Confirm at the destination (the target's own
@@ -3121,6 +3123,19 @@ a producer rings, a consumer's always-on Monitor wakes it to check its sources.
   capability; Item #1102); a Kimi consumer is armed externally by the #1099
   `kimi acp` launcher. The executor drill (`AGENTS-LOCAL.md` § Working a dispatched
   job) carries the same, with a manual `op.py job check` fallback.
+
+- **Panel push (`butler`, #1410).** A Kimi *panel* (JACKIE, YASMIN,
+  `wake-mechanism: butler`) has no process to watch its doorbell, so it is not
+  pulled: the wake is **pushed at ring**. `op.py job record` (and
+  `returned` / `update`) call `wake_adapters.deliver_wake(agent)` right after
+  `wake.bump`; for a `delivers_at_ring` adapter that appends the adapter's
+  `<ns>.submitPrompt` (carrying the check-inbox payload) to the butler queue via
+  `butler.send_nowait` (fire-and-forget, so a shut panel window never fails the
+  ring). The butler delivers it in the panel's window; the v5 `submitPrompt` busy
+  gate refuses a busy panel, and a dropped push is caught at the panel's next
+  boot (step 17). No doorbell watcher and no OS scheduled task: the ring delivers
+  itself (verified live on JACKIE and YASMIN, 2026-07-23; the watcher design in
+  #1410's body was dropped for this).
 
 - **Singleton + cold-inbox (Claude-family, #1125 follow-on).** The Monitor
   survives a `/clear` (which resets context, not background tasks), so a naive

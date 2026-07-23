@@ -1821,6 +1821,14 @@ The receive-side drill is below.
 
 ### Driving a panel through the butler
 
+**The butler is also the panel wake mechanism (#1410).** JACKIE and YASMIN carry
+`wake-mechanism: butler`: they have no doorbell watcher, so a dispatched job wakes
+them by PUSH at ring. `op.py job record` rings the doorbell and then
+`wake_adapters.deliver_wake` appends `<ns>.submitPrompt` to the butler queue via
+`butler.send_nowait` (fire-and-forget: a shut panel window never fails the record).
+The v5 busy gate refuses a busy panel; a dropped push is caught at the panel's next
+boot. Architecture: `ARCH.md` § Wake channel, Panel push.
+
 The butler (`spem.spem-butler`) runs allowlisted VS Code commands from a queue
 file, so tooling outside a window can deliver a prompt to a panel inside it.
 Use `~/.local/bin/butler.py` rather than appending by hand:
