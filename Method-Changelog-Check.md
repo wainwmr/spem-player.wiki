@@ -37,7 +37,7 @@ and the usage brief `tests-local/tool-usage-brief.md`, read verbatim. Brief it t
 per change, a structured item (`category`, `source`, `version`, `item`,
 `rationale`) flagging what we might adopt, use differently, or should note. For VS
 Code, whose release body is usually just a link, the subagent follows the link
-(WebFetch) for real content. If `spawn-recipe` exits non-zero (no subagent capability, e.g. COPILOT),
+(WebFetch) for real content. For **Kimi Code (`kimi-code`)**, brief the subagent for MORE detail, not less, and resist the reflex to compress it to "not our product": we run Kimi CLI, not Kimi Code (the TS successor, Item #350), and new Kimi Code capabilities are the most likely trigger for that migration, so a thin `kimi-code` section defeats the check's purpose. Ask for each new capability described concretely (engine features, agent models, tool gating, provider and context support) and judged against "would this persuade us to move?", not a one-line dismissal. If `spawn-recipe` exits non-zero (no subagent capability, e.g. COPILOT),
 present that source's raw structured news without tailoring (degraded, still
 surfaced).
 
