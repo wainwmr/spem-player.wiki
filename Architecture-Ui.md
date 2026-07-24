@@ -2,7 +2,8 @@
 
 - **Area(s):** UI, SCSS, SVG
 - **Related files:** `packages/pwa/index.html`, `packages/pwa/src/scss/style.scss`, `packages/pwa/src/icons/*.svg`, `packages/pwa/src/ts/pwa-update.ts`, `packages/pwa/src/ts/MusicElement.ts`, `packages/pwa/index.ts`
-- **Verified against:** origin/main@ac4b9c6 (2026-07-22)
+- **Verified against:** origin/main@7ab6e4637d5b83ff84ad064cb7f7be041a5f730d (2026-07-24)
+
 This page documents the user-interface shell, theming system, and inline SVG icons. It is the canonical reference for any ticket touching `packages/pwa/index.html`, `packages/pwa/src/scss/style.scss`, or `packages/pwa/src/icons/`.
 
 ## Overview
@@ -120,7 +121,7 @@ The toast is injected directly into `document.body`. It is not a custom element 
 - **Single SCSS file** — all UI styling is in one file. Cross-cutting changes risk unintended side effects on unrelated components.
 - **Manual choir hue sync** — `config.choirHues` and `--color-c1`..`--color-c8` must be kept in sync by hand. See `Architecture-Config`.
 - **Feedback modal mobile layout** — `#feedback-modal` uses `position: absolute; max-width: 80%; left: 10%` by default and switches to full-width with a stacked footer below `35rem`. See [#513](https://github.com/wainwmr/spem-player/issues/513).
-- **Duplicate BMC script** — the Buy Me a Coffee button script is loaded in both the help panel and the feedback modal. Second execution may not be idempotent.
+- **Buy Me a Coffee button** — our own static `.bmc-btn` anchor, one per modal (help panel and feedback modal), replacing the vendor's parser-blocking script (#799). There is no runtime script, so the earlier double-execution idempotency concern is gone.
 - **Engine split on trailing margins in `inline-block`** — Chromium includes an element's trailing margin in its `inline-block` parent's shrink-to-fit box; Firefox (and WebKit while the tooltip boxes are in layout) does not, so the margin projects past the span and counts toward `documentElement.scrollWidth`. Keep trailing header spacing as padding, never margin. Bit as [#818](https://github.com/wainwmr/spem-player/issues/818) (5px horizontal pan at rest), sibling of [#796](https://github.com/wainwmr/spem-player/issues/796) and [#797](https://github.com/wainwmr/spem-player/issues/797).
 - **Missing `<main>` landmark** — affects screen reader navigation.
 - **Two unarbitrated document-level Escape consumers** — `keyboardTapped` (`index.ts`, which deliberately lets Escape through from input-like targets so the modal-close paths fire) and the update toast's transient handler (`pwa-update.ts:51`) both fire on one keypress. The toast's buttons also carry no `control` class, so the [#634](https://github.com/wainwmr/spem-player/issues/634) exemption in `keyboardTapped` does not cover them: after the toast's focus steal, Space toggles playback and Enter natively activates Refresh. One Escape dismisses the toast AND closes an open feedback modal or help panel. Tracked as [#861](https://github.com/wainwmr/spem-player/issues/861). The `control` class on a focusable widget is what opts it out of `keyboardTapped`.

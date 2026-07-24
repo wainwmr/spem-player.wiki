@@ -4,7 +4,8 @@
 
 - **Area(s):** Tooling
 - **Related files:** `packages/pwa/vite.config.ts`, `packages/pwa/playwright.config.ts`, `packages/pwa/tsconfig.json`, `packages/pwa/eslint.config.js`, `packages/pwa/index.html`, `packages/pwa/worktree-ports.ts`, `packages/pwa/src/ts/escapeHtml.ts`, `package.json`, `.nvmrc`
-- **Verified against:** origin/main@ac4b9c6 (2026-07-22)
+- **Verified against:** origin/main@7ab6e4637d5b83ff84ad064cb7f7be041a5f730d (2026-07-24)
+
 This page documents the Vite build pipeline, Ohm.js grammar bundling, version injection, test configuration, and CI/CD setup. It is the canonical reference for any ticket touching `packages/pwa/vite.config.ts`, the build scripts, or CI workflows.
 
 ## Overview
@@ -181,10 +182,9 @@ The Vite `html-version` plugin replaces placeholders at build time:
 
 ### External scripts
 
-- Google Fonts via `@import` in `<style>` (render-blocking)
-- Google Analytics (`gtag.js`) — placed between `</head>` and `<body>`, suboptimal
-- Cloudflare Web Analytics — deferred, in `<head>`
-- Buy Me a Coffee button script — loaded twice (help panel and feedback modal)
+- Google Fonts via `@import` in `<style>` (render-blocking), including the `Cookie` webfont for the coffee button (#799).
+- Google Analytics (`gtag.js`) and Cloudflare Web Analytics are both `async` at the end of `<body>`, after the module scripts (#799). They are deliberately not `defer`: classic `defer` scripts and module scripts share one ordered queue, so a `defer` beacon ahead of the app would hold interactivity hostage, whereas `async` keeps them off that queue.
+- The Buy Me a Coffee button is our own static `.bmc-btn` anchor markup (#799), not a vendor script; the parser-blocking embed was removed.
 
 ### Static content
 
@@ -194,8 +194,8 @@ The Vite `html-version` plugin replaces placeholders at build time:
 
 ### Fragility notes
 
-- The BMC double-embed is intended (one button per modal; verified live, recorded as a False Positive in refactor-index.html.md), but both embeds are parser-blocking scripts in body and `init()` waits for `window load`, so render and interactivity are hostage to third-party hosts (#799).
-- The FOUC guard (inline `.viewportDiv { visibility: hidden }`) has no failure path: its only release ships inside the bundled CSS, so a first visit whose CSS fetch fails stays blank (#801).
+- App interactivity no longer waits for `window load`: `init()` runs at module scope (the last line of `index.ts`, #799), so a slow third-party subresource no longer leaves a painted-but-dead player. The two Buy Me a Coffee buttons are static `.bmc-btn` anchors, one per modal, not parser-blocking scripts.
+- The FOUC guard now has a failure path (#801, #829): a separate `<style id="fallback-hide">` block plus an inline fallback script reveal the app if the bundled CSS fails to load, while keeping `#help` and the tooltips hidden on that failure screen. Pinned by `packages/pwa/e2e/fouc-fallback.spec.ts`.
 - Missing `<main>` landmark affects screen reader navigation.
 - Commented-out dead code (lines 183–190) should be removed.
 
