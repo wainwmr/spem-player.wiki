@@ -200,6 +200,13 @@ yours, and Step 7 now makes you show your working for it.
    non-zero exit stops this step in front of you; never improvise a spawn.
    The helper pins the cheap tier and, on a pointer route, emits the fixed
    template; add no framing of your own.
+   Pass no `timeout` and no `run_in_background` on the Agent call: the gate's
+   verdict is deciding, so it runs uncapped (a foreground spawn has no
+   default timeout; a background one without the parameter gets the
+   config's 900s `agent_task_timeout_s`). A spawn that returns timed out or
+   interrupted counts as a malformed verdict: re-spawn once with no
+   timeout, then escalate per step 2 (#1431: a 120s cap on the call killed
+   the gate mid-read).
    Either route passes ONLY the raw pointers: the target `file:line`, a neutral
    one-line finding summary, the evidence pointer, and the target's
    architecture-page path. Never pass your own classification or leaning; a
