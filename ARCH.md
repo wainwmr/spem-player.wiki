@@ -45,6 +45,17 @@ Consequences:
   resolves into (a) completed fixes, (b) board tickets, or
   (c) Workbench items. Don't leave unknowns floating.
 
+### Date-window flags default to inclusive
+
+A date-window `--until`, or any upper day-bound, defaults to inclusive of the
+whole final UTC day, the semantics `archaeo_extract` already uses (it adds 86400
+to the day epoch). Align a new or divergent windowed tool to that default unless a
+specific reason overrules it, so a rate whose numerator and denominator share a
+window covers the same days on both sides. It stays a default: a tool with a real
+need for an exclusive bound states the reason and names a distinct flag for it
+(`--before`, `--until-exclusive`). Recorded after #1402, where `archaeo_denom`
+read `--until` as exclusive while `archaeo_extract` read it as inclusive.
+
 ### Dispose, don't assess
 
 A judgment method pre-wires every verdict to a committed action ("dispose, don't
