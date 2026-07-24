@@ -1,4 +1,5 @@
 - **Generated:** 2026-05-10 09:18 local time
+- **Updated:** 2026-05-10 (Updated header backfilled from Generated; Item #1396)
 - **Commit:** `9b6bc37`
 - **Scope:** `packages/pwa/src/ohmjs/ly-grammar.ohm`, `packages/pwa/src/ohmjs/ly-grammar.ohm-bundle.js`, `packages/pwa/src/ohmjs/ly-grammar.ohm-bundle.d.ts`
 

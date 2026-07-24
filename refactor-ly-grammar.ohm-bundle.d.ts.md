@@ -1,4 +1,5 @@
 - **Generated:** 2026-05-10 09:18 local time
+- **Updated:** 2026-05-10 (Updated header backfilled from Generated; Item #1396)
 - **Commit:** 9b6bc37
 - **Target file hash:** 1ce466085534997bd6e9e58222af230ac69df0d6
 - **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
