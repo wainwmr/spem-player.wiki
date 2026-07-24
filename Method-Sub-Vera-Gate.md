@@ -466,6 +466,8 @@ For each finding with status `open`, one at a time, labelled NNN-NN:
      intended update. The Resolution line names the Workbench item. Do not
      edit the wiki here; archidocs update post-merge.
 
+   **Ride-along folds are recorded in the ticket, at decision time.** When a fix-here finding, or any deliberate ride-along, fixes a finding that already lives in a refactor report, name the folded item in the ticket (a body edit or a comment) before moving on. Publish flips the report entry to Resolved only at merge, so until then the ticket is the only machine-readable record of the fold; without it the under-filed sweep files the finding again (the #887 duplicate).
+
      **Coverage gap this diff introduced (fix here, always RGR).** If
      Bob said **fix here** and the finding is a missing or removed test
      for behaviour this diff changed or added, proceed to step 5 (RGR) and

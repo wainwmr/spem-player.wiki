@@ -474,7 +474,10 @@ findings in the same area share a root cause and fix shape. If so, bundle
 them into one ticket. Bundle, too, **same-file same-class RR tech-debt findings**
 (for example two Simplify findings in one file) into a single ticket rather than
 one each (the #716/#717 lesson). De-duplicate against open tickets and Workbench
-items first. When bundling, the ticket's `Concerns` is the union of each bundled
+items first, and run the parked-branch overlap guard
+(`python scripts/work_preflight.py --paths <finding-file>`) when the finding
+names a file: a parked branch's content has no open PR, so an open-PR check
+cannot see it (the #887 class). When bundling, the ticket's `Concerns` is the union of each bundled
 finding's concerns.
 
 File via `python scripts/ticket_helper.py "<title>" --type <bug|tooling bug|tech debt> --body-file <path> --concerns <concerns> --target <finding-file> --agent <AGENT> --verdict temp/verdict-<target-basename>.json`,

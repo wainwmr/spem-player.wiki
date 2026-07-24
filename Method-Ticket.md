@@ -121,6 +121,14 @@ branch above). Skip this check entirely when Step 1 identified no source
 path; the Review queue is WIP-capped (~2-3 PRs), so when it runs it is a couple
 of cheap calls.
 
+**Parked-branch overlap (the same gate, the shape an open-PR check cannot see).** A parked ticket's branch lives on `fork` with no PR at all, so the check above is blind to it (the #887 class: the under-filed sweep filed findings a parked branch had already fixed). Run the sibling guard on the same paths:
+
+```console
+python scripts/work_preflight.py --paths <P> [<P2> ...]
+```
+
+It diffs every In Progress ticket's resolvable branch (fork or origin) against `origin/main` and exits 1 when one touches P. Handle a hit exactly like an open-PR hit: report and stop. A `WARNING` line names a `parked` ticket with no resolvable branch, the one case the guard cannot check; look at its park record before filing.
+
 For **feature** and **tech debt** tickets, skip this step unless Bob flagged a likely duplicate in Step 3.
 
 Note the result.

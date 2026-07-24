@@ -859,17 +859,24 @@ overrides the default path.
 
 ### `scripts/work_preflight.py`
 
-Duplicate-work guard for `work` step 1: detects an existing open PR for the
-ticket before a branch is created. Searches open PR bodies (via perseus) for
-a reference to the ticket number (`Fixes` / `Closes` / `See` / `Refs` /
-`References` / `Addresses` / `Towards` / `For`, or a bare `#NNN`); prints the
-hit and exits 1 when found, exits 0 silently otherwise.
+Duplicate-work guards. The `work` step 1 guard detects an existing open PR
+for the ticket before a branch is created: it searches open PR bodies (via
+perseus) for a reference to the ticket number (`Fixes` / `Closes` / `See` /
+`Refs` / `References` / `Addresses` / `Towards` / `For`, or a bare `#NNN`);
+prints the hit and exits 1 when found, exits 0 silently otherwise. The
+filing-side guard (`--paths`) covers what an open-PR check cannot see:
+in-flight work with no PR. It diffs every In Progress ticket's resolvable
+branch (fork or origin) against `origin/main` and exits 1 when one touches a
+given path (the #887 class: the under-filed sweep filed findings a parked
+branch had already fixed). A `WARNING` line names a `parked` ticket with no
+resolvable branch, the one case the guard cannot check.
 
-- **When to run**: `work` step 1 (automatic); standalone before hand-creating
-  a branch.
-- **Exit codes**: `0` no open PR references the ticket; `1` an open PR
-  references it (the message names the PR).
-- **Tests**: `scripts/test/test_work_preflight.py`.
+- **When to run**: `work` step 1 (automatic); `ticket` step 5 and `isitabug`
+  8.2 dedup (`--paths`); standalone before hand-creating a branch or filing.
+- **Exit codes**: `0` no overlap found; `1` an open PR references the ticket,
+  or an in-flight branch touches a path.
+- **Tests**: `scripts/test/test_work_preflight.py`,
+  `scripts/test/test_work_preflight_overlap.py`.
 
 ### `scripts/windows_test_tripwire.py`
 
