@@ -515,6 +515,12 @@ in (Todo, In Progress, or Review), because `specify` can be invoked on a ticket
 whose work has already begun (e.g. a ticket worked without a spec, or a spec
 revised mid-PR after Mark's feedback).
 
+**Exception: a reopened ticket in Done/`.WS9`.** A ticket closed as `not_planned`
+or `duplicate` and later reopened carries `.WS9` and a stale **Done** board status.
+Move it to **Todo** (`python scripts/op.py board-move <NNN> --to Todo`) before
+recomputing the spine. This is a board-status fix only; the spec type is unchanged
+(a `.WS9` ticket with a prior spec is a re-specification per step 2, not fresh).
+
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "12 Close the Loop" --to-step "13 Set wait-state and trust labels"
 ```
