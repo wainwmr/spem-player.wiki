@@ -30,7 +30,7 @@ Low complexity, high change frequency. The #599/#601 restructure shifted every l
 
 - **Restructure leftover (Tech Debt 2):** the `ignores` entries `tests-local/` and `probes/` are dead — they were live when eslint ran from the repo root, but post-#599/#601 eslint runs from `packages/pwa` and those dirs sit a level above it. Benign (a dead ignore never wrongly lints or skips), but the accompanying comment frames them as live.
 - **Latent silent-skip (Tech Debt 3):** `includeIgnoreFile` is called without a `basePath`, so the imported repo-root `.gitignore` path-anchored patterns are re-anchored to `packages/pwa`. Dormant today; a future `packages/pwa/scripts/` or `packages/pwa/temp/` would be silently unlinted.
-- **Version drift (Tech Debt 1):** `ecmaVersion: 'latest'` tracks the newest ECMAScript version automatically.
+- **Version drift (Tech Debt 1):** `ecmaVersion: 'latest'` tracks the newest ECMAScript version automatically. **(REFUTED 2026-07-28, False Positive: inert for these TS-only globs; see Tech Debt 1 below.)**
 
 No markers (TODO, HACK, BUG). Comments acknowledge technical debt explicitly (and one comment is now stale — see Tech Debt 2).
 
@@ -69,7 +69,7 @@ The src override block applies custom rules only to `src/**/*.ts` and `*.ts`. Fi
 
 ### 4. Unstable ECMAScript target
 
-`ecmaVersion: 'latest'` (line 26) defers the ECMAScript version to the installed ESLint, making parser behaviour unstable across upgrades. (Tech Debt 1.)
+`ecmaVersion: 'latest'` (line 26) defers the ECMAScript version to the installed ESLint, making parser behaviour unstable across upgrades. (Tech Debt 1.) **REFUTED (2026-07-28): false for `.ts` files. The `typescript-eslint` parser ignores `ecmaVersion`; the parser version, pinned by `pnpm-lock.yaml`, is the real gate. See Tech Debt 1.**
 
 ### 5. Dead `ignores` entries (`tests-local/`, `probes/`)
 
@@ -90,6 +90,8 @@ None identified. The package lints clean (`eslint . --max-warnings 0` → exit 0
 **Location:** Line 26 (the `src/**/*.ts` block).
 
 `ecmaVersion: 'latest'` defers the ECMAScript target to the installed ESLint, unstable across upgrades. Replace with `'2022'`/`'2023'`. Re-confirmed RR-only (BT-v2): real but not broken — `'latest'` parses current source correctly; the concern is future parser drift. Weak Q7 Maintainable, a one-line change that rides along rather than earning a standalone ticket. The code-simplifier reviewer this hunt rated `'latest'` "appropriate for a no-type-aware setup", reinforcing the weak-ticketability call. **Judged 2026-07-22 by the cold smell-weigher, SUPERSEDING the verdict recorded above:** matched maintainable, area weight build-tooling; Ticket: Tech Debt, filed as [#892](https://github.com/wainwmr/spem-player/issues/892).
+
+**REFUTED and closed 2026-07-28 (Tech Debt 1 -> False Positive).** Work on #892 (KIMI, job #33) found the premise false. This block gates `files: ['src/**/*.ts', '*.ts']`, which the `typescript-eslint` parser handles, and that parser ignores `ecmaVersion` (an espree option), so the pin is inert on these files. The negative control proved it: setting `ecmaVersion: 2021` did NOT turn lint red on an ES2022 class private field, where a real pin must. The concern the finding names, a tool upgrade silently shifting what lints clean, is real but already handled: the gate is the `typescript-eslint` parser version, pinned by `pnpm-lock.yaml`. Nothing to fix. #892 closed not-planned; verified by SAURON via the config, the negative control, and a parser probe.
 
 ### 2. Dead `ignores` entries `tests-local/` and `probes/` (+ stale comment)
 
