@@ -173,6 +173,8 @@ mutation-verification sketches for whoever rides along.
     the missing-SVG path untested; `--outDir`/`--srcDir` honoured in main but
     untested anywhere (check callers, then test or remove). Q7.
 
+14. Render-heavy integration tests carry the 60s `testTimeout` and `postprocessSvg.cli.integration.test.ts:92` a 10s `spawnSync` timeout; under a 6-process CPU/IO burn (2026-07-28 probe, `integ-modload-1.log`) three tests exceeded 60s (one needed 100s) and four node spawns returned `ETIMEDOUT`. Fixed wall-clock thresholds bounding variable-cost renders and spawns. (Q7 Maintainable, app weight; same cold-gate chain as the pwa sibling.) Filed as [#905](https://github.com/wainwmr/spem-player/issues/905).
+
 ## Investigations
 
 None identified.
