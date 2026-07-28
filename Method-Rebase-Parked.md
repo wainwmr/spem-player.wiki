@@ -51,7 +51,7 @@ your isolated worktree and need no lock.
 
 ## Steps
 
-### 0. Pre-flight
+### 0a. Pre-flight
 
 - Check the working tree: `git status --short`. If dirty, stop and ask the
   user whether to stash, commit, or abort. Do not proceed with a dirty tree.
@@ -71,7 +71,15 @@ your isolated worktree and need no lock.
 - Record the starting state in the handover document.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --step "0 Pre-flight"
+python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --step "0a Pre-flight"
+```
+
+### 0b. Load Eric nuggets
+
+Run `python scripts/op.py --agent <AGENT> eric load --method rebase-parked` and read the output before the steps below. These are the method-tier rules for `rebase-parked`. An empty result is normal, not a failure.
+
+```console
+python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "0a Pre-flight" --to-step "0b Load Eric nuggets"
 ```
 
 ### 1. Fetch and repoint the detached rest point
@@ -92,7 +100,7 @@ Do not proceed to branch inspection until both commands are complete.
 All downstream `origin/main` comparisons depend on this fresh state.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "0 Pre-flight" --to-step "1 Fetch and repoint"
+python ~/.local/bin/lock.py update <AGENT> --method rebase-parked --from-step "0b Load Eric nuggets" --to-step "1 Fetch and repoint"
 ```
 
 ### 2. Identify parked branches

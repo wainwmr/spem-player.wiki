@@ -12,12 +12,16 @@ commits, run `consequences`.
 
 ## Steps
 
-### 1. Pre-flight
+### 1a. Pre-flight
 
 - Verify the `origin` remote exists; note whether the `fork` remote exists (`fork` is optional per `AGENTS-LOCAL.md` § Staying current).
 - Verify `gh` CLI is authenticated for github.com.
 - Report the current branch or detached HEAD state; `report` is safe to run from the resting detached HEAD.
 - Report uncommitted changes if present.
+
+### 1b. Load Eric nuggets
+
+Run `python scripts/op.py --agent <AGENT> eric load --method report` and read the output before the steps below. These are the method-tier rules for `report`. An empty result is normal, not a failure.
 
 ### 2. Fetch
 

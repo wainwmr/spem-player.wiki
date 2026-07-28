@@ -859,7 +859,7 @@ overrides the default path.
 
 ### `scripts/work_preflight.py`
 
-Duplicate-work guards. The `work` step 1 guard detects an existing open PR
+Pre-flight guards for `work` step 1. The open-PR guard detects an existing open PR
 for the ticket before a branch is created: it searches open PR bodies (via
 perseus) for a reference to the ticket number (`Fixes` / `Closes` / `See` /
 `Refs` / `References` / `Addresses` / `Towards` / `For`, or a bare `#NNN`);
@@ -871,10 +871,20 @@ given path (the #887 class: the under-filed sweep filed findings a parked
 branch had already fixed). A `WARNING` line names a `parked` ticket with no
 resolvable branch, the one case the guard cannot check.
 
-- **When to run**: `work` step 1 (automatic); `ticket` step 5 and `isitabug`
-  8.2 dedup (`--paths`); standalone before hand-creating a branch or filing.
-- **Exit codes**: `0` no overlap found; `1` an open PR references the ticket,
-  or an in-flight branch touches a path.
+The **specify-completeness guard** (`--require-spec`) refuses branch creation on a
+ticket `specify` has not run against: it reads the ticket's labels (via perseus) and
+exits 1 unless a Vera trust label (`vera...` / `vera skip` / `vera done`) is present. It
+keys on the trust label, not the spine, because the spine is computed from ground truth,
+so a ticket can read `.WS2` with no trust label at all (a ticket worked without a spec).
+Like the feature-approval refusal, this is the timely enforcement point for the
+create -> specify -> work invariant; the specify audit is the backstop.
+
+- **When to run**: `work` step 1 (automatic: the open-PR check and
+  `--require-spec`); `ticket` step 5 and `isitabug` 8.2 dedup (`--paths`);
+  standalone before hand-creating a branch or filing.
+- **Exit codes**: `0` no overlap found and (for `--require-spec`) the ticket is
+  specified; `1` an open PR references the ticket, an in-flight branch touches a path,
+  or the ticket carries no Vera trust label.
 - **Tests**: `scripts/test/test_work_preflight.py`,
   `scripts/test/test_work_preflight_overlap.py`.
 
@@ -1889,6 +1899,25 @@ It also asserts the target panel before typing a character (§ the assert-before
 #1294): a generic "first input box" selector matches Monaco's hidden textarea, or another agent's
 panel entirely.
 
+### TELE reboots itself by killing its own process
+
+TELE has no external supervisor that reboots it on command, and no
+clean-restart verb. To reboot, TELE **kills its own `claude.exe`**.
+`~/.local/bin/start-tele.ps1` is a `while` supervisor loop that respawns
+TELE on a **non-zero** exit (seeding the boot prompt), stops on a **clean**
+exit (code 0, a human's `/exit`), and stops on the `~/.tele-stop` flag. The
+model cannot type `/exit`, so a reboot is a hard kill, not a clean exit.
+
+Identify TELE's process unambiguously: the single `claude.exe` whose command
+line contains `plugin:telegram` (only TELE launches with
+`--channels plugin:telegram@claude-plugins-official`), and whose parent is
+the pwsh running `start-tele.ps1`. Verify that parent before killing, so a
+supervisor is there to restart you. Kill via a **detached** process (a
+`Start-Process` pwsh that sleeps a second or two, then `Stop-Process -Force`
+the pid), because killing your own `claude.exe` tears down any child running
+the kill. DM Andrew "rebooting now" first: you go dark until the fresh TELE
+boots and messages him.
+
 ### Working a dispatched job (the jobs-table lifecycle)
 
 When you are handed a **job** (a jobs-table id; `op.py job`), you are the executor (**B**) and you drive its lifecycle — never leave a job you are working on `fresh`:
@@ -2254,7 +2283,12 @@ converted" caveat for the bug-hunt children, no longer applies; an authored
 method's `## Steps` must still use parser-clean `### N. Title` headings (a
 numbered list does not parse). A checkpointed sub-step is a letter-suffixed
 `### Nx.` heading (level-3, e.g. `### 8a.`), not a `####` heading; the parser
-drops the numeric `### N` container and keeps the `Nx` children (#1080).
+drops the numeric `### N` container and keeps the `Nx` children (#1080). So
+a step that already carries a checkpoint on its bare number `N` cannot
+simply gain an `### Na.` sibling: dropping `N` orphans that checkpoint,
+which then fails with a step-drift error (exit 4). Rename `### N.` to
+`### Na.` and update its checkpoints when adding lettered sub-steps to a
+checkpointed step.
 
 `--from-step` is the step-transition assertion (see below). Pass the step you
 just completed. On the **first** checkpoint of a run there is no prior step:
@@ -2401,13 +2435,6 @@ On call, three outcomes are possible:
   method-method boundary) or investigate (if the prior step is one they
   believed completed).
 
-The retry rule: **if you see exit 5 with the same-agent WARNING,
-retry**. The lock has been released; your retry will either take the
-fresh claim, or queue behind any peer that slipped in during the
-release window. Either way the workflow continues. The diagnostic in
-the WARNING (prior method/step vs proposed method/step) is what the
-agent compares against expected state to spot a genuine bug.
-
 For nested-helper scripts (`update_wiki.py`, `sync_tools.py`) the same
 contract applies: when invoked under a caller's same-agent lock, the
 helper's claim auto-releases the caller's lock and proceeds under a
@@ -2486,9 +2513,10 @@ the workflow is designed around short holds, and the user is monitoring.
 
 ### Queue pressure tiers
 
-`lock.py status` and `lock.py update` print a `Queue pressure: <tier>`
-line when peers are queued behind the current holder. Treat as a
-nudge, not a force:
+`lock.py status`, and a `lock.py update` by the lock holder, print a
+`Queue pressure: <tier>` line when peers are queued behind the current
+holder (a non-holder's lockless checkpoint no longer prints it). Treat
+it as a nudge, not a force:
 
 - `low` (peer queued under 2 min) — yield at the next opportunity.
 - `medium` (2–5 min) — yield at the next opportunity.
@@ -3071,11 +3099,6 @@ for Windows-specific operations only when Bash cannot do the job.
 
 ### GitHub CLI
 
-- `gh api` does not accept `--json`. Use `--jq` for filtering.
-- `gh pr view --json` field names change between CLI versions. Always check
-  available fields with `gh pr view <num> --json` (no fields) before assuming a
-  field exists.
-
 - `gh project item-edit` requires `--project-id` (the GraphQL node ID, not the
   number) and `--single-select-option-id` (not `--single-select-option`).
 
@@ -3090,31 +3113,6 @@ Check current usage at any time:
 ```console
 gh api graphql -f query='{ rateLimit { limit remaining resetAt used } }'
 ```
-
-#### REST vs GraphQL — separate limits
-
-`gh issue create`, `gh issue list`, `gh pr list`, and `gh pr view` use the
-**REST** API, which has its own separate 5,000 requests/hour limit. They are
-not affected by GraphQL exhaustion.
-
-`gh project` operations (item-list, item-edit, field-list) use **GraphQL**
-only. There is no REST equivalent for ProjectsV2.
-
-#### Fallback when GraphQL is exhausted
-
-If a `gh project` call fails with "API rate limit exceeded":
-
-1. **Do not silently move on.** Report the failure explicitly: "GitHub GraphQL
-   rate limit exhausted — this item was NOT filed. Reset at HH:MM UTC."
-
-2. **Create the issue via REST as a placeholder** (does not consume GraphQL
-   points):
-   `gh issue create --repo <owner>/<repo> --title "..." --body "..."`
-   The issue exists immediately. It will not appear on the project board until
-   the GraphQL limit resets and the board fields are set.
-
-3. **Note the issue number** in the handover so the next session can add it to
-   the board.
 
 ### Helper Scripts
 

@@ -72,6 +72,21 @@ allowed, so a failure leaves you free to retry, never stuck.
 
 - **Refuse an unapproved feature.** If the ticket is `Type: feature` and does not carry the `approved` label, **stop and do not create a branch**. Features are approved, not classified: only Andrew sets `approved`, after he and Mark agree the capability is wanted. Report that the ticket is unapproved and stop. **This is the timely enforcement point** (the audit rule is only a backstop, and it fires only when someone runs the audit). See `tests-local/spec-feature-handling.md` (D3).
 
+- **Refuse an unspecified ticket.** If the ticket carries no Vera trust label
+  (`vera...`, `vera skip`, or `vera done`), `specify` has not run: **stop and
+  do not create a branch**. Run `specify <NNN>` first, then `work`. Key on the
+  trust label, not the spine: the spine is computed from ground truth, so a
+  ticket can read `.WS2` (In Progress, branch exists) with no trust label at
+  all (a ticket worked without a spec). Like the feature-approval refusal
+  above, **this is the timely enforcement point** (the specify audit is only a
+  backstop). The remedy is to run `specify`, then re-run `work`.
+
+  ```console
+  python scripts/work_preflight.py --require-spec <NNN>
+  ```
+
+  Non-zero: stop and report its message verbatim.
+
 - **Epic-parent guard.** An epic (a ticket with native sub-issues) is an
   umbrella, not a unit of work — it has no branch and no PR. Query its
   sub-issue count (detection is the native summary, not a label):

@@ -259,6 +259,7 @@ Recover found N issues:
 
 - <description>
   Evidence: <tool call or message>
+```
 
 ## Limitations
 

@@ -115,6 +115,7 @@ use `method-recover.md` instead.
    Reconstruction:
      2–3 sentences synthesising what was happening at the relevant point,
      and what was decided or done. If nothing was found, say so explicitly.
+   ```
 
 3. Report to the user.
 

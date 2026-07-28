@@ -497,6 +497,17 @@ Use the `Specification-Template-XS-S` or `Specification-Template-M-L` template.
 For Tooling bug, set `Type=tooling bug` and `Area=Tooling`. Omit `--concerns`
 when the concern set is `none`.
 
+**Write the fix in when it is known (create specified).** When the finding
+arrives with a concrete fix -- its approach, the files to change, and the test
+that would pin it -- it is specified at ticket creation: write Recommended fix
+and Test plan into the body from the finding, and set `.WS1` (via `ws set`). The
+Step 6a cold gates have already verified the finding, which is the same bar
+`specify` applies, so creation is the specification. Do not write a placeholder
+deferring to Specification over a fix you already hold; that leaves the body
+reading unspecified while the label reads specified. A finding that still needs
+an approach worked out is created raw (`.WS0`) for `specify`. The test is whether
+the finding carries a concrete fix, not whether it feels clear enough.
+
 Record the ticket as a linked ref `[#NNN](url)` on the finding's Defect entry
 in the rr (`apply_board_status` then annotates it with board status). Commit +
 push the rr update in the same step.
