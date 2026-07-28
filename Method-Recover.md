@@ -69,14 +69,14 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
    Do not use `tail`, `cat`, or `grep` directly on `wire.jsonl` or `.jsonl` session files —
    the raw output is unreadable JSON blobs. The extractor is the only correct tool.
 
-   **Exception — reading agent thinking.** `recover_extract.py` and
-   `session_parse.py` do NOT surface `ContentPart` entries of `type:
-   think`. To inspect another agent's reasoning, parse `wire.jsonl`
-   directly. The field is `payload.think`, NOT `payload.text` —
-   reading `payload.text` on think entries returns empty strings, the
-   known field-name pitfall. See `AGENTS-LOCAL.md` § "Reading another
-   agent's thinking from wire.jsonl" for the canonical Python snippet
-   and a diagnostic for the "I see no thinking" case.
+   **Reading agent thinking.** Use `recover_extract.py --thinking N
+   --agent <identity>`. Kimi logs carry full think text; a Claude session
+   carries summaries only if it requested them at start
+   (`showThinkingSummaries` / `--thinking-display summarized`), else
+   present-but-empty blocks, which the tool names explicitly. For ad-hoc
+   raw parsing of Kimi `wire.jsonl`, the field is `payload.think`, NOT
+   `payload.text` — see `AGENTS-LOCAL.md` § "Reading another agent's
+   thinking".
 
 2. Detect the context-loss event.
 

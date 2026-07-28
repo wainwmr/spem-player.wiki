@@ -959,6 +959,13 @@ Both methods are built on two shared scripts:
     (conclusions, findings, decisions), uncapped per response, for when you want
     only the spoken conclusions without the surrounding tool calls.
 
+  - `--thinking N`: shows the last N private-reasoning entries. Kimi logs
+    carry full text; a Claude session carries summaries only if it requested
+    them at start (`showThinkingSummaries` setting, or the hidden
+    `--thinking-display summarized` flag, which also covers subagents), and
+    the report names present-but-empty (omitted) blocks rather than printing
+    a bare zero.
+
   - `--list-sessions`: enumerates recent session files with full paths,
     start/end times, and durations. A bare run lists the whole project
     family; an explicit `--agent X` scopes the list to X's own worktree
