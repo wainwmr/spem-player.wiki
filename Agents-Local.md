@@ -2613,14 +2613,6 @@ Locations, ranked:
 Rule of thumb: **scratch goes in `temp/`** (per-worktree, no lock); the shared
 tooling dirs are one copy for every agent — claim the lock to edit them.
 
-#### Commit your own bulk wiki edits before yielding
-
-After a multi-file or bulk wiki edit (a migration, a batch report change),
-commit and push it under your own workspace lock before releasing. Never
-leave a bulk wiki change uncommitted on the shared tree: a peer's
-`update_wiki` run can sweep it into an unrelated commit, or its
-rebase-on-push can choke on the dirty tree (#520).
-
 #### State a handover does not save: rebuild, do not trust
 
 Each item below is unchanged across a handover. For each, the agent
