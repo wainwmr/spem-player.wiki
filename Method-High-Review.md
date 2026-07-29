@@ -19,9 +19,11 @@ A ticket earns `high` if it meets either:
    automatic highs: they are rare here, criterion 1 covers one when it
    matters, and with few users, easing our own work counts for a lot.
 
-Not a reason for `high`: ordering. Board position steers the sweep, and a
-native blockedBy enforces a dependency; before Item #1354 the label did some
-of that job, and it no longer does.
+Not a reason for `high`: dependency sequencing, which a native blockedBy
+enforces. Within the sweep a `high` parked ticket jumps the unpark queue ahead
+of board position regardless of throttle (Item #1135, "high means high"); that
+is criterion 1 working, not a licence to use the label as an ordering tool.
+Board position remains the tiebreaker within a tier.
 
 Scarcity is load-bearing: the publish likelihood gate compares a `high`
 candidate only against in-review and other `high` tickets, so every extra
