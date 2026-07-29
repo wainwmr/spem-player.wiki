@@ -456,6 +456,10 @@ expected place. The feature branch still exists locally with the commit on it;
 `publish` step 2 checks it out. (work held no lock, so there is nothing to
 release.)
 
+Stop anything you started that does not exit on its own (watch modes,
+`playwright --ui`, background scripts, dev/preview servers): survivors
+burn CPU unwatched, and a runaway writer can fill the disk.
+
 ### 15. Bug-hunt opportunity
 
 Assess honestly whether this session leaves context worth exploiting before it

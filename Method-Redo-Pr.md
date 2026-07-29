@@ -298,6 +298,10 @@ between methods, so the next method — whether this agent's own
 `publish` step or an unrelated peer — arrives at a clean rest point. `publish`
 step 2 will check the feature branch back out.
 
+Stop anything you started that does not exit on its own (watch modes,
+`playwright --ui`, background scripts, dev/preview servers): survivors
+burn CPU unwatched, and a runaway writer can fill the disk.
+
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method redo-pr --from-step "6f Windows screen" --to-step "6g Repoint"
 ```

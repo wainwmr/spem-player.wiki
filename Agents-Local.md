@@ -2621,30 +2621,6 @@ leave a bulk wiki change uncommitted on the shared tree: a peer's
 `update_wiki` run can sweep it into an unrelated commit, or its
 rebase-on-push can choke on the dirty tree (#520).
 
-#### Only one-shot commands inside `work` and `redo-pr`
-
-Long-running processes are invisible to the lock. They keep running
-across a handover, on agent1's old state, while agent2 takes over. The
-realistic offenders:
-
-- `pnpm dev` (Vite dev server, base port 5173 plus the worktree's
-  offset from `worktree-ports.ts`)
-
-- `pnpm preview` (production preview, base port 4173 plus the
-  worktree's offset from `worktree-ports.ts`)
-
-- `pnpm test:watch` or any `--watch` flag
-- `pnpm exec playwright test --ui`
-- Background Python scripts, debug servers, port-binding tools
-
-Inside `work` and `redo-pr`, **only use one-shot commands**:
-`pnpm test`, `pnpm run ci`, `pnpm build`, `pnpm e2e`. They
-block, complete, return. A handover then leaves a quiet workspace.
-
-If a UI ticket genuinely needs `pnpm dev` for visual sanity-
-checking, stop it (Ctrl+C) **before** you `pause-work` or release. Do
-not assume a handover will tidy up after you; it cannot.
-
 #### State a handover does not save: rebuild, do not trust
 
 Each item below is unchanged across a handover. For each, the agent
@@ -2832,8 +2808,10 @@ Verbs:
   control as a shell (the VS Code extension, the ACP
   launcher). Register where you can `run`; register-by-pid where you cannot.
 
-- `bgtask reap [--dry-run]` — kill + deregister strays; run at boot (globally) and
-  by hand. `--dry-run` lists what it would kill; every kill is logged.
+- `bgtask reap [--dry-run] [--explain]` — kill + deregister strays; run at boot
+  (globally) and by hand. `--dry-run` lists what it would kill; `--explain`
+  (read-only) reports the predicate that spared each signature-matching stray
+  (#1418); every kill is logged.
 
 - `bgtask ls` / `bgtask done <id>` — the inventory; deregister on clean exit.
 
