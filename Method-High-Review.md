@@ -19,11 +19,16 @@ A ticket earns `high` if it meets either:
    automatic highs: they are rare here, criterion 1 covers one when it
    matters, and with few users, easing our own work counts for a lot.
 
-Not a reason for `high`: dependency sequencing, which a native blockedBy
-enforces. Within the sweep a `high` parked ticket jumps the unpark queue ahead
-of board position regardless of throttle (Item #1135, "high means high"); that
-is criterion 1 working, not a licence to use the label as an ordering tool.
-Board position remains the tiebreaker within a tier.
+`high` does affect order: a `high` parked ticket jumps the unpark queue ahead
+of board position, regardless of throttle (Item #1135). That is criterion 1 in
+action, and it is fine.
+
+What `high` is not the tool for is **sequencing a dependency**. If ticket A
+must land before ticket B, do not reach for `high` to force it: set
+`op.py block B --by A`, which the publish gate enforces. `high` is an urgency
+signal, not an order, so it cannot express "A before B" and using it that way
+neither guarantees the sequence nor leaves the label scarce. A plain preference
+between two independent tickets is board position, not `high`.
 
 Scarcity is load-bearing: the publish likelihood gate compares a `high`
 candidate only against in-review and other `high` tickets, so every extra
