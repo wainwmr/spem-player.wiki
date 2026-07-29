@@ -60,9 +60,9 @@ against open tickets and Workbench items first. The bundled ticket's
 `Concerns` is the union of the concerns of the grouped findings; pass the
 combined set to `method-ticket.md`.
 
-c. **Draft specification** using the 11-section template in
-`method-bug-hunt-reference.md` § Ticket specification template (it also carries
-the tech-debt adaptation).
+c. **Draft specification**: copy `tests-local/ticket-template-bughunt.md`
+and fill it in; the per-section guidance and the tech-debt adaptation ride
+in its comments.
 
 d. **Bob review.**
 
