@@ -49,3 +49,9 @@ GitHub API fields like `assignees` have unstable shapes: `str`, `list[dict]`, `l
 Subparsers that rely on required arguments defined on the parent parser fail on Windows. (Moved from the user skill, batch three, 2026-07-10.)
 
 **Prevention:** Duplicate required arguments in each subparser rather than relying on the parent parser.
+
+## 9. pytest fd-capture in harness shells (Windows)
+
+Under a Claude-family agent's Bash-tool shell, pytest's default fd-level capture collides with the shell's Windows std handles: collection-time imports that spawn a subprocess, and tests whose code does, fail with `OSError: [WinError 6] The handle is invalid`, deterministically, while each file alone may pass. These are phantom failures, not code defects (Item #1444, verified 2026-07-29).
+
+**Prevention:** From a harness shell run `pytest --capture=sys`; re-run any `capfd`-fixture tests under default capture (they need fd capture). The union of the two runs is the verdict. Normal terminals are unaffected.
