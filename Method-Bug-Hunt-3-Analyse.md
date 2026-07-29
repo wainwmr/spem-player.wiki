@@ -78,9 +78,9 @@ POSIX-tolerant, Windows-wrong patterns that visual review misses.
 python scripts/grep_windows_antipatterns.py <target>
 ```
 
-Signature meanings (W01-W11): see `method-bug-hunt-reference.md`
-§ Windows anti-pattern signatures. `grep_windows_antipatterns.py` carries the
-live signatures; the catalogue is the human-readable gloss.
+Each hit prints its own meaning; the signature list and its descriptions
+live in `grep_windows_antipatterns.py` (add a signature there for each new
+platform-divergence incident).
 
 Record any matches in the findings file as finding records: use `Kind: defect` when the pattern is demonstrably broken on Windows (a bug or tooling bug), otherwise `Kind: improvement` or `Kind: design` with the appropriate `#484` Qualifier. Do not use `Kind: investigation`; the finding-record format has no such Kind. An unsettled match is recorded with the best available Kind and routed to Investigation by `isitabug` only if it cannot be classified in one pass.
 Do not record the checkpoint until the grep has run and its results are noted.
