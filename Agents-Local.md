@@ -1334,36 +1334,6 @@ the VS Code panel (they share one session hash dir). A marker whose paired
 
 - **Tests**: `~/.local/bin/test_wake_marker.py`.
 
-## Local Testing
-
-### Probe templates
-
-Bug-hunt probes are transient scripts written to verify attack vectors. Templates
-live in `tests-local/` (persistent) and are copied into `probes/` (transient) for
-each session.
-
-- `tests-local/probe-template-logic.cjs` — pure Node.js probe, no DOM required.
-- `tests-local/probe-template-jsdom.cjs` — jsdom probe for DOM simulation.
-
-#### Conventions
-
-- Node/jsdom probes use the `.cjs` extension: `package.json` is
-  `"type": "module"`, so `.js` files are ESM and `require()` is unavailable.
-  (The old ban on Vitest test extensions in `probes/` guarded a pre-monorepo
-  hazard — the repo-wide default collected them and broke `test:unit`
-  (#603/#491); post-#604 the vitest roots are the packages, so `probes/` is
-  outside collection.)
-- Real-browser (Playwright) probes use `.spec.ts`: canonical copy in `probes/`,
-  copy-run-delete through `packages/pwa/e2e/`. The full convention is
-  `tests-local/method-bug-hunt-3-analyse.md` step 7.
-
-- One probe per attack vector. Do not bundle multiple checks.
-- Use jsdom where DOM is needed (already in `node_modules` from Vitest).
-- Clean up DOM state between runs.
-- Exit `0` for pass, `1` for fail.
-
-For the full procedure, see `tests-local/method-bug-hunt-3-analyse.md` step 6.
-
 ## spem-tools
 
 Private backup repository for local tooling, configuration, and scripts that live outside the Spem repo. Located at `~/Spem/spem-tools`. The default branch is **`core`** (not `main`). This is a guard rail: if you see `main`, you are in the wrong repository.
