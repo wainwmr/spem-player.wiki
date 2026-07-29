@@ -1432,13 +1432,6 @@ format so `apply_board_status.py` can annotate status automatically.
 Plain-text references (`Workbench #NNN`, `Workbench item #NNN`) are legacy.
 Use the linked form for all new document writing.
 
-#### Practical constraints for `apply_board_status.py` compatibility
-
-- Board ticket links in list items must be a bullet containing `[#NNN](url)` followed by a separator and description; a bare link with no following text is not annotated. The `Ticket` prefix breaks the annotation regex.
-- Only one board ticket per bullet line. Multiple tickets on the same line (e.g. `[#93](url) / [#268](url)`) are silently skipped.
-- Workbench items must keep the `Item` prefix: `Item [#NNN](url)`.
-- PR references in documents should use the same linked format (`[#NNN](url)`) since GitHub redirects issue URLs to PRs.
-
 ## Git Strategy
 
 ### Remotes

@@ -250,10 +250,14 @@ this.svg.prepend(this.highlightBar);
 
 `highlight()` toggles opacity:
 
-- While playing or at fractional bar positions: `hPos` is visible (opacity 0.1), `hBar` is hidden
-- While paused at integer bar positions: `hBar` is visible (opacity 0.1), `hPos` is hidden
+- While playing or at fractional bar positions: `hPos` is visible (opacity 0.05), `hBar` is hidden
+- While paused at integer bar positions: `hBar` is visible (opacity 0.05), `hPos` is hidden
 
 `scrollSmooth()` calculates the ideal scroll position to keep the current bar at 25% of the viewport width.
+
+### Layout reads in event handlers (cross-cutting rule)
+
+Never read layout (`getBoundingClientRect`, `clientWidth`, `offsetWidth`) inside a per-event mouse handler or a per-frame callback while per-frame writers (playback auto-scroll, the canvas loop) keep layout dirty: each read forces a synchronous reflow of the large score SVG at event rate. Cache the boundary rect or width, refresh it on resize and score load, and invalidate it when the geometry it derives from changes (including scrollbar appearance: an `overflow` toggle changes the scroll area's content box). This class recurred three times in `MusicScore.ts` alone ([#692](https://github.com/wainwmr/spem-player/issues/692), [#753](https://github.com/wainwmr/spem-player/issues/753), [#906](https://github.com/wainwmr/spem-player/issues/906)); `MusicCanvas.ts` has sibling read sites. Named as a rule by the 2026-07-29 MusicScore hunt so new handlers stop reintroducing it.
 
 ### Panel-resize layout cost
 
