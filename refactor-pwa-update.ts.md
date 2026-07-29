@@ -321,5 +321,5 @@ timing.
 
 ### Previously tracked
 
-- Ticket [#518](https://github.com/wainwmr/spem-player/issues/518) — PWA update toast lacks accessibility attributes (filed during
+- [#518](https://github.com/wainwmr/spem-player/issues/518) — PWA update toast lacks accessibility attributes (filed during
   this hunt, PR #503 follow-up).

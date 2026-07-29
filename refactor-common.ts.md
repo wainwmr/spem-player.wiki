@@ -618,17 +618,17 @@ None identified.
 
 ### Previously tracked
 
-- **[#176](https://github.com/wainwmr/spem-player/issues/176)** — `getBarFromTime`
+- [#176](https://github.com/wainwmr/spem-player/issues/176) — `getBarFromTime`
 and `getTimeFromBar` return `0` at final boundary, breaking audio sync at end of
 piece.
 
-- **[#104](https://github.com/wainwmr/spem-player/issues/104)** — (closed — completed) `getBarFromTime` / `getTimeFromBar` tempo calculation at boundaries. Fixed in PR [#370](https://github.com/wainwmr/spem-player/pull/370) — boundary clamping, half-open intervals, non-finite guard, JSDoc, module-load length check, 8 new tests. See item 8 above for details.
-- **[#368](https://github.com/wainwmr/spem-player/issues/368)** — NaN-semantics follow-up surfaced during the #104 Vera gate.
-- **[#369](https://github.com/wainwmr/spem-player/issues/369)** — Type-narrowing follow-up surfaced during the #104 Vera gate.
-- **[#101](https://github.com/wainwmr/spem-player/issues/101)** — TODO: use config
+- [#104](https://github.com/wainwmr/spem-player/issues/104) — (closed — completed) `getBarFromTime` / `getTimeFromBar` tempo calculation at boundaries. Fixed in PR [#370](https://github.com/wainwmr/spem-player/pull/370) — boundary clamping, half-open intervals, non-finite guard, JSDoc, module-load length check, 8 new tests. See item 8 above for details.
+- [#368](https://github.com/wainwmr/spem-player/issues/368) — NaN-semantics follow-up surfaced during the #104 Vera gate.
+- [#369](https://github.com/wainwmr/spem-player/issues/369) — Type-narrowing follow-up surfaced during the #104 Vera gate.
+- [#101](https://github.com/wainwmr/spem-player/issues/101) — TODO: use config
 to load choir hues dynamically.
 
-- **[#102](https://github.com/wainwmr/spem-player/issues/102)** — HACK: `HDSQTIME`
+- [#102](https://github.com/wainwmr/spem-player/issues/102) — HACK: `HDSQTIME`
 needs to be time of a 64th note.
 
 - Item [#47](https://github.com/wainwright1000/spem-tools/issues/47) — (closed — completed) Does HDSQTIME correctly handle all rounding scenarios?

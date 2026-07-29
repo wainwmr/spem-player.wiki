@@ -1,20 +1,21 @@
-- **Generated:** 2026-06-12 17:12 UTC
-- **Updated:** 2026-06-24 03:15 UTC
-- **Commit:** `3981fb2`
+- **Generated:** 2026-07-29 13:32 UTC
+- **Updated:** 2026-07-29 13:32 UTC
+- **Commit:** `c79fbc9`
 - **Scope:** packages/pwa/src/ts/MusicScore.ts
-- **Target file hash:** 8063863e64db594ad63e0ed68883b289fc306afd1900ad7f11994ec18fd5a6e4
-- **Reviewers:** unrecorded (predates the field; hunt did not record reviewer coverage)
+- **Target file hash:** 03a48954771554d97b9564343a5212b097d60a3e58d7adf0b2d39331ec047128
+- **Reviewers:** spawned: spem-code-reviewer, spem-type-design-analyzer, spem-silent-failure-hunter, spem-comment-analyzer, spem-performance, spem-domain
 
 ## Summary
 
-- Defects: 0
-- Tech Debt: 22
+- Defects: 3 (user-facing: 3, internal: 0)
+- Tech Debt: 31
 - Investigations: 0
 - False Positives: 1
 - Known / Yeah-We-Know: 0
-- Bugs filed: 0
-- Tech debt filed: 0
-- Audited: 2026-06-24 (byte-identical reviewers-only fast-path, TELE — 5/5 reviewers, 0 false all-clears, 0 reachable defects; +9 RR-TD items 14-22; item 13 added 2026-06-23 from the score.test.ts hunt)
+- Bugs filed: TBD
+- Tech debt filed: TBD
+- Audited: 2026-07-29 (post-#692 full hunt, CLAUDE — six reviewers spawned at the medium tier, 0 false all-clears; the #692 delta yielded a REPRODUCED user-facing defect family, filed as [#906](https://github.com/wainwmr/spem-player/issues/906); +8 tech-debt items 27-34, filed as [#907](https://github.com/wainwmr/spem-player/issues/907)/[#908](https://github.com/wainwmr/spem-player/issues/908)/[#909](https://github.com/wainwmr/spem-player/issues/909) per the bundling rule; items 25/26 annotated as describing the pending #753 branch)
+- Prior audits: 2026-06-24 (byte-identical reviewers-only fast-path, TELE — 5/5 reviewers, 0 reachable defects; +9 RR-TD items 14-22; item 13 added 2026-06-23 from the score.test.ts hunt)
 - BT-v2 reclassified: 2026-06-17
 - bh3 perf-lens pass: 2026-06-19 (CLAUDE) — surfaced one Q5 biggie candidate (per-frame scroll reflow, item 12, pending a design call/trace); 0 new tickets
 - performance-reviewer trial pass: 2026-07-04 (VERA) — 2 confirmed Q5 findings (items 23-24), filed together as [#753](https://github.com/wainwmr/spem-player/issues/753)
@@ -190,7 +191,9 @@ candidates worth a Tests-ticket (the #676 family).
 
 ## Defects
 
-None identified.
+1. **user-facing** [#906](https://github.com/wainwmr/spem-player/issues/906) — **Layout-derived geometry is captured in one scrollbar/scale state and served in another; scroll targets and the clef overlay mis-place** (2026-07-29 hunt, CLAUDE; reproduced end-to-end in headed Chromium on Windows against the live dev server). Three sibling findings, one cause family, bundled into one ticket: (a) `scrollSmooth` (`:385-386`) serves the #692 `#scoreWidth` cache across `highlight()`'s overflow toggle (`:436`/`:442`); on space-taking-scrollbar platforms the ~15px gutter swings the height-driven SVG width by ~1,096px (4.5%), and no re-measure fires (the ResizeObserver watches the element, whose own box does not change) — a clicked bar after playback scrolled to x = -360.5px off-screen, and playback auto-scroll drifted the playhead past the frame edge by bar 130.5; a **#692 regression** (the pre-#692 live per-frame read tracked the toggle exactly). (b) The clef overlay's width is computed once per load (`:549`/`:555`) and never recomputed after a splitter drag changes the scale; the stale rect silently drops clicks over real score content (`:212-215`) and mis-places the cursor boundary (`:188-194`). (c) The overlay sizes from the `music-score` element while the score SVG sizes from the scroll area's content box (`style.scss:388-403`), so with the scrollbar present (the default paused state) the two render at different scales: staff lines measured 1.1-14.0px misaligned across 25 matched lines, exactly 0.0 while playing. Cold `defect-verifier`: defect on all three; harm-floor all-no; worth-it recorded (fix). The e2e suite is structurally blind to this class (headless overlay scrollbars, gutter 0): regression cover needs a headed classic-scrollbar browser or `scrollbar-gutter: stable`. Blocked by #753 and #856 (same-region in-flight branches).
+
+**2026-07-29 hunt note (CLAUDE, post-#692 full pass).** Six reviewers spawned at the per-file medium tier; every finding cold-gated. Calibration observation for the #1318-family audit: the haiku-tier `defect-verifier` over-credited reachability twice, both times assuming app shapes this app does not have (SPA unmount/remount cycles; a zero-width panel); both verdicts were set aside by Andrew (2026-07-29 session, escalations E1/E2), and a third escalation (E3) re-typed a correct-result-but-slower finding from Bug to tech debt.
 
 ## Tech Debt
 
@@ -527,6 +530,8 @@ The architecture page states the highlight opacity is "0.1" in both the playing/
 
 ### 25. `#updateOverlayWidth` silently writes an invalid width on a malformed viewBox
 
+**(Annotation 2026-07-29: describes the pending #753 BRANCH, not main.** `#updateOverlayWidth` does not exist on current `main`; this item was recorded from Vera finding 753-08 against the #753 branch's code and lands only when #753 merges. Read it as branch-scoped until then.)
+
 **Location:** `#updateOverlayWidth()`, with `svgWidth` from the unvalidated
 viewBox parse in `#loadScore()`.
 
@@ -540,6 +545,8 @@ ever ridden along: `Number.isFinite(overlayWidth)` guard plus a
 `console.warn` naming the viewBox. (Vera 753-08, 2026-07-04.)
 
 ### 26. Read-after-write reflow inside `#refreshOverlayCache`
+
+**(Annotation 2026-07-29: describes the pending #753 BRANCH, not main.** `#refreshOverlayCache` does not exist on current `main`; recorded from Vera finding 753-10 against the #753 branch. Branch-scoped until #753 merges.)
 
 **Location:** `#refreshOverlayCache()` (called from the ResizeObserver
 callback and the post-load rAF).
@@ -587,23 +594,23 @@ Regenerated by `audit-refactor-reports`.
 
 ### Previously tracked
 
-- **[#92](https://github.com/wainwmr/spem-player/issues/92)** — Forced
+- [#92](https://github.com/wainwmr/spem-player/issues/92) — Forced
   reflow on initial load. Fixed in PR [#354](https://github.com/wainwmr/spem-player/pull/354).
-- **[#112](https://github.com/wainwmr/spem-player/issues/112)** — Highlight
+- [#112](https://github.com/wainwmr/spem-player/issues/112) — Highlight
   indicator width is hard-coded to 7px in `MusicScore.ts`. Fixed in PR [#335](https://github.com/wainwmr/spem-player/pull/335).
-- **[#298](https://github.com/wainwmr/spem-player/issues/298)** — Centre
+- [#298](https://github.com/wainwmr/spem-player/issues/298) — Centre
   playhead on current note. Fixed in PR [#342](https://github.com/wainwmr/spem-player/pull/342).
-- **[#307](https://github.com/wainwmr/spem-player/issues/307)** —
+- [#307](https://github.com/wainwmr/spem-player/issues/307) —
   `score.test.ts` all-bars test times out under full Vitest suite load. *(closed — completed)*
-- **[#320](https://github.com/wainwmr/spem-player/issues/320)** — Clicking
+- [#320](https://github.com/wainwmr/spem-player/issues/320) — Clicking
   intro bar selects bar 1 instead of bar 0. *(closed — completed)*
-- **[#391](https://github.com/wainwmr/spem-player/issues/391)** — Cancel stale
+- [#391](https://github.com/wainwmr/spem-player/issues/391) — Cancel stale
   score loads on rapid choir switching. *(closed — completed)*
-- **[#575](https://github.com/wainwmr/spem-player/issues/575)** — MusicScore
+- [#575](https://github.com/wainwmr/spem-player/issues/575) — MusicScore
   load-error surfacing: unobserved async rejections and console.error-only sink.
   *(closed — not_planned) Closed as tech debt under #483 / Epic #481; captured
   in refactor item 11 above.*
-- **[#237](https://github.com/wainwmr/spem-player/issues/237)** — Score
+- [#237](https://github.com/wainwmr/spem-player/issues/237) — Score
   displays ALC choir labels when CotE recording is selected. *(closed —
   superseded) Real bug, but the patch (#577) was declined and the proposed root
   fix #573 (generate CotE SVGs) was closed not planned — it duplicates ~13MB of
