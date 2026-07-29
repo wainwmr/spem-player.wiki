@@ -118,6 +118,11 @@ no dead code. One detailed comment block explaining the SVG parsing strategy
   Vitest suite load (ticket #307 closed).
 - **Coverage (2026-06-12):** Statements 88.12%, Branches 66.03%, Functions
   89.28%, Lines 90.29%.
+- **Coverage (2026-07-29):** Lines 91.0% (263/289). Uncovered ranges are the
+  known defensive branches: the wheel/mousemove handler bodies jsdom cannot
+  drive (181-191), the production `?raw` import paths (256-265), the
+  load-failure exit (291-292), and the cluster/null guards (449-450, 499-509,
+  579). The #692 cache behaviours are pinned by existing tests.
 - **Uncovered lines:** 385-388 (`!this.svg` early exit), 435-438
   (`clusters.length !== 5` early exit), 445-446 (`!cluster` guard), 516
   (null `parentElement` guard in `getBars`).
@@ -576,6 +581,44 @@ The read fetches a boundary that changes only on resize or score load. During pl
 
 `#loadScore` replaces the subtree via `innerHTML` (280, leaving layout dirty) and defers its layout reads into a rAF (334) precisely to avoid a synchronous reflow of the freshly inserted SVG (the [#92](https://github.com/wainwmr/spem-player/issues/92) comment at 320-324) — but `#createClefOverlay` runs before that rAF and its `clientWidth` read at 549 forces the full layout anyway, on every score load (choir change, KeyM score toggle). Nothing between 280 and 549 flushes layout (verified: querySelector/getAttribute/prepend/style writes only). Fix: compute the overlay width inside the existing rAF, or derive it from the cached `#scoreWidth`. Q5 Performance. **Filed:** [#753](https://github.com/wainwmr/spem-player/issues/753). (performance reviewer, verified by VERA.)
 
+### 2026-07-29 hunt additions (CLAUDE — items 27-35)
+
+### 27. The #391 generation guard's blind rAF tail (F1)
+
+`#loadScore`'s post-load rAF (`:334-341`) never re-checks the load generation, so a superseded load's rAF still runs (a state write, `#measureScoreWidth`, sits inside since #692) and `music-score-ready` can double-fire, before the surviving load's scroll applies; `#loadSvg` fires `music-score-loaded` (`:250`/`:261`) before the staleness check. Consumers are tests-only today. Q7. **Filed:** bundled into [#907](https://github.com/wainwmr/spem-player/issues/907). (Three independent derivations: parent sweep, type-design, silent-failure.)
+
+### 28. Disconnect tears down the cache's maintainer but not the cache (F3)
+
+`disconnectedCallback` (`:147-159`) nulls the ResizeObserver but leaves `#frameWidth`/`#scoreWidth` populated, silently falsifying the comment-stated freshness invariant; the `??` live-read fallback never fires while the fields are non-null. Not broken in normal use (the element is never disconnected in production; a cold `defect` verdict resting on SPA unmount cycles was set aside by Andrew, E1, 2026-07-29). Q7. **Filed:** bundled into [#907](https://github.com/wainwmr/spem-player/issues/907). (spem-type-design-analyzer.)
+
+### 29. The `w > 0` guards conflate measured-zero with unmeasured (F4)
+
+`:163-168`/`:172-179` drop a genuine zero-width measurement, pinning the last non-zero widths. Unreachable in normal use (the splitter clamps height, not width; minimum window widths keep the panel above zero; a cold `defect` verdict on a zero-width trigger was set aside by Andrew, E2, 2026-07-29). RR-only; a discriminated cache state would express it if the cache is ever revisited. (spem-type-design-analyzer.)
+
+### 30. `scrollSmooth` advertises a numeric return only its degenerate path produces (F5)
+
+`:373-376` `return 0` on the svg-null exit vs implicit undefined on the normal path infers `0 | undefined`; no caller uses it. One-word fix (`return;`). Below the triage bar; RR-only ride-along. (spem-type-design-analyzer.)
+
+### 31. Comment-accuracy cluster: nine sites diverge from behaviour (F6)
+
+The actionable four: `:246-247` cites a "documented" null fall-through sentinel no document records; `:234-235` vs `:20-21` contradict on tree-shaking (and `:237` reads `import.meta.env?.MODE` with optional chaining, which Vite's exact-token replacement does not match — the guard still gates correctly, the bundle-content claim is what is wrong); `:170-171` claims a cache retention `:288` makes unreachable; `:320-324`/`:335-337` call rAF reads "clean post-paint layout" though rAF runs before layout/paint. Five low-severity strays (`:284-287`, `:381-383`, `:436`, `:137`, `:483`), two typos (`:357`, `:574`); companion wording in `common.ts:35-37`. Q7 (the CONTRIBUTING named-comments case). **Filed:** bundled into [#907](https://github.com/wainwmr/spem-player/issues/907). (spem-comment-analyzer; positives: the #692 field block, the two-events block, the #391 guard comment, and the LilyPond structure block all verified accurate.)
+
+### 32. Overlay connect/disconnect do not mirror (F11)
+
+`disconnectedCallback` removes the clef overlay (`:155-158`) but `connectedCallback` cannot recreate it (only `#loadScore` `:311` creates), so a disconnect/reconnect round-trip leaves the overlay absent until the next score load. Production never reconnects (static markup); the risk is a future dynamic attach/detach. Q7. **Filed:** bundled into [#907](https://github.com/wainwmr/spem-player/issues/907). (spem-domain; distinct from item 1, which is the listener asymmetry.)
+
+### 33. Clef overlay deep-clones the whole 14,304-element score for an ~100px strip (F8)
+
+`cloneNode(true)` at `:541`; over 99% of the cloned elements are permanently clipped yet re-laid on every load and resize pass. Evidence split held honestly: the drag-frame share measured only ~0.3 ms of ~21 ms (#856 probe), so the win is the per-load pass, steady-state DOM, and resize passes. Q5. **Filed:** [#908](https://github.com/wainwmr/spem-player/issues/908). (spem-performance.)
+
+### 34. `?score=early` first visits fetch and discard a full score chunk (F9)
+
+`#loadScore` issues the import (`:271`) before the stale check (`:275`) can act, and startup sets choir (loading modern) then toggles to early (`index.ts:206`, `:209-211`; `url.ts:45-46`): ~1.0 MB fetched and evaluated then discarded on the first-visit critical path. Re-typed from a cold `defect` verdict to tech debt by Andrew (E3, 2026-07-29): the result is correct, only later. Q5; ~2-line coalesce fix. **Filed:** [#909](https://github.com/wainwmr/spem-player/issues/909). (spem-performance; chain verified end-to-end cold.)
+
+### 35. (design) Layout reads inside mouse handlers is an unnamed cross-cutting class (F2)
+
+The recurring forced-reflow class (this file's items 12/23/24; `MusicCanvas.ts:750`/`:823`) is fixed per-instance but stated nowhere as a rule, so new handlers reintroduce it. Q7, doc-only. **Executed this hunt:** the rule is now stated in Architecture-Scores (see § Panel-resize layout cost neighbourhood); no code change. (Parent design lens.)
+
 ## Investigations
 
 None identified.
@@ -594,23 +637,23 @@ Regenerated by `audit-refactor-reports`.
 
 ### Previously tracked
 
-- [#92](https://github.com/wainwmr/spem-player/issues/92) — Forced
+- [#92](https://github.com/wainwmr/spem-player/issues/92) — (closed — completed) Forced
   reflow on initial load. Fixed in PR [#354](https://github.com/wainwmr/spem-player/pull/354).
-- [#112](https://github.com/wainwmr/spem-player/issues/112) — Highlight
+- [#112](https://github.com/wainwmr/spem-player/issues/112) — (closed — completed) Highlight
   indicator width is hard-coded to 7px in `MusicScore.ts`. Fixed in PR [#335](https://github.com/wainwmr/spem-player/pull/335).
-- [#298](https://github.com/wainwmr/spem-player/issues/298) — Centre
+- [#298](https://github.com/wainwmr/spem-player/issues/298) — (closed — completed) Centre
   playhead on current note. Fixed in PR [#342](https://github.com/wainwmr/spem-player/pull/342).
-- [#307](https://github.com/wainwmr/spem-player/issues/307) —
+- [#307](https://github.com/wainwmr/spem-player/issues/307) — (closed — completed)
   `score.test.ts` all-bars test times out under full Vitest suite load. *(closed — completed)*
-- [#320](https://github.com/wainwmr/spem-player/issues/320) — Clicking
+- [#320](https://github.com/wainwmr/spem-player/issues/320) — (closed — completed) Clicking
   intro bar selects bar 1 instead of bar 0. *(closed — completed)*
-- [#391](https://github.com/wainwmr/spem-player/issues/391) — Cancel stale
+- [#391](https://github.com/wainwmr/spem-player/issues/391) — (closed — completed) Cancel stale
   score loads on rapid choir switching. *(closed — completed)*
-- [#575](https://github.com/wainwmr/spem-player/issues/575) — MusicScore
+- [#575](https://github.com/wainwmr/spem-player/issues/575) — (closed — not_planned) MusicScore
   load-error surfacing: unobserved async rejections and console.error-only sink.
   *(closed — not_planned) Closed as tech debt under #483 / Epic #481; captured
   in refactor item 11 above.*
-- [#237](https://github.com/wainwmr/spem-player/issues/237) — Score
+- [#237](https://github.com/wainwmr/spem-player/issues/237) — (closed — not_planned) Score
   displays ALC choir labels when CotE recording is selected. *(closed —
   superseded) Real bug, but the patch (#577) was declined and the proposed root
   fix #573 (generate CotE SVGs) was closed not planned — it duplicates ~13MB of
