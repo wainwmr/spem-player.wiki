@@ -72,8 +72,8 @@ None identified.
 
 ## 11. Cross-references
 
-- [#810](https://github.com/wainwmr/spem-player/issues/810) — the ticket that introduced the guard.
-- Item [#1307](https://github.com/wainwright1000/spem-tools/issues/1307) — make the `version` check required in the "Main should be golden" ruleset.
-- Item [#1308](https://github.com/wainwright1000/spem-tools/issues/1308) — the version rule lives in three unsynced places.
-- Item [#1310](https://github.com/wainwright1000/spem-tools/issues/1310) — the residuals: should a bundle-altering but behaviour-neutral change bump the version?
-- Item [#1311](https://github.com/wainwright1000/spem-tools/issues/1311) — verify the guard against a fork PR.
+- [#810](https://github.com/wainwmr/spem-player/issues/810) — (closed — completed) the ticket that introduced the guard.
+- Item [#1307](https://github.com/wainwright1000/spem-tools/issues/1307) — (closed — completed) make the `version` check required in the "Main should be golden" ruleset.
+- Item [#1308](https://github.com/wainwright1000/spem-tools/issues/1308) — (Todo) the version rule lives in three unsynced places.
+- Item [#1310](https://github.com/wainwright1000/spem-tools/issues/1310) — (closed — completed) the residuals: should a bundle-altering but behaviour-neutral change bump the version?
+- Item [#1311](https://github.com/wainwright1000/spem-tools/issues/1311) — (Todo) verify the guard against a fork PR.

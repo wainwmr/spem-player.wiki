@@ -640,31 +640,31 @@ Confirmed against `origin/main` at `110b599`, not inferred from the ticket state
 
 ### Previously tracked
 
-- [#298](https://github.com/wainwmr/spem-player/issues/298) — Centre
+- [#298](https://github.com/wainwmr/spem-player/issues/298) — (closed — completed) Centre
   playhead on current note. Fixed in PR [#342](https://github.com/wainwmr/spem-player/pull/342); `#drawBarHighlight` now draws the vertical playhead at `(bar + 0.5) * barWidth` rather than the leading edge.
 
-- [#419](https://github.com/wainwmr/spem-player/issues/419) — MusicCanvas playhead during intro bar: hide to match score or keep visible? *(Todo, question label, assigned to Mark for perceptual decision)*. Split from #413 / PR #416 (Vera-413 finding #298-04).
+- [#419](https://github.com/wainwmr/spem-player/issues/419) — (closed — not_planned) MusicCanvas playhead during intro bar: hide to match score or keep visible? *(Todo, question label, assigned to Mark for perceptual decision)*. Split from #413 / PR #416 (Vera-413 finding #298-04).
 - [#554](https://github.com/wainwmr/spem-player/issues/554) — (closed — completed) `MusicCanvas #shouldDraw` drops 50% of frames on 120Hz displays. Filed during bug hunt 2026-06-11; merged c1b8746 (static finding 11). VERA-554 Final Synthesis (cycle 1) on the ticket: 3 passes, 26 findings, 1 critical / 8 important all resolved; four deferred findings added as refactor items 13–16.
-- [#203](https://github.com/wainwmr/spem-player/issues/203) —
+- [#203](https://github.com/wainwmr/spem-player/issues/203) — (closed — completed)
   disconnectedCallback leaves canvas listeners and breaks reconnect *(closed)*.
   Fixed in PR [#485](https://github.com/wainwmr/spem-player/pull/485).
 
-- [#204](https://github.com/wainwmr/spem-player/issues/204) — Canvas click
+- [#204](https://github.com/wainwmr/spem-player/issues/204) — (closed — completed) Canvas click
   and touch return wrong bar on narrow viewports *(closed)*.
   Fixed in PR [#526](https://github.com/wainwmr/spem-player/pull/526).
 
-- [#244](https://github.com/wainwmr/spem-player/issues/244) — seek() throws
+- [#244](https://github.com/wainwmr/spem-player/issues/244) — (closed — completed) seek() throws
   TypeError when advancing through bars with no notes *(closed)*.
   Fixed in PR [98bb64b](https://github.com/wainwmr/spem-player/commit/98bb64b).
 
-- [#245](https://github.com/wainwmr/spem-player/issues/245) — Duplicate
+- [#245](https://github.com/wainwmr/spem-player/issues/245) — (closed — completed) Duplicate
   animation loops waste CPU and shimmer fails to restart on reconnect *(closed)*.
   Fixed in PR [#483](https://github.com/wainwmr/spem-player/pull/483).
 
-- [#326](https://github.com/wainwmr/spem-player/issues/326) — Canvas hover
+- [#326](https://github.com/wainwmr/spem-player/issues/326) — (closed — completed) Canvas hover
   mutates active position without click *(Todo)*
 
-- [#327](https://github.com/wainwmr/spem-player/issues/327) — Touch on canvas
+- [#327](https://github.com/wainwmr/spem-player/issues/327) — (closed — not_planned) Touch on canvas
   always selects entire choir instead of individual part *(Todo)*
 
 - Item [#128](https://github.com/wainwright1000/spem-tools/issues/128) — (closed — completed)
