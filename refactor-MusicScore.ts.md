@@ -12,8 +12,8 @@
 - Investigations: 0
 - False Positives: 1
 - Known / Yeah-We-Know: 0
-- Bugs filed: TBD
-- Tech debt filed: TBD
+- Bugs filed: 1
+- Tech debt filed: 3
 - Audited: 2026-07-29 (post-#692 full hunt, CLAUDE — six reviewers spawned at the medium tier, 0 false all-clears; the #692 delta yielded a REPRODUCED user-facing defect family, filed as [#906](https://github.com/wainwmr/spem-player/issues/906); +8 tech-debt items 27-34, filed as [#907](https://github.com/wainwmr/spem-player/issues/907)/[#908](https://github.com/wainwmr/spem-player/issues/908)/[#909](https://github.com/wainwmr/spem-player/issues/909) per the bundling rule; items 25/26 annotated as describing the pending #753 branch)
 - Prior audits: 2026-06-24 (byte-identical reviewers-only fast-path, TELE — 5/5 reviewers, 0 reachable defects; +9 RR-TD items 14-22; item 13 added 2026-06-23 from the score.test.ts hunt)
 - BT-v2 reclassified: 2026-06-17
