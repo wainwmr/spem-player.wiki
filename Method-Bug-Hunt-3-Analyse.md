@@ -215,8 +215,10 @@ Force extremes: null, empty, maximum, concurrent calls.
 
 **Covered-but-unasserted blind spot.** Probes derive from UNCOVERED branches and are structurally blind to COVERED-but-unasserted code; that class is caught by the `has-vera` reviewers, not the probe. Do not build mutation-style probing to close it — that is explicitly out of scope.
 
-Probe conventions (extension, jsdom/Playwright running, cleanup): see
-`method-bug-hunt-reference.md` § Probe conventions.
+Copy the fitting probe template from `tests-local/`
+(`probe-template-logic.cjs`, `probe-template-jsdom.cjs`, or
+`probe-template-playwright.spec.ts`); each template's header carries its
+own run and cleanup conventions.
 
 For group targets where file type is executable (shell, ohm, MJS, Python):
 write probes where the runtime supports it.
