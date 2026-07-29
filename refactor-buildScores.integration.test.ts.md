@@ -177,7 +177,7 @@ mutation-verification sketches for whoever rides along.
 
 ## Investigations
 
-None identified.
+1. **Invocation-count inflation under concurrent suites** (Item [#1441](https://github.com/wainwright1000/spem-tools/issues/1441)). Observed once (2026-07-28, E3 probe): nine count assertions failed with inflated counts (eight of them first-count-after-rm, expected 16, received 18 to 32; one afterSecond 27 vs 20; `fails fast` got 6 where <=2). Not reproduced in five subsequent E3-class runs, four of them journaled (`probes/flake1441-journal.py`): zero cross-test line interleaving. Ruled out: cross-test stragglers through the build pool (impossible by construction: `runPool` awaits all lanes, `main` awaits the pool, `spawnSync` blocks the worker, single render call site at buildScores.mjs:401); external writers (only this file's spawns carry the fake `LILYPOND_CMD`); cache misfire as the whole story (first counts after an rm cannot over-render via mtime). **Resolution: Inconclusive (2026-07-29).** Classification-pending; the missing evidence is a journal capture of a failing run (per-line arrival epochs plus workspace paths). Instrument: `bash probes/flake1441-probe3.sh N` in the spem-yasmin worktree, best run during a naturally busy period.
 
 ## False Positives
 
