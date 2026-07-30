@@ -187,6 +187,19 @@ ticket. Neither is advisory any more, and there is no longer a third weigher: th
 cold worth-it weigher (DV2) was **retired** on 2026-07-14. The worth-it call is
 yours, and Step 7 now makes you show your working for it.
 
+**Correct a stale architecture page BEFORE you spawn, not after.** Both personas
+are told to read the target's architecture page, so a wrong line in it no longer
+merely misleads a reader: it decides the verdict, in a fresh context that cannot
+know the line is old. If this session produced a measurement the page
+contradicts, fix the page first, then run the gate.
+
+That gives the escalation duty below its named tell: **a verdict whose `reason`
+cites a document you hold a measurement against is a verdict to escalate, even
+when it agrees with you. Especially then.** On 2026-07-31 a hunt filed a Q5
+ticket on a magnitude the weigher had derived from an architecture line the
+caller's own probe already refuted; three other verdicts were escalated that day
+and this one was not, because it was the one the caller wanted.
+
 1. **Spawn cold, on raw pointers only.** Resolve the spawn with the recipe
    helper (Item #1379) and make ONE Agent tool call with exactly what it
    prints:
