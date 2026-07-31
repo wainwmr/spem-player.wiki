@@ -1156,6 +1156,36 @@ nothing publishes it), and `agent_rate_widget.py` presents both for the
 
 - **Tests**: `~/.local/bin/test_render_lag.py` (24 cases).
 
+#### `~/.local/bin/hwinfo_poll.py` and the `spem-temp-widget` extension
+
+CPU temperature status-bar readout: samples the HWiNFO64 shared-memory
+interface (SM2), keeps a 15s rolling window (max CPU Package temp, any
+Package/Ring Thermal Throttling) in `~/.local/share/agents/hwinfo-temps.json`,
+and computes the segment's text, colour and tooltip there; the thin
+`spem-temp-widget` extension just re-reads the file every 15s. Colour
+thresholds live in `~/.local/share/agents/hwinfo-temp-bands.json`
+(<50 dark green, <75 green, else yellow; red when throttling fired in the
+window). A muted dash means cannot-measure (HWiNFO down or the free-version
+12h share expired), never a zero. Fed by the `spem-hwinfo-poll` scheduled
+task (18 samples at 3s every minute).
+
+- **When to run**: normally never; by hand with `--once`, `--report`.
+- **Tests**: `~/.local/bin/test_hwinfo_poll.py` (9 cases).
+
+#### `~/.local/bin/hwinfo_watch.py`
+
+HWiNFO watchdog: restarts the sensor feed with no UAC and no manual step
+(`schtasks /run /tn HWiNFO`, the vendor's elevated logon task) when
+HWiNFO64.EXE dies, or when the shared-memory section has been absent for
+three consecutive checks (the free-version 12h expiry). Gated on the sentinel
+`~/.hwinfo-watch-on` (fail-safe off): the file persists, so on and off both
+survive reboots; delete it and a manual stop sticks. State and heartbeat in
+`~/.local/share/agents/hwinfo-watch.json`. Runs under the `spem-hwinfo-watch`
+scheduled task every minute.
+
+- **When to run**: the task fires it; by hand with `--status` or `--no-act`.
+- **Tests**: `~/.local/bin/test_hwinfo_watch.py` (7 cases).
+
 #### `~/.local/bin/kimi_watch.py`
 
 Coordinator watch over the Kimi-family agents (`KIMI`, `ZIMI`, `JACKIE`,

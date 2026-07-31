@@ -3035,6 +3035,42 @@ incrementally.
   "cannot measure"; the snapshot's `why` field says which. A code change takes
   effect on the next 60s firing, since each invocation is a fresh process.
 
+### CPU temperature feed (hwinfo_poll.py + spem-temp-widget)
+
+- **What:** a status-bar CPU Package temperature readout (15s rolling max)
+  with a thermal-throttling override, fed from the HWiNFO64 shared-memory
+  interface (SM2). `hwinfo_poll.py` samples SM2, keeps the rolling window in
+  `~/.local/share/agents/hwinfo-temps.json`, and computes all presentation
+  (text, colour, tooltip) there; thresholds live in
+  `~/.local/share/agents/hwinfo-temp-bands.json` (same shape as
+  agent-rate-bands.json; red is a throttle override, not a band). The
+  `spem-temp-widget` extension re-reads the file every 15s and paints one
+  LEFT segment (priority 990, right of the rate widget's tail).
+- **On:** the scheduled task `spem-hwinfo-poll` fires every 60s via
+  `hwinfo_poll_launch.vbs` -> `hwinfo_poll_tick.cmd`, a burst of 18 samples
+  at 3s spacing (HWiNFO's own poll is 2s, so faster buys nothing; one
+  python spawn per minute). Requires HWiNFO64 running with SensorsSM=1; the
+  free version expires the share 12h after each start.
+- **Off / lifecycle:** disable or delete the task. Cannot-measure (no
+  HWiNFO, expired share, stale window) renders a muted dash with a `why`,
+  never a green zero. Short-lived per firing, so it stays out of the bgtask
+  registry (like Matt and Argus).
+
+### HWiNFO watchdog (hwinfo_watch.py)
+
+- **What:** keeps the sensor feed alive so the temp readout needs no manual
+  restarts. Each firing: HWiNFO64.EXE missing -> restart via the vendor's
+  elevated logon task (`schtasks /run /tn HWiNFO`, no UAC); SM2 absent for
+  three consecutive checks (the 12h expiry) -> the same restart. State and
+  heartbeat: `~/.local/share/agents/hwinfo-watch.json`.
+- **On/off:** the sentinel `~/.hwinfo-watch-on` (fail-safe off), the
+  set-once switch: it is a file and the task is machine-registered, so both
+  states survive reboots. The tick wrapper gates on it (no python spawn when
+  off); the script re-checks it.
+- **Lifecycle:** the scheduled task `spem-hwinfo-watch` fires every 60s
+  (windowless launcher, same as Matt). Deleting the sentinel makes a manual
+  HWiNFO stop stick.
+
 ### The butler (`spem.spem-butler`)
 
 - **What:** a small installed VS Code extension that executes allowlisted
