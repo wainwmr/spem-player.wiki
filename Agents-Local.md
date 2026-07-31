@@ -86,6 +86,9 @@ formatting only with a `sync_tools.py --dry-run` check after.
 
 - `probes/` — Bug-hunt working data: draft specifications, ticket templates,
   GraphQL queries, and board dumps. Transient but retained across sessions.
+  Probe scripts live under a per-agent subdir `probes/<AGENT>/` (never the
+  shared root), so a hunt's probe-clear deletes only the agent's own probes
+  and can never touch a peer's live ones (Item #1446).
 
 - `tests-local/` — Bug-hunt strategy documents, method files, and refactor reports.
   Refactor reports (`refactor-*.md`) will be relocated in a future task.

@@ -63,10 +63,12 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-1-start --from-step
 ### 3. Clear leftover probes
 
 ```console
-ls probes/
+ls probes/<AGENT>/ 2>/dev/null
 ```
 
-Delete any leftover probe files from a prior session.
+Delete any leftover probe files from a prior session, from your own
+`probes/<AGENT>/` subdir only. Never delete from the shared `probes/` root or
+another agent's subdir: those may be a peer's live probes (Item #1446).
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-1-start --from-step "2 Mark running" --to-step "3 Clear probes"

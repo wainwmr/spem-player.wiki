@@ -28,7 +28,7 @@ method only reads. A fix it reveals is a separate `work` task on its own branch
 
 **Investigations are workspace-free.** All evidence-gathering is read-only:
 grep, trace, read source files, run existing tests. You do not need the workspace
-lock unless you need to write a temporary probe file (use `probes/` — excluded
+lock unless you need to write a temporary probe file (use your per-agent `probes/<AGENT>/` subdir — excluded
 from git). Never acquire the workspace lock for evidence-gathering alone.
 
 If the investigation confirms a bug and you want to write a fix, that is a
@@ -72,8 +72,8 @@ in a code commit.
 
    - Check git log if history context is needed.
 
-   If the evidence requires a temporary instrumented file, write it to
-   `probes/` (excluded from git). Delete it when done.
+   If the evidence requires a temporary instrumented file, write it to your
+   per-agent `probes/<AGENT>/` subdir (excluded from git). Delete it when done.
 
 6. **Call `isitabug`.**
 

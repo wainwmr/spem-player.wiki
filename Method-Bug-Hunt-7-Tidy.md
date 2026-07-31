@@ -18,11 +18,12 @@ The first checkpoint uses the re-init form (`--step "1 Delete probes"`, no
 ### 1. Delete all probe files
 
 ```console
-ls probes/
-rm probes/<probe-files>
+ls probes/<AGENT>/
+rm probes/<AGENT>/<probe-files>
 ```
 
-Verify none remain.
+Delete from your own `probes/<AGENT>/` subdir only, never the shared
+`probes/` root or a peer's subdir (Item #1446). Verify none remain there.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-7-tidy --step "1 Delete probes"

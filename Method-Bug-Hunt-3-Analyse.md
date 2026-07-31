@@ -208,7 +208,7 @@ python ~/.local/bin/lock.py update <AGENT> --method bug-hunt-3-analyse --from-st
 
 ### 7. Probe writing (per-file AND risk = high)
 
-Write probe scripts in `probes/` — one probe per attack vector. Attack
+Write probe scripts in `probes/<AGENT>/` (create the subdir on first use) — one probe per attack vector. Attack
 vectors come from unmapped markers and uncovered branches.
 
 Force extremes: null, empty, maximum, concurrent calls.
