@@ -1825,6 +1825,8 @@ display with `~/.local/bin/panel_drive.py` (`list` / `read` / `select-session`),
 or use `panel_drive.deliver_and_show(...)`, which delivers then selects the
 newest session and returns both what was sent and what is now shown.
 
+**Check whether YOU live in the window before reloading it.** `workbench.action.reloadWindow` is in the butler's allowlist, so an agent can reload a window to make a bundle patch live. A window hosts every panel whose `<ns>.workDirOverride` sits in that folder's `.vscode/settings.json`, and the Claude-family panels (CLAUDE, VERA) are commonly in the same window as the Kimi panels: `spem-copilot/.vscode/settings.json` carries `claudeCode`, `veraCode`, `jackie` and `yasmin` overrides together. So reloading "the panels' window" can tear down the agent issuing the reload, mid-turn. Read that settings file first, and say in the plan whose sessions the reload will kill, your own included. (VERA reloaded her own window three times during the Item #1424 rollout, each time resuming from a forced teardown, which read from outside as a loop.)
+
 **A butler result is not delivery confirmation.** `{"ok":true}` means
 `executeCommand` resolved, which says nothing about whether the target received
 anything: the injected `submitPrompt` does not await the bridge, so the value is

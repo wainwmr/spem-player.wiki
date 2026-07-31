@@ -347,13 +347,17 @@ wrong and DV2 should come back.
    gates now decide. A malformed verdict never silently passes and never blocks.
 
 3. **Record the verdict artefact (the filing key, Item #1340).** Write the parsed
-   verdict to `temp/verdict-<target-basename>.json` as a JSON object with fields
+   verdict to `temp/verdict-<target-basename>-<slug>.json` (`<slug>`: two to five
+   hyphenated words from the finding summary, for example
+   `verdict-MusicScore.ts-clef-overlay-clone.json`) as a JSON object with fields
    `target` (the finding's file path, exactly as you will pass `--target` when
    filing), `finding` (the neutral one-line summary), `judge` (`defect-verifier`
    or `smell-weigher`), `verdict` (the judge's verdict string), and `timestamp`
    (ISO UTC, now). `ticket_helper.py` refuses a classified filing (`--type bug`,
    `tooling bug`, or `tech debt`) without a matching, fresh (24h or fresher) artefact,
-   so skipping this step makes outcome 8.2 impossible. One artefact per finding.
+   so skipping this step makes outcome 8.2 impossible. One artefact per finding:
+   the per-finding path keeps each finding's verdict on disk between filings
+   instead of the next verdict overwriting it (Item #1447).
 
 (The 81 historical rows in `tests-local/defect-verifier-shadow.jsonl` — including the 24
 on the retired `weigh` branch — are **kept**. They are the evidence for this decision and
@@ -500,7 +504,7 @@ names a file: a parked branch's content has no open PR, so an open-PR check
 cannot see it (the #887 class). When bundling, the ticket's `Concerns` is the union of each bundled
 finding's concerns.
 
-File via `python scripts/ticket_helper.py "<title>" --type <bug|tooling bug|tech debt> --body-file <path> --concerns <concerns> --target <finding-file> --agent <AGENT> --verdict temp/verdict-<target-basename>.json`,
+File via `python scripts/ticket_helper.py "<title>" --type <bug|tooling bug|tech debt> --body-file <path> --concerns <concerns> --target <finding-file> --agent <AGENT> --verdict temp/verdict-<target-basename>-<slug>.json`,
 where `<concerns>` is the union of the bundled findings' concerns, the set
 passed by the caller, or the harm-floor-derived set for a single finding. The
 `--verdict` artefact is the one recorded at Step 6a (Running the gates, step 3);
