@@ -112,7 +112,10 @@ mutation-verification sketches for whoever rides along.
    per-test workspaces, is never cleaned by afterAll, and its correctness rests
    on two undocumented invariants (sequential execution, single writer); a
    `.concurrent` conversion or second consumer would corrupt counts silently.
-   Relocate into `fakeDir`. Q7.
+   Relocate into `fakeDir`. Q7. **Promoted to a defect and filed as
+   [#910](https://github.com/wainwmr/spem-player/issues/910) (2026-07-31):** the
+   invariant risk is observed, not latent — a timed-out test's orphaned build
+   appends after the next test's rm (see Investigations 1).
 
 4. Eight redundant per-test `, 60000` timeouts
    [#783](https://github.com/wainwmr/spem-player/issues/783). Duplicate the
@@ -177,7 +180,18 @@ mutation-verification sketches for whoever rides along.
 
 ## Investigations
 
-1. **Invocation-count inflation under concurrent suites** (Item [#1441](https://github.com/wainwright1000/spem-tools/issues/1441)). Observed once (2026-07-28, E3 probe): nine count assertions failed with inflated counts (eight of them first-count-after-rm, expected 16, received 18 to 32; one afterSecond 27 vs 20; `fails fast` got 6 where <=2). Not reproduced in five subsequent E3-class runs, four of them journaled (`probes/flake1441-journal.py`): zero cross-test line interleaving. Ruled out: cross-test stragglers through the build pool (impossible by construction: `runPool` awaits all lanes, `main` awaits the pool, `spawnSync` blocks the worker, single render call site at buildScores.mjs:401); external writers (only this file's spawns carry the fake `LILYPOND_CMD`); cache misfire as the whole story (first counts after an rm cannot over-render via mtime). **Resolution: Inconclusive (2026-07-29).** Classification-pending; the missing evidence is a journal capture of a failing run (per-line arrival epochs plus workspace paths). Instrument: `bash probes/flake1441-probe3.sh N` in the spem-yasmin worktree, best run during a naturally busy period.
+1. **Invocation-count inflation under concurrent suites** (Item [#1441](https://github.com/wainwright1000/spem-tools/issues/1441)). Observed once (2026-07-28, E3 probe): nine count assertions failed with inflated counts (eight of them first-count-after-rm, expected 16, received 18 to 32; one afterSecond 27 vs 20; `fails fast` got 6 where <=2). Not reproduced in five subsequent E3-class runs, four of them journaled (`probes/flake1441-journal.py`): zero cross-test line interleaving. Ruled out: cross-test stragglers through the build pool (impossible by construction: `runPool` awaits all lanes, `main` awaits the pool, `spawnSync` blocks the worker, single render call site at buildScores.mjs:401); external writers (only this file's spawns carry the fake `LILYPOND_CMD`); cache misfire as the whole story (first counts after an rm cannot over-render via mtime). **Resolution: Resolved 2026-07-31 (JACKIE).** Ticket: Tooling Bug.
+   Question 2 (broken?): Yes — cold `defect-verifier` verdict `defect`. The
+   discriminating evidence the item asked for exists in the journals from the
+   four loaded probe runs (L1/L2/L3/L5): each shows a previous test's workspace
+   writing to the shared log AFTER the next test's GONE/rm event (journal-L1
+   lines 265-272: seven lines for `spem-build-test-0wWLkx`, 17-29s post-GONE),
+   and the same runs carry 60s-timeout teardowns (84s/70s/68s in L1) as the
+   orphan-production channel. Every logged line names its own workspace's
+   legitimate build, so genuine extra renders are ruled out; the branch is a
+   test-isolation race, not a caching defect. Disposition: filed
+   [#910](https://github.com/wainwmr/spem-player/issues/910) (per-test log),
+   refactor item 3 annotated.
 
 ## False Positives
 
