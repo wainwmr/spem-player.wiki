@@ -182,8 +182,16 @@ The Vera **decision** is made at `specify` (the trust label `vera...` or
 `vera skip`); `publish` does not re-decide. **Read the ticket's Vera trust
 label and obey it:**
 
-- `vera skip` or `vera done` (trustworthy): the gate is not owed. Skip to
-  step 4.
+- `vera skip`, or a still-fresh `vera done` (trustworthy): the gate is not
+  owed. Skip to step 4. A `vera done` is fresh only against the base it was
+  gated on, so before obeying it, expire it on base movement (Item #1342):
+  run `_vera_expired_reason` in `scripts/sweep_publish.py` (it parses `Gated
+  at base` from the ticket's latest synthesis comment and checks whether
+  `origin/main` has since moved through the branch's footprint or past the
+  provisional commit count K). A non-None verdict flips `vera done` back to
+  `vera...` (`op.py issue-label <NNN> --repo wainwmr/spem-player
+  --remove "vera done" --add "vera..."`) and the gate is owed. `vera skip`
+  is never repainted.
 
 - `vera...` (a gate is owed): run the gate, below. A ticket with no Vera trust
   label at all is treated as `vera...` (the safe default).

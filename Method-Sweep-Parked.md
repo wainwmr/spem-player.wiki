@@ -148,6 +148,30 @@ python ~/.local/bin/lock.py update <AGENT> --method sweep-parked --from-step "2 
 
 ### 4. Publish
 
+**One-time, until Item #1004 is closed: try the scripted publisher first.**
+`scripts/sweep_publish.py` performs this step's clean case end to end. It is
+built, tested and deliberately unwired, and its live test is owed here, where
+the wake has already put an agent in front of it. Run the dry-run and read the
+plan:
+
+```console
+python scripts/sweep_publish.py
+```
+
+On a bail, record the reason and fall through to the manual publish below. On a
+planned publish, run it once, watched:
+
+```console
+python scripts/sweep_publish.py --execute
+```
+
+Then inspect what it did: the PR, the board move, the spine label, the park-item
+close and the group notify. If every one is correct, replace this paragraph and
+the manual chain below with the `--execute` call, update `tests-local/ARCH.md`
+§ Autonomous park-sweep to record that the scripted publish is the live path,
+and close Item #1004. If anything is wrong, record it on Item #1004 and fall
+back to the manual publish.
+
 If step 3 rebased cleanly, chain `publish` for the rebased branch:
 
 Hand to `method-publish.md` for the rebased branch:

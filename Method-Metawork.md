@@ -176,7 +176,7 @@ Update whatever tracks the work, then leave the loop closed. A discrete
 goal is zero open items. An **epic** or otherwise dispatch-tracked task with no
 discrete item: post a progress note carrying the delivered-state evidence and
 hand back; **never `close` an epic parent** (it has no unit-of-work lifecycle —
-see AGENTS-LOCAL § Epics and sub-issues). If the work spawned follow-ups, file
+see `tests-local/method-plan-session.md` § 3). If the work spawned follow-ups, file
 them and cross-reference. Repoint to detached `origin/main` if you ever left it.
 
 ```console

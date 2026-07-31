@@ -162,7 +162,7 @@ Run `scripts/ticket_helper.py` with the approved title and body.
   script creates the ticket and links it as a **native GitHub sub-issue** of the
   epic. The child is a normal ticket (worked, specified, and published on its
   own); the epic parent is closed when all its children are done (see
-  `AGENTS-LOCAL.md` § Epics and sub-issues).
+  `tests-local/method-plan-session.md` § 3).
 
 - If step 1 identified a specific affected source file, pass `--target <file>`
   **together with `--agent <AGENT>`** (your own agent identifier). The script

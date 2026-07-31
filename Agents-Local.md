@@ -1561,46 +1561,6 @@ GitHub does not allow deletion of issues or tickets. A gap in issue numbers
 means the missing number was a PR or an item not on the board. Do not assume
 a ticket went missing.
 
-### Epics and sub-issues
-
-GitHub native **sub-issues** group a set of tickets under an **epic parent**
-(Mark's #508 precedent; #565 is the first local epic). The local tooling models
-the family **minimally — no hierarchy**:
-
-- **Children are normal tickets.** Each sub-issue is a board ticket, worked,
-  specified, and published on its own. `perseus` surfaces the native hierarchy
-  on **board and Workbench** reads (Item #1014 board; #1021 Workbench): each item carries `content.subIssues`
-  (`total > 0` marks an epic parent) and `content.parent` (set on a child);
-  use the canonical `perseus.is_epic_parent` / `epic_family_key` accessors
-  rather than re-deriving. Board consumers (`board_stats`, `rerank_bughunt`,
-  `apply_board_status`) collapse a family by these so a parent and its children
-  are not multi-counted. The Workbench carries the same hierarchy (Item #1021): perseus surfaces it on the workbench scope too, consumed by `plan-session` (subissues listed under their listed parent).
-
-- **The epic parent is an umbrella, not a unit of work.** It has no branch and
-  no PR. `work` step 1 and `publish` step 2 refuse on it at entry-state and
-  redirect to the children, and `specify` does not specify it (its children are
-  specified individually). Detection is a native point-query —
-  `subIssuesSummary.total > 0` — **not a label**:
-
-  ```console
-  gh api graphql -f query='query { repository(owner:"wainwmr", name:"spem-player") { issue(number:<NNN>) { subIssuesSummary { total completed percentCompleted } } } }'
-  ```
-
-- **Create a child** with `ticket_helper.py --parent <epic-NNN>`, which files the
-  ticket and links it as a native sub-issue of the epic.
-
-- **Link an existing issue** under a parent with
-  `op.py sub-issue-link <parent> <child...>` (batch, idempotent; `--repo` for
-  Workbench items). Use this for consolidation, where the children already exist;
-  `--parent` is for a child created fresh. See § Scripts.
-
-- **Lifecycle.** An epic parent does not move through `work`/`publish`. It is
-  closed once all its children are done (`subIssuesSummary.completed == total`,
-  `percentCompleted` 100, the "all children done" signal): `op.py epic-autoclose
-  --close` closes every such epic across the board and the Workbench in one sweep (`--repo OWNER/NAME` restricts; Item #1021), and `plan-session` runs it during list
-  curation, so closure is gated on the coordinator being in the loop, not fired
-  on every boot (Item #1019).
-
 ### Board ticket fields
 
 The **Difficulty** field on board tickets records the ticket's size,
