@@ -242,7 +242,9 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
    the user, offer two options:
 
    - **Retry:** Resume the interrupted task from the state recorded in step 3.
-     Explain what remains to be done and which files would be touched.
+     Explain what remains to be done and which files would be touched. If the
+     worktree was another session's, `method-resume.md` step 1 lists the state
+     `git status` does not cover (`dist/`, `node_modules/`, running processes).
 
    - **Back out:** Revert any partial changes made to repo files before
      compaction struck. Explain which changes would be reverted and what the

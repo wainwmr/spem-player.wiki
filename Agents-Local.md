@@ -2546,42 +2546,6 @@ Locations, ranked:
 Rule of thumb: **scratch goes in `temp/`** (per-worktree, no lock); the shared
 tooling dirs are one copy for every agent — claim the lock to edit them.
 
-#### State a handover does not save: rebuild, do not trust
-
-Each item below is unchanged across a handover. For each, the agent
-taking over needs to know what to do:
-
-- **`node_modules/`** — whatever agent1 had. If `pnpm-lock.yaml`
-  changed during the handover, run `pnpm install`; otherwise leave it.
-  **Never leave a renamed or backup copy of `node_modules` inside a
-  worktree** (`node_modules.npm-old` and the like): the rename escapes every
-  name-anchored ignore/exclude/watcher rule at once — one such backup fed
-  git status ~9,000 untracked files per refresh and froze the window's
-  extension host for hours (2026-06-10). Delete it or move it outside
-  `~/Spem` in the same breath as creating it.
-
-- **`dist/`** — the last build, possibly agent1's. Rebuild before
-  using; do not trust e2e or preview against it.
-
-- **`coverage/`, `.vitest-cache/`** — ignore; tooling regenerates on
-  next run.
-
-- **`packages/scores/src/lily/ly-grammar.ohm-bundle.{js,d.ts}`** — tracked, but
-  build-regenerated from `ly-grammar.ohm` by `pnpm build:ohm`. Both `prebuild`
-  and `check` invoke it, so CI sees a fresh bundle; rebuild it after a handover
-  if `ly-grammar.ohm` or the toolchain changed.
-
-- **Running processes** — survive a handover on their old state. Do
-  not assume they belong to you; check the port before starting your
-  own (`netstat -ano | findstr :<port>`; the port is base 5173 plus the
-  worktree's offset — see `worktree-ports.ts`).
-
-- **Terminal env vars, cwd, VS Code editor state** — per-terminal,
-  not shared across agents anyway.
-
-Principle for the agent taking over: **`git status` is authoritative
-for source state; everything else, rebuild it if you need it.**
-
 ### Using subagents: when to reach for one
 
 A subagent runs a slice of work in its own context window and returns only a

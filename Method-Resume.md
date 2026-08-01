@@ -17,6 +17,23 @@ routing in step 3 is read-only, so the method claims nothing.
 `git status --short` must be clean. On a dirty working tree, stop and ask the
 user whether to stash, commit, or abort before going further.
 
+**What `git status` does not cover.** It is authoritative for source state and
+for nothing else. The rest of the worktree may be another agent's, left as they
+had it, so rebuild rather than trust:
+
+- `dist/` is the last build, possibly theirs. Rebuild before using it, and do
+  not trust e2e or preview against it.
+- `node_modules/` is fine as it stands unless `pnpm-lock.yaml` changed, in which
+  case run `pnpm install`. **Never leave a renamed backup copy of it inside a
+  worktree** (`node_modules.npm-old` and the like): the rename escapes every
+  name-anchored ignore, exclude and watcher rule at once, and one such backup
+  fed `git status` about 9,000 untracked files per refresh and froze the
+  window's extension host for hours (2026-06-10).
+- Running processes survive on their old state and may not be yours. Check the
+  port before starting your own (`netstat -ano | findstr :<port>`): the dev port
+  is 5173 plus the worktree's offset, the preview port 4173 plus the same
+  offset (`packages/pwa/worktree-ports.ts`).
+
 ### 2. Check out the feature branch
 
 Resolve `NNN` to the feature branch. First try the branch glob
