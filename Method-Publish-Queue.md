@@ -50,7 +50,7 @@ lock, wait. Replace `<AGENT>` with `CLAUDE`, `KIMI`, `COPILOT`, `VERA`, `TELE`, 
 
 The doubled `<AGENT> <AGENT>` is deliberate, not a typo: `claim` takes
 `agent branch`, and for a sweep method operating on shared state the branch
-slot takes your agent identifier (`AGENTS-LOCAL.md` § Claim a lock).
+slot takes your agent identifier (`lock.py claim --help`).
 
 ### 2. Rebase the park
 

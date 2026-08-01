@@ -2136,39 +2136,6 @@ lines. Replace it with the running agent's identifier (e.g. `KIMI`; the
 coordinator is `SAURON`, claiming the lock as itself from its own worktree). An
 agent that does not know its own name must stop and ask before proceeding.
 
-### Claim a lock
-
-```console
-python ~/.local/bin/lock.py claim <AGENT> <branch> --method <method-name> --step "<n Title>" --interval 1 --timeout 290
-```
-
-Arguments:
-
-- `<branch>` — the branch the lock is tied to. Your agent identifier for methods that
-  operate on shared state (branch-tidy, rebase-parked, rebase-pr), or the feature branch
-  for ticket work.
-
-- `--method` — identifies the holding method when peers check status.
-- `--step` — short titled step label, prefixed with the step number,
-  quoted. Drives the live-step display.
-
-- `--interval 1` — poll every 1s when contended.
-- `--timeout 290` — wait up to 290s. The shell wrapping this call must
-  set its own timeout to **at least 300s** (see Shell timeout below).
-
-On success the claim reports two deltas: the global delta since the
-last release across all agents (the workspace-FREE-at-rest invariant
-check), and the agent's personal delta since its own last release
-(resume-point check).
-
-On timeout the claim removes its own queue entry. **Re-claim and keep
-waiting — a peer holding the lock past one timeout window is normal
-multi-agent operation, not an incident.** Re-queue by default; the queue
-moves because holds are short by construction. Escalate to the user only
-on evidence the holder is genuinely dead (a crashed process), never on
-the mere fact of a timeout — "report and ask" is not "give up after one
-cycle".
-
 ### After an `err=True` on claim
 
 If `lock.py claim` returns non-zero with little or no output, you
