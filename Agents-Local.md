@@ -1772,19 +1772,14 @@ When a dispatch you receive ends with the token `sharpen-then-run`, first **impr
 
 The jobs table is the dispatch channel for any agent, not only the coordinator. If you need another agent to do work, record a job and tell them to check.
 
-- **Size the job to the executor's live runway.** Read its context first
-  (`agent_context_poll.py --report`, or the driver's live reading), noting the
-  sample's age; never dispatch against a stale figure. Two things bind, and the
-  job's move-count is not one of them: **headroom** (under ~100k left it dies
-  mid-run whatever its shape) and **boundedness** (no known endpoint means a
-  Claude window, or enumerate and cap it first). Kimi-family windows are ~1M
-  compacting at ~95%, and a long job need not fit one at all: see
-  `method-coordinate.md` § Sizing a Kimi job for the stop-load-recover loop and
-  the shape list, which records the window each verdict was measured on. A panel
-  cannot take a second job mid-run (extension errors): wait or cancel, never
-  stack an addendum (2026-07-10). **Cost tier:** K3 is not the cheap tier;
-  Haiku-based Claude subagents are cheapest for shallow per-unit work, and
-  Kimi-family dispatch buys parallelism and isolation, not cost.
+- **Size the job to the executor's live runway.** Read its current context
+  first. Prefer agents to have at least 100k left for all but the shortest jobs.
+  Boundedness and sizing live in `method-coordinate.md` § Sizing a Kimi job: a
+  task with no known endpoint goes to a Claude window or is capped first, and
+  its shape list records the window each verdict was measured on. **Cost:** K3
+  is currently cheaper than Opus, which is half the price of Fable. For
+  subagents, the cheapest Claude option is Haiku and the cheapest Kimi option is
+  K2.7 Coding.
 
 - **A shared input the executor must read goes in the EXECUTOR's `temp/`, not
   yours.** `temp/` is per-worktree (§ Scratch goes in temp/), so your own
