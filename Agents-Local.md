@@ -1186,6 +1186,29 @@ scheduled task every minute.
 - **When to run**: the task fires it; by hand with `--status` or `--no-act`.
 - **Tests**: `~/.local/bin/test_hwinfo_watch.py` (7 cases).
 
+#### `~/.local/bin/hwinfo_poll.py` and `~/.local/bin/hwinfo_watch.py`
+
+The CPU-temperature stack (built 2026-07-31). `hwinfo_poll.py` samples
+HWiNFO64's shared-memory sensor interface (a burst each minute via the
+`spem-hwinfo-poll` scheduled task) and publishes `hwinfo-temps.json` for
+the `spem-temp-widget` status-bar readout; a cannot-measure state renders
+as a muted dash with a `why`, never a zero. `hwinfo_watch.py` is the
+watchdog (`spem-hwinfo-watch` task, gated on the sentinel
+`~/.hwinfo-watch-on`, fail-safe off): a missing HWiNFO64 is restarted via
+the vendor's elevated logon task, and a 12h-expired shared memory (the
+free version's limit) is cycled kill-first via the `spem-hwinfo-kill`
+highest-privileges task, because HWiNFO is single-instance and a bare
+start against a live process is a no-op (96 recorded "restarts" never
+cycled one 16.5h PID, 2026-08-01). The kill task is created once,
+elevated; without it the watchdog degrades to that no-op. Colour
+thresholds live in `~/.local/share/agents/hwinfo-temp-bands.json`.
+
+- **When to run**: by hand with `--once` / `--report` (poll) or
+  `--status` (watch) to debug a dash; otherwise both are scheduled.
+- **Tests**: `~/.local/bin/test_hwinfo_poll.py`,
+  `~/.local/bin/test_hwinfo_watch.py`,
+  `~/.local/bin/test_hwinfo_watch_restart.py`.
+
 #### `~/.local/bin/kimi_watch.py`
 
 Coordinator watch over the Kimi-family agents (`KIMI`, `ZIMI`, `JACKIE`,

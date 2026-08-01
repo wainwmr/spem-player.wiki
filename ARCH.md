@@ -2918,6 +2918,30 @@ reap. Verbs and the agent-facing rules are in `AGENTS-LOCAL.md` § Background-ta
 registry; the build is Item #463, adoption (ACP worker, poller) rolling out
 incrementally.
 
+### HWiNFO temp feed (`hwinfo_poll.py` + `hwinfo_watch.py`)
+
+- **What:** the CPU package temperature and thermal-throttling readout
+  behind the `spem-temp-widget` status bar. `hwinfo_poll.py` samples
+  HWiNFO64's shared-memory section and publishes
+  `~/.local/share/agents/hwinfo-temps.json` (15s rolling max, colour
+  bands from `hwinfo-temp-bands.json`; a cannot-measure state is a muted
+  dash with a `why`, never a zero).
+
+- **On:** three scheduled tasks: the vendor's `HWiNFO` logon task (starts
+  the sensor elevated), `spem-hwinfo-poll` (the sampler, every minute),
+  and `spem-hwinfo-watch` (the watchdog, every minute, gated on the
+  sentinel `~/.hwinfo-watch-on`, fail-safe off). The watchdog restarts a
+  dead HWiNFO64 via the vendor task, and cycles the free version's 12h
+  shared-memory expiry kill-first via `spem-hwinfo-kill` (a
+  highest-privileges task created once, elevated): HWiNFO is
+  single-instance, so a start without a kill does nothing against a live
+  process.
+
+- **Off / lifecycle:** delete `~/.hwinfo-watch-on` (restart supervision
+  stops; the sensor keeps running). Liveness: `hwinfo-watch.json` and the
+  poll snapshot are rewritten each firing. If the kill task is ever lost,
+  recreate it elevated, or restarts degrade to the single-instance no-op.
+
 ### Matt: context telemetry poller (`agent_context_poll.py`)
 
 - **What:** the coordinator's view of every agent's context headroom
