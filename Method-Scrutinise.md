@@ -195,8 +195,9 @@ For each member, look for (for example, not exhaustive):
 - Repo-doc review wiring (when a cluster member is `method-work.md`,
   `method-redo-pr.md`, or `method-publish.md`): `work` step 11 and `redo-pr`
   6d call `method-sub-doc-review.md` in **update** mode, `publish` step 5
-  calls it in **verify** mode, and the file→doc mapping in `AGENTS-LOCAL.md`
-  § Repo-doc mapping is current against the actual `doc/` set and source tree.
+  calls it in **verify** mode, and the file→doc mapping in
+  `method-sub-doc-review.md` step 1 is current against the actual `doc/` set
+  and source tree.
 
 - Testing adequacy: is the test suite proportional to the risk and surface
   area of the code? Flag both **underspecification** (untested branches,

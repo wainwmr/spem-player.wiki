@@ -2029,44 +2029,6 @@ banned characters (em-dash, ellipsis). Quote a flagged phrase in backticks
 to discuss it without tripping her. Details: `tests-local/ARCH.md`
 § Background components -> Report discipline.
 
-### Repo-doc mapping
-
-When a change touches a source path, the `doc/*.md` file(s) it maps to must be
-checked against reality — area-wide, not just the diff. This is the mapping the
-repo-doc review consults (`tests-local/method-sub-doc-review.md`, called from
-`work`, `redo-pr`, and `publish`).
-
-Heuristic, not exhaustive. A path may map to more than one doc; check all. If a
-path is not listed, use judgement: read the file's header and ask which doc
-describes that area.
-
-- `.github/workflows/*` → `doc/CI.md` (also `doc/BUILD.md` for the `lilypond`
-  SVG-build workflow; production deploy and PR previews are now Netlify-native,
-  with no GitHub Actions workflow)
-
-- `.github/scripts/*` → `doc/CI.md`
-- `.github/dependabot.yml` → `doc/CI.md`
-- `packages/scores/build/*`, `packages/scores/src/**` → `doc/BUILD.md` (the score/SVG
-  build, moved to `packages/scores/` by #604)
-
-- `package.json` scripts → `doc/BUILD.md` and/or `doc/TESTING.md` (per the
-  script changed)
-
-- `packages/pwa/vite.config.ts` → `doc/BUILD.md` (build) and `doc/TESTING.md` (test config)
-- `packages/pwa/tsconfig.json`, `.nvmrc` → `doc/BUILD.md` and `doc/CI.md`
-- `netlify.toml` → `doc/BUILD.md`
-- `packages/monitor/**`, `.github/monitor-series.json` → `doc/MONITOR.md` (the
-  build-resource monitor; also `doc/MONITOR-WORKSPACE.md` for the
-  workspace-monitor feature area)
-- `packages/pwa/src/ohmjs/*.ohm` → `doc/BUILD.md`
-- `packages/pwa/src/test/*`, `packages/scores/test/*`, `packages/pwa/playwright.config.ts`, `packages/pwa/e2e/*` → `doc/TESTING.md`
-- `packages/pwa/eslint.config.js`, prettier config → `doc/CONTRIBUTING.md` (code style)
-- branching / PR / commit / component conventions → `doc/CONTRIBUTING.md`
-
-Repo docs ship in the same PR as the code (same repository). This is distinct
-from wiki archidocs, which describe the released state and update post-merge —
-see `tests-local/ARCH.md` § Repo docs vs archidocs.
-
 ## Workspace coordination
 
 The workspace lock prevents concurrent agents from corrupting shared
@@ -2604,7 +2566,7 @@ taking over needs to know what to do:
 - **`coverage/`, `.vitest-cache/`** — ignore; tooling regenerates on
   next run.
 
-- **`packages/pwa/src/ohmjs/ly-grammar.ohm-bundle.{js,d.ts}`** — tracked, but
+- **`packages/scores/src/lily/ly-grammar.ohm-bundle.{js,d.ts}`** — tracked, but
   build-regenerated from `ly-grammar.ohm` by `pnpm build:ohm`. Both `prebuild`
   and `check` invoke it, so CI sees a fresh bundle; rebuild it after a handover
   if `ly-grammar.ohm` or the toolchain changed.

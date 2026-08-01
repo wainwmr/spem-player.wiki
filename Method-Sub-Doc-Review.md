@@ -3,7 +3,8 @@
 Bring the `doc/*.md` files into line with the code on this branch. Repo docs
 live in the same repository as the code they describe, so they ship in the
 same PR. (Contrast the wiki archidocs, which describe the released state and
-are updated after merge.)
+are updated after merge; see `tests-local/ARCH.md`
+§ Repo docs vs archidocs.)
 
 Called in two modes, set by the caller:
 
@@ -24,10 +25,36 @@ checkpoints of its own; the caller's step checkpoint (`work` 11, `redo-pr`
 git diff --name-only origin/main...HEAD
 ```
 
-Map each changed path to a `doc/*.md` file via the mapping in
-`AGENTS-LOCAL.md` § Repo-doc mapping. A path may map to more than one doc;
-include all of them. If nothing maps, record `doc review: not applicable` and
-return.
+Map each changed path to a `doc/*.md` file with the table below. A path may
+map to more than one doc; include all of them. If nothing maps, record
+`doc review: not applicable` and return.
+
+The table is a **heuristic, not exhaustive**. If a path is not listed, read the
+file's header and ask which doc describes that area. Whatever it maps to must
+then be checked **area-wide**, not just against the diff (step 2).
+
+- `.github/workflows/*` → `doc/CI.md` (also `doc/BUILD.md` for the `lilypond`
+  SVG-build workflow; production deploy and PR previews are Netlify-native,
+  with no GitHub Actions workflow)
+- `.github/scripts/*` → `doc/CI.md`
+- `.github/dependabot.yml` → `doc/CI.md`
+- `packages/scores/build/*`, `packages/scores/src/**` → `doc/BUILD.md` (the
+  score/SVG build, moved to `packages/scores/` by #604; this also covers the
+  Ohm grammar at `packages/scores/src/lily/ly-grammar.ohm`)
+- `package.json` scripts → `doc/BUILD.md` and/or `doc/TESTING.md` (per the
+  script changed)
+- `packages/pwa/vite.config.ts` → `doc/BUILD.md` (build) and `doc/TESTING.md`
+  (test config)
+- `packages/pwa/tsconfig.json`, `.nvmrc` → `doc/BUILD.md` and `doc/CI.md`
+- `netlify.toml` → `doc/BUILD.md`
+- `packages/monitor/**`, `.github/monitor-series.json` → `doc/MONITOR.md` (the
+  build-resource monitor; also `doc/MONITOR-WORKSPACE.md` for the
+  workspace-monitor feature area)
+- `packages/pwa/src/test/*`, `packages/scores/test/*`,
+  `packages/pwa/playwright.config.ts`, `packages/pwa/e2e/*` → `doc/TESTING.md`
+- `packages/pwa/eslint.config.js`, prettier config → `doc/CONTRIBUTING.md`
+  (code style)
+- branching / PR / commit / component conventions → `doc/CONTRIBUTING.md`
 
 ### 2. Read each mapped doc in full and check it AREA-WIDE
 

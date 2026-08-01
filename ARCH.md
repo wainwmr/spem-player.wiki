@@ -241,7 +241,7 @@ different repositories.
   branch, in the same PR**. The repo-doc review (`method-sub-doc-review.md`)
   enforces this — `work` step 11 and `redo-pr` 6d run it in update mode,
   `publish` step 5 in verify mode. The file-to-doc mapping lives in
-  `AGENTS-LOCAL.md` § Repo-doc mapping.
+  `method-sub-doc-review.md` step 1, beside its only consumer.
 
 - **Archidocs** (refactor reports, architecture pages) live in the separate
   `wiki/` repository and cannot merge atomically with code; they describe the
