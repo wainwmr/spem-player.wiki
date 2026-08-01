@@ -1775,16 +1775,22 @@ The jobs table is the dispatch channel for any agent, not only the coordinator. 
 - **Size the job to the executor's live runway.** Before recording, read the
   executor's context from Matt's snapshot (`agent_context_poll.py --report`)
   or the driver's live reading, noting the sample's age; never dispatch
-  against a stale checkpoint figure. Prefer several bounded jobs (one
-  coherent move each, restarts as required) over one large dispatch: an executor
-  that auto-compacts mid-job pays a full re-boot and loses its working
-  state, costing more than the split would have. Dispatching multi-move work
-  to an executor near its compaction trigger is the named anti-pattern
-  (2026-07-04). **The numbers, for every Kimi-family executor, panels
-  included** (KIMI, ZIMI, JACKIE, YASMIN): a ~1M window compacting at ~95%,
-  similar to a Claude's -- so one bounded target per job still applies (a
-  multi-move job that compacts mid-run pays a full re-boot), and 70% on their
-  gauge still leaves roughly 300k of headroom. A panel cannot take a second job mid-run (extension
+  against a stale checkpoint figure. **Size against live headroom, not against move-count**
+  (corrected 2026-08-01). The rule here used to be "one coherent move per job",
+  justified by an executor auto-compacting mid-job and paying a full re-boot.
+  That justification was measured on the ~262k window and no longer holds.
+  **The numbers, for every Kimi-family executor, panels included** (KIMI, ZIMI,
+  JACKIE, YASMIN): a ~1M window compacting at ~95%, similar to a Claude's, so
+  70% on their gauge still leaves roughly 300k of headroom, and a genuinely long
+  job no longer has to fit one window at all (`method-coordinate.md` § Sizing a
+  Kimi job, the stop-load-recover loop, Andrew 2026-07-08). Two things still
+  bind, and neither is the number of moves. **Headroom:** dispatching into an
+  executor with under ~100k left is the named anti-pattern, because that job
+  dies mid-run whatever its shape. **Boundedness**, a different property from
+  size: a task with no known endpoint (open-ended discovery, or "the precision
+  is the work") goes to a Claude window, or is enumerated and capped before it
+  is handed over. Size with `method-coordinate.md` § Sizing a Kimi job, whose
+  shape list records the window each verdict was measured on. A panel cannot take a second job mid-run (extension
   errors): wait or cancel, never stack an addendum (2026-07-10). **Cost tier:**
   K3 is not the cheap executor tier. Haiku-based Claude subagents are the
   cheapest option for shallow per-unit work; Kimi-family dispatch is for
