@@ -1772,30 +1772,19 @@ When a dispatch you receive ends with the token `sharpen-then-run`, first **impr
 
 The jobs table is the dispatch channel for any agent, not only the coordinator. If you need another agent to do work, record a job and tell them to check.
 
-- **Size the job to the executor's live runway.** Before recording, read the
-  executor's context from Matt's snapshot (`agent_context_poll.py --report`)
-  or the driver's live reading, noting the sample's age; never dispatch
-  against a stale checkpoint figure. **Size against live headroom, not against move-count**
-  (corrected 2026-08-01). The rule here used to be "one coherent move per job",
-  justified by an executor auto-compacting mid-job and paying a full re-boot.
-  That justification was measured on the ~262k window and no longer holds.
-  **The numbers, for every Kimi-family executor, panels included** (KIMI, ZIMI,
-  JACKIE, YASMIN): a ~1M window compacting at ~95%, similar to a Claude's, so
-  70% on their gauge still leaves roughly 300k of headroom, and a genuinely long
-  job no longer has to fit one window at all (`method-coordinate.md` § Sizing a
-  Kimi job, the stop-load-recover loop, Andrew 2026-07-08). Two things still
-  bind, and neither is the number of moves. **Headroom:** dispatching into an
-  executor with under ~100k left is the named anti-pattern, because that job
-  dies mid-run whatever its shape. **Boundedness**, a different property from
-  size: a task with no known endpoint (open-ended discovery, or "the precision
-  is the work") goes to a Claude window, or is enumerated and capped before it
-  is handed over. Size with `method-coordinate.md` § Sizing a Kimi job, whose
-  shape list records the window each verdict was measured on. A panel cannot take a second job mid-run (extension
-  errors): wait or cancel, never stack an addendum (2026-07-10). **Cost tier:**
-  K3 is not the cheap executor tier. Haiku-based Claude subagents are the
-  cheapest option for shallow per-unit work; Kimi-family dispatch is for
-  parallelism and isolation, not cost. The fuller
-  runway doctrine is `method-coordinate.md` § Kimi-family context.
+- **Size the job to the executor's live runway.** Read its context first
+  (`agent_context_poll.py --report`, or the driver's live reading), noting the
+  sample's age; never dispatch against a stale figure. Two things bind, and the
+  job's move-count is not one of them: **headroom** (under ~100k left it dies
+  mid-run whatever its shape) and **boundedness** (no known endpoint means a
+  Claude window, or enumerate and cap it first). Kimi-family windows are ~1M
+  compacting at ~95%, and a long job need not fit one at all: see
+  `method-coordinate.md` § Sizing a Kimi job for the stop-load-recover loop and
+  the shape list, which records the window each verdict was measured on. A panel
+  cannot take a second job mid-run (extension errors): wait or cancel, never
+  stack an addendum (2026-07-10). **Cost tier:** K3 is not the cheap tier;
+  Haiku-based Claude subagents are cheapest for shallow per-unit work, and
+  Kimi-family dispatch buys parallelism and isolation, not cost.
 
 - **A shared input the executor must read goes in the EXECUTOR's `temp/`, not
   yours.** `temp/` is per-worktree (§ Scratch goes in temp/), so your own
