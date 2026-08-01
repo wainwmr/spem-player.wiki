@@ -75,8 +75,11 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
    (`showThinkingSummaries` / `--thinking-display summarized`), else
    present-but-empty blocks, which the tool names explicitly. For ad-hoc
    raw parsing of Kimi `wire.jsonl`, the field is `payload.think`, NOT
-   `payload.text` — see `AGENTS-LOCAL.md` § "Reading another agent's
-   thinking".
+   `payload.text` (which holds what the agent says out loud): a grep for
+   `payload.text` on think entries returns empty strings and yields the
+   false conclusion that the agent runs silent. Each `think` entry carries
+   the full accumulated text to that point, cumulative rather than a delta,
+   and one entry is one visual bubble between tool calls.
 
 2. Detect the context-loss event.
 

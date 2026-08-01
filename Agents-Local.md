@@ -2973,37 +2973,6 @@ Scripts in `~/.local/bin/` are shared across projects.
   structure while skipping fenced code blocks. Use to verify document structure
   before editing.
 
-#### Reading another agent's thinking
-
-The canonical reader is `recover_extract.py --thinking N --agent
-<identity>` (Item #1095). What it surfaces is format- and model-dependent
-(verified 2026-07-28, jobs 35-37):
-
-- **Kimi family**: full native think text, always (`payload.think`).
-- **Claude family**: at best a model-written SUMMARY, never the raw chain
-  of thought. Models up to the 4.6 generation wrote summaries by default
-  (old `claude-sonnet-4-6` sessions carry text); every newer model
-  defaults to `omitted` (an empty block plus signature), and the tool then
-  reports "N thinking block(s) present but EMPTY", naming the cause
-  rather than printing a bare zero. Recovery is a request made at session
-  START: interactive sessions send it when `showThinkingSummaries: true`
-  is in `~/.claude/settings.json` (enabled estate-wide 2026-07-28);
-  launch-controlled and headless sessions pass `--thinking-display
-  summarized` (a hidden flag, which is also what makes SUBAGENT thinking
-  recordable; the settings key alone does not). Both surfaces are
-  undocumented: re-verify after each CLI update.
-- **Copilot**: `thinking` parts are present in the rich `chatSessions`
-  log (not live-verified).
-
-**Field-name pitfall (raw Kimi parsing).** A `ContentPart` with
-`payload.type == 'think'` stores its text in `payload.think`, NOT
-`payload.text` (`payload.text` is for `type: text` parts — what the agent
-says out loud). A grep for `payload.text` on think entries returns empty
-strings and yields the false conclusion "this agent runs silent". Each
-`think` entry carries the full accumulated text to that point
-(cumulative, not a delta); one entry maps to one visual bubble between
-tool calls.
-
 ### JSON Schema Notes
 
 When parsing `gh project item-list --format json` output, the `assignees` field
