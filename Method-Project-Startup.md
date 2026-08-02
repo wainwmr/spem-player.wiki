@@ -195,7 +195,8 @@ Document stewards (project-specific personas; `boot` loads the cross-project
 coaches, these two steward this repo's docs):
 
 - `~/.kimi/skills/arch-coach/SKILL.md` — Archie, steward of `tests-local/ARCH.md`.
-- `~/.kimi/skills/agents-coach/SKILL.md` — Aggie, steward of `AGENTS-LOCAL.md`.
+- `~/.kimi/skills/agents-coach/SKILL.md` — Aggie, responsible for the rules
+  (`AGENTS-LOCAL.md` and Eric).
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method project-startup --from-step "1 Gather" --to-step "2 Read docs"

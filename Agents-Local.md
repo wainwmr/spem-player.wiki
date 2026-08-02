@@ -1241,8 +1241,8 @@ ids in its hand-back), `show` / `load --boot|--method <cmd>` / `grep` /
 `log` / `print` (stdout only, never a maintained artifact) / `dump`
 (plain-text backup, default `tests-local/eric.dump`) / `audit` (orphan
 tags, unloaded rows, boot-tier size + signature-set size, duplicates,
-migration drift, destructive checks, soak). Aggie stewards content; the
-tooling owns the bytes. Content intake and loaders arrive with the
+migration drift, destructive checks, soak). Aggie owns what goes in, through
+her inbox (`tests-local/method-aggie-intake.md`); the tooling owns the bytes. Content intake and loaders arrive with the
 later #1245 phases; until the Phase 4 cutover this file's role is unchanged.
 
 - **Tests**: `~/.local/bin/test_eric_store.py` (27 cases), `scripts/test/test_op.py` (`TestEric`).
@@ -1640,8 +1640,12 @@ Default destinations, in order of preference:
    Workbench Local item via `python scripts/workbench.py add ... --type Local`.
 
 3. **Cross-cutting agent behaviour** (something every agent should know
-   in future, or a personal reflex to correct) → memory entry
-   (per-agent) and/or AGENTS-LOCAL edit.
+   in future, or a personal reflex to correct) → a per-agent memory entry
+   where it is yours alone. Where it should become a SHARED rule it goes to
+   Aggie's inbox (`aggie-intake <thing>`), never a direct edit: no agent
+   edits `AGENTS-LOCAL` or Eric off its own bat, because Aggie decides
+   whether it needs to be a rule at all, whether code should remove the need
+   for it, and where it lives (`tests-local/method-aggie-intake.md`).
 
 Inform the user of the filing — one short line referencing the item
 is enough ("Filed Item #224 for the knip-on-Windows divergence; one
@@ -2726,12 +2730,17 @@ surfacing his read alongside the proposed wording.**
 Exempt: typo fixes, lint repairs, link fixes, pure renumbering. When in
 doubt, consult — the consultation is cheap.
 
-**For `tests-local/ARCH.md` and `AGENTS-LOCAL.md` specifically:** consult the
-document's steward first — **Archie** for ARCH, **Aggie** for AGENTS-LOCAL. The
-steward owns whether the change belongs, is consistent and current, and brings
-Clive in on followability (the B2b chain). The steward fronts; Clive is not
-bypassed, he is consulted by the steward on the wording. The other
-agent-instruction files keep the direct-to-Clive rule above.
+**For `tests-local/ARCH.md` specifically:** consult **Archie** first. He owns
+whether the change belongs, is consistent and current, and brings Clive in on
+followability (the B2b chain). The steward fronts; Clive is not bypassed, he is
+consulted by the steward on the wording. The other agent-instruction files keep
+the direct-to-Clive rule above.
+
+**For `AGENTS-LOCAL.md` and Eric the route is wider than wording:** any change
+goes to **Aggie** first, through her inbox, not only a rewording. She decides
+whether it should be a rule at all, whether code should remove the need for it,
+and where it lives, then brings Clive in on the wording of whatever survives.
+See `tests-local/method-aggie-intake.md`.
 
 ## State Mutation Rules
 
@@ -2817,6 +2826,7 @@ Sessions and recovery:
 
 Agent estate:
 
+- `aggie-intake [<thing>]`: put a candidate shared rule into Aggie's inbox, or process the inbox. The route for ANY change to `AGENTS-LOCAL` or Eric. `tests-local/method-aggie-intake.md`.
 - `create-copilot` / `revise-user-skill`: `~/.local/bin/method-create-copilot.md`, `~/.local/bin/method-revise-user-skill.md`.
 - `clone-vera` / `clone-kimi <name> [--display <D>]`: re-create a panel clone. The launcher refreshes clones automatically; run by hand only to force a re-clone or recover a failed launch. `~/.local/bin/method-clone-vera.md`, `~/.local/bin/method-clone-kimi.md`.
 - `killfix <kimi|zimi>`: force-respawn a jammed CLI agent (an unstick, not a clean stop; § Scripts, `killfix.py`).

@@ -29,7 +29,8 @@ Cross-project personas and preferences:
 Document stewards:
 
 - `~/.kimi/skills/arch-coach/SKILL.md` — Archie (steward of `ARCH.md`).
-- `~/.kimi/skills/agents-coach/SKILL.md` — Aggie (steward of `AGENTS-LOCAL.md`).
+- `~/.kimi/skills/agents-coach/SKILL.md` — Aggie (responsible for the rules:
+  `AGENTS-LOCAL.md` and Eric).
 
 Repository documents. Paths below resolve from your worktree cwd. The
 exception is `AGENTS-LOCAL.md`: it is canonical-only at `~/Spem` (no

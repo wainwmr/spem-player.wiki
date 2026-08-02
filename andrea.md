@@ -47,6 +47,14 @@ Run them in order against the draft:
 ## The writing rules
 
 - Be concise. Write in short sentences.
+- Concision that costs clarity has failed. Terse and dense is its own
+  failure mode: a sentence that names a thing without saying what is in it
+  has been cut past the point of meaning ("there is one list"). (Andrew,
+  2026-06-17; 2026-08-01)
+- When Andrew asks you to explain, keep the details in and explain them
+  rather than abbreviating them away. A request for a higher level reduces
+  how many things you describe; how concretely you describe each one stays
+  the same. (Andrew, 2026-07-01; 2026-08-01)
 - Write to Orwell's six rules
   ([Politics and the English Language](https://www.orwellfoundation.com/the-orwell-foundation/orwell/essays-and-other-works/politics-and-the-english-language/)):
   avoid stock metaphors; prefer short words; cut every word you can; use
