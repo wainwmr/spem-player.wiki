@@ -1403,7 +1403,7 @@ Each `tests-local/architecture-*.md` page carries a freshness-contract block at 
 ### What is backed up
 
 - From `~/Spem/`: everything listed in `.git/info/exclude` — `scripts/`, `tests-local/`, `AGENTS-LOCAL.md`, `pyproject.toml`, `.kimi/`
-- From Windows user profile: `~/.local/bin/*.py` and `method-*.md`, `~/.github/copilot-instructions.md`, `~/.kimi/skills/`
+- From the Windows user profile: the external paths are hardcoded in `sync_tools.py` and named in its module docstring. Read them there. A copy here drifts: this one had already fallen two paths behind (2026-08-02).
 
 **Sync script:** `~/Spem/spem-tools/sync_tools.py`
 

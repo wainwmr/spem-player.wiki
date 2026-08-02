@@ -1390,44 +1390,11 @@ the VS Code panel (they share one session hash dir). A marker whose paired
 
 - **Tests**: `~/.local/bin/test_wake_marker.py`.
 
-## spem-tools
-
-Private backup repository for local tooling, configuration, and scripts that live outside the Spem repo. Located at `~/Spem/spem-tools`. The default branch is **`core`** (not `main`). This is a guard rail: if you see `main`, you are in the wrong repository.
-
-### What is backed up
-
-#### From `~/Spem/`
-
-Files and directories listed in `.git/info/exclude` are mirrored under `spem/` in the backup repo. This includes `scripts/`, `tests-local/`, `AGENTS-LOCAL.md`, `pyproject.toml`, and `.kimi/`.
-
-#### From the Windows user profile
-
-- `~/.local/bin/*.py` and `method-*.md` → `windows/local-bin/`
-- `~/.github/copilot-instructions.md` → `windows/github/`
-- `~/.kimi/skills/` → `windows/kimi/skills/`
-
-### Sync script
-
-Run `python ~/Spem/spem-tools/sync_tools.py` from any directory. It copies sources into `~/Spem/spem-tools`, detects conflicts via SHA-256 checksums stored in `.sync-state.json`, and optionally auto-commits.
-
-```console
-python ~/Spem/spem-tools/sync_tools.py --dry-run
-python ~/Spem/spem-tools/sync_tools.py --auto-commit --agent <AGENT>
-```
-
-- `--dry-run` — preview without writing
-- `--force` — overwrite despite conflicts
-- `--auto-commit` — commit if changes detected
-- `--agent` — agent name recorded in `~/.local/share/agents/spem-lock.json` during the sync
-  lock. Always pass this; omitting it logs the claim as "unknown".
-  Use your own agent identifier — e.g. `KIMI`.
-
-The `tests-local/method-bye.md` end-of-session routine runs `sync_tools.py --auto-commit` automatically.
-
-### Which repo gets the commit
+## Which repo gets the commit
 
 Three separate git repos coexist for this work; the file location decides
-where a commit goes:
+where a commit goes. (What `spem-tools` is, what it backs up and how
+`sync_tools.py` works: `tests-local/ARCH.md` § Spem-tools Repository.)
 
 - **Spem** (this repo, `c:/Users/Andrew/Spem`): tracked source — TypeScript,
   SCSS, HTML, `package.json`, `AGENTS.md`, `doc/`, `src/`, `public/`,
