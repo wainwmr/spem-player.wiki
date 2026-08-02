@@ -2973,26 +2973,21 @@ keys.
 enforcement (paginated internally, defensive shape-parsing); these notes
 guard ad-hoc `gh` calls.
 
-### Moving board items via GraphQL
+### Moving and reordering board items
 
-Prefer **`op.py board-move <NNN> --to <Status>`** (Item #624): it resolves the
-project / item / field / option IDs, validates `<Status>` against the live
-options, and self-clears the Perseus board cache. The manual recipe below is
-what the gadget does under the hood — reach for it only for a board the gadget
-does not cover.
+Use **`op.py board-move <NNN> --to <Status>`** (Item #624) to change a ticket's
+Status column, and **`op.py board-reorder <NNN> --after <MMM>`** (or `--top`,
+Item #638) to change its position within one. Both resolve the project, item,
+field and option node IDs internally, validate against the live options, and
+self-clear the Perseus board cache (#436), which a hand-rolled `gh project
+item-edit` or a raw `updateProjectV2ItemPosition` mutation does not. Both take
+`--repo OWNER/NAME` and cover the Workbench (`wainwright1000/spem-tools`) as
+well as Mark's board, which is the default.
 
-For board **position** (reordering a ticket within its column), prefer
-**`op.py board-reorder <NNN> --after <MMM>`** (or `--top`) (Item #638), the
-position counterpart to `board-move`: it resolves the node IDs internally and
-self-clears the board cache, replacing the raw `updateProjectV2ItemPosition`
-mutation. `--after <MMM>` places #NNN immediately after #MMM; `--top` places
-it at the top of the column.
-
-The **Development**-field
-link between a PR and its board item is created automatically by the
-`Fixes #NNN` / `See #NNN` keywords in the PR body (see `doc/CONTRIBUTING.md`
-§ Pull Request Process) — the `gh` CLI cannot set that link directly, but does
-not need to.
+The **Development**-field link between a PR and its board item is created
+automatically by the `Fixes #NNN` / `See #NNN` keywords in the PR body (see
+`doc/CONTRIBUTING.md` § Pull Request Process). The `gh` CLI cannot set that
+link directly, and does not need to.
 
 ## Common Workflows
 

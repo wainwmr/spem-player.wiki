@@ -165,7 +165,7 @@ python scripts/op.py --agent <AGENT> board-reorder --after <predecessor-ticket> 
 identically; the forms above mirror the `--help` usage string.)
 
 Tickets are issue numbers; the node IDs are resolved internally (see
-`AGENTS-LOCAL.md § Moving board items via GraphQL`).
+`AGENTS-LOCAL.md § Moving and reordering board items`).
 
 ### 8. Per-branch Workbench updates
 
