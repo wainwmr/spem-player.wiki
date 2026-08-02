@@ -8,14 +8,27 @@ This method handles the bootstrap process.
 
 ## Identity
 
-Before anything else, confirm **which agent you are** from your working
-directory — every `<AGENT>` reference below (lock claims, boot markers,
-capability probes, handover files, step logs) is wrong if this is wrong. In this
-project each agent runs from its own `spem-<agent>` worktree, so your `<AGENT>`
-is **the worktree's agent, not the CLI brand you happen to be**: a Kimi CLI
-running in `spem-zimi` is **ZIMI**, not KIMI (`spem-vera` → VERA, `spem-claude`
-→ CLAUDE, and so on). Check `pwd`; outside a `spem-*` worktree, use your usual
-agent name.
+Before anything else, confirm **which agent you are** — every `<AGENT>`
+reference below (lock claims, boot markers, capability probes, handover
+files, step logs) is wrong if this is wrong. Identity is family + cwd: you
+know your family (the CLI you are running on) and your working directory.
+Resolve the pair against the agent roster:
+
+```console
+python ~/.local/bin/roster_store.py identify <family> "$(pwd -W)"
+```
+
+(`pwd -W`, never bare `pwd`: Git Bash's plain form prints `/c/...`, which
+matches nothing in the roster, and a false miss reads as unregistered.) If
+the lookup prints a name, that is your `<AGENT>`. If it misses (exit 1):
+during migration, fall back to the worktree directory name — in a
+`spem-<name>` worktree you are `<NAME>`, **the worktree's agent, not the CLI
+brand you happen to be** (a Kimi CLI running in `spem-zimi` is ZIMI, not
+KIMI; `spem-vera` → VERA, `spem-claude` → CLAUDE, and so on). The fallback
+dies when this project's fleet is registered (`spec-roster-identity`, piece
+H). A miss outside a `spem-*` worktree: if a human is driving this session,
+registration is the next step (`python ~/.local/bin/agents_register.py`);
+if the boot is unattended, report the miss and stop. Never guess a name.
 
 **Stale-lock check.** Now that you know `<AGENT>`, confirm you are not still holding the workspace lock from a previous life. Run `python ~/.local/bin/lock.py status`. If the holder is **you**, you almost certainly carried the lock across a compaction or crash: release it now with `python ~/.local/bin/lock.py release` (this frees any peer you are blocking) and note in the boot report that you found and cleared a stale self-lock. Do **not** run `recover` yet, a just-starting agent does not have the context to audit safely. Finish boot first, then run `recover` to see what the interrupted work left behind. If the holder is another agent, or the lock is free, do nothing.
 
