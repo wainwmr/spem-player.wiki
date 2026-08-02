@@ -25,9 +25,9 @@ to look:
 - `AGENTS-LOCAL.md` (operating rules, read in full at boot)
 - Eric (`op.py eric`, the instruction-estate store)
 
-**Why not the user skill and Andrea** (Andrew, 2026-08-02). Both are imported
-by `~/.claude/CLAUDE.md` into every project, so they govern the mstp and
-Attenuate work as much as they govern Spem, whereas `AGENTS-LOCAL` says in its
+**Why not the user skill and Andrea** (Andrew, 2026-08-02). Both are read at
+boot in every project, so they govern the mstp and Attenuate work as much as
+they govern Spem, whereas `AGENTS-LOCAL` says in its
 own opening lines that it is local to this clone. Gating a cross-project file
 from a Spem-project seat is the layer confusion Item
 [#1117](https://github.com/wainwright1000/spem-tools/issues/1117) exists to

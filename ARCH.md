@@ -563,10 +563,13 @@ Extended by live experiment (Andrew-run panel drill plus worker arms,
   additionally pays the full ambient token tax per spawn, so estate-diet savings
   multiply across Claude subagent launches.
 
-- **Claude-family contrast:** the user skill AND Andrea both arrive verbatim
-  via the `~/.claude/CLAUDE.md` `@import`; `method-boot` step 2's
-  skip-if-present clause keys on exactly this asymmetry, and is written as a
-  property of that import channel rather than of either file, so a third
+- **Claude-family contrast (retired 2026-08-02):** the user skill AND Andrea
+  used to arrive verbatim via a `~/.claude/CLAUDE.md` `@import`. That file is
+  deleted: it served one family, so a Claude session got both free while every
+  Kimi read them by hand. Both families now read them at `method-boot` step 2,
+  whose skip-if-present clause survives for the headless-Kimi `/skill:user`
+  injection alone, and is still written as a property of the delivery channel
+  rather than of either file, so a third
   imported skill is covered without a third copy of the rule (Kimi boots must
   still read them).
 
@@ -943,12 +946,17 @@ Both methods are built on two shared scripts:
     user prompts and mutating tool calls in the surrounding window, detects
     handover writes.
 
-  - `--search KEYWORD`: finds matches across prompts, tool-call detail
+  - `--search KEYWORD`: index-backed by default (FTS5, prompt+response
+    text; `--scope tools|all` adds tool_result output). The index is
+    refreshed only at boot, so on a live session the result is stale:
+    recent turns are missing silently and a non-empty result may be
+    hours old. `--deep` full-parses instead: prompts, tool-call detail
     (path / command), tool-call content bodies (Write/Edit text,
     TodoWrite items — Phase 1), and tool_result output bodies (Bash
-    stdout, Read results, etc. — Phase 2). Each match surfaced with a
-    surrounding-context snippet. Match types are labelled in the
-    report: `PROMPT`, `TOOL`, `TOOL-CONTENT`, `TOOL-RESULT`.
+    stdout, Read results, etc. — Phase 2), each match with a
+    surrounding-context snippet; use it on the running session. Match
+    types are labelled in the report: `PROMPT`, `TOOL`, `TOOL-CONTENT`,
+    `TOOL-RESULT`.
 
   - `--tail N`: shows the last N prompts, mutating tool calls, and agent
     responses, interleaved, regardless of compaction. This is the default for
@@ -2585,9 +2593,11 @@ discipline in the persona docs and § Locking).
 The standalone root files (`AGENTS-LOCAL.md` and `AGENTS.md`) are **no longer
 per-worktree copies** — they are canonical-only at `~/Spem`, read by absolute
 path; the markdownlint configs are an `extends`-stub plus a symlink. The old
-hardlinks were removed after they silently diverged. There is no `~/Spem/CLAUDE.md`:
-Claude reads a single user-level `~/.claude/CLAUDE.md` in every project, which
-imports the user skill and triggers `boot`, the single loader for project docs.
+hardlinks were removed after they silently diverged. There is no `~/Spem/CLAUDE.md`, and since 2026-08-02 no user-level
+`~/.claude/CLAUDE.md` either: it was deleted as a Claude-only surface that had
+grown from a 10-line stub to 110 lines. Every agent of every family now gets its
+rules the same way, by being told to run `boot`, the single loader for project
+docs. Archived copy: `tests-local/archive-claude-md-2026-08-02.md`.
 
 **Editor caveat:** VS Code's file-watcher often misses edits made *through* a
 junction, so a tab opened in one worktree can show a stale buffer after another

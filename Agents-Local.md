@@ -2497,9 +2497,11 @@ site never hand-branches on family.
 
 **Carry the facts; a subagent does not inherit what you know.** Neither family's
 subagent holds the documents you read at boot or any of this conversation. A Kimi
-subagent holds almost nothing; a Claude subagent inherits your *ambient* context
-(the CLAUDE.md import, the memory index) but NOT your boot reads and NOT your
-session. So open every fan-out prompt with the facts and rules it needs, marked as
+subagent holds almost nothing; a Claude subagent inherits only the memory index,
+NOT your boot reads and NOT your session. Neither family inherits the user skill,
+Andrea, or `AGENTS-LOCAL` (the global `~/.claude/CLAUDE.md` that once imported the
+first two was deleted 2026-08-02: it served one family, which is the asymmetry
+this rule exists to remove). So open every fan-out prompt with the facts and rules it needs, marked as
 given so it does not re-derive them, and name the files it should read. The
 architecture is `ARCH.md` § Kimi-family context assembly.
 

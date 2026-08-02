@@ -92,8 +92,11 @@ use `method-recover.md` instead.
       --session "SESSION_PATH" --agent AGENT
 
       --search is index-backed (FTS5 BM25, ~100ms): it matches prompt and
-      response text. To also match tool-call and tool-result bodies (a full
-      re-parse, slower), add --deep.
+      response text (--scope tools|all adds tool_result output). The index
+      refreshes only at boot, so on the newest (live) session recent turns
+      are missing silently and a thin or stale-looking result may be index
+      lag, not absence: use --deep there. --deep full-parses, also matching
+      tool-call and tool-result bodies (slower).
 
    3. Evaluate the results:
       - 0 matches: try a variant or synonym and continue.

@@ -91,21 +91,22 @@ Read the following **in full, not as a reference**. Partial reads miss constrain
 If `./AGENTS.md` does not exist, bail — this method cannot run without it.
 
 - `./AGENTS.md`
-- `~/.kimi/skills/user/SKILL.md` — **skip-if-present** (see below).
+- `~/.kimi/skills/user/SKILL.md`
 - `~/.kimi/skills/ai-coach/SKILL.md` (Clive)
 - `~/.kimi/skills/andrea/SKILL.md` (Andrea) -- the reader-model of Andrew.
   Her six questions run before EVERY composed artefact a human will read
   (tickets, PR summaries, handbacks, reports, replies), per Andrew's
-  every-output ruling, 2026-07-11. **skip-if-present** (see below).
+  every-output ruling, 2026-07-11.
 
 **Skip-if-present.** The exemption is a property of the delivery channel, not of
-one file. The global `~/.claude/CLAUDE.md` `@import`s BOTH the user skill and
-Andrea, so a Claude-family session already carries each verbatim in its system
-context; a headless Kimi boot prompt carries the user skill the same way via its
-`/skill:user` injection. Do not re-read a file your session already holds
-verbatim -- it duplicates thousands of tokens every boot. Read it in full, and
-verify the line count, whenever it is NOT already there: every interactive Kimi
-panel, and any Kimi for Andrea.
+one file. A headless Kimi boot prompt carries the user skill verbatim via its
+`/skill:user` injection, so that session already holds it. Do not re-read a file
+your session already holds verbatim -- it duplicates thousands of tokens every
+boot. Read it in full, and verify the line count, whenever it is NOT already
+there, which since 2026-08-02 is every Claude-family session and every
+interactive Kimi panel: the global `~/.claude/CLAUDE.md` that used to import the
+user skill and Andrea into Claude sessions was deleted, because it served one
+family and left the other reading the same files by hand.
 
 The test is your own system prompt, and it has a falsifiable answer: if you
 cannot see the file's text in it, you do not have it, and you read it. "I think I
