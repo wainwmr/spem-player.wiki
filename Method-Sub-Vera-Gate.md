@@ -487,11 +487,11 @@ For each finding with status `open`, one at a time, labelled NNN-NN:
      (RGR).
 
      If Bob said **fix here** and the outcome is `new-ticket` or
-     `fix-now` — file or fix as appropriate, then proceed to step 5
+     `apply-now` — file or fix as appropriate, then proceed to step 5
      (RGR).
 
      If Bob said **not fix here** and the outcome is `new-ticket` or
-     `fix-now` — file or fix as appropriate and skip RGR.
+     `apply-now` — file or fix as appropriate and skip RGR.
 
 4. Update the finding's **Bob's triage** and **Resolution** lines in
    `VERA-NNN.md`, and commit the update so the state survives compaction:

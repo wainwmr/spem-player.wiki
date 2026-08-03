@@ -18,7 +18,7 @@ Use `update` when the work legitimately never passed through `pinch`:
 
 - **Andrew-directed work.** His allocation outranks SAURON's, so you did not
   pinch — but the work touches SAURON's domain and he needs to know.
-- **Emergent, fix-now, or discovery** done in-flight. You took no list item, so
+- **Emergent, apply-now, or discovery** done in-flight. You took no list item, so
   there was nothing to pinch, but the result bears on coordination.
 
 It does **not** apply to:

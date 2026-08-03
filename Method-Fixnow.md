@@ -75,7 +75,7 @@ If matched but the doc is stale or incomplete → outcome (2) **Update-doc**.
 
 If no existing tracker captures the finding, classify on the spot:
 
-- **Fix-now** — cheap and contained enough to apply inline without
+- **Apply-now** — cheap and contained enough to apply inline without
   derailing: a handful of files, a modest edit, no substantial new tests,
   root cause understood. Kind does not gate it (a small feature qualifies as
   readily as a repair) and a small, settled design call is fine → outcome (1).
@@ -107,7 +107,7 @@ value to the caller.
 
 ## Outcomes
 
-### 5.1 Fix-now
+### 5.1 Apply-now
 
 Apply the edit via `op.py apply-shared` — the mandatory path for any shared
 file (a method, a script, `ARCH`, `AGENTS-LOCAL`, `~/.local/bin/*.py`): it
@@ -183,7 +183,7 @@ fixnow(<target>): <outcome> — <pointer to artifact>
 Examples:
 
 - `fixnow(tests-local/method-work.md): nothing-matched — Local item 147`
-- `fixnow(scripts/boot_data.py): fix-now — gather fixed via apply-shared (synced to spem-tools)`
+- `fixnow(scripts/boot_data.py): apply-now — gather fixed via apply-shared (synced to spem-tools)`
 - `fixnow(AGENTS-LOCAL.md): update-doc — updated § Workspace coordination`
 - `fixnow(tests-local/ARCH.md): file-meta — filed Local #412`
 - `fixnow(scripts/queue_check.py): defer — filed Local #413 (check)`

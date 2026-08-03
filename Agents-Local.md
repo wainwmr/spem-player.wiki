@@ -1604,7 +1604,7 @@ a stale board check, an obvious lint violation in a method, or a small
 local-tooling improvement worth making while you are here — **call
 `fixnow`** (`tests-local/method-fixnow.md`) rather than filing a
 Workbench item for "later". `fixnow` classifies; if the outcome is
-`fix-now`, apply it immediately.
+`apply-now`, apply it immediately.
 
 Do **not** apply this rule to code changes discovered during an
 investigation. A bug belongs in a board ticket; a refactor belongs

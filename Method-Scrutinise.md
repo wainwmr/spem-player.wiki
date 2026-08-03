@@ -34,7 +34,7 @@ the same level of scrutiny is applied to every member of the cluster.
 
 ## Workspace
 
-Read-mostly. Claim the workspace lock only around Fix-now writes in step 8.
+Read-mostly. Claim the workspace lock only around Apply-now writes in step 8.
 Between findings the lock is free.
 
 **T18 checkpoints (#1350).** Record a checkpoint at
@@ -78,7 +78,7 @@ Exit 0: run `python ~/.local/bin/context.py` and report the figure. Exit
 non-zero: skip silently.
 
 Note the git state (branch, dirty or clean). Do not wait on a dirty tree.
-The lock-claim in step 8 will detect unexpected state if a Fix-now needs it.
+The lock-claim in step 8 will detect unexpected state if an Apply-now needs it.
 
 ### 2. Cluster discovery
 
@@ -388,7 +388,7 @@ fixes. **Timing:** consult after the cluster read and documentation audit
 (steps 3 to 5) and before the Pass A presentation (step 7), not as a late
 rubber-stamp on fixes already chosen.
 
-- **Bob** on scope and methodology: are the Fix-now candidates correctly
+- **Bob** on scope and methodology: are the Apply-now candidates correctly
   sized? Are tests required for any of them? Is anything being deferred
   that should not be?
 
@@ -409,7 +409,7 @@ Classify by **action**, using the same vocabulary `audit` uses: `fixnow`'s
 outcome set (do not import bug-hunt's "Refactor" / "Investigation" / "False
 positive" here). Force every finding into one of:
 
-- **fix-now** — small, safe, self-contained; obvious correctness, no design call.
+- **apply-now** — small, safe, self-contained; obvious correctness, no design call.
 - **update-doc** — the finding is that a method, `ARCH.md`, `AGENTS-LOCAL.md`, or
   a wiki page is stale, incomplete, or contradictory.
 
@@ -426,7 +426,7 @@ is a valid result**: if the cluster is sound, say so and name the positives
 rather than manufacturing findings to look thorough.
 
 The default is **apply-and-report**: do not stop for finding-by-finding
-confirmation. Classify every finding, carry the fix-now class straight into
+confirmation. Classify every finding, carry the apply-now class straight into
 step 8, and present the full labelled list (title, file:line reference,
 classification, one-line rationale, and resolution) in the hand-back or
 your running commentary. A finding you genuinely cannot classify is a
@@ -461,11 +461,11 @@ For each finding, call `fixnow` (`tests-local/method-fixnow.md`) with the
 target file, summary, and evidence pointer. `fixnow` returns one of five
 outcomes; the caller records the outcome line as the finding's Resolution.
 
-If `fixnow` returns `fix-now` and the edit touches tracked source on a
+If `fixnow` returns `apply-now` and the edit touches tracked source on a
 feature branch, claim the lock around the write:
 
 ```console
-python ~/.local/bin/lock.py claim <AGENT> <branch> --method scrutinise --step "8 Fix-now <slug>"
+python ~/.local/bin/lock.py claim <AGENT> <branch> --method scrutinise --step "8 Apply-now <slug>"
 ```
 
 Edit, commit, release. For changes to excluded paths (`tests-local/`,
@@ -513,7 +513,7 @@ When reporting completion, say:
 ```text
 Scrutinise <target> complete.
 Cluster: <N> members (<list>).
-Findings: F fix-now applied, I items filed, D deferred.
+Findings: F apply-now applied, I items filed, D deferred.
 Positives: P (what the cluster gets right).
 Notable: <one-line headline for anything material, or "nothing material".>
 ```

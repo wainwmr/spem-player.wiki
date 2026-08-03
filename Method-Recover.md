@@ -224,7 +224,7 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
    **Decision gate:** For each finding that warrants retooling, call
    `fixnow` (`tests-local/method-fixnow.md`) with the target file,
    summary, and recover audit pointer. `fixnow` routes the finding to
-   fix-now, update-doc, file-meta, nothing-matched, or defer. Record the
+   apply-now, update-doc, file-meta, nothing-matched, or defer. Record the
    outcome line in the handover.
 
    - **One-off glitches or context-loss errors:** Record a brief note in the
