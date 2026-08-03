@@ -325,6 +325,26 @@ folds the channel block into the same one or two sentences (open threads,
 decisions, any unkept "I'll file X" promise), not as a separate report. Search
 the full channel log on demand with `python scripts/channel_search.py "<query>"`.
 
+**Then read your own previous session in full.** What you have read so far is
+an index: it names what was discussed without carrying the detail. This second
+read supplies the detail, and only for your own last session:
+
+```console
+python ~/.local/bin/recover_extract.py --previous-session --agent <AGENT>
+```
+
+A **session** here is one boundary to the next — a `/clear`, a compaction, or a
+restart into a fresh log file. It is **not** a whole session log file, which
+usually holds several. The command prints every prompt and response of that one
+session in full, and states on its opening lines which file it came from and how
+much it is about to print, so the cost is visible rather than a surprise.
+
+Read it, and let it sharpen the same one or two sentences you are already
+writing above; it is not a separate report and is not reproduced in your reply.
+Where it contradicts the handover, the session log wins, and step 11 is where
+you say so. If it prints `No previous session to read`, that is the honest
+answer for a first-ever session, not a failure.
+
 (The `--boot` call advances the watermark for you; there is no separate bump
 step. Coverage — the whole project family across all agent identities — is
 handled by `session_summary.py` via `session_parse.py`'s family helpers and the

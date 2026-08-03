@@ -765,6 +765,18 @@ advances the watermark **after** the summary is produced. Advance-last is
 deliberate: a crash before `bump` leaves the watermark untouched and the window
 re-shows next boot — fail toward re-showing, never toward skipping.
 
+**The index is half of step 10; the other half is the agent's own last session**
+(Item #1451). The window above was always deliberate: an index gives awareness
+of past topics without detailed memory of them, which is what a cross-agent
+summary should do. The half never built was the detail, and KIMI's `/clear`
+boundary work made it possible by making a session mechanically detectable. Step
+10 now follows the index with
+`recover_extract.py --previous-session --agent <AGENT>`, printing that agent's
+previous session in full. It is unconditional by decision: a trigger would
+depend on an agent judging its own ignorance, which is the thing that fails.
+Measured cost across six agents, 2026-08-03: 3k to 38k tokens, with the
+coordinator's longest sessions the outlier.
+
 This fixes the *window*; *coverage* is the orthogonal sibling concern and is now
 addressed too (Workbench Item #341). `session_parse.py` defines the project
 family — every `spem-*` worktree slug plus the shared root — and an
@@ -973,6 +985,20 @@ Both methods are built on two shared scripts:
     `--thinking-display summarized` flag, which also covers subagents), and
     the report names present-but-empty (omitted) blocks rather than printing
     a bare zero.
+
+  - `--previous-session`: prints every prompt and response of the previous
+    session in full, the read `method-boot.md` step 10 runs after the index
+    (Item #1451). The unit is Andrew's: one boundary to the next, where a
+    boundary is a `/clear`, a compaction, or a restart into a fresh log file,
+    so a session **file** commonly holds several **sessions**. Two behaviours
+    are load-bearing and were both found by running it against real logs rather
+    than fixtures. It resolves against the **live** session list, boot stubs
+    included, because the current session must be identifiable before the one
+    behind it can be; and `skip_live` steps over the newest session only on a
+    self-read, since nothing of a peer's is live and their newest session is the
+    answer. Harness-authored `user` records (the local-command caveat and
+    stdout, slash-command plumbing) are excluded as not being prompts;
+    `task-notification` is kept, being real input the agent acted on.
 
   - `--list-sessions`: enumerates recent session files with full paths,
     start/end times, and durations. A bare run lists the whole project
