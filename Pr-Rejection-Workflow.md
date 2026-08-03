@@ -52,7 +52,8 @@
 
 ```console
 gh pr reopen <number> --repo wainwmr/spem-player
-```\r\n
+```
+
 5.5. If reopening fails because the branch is stale, rebase the branch onto `upstream/dev`, force-push, then reopen.
 
 ## 6. Board Workflow Mapping
@@ -77,12 +78,14 @@ gh pr reopen <number> --repo wainwmr/spem-player
 
 ```console
 gh pr list --repo wainwmr/spem-player --state open
-```\r\n
+```
+
 7.2. See detailed review state for one PR:
 
 ```console
 gh pr view <number> --repo wainwmr/spem-player --json reviewDecision,reviews,latestReviews
-```\r\n
+```
+
 7.3. Reopen a closed PR:
 
 ```console
@@ -93,12 +96,14 @@ gh pr reopen <number> --repo wainwmr/spem-player
 
 ```console
 gh api repos/wainwmr/spem-player/pulls/<number>/comments --jq ".[] | {file:.path, line:.line, body:.body}"
-```\r\n
+```
+
 7.5. List top-level PR comments:
 
 ```console
 gh api repos/wainwmr/spem-player/issues/<number>/comments --jq ".[] | {user:.user.login, body:.body}"
-```\r\n
+```
+
 7.6. Mark must use the GitHub web UI to request changes. There is no `gh` CLI command for submitting a review.
 
 ## 8. Summary of the Core Gap
