@@ -4,6 +4,13 @@
 delint <file>
 ```
 
+For a markdown file, also run
+`python ~/.local/bin/check_fences.py <file>`. markdownlint cannot report a
+code fence that is opened and never closed, because CommonMark says such a
+fence legally runs to the end of the document; the file is valid and every
+fence rule stays silent while the rest of the page stops being markdown.
+This method's own file carried that defect from 20 July to 3 August.
+
 Detect file type from extension and run the appropriate lint and fix pipeline.
 
 ## Markdown
