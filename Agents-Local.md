@@ -2861,11 +2861,6 @@ for Windows-specific operations only when Bash cannot do the job.
 
 - To read a file at a ref that is NOT checked out, use `python ~/.local/bin/gitshow.py <ref> <path>`: it joins `ref:path` internally and never goes through the shell, so Git Bash's MSYS conversion cannot mangle the colon. When the ref IS checked out (worktrees usually rest at `origin/main`), just Read the working-tree file instead.
 
-### GitHub CLI
-
-- `gh project item-edit` requires `--project-id` (the GraphQL node ID, not the
-  number) and `--single-select-option-id` (not `--single-select-option`).
-
 ### GitHub API Rate Limits
 
 The GraphQL API has a primary limit of 5,000 points per hour, resetting at the top of the hour. Bulk operations (creating issues, editing project fields, archiving items) consume approximately 10 points each. Monitor usage before large batches. The adaptive queue processor at `~/.local/bin/gh_queue.py` checks `rateLimit { remaining resetAt }` before each command and adjusts delay automatically.

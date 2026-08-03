@@ -208,7 +208,7 @@ Include or exclude the Bob/Clive consultation protocol depending on whether Copi
 
 ### GitHub CLI JSON Schemas
 
-**Source:** `AGENTS-LOCAL.md` (the GitHub CLI, JSON Schema Notes, and pagination-guard sections; this content left `user/SKILL.md` before 2026-07-12).
+**Source:** `AGENTS-LOCAL.md` (the JSON Schema Notes and pagination-guard sections; this content left `user/SKILL.md` before 2026-07-12). The GitHub CLI section was deleted on 2026-08-03: its only claim was `gh project item-edit`'s flag names, which are homed in `scripts/perseus.py` and `scripts/op.py` beside the code that makes the call, and hand-rolling that command is forbidden elsewhere in `AGENTS-LOCAL.md`.
 **Heuristic:** Compact into one bullet list, keeping each rule's wording.
 
 ### Shell commands
