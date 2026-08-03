@@ -409,16 +409,14 @@ Classify by **action**, using the same vocabulary `audit` uses: `fixnow`'s
 outcome set (do not import bug-hunt's "Refactor" / "Investigation" / "False
 positive" here). Force every finding into one of:
 
-- **apply-now** — small, safe, self-contained; obvious correctness, no design call.
-- **update-doc** — the finding is that a method, `ARCH.md`, `AGENTS-LOCAL.md`, or
-  a wiki page is stale, incomplete, or contradictory.
+- **apply-now** — small, safe, self-contained; obvious correctness, no design
+  call. A stale, incomplete or contradictory method, `ARCH.md`,
+  `AGENTS-LOCAL.md`, or a wiki page is an apply too.
 
-- **file-meta** — needs design, larger scope, or a cross-cutting change; becomes
+- **file** — needs design, larger scope, or a cross-cutting change; becomes
   a Workbench Local item (or a board ticket via `ticket` if it is a user-visible
-  app or tooling bug).
-
-- **defer** — a judgement call the user should weigh in on; `fixnow` files the
-  deferred-decision item, and the user can override the classification in Pass B.
+  app or tooling bug). A judgement call the user should weigh in on is filed
+  `--undecided`, and the user can override the classification in Pass B.
 
 Always present a **positives** list alongside the findings: what the cluster
 gets right, so the report is not purely critical (mirrors `audit`). **No findings
@@ -478,11 +476,8 @@ immediately after the last write of the batch. If a user-input wait is
 expected mid-batch, **release the lock first and reclaim before the next
 write**.
 
-If `fixnow` returns `file-meta`, the Workbench item has already been filed.
-No further action needed.
-
-If `fixnow` returns `defer`, the deferred-decision item has been filed.
-No further action needed.
+If `fixnow` returns `file`, the Workbench item has already been filed, whether
+it was filed outright or `--undecided`. No further action needed.
 
 The user may override `fixnow`'s classification during Pass B. If the user
 converts a finding to a different classification mid-flow, call `fixnow`

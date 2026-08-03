@@ -144,7 +144,7 @@ Oppy epic (Item #323), subagent to Item #422, reuse to the efficiency epic
 (`tests-local/method-fixnow.md`), the canonical local-finding router and the
 "dispose, don't assess" fork, and record its outcome as the finding's
 resolution. The shared action vocabulary is `fixnow`'s outcomes: **apply-now**,
-**update-doc**, **file-meta**, **defer**, and **nothing-matched**. The one
+**file**, and **nothing-matched**. The one
 finding class `fixnow` does not own is a user-facing app or tooling bug: route
 that to a board ticket via `ticket`, not `fixnow` (which is local-only).
 
