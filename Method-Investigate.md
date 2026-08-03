@@ -1,5 +1,9 @@
 # Method: Investigate
 
+```text
+investigate [<item>]
+```
+
 Run a single investigation from the Workbench and record the outcome.
 
 ## When to Use

@@ -1,5 +1,9 @@
 # Sub-method: `isitabug` — In-line findings triage
 
+```text
+isitabug <finding>
+```
+
 Called inline by any finding-producing method (vera-gate, bug-hunt classify,
 work, redo-pr, investigate). Routes a single finding to one of six outcomes.
 Eliminates duplicated disposition logic across callers.

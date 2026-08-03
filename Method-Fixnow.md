@@ -1,5 +1,9 @@
 # Sub-method: `fixnow` — apply a local finding now, or file it
 
+```text
+fixnow <target>
+```
+
 Called inline by any finding-producing method (scrutinise, work, redo-pr,
 vera-gate, recover). Disposes of a single finding about local-only content:
 apply the fix now, or file it. Eliminates the "surface in chat" and "fix small

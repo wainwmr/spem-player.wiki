@@ -1,5 +1,9 @@
 # Method: Bug Hunt v3
 
+```text
+bug-hunt <target | next>
+```
+
 Single entry point for systematic logic-error hunts. Replaces
 `method-bug-hunt-per-file.md` and `method-bug-hunt-group.md`.
 

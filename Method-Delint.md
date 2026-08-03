@@ -2,6 +2,7 @@
 
 ```text
 delint <file>
+```
 
 Detect file type from extension and run the appropriate lint and fix pipeline.
 

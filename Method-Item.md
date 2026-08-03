@@ -1,5 +1,9 @@
 # Item Method
 
+```text
+item <add | show | close | reopen> [args]
+```
+
 The Workbench project (`wainwright1000/spem-tools` #3) is the datastore for local scratchpad work. An item is a GitHub issue on that project. Items come in two flavours: **Spem** (repo maintenance, code anomalies, bug-hunt findings, parked PRs, post-merge docs) and **Local** (tooling, process, organisation, ideas). Each item carries one **readiness label**: `buildable` (has a plan), `blocked` (waiting on a dependency), or `undecided` (needs a decision). To defer an item "until X", make it `blocked` — with `--blocked-by REF` when X is a tracked issue, otherwise a body note naming the dependency; it clears when X resolves. There is no embargo/date gate.
 
 ## Principles

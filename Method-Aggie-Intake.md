@@ -1,9 +1,10 @@
 # Method: Aggie intake
 
 ```text
-aggie-intake            process the inbox
-aggie-intake <thing>    put one thing into the inbox
+aggie-intake [<thing>]
 ```
+
+With a thing, it goes into the inbox. Without one, the inbox is processed.
 
 Aggie is responsible for the rules (Andrew, 2026-08-02). Not for one document:
 for whether a thing needs to be a rule at all, whether we should write code

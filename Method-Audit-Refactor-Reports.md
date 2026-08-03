@@ -1,5 +1,9 @@
 # Method: Audit Refactor Reports
 
+```text
+audit-refactor-reports
+```
+
 Read every refactor report in `wiki/`, count structured items, insert `## Summary`
 blocks, update `tests-local/bughunt-stats.json`, and produce a flat audit findings
 list.
