@@ -583,9 +583,9 @@ This is deliberately **not** gated on `wake-via-monitor`, and the reason is wort
 stating because the gate used to swallow it (fixed 2026-07-14). The check exists
 because a ring with no live watcher is lost, and that applies with more force, not
 less, to an agent with no wake mechanism: a Claude agent's Monitor and a headless
-Kimi's `acp` adapter each wake it on the *next* ring, whereas an interactive Kimi
-panel (JACKIE, YASMIN) has neither, so short of a human typing "check for jobs" at
-it, boot is where the job surfaces. While the check sat inside step 16's `True`
+Kimi's `acp` adapter each wake it on the *next* ring, and an interactive Kimi
+panel (JACKIE, YASMIN) is pushed the ring through the butler (#1410); a push
+dropped by a shut window is caught here, at boot. While the check sat inside step 16's `True`
 branch, those panels skipped it along with the arm, and a job dispatched to them sat
 `fresh` until someone thought to ask.
 
