@@ -2036,8 +2036,11 @@ on, and stays the path for the **non-edit** shared mutations — a push to
 
 **`~/.local/bin/*.py` counts as a shared file.** A cross-project helper script
 is shared state too (mirrored by `sync_tools`, editable by any agent), so its
-location outside the repo is not an exemption. Edit it via `apply-shared` (or a
-claim/edit/release), never freehand, even for a user-driven one-off.
+location outside the repo is not an exemption. Edit it via
+`apply-shared`. A manual claim/edit/release is only for what
+apply-shared cannot do: creating a new file, or a mutation with no file
+content to anchor (a push, a board move). Never freehand, even for a
+user-driven one-off.
 
 ### Workspace conventions
 

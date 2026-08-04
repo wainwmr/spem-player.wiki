@@ -24,9 +24,11 @@ discipline that keeps that safe is **short holds, never a held-open task**:
   "start" the item. The expensive part — reading the files, working out the
   change, composing the edits — happens with no lock held, however long it takes.
 
-- **The lock appears only inside a write burst.** Each shared-file edit goes
-  through `op.py apply-shared`, which claims, re-reads, writes all-or-nothing,
-  and releases in **sub-second** (Item #455/#401). A non-file shared mutation (a
+- **The lock appears only inside a single apply-shared call.** Draft
+  lock-free, apply, test lock-free, draft the next edit, apply; a hold
+  longer than a few seconds is the method being misread. Each shared-file
+  edit goes through `op.py apply-shared`, which claims, re-reads, writes
+  all-or-nothing, and releases in **sub-second** (Item #455/#401). A non-file shared mutation (a
   push, a board move) uses a **short claim-late / release-early** around that one
   mutation, nothing more.
 
@@ -113,7 +115,10 @@ python scripts/op.py --agent <AGENT> apply-shared --edits-file temp/<edits>.json
 Each call is a sub-second locked write; a moved anchor aborts with nothing
 written (re-draft and retry). Batch related edits into one call; multiple edits
 to the same file compose sequentially against the evolving buffer, so
-multi-same-file sets are supported. Never hold the lock across calls. For a
+multi-same-file sets are supported. **TDD against shared files:** apply
+  the test via apply-shared, run pytest lock-free (watch red), apply the
+  implementation via apply-shared, run pytest lock-free (watch green); the
+  hold is never wider than one write. Never hold the lock across calls. For a
 **new** file, create it under a short claim-late / release-early, then commit it
 from its real home in step 7: `sync_tools.py` commits changes in `scripts/`,
 `tests-local/`, `AGENTS-LOCAL.md`, `ARCH.md` and `~/.local/bin/` to
