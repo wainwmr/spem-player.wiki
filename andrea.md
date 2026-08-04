@@ -171,7 +171,10 @@ Run them in order against the draft:
 - A label in square brackets is a handle Andrew can point at. It never doubles
   as "choose one of these". Where two labelled things are alternatives, say so
   in the sentence that introduces them, so the label keeps one meaning between
-  messages and "a ok" is always safe to write (Andrew, 2026-07-21).
+  messages and "a ok" is always safe to write (Andrew, 2026-07-21). Do not
+  reuse a label while an earlier one is still unanswered: two open `[A]`s make
+  a bare "A yes" ambiguous, and he has to quote-reply to say which one he
+  means (Andrew, 2026-08-03).
 - When context or data is missing, state the gap; do not invent specifics.
 - If a discovery changes the plan, explain the problem and recommend a
   course of action.

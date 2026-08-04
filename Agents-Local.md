@@ -1177,7 +1177,11 @@ task (18 samples at 3s every minute).
 HWiNFO watchdog: restarts the sensor feed with no UAC and no manual step
 (`schtasks /run /tn HWiNFO`, the vendor's elevated logon task) when
 HWiNFO64.EXE dies, or when the shared-memory section has been absent for
-three consecutive checks (the free-version 12h expiry). Gated on the sentinel
+three consecutive checks (the free-version 12h expiry). The expiry case is
+cycled kill-first via the `spem-hwinfo-kill` highest-privileges task (created
+once, elevated), because HWiNFO is single-instance and a bare start against a
+live process is a no-op (96 recorded "restarts" never cycled one 16.5h PID,
+2026-08-01); a missing kill task degrades restarts to that no-op. Gated on the sentinel
 `~/.hwinfo-watch-on` (fail-safe off): the file persists, so on and off both
 survive reboots; delete it and a manual stop sticks. State and heartbeat in
 `~/.local/share/agents/hwinfo-watch.json`. Runs under the `spem-hwinfo-watch`
@@ -1185,29 +1189,6 @@ scheduled task every minute.
 
 - **When to run**: the task fires it; by hand with `--status` or `--no-act`.
 - **Tests**: `~/.local/bin/test_hwinfo_watch.py` (7 cases).
-
-#### `~/.local/bin/hwinfo_poll.py` and `~/.local/bin/hwinfo_watch.py`
-
-The CPU-temperature stack (built 2026-07-31). `hwinfo_poll.py` samples
-HWiNFO64's shared-memory sensor interface (a burst each minute via the
-`spem-hwinfo-poll` scheduled task) and publishes `hwinfo-temps.json` for
-the `spem-temp-widget` status-bar readout; a cannot-measure state renders
-as a muted dash with a `why`, never a zero. `hwinfo_watch.py` is the
-watchdog (`spem-hwinfo-watch` task, gated on the sentinel
-`~/.hwinfo-watch-on`, fail-safe off): a missing HWiNFO64 is restarted via
-the vendor's elevated logon task, and a 12h-expired shared memory (the
-free version's limit) is cycled kill-first via the `spem-hwinfo-kill`
-highest-privileges task, because HWiNFO is single-instance and a bare
-start against a live process is a no-op (96 recorded "restarts" never
-cycled one 16.5h PID, 2026-08-01). The kill task is created once,
-elevated; without it the watchdog degrades to that no-op. Colour
-thresholds live in `~/.local/share/agents/hwinfo-temp-bands.json`.
-
-- **When to run**: by hand with `--once` / `--report` (poll) or
-  `--status` (watch) to debug a dash; otherwise both are scheduled.
-- **Tests**: `~/.local/bin/test_hwinfo_poll.py`,
-  `~/.local/bin/test_hwinfo_watch.py`,
-  `~/.local/bin/test_hwinfo_watch_restart.py`.
 
 #### `~/.local/bin/kimi_watch.py`
 
@@ -2122,162 +2103,26 @@ If the holder is yourself, you have the lock; proceed and release
 normally. If the holder is anyone else (or nothing), you do NOT have
 the lock; do not mutate the workspace; re-claim cleanly first.
 
-### Step checkpoints in long methods
+### Step checkpoints (T18)
 
-A T18 method records a **checkpoint at the end of every numbered step,
-including the last** — announcing *"I have completed step n."* End-of-step
-(completion) is a stronger anti-skip commitment than announcing intent, and it
-closes the final-step gap a start-of-step call leaves open. The checkpoint:
+Record a checkpoint at the **end of every numbered step, including the last**:
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method <method> --from-step "<n-1 Title>" --to-step "<n Title>"
 ```
 
-**With or without the lock (the decouple).** `update` works whether or not you
-hold the workspace lock. A method that touches shared state holds the lock only
-around that mutation; the rest of its steps — and *all* steps of a fully-lockless
-method like `work` — checkpoint with no lock held. Lockless callers **must**
-pass `--method` (it is what lets the call record with no lock to read the method
-from). When you do hold the lock, the call also rewrites the lock record's
-`step` so peers see your live position. Either way it appends to your per-agent
-step-log and runs the T18 gate, which reads your current step from that log —
-that is what makes T18 work lockless.
+- **Re-init form** (`--step "<n Title>"`, no `--from-step`) opens a run,
+  re-enters a loop, and resumes mid-method: a step left by a prior session of
+  the same method is not auto-cleared and would otherwise false-trip the gate.
+- Works with or without the workspace lock; a lockless caller **must** pass
+  `--method`.
+- **On failure, do not checkpoint.** Re-doing the current, still-unrecorded
+  step is allowed; only advancing past an unrecorded step is fatal.
 
-**Rollout complete (Item #342, closed 2026-06-10).** Record a checkpoint at
-the **end of every numbered step, including the last** (`t18-lock-principles.md`
-P4): `update --from-step "<n-1>" --to-step "<n>"`, with the re-init form
-(`--step "1 ..."`, no `--from-step`) on the first checkpoint of a run or when
-re-entering a loop. Every long-lock method #342 covered is now converted to this
-end-of-step form, including `boot`, `bye`, and all seven `bug-hunt` children
-(`1-start` to `7-tidy`). The earlier mixed regime, and its "fail-open until
-converted" caveat for the bug-hunt children, no longer applies; an authored
-method's `## Steps` must still use parser-clean `### N. Title` headings (a
-numbered list does not parse). A checkpointed sub-step is a letter-suffixed
-`### Nx.` heading (level-3, e.g. `### 8a.`), not a `####` heading; the parser
-drops the numeric `### N` container and keeps the `Nx` children (#1080). So
-a step that already carries a checkpoint on its bare number `N` cannot
-simply gain an `### Na.` sibling: dropping `N` orphans that checkpoint,
-which then fails with a step-drift error (exit 4). Rename `### N.` to
-`### Na.` and update its checkpoints when adding lettered sub-steps to a
-checkpointed step.
-
-`--from-step` is the step-transition assertion (see below). Pass the step you
-just completed. On the **first** checkpoint of a run there is no prior step:
-use the **re-init form** (`--step "<1 Title>"`, no `--from-step`/`--to-step`),
-which records the opening step without an adjacency check so a stale step left
-by a previous run cannot false-trip the gate. The same re-init form re-enters a
-loop (e.g. `work`'s bundling loop back to step 8).
-
-`--to-step` is the sequence-aware assertion (T18). Pass the value of the step
-you are recording. `lock.py` consults the ordered step list parsed from the
-method's `## Steps` section and refuses transitions that skip a step. Fails open
-silently when the labels are absent from the parsed list (method file missing,
-or labels in prose rather than headings). Methods with branching flows split
-into linear child methods (e.g. `publish` step 7 routes to `publish-merge` or
-`publish-park`) so each path is a single linear sequence T18 can validate.
-
-The call does up to three things at once:
-
-- Verifies your current step (read from the step-log) shares the
-  step-number-token of `--from-step` when given — the number, not the full
-  label. If not, the script refuses with a FATAL message and exits 3 — see
-  "Step-transition assertions" below.
-
-- When you hold the lock, updates the lock's `step` field so peers see your live
-  position.
-
-- Records an audit-trail entry in your per-agent step-log.
-
-The update is always an in-place rewrite; it does **not** hand the lock over. A
-queued peer waits for your natural release, not for an `update`. To yield the
-workspace mid-method, run `pause-work` (commit WIP, repoint to detached `origin/main`,
-release) — the explicit, safe handover.
-
-Only the lock-holder may rewrite the lock's `step`; a non-holder `update`
-**without** `--method` exits 1. A lockless checkpoint (with `--method`) records
-to the step-log regardless of who holds the lock.
-
-**On failure, do not checkpoint.** Record a step only on success. A step that
-fails part-way (tests fail, push rejected, merge conflict) is left unrecorded —
-re-doing the current, still-unrecorded step is always allowed (same-number
-re-entry, the pulse); only *advancing past* an unrecorded step is FATAL. A
-failure leaves you free to retry, never stuck. Skipping a checkpoint on a step
-that did complete breaks the next step's `--from-step` gate and, while you hold
-the lock, leaves peers reading a stale step — so record one at the end of each
-completed step regardless.
-
-Batching several bells in one call is legal when the chain starts at your
-recorded position. When you only know the target step, use
-`update --catch-up --to-step "<n Title>"` (2026-07-17): it derives the
-intermediate transitions from the method's step list and records each one
-(printed as it fills), forward-only and same-method-only, so a hand-assembled
-chain can never start past the recorded position and trip the gate.
-
-### Step-transition assertions
-
-When you pass `--from-step "<n-1 Title>"` on an `update` call, the
-script checks that the lock's currently-recorded step shares the
-step-number-token of `<n-1 Title>` (the leading `<n-1>`, not the full
-label) before transitioning. The check refuses an advance from
-step n-1 to step n+1 when step n was never recorded — an indicator
-that you skipped step n (or its recording). Comparing the number, not
-the label, lets a step pulse mid-step detail (such as a filename) into
-its recorded label without the next step's gate refusing on the
-changed text.
-
-Frame the call this way: **before doing this step's work, call
-`update` declaring which step you just finished. The check protects
-your work from peer agents who would otherwise step in during a
-half-finished window.** It is a gate, not a punishment; the message
-on refusal tells you exactly what to do.
-
-On mismatch:
-
-- Exit code 3 (distinct from 0 success, 1 not-holder, 4 step drift,
-  5 auto-release on same-agent claim).
-
-- FATAL message to stderr naming both the expected previous step and
-  the actual current step.
-
-- Two recovery options spelled out: complete the missed step then
-  retry, or run `lock.py status` to reconcile if the re-entry was
-  inadvertent.
-
-- Lock state untouched. Queued peers continue to wait (correctly: the
-  holder has not legitimately advanced).
-
-**The bell guards sequence, not sub-step completion.** A step with internal
-sub-actions records ONE checkpoint, and T18 only verifies the step-to-step
-transition — an agent can complete a step's first sub-action, skip the rest,
-ring the bell, and pass every gate (this silently dropped the bug-hunt
-stats-write across two agents and 14 hunts, 2026-06-10). When a sub-action is
-load-bearing, give it its own `###` step or an explicit gate in the method
-("do not record the checkpoint until X succeeds", ideally X = a loud-fail
-script) — see `method-bug-hunt-7-tidy.md` step 5 for the worked pattern.
-
-**Trust model.** The check reads the lock state, not the work
-itself. An agent who calls `update --from-step "<n>"` without having
-done step n's work — but having recorded it via a prior `update --step
-"<n>"` — passes the check. This is a deliberate trade-off: agents do
-not currently fake the bell, and the friction of the gate is enough
-to interrupt the autopilot pattern that produces missed steps. If
-artifact-level verification ever becomes necessary, an opt-in
-`--verify <artifact>` extension is the next step.
-
-**Method-scoped.** The step the gate compares against is read per-method — your
-last checkpoint for the `--method` on this call. At a method boundary (the
-recorded step belongs to a different method) the gate treats it as a fresh entry
-(auto-reinit) instead of refusing, so a from-step still framed in a prior method
-does not FATAL the next method's first gated update. Same-method adjacency is
-enforced exactly as before. A step left by a prior *session of the same method*
-is not auto-cleared (it comes through the method-filtered read); when you resume
-mid-method, make your first checkpoint a re-init (`--step`, no `--from-step`) to
-reseed the baseline — see § Step checkpoints.
-
-**Backwards compatibility.** Omitting `--from-step` keeps the
-pre-existing `update` behaviour with no transition check, so methods
-adopt the gate one at a time. New method files added going forward
-should pass `--from-step` on every update.
+`lock.py` explains its own refusals, and `lock.py update --help` carries the
+flag semantics and exit codes. Rules for *authoring* a T18 method, including
+the heading grammar the parser requires and the trust model, live on
+[Item #342](https://github.com/wainwright1000/spem-tools/issues/342).
 
 ### Release on exit
 
@@ -2290,28 +2135,6 @@ the lock. Records git state into `last_release` (most recent across
 all agents) and `releases_by_agent[<AGENT>]` (per-agent resume
 reference). The queue is not touched; queued peers detect the free
 lock on their next poll.
-
-### Unified claim: auto-release on same-agent re-claim
-
-`lock.py claim` is the single entry point for all method-level claims.
-On call, three outcomes are possible:
-
-- **Lock free** → claim succeeds, exit 0.
-- **Held by another agent** → enrol in the queue and poll until granted.
-  Standard waiting behaviour.
-
-- **Held by the same agent** (any method/step) → emit a WARNING to
-  stderr naming both the prior and the proposed claim, release the prior
-  lock, exit 5. The caller decides whether to retry (normal at a
-  method-method boundary) or investigate (if the prior step is one they
-  believed completed).
-
-For nested-helper scripts (`update_wiki.py`, `sync_tools.py`) the same
-contract applies: when invoked under a caller's same-agent lock, the
-helper's claim auto-releases the caller's lock and proceeds under a
-fresh claim. The caller must reclaim afterward if it needs the
-workspace again. This is the explicit-retry version of what used to
-be nested-helper "lock borrowing" — simpler model, no special API.
 
 ### Lock-waiting protocol
 
@@ -2382,48 +2205,14 @@ These are fallbacks for the rare case the lock is held for nearly the
 full 290s. In normal operation, holds last seconds to a few minutes;
 the workflow is designed around short holds, and the user is monitoring.
 
-### Queue pressure tiers
+### Queue pressure
 
-`lock.py status`, and a `lock.py update` by the lock holder, print a
-`Queue pressure: <tier>` line when peers are queued behind the current
-holder (a non-holder's lockless checkpoint no longer prints it). Treat
-it as a nudge, not a force:
-
-- `low` (peer queued under 2 min) — yield at the next opportunity.
-- `medium` (2–5 min) — yield at the next opportunity.
-- `high` (5–10 min) — yield at the next opportunity.
-- `critical` (over 10 min) — run `pause-work` and let the peer finish.
-
-Productivity is maximised by short holds. Most holds are seconds to a
-few minutes, much less than a typical work session. There is no
-auto-yield: the pressure line is the nudge.
-
-**If a peer is queued and you are still reading, designing, or drafting,
-you are already hogging — release now.** A read or a draft needs no lock
-(do it lock-free; see `apply-shared` and § Workspace coordination).
-"Wrap up reasonably" is the failure mode that produced a 15-minute hold
-while a peer waited: there is nothing to wrap up, because you should not
-have held the lock to think. Release, finish the thinking lock-free, and
-re-claim only for the next sub-second write. Only a genuine mutation
-mid-flight (a push, a long `ci` run) is worth finishing or handing over
-with `pause-work`; never a read.
-
-**Automatic surfacing in helper scripts.** Agent-facing helper scripts
-(`gh_project_helper.py`, `workbench.py`, `sync_tools.py`,
-`update_wiki.py`) call `queue_check.warn()` at startup. If a peer is
-queued, they print a one-line stderr nudge naming the waiter and the
-current holder's step. The check is informational only — no blocking,
-no refusal — so the script's normal output is unchanged. The point is
-deterministic surfacing: agents do not need to remember to call
-`lock.py status`; the helpers they already use for common operations
-check on their behalf. The format:
-
-```text
-KIMI queued, waiting 3m12s; you are on step '<your step>'.
-```
-
-(or, for helpers that don't take `--agent` and so can't say "you",
-`lock held by <holder> on step '<step>'`).
+`lock.py` prints the tier, the waiting peer and what to do when one is queued
+behind you. The judgement it cannot make: **if a peer is queued and you are
+reading, designing or drafting, you are already hogging**, because none of
+those needs the lock. Release, think lock-free, and re-claim for the next
+sub-second write. Only a genuine mutation mid-flight (a push, a long `ci` run)
+is worth finishing, or handing over with `pause-work`.
 
 ### Yield-safe working practices
 

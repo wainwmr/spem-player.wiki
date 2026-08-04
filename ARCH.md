@@ -191,7 +191,7 @@ Followability test: a workflow-only agent never needs the term; it runs the
 well-split steps and resumes cleanly if interrupted. MUOW is a concept for
 whoever *authors* methods, which is why it lives here and not in
 `AGENTS-LOCAL.md`; the operational pressure-response an agent reads at runtime
-is in `AGENTS-LOCAL.md` § Queue pressure tiers.
+is in `AGENTS-LOCAL.md` § Queue pressure.
 
 ### Wording changes to agent-instruction files require Clive
 
@@ -1593,7 +1593,7 @@ A stale step from a prior *session of the same method*, by contrast, is **not**
 auto-cleared — it comes straight through the method-filtered read — so a resumed
 run's first checkpoint must use the re-init form (`--step`, no `--from-step`),
 which reseeds the baseline without an adjacency check (see `AGENTS-LOCAL.md`
-§ Step checkpoints).
+§ Step checkpoints (T18)).
 
 The mismatch behaviour:
 
@@ -1638,8 +1638,7 @@ touching the lock record. This is the end-of-step checkpoint form the
 lockless methods use (`work`, `publish`'s mainline, `metawork`, the Vera
 gate, `boot`) and the form any method uses after its lock is released; only
 a holder's `update` additionally rewrites the lock's live `step` field for
-peers. The calling convention is `AGENTS-LOCAL.md` § Step checkpoints in
-long methods.
+peers. The calling convention is `AGENTS-LOCAL.md` § Step checkpoints (T18).
 
 **Step-drift refusal (T18 phase 2).** Once `--to-step` is on a call,
 `lock.py` also checks both number-tokens (the lock's current step and
@@ -1775,7 +1774,7 @@ Control).
   time, which discourages bypass-the-lock thinking. Adopted by
   no remaining methods.
   (`method-work.md` was this pattern's first user but is now fully lockless
-  with end-of-step checkpoints — see `AGENTS-LOCAL.md` § Step checkpoints.)
+  with end-of-step checkpoints — see `AGENTS-LOCAL.md` § Step checkpoints (T18).)
 
 - **Yield between interactive rounds.** Methods with user-driven loops
   (create-copilot per section, revise-user-skill per section) release the

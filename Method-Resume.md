@@ -97,4 +97,4 @@ git rev-list --count HEAD..origin/main
   `current_step` returns it (same method), so it would false-trip the from-step
   gate. The re-init reseeds the baseline without an adjacency check; continue
   with `--from-step` on subsequent steps as normal. See AGENTS-LOCAL
-  § Step checkpoints.
+  § Step checkpoints (T18).

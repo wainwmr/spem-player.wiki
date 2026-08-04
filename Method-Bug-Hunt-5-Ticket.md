@@ -122,8 +122,8 @@ one lettered sub-action inside step 1, a run could create the ticket, skip
 this, ring step 1's single checkpoint and pass every gate; that is exactly what
 happened to [#868](https://github.com/wainwmr/spem-player/issues/868) (Item
 #1387), and it is the same class that silently dropped the bug-hunt stats-write
-across 14 hunts (`AGENTS-LOCAL.md` § Step-transition assertions, "the bell
-guards sequence, not sub-step completion").
+across 14 hunts (Item [#342](https://github.com/wainwright1000/spem-tools/issues/342), "the gate guards sequence, not
+sub-step completion").
 
 For each ticket created in step 1:
 
