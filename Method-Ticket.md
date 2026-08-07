@@ -156,8 +156,7 @@ Run `scripts/ticket_helper.py` with the approved title and body.
   classification is asserted.
 - The script always sets **Status = Todo**.
 - The script also paints the **`.WS0`** spine label (raw ticket: Todo, not yet
-  specified). `specify` transitions it to `.WS1`; see
-  `tests-local/spec-wait-states.md`.
+  specified). `specify` transitions it to `.WS1`; see `scripts/ws.py`.
 - To file the ticket as a child of an epic, pass `--parent <epic-NNN>`: the
   script creates the ticket and links it as a **native GitHub sub-issue** of the
   epic. The child is a normal ticket (worked, specified, and published on its

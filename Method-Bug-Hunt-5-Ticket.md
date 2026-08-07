@@ -137,8 +137,7 @@ For each ticket created in step 1:
 
 **Run them in that order.** A trust label is the *only* signal that specify has
 run, so `compute_ws` advances `.WS0` to `.WS1` on the strength of the trust
-label being there (`scripts/ws.py`; `tests-local/spec-wait-states.md`, "Is it
-specified has one signal"). Run `ws set` before the labels and it correctly
+label being there (`scripts/ws.py`, `compute_ws` and its docstring). Run `ws set` before the labels and it correctly
 computes `.WS0` again, leaving the ticket reading as raw.
 
 ```console

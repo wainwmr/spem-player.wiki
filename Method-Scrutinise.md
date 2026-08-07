@@ -375,7 +375,8 @@ For every cluster member, check it is correctly documented in:
 - `tests-local/ARCH.md` in the relevant cluster section.
 - The cluster's spec or plan page (`tests-local/spec-*.md`,
   `tests-local/plan-*.md`) if one exists — for a script this is often the
-  richest surface (the ws.py pass checked `spec-wait-states.md`).
+  richest surface. (A spec that has retired into its script's docstring
+  counts through that docstring: ws.py is the worked example.)
 - Wiki page if one exists (`wiki/Method-*.md`, `wiki/Architecture-*.md`).
 
 Documentation can itself be the bug. ARCH.md is in the dialogue, not above

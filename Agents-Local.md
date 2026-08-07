@@ -19,45 +19,30 @@ Local fork: `wainwright1000/spem-player`.
 
 ## Workbench
 
-Local work (Spem and Local items) is tracked on the
-**Workbench** GitHub Project:
-`https://github.com/users/wainwright1000/projects/3`.
+Local work (Spem and Local items) is tracked on the **Workbench** GitHub
+Project: `https://github.com/users/wainwright1000/projects/3`. Use
+`python scripts/workbench.py` to query and manage items (run `--help` for the
+verbs).
 
-Use `python scripts/workbench.py` to query and manage items.
+Each item carries a **Type** (`Spem` for repo/code artifacts; `Local` for
+tooling, process, ideas) and exactly one **readiness label**: `buildable` (has
+a plan, dispatchable), `blocked` (waiting on a dependency: a native `blockedBy`
+issue, set or cleared with `op.py block`/`unblock`, or a non-issue block
+recorded in a body note), or `undecided` (needs a decision first). A `doc`/`pr`
+subtype filed with no readiness flag defaults to `blocked`: both wait on their
+dependency by nature (#1046).
 
-Each item carries a **Type** (`Spem` for repo/code artifacts — parked PRs,
-post-merge docs, code investigations; `Local` for tooling, process, ideas) and
-exactly one **readiness label**: `buildable` (has a plan, dispatchable),
-`blocked` (waiting on a dependency: a native `blockedBy` issue (set or clear it with `op.py block`/`unblock`, #1217), or a non-issue
-block such as a throttle or an external real-world dependency, recorded in a body
-note), or `undecided` (needs a decision first). A `doc`/`pr` subtype filed with no
-readiness flag defaults to `blocked`: both wait on their dependency (ticket
-merge / queue drain) by nature (#1046).
-
-To **deprioritise** an item, give it the `not-yet` flag (Andrew, 2026-07-14). It is a
-**flag, not a readiness value**, so it sits beside `listed` rather than inside the
-three-way enum, and the readiness underneath survives: an item stays `buildable` (or
-`undecided`) while it is set, so lifting the flag restores it with nothing to re-derive.
-Do not reach for `blocked` or `undecided` instead. `blocked` means a **dependency**, so
-an agent reading it goes hunting for a blocker that does not exist; `undecided` means
-**awaiting Andrew's decision**, which is backwards, because he has *made* one and it is
-"not now". Unlike `listed`, which only orders SAURON's picks, `not-yet` **gates** them,
-and it gates both computed sets: out of Dispatchable (so nothing is built) and out of
-`undecided` (so nothing is raised with him). Because it hides an item from both, the
-`list` render carries a single **count row** for it, which is what stops the pile
-becoming a graveyard.
+To **deprioritise** an item, give it the `not-yet` flag (Andrew, 2026-07-14).
+It is a flag, not a readiness value: the readiness underneath survives, so
+lifting it restores the item with nothing to re-derive. Do not reach for
+`blocked` or `undecided` instead: `blocked` sends an agent hunting a dependency
+that does not exist, and `undecided` is backwards, he has decided, and it is
+"not now". `not-yet` gates both computed sets, out of Dispatchable and out of
+`undecided`, and the `list` render carries a count row for it so the pile
+cannot become a graveyard.
 
 The computed **Dispatchable** set (`op.py perseus dispatchable`) is open +
-`buildable` + not `blocked`/`undecided`/`not-yet` + no live job. Full model:
-`tests-local/spec-workbench-readiness.md`.
-
-```text
-workbench list [--type Spem|Local] [--state OPEN|CLOSED] [--all]
-workbench add <title> --type Spem|Local [--subtype investigate|doc|pr] [--buildable | --undecided | --blocked | --blocked-by REF] [--body BODY] [--ticket TICKET]
-workbench close <issue-number>
-workbench reopen <issue-number>
-workbench show <issue-number>
-```
+`buildable` + not `blocked`/`undecided`/`not-yet` + no live job.
 
 ## Local Directory Layout
 
@@ -841,7 +826,7 @@ Mechanical temp-dir tidy for one worktree. Deletes bulky artifacts (`.dmp`/`.pml
 
 ### `scripts/ws.py`
 
-Wait-state spine tool (`spec-wait-states.md` is the label model): `compute`
+Wait-state spine tool (its docstring is the label model): `compute`
 prints a ticket's computed `.WSx` from ground truth (column / branch / open
 PR / close-reason), `set <number>` repaints the ticket's spine label
 idempotently, and `audit` scans the board for label anomalies
@@ -1673,13 +1658,16 @@ The agent performs status transitions at the following points:
 
 Three orthogonal label families: the spine (exactly one computed `.WSx`),
 trust (the decided Vera and UI enums, set at `specify`), and flags. The
-full model, allowed-state table, and audit live in
-`tests-local/spec-wait-states.md` and `scripts/ws.py`. The load-bearing
-rule: the spine and the computed flags are observe-only (methods read
-ground truth and correct them in passing, never branch on them); trust is
-load-bearing (`publish` gates on `vera...`, pauses for sign-off on
-`UI...`, and never re-decides). `ws set` and `ws audit --fix-computed`
-paint only the spine, never trust.
+full model lives in `scripts/ws.py`: its docstring carries the families
+and their meanings, and `audit()` encodes the allowed-state table. The
+load-bearing rule: the spine is observe-only, and so are `parked` and
+`rework!` (method-set and audit-checked; `ws.py` computes neither):
+methods read ground truth and correct labels in passing, never branch on
+them. Trust is load-bearing (`publish` gates on `vera...`, pauses for
+sign-off on `UI...`, and never re-decides). `ready` is decided too: no
+ground truth says "work finished", so the flag marks a finished `.WS2`
+ticket that a gate-runner may act on. `ws set` and
+`ws audit --fix-computed` paint only the spine, never trust.
 
 `needs-triage` is set automatically by the `.github` issue forms on an
 externally-filed ticket (the speculative external-feedback path, no such users
@@ -2199,26 +2187,6 @@ Useful update shapes:
 This is the single most-violated rule in inter-agent coordination.
 The wait IS the work — and once it returns, finish the step list.
 
-### Shell timeout for claim calls
-
-When you spawn a shell to run `python ~/.local/bin/lock.py claim`, set the
-shell's timeout to **at least 300s** — a small margin over `lock.py`'s own
-290s internal timeout, so `lock.py` can print its clean timeout message and
-narration before the shell gives up. 300s sits comfortably under every agent's
-foreground cap (tightest is Claude's 600s; Kimi/Zimi run 24h since the 1.47
-migration).
-
-Claude-family agents now set `BASH_DEFAULT_TIMEOUT_MS=300000` in
-`settings.json` (global, so CLAUDE/VERA/SAURON inherit it; repeated in TELE's
-local block because env blocks replace, not merge), so the >=300s floor is
-automatic. Setting the TTL per call stays the fallback where that default is
-absent (Kimi/Zimi, which run 24h anyway). See `tests-local/ARCH.md`
-§ Per-worktree Claude config.
-
-These are fallbacks for the rare case the lock is held for nearly the
-full 290s. In normal operation, holds last seconds to a few minutes;
-the workflow is designed around short holds, and the user is monitoring.
-
 ### Queue pressure
 
 `lock.py` prints the tier, the waiting peer and what to do when one is queued
@@ -2602,11 +2570,6 @@ The methods standardise common activities. Match the activity, not the wording:
 - About to stand up or refresh a Kimi-family panel agent (Jackie/Yasmin) → `clone-kimi`
 
 If the next action touches tracked source or mutates shared state and you cannot name the method, stop and ask.
-
-## Markdown Linting
-
-Every `.md` file must pass `markdownlint-cli2` before commit. Run `delint`
-(`~/.local/bin/method-delint.md`).
 
 ## Tooling and CLI Reference
 
