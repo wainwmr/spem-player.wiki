@@ -581,6 +581,11 @@ committed there.
   wiki is current.
 
 - **Flags**: `--dry-run` to preview changes without applying.
+- **Run it bare.** Do not pipe it through `tail` / `grep` / `head` and do not
+  background it: the pipe makes the shell (and the harness's exit code) see
+  the filter's exit, `0`, not the script's, so a non-zero lock-abort reads as
+  success (#457, #454). The same applies to `sync_tools.py`. `--verbose`
+  restores the diagnostic footer.
 - **Behaviour**: Skips unchanged files. Recovers sync-managed files left
   uncommitted by an aborted (lint-failed) run instead of reporting the tree
   up to date over them (the #520 stranding hazard). Handles non-fast-forward
@@ -1181,14 +1186,18 @@ three consecutive checks (the free-version 12h expiry). The expiry case is
 cycled kill-first via the `spem-hwinfo-kill` highest-privileges task (created
 once, elevated), because HWiNFO is single-instance and a bare start against a
 live process is a no-op (96 recorded "restarts" never cycled one 16.5h PID,
-2026-08-01); a missing kill task degrades restarts to that no-op. Gated on the sentinel
+2026-08-01); a missing kill task degrades restarts to that no-op. Restart
+cycles that never restore the share stop at `MAX_FAILED_RESTART_CYCLES`
+(action `gave-up`): in that state the Shared Memory Support tickbox has
+un-ticked itself, which no relaunch can fix, and unbounded retries flashed a
+window once a minute for hours (2026-08-05, 179 restarts). Gated on the sentinel
 `~/.hwinfo-watch-on` (fail-safe off): the file persists, so on and off both
 survive reboots; delete it and a manual stop sticks. State and heartbeat in
 `~/.local/share/agents/hwinfo-watch.json`. Runs under the `spem-hwinfo-watch`
 scheduled task every minute.
 
 - **When to run**: the task fires it; by hand with `--status` or `--no-act`.
-- **Tests**: `~/.local/bin/test_hwinfo_watch.py` (7 cases).
+- **Tests**: `~/.local/bin/test_hwinfo_watch.py` (13 cases).
 
 #### `~/.local/bin/kimi_watch.py`
 
@@ -1384,7 +1393,9 @@ where a commit goes. (What `spem-tools` is, what it backs up and how
 
 - **spem-tools** (`~/Spem/spem-tools`, branch `core`): everything in
   `.git/info/exclude` plus the external Windows-profile files listed
-  above. Commit via `sync_tools.py --auto-commit`, not directly.
+  above. Commit via `sync_tools.py --auto-commit`, not directly, and run it
+  bare: piping it through `tail` / `grep` masks a failed sync as success
+  (#457, #454).
 
 - **wiki** (`~/Spem/wiki`, separate repo): wiki pages. Edit the source in
   `tests-local/` or `~/.local/bin/` and run `update_wiki.py`, except for
@@ -2603,17 +2614,16 @@ Shell pitfalls and Windows encoding guidance: see the user skill.
 
 ### Shell
 
-**Default: Bash.** Use Bash for all shell commands. PowerShell is available
-for Windows-specific operations only when Bash cannot do the job.
+Bash is the default; the shell doctrine (rules, the PowerShell fallback,
+Windows encoding) lives in the user skill. What follows is the
+Windows/Git-Bash specifics and verification discipline with no other home.
 
-- Use forward slashes in paths: `c:/Users/Andrew/...` not `c:\Users\Andrew\...`.
-- Paths with spaces must be quoted: `"packages/pwa/src/scores/Hugh Keyte/modern"`.
-- Forward slashes matter most in **JSON-embedded command strings**
-  (settings.json hooks, `statusLine.command`, MCP `command` arrays): the
-  dispatching shell (bash or pwsh) is unpredictable, so backslashes get
-  reinterpreted and the command silently fails.
-
-- `~` is not expanded in Git Bash arguments; use absolute paths or `$USERPROFILE`.
+- **Windows path forms.** Use forward slashes (`c:/Users/Andrew/...`). They
+  matter most in **JSON-embedded command strings** (settings.json hooks,
+  `statusLine.command`, MCP `command` arrays): the dispatching shell (bash
+  or pwsh) is unpredictable, so backslashes get reinterpreted and the
+  command silently fails. `~` is not expanded in Git Bash arguments; use
+  absolute paths or `$USERPROFILE`.
 - **Git Bash `ps` does not enumerate native Windows processes.** `ps -p <pid>` returns
   a bare header for a live `python.exe`, which reads exactly like a dead process.
   Settle Windows process liveness with `tasklist //FI "PID eq <n>"` instead. On
@@ -2621,21 +2631,11 @@ for Windows-specific operations only when Bash cannot do the job.
   a needless mid-sweep restart; `kimi_wake_launcher.py status` had said `running` all
   along, so a second instrument disagreeing is the signal to check which one is blind
   (Item #1391).
-- Do not pipe `update_wiki.py` or `sync_tools.py` through `tail` / `grep` /
-  `head`, and do not background them: the pipe makes the shell (and the
-  harness's exit code) see the filter's exit — `0` — not the script's, so a
-  non-zero lock-abort reads as success and a failed sync looks done (#457,
-  #454). Their output is terse by default; run them bare. If you must trim,
-  use `set -o pipefail` or check `${PIPESTATUS[0]}`. (`update_wiki.py --verbose`
-  restores the diagnostic footer.)
-
-- **Kill runaway background tasks; check disk on a mystery stall.** A
-  backgrounded bash task keeps running with no output cap, so a misfiring one
-  can write gigabytes and fill the (chronically ~95%-full) disk; an `ENOSPC`
-  then write-stalls a live agent holding the lock. `TaskStop` a superseded or
-  misbehaving background task rather than routing around it, and check `df -h`
-  early when an agent stalls with no progress. Never feed `python -` a heredoc
-  through `xargs` (the heredoc feeds xargs's stdin, not python's, looping a REPL).
+- **Kill runaway background tasks; check disk on a mystery stall.**
+  `TaskStop` a superseded or misbehaving background task rather than
+  routing around it, and check `df -h` early when an agent stalls with no
+  progress: the disk is chronically ~95% full, and an `ENOSPC`
+  write-stalls a live agent holding the lock.
 
 - **Verification reads must be complete.** For any check of the form "is X present / how many / list all / does the code do Z", never bound the read with `head`, `tail`, or a small cap and then treat the truncated slice as the whole. Use the Grep tool in `count` mode or with `head_limit: 0`, or a full Read of the region. Truncation is for browsing, not for verifying: a `head -N` peek that misses a later match yields a false "that is all there is" verdict (it cost a false divergence call on 2026-06-16). This is the read-side of `tests-local/ARCH.md` § A completion claim carries its evidence.
 
@@ -2650,8 +2650,6 @@ for Windows-specific operations only when Bash cannot do the job.
   ```
 
   The check is the red, not the ceremony: if you expected a failure and did not get one, suspect your control before you believe your code.
-
-- To read a file at a ref that is NOT checked out, use `python ~/.local/bin/gitshow.py <ref> <path>`: it joins `ref:path` internally and never goes through the shell, so Git Bash's MSYS conversion cannot mangle the colon. When the ref IS checked out (worktrees usually rest at `origin/main`), just Read the working-tree file instead.
 
 ### GitHub API Rate Limits
 
@@ -2685,6 +2683,11 @@ Scripts in `~/.local/bin/` are shared across projects.
 
 - `~/.local/bin/session_audit.py` — audit Kimi session `wire.jsonl` files for
   Shell tool failures. Use to audit past sessions for recurring command errors.
+
+- `~/.local/bin/gitshow.py <ref> <path>` — read a file at a ref that is not
+  checked out. It joins `ref:path` internally, off the shell, so Git Bash's
+  MSYS conversion cannot mangle the colon; rationale in its docstring. When
+  the ref IS checked out, just Read the working-tree file.
 
 - `~/.local/bin/analyse_headings.py` — scan markdown files and report heading
   structure while skipping fenced code blocks. Use to verify document structure
