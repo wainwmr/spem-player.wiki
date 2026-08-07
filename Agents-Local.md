@@ -1727,10 +1727,9 @@ The jobs table is the dispatch channel for any agent, not only the coordinator. 
   first. Prefer agents to have at least 100k left for all but the shortest jobs.
   Boundedness and sizing live in `method-coordinate.md` § Sizing a Kimi job: a
   task with no known endpoint goes to a Claude window or is capped first, and
-  its shape list records the window each verdict was measured on. **Cost:** K3
-  is currently cheaper than Opus, which is half the price of Fable. For
-  subagents, the cheapest Claude option is Haiku and the cheapest Kimi option is
-  K2.7 Coding.
+  its shape list records the window each verdict was measured on. **Cost:** tier and price come from
+  `~/.local/share/agents/model-tiers.json` via `op.py spawn-recipe`; pick the
+  cheapest that does the job.
 
 - **A shared input the executor must read goes in the EXECUTOR's `temp/`, not
   yours.** `temp/` is per-worktree (§ Scratch goes in temp/), so your own
@@ -1744,13 +1743,12 @@ The jobs table is the dispatch channel for any agent, not only the coordinator. 
   dispatcher's own `temp/open-tickets-audit.json` left one executor unable to read
   it and another silently reading the live ticket instead (2026-07-09).
 
-- **Record when the dispatch is final.** `op.py job record --to <target> --from <AGENT> --title "<t>" --prompt "<body>"` creates the job `fresh`. Record when the dispatch is final, not while drafting. *Fallback:* until the target agent has booted with the convention, paste the prompt in chat too.
+- **Record when the dispatch is final.** `op.py job record --to <target> --from <AGENT> --title "<t>" --prompt "<body>"` creates the job `fresh`. Record when the dispatch is final, not while drafting.
 - **Cancel only before the taker starts.** `op.py job cancel <id> --reason "<why>"` withdraws a `fresh` job. Once it is `running`, coordinate the stand-down with the executor instead, or pass `--force` to cancel it anyway when the executor is dead/compacted and cannot close it (orphaned-job recovery).
 
 - **Establish death before `--force`; the liveness signals are asymmetric.** A *fresh* wake-Monitor heartbeat (`~/.local/share/agents/wake/<AGENT>.monitor.heartbeat`, under ~30s old) proves a Claude-family executor is alive: do not force. A *stale* heartbeat proves nothing, because a resumed agent's Monitor stays dead until the agent next takes a turn and re-arms it. Kimi-family workers have no heartbeat file at all (they wake through the `acp` adapter), so read their wire log advancing instead. Two signals that are **not** death, and both produced a wrongly-forced cancel on 2026-07-08: a session log silent for minutes (a resumed session writes nothing until its next turn) and a `context.py` reading of 0 (a session with no recorded usage yet reads zero, exactly as a rate-limited one does). When the signals are inconclusive, **poke, do not infer**: ring the executor's doorbell (`wake.py bump <AGENT>`) and give it a window to check its inbox. Forcing a live executor's job leaves it holding claims in other stores (the bug-hunt list marker among them) that the cancel does not clear.
 - **Collect what is back.** `op.py job handbacks <AGENT>` lists jobs you dispatched that are now `returned`; a hand-back rings your wake doorbell (#1086 D1), so you are woken to collect it rather than poll.
 - **Process each hand-back.** Read it (`op.py job show <id>` or the agent's session), verify the work yourself, then `op.py job processed <id>`. A job is not done until it is processed. To consume a job's fields in a script, use `op.py job show <id> --json`; do not json-parse the default output (it is a Python dict repr, not JSON). A handback carrying a result file names it in the `artefact` field (`job show` prints it; `job handbacks` marks the row `[artefact]`): verify the file and home it when processing, because the path points into the executor's own scratch and dies with that worktree's next tidy.
-- **`won`/`lost` output.** The mutating job verbs (`running`/`returned`/`reject`/`cancel`/`processed`) print `won` (the lock-free status update took effect: success) or `lost` (the row had already changed, so nothing applied: re-read before retrying). Both exit 0.
 - **Control an executor's worker.** `op.py job refresh <agent>` queues a soft `/compact` for the executor's live worker and rings its doorbell (#1102 A-soft). `op.py job stop <agent>` raises the mid-turn stop flag; the adapter sends an ACP `session/cancel` from inside the running turn and the session stays warm (#1237).
 - **Recycle when quiet.** `op.py job reset` wipes the table and restarts ids at 1 once every job is terminal. Per-job cost stats persist in `job_stats`.
 
@@ -1854,7 +1852,12 @@ When you are handed a **job** (a jobs-table id; `op.py job`), you are the execut
 - **End with your worktree at rest, or you block the next agent.** Handing the job back is not enough. Leave your worktree **committed and clean** (`git status --short` empty) and, unless you are immediately continuing on that branch yourself, **detached at `origin/main`**. A held branch or a dirty tree blocks whoever takes the branch next: git refuses a second checkout of a named branch, and boot's refresh refuses to repoint a dirty tree, so the residue survives even a restart. **A mutation harness must restore every file it touches.** The #756 cycle-2 gate was blocked because a harness `write_text` left `ly-grammar.ohm` wholly CRLF-rewritten (zero content diff, pure EOL residue), and VERA had to prove it EOL-only and discard it before she could gate the branch (TELE/VERA, 2026-07-15).
 - **No user is at the keyboard.** When the method you run would pause for the user (a Pass-A/Pass-B round, a Bob/Clive/Fred consult, an ask, a design call), or you finish, or you are blocked or unsure, do **not** stop and wait. Hand back via `op.py job returned <id>` with your status or question, then wait for a new job carrying the answer; a silent stop strands the work where the dispatcher cannot see it. Kimi-family workers also boot in **afk mode** (the runtime auto-dismisses `AskUserQuestion` and tells the model no user is present), so this handback is their route to a genuine fork rather than a stall.
 
-Lock-free; no workspace lock (`ARCH.md` § Jobs table (View B), D5). The jobs table is the dispatch channel: A records a `fresh` job addressed to you and `op.py job record` rings your **wake doorbell** (#1086 D1). `method-boot` step 16 arms this Monitor for you (a Claude-family consumer, gated on `wake-via-monitor`): an always-on Monitor on `~/.local/share/agents/wake/<you>` by its content (not mtime; the Argus pattern, #562 / #602), and on the wake you run `op.py job check <you>` (a fresh job for you) **and** `op.py job handbacks <you>` (a job you dispatched, now handed back -- `op.py job returned` rings the dispatcher's doorbell too). A Kimi consumer is armed externally by the #1099 `kimi acp` launcher instead; if the Monitor is not armed, fall back to `op.py job check <you>`. The full lifecycle, the A/B owner split, and the stats fields live on Item [#1086](https://github.com/wainwright1000/spem-tools/issues/1086) and `ARCH.md` § Jobs table (View B); this entry is just the executor's drill.
+Lock-free; no workspace lock. A recorded job rings your wake doorbell, and a
+hand-back rings the dispatcher's; `method-boot` step 16 arms the Monitor for a
+Claude-family consumer, and if it is not armed, `op.py job check <you>` is the
+fallback. The full lifecycle, the A/B owner split, and the stats fields:
+Item [#1086](https://github.com/wainwright1000/spem-tools/issues/1086) and
+`ARCH.md` § Jobs table (View B); this entry is just the executor's drill.
 
 **Re-arm on a `stopped` notification (#1169).** On a wake-Monitor `stopped` task-notification, re-arm your wake Monitor and drain the inbox at once (`op.py job check <you>` + `op.py job handbacks <you>`); do not wait for a user prompt. The harness fires `stopped` when the Monitor dies at a process teardown or resume, so this is the primary resume-rearm signal; the `SessionStart(resume)` and `UserPromptSubmit` liveness hooks (`wake_rearm_hook.py`) are backstops for when that notification is missed. Scope: the `monitor` mechanism (Claude family) only.
 
