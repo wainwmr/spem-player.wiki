@@ -2385,58 +2385,16 @@ alternative for a local directory needing sub-second latency.
 
 ### Background-task registry
 
-Going forward, every agent-launched background process (a `Monitor`, a `bash
-run_in_background` loop, a poller, an ACP worker) registers in one file,
-`~/.local/share/agents/bgtasks.json`, via `bgtask.py` — never hand-edit it. A
-single global reaper, run at boot and by hand, then finds and kills the orphans,
-runaways, and leaks that no per-task pid-file singleton can see across lineages
-(the 2026-06-30 three-day orphan poller was exactly such a cross-lineage stray).
-It consolidates the formerly scattered pid conventions behind one inventory and
-reuses `wake_marker` liveness. Adoption is incremental: `run`/`register`
-write rows today, but the launchers (boot wake-monitor, ACP worker, poller)
-are not yet wired to register — the pending #463 follow-ups.
-
-Verbs:
-
-- `bgtask run --purpose P --owner-agent A [--expires S] -- <cmd>` — spawn a shell
-  task detached, output-capped, and registered in one step. Use where you launch
-  via a shell (ad-hoc loops, pollers); registration is the launch path, so it
-  cannot be forgotten.
-
-- `bgtask register --pid N --purpose P --owner-agent A [--owner-session S]
-  [--pidfile F]` — record a task spawned by something you do not
-  control as a shell (the VS Code extension, the ACP
-  launcher). Register where you can `run`; register-by-pid where you cannot.
-
-- `bgtask reap [--dry-run] [--explain]` — kill + deregister strays; run at boot
-  (globally) and by hand. `--dry-run` lists what it would kill; `--explain`
-  (read-only) reports the predicate that spared each signature-matching stray
-  (#1418); every kill is logged.
-
-- `bgtask ls` / `bgtask done <id>` — the inventory; deregister on clean exit.
-
-Two rules an agent must NOT "simplify" away:
-
-- **Harness `Monitor`s are NOT registered — they are out of scope.** A harness
-  Monitor has no stable handle: its `<AGENT>.monitor.pid` is ephemeral and even
-  recycles (measured dead, then alive minutes later), and the harness owns the
-  Monitor's lifecycle via a task id `bgtask` cannot invoke. Register only
-  stable-handle tasks (ACP workers, pollers, `run` loops). The Monitor singleton
-  is the harness's job — a content generation token (#463 follow-on), not
-  `register`.
-
-- **The reaper never pattern-kills a registered pid.** The backstop culls only
-  UNREGISTERED strays matching a specific command-line signature, or it would kill
-  live tasks whose own `sleep` loops resemble one. A signature marked
-  `orphan_only` (the MCP tool servers) ANDs a fourth condition, a dead parent
-  process: age alone would cull the long-lived server of an agent still working.
-  Unknown parent means spare it.
-
-Argus, any OS-scheduled task, and harness Monitors stay OUT of the registry —
-each has its own lifecycle owner. `bgtask ls` folds the per-agent monitor
-gen-files in read-only, so the inventory stays unified without bgtask managing
-what it cannot reap. See `ARCH.md` § Background-task registry + reaper; the build
-is Item #463.
+Every agent-launched background process (a bash `run_in_background` loop, a
+poller, an ACP worker) registers in `~/.local/share/agents/bgtasks.json` via
+`bgtask.py`, never by hand-editing the file: `bgtask run` where you launch
+through a shell, `bgtask register --pid` where something you do not control
+spawned it, `bgtask done` on clean exit, `bgtask reap` at boot and by hand
+(run `--help` for flags). Harness `Monitor`s are NOT registered: they have no
+stable handle, and their singleton is the generation token, not a registry
+row. Argus and OS-scheduled tasks stay out too, each with its own lifecycle
+owner. The reaper's guarantees and the full architecture:
+`tests-local/ARCH.md` § Background-task registry + reaper.
 
 ### Concurrent-action rules
 
