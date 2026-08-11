@@ -143,6 +143,7 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/agents_register.py`: agents_register.py -- the registration ceremony (spec piece B).
 - `~/.local/bin/ai_tells.py`: Scan prose files for mechanical AI-writing tells. Report-only.
 - `~/.local/bin/analyse_headings.py`: Scan markdown files and report heading structure, skipping fenced code blocks.
+  - When to run: to verify a document's structure before editing it.
 - `~/.local/bin/andrea_nudge.py`: One-line Andrea nudge for inbound turns (UserPromptSubmit hook).
 - `~/.local/bin/archaeo_dates.py`: Archaeology dating tool (T3): landing dates from git history.
 - `~/.local/bin/archaeo_denom.py`: Archaeology denominator (T4): the windowed session universe for a rate.
@@ -300,7 +301,6 @@ sized from this list.
 - `~/.local/bin/agents_ensure.py`
 - `~/.local/bin/agents_register.py`
 - `~/.local/bin/ai_tells.py`
-- `~/.local/bin/analyse_headings.py`
 - `~/.local/bin/andrea_nudge.py`
 - `~/.local/bin/archaeo_dates.py`
 - `~/.local/bin/archaeo_denom.py`

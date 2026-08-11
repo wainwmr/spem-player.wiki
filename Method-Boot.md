@@ -540,8 +540,17 @@ counter increases; on that wake, run `op.py job check <AGENT>` (a fresh job disp
 surfaced job. Run the watch command below with the **`Monitor` tool** (it turns each stdout line into a wake notification), **not** a **`Bash`** call with `run_in_background`. A backgrounded `while true` loop notifies only on *completion*, so it would fill its output file but never wake you. The watch command:
 
 ```console
-GF=~/.local/share/agents/wake/<AGENT>.monitor.gen; GEN=$(python ~/.local/bin/wake_marker.py bump-gen "$GF"); prev=$(cat ~/.local/share/agents/wake/<AGENT> 2>/dev/null || echo 0); while true; do g=$(cat "$GF" 2>/dev/null || echo "$GEN"); [ "$g" = "$GEN" ] || exit 0; printf '%(%s)T' -1 > ~/.local/share/agents/wake/<AGENT>.monitor.heartbeat 2>/dev/null; cur=$(cat ~/.local/share/agents/wake/<AGENT> 2>/dev/null || echo 0); [ "$cur" != "$prev" ] && { echo "wake <AGENT>: doorbell $prev -> $cur; run op.py job check <AGENT> + op.py job handbacks <AGENT>"; prev=$cur; }; sleep 2; done
+GF=~/.local/share/agents/wake/<AGENT>.monitor.gen; GEN=$(python ~/.local/bin/wake_marker.py bump-gen "$GF"); prev=$(cat ~/.local/share/agents/wake/<AGENT> 2>/dev/null); while true; do g=$(cat "$GF" 2>/dev/null || echo "$GEN"); [ "$g" = "$GEN" ] || exit 0; printf '%(%s)T' -1 > ~/.local/share/agents/wake/<AGENT>.monitor.heartbeat 2>/dev/null; cur=$(cat ~/.local/share/agents/wake/<AGENT> 2>/dev/null); if [ -n "$cur" ]; then if [ -z "$prev" ]; then prev=$cur; elif [ "$cur" != "$prev" ]; then echo "wake <AGENT>: doorbell $prev -> $cur; run op.py job check <AGENT> + op.py job handbacks <AGENT>"; prev=$cur; fi; fi; sleep 2; done
 ```
+
+**An unreadable counter is not a zero.** The read is bare
+(`cat ... 2>/dev/null`) with no `|| echo 0` fallback, and a tick whose read
+comes back empty is skipped rather than compared: a transient read failure
+that yields a value fires a false wake AND corrupts the baseline, so the
+next good read fires a second one. TELE's sweep Monitor did exactly that on
+2026-08-11 (`66 -> 0 -> 66`, the counter file untouched since 17 July). It is
+the instrument rule in shell form: cannot-measure is never zero
+(`AGENTS-LOCAL.md` § Tooling and CLI Reference).
 
 The command is **singleton-safe** via a content **generation token** (#1137): on
 arm it bumps `~/.local/share/agents/wake/<AGENT>.monitor.gen`, and each loop

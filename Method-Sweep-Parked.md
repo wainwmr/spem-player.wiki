@@ -264,7 +264,11 @@ on ~/.local/share/agents/sweep-trigger.monitor.gen: arming bumps it via
 `wake_marker.py bump-gen`, and the loop exits once a newer gen has armed, so a
 re-arm makes the older sweep Monitor self-terminate (pid-free, no kill-by-pid
 stacking). Read the counter (e.g. `cat`), keep the baseline
-current, and on an increase: FIRST, on every wake regardless of the switch,
+current, and skip any tick whose read comes back empty rather than treating
+it as a value: a failed read scored as `0` fires a false wake and corrupts
+the baseline, and here a false wake runs a force-pushing rebase pass
+(`method-boot.md` step 16 carries the same guard and the 2026-08-11 case).
+On a genuine increase: FIRST, on every wake regardless of the switch,
 claim the workspace lock and run
 `python scripts/rebase_review_prs.py --execute` (it force-pushes origin
 branches, the mutation class the lock guards; release the lock when the pass
