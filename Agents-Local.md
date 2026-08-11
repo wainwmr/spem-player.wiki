@@ -466,8 +466,8 @@ PR process. The following sections are local agent-specific additions.
 
 The agent performs status transitions at the following points:
 
-- `work` moves an item from Todo (`.WS1`, formerly the `specified` label) to
-  In Progress, painting the `.WS2` spine at branch creation.
+- `work` moves an item from Todo (`.WS1`) to In Progress, painting the
+  `.WS2` spine at branch creation.
 
 - Publishing a PR moves an item from In Progress to Review.
 - Mark's merge of the PR to `main` moves an item to Done.
@@ -503,28 +503,22 @@ ticket's board state).
 ### The `stop!` hold signal
 
 A `stop!` label on a PR (and, belt-and-braces, on its ticket) is the
-Andrew↔Mark signal that the item is held and should be ignored, even
+Andrew-Mark signal that the item is held and should be ignored, even
 though it may look ready. The hold usually accompanies the ticket being
-moved out of Review.
-
-Agents must:
+moved out of Review. First arose on PR #557 / Ticket #551 (2026-06-11).
 
 - **Recognise it.** Never treat a `stop!`-held PR or ticket as ready,
-  never mis-set its state, and never "tidy" it (for example, by moving
-  it to Review or closing it).
-
-- **`stop!` is a human hold; machine rebase-conflicts use `conflict`.** The
-  park-sweep no longer sets `stop!` for a rebase conflict — it sets the
-  `conflict` label (machine-set, auto-managed; see ARCH § Background
-  components). `stop!` means "held, needs a human", so setting it is legitimate
-  only when an agent genuinely needs to hold an item it cannot safely proceed
-  on, provided the reason is recorded. Be more cautious removing it: never
-  clear a `stop!` you did not set without confirming the hold is
-  actually resolved, since lifting someone else's hold can let an item
-  through that should not. Do not add or remove it speculatively or to
-  "tidy".
-
-First arose on PR #557 / Ticket #551 (2026-06-11).
+  never mis-set its state, and never "tidy" it (moving it to Review,
+  closing it).
+- **Setting it:** `stop!` means "held, needs a human"; a machine
+  rebase-conflict gets the auto-managed `conflict` label instead, set by
+  the park-sweep, which no longer uses `stop!` for that case (ARCH
+  § Background components). Set `stop!` only when you genuinely need to
+  hold an item you cannot safely proceed on, and record the reason.
+- **Clearing it:** never clear a `stop!` you did not set without
+  confirming the hold is actually resolved; lifting someone else's hold
+  can let an item through that should not. Do not add or remove it
+  speculatively or to "tidy".
 
 ### Local work and the shortlist
 
@@ -598,7 +592,17 @@ display with `~/.local/bin/panel_drive.py` (`list` / `read` / `select-session`),
 or use `panel_drive.deliver_and_show(...)`, which delivers then selects the
 newest session and returns both what was sent and what is now shown.
 
-**Check whether YOU live in the window before reloading it.** `workbench.action.reloadWindow` is in the butler's allowlist, so an agent can reload a window to make a bundle patch live. A window hosts every panel whose `<ns>.workDirOverride` sits in that folder's `.vscode/settings.json`, and the Claude-family panels (CLAUDE, VERA) are commonly in the same window as the Kimi panels: `spem-copilot/.vscode/settings.json` carries `claudeCode`, `veraCode`, `jackie` and `yasmin` overrides together. So reloading "the panels' window" can tear down the agent issuing the reload, mid-turn. Read that settings file first, and say in the plan whose sessions the reload will kill, your own included. (VERA reloaded her own window three times during the Item #1424 rollout, each time resuming from a forced teardown, which read from outside as a loop.)
+**Check whether YOU live in the window before reloading it.**
+`workbench.action.reloadWindow` is in the butler's allowlist, so an agent
+can reload a window to make a bundle patch live. A window hosts every
+panel whose `<ns>.workDirOverride` sits in that folder's
+`.vscode/settings.json`, and `spem-copilot/.vscode/settings.json` carries
+the `claudeCode`, `veraCode`, `jackie` and `yasmin` overrides together, so
+reloading "the panels' window" can tear down the agent issuing the reload,
+mid-turn. Read that settings file first and say in the plan whose sessions
+the reload will kill, your own included (VERA reloaded her own window
+three times during the Item #1424 rollout, each time resuming from a
+forced teardown, which read from outside as a loop).
 
 **A butler result is not delivery confirmation.** `{"ok":true}` means
 `executeCommand` resolved, which says nothing about whether the target received
@@ -705,15 +709,16 @@ merged PR). Do not close an item as "completed" when the work is only
 designed-not-merged or half-done; record the true state instead. The evidence
 is the deliverable: see `ARCH.md` § A completion claim carries its evidence.
 
-**Take the evidence at the symptom's own call site.** An item names a symptom;
-the fix usually lands a layer below it. Evidence gathered at that lower layer
-("the new field exists and the tests pass") does not establish that the symptom
-is gone, and a closure resting on it is a false completion. Measure, grep, or run
-the thing the item actually complained about. Worked case: Item #1097 asked why
-`context.py` was slow and was closed on the strength of a rewritten driver plus a
-green suite, while `context.py` itself still full-parsed a 29 MB log twice per
-invocation, 1459 times slower than the driver it was supposedly using (VERA,
-2026-07-08). Nobody had timed `context.py`.
+**Take the evidence at the symptom's own call site.** An item names a
+symptom; the fix usually lands a layer below it. Evidence gathered at that
+lower layer ("the new field exists and the tests pass") does not establish
+that the symptom is gone, and a closure resting on it is a false
+completion. Measure, grep, or run the thing the item actually complained
+about. Worked case: Item #1097 (why is `context.py` slow?) was closed on a
+rewritten driver plus a green suite while `context.py` itself still
+full-parsed a 29 MB log twice per invocation, 1459 times slower than the
+driver it supposedly used; nobody had timed `context.py` (VERA,
+2026-07-08).
 
 ### Design calls are the user's: surface, don't bank or delegate
 
@@ -786,20 +791,20 @@ signature string while discussing or testing it, rather than hitting the
 real failure — say so in your reply and continue; flag a steer that looks
 wrong rather than obeying it blindly or silently ignoring it.
 
-### Report discipline: Andrea and Pru (Judy retired)
+### Report discipline: Andrea and Pru
 
 Output quality runs at composition time, not post-hoc: every agent reads
 Andrea (`~/.kimi/skills/andrea/SKILL.md`, boot step 2) and runs her six
-questions before composing ANY artefact a human will read. Judy, the model-based
-turn-end judge (Item #1167), was retired by Andrew on 2026-07-11 (both
-toggles removed; her verdict log stays as archive). Pru, the deterministic
-Stop-hook scan (`dispose_check_hook.py`), remains live and blocking in both
-families (Kimi wired 2026-07-21, Item #1407; its runner blocks on exit 2
-with the reason on stderr): it
-catches bare-finding phrases (a problem named with no action) and the
-banned characters (em-dash, ellipsis). Quote a flagged phrase in backticks
-to discuss it without tripping her. Details: `tests-local/ARCH.md`
-§ Background components -> Report discipline.
+questions before composing ANY artefact a human will read. Pru, the
+deterministic Stop-hook scan (`dispose_check_hook.py`), is live and
+blocking in both families (Kimi wired under Item #1407; her runner blocks
+on exit 2 with the reason on stderr): she catches bare-finding phrases (a
+problem named with no action) and the banned characters (em-dash,
+ellipsis); quote a flagged phrase in backticks to discuss it without
+tripping her. Judy,
+the model-based turn-end judge (Item #1167), was retired by Andrew on
+2026-07-11; her verdict log stays as archive. Details:
+`tests-local/ARCH.md` § Background components -> Report discipline.
 
 ## Workspace coordination
 
