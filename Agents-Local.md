@@ -803,65 +803,60 @@ to discuss it without tripping her. Details: `tests-local/ARCH.md`
 
 ## Workspace coordination
 
-The workspace lock prevents concurrent agents from corrupting shared
-state. This section is the canonical reference for the conventions,
-mechanics, and behavioural rules every method follows. Method files
-delegate here rather than restating the mechanics inline.
+The workspace lock prevents concurrent agents from corrupting shared state.
+This section is the canonical reference; method files delegate here rather
+than restating the mechanics inline.
 
 Multiple agents operate this repository, each from its own worktree. Assume
-you are not alone; coordinate via the workspace lock and the method files.
-See `tests-local/ARCH.md` § Ecosystems for the canonical agent list.
+you are not alone. `tests-local/ARCH.md` § Ecosystems carries the agent
+list.
 
-Your worktree is yours alone — checkouts, rebases, and edits here never
-collide with another agent. The lock guards shared state only — pushes to
-origin, the board, shared backups, and any REST write to GitHub (an issue
-or PR mutation, a comment post, a sub-issue or blocked-by link). Local work needs no lock. Between
-methods, rest on a **detached HEAD at `origin/main`**, not a named branch —
-`main` itself lives only in the bare repo, and the worktree is a snapshot of it.
-Boot repoints this (fetch + `git checkout --detach origin/main`) so a resting
-tree never drifts. Claim the lock around the shared change itself and
-release it immediately after — never hold it across local work. Feature
-commits go on a branch off `origin/main`; never commit while detached at rest —
-a detached commit is on no branch and is lost at the next repoint.
+Your worktree is yours alone: checkouts, rebases, and edits here never
+collide with another agent, and local work needs no lock. The lock guards
+shared state only: pushes to origin, the board, shared backups, and any
+REST write to GitHub (an issue or PR mutation, a comment post, a sub-issue
+or blocked-by link). Claim it around the shared change itself and release
+immediately after; never hold it across local work.
 
-For the system-level mechanism design (lock file schema, atomicity,
-queue contention model), see [`tests-local/ARCH.md`](tests-local/ARCH.md)
-§ Locking Mechanism.
+Between methods, rest on a **detached HEAD at `origin/main`**, not a named
+branch: `main` lives only in the bare repo, and boot repoints the worktree
+(fetch + `git checkout --detach origin/main`) so a resting tree never
+drifts. Feature commits go on a branch off `origin/main`; never commit
+while detached at rest, because a detached commit is on no branch and is
+lost at the next repoint.
+
+For the lock-file schema, atomicity, and the queue contention model, see
+`tests-local/ARCH.md` § Locking Mechanism.
 
 ### Editing shared files
 
-To **edit** a shared file (a method, a skill, `ARCH`, `AGENTS-LOCAL`, a plan
-doc, a script) — one file or several — use `op.py apply-shared`, never a
-hand-rolled claim/edit/release. You draft the anchored `old -> new` edits
-lock-free into a JSON list (`--edits-file`; author it with a short `json.dump`
-rather than hand-escaping multi-line anchors), and one call claims the lock,
+To **edit** a shared file (a method, a skill, `ARCH`, `AGENTS-LOCAL`, a
+plan doc, a script), one file or several, use `op.py apply-shared`, never a
+hand-rolled claim/edit/release. Draft the anchored `old -> new` edits
+lock-free into a JSON list (`--edits-file`); one call claims the lock,
 re-reads each live file, validates every anchor, writes all-or-nothing, and
-releases — a sub-second hold that cannot span files (Item #401). A moved or
-ambiguous anchor aborts with nothing written, so a peer's concurrent edit is
-never silently clobbered: re-read and retry. See `scripts/apply_shared.py`
-(catalogue: `tests-local/scripts.md`).
+releases. The hold is sub-second and cannot span files (Item #401). A moved
+or ambiguous anchor aborts with nothing written, so a peer's concurrent
+edit is never silently clobbered: re-read and retry. See
+`scripts/apply_shared.py` (catalogue: `tests-local/scripts.md`).
 
-**Anchors must match the live bytes**, so authoring drift is a miss. Two traps
-recur: non-ASCII characters (em-dashes, ellipses) mangled when the edits file is
-written through a non-UTF-8 path, and backslash-bearing content (regex
-backreferences, Windows paths) corrupted in the round-trip. Author with
-`json.dump(..., ensure_ascii=False)` to UTF-8, never a shell heredoc or a cp1252
-tool; prefer ASCII anchors and regex-free replacements. The tool now tolerates LF
-anchors against a CRLF file (it normalises newlines for the match and keeps the
-file's endings), and on a genuine miss it reports a near-miss diagnostic
-(line-ending, encoding, or the divergence point) instead of a bare 'not found'.
+**Anchors must match the live bytes**, so authoring drift is a miss. Two
+traps recur: non-ASCII characters mangled through a non-UTF-8 write path,
+and backslash-bearing content (regex backreferences, Windows paths)
+corrupted in the round-trip. Author the edits file with a script and
+`json.dump(..., ensure_ascii=False)` to a UTF-8 file, never a shell heredoc
+or a cp1252 tool; prefer ASCII anchors and regex-free replacements. The tool tolerates
+LF anchors against a CRLF file (matching on normalised newlines, keeping
+the file's own endings), and a genuine miss gets a near-miss diagnostic
+(line-ending, encoding, or the divergence point) rather than a bare "not
+found".
 
-The manual claim/release described below is the mechanism apply-shared is built
-on, and stays the path for the **non-edit** shared mutations — a push to
-`origin`, a board move, a backup — where there is no file content to anchor.
-
-**`~/.local/bin/*.py` counts as a shared file.** A cross-project helper script
-is shared state too (mirrored by `sync_tools`, editable by any agent), so its
-location outside the repo is not an exemption. Edit it via
-`apply-shared`. A manual claim/edit/release is only for what
-apply-shared cannot do: creating a new file, or a mutation with no file
-content to anchor (a push, a board move). Never freehand, even for a
-user-driven one-off.
+**`~/.local/bin/*.py` counts as a shared file** (mirrored by `sync_tools`,
+editable by any agent); its location outside the repo is not an exemption.
+The manual claim/release below remains only for what apply-shared cannot
+do: creating a new file, or a mutation with no file content to anchor (a
+push, a board move, a backup). Never freehand, even for a user-driven
+one-off.
 
 ### Workspace conventions
 
@@ -891,19 +886,17 @@ user-driven one-off.
   (`~/.local/bin/capability.py`) to agent-name branching wherever the
   behaviour depends on what the agent can do, not who it is.
 
-- **API renames need a doc sweep.** Deleting or renaming a public name
-  in `lock.py` (or any other agent-facing helper) is not complete
-  until the old name has been grepped for across
-  `tests-local/method-*.md`, `~/.local/bin/method-*.md`,
-  `AGENTS-LOCAL.md`, `tests-local/ARCH.md`, and
-  `tests-local/*-spec.md`. Method files and specs that still
-  reference a deleted name read as broken instructions to the next
-  agent reading them cold. The convention is the sweep, not the test
-  suite. The same discipline covers **recorded data formats** (the bughunt
-  reason string, report `## Summary` labels, findings-record fields):
-  renaming a format is complete only when every reader of that format has
-  been grepped and updated — four readers went silently dead after a
-  Summary-label rename (scrutinise, 2026-07-04).
+- **API renames need a doc sweep.** Deleting or renaming a public name in
+  `lock.py` (or any agent-facing helper) is complete only when the old name
+  has been grepped across `tests-local/method-*.md`,
+  `~/.local/bin/method-*.md`, `AGENTS-LOCAL.md`, `tests-local/ARCH.md`, and
+  `tests-local/*-spec.md`: a stale reference reads as a broken instruction
+  to the next cold reader. The convention is the sweep, not the test suite.
+  The same discipline covers **recorded data formats** (the bughunt reason
+  string, report `## Summary` labels, findings-record fields): a format
+  rename is complete only when every reader of that format has been grepped
+  and updated; four readers went silently dead after a Summary-label rename
+  (scrutinise, 2026-07-04).
 
 ### Agent placeholder
 
@@ -929,23 +922,19 @@ the lock; do not mutate the workspace; re-claim cleanly first.
 
 ### Step checkpoints (T18)
 
-Record a checkpoint at the **end of every numbered step, including the last**:
+Record a checkpoint at the **end of every numbered step, including the
+last**:
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method <method> --from-step "<n-1 Title>" --to-step "<n Title>"
 ```
 
-- **Re-init form** (`--step "<n Title>"`, no `--from-step`) opens a run,
-  re-enters a loop, and resumes mid-method: a step left by a prior session of
-  the same method is not auto-cleared and would otherwise false-trip the gate.
-- Works with or without the workspace lock; a lockless caller **must** pass
-  `--method`.
-- **On failure, do not checkpoint.** Re-doing the current, still-unrecorded
-  step is allowed; only advancing past an unrecorded step is fatal.
+**On failure, do not checkpoint.** Re-doing the current, still-unrecorded
+step is allowed; only advancing past an unrecorded step is fatal.
 
-`lock.py` explains its own refusals, and `lock.py update --help` carries the
-flag semantics and exit codes. Rules for *authoring* a T18 method, including
-the heading grammar the parser requires and the trust model, live on
+The re-init form (bare `--step`), the lockless `--method` requirement, and
+the flag and exit-code semantics are in `lock.py update --help`; `lock.py`
+explains its own refusals. Rules for *authoring* a T18 method live on
 [Item #342](https://github.com/wainwright1000/spem-tools/issues/342).
 
 ### Release on exit
@@ -954,11 +943,8 @@ the heading grammar the parser requires and the trust model, live on
 python ~/.local/bin/lock.py release
 ```
 
-Idempotent. Safe to call even if this agent does not currently hold
-the lock. Records git state into `last_release` (most recent across
-all agents) and `releases_by_agent[<AGENT>]` (per-agent resume
-reference). The queue is not touched; queued peers detect the free
-lock on their next poll.
+Semantics (idempotent, safe without holding, what gets recorded, the
+untouched queue) are in `lock.py release --help`.
 
 ### Lock-waiting protocol
 
@@ -989,12 +975,11 @@ Useful update shapes:
    is stalled or a hold is overlong; investigate, do not reflexively
    extend.
 
-2. Do not switch tasks during the wait. Anything other than waiting is
-   a task switch — no different branch, no different ticket, no
-   "safe" read-only work on the same one, no preparation for the next
-   step, no parallel computation. **Same-ticket, same-branch,
-   read-only work counts** (the structural pull that nearly bit
-   during scrutinise on 2026-05-26).
+2. Do not switch tasks during the wait. Anything other than waiting is a
+   task switch: no different branch or ticket, no "safe" read-only work on
+   the same one, no preparation for the next step, no parallel computation.
+   **Same-ticket, same-branch, read-only work counts** (the structural pull
+   that nearly bit during scrutinise on 2026-05-26).
 
 3. Do not propose Plan B. No "alternatively…", no "in the meantime…",
    no second-guessing whether the holder will succeed.
@@ -1029,53 +1014,40 @@ you or the peer.
 
 #### Scratch goes in `temp/`
 
-Spem excludes `temp/`, `scripts/`, `tests-local/`, `probes/`, `wiki/`,
-and `AGENTS-LOCAL.md` via `.git/info/exclude`, so git does not carry them
-on a feature branch. But "excluded from git" is not "isolated from other
+Spem excludes `temp/`, `scripts/`, `tests-local/`, `probes/`, `wiki/`, and
+`AGENTS-LOCAL.md` via `.git/info/exclude`, so git does not carry them on a
+feature branch. But "excluded from git" is not "isolated from other
 agents": the tooling dirs (`scripts/`, `tests-local/`, `probes/`, `wiki/`)
-are a **single copy symlinked into every worktree**; `AGENTS-LOCAL.md` is a
-single copy too, but canonical-only at `~/Spem` and read by absolute path,
-not symlinked. Either way, editing one edits the file every agent sees. That is shared state: claim the
-lock first. Only `temp/` is a real per-worktree directory, isolated to you.
-(See `tests-local/ARCH.md` § Multi-agent VS Code runtime.)
+are a single copy symlinked into every worktree, and `AGENTS-LOCAL.md` is a
+single copy at `~/Spem`, read by absolute path. Editing one edits what
+every agent sees: that is shared state, edited under the lock
+(apply-shared). Only `temp/` is a real per-worktree directory, isolated to
+you. (`tests-local/ARCH.md` § Multi-agent VS Code runtime.)
 
-**Three things are called "temp"; use the precise word (Item #1094).** An
-unqualified "temp" is usually understood inside a workflow, but bites the moment
-talk crosses into tool scratch or system paths:
+**Three things are called "temp"; use the precise word (Item #1094).**
 
-- **worktree `temp/`** — `~/Spem/spem-<agent>/temp/`, the per-worktree scratch this
-  section is about. `temp_tidy.py` clears it at `bye`; old or bulky items are safe to
-  delete.
-- **system temp** — `C:/Users/Andrew/AppData/Local/Temp/`, owned by Windows and many
-  apps (browser and Playwright profiles, installer caches, pip and npm scratch). It
-  holds live app state, so it is not ours to clear; leave each tool its own scratch
-  there. Nothing auto-cleans it, and that is accepted (the reclaim is not worth the
-  risk of deleting live state).
-- **Claude scratchpad** — the `AppData/Local/Temp/claude/...` session directories,
-  per-session and unsafe to delete while a session is live.
+- **worktree `temp/`**: `~/Spem/spem-<agent>/temp/`, the per-worktree
+  scratch this section is about. `temp_tidy.py` clears it at `bye`; old or
+  bulky items are safe to delete.
+- **system temp**: `C:/Users/Andrew/AppData/Local/Temp/`, owned by Windows
+  and many apps. It holds live app state, so it is not ours to clear, and
+  nothing auto-cleans it (accepted: the reclaim is not worth the risk of
+  deleting live state).
+- **Claude scratchpad**: the `AppData/Local/Temp/claude/...` session
+  directories, per-session and unsafe to delete while a session is live.
 
-Say "worktree `temp/`", "system temp", or "Claude scratchpad" rather than a bare "temp".
+Where work lives, ranked:
 
-Locations, ranked:
-
-- **Tracked source directories** (`packages/pwa/src/`, `packages/pwa/e2e/`,
-  `packages/scores/`, `doc/`, `packages/pwa/public/`) — real TDD work and feature edits. Live on your feature
-  branch; `pause-work` commits them before any handover. Use these on a
-  feature branch.
-
-- **`temp/` — scratch workspace** — scratch scripts, repros, draft bodies,
-  debug data. The one genuinely per-worktree directory, isolated to you. Use
-  it freely, no lock.
-
-- **Shared tooling dirs** (`scripts/`, `tests-local/`, `probes/`, `wiki/`) —
-  one copy, symlinked into every worktree and visible to **all** agents, not
-  just yours. Do not use for scratch; another agent will see it and may be
-  confused. Edit a file here only when it genuinely belongs (a real tool in
-  `scripts/`, a method file in `tests-local/`, a method's working data in
-  `probes/`, a wiki-native page in `wiki/`), and claim the lock first.
-
-Rule of thumb: **scratch goes in `temp/`** (per-worktree, no lock); the shared
-tooling dirs are one copy for every agent — claim the lock to edit them.
+- **Tracked source dirs** (`packages/pwa/src/`, `packages/pwa/e2e/`,
+  `packages/scores/`, `doc/`, `packages/pwa/public/`): real TDD and feature
+  edits, on your feature branch; `pause-work` commits them before any
+  handover.
+- **`temp/`**: scratch scripts, repros, draft bodies, debug data. Yours
+  alone, no lock.
+- **Shared tooling dirs** (`scripts/`, `tests-local/`, `probes/`, `wiki/`):
+  visible to all agents. Never scratch; edit only what genuinely belongs
+  there (a real tool in `scripts/`, a method in `tests-local/`, working
+  data in `probes/`, a wiki-native page in `wiki/`), under the lock.
 
 ### Using subagents: when to reach for one
 
@@ -1088,15 +1060,15 @@ need (verify / review / review-with-probes / search / code): it emits the
 family-correct subagent type, tier, and template (Item #1379), so a spawn
 site never hand-branches on family.
 
-**Carry the facts; a subagent does not inherit what you know.** Neither family's
-subagent holds the documents you read at boot or any of this conversation. A Kimi
-subagent holds almost nothing; a Claude subagent inherits only the memory index,
-NOT your boot reads and NOT your session. Neither family inherits the user skill,
-Andrea, or `AGENTS-LOCAL` (the global `~/.claude/CLAUDE.md` that once imported the
-first two was deleted 2026-08-02: it served one family, which is the asymmetry
-this rule exists to remove). So open every fan-out prompt with the facts and rules it needs, marked as
-given so it does not re-derive them, and name the files it should read. The
-architecture is `ARCH.md` § Kimi-family context assembly.
+**Carry the facts; a subagent does not inherit what you know.** Neither
+family's subagent holds your boot reads or this conversation. A Kimi
+subagent holds almost nothing; a Claude subagent inherits only the memory
+index. Neither inherits the user skill, Andrea, or `AGENTS-LOCAL`: the
+`~/.claude/CLAUDE.md` that once imported the first two was deleted
+2026-08-02 because it served one family, the asymmetry this rule removes.
+So open every fan-out prompt with the facts and rules it needs, marked as
+given, and name the files it should read. Architecture: `ARCH.md`
+§ Kimi-family context assembly.
 
 **The shape that fits.** A large read or a wide fan-out (many files, sessions,
 clusters, reports) returning a small, structured result (counts, flags,
@@ -1148,36 +1120,31 @@ and wide test-failure triage in `work` step 10 (#460), the #422 P2 trio.
 
 ### Cap parallel subagent batches
 
-A parallel `Agent`/`Task` batch **blocks on the slowest member**, so guard
-every fan-out with the 15-minute TaskStop rule below; the harness will not do
-it for you. Its only per-subagent timer is an **idle** watchdog
-(`CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS`, 10-min default) that resets on any
-streamed output and is fully suppressed while a tool call is in flight, with
-**no total-runtime cap** (only a turn count). So it fires only on genuine
-silence; a runaway that keeps trickling output or sits in a long tool call is
-never caught, and the batch then hangs the whole turn indefinitely. This bit
-hard once (Item #359): a Vera-gate reviewer stalled ~2h18m on a trivial diff
-while the other four returned in ~8 min, freezing the turn for over two hours,
-the stuck-in-tool stall the idle watchdog does not catch. It is not agent- or
-clone-specific: any agent doing fan-out (the Vera gate's five reviewers,
-`Explore`, `recover-search`, bug-hunt probes) is exposed. Upstream bug
-`anthropics/claude-code#65423` (open) tracks the batch-blocks-on-slowest gap;
-the missing per-subagent **total-runtime** timeout (`#49150`) was closed
-*not-planned*, so the cap below is the durable mitigation, not a stopgap.
+A parallel `Agent`/`Task` batch **blocks on its slowest member**, and the
+harness will not cap a runaway for you: its only per-subagent timer is an
+idle watchdog (`CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS`, 10-min default) that
+resets on any streamed output and is suppressed while a tool call is in
+flight, with no total-runtime cap (only a turn count). A member that keeps
+trickling output or sits in a long tool call hangs the whole turn: a
+Vera-gate reviewer once stalled 2h18m on a trivial diff while the other
+four returned in ~8 min (Item #359), and any fan-out (the Vera gate's five
+reviewers, `Explore`, `recover-search`, bug-hunt probes) is exposed. Upstream, the
+batch-blocks-on-slowest gap is open (`anthropics/claude-code#65423`) and a
+per-subagent total-runtime timeout was closed not-planned (`#49150`), so
+this guard is the durable mitigation, not a stopgap.
 
 Guard a batch with three things, not a polling loop:
 
-- **Primitive.** Spawn with `run_in_background` so you are not foreground-blocked,
-  and `TaskStop <task-id>` any member that runs away. `TaskStop` cleanly kills a
-  running subagent (confirmed).
-
-- **Threshold — 15 minutes.** Legitimate subagents finish in roughly 1–8 min; a
-  run past ~15 min is a stall, not work. Judge the deadline from the
+- **Primitive.** Spawn with `run_in_background` so you are not
+  foreground-blocked, and `TaskStop <task-id>` any member that runs away
+  (confirmed to kill cleanly).
+- **Threshold: 15 minutes.** Legitimate subagents finish in roughly 1-8
+  min; past ~15 min is a stall, not work. Judge the deadline from the
   completion-notification timestamps or a `sleep`-based alarm; do not
   foreground-block on a bare batch.
-
-- **Gap rule.** A stopped member is a gap, not a result: re-run that one once; if
-  it stalls again, proceed and record the missing member rather than hanging.
+- **Gap rule.** A stopped member is a gap, not a result: re-run it once; if
+  it stalls again, proceed and record the missing member rather than
+  hanging.
 
 ### Watch helpers
 
@@ -1200,76 +1167,73 @@ to reset). Launch via Bash `run_in_background` for a one-shot wake, or via the
 `Monitor` tool for recurring checks. Never use either for pure time: a one-off
 backgrounded `sleep` or a recurring `CronCreate` covers that.
 
-The wake doorbell (`~/.local/bin/wake.py`) is the canonical live instance of a
-`watch_change`-style content watch. Windows caveat: the helpers poll through
-`bash -c` (no `inotifywait` dependency); a PowerShell `FileSystemWatcher` is the
-alternative for a local directory needing sub-second latency.
+The wake doorbell (`~/.local/bin/wake.py`) is the canonical live instance
+of a `watch_change`-style content watch. Windows caveat: the helpers poll
+via `bash -c` (no `inotifywait` dependency); for sub-second latency on a
+local directory, a PowerShell `FileSystemWatcher` is the alternative.
 
 ### Background-task registry
 
 Every agent-launched background process (a bash `run_in_background` loop, a
-poller, an ACP worker) registers in `~/.local/share/agents/bgtasks.json` via
-`bgtask.py`, never by hand-editing the file: `bgtask run` where you launch
-through a shell, `bgtask register --pid` where something you do not control
-spawned it, `bgtask done` on clean exit, `bgtask reap` at boot and by hand
-(run `--help` for flags). Harness `Monitor`s are NOT registered: they have no
-stable handle, and their singleton is the generation token, not a registry
-row. Argus and OS-scheduled tasks stay out too, each with its own lifecycle
-owner. The reaper's guarantees and the full architecture:
-`tests-local/ARCH.md` § Background-task registry + reaper.
+poller, an ACP worker) registers in `~/.local/share/agents/bgtasks.json`
+via `bgtask.py`, never by hand-editing the file: `bgtask run` where you
+launch through a shell, `bgtask register --pid` where something you do not
+control spawned it, `bgtask done` on clean exit, `bgtask reap` at boot and
+by hand (`--help` for flags). Harness `Monitor`s stay out (`bgtask run`
+refuses them and says why), as do Argus and OS-scheduled tasks, each with
+its own lifecycle owner. Guarantees and architecture: `tests-local/ARCH.md`
+§ Background-task registry + reaper.
 
 ### Concurrent-action rules
 
-Rules enforced by convention, not code. Any agent reading these
-should surface the relevant rule if the user is about to violate it.
+Rules enforced by convention, not code. Any agent reading these should
+surface the relevant rule if the user is about to violate it.
 
-1. **Before filing a ticket or Workbench item for a specific file:**
-   check `tests-local/bughunt-list.json`. If that target has a
-   non-empty `status` field, wait for the hunt to finish first. A
-   ticket filed during an active hunt may duplicate one the hunting
-   agent is about to create.
+1. **Before filing a ticket or Workbench item for a specific file:** check
+   `tests-local/bughunt-list.json`. If that target has a non-empty `status`
+   field, wait for the hunt to finish first. A ticket filed during an
+   active hunt may duplicate one the hunting agent is about to create.
 
-2. **Do not run `create-copilot` on two agents simultaneously.** Last
-   write wins silently on `~/.github/copilot-instructions.md`.
-   Method-level guard: `method-create-copilot.md` claims the
-   `agent_lock` via `lock.py` before proceeding and releases it after.
+2. **Do not run `create-copilot` or `revise-user-skill` on two agents
+   simultaneously.** Each rewrites one global file
+   (`~/.github/copilot-instructions.md`;
+   `~/.kimi/skills/user/SKILL.md`), and the last write wins silently.
+   Method-level guard: `method-create-copilot.md` and
+   `method-revise-user-skill.md` each claim the `agent_lock` via `lock.py`
+   for the walkthrough and write, with the same yield-between-rounds
+   pattern.
 
-3. **Do not run `revise-user-skill` on two agents simultaneously.**
-   Last write wins silently on `~/.kimi/skills/user/SKILL.md`.
-   Method-level guard: `method-revise-user-skill.md` claims the
-   `agent_lock` for the walkthrough and write, with the same
-   yield-between-rounds pattern as create-copilot.
-
-4. **Obey the Vera trust label; do not re-decide it.** The Vera decision is
+3. **Obey the Vera trust label; do not re-decide it.** The Vera decision is
    made at `specify` (`vera...` = a gate is owed, `vera skip` = deliberately
    not gated). `publish` reads it and obeys: gate on `vera...`, skip on
    `vera skip` / `vera done`. The gate flips `vera...` -> `vera done` on a
    clean pass; `rework!` resets `vera done` -> `vera...` (a reworked diff is
    re-gated), leaving `vera skip` untouched. Nothing about it is permanent.
 
-5. **The autonomous park-sweep may be unparking.** The switch
-   (`~/.tele-sweep-on`; Argus + TELE, see `tests-local/ARCH.md`
-   § Background components) is self-arming: `publish-park` turns it on
-   whenever it parks a branch, so the sweep may be active whenever parked
-   work exists, not only when someone enabled it by hand. When on, TELE
-   auto-unparks and publishes parked tickets in board sticky order. Before manually
-   parking, unparking, or publishing a parked ticket, turn it off
-   (`rm ~/.tele-sweep-on`) to take manual control; the workspace lock and the
-   board-order + skip-already-has-PR logic handle the common races, but the
-   switch is the clean way. A weekly pre-dependabot suppression window
+4. **The autonomous park-sweep may be unparking.** The switch
+   (`~/.tele-sweep-on`; Argus + TELE, `tests-local/ARCH.md` § Background
+   components) is self-arming: `publish-park` turns it on whenever it parks
+   a branch, so the sweep may be active whenever parked work exists, not
+   only when someone enabled it by hand. When on, TELE auto-unparks and
+   publishes parked tickets in board sticky order. Before manually parking,
+   unparking, or publishing a parked ticket, take manual control with
+   `rm ~/.tele-sweep-on` (the workspace lock and the sweep's board-order
+   and skip-already-has-PR logic handle the common races; the switch is
+   the clean way). A weekly pre-dependabot suppression window
    (`scripts/suppression_window.py`, default Sunday 18:00 to Monday 12:00
    UTC) additionally holds off both auto-unpark and work-mode `publish` so
    our PRs do not crowd dependabot's Monday burst; `~/.tele-suppress-off`
    (same `~/.tele-` family) overrides it. See Item #579.
 
-6. **A discovered ordering dependency is a native blocked-by, not a comment.**
-   When you find ticket A must land after ticket B (A's fix unmasks a defect B
-   fixes, or A otherwise depends on B's change), set `op.py block A --by B`
-   (#1217), not a prose note: the publish blocked-by gate (#633) reads it via
-   `perseus.open_blockers` and parks A until B merges, whereas a comment enforces
-   nothing. Clear a folded or withdrawn dependency with `op.py unblock A --by B`
-   (the #693 -> #703 stale-`blockedBy` near-miss). `specify`'s ordering-dependency
-   gate is the detection half.
+5. **A discovered ordering dependency is a native blocked-by, not a
+   comment.** When you find ticket A must land after ticket B (A's fix
+   unmasks a defect B fixes, or A otherwise depends on B's change), set
+   `op.py block A --by B` (#1217), not a prose note: the publish blocked-by
+   gate (#633) reads it via `perseus.open_blockers` and parks A until B
+   merges, whereas a comment enforces nothing. Clear a folded or withdrawn
+   dependency with `op.py unblock A --by B` (the #693 -> #703
+   stale-`blockedBy` near-miss). `specify`'s ordering-dependency gate is
+   the detection half.
 
 ## Wording changes to agent-instruction files require Clive
 
