@@ -12,10 +12,8 @@ Local fork: `wainwright1000/spem-player`.
 - See `doc/TESTING.md` for test framework configuration and commands.
 - See `doc/CONTRIBUTING.md` for board workflow, ticket lifecycle, PR process, and code style.
 - See `doc/CI.md` for CI pipeline, workflows, and branch protection rules.
-- See `tests-local/ARCH.md` for the local tooling architecture: workflow methods
-  (Ticket, Specify, Work, Publish, Redo PR, Vera gate), bug hunt system, GitHub
-  CLI subsystem, locking mechanism, compaction control, and session log tooling.
-  This is the canonical cross-cutting reference for how the local tooling works.
+- See `tests-local/ARCH.md` for the local tooling architecture: the
+  canonical cross-cutting reference for how the local tooling works.
 
 ## Workbench
 
@@ -66,8 +64,9 @@ pruned 162 files from spem-tools before being caught (2026-06-10). Change
 formatting only with a `sync_tools.py --dry-run` check after.
 
 - `AGENTS-LOCAL.md` — this file.
-- `scripts/` — Reusable local helper scripts (board maintenance, sync, ticket
-  creation, audit markers, stats). See below for the script catalog.
+- `scripts/` — Reusable local helper scripts (board maintenance, sync,
+  ticket creation, audit markers, stats). Catalogue:
+  `tests-local/scripts.md`.
 
 - `probes/` — Bug-hunt working data: draft specifications, ticket templates,
   GraphQL queries, and board dumps. Transient but retained across sessions.
@@ -75,8 +74,8 @@ formatting only with a `sync_tools.py --dry-run` check after.
   shared root), so a hunt's probe-clear deletes only the agent's own probes
   and can never touch a peer's live ones (Item #1446).
 
-- `tests-local/` — Bug-hunt strategy documents, method files, and refactor reports.
-  Refactor reports (`refactor-*.md`) will be relocated in a future task.
+- `tests-local/` — Bug-hunt strategy documents, method files, specs, and
+  the generated catalogues.
 
 - `temp/` — Truly transient scratch files: working data dumps (`board.json`,
   `assigned.json`) and per-session handover files. Files here should be deleted
@@ -195,10 +194,10 @@ where a commit goes. (What `spem-tools` is, what it backs up and how
   usual workflow.
 
 - **spem-tools** (`~/Spem/spem-tools`, branch `core`): everything in
-  `.git/info/exclude` plus the external Windows-profile files listed
-  above. Commit via `sync_tools.py --auto-commit`, not directly, and run it
-  bare: piping it through `tail` / `grep` masks a failed sync as success
-  (#457, #454).
+  `.git/info/exclude` plus external Windows-profile files per its
+  manifest (`tests-local/ARCH.md` § Spem-tools Repository). Commit via
+  `sync_tools.py --auto-commit`, not directly, and run it bare: piping it
+  through `tail` / `grep` masks a failed sync as success (#457, #454).
 
 - **wiki** (`~/Spem/wiki`, separate repo): wiki pages. Edit the source in
   `tests-local/` or `~/.local/bin/` and run `update_wiki.py`, except for
@@ -255,7 +254,7 @@ Use the linked form for all new document writing.
 ### Remotes
 
 - `origin` → `wainwmr/spem-player` (Mark's repository).
-- `fork` → `wainwright1000/spem-player` (your fork, optional backup).
+- `fork` → `wainwright1000/spem-player` (your fork; holds the parked branches).
 
 ### Ignore Rules Split
 
@@ -302,9 +301,9 @@ run `report` to fetch `origin` (and `fork`) and see where you stand. There is
 no routine force-push; the old rebase-`main`-and-push-`fork/main` dance
 belonged to the single-tree world.
 
-`fork` (`wainwright1000/spem-player`) is a backup and the home of parked
-branches (see `tests-local/ARCH.md` § PR parking lifecycle), not part of
-routine syncing.
+`fork` (`wainwright1000/spem-player`) is the home of parked branches (see
+`tests-local/ARCH.md` § PR parking lifecycle), not part of routine syncing.
+Its `main` is not maintained; do not read `fork/main` as current.
 
 Never force-push to `origin/main`.
 
@@ -313,18 +312,6 @@ Never force-push to `origin/main`.
 The `publish` command (see Commands below) replaces the old `publish.py`
 script. The agent reviews commits on a feature branch, confirms which to
 include, pushes the branch to `origin`, and opens a PR to `origin/main`.
-
-### Handling Divergence
-
-If `main` and `fork/main` diverge:
-
-1. Identify commits unique to each branch (`git log --oneline --left-right
-   main...fork/main`).
-
-2. Verify content parity — cherry-pick missing content or rebase `main` onto
-   `origin/main` to rewind and replay.
-
-3. Force-push `main` to `fork/main` once parity is confirmed.
 
 ## Issues, Tickets, and Items
 
@@ -1379,7 +1366,8 @@ Windows/Git-Bash specifics and verification discipline with no other home.
 
 ### GitHub API Rate Limits
 
-The GraphQL API has a primary limit of 5,000 points per hour, resetting at the top of the hour. Bulk operations (creating issues, editing project fields, archiving items) consume approximately 10 points each. Monitor usage before large batches. The adaptive queue processor at `~/.local/bin/gh_queue.py` checks `rateLimit { remaining resetAt }` before each command and adjusts delay automatically.
+The GraphQL API has a primary limit of 5,000 points per hour on a rolling
+window (`resetAt` in the query below gives the live reset time). Bulk operations (creating issues, editing project fields, archiving items) consume approximately 10 points each. Monitor usage before large batches. The adaptive queue processor at `~/.local/bin/gh_queue.py` checks `rateLimit { remaining resetAt }` before each command and adjusts delay automatically.
 
 **Startup cost reduction:** `scripts/perseus.py` caches board and Workbench reads per scope (Workbench 4-hour TTL) so the repeated reads during startup (`workbench.py list` and `branch_tidy_helper.py`) cost at most one real API call per session. See `ARCH.md § GitHub CLI Subsystem`.
 
@@ -1391,33 +1379,9 @@ gh api graphql -f query='{ rateLimit { limit remaining resetAt used } }'
 
 ### Helper Scripts
 
-Scripts in `~/.local/bin/` are shared across projects.
-
-- `~/.local/bin/gh_project_helper.py` — safe wrapper for `gh project` JSON
-  parsing. Uses `encoding="utf-8-sig"` as defensive BOM-tolerant decoding (gh
-  itself emits no BOM). The old Windows rule to place `--project` and
-  `--owner` after the subcommand is convention, not a requirement: gh 2.90.0
-  parses either order identically.
-
-- `~/.local/bin/fix_markdown.py` — fix common markdownlint errors that
-  `markdownlint-cli2 --fix` cannot auto-fix (MD040 bare fences, MD036
-  emphasis-as-headings, MD060 tables, MD026 trailing punctuation, MD022/MD032
-  blank lines, stray fences). Aborts with a clear error if corrupted closing
-  fences are detected. Reads the nearest `.markdownlint.json` (resolving
-  `extends`) and skips fixers for rules the config disables; fails loudly
-  when no config is found or it cannot be read.
-
-- `~/.local/bin/session_audit.py` — audit Kimi session `wire.jsonl` files for
-  Shell tool failures. Use to audit past sessions for recurring command errors.
-
-- `~/.local/bin/gitshow.py <ref> <path>` — read a file at a ref that is not
-  checked out. It joins `ref:path` internally, off the shell, so Git Bash's
-  MSYS conversion cannot mangle the colon; rationale in its docstring. When
-  the ref IS checked out, just Read the working-tree file.
-
-- `~/.local/bin/analyse_headings.py` — scan markdown files and report heading
-  structure while skipping fenced code blocks. Use to verify document structure
-  before editing.
+Cross-project helpers in `~/.local/bin/` are catalogued in
+`tests-local/scripts.md`; each contract lives in the script's docstring
+and `--help`.
 
 ### JSON Schema Notes
 
