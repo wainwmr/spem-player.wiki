@@ -107,7 +107,9 @@ to spem-tools; see `tests-local/plan-spem-tools-sync.md`).
 with its purpose and when-to-run, built by
 `python scripts/scripts_index.py --write tests-local/scripts.md` from each
 script's own docstring and published to the wiki as `Scripts.md`. To change an
-entry, edit the docstring and regenerate; do not hand-edit the catalogue. A
+entry, edit the docstring and regenerate; do not hand-edit the catalogue.
+`update_wiki.py` regenerates both catalogues at every sync, so a forgotten
+regenerate cannot reach the wiki. A
 script's full contract (flags, exit codes, tests) lives in its docstring and
 `--help`. What follows is only what no producer can carry: the naming rule,
 the routing blocks, and the walked-trap residue.
@@ -1318,7 +1320,9 @@ Natural-language commands. **The catalogue is generated.**
 declares it, built by `python scripts/commands_index.py --write
 tests-local/commands.md` from each method's own opening ```text``` block and
 published to the wiki as `Commands.md`. To change an entry, edit that
-method's block and regenerate; do not hand-edit either catalogue. Match the
+method's block and regenerate; do not hand-edit either catalogue.
+`update_wiki.py` regenerates both catalogues at every sync, so a forgotten
+regenerate cannot reach the wiki. Match the
 activity, not the wording (§ Method Routing below).
 
 The verbs below are the exception. Each is a script or an `op.py`
