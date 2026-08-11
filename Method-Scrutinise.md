@@ -122,7 +122,8 @@ neighbourhood. In addition:
 - The `tests-local/ARCH.md` sections the helper's `arch_headings` named,
   plus any your own reading shows relevant.
 - The `AGENTS-LOCAL.md` sections from the cluster's `operations` entry
-  (typically `§ Commands` and `§ Scripts`), and any section whose
+  (typically `§ Commands` and `§ Scripts`), the target's entry in the
+  generated catalogue `tests-local/scripts.md`, and any section whose
   subject matches the cluster.
 
 - Relevant `doc/` pages: `doc/CONTRIBUTING.md`, `doc/TESTING.md`,
@@ -371,7 +372,9 @@ nothing about the behaviour.
 For every cluster member, check it is correctly documented in:
 
 - `AGENTS-LOCAL.md § Commands` if user-invocable.
-- `AGENTS-LOCAL.md § Scripts` if a helper script.
+- `tests-local/scripts.md` if a helper script (generated from the
+  docstring: fix the docstring, then regenerate), plus
+  `AGENTS-LOCAL.md § Scripts` if it carries routing or trap prose.
 - `tests-local/ARCH.md` in the relevant cluster section.
 - The cluster's spec or plan page (`tests-local/spec-*.md`,
   `tests-local/plan-*.md`) if one exists — for a script this is often the

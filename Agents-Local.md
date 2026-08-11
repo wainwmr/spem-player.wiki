@@ -87,7 +87,9 @@ formatting only with a `sync_tools.py --dry-run` check after.
   subdirectory of the main project. Method files (`tests-local/method-*.md` and
   `~/.local/bin/method-*.md`) are synced to it via `scripts/update_wiki.py`.
   Most wiki pages have sources in `tests-local/` (or `~/.local/bin/`) and are
-  overwritten on the next sync — edit the source, not `wiki/`. Exceptions
+  overwritten on the next sync — edit the source, not `wiki/` (the
+  page-to-source map for non-method pages is `EXTRA_SOURCES` inside
+  `update_wiki.py`). Exceptions
   (refactor reports, `Home.md`, `_Sidebar.md`, `_Footer.md`) are wiki-native
   and edited directly.
 
@@ -97,1273 +99,87 @@ formatting only with a `sync_tools.py --dry-run` check after.
 
 ## Scripts
 
-Local helper scripts live in two places, depending on scope:
+Local helper scripts live in two places: `scripts/` (Spem-specific, excluded
+from git via `.git/info/exclude`) and `~/.local/bin/` (cross-project, mirrored
+to spem-tools; see `tests-local/plan-spem-tools-sync.md`).
 
-- `scripts/` — Spem-specific scripts. Excluded from git via `.git/info/exclude`;
-  exists only in this clone.
-
-- `~/.local/bin/` — Cross-project scripts and methods shared across repos.
-  These are backed up separately; see `tests-local/plan-spem-tools-sync.md`.
+**The catalogue is generated.** `tests-local/scripts.md` lists every script
+with its purpose and when-to-run, built by
+`python scripts/scripts_index.py --write tests-local/scripts.md` from each
+script's own docstring and published to the wiki as `Scripts.md`. To change an
+entry, edit the docstring and regenerate; do not hand-edit the catalogue. A
+script's full contract (flags, exit codes, tests) lives in its docstring and
+`--help`. What follows is only what no producer can carry: the naming rule,
+the routing blocks, and the walked-trap residue.
 
 ### Naming: a script must not collide with its method's command
 
 A script that backs a method is named for its function and must never equal
 the method's command name (modulo `_` versus `-`). When a name would otherwise
-collide, append `_helper` — for example `sweep_parked_helper.py` backs the
+collide, append `_helper`, for example `sweep_parked_helper.py` backs the
 `sweep-parked` method and `ticket_helper.py` backs `ticket`. Helpers already
-named for their function need no suffix (`board_stats.py` backs `ticket-status`,
-`park_planner.py` backs `publish-queue`); the rule fixes collisions, it does
-not rename compliant scripts.
-
-### Scripts in `scripts/`
-
-### `scripts/workbench.py`
-
-CLI for the Workbench GitHub Project. Creates, lists, shows, closes and
-audits local items. See `tests-local/method-item.md` and § Workbench above.
-
-- **When to run**: When filing, querying or closing a Workbench item.
-- **Quality note:** Clean. Uses explicit `utf-8` encoding and Perseus for
-  cached project reads.
-
-### `scripts/board_maintenance.py`
-
-Detects changes in the GitHub Project board schema (fields, options,
-descriptions) and the Review WIP limit from Mark's live column pill. Compares
-against `scripts/board_baseline.json`.
-
-- **When to run**: Run manually or via `ticket-status`; not auto-run at boot or
-  project-startup.
-
-- **Exit codes**: `0` — no changes, baseline created, or skipped in suppression
-  window; `1` — changes detected; `2` — error.
-
-- **Flags**: `--update-baseline` to accept detected changes.
-
-### `scripts/set_categories.py`
-
-Set the `Category` field on every board ticket according to the `a:*`
-classification rules. Classifies `Done`, `Review`, `parked`, assigned-to-me,
-and Todo specified/unspecified states; idempotent over repeated runs.
-
-- **When to run**: When the Category column needs backfilling or refreshing
-  after board changes. Default mutates; pass `--dry-run` to preview.
-
-- **Exit codes**: `0` — all items classified; `1` — an item mapped to an unknown
-  category option.
-
-### `scripts/absolutes_scan.py`
-
-Detects candidate absolute language in agent-instruction markdown.
-`apply-shared` runs it as an advisory lens over each edit's new text and
-prints any candidates; the write still proceeds, so the judgement stays with
-the agent. Standalone: `audit` scans the rule base, `file` scans one file.
-
-- **When to run**: during a scrutinise pass, or before editing rule-base docs.
-
-### `scripts/op.py` and `scripts/boot_data.py`
-
-The project-startup gather. `op.py boot-data` is the entry point;
-`boot_data.py` implements the read-only gather sources
-(`boot_data._GATHERS` is the authoritative registry; see `tests-local/ARCH.md`
-§ Startup for the current set) and writes
-`temp/startup-data.json` (per-worktree; the worktree already isolates each
-agent, so there is no per-agent subdirectory).
-
-- **When to run**: project startup
-  (`tests-local/method-project-startup.md` step 1), or manually to
-  refresh the artifact.
-
-- **Flags**: `--sync`, `--update-status`, `--rerank` run mutating
-  pre-steps before the gather; `--pytest` runs both pytest suites and
-  merges results into the artifact. Default is read-only.
-
-- **`op.py board-move <NNN> --to <Status>`**: set a board ticket's Status
-  column (Todo / In Progress / Review). Resolves the GraphQL IDs in one call,
-  validates `<Status>` against the live options (fails loud on an unknown one),
-  and self-clears the Perseus board cache (#436). The canonical Status move for
-  `work` step 7 and `publish-merge` step 10 (Item #624); supersedes the raw
-  `gh project item-edit` recipe in the Tooling reference.
-
-- **`op.py apply-shared`**: applies a set of anchored `old -> new` edits to
-  shared files (methods, wiki, ARCH, `AGENTS-LOCAL`) under one short,
-  self-releasing lock hold — claim, re-read each live file, validate every
-  anchor, write all-or-nothing, release. The agent drafts the edits lock-free
-  into a JSON file (`--edits-file`: a list of `{file, old, new}`); the hold is
-  just apply+write (sub-second), so the lock cannot be held across files. A
-  moved or ambiguous anchor aborts with nothing written (re-read and retry); a
-  multi-file set is atomic. Short-hold lock discipline by construction (Item
-  #401), not by memory. See `scripts/apply_shared.py`.
-
-### `scripts/publish_hold_actions.py`
-
-Hold-action verbs for the publish-entry likelihood gate (`Item #1354`):
-`hold`, `unblock-scan`, and `recompute`. Driven by `method-publish.md` step 2a
-and the autonomous park-sweep (`method-sweep-parked.md`). Default is dry-run;
-use `--execute` to mutate.
-
-- **`op.py sub-issue-link <parent> <child...> [--repo OWNER/NAME]`**: link one or
-  more **existing** issues as native GitHub sub-issues of a parent epic, in batch
-  and idempotently. Exposes `ticket_helper.link_sub_issue` (the db-id lookup plus
-  `sub_issues` POST) so a consolidation sweep stops hand-rolling the `gh api`
-  dance and tripping the "may only have one parent" 422. It lists the parent's
-  current children first, so an already-linked child is skipped; a child the API
-  rejects is reported and skipped without aborting the batch (exit non-zero if any
-  fail). Defaults to the board (`wainwmr/spem-player`); pass
-  `--repo wainwright1000/spem-tools` for Workbench items. The POST is a REST
-  mutation, so hold the workspace lock. Counterpart to `ticket_helper.py --parent`
-  (which creates and links a *new* child). See `scripts/ticket_helper.py`.
-
-- **`op.py scrutinise sync|done <target>|next|stale|precheck`**: the scrutinise-list gadget
-  (Item #1158): track method files and scripts and the date each was last scrutinised in
-  `tests-local/scrutinise-list.json`. No ranking, dates alone. `done` is run by
-  `scrutinise`'s tidy step; `stale` (never-scrutinised first, then oldest) is
-  the dashboard's code-needing-scrutiny read surface; `precheck` runs mechanical pre-checks. See
-  `scripts/scrutinise_list.py`.
-
-- **`next` now returns a target whose cluster is disjoint from every live
-  claim** (Item #1393), which is the hand-check a coordinator was doing before
-  each dispatch. It already skipped a candidate named in a live claim's cluster;
-  it now also computes the candidate's own cluster and skips it when the two
-  intersect. That closes the case a coordinator could only
-  catch by reading both clusters. `tests-local/ARCH.md` and `AGENTS-LOCAL.md`
-  never count as a collision, because every cluster contains them and
-  `apply-shared` already makes concurrent edits safe. **A `None` from `next` now
-  has two meanings:** nothing is available, or every probed candidate collided
-  and the probe cap was reached. The second is a stall to wait out, not an empty
-  queue, so check the live claims before concluding the sweep is done.
-
-- **`op.py spawn-recipe --need <n> [--persona <p>] [--tier cheap|inherit]`**:
-  resolve a capability-correct subagent spawn recipe (Item #1379): the
-  family-correct builtin or registered type, tier from
-  `~/.local/share/agents/model-tiers.json`, the fixed pointer template, and
-  a named route's `on_spawn_failure` pointer fallback. Methods name the
-  need (verify / review / review-with-probes / search / code) and spawn
-  exactly what it prints; family branching lives in
-  `scripts/spawn_helper.py`, tested. Argv passes verbatim; both `--agent`
-  positions work.
-
-- **Tests**: `scripts/test/test_op.py`, `scripts/test/test_boot_data.py`,
-  `scripts/test/test_apply_shared.py`.
-
-### `scripts/rebase_all_parked.py`
-
-Mechanical freshening half of the autonomous park-sweep. Rebases every parked,
-non-stopped branch's local copy onto ``origin/main``, adds the machine-set
-``conflict`` label on rebase failure, and auto-clears it when a previously
-conflict-flagged branch now rebases clean. Lock-free and local-only; the full
-judgment work (squashing, inline conflict resolution, fork push) stays in
-`method-rebase-parked.md`.
-
-- **When to run**: Invoked by the autonomous sweep (`method-sweep-parked.md` §
-  Enabling autonomous mode) and by `method-boot.md` step 14 (TELE boot-arm
-  catch-up). Not normally run by hand.
-
-- **Tests**: `scripts/test/test_rebase_all_parked.py`.
-
-### `scripts/rebase_review_prs.py`
-
-Auto-rebase helper for **our own** open PRs targeting ``main``. After a merge, it
-checks out each behind branch, rebases it onto ``origin/main``, runs the check
-gate, bumps ``packages/pwa/package.json`` when the version floor has risen, and
-force-pushes the result. PRs with recent reviewer activity are skipped;
-conflicts or red gates bail to the agent.
-
-Because every candidate is force-pushed and version-bumped, the pass takes only
-PRs authored by ``wainwright1000``. Widening it takes the ``--author`` flag:
-applied to a PR we did not open, the pass rewrites another author's
-branch and lands an app version bump on, for instance, a dependency update.
-Dependabot had six PRs open and behind ``main`` on 2026-07-21, every one of
-which the unfiltered pass would have taken (Item #1409).
-
-It reads review activity through ``gh pr view --json reviews,comments``, the
-route ``tests-local/ARCH.md`` § perseus coverage boundary names for single-PR
-review detail: one call rather than two paginated REST reads, and served over
-GraphQL, which stayed up through the 19-20 July 2026 REST outage that left the
-old REST read unable to judge a PR and silently skipping its rebase.
-
-- **When to run**: Invoked by the autonomous sweep (`method-sweep-parked.md` §
-  Enabling autonomous mode) when the sweep wakes, before the park-sweep, and by TELE's
-  boot-arm catch-up. Defaults to dry-run; pass ``--execute`` to mutate.
-
-- **Flags**: ``--execute`` to rebase, check, bump and push; ``--dry-run`` to
-  report only; ``--repo``, ``--author``, ``--reviewer``, ``--window-hours``
-  configurable. ``--author ""`` removes the author restriction.
-
-- **Tests**: `scripts/test/test_rebase_review_prs.py`.
-
-### `scripts/roster_sweep.py`
-
-Find stale agent-roster references across docs, method files, skills, scripts
-and ``~/.github/copilot-instructions.md``. Flags retired names still present,
-count phrases (``N agents``) that no longer match the live roster, and retired
-names left in the capability matrix.
-
-- **When to run**: After adding or retiring an agent, or flipping a capability.
-  Also run manually when reviewing agent-estate documentation.
-- **Flags**: ``--checklist`` prints the manual-review checklist; pass paths to
-  scan a custom file set.
-- **Exit codes**: ``0`` clean, ``1`` findings.
-- **Tests**: `scripts/test/test_roster_sweep.py`.
-
-### `scripts/scrutinise_cluster.py`
-
-Runtime cluster discovery for `scrutinise`, with a built-in context estimate
-(Item #1357). Prints one JSON object: the bounded cluster (roles and a why
-per member), matched `ARCH.md` headings, the members the cap dropped, the
-grep scope it searched, and `estimated_tokens` (bytes/4 over the actual
-cluster bytes). The output is a floor, not a ceiling: the agent may extend
-it with a one-line justification.
-
-- **When to run**: `scrutinise` step 2 (automatic); standalone to size a
-  target before dispatching it.
-
-- **Flags**: `--top N` (cluster cap, default 8), `--repo-root`, `--home`.
-- **Tests**: `scripts/test/test_scrutinise_cluster.py` (golden files over
-  the committed fixture estate; property tests over the live tree).
-
-### `scripts/scrutinise_precheck.py`
-
-Mechanical pre-checks for `scrutinise`, surfaced as
-`op.py scrutinise precheck <target>` (Item #1357). Kind-dispatched: method
-targets get step-heading (via `lock.py`'s T18 parser), claim/release
-(advisory), agent-hardcode, dead-link, and absolutes checks; script targets
-get a help-vs-docstring flag diff, encoding (via `check_encoding`, extended
-to file opens), argparse-consistency, and exit-code-docs checks; a
-capability section (literal matrix-key mentions with no gate) always runs.
-One JSON report of advisory/warning findings; the judgement stays with the
-agent.
-
-- **When to run**: `scrutinise` step 4a (automatic), before the deep read.
-- **Flags**: `--repo-root`, `--home`, `--capabilities` (test overrides).
-- **Tests**: `scripts/test/test_scrutinise_precheck.py` (fixture estate,
-  the spec's negative controls 1 and 2, criterion 4, and wrapper-vs-direct
-  fidelity).
-
-### `scripts/bughunt_list.py`
-
-The bug-hunt list gadget behind `op.py bughunt`. Provides the single interface
-to `tests-local/bughunt-list.json`: pick next target, claim/done/prune,
-rename a moved target (carrying its `bughunt-stats.json` key with it),
-clear stale `running:` markers, normalise priorities, apply a re-order,
-refresh a reason, and validate. All mutations are atomic and most are guarded
-by a fine-grained file lock on a sibling `.filelock`.
-
-- **When to run**: `op.py bughunt <subcommand>` is the normal surface; call the
-  script directly only when testing or extending the gadget.
-
-- **Quality note**: Clean. Pure operations are separate from locked I/O; tests
-  cover the concurrency contract.
-
-### `scripts/bughunt_preflight.py`
-
-Mechanical bug-hunt preflight with a cost estimate (Item #1382-B), the
-`scrutinise_cluster.py` sibling. One JSON gathering the mechanical halves of
-`method-bug-hunt-1-start.md` steps 4-7 and `method-bug-hunt-2-survey.md` step 1:
-treatment (from the list), report + freshness, markers with line numbers, git
-churn, size/encoding, open board tickets and Workbench items mentioning the
-target (perseus, fail-soft), test files importing the target, the risk cascade
-(markers + churn; coverage is a separate run), and an `estimated_cost` block
-splitting `spawn_tokens` from `parent_tokens` (so in-session chaining compares
-parent runway) at the frontier review tier, coefficients provisional. Read-only;
-called directly like `scrutinise_cluster.py`, no `op.py` wrapper.
-
-- **When to run**: `bug-hunt` start step 4 (automatic); standalone to size a
-  target before dispatching a hunt.
-- **Exit codes**: `0` JSON printed; `2` target file not found.
-- **Tests**: `scripts/test/test_bughunt_preflight.py`.
-
-### `scripts/bughunt_coverage.py`
-
-One-JSON coverage summariser for a bug-hunt target (Item #1382-C), the
-`bughunt_preflight.py` sibling. Runs the target package's vitest suite with
-coverage and returns the target's line-coverage percentage and uncovered line
-ranges as one JSON object, so the analyse step reads a summary rather than the
-wall-of-tables vitest text report. Reads the **lcov** reporter
-(`coverage/lcov.info`) as the single source, so `pct` and `uncovered_lines` stay
-mutually consistent (the istanbul `statementMap` undercounts uncovered lines).
-Preserves the two analyse-step-6 nuances: the test-file include/exclude override
-and the integration-spec skip, each reported as a `skipped` reason rather than a
-false 0%. Read-only.
-
-- **When to run**: `bug-hunt` analyse step 6 (automatic); standalone to read one
-  target's coverage as JSON.
-- **Exit codes**: `0` summary JSON printed (a success or a recorded skip); `2`
-  target file not found.
-- **Tests**: `scripts/test/test_bughunt_coverage.py`.
-
-### `scripts/rerank_bughunt.py`
-
-Deterministic bug-hunt priority re-rank. Scores every available target on
-age, stats risk, Workbench mentions, recent git changes, and open PRs/board
-items, then assigns contiguous priorities
-and rebuilds reason strings. Reachable as `op.py bughunt rerank` and run
-at project startup via `boot-data --rerank`.
-
-- **When to run**: At project startup (`--rerank`) or whenever the queue
-  looks stale.
-- **Flags**: `--dry-run` previews changes without writing.
-
-### `scripts/bughunt_check.py`
-
-On-demand coordinator triage of completed Kimi/Zimi bug hunts. Reads
-`tests-local/bughunt-list.json`, `tests-local/bughunt-stats.json`, and the
-matching `wiki/refactor-*.md` Summary block; diffs against the coordinator's
-last-checked state in `~/.local/share/agents/bughunt-check-state.json`; and
-prints only un-triaged completed hunts, newest first. Default run is read-only.
-
-Enhancement #497 adds open-vs-historical discrimination and a `>>> LOOK HERE <<<`
-signal. The report parser separates open tickets/items (actionable) from
-closed/historical ones, and emits `>>> LOOK HERE <<<` when a hunt needs
-coordinator attention: `bugs_filed > 0`, investigations with no open Workbench
-item, or drift between `bughunt-stats.json`, the list reason, and the report
-Summary block.
-
-- **When to run**: When the coordinator wants to see what hunts have completed
-  since the last check, without waiting for an agent hand-back.
-
-- **Flags**: `--mark <target>` and `--mark-all` record hunts as triaged so they
-  drop off the next run.
-
-- **Not a daemon**: this tool is intentionally on-demand. See #463 for the
-  background-task lifecycle hazard. See #492 for the original digest and #497
-  for the enhancement.
-
-### `scripts/backfill_bughunt_stats.py`
-
-Reconstructs missing or stale `tests-local/bughunt-stats.json` entries from
-existing `wiki/refactor-*.md` reports. Run manually when the stats file lags
-behind completed hunts, or when a target has `last_run` but no stats entry.
-
-- **When to run**: After bulk report edits, or when `validate_bughunt_list.py`
-  flags a target with `last_run` but no stats.
-
-- **Flags**: `--dry-run` previews entries that would be written.
-- **Quality note**: Delegates report-path resolution to `bughunt_check.py` and
-  report-type detection to `validate_refactor_report.py` so it stays consistent
-  with `update_bughunt_stats.py`.
-
-### `scripts/update_bughunt_stats.py`
-
-Updates a single `tests-local/bughunt-stats.json` entry, typically called by
-`method-bug-hunt-7-tidy.md` at hunt end. Derives `refactor_items` from the
-report Summary (TOTAL convention, Item #1192) and verifies the write by
-reading it back. Stamps each entry with the BH `schema` version read from
-`tests-local/bughunt-schema.json` (Item #1416); `backfill_bughunt_stats.py`
-deliberately does **not** stamp, because it reconstructs hunts whose version is
-unknown.
-
-- **When to run**: During bug-hunt tidy, or manually to correct one entry.
-- **Flags**: `--refactor`, `--investigation`, `--bugs`,
-  `--ticketable-tech-debt`, `--hunt-date`, `--report-type`, `--reviewers`.
-
-### Report
-
-```text
-report
-```
-
-See `tests-local/method-report.md`.
-
-- `report` — fetch upstream and report repository state. No mutation.
-
-### Ticket creation
-
-See `tests-local/method-ticket.md`. The agent runs `scripts/ticket_helper.py` as the
-implementation.
-
-- **When to run**: When you want to add a new item manually.
-- **Flags**: `--type`, `--area`, `--body`, `--body-file`, `--target`, `--agent`, `--parent`, `--concerns`.
-
-### `scripts/populate_board_fields.py`
-
-Populate or, with `--overwrite`, change Type, Area, and Difficulty fields on a
-board item. Default fills only missing fields; `--overwrite` changes a field that
-is already set (for example a reclassification). Both route through `gh project
-item-edit` at the runner boundary, so the board cache self-clears (#436) -- use
-this rather than a hand-rolled `item-edit`, which bypasses that invalidation.
-
-- **When to run**: When a ticket has empty required fields, during batch cleanup
-  of older tickets, or to correct an already-set field with `--overwrite`.
-
-- **Flags**: `--dry-run`, `--verify`, `--type`, `--area`, `--difficulty`,
-  `--overwrite`.
-
-### `scripts/cleanup_duplicates.py`
-
-Remove duplicate tickets from the GitHub Project board. Dry-run by default;
-use `--confirm` to actually remove duplicate board items. Underlying issues
-are never modified. Reads through `perseus.board_items()` and removes via
-`gh project item-delete`.
-
-- **When to run**: Periodically, or when you suspect duplicate issues on the
-  board.
-
-- **Safety note**: A duplicate is removed only when it is in `Todo`, the
-  original is in `In Progress`, `Review`, or `Done`, and the duplicate has no
-  assignees and no linked PRs. Duplicates with board-level updates are flagged
-  for manual review.
-
-- **Flags**: `--confirm` to actually remove duplicates.
-
-### `scripts/epic_autoclose.py`
-
-Auto-close epic parents whose sub-issues are all complete. Scans the board
-(`wainwmr/spem-player`) and Workbench (`wainwright1000/spem-tools`) repos,
-lists completable epics by default, and posts a signed closing comment when
-passed `--close`.
-
-- **When to run**: Called by `plan-session` (`tests-local/method-plan-session.md`
-  step 3) to drop completed families before list curation. Also runnable via
-  `op.py epic-autoclose`.
-
-- **Flags**: `--close` to actually close; `--repo OWNER/NAME` to restrict
-  (repeatable).
-
-### `scripts/apply_board_status.py`
-
-Append board ticket status to the "Already tracked" section of wiki refactor
-reports. Scans `wiki/refactor-*.md` for ticket links, queries the live board
-and GitHub issue state, and inserts status annotations (for example, `(Todo)`,
-`(Review)`, `closed — not_planned`).
-
-- **When to run**: Manually when refactor reports need a refresh
-  (e.g. after a tranche of PRs has merged). Not run automatically by
-  `project-startup`'s read-only boot-data gather; the wiki commit is
-  a mutating step and lives outside the gather.
-
-- **Writes LF line endings.** On Windows, run after verifying `.gitattributes`
-  normalisation to avoid CRLF drift.
-
-### `scripts/board_stats.py`
-
-Print a verified summary of board state. Reads the board through
-`perseus.board_items()`, excludes epic parents via `perseus.is_epic_parent`
-so families are not inflated, and enforces spoken verification of schema shape
-before reporting numbers.
-
-- **When to run**: Part of the `ticket-status` command workflow
-  (`tests-local/method-ticket-status.md`). Usually invoked indirectly.
-
-- **Coverage note**: The summary covers open bugs, Todo (with/without the
-  `.WS1` specified label), In Progress, the Review queue (count and titles),
-  and items assigned to you.
-
-### `scripts/update_wiki.py`
-
-Syncs method files (`tests-local/method-*.md` and `~/.local/bin/method-*.md`)
-to the wiki repository. Discovers files automatically, copies changed files,
-runs lint, commits, and pushes.
-
-Most wiki pages are generated from sources in `tests-local/`, `~/.local/bin/`,
-or `EXTRA_SOURCES` inside this script. Edit the source, then run
-`update_wiki.py` — direct edits to `wiki/` for these pages get overwritten on
-the next sync. The exceptions are pages with no source (e.g. `Home.md`,
-`_Sidebar.md`, refactor reports); those are edited directly in `wiki/` and
-committed there.
-
-- **When to run**: After editing any method file, or periodically to ensure the
-  wiki is current.
-
-- **Flags**: `--dry-run` to preview changes without applying.
-- **Run it bare.** Do not pipe it through `tail` / `grep` / `head` and do not
-  background it: the pipe makes the shell (and the harness's exit code) see
-  the filter's exit, `0`, not the script's, so a non-zero lock-abort reads as
-  success (#457, #454). The same applies to `sync_tools.py`. `--verbose`
-  restores the diagnostic footer.
-- **Behaviour**: Skips unchanged files. Recovers sync-managed files left
-  uncommitted by an aborted (lint-failed) run instead of reporting the tree
-  up to date over them (the #520 stranding hazard). Handles non-fast-forward
-  by rebasing. Reports orphaned wiki files (no source).
-
-### `scripts/board_check.py`
-
-Lightweight board status checker. Prints items grouped by status (Review, In Progress, Todo specified/unspecified).
-
-- **When to run**: Quick board health check.
-- **Quality note:** Clean. Uses `utf-8-sig` correctly.
-
-### `scripts/boot_check.py`
-
-Manual board/PR status check. Prints board item counts and your open PRs.
-Not invoked automatically by `boot` or `project-startup`; run by hand when
-you want a quick snapshot.
-
-- **When to run**: Manually.
-- **Quality note:** Uses Perseus for both board and PR reads.
-
-### `scripts/dashboard_data.py`
-
-Coordinator dashboard aggregator (Item #8): assembles the agents strip, the
-board pipeline, the PULL REQUESTS section, the Workbench categories, the
-coordination strip, and the ACTION-REQUIRED alerts into one JSON blob the
-`spem-agent-dashboard` webview renders. Read-only and fail-open per source;
-zero-network on refresh except one re-warming live read on a cold scope cache.
-
-- **When to run**: The webview polls it; by hand with `--text` for debugging.
-- **Tests**: `scripts/test/test_dashboard_data.py`.
-
-### `scripts/dashboard_dom_check.py`
-
-Real-browser render check for the dashboard webview (Item #1386): loads the
-real `main.js`/`main.css` in headless Chromium with a real aggregator blob
-and measures painted geometry and hover behaviour — the render bugs
-string-level assertions missed.
-
-- **When to run**: After editing the webview's `media/` or the aggregator;
-  not wired into any method.
-- **Tests**: `scripts/test/test_dashboard_dom_check.py` (the verdict logic).
-
-### `scripts/dashboard_summaries.py`
-
-Background summariser for the dashboard hover cards (Item #1380): generates a
-short summary of each open board ticket, Workbench item, and PR (Kimi K2.7
-Coding, non-thinking) into the dashboard-local `summaries.json` cache,
-skipping unchanged issues by their `updatedAt`. Spawned detached by the
-extension at launch; `dashboard_data.py` reads the cache.
-
-- **When to run**: Automatically at extension launch; by hand with
-  `--limit N` / `--force` to refresh or backfill.
-- **Tests**: `scripts/test/test_dashboard_summaries.py`.
-
-### `scripts/find_assigned.py`
-
-List board items assigned to you that are not Done.
-
-- **When to run**: When you want to see your active assignments.
-- **Quality note:** Clean.
-
-### `scripts/validate_refactor_report.py`
-
-Validate a refactor report against the section template.
-
-- **When to run**: After writing or editing a refactor report in `tests-local/`.
-- **Checks**: Header block, required sections, no empty sections, list items in
-  section 4, call frequency hints, ticket references, no pipe tables,
-  lint pass, per-file Reviewers header field (missing or malformed value fails).
-
-### `scripts/validate_findings.py`
-
-The analyse-to-classify seam gate (Item #1041): validates each `### F<N>`
-finding record in a bug-hunt findings file — required fields, the Kind /
-Qualifier / Concerns enums, the Kind ties, and a mis-headed-heading warning.
-A file with no records passes (a legitimate clean hunt).
-
-- **When to run**: `method-bug-hunt-4-classify.md` step 1 (automatic), after
-  the `Concerns: ?` placeholders are populated; by hand to check a findings
-  file.
-- **Tests**: `scripts/test/test_validate_findings.py`.
-
-### `scripts/refactor_audit_staleness.py`
-
-Boot-time staleness backstop for `wiki/refactor-*.md` reports (Item #518). Hashes each report and re-validates only those whose content changed since the baseline in `tests-local/refactor-report-hashes.json`, refreshing the baseline only on a pass. Run by `method-project-startup.md` step 1b.
-
-- **When to run**: Automatically at project startup; manually after bulk edits to reports.
-- **Quality note**: Delegates validation to `validate_refactor_report.py`; failures are reported, not fatal, so boot is not blocked.
-
-### `scripts/_gh_runner.py`
-
-Shared subprocess helpers for `scripts/`. Provides `run()`, `run_gh_project()`,
-and `run_gh_api()` with explicit UTF-8 encoding baked in. Imported by other
-scripts in this directory.
-
-- **Purpose**: Eliminates duplication and prevents cp1252 default encoding bugs.
-
-- **MSYS guard (#1091)**: `run()` strips the leading slash from a `gh api`
-  endpoint before spawn, so Git Bash path conversion cannot silently rewrite
-  it into a filesystem path; an already-mangled (drive-letter) endpoint is
-  refused loudly. A hand-run `gh api` in bash gets no such guard: drop the
-  leading slash yourself (or set `MSYS_NO_PATHCONV=1`).
-
-### `scripts/perseus.py`
-
-The single gateway for GitHub reads: board and Workbench items via GraphQL
-scopes, issues and PRs via REST — paginated internally (no `--limit` caps),
-camelCase-normalised, cached per scope in `tests-local/perseus-cache-*.json`
-(board 15 min, Workbench 4 h, REST 10 min).
-
-- **When to use**: never call `run_gh_project(["item-list", ...])` or
-  `gh pr list --limit` directly. Call `perseus.board_items()` /
-  `workbench_items()` / `prs(repo, state=...)` / `pr_file_paths(number, repo, head_sha=...)`, or the CLI:
-  `op.py --agent <AGENT> perseus board-items|workbench-items|issues|prs|issue|pr-files`.
-  The repo-scoped subcommands (`issues`, `issue`, `prs`, `pr-files`) take `--repo owner/repo`
-  (and `issue`/`pr-files` a positional number); `board-items`/`workbench-items` are pinned to
-  their projects. Run `op.py perseus <sub> --help` for each subcommand's flags.
-
-- **A single-issue read survives a REST 5xx.** `perseus.issue()` falls back to
-  GraphQL when the REST endpoint 5xxes, so **do not hand-roll a retry or your
-  own GraphQL query** when a single-item read fails. A 404 still raises: an
-  absent issue is an answer, not an outage. The attached comments are REST-only
-  and have no fallback. Rationale and the boundary it crosses: `ARCH.md`
-  § perseus coverage boundary.
-
-- **Invalidation is automatic**: every `gh project` mutation
-  (item-edit/-add/-archive) self-clears the affected scope's cache at the
-  runner boundary (`_gh_runner.run`), so no caller — script or hand-run —
-  invalidates by hand (#436). Exception: a REST issue write outside `gh
-  project` (e.g. `workbench.py close` → `gh issue close`) does not pass the
-  net and invalidates explicitly. `perseus.invalidate(scope)` stays available
-  for that case.
-
-- **Board labels are on the ITEM, not the CONTENT.** This trap cost an evening on
-  2026-07-13 (Item [#1316](https://github.com/wainwright1000/spem-tools/issues/1316)):
-
-  ```python
-  item["labels"]              # ['parked', '.WS2', 'conflict', ...]   correct
-  item["content"]["labels"]   # None                                  the trap
-  ```
-
-  The split is principled once you see it: `content` carries the **issue's** fields
-  (`number`, `title`, `body`, `state`), and the **item** carries the **board's** view
-  (`labels`, `status`, `area`, `difficulty`, `assignees`). But `content` is where
-  `number` and `title` live, so it is the obvious place to look, and `.get("labels")`
-  returns `None` there rather than raising. A caller reads that as "no labels" and
-  gets a confident, silent, wrong answer.
-
-- **A working consumer disproves a broken-tool claim.** Before you conclude a shared
-  tool is defective, find another caller of the same tool that works, and explain why
-  it works. If you cannot, the tool is probably fine and you are holding it wrong.
-  On 2026-07-13 TELE concluded perseus did not fetch labels; the sweep
-  (`sweep_parked_helper.py:196`) had been reading those same labels correctly all
-  evening, and TELE cited the sweep's correct behaviour as evidence in the same breath
-  as the false diagnosis. The disproof was in the argument.
-
-- **Tests**: `scripts/test/test_perseus.py`.
-
-### `scripts/check_rr_freshness.py`
-
-Check whether a per-file refactor report is still fresh against its target
-file. Recomputes the target's SHA-256 over EOL-normalised bytes and compares it
-with the report's recorded `Target file hash:`. **Content is the whole verdict**
-(Item #1385): a matching hash is FRESH however far HEAD has moved, and when the
-report's recorded `Commit:` has fallen behind, the verdict carries a
-`commit-stamp lag` note rather than reading stale. Only a hash mismatch is
-stale. The commit comparison does its real work inside `--rebaseline`, where it
-separates an EOL artifact from genuine drift. Used by the bug-hunt survey and
-report methods; `--hash` is the writer used when creating the
-`Target file hash:` header.
-
-- **When to run**: During `bug-hunt` survey (per-file targets) or when writing
-  a per-file report header.
-
-- **Flags**: `--hash <path>` prints the normalised digest; `--rebaseline`
-  repairs an EOL-artifact hash mismatch when no genuine commits have touched
-  the target.
-
-- **Exit codes**: `0` — fresh / hash printed / rebaseline applied; `1` — stale
-  (or rebaseline refused); `2` — report or header missing; `3` — other error.
-
-### `scripts/check_encoding.py`
-
-Self-test script that scans `scripts/*.py` for `subprocess.run(..., text=True)`
-calls missing an explicit `encoding=` parameter. `check_file_opens` extends
-the scan to text-mode file opens; pass `--opens` to include it in the gate
-(opt-in), and `scrutinise_precheck.py` calls both checks directly (Item
-#1357).
-
-- **When to run**: After adding a new script, or before publishing a PR that
-  modifies scripts.
-
-- **Exit codes**: `0` — all calls specify encoding; `1` — missing encoding found.
-
-### `scripts/check_monorepo_paths.py`
-
-Scans method files and Python scripts for pre-monorepo path assumptions:
-`pnpm exec vitest`/`vite` without `--filter @spem/<pkg>`, and bare `src/ts/`,
-`src/test/`, `src/scores/` not preceded by `packages/`.
-
-- **When to run**: manually, after editing method files or scripts. Not wired
-  into any method; its standing role is undecided (Item #1351).
-- **Exit codes**: `0` — clean; `1` — findings.
-- **Tests**: `scripts/test/test_check_monorepo_paths.py`.
-
-### `scripts/expensive_check.py`
-
-Pure path-classifier for the `expensive` board label. Reads changed paths from
-argv or stdin and prints one of `cheap`, `incremental-scores`, or `expensive`.
-
-- **When to run**: `work` step 13a and `publish` step 7 derive the diff's SVG-cache-bust cost; `sweep_publish.py` reuses it when unparking.
-- **Tests**: `scripts/test/test_expensive_check.py`.
-
-### `scripts/conflict_check.py`
-
-Shared merge-tree gate for the publish conflict check. Compares two refs via
-their own merge-base (three-dot diff) so the verdict is immune to either side
-being stale; special-cases the top-level ``"version"`` line of
-``packages/pwa/package.json`` as ``version-line-only``.
-
-- **When to run**: `publish` step 7 and `sweep_publish.py` trial-merge each open
-  Review PR; `park_planner.py` and `publish_hold_gate.py` reuse its footprint
-  primitive.
-- **CLI**: `python scripts/conflict_check.py <head> <ref>` prints `clean`,
-  `conflict` or `version-line-only`; exit 0 clean, 1 conflict, 2 error,
-  3 version-line-only.
-- **Tests**: `scripts/test/test_conflict_check.py`.
-
-### `scripts/channel_log.py`, `scripts/channel_read.py`, `scripts/channel_search.py`
-
-The Telegram channel-read and search tooling (Item #1002). `channel_log.py`
-is the core library (sender-from-`dir`, edit de-duplication, ID/identifier
-tokenising, fuzzy match, the in-memory index); the two CLIs sit on top.
-
-- `channel_read.py` (Component A) -- boot channel-read. Prints the recent
-  in-window slice of the channel log so a restarting agent resumes warm. Run
-  by `method-boot.md` step 10, TELE-gated. **When to run**: boot (automatic).
-
-- `channel_search.py "<query>" [--sender X] [--since T]` (Component B) --
-  search the full channel log. `#NNN` is first-class (with or without `#`),
-  identifiers stay whole, fuzzy matching is inbound-only. **When to run**: to
-  recall what was said about a topic or ticket without re-reading the log.
-
-- **Tests**: `scripts/test/test_channel_log.py`, `scripts/test/test_channel_cli.py`.
-
-### `scripts/temp_tidy.py`
-
-Mechanical temp-dir tidy for one worktree. Deletes bulky artifacts (`.dmp`/`.pml`/`.exe`/`.zip`/`.vsix`) and files older than `--stale-days` (default 7), keeping the worktree's own `HANDOVER-<AGENT>.md`, `work-stack.json`, and `compaction-state.json`. Operates only on the temp directory it is given, never a peer's. Dry-run by default; `--apply` to delete.
-
-- **When to run**: `bye` step 4 (on your own worktree `temp/`), or standalone to preview or clear stale scratch.
-- **Tests**: `scripts/test/test_temp_tidy.py`.
-
-### `scripts/ws.py`
-
-Wait-state spine tool (its docstring is the label model): `compute`
-prints a ticket's computed `.WSx` from ground truth (column / branch / open
-PR / close-reason), `set <number>` repaints the ticket's spine label
-idempotently, and `audit` scans the board for label anomalies
-(`--fix-computed` repaints computed `.WS2`-`.WS9`, never trust labels;
-`--dry-run` previews).
-
-- **When to run**: `work` step 6 and `publish-merge` step 10 call `set`;
-  `audit` periodically or when board labels look wrong.
-
-- **Tests**: `scripts/test/test_ws.py`.
-
-### `scripts/sweep_switch.py`
-
-Turns the autonomous-sweep switch (`~/.tele-sweep-on`) off when no parked
-tickets remain, so the sweep self-disarms once the park drains. `--dry-run`
-reports the parked count without removing the switch; `--switch-file`
-overrides the default path.
-
-- **When to run**: invoked from `publish-merge` step 10 and by the autonomous
-  sweep itself; run by hand to check or clear the switch state.
-
-- **Tests**: `scripts/test/test_sweep_switch.py`.
-
-### `scripts/work_preflight.py`
-
-Pre-flight guards for `work` step 1. The open-PR guard detects an existing open PR
-for the ticket before a branch is created: it searches open PR bodies (via
-perseus) for a reference to the ticket number (`Fixes` / `Closes` / `See` /
-`Refs` / `References` / `Addresses` / `Towards` / `For`, or a bare `#NNN`);
-prints the hit and exits 1 when found, exits 0 silently otherwise. The
-filing-side guard (`--paths`) covers what an open-PR check cannot see:
-in-flight work with no PR. It diffs every In Progress ticket's resolvable
-branch (fork or origin) against `origin/main` and exits 1 when one touches a
-given path (the #887 class: the under-filed sweep filed findings a parked
-branch had already fixed). A `WARNING` line names a `parked` ticket with no
-resolvable branch, the one case the guard cannot check.
-
-The **specify-completeness guard** (`--require-spec`) refuses branch creation on a
-ticket `specify` has not run against: it reads the ticket's labels (via perseus) and
-exits 1 unless a Vera trust label (`vera...` / `vera skip` / `vera done`) is present. It
-keys on the trust label, not the spine, because the spine is computed from ground truth,
-so a ticket can read `.WS2` with no trust label at all (a ticket worked without a spec).
-Like the feature-approval refusal, this is the timely enforcement point for the
-create -> specify -> work invariant; the specify audit is the backstop.
-
-- **When to run**: `work` step 1 (automatic: the open-PR check and
-  `--require-spec`); `ticket` step 5 and `isitabug` 8.2 dedup (`--paths`);
-  standalone before hand-creating a branch or filing.
-- **Exit codes**: `0` no overlap found and (for `--require-spec`) the ticket is
-  specified; `1` an open PR references the ticket, an in-flight branch touches a path,
-  or the ticket carries no Vera trust label.
-- **Tests**: `scripts/test/test_work_preflight.py`,
-  `scripts/test/test_work_preflight_overlap.py`.
-
-### `scripts/windows_test_tripwire.py`
-
-Post-merge Windows test tripwire: compares the current `origin/main` HEAD
-against the marker in `scripts/.last_windows_test` and fires when it has
-advanced and the advance touches source paths (a data-only advance, the daily
-`monitor-series.json` append, does not), prompting the startup agent to run
-the full Vitest suite on Windows (CI is macOS/Linux only). Rationale: `tests-local/ARCH.md` § Post-merge
-Windows test tripwire.
-
-- **When to run**: read via the `boot-data` gather at project startup
-  (automatic); `--update <SHA>` after the suite run sets the marker.
-- **Exit codes**: `0` on every path; state (including a git failure) is
-  reported in the JSON, not by exit code.
-- **Tests**: `scripts/test/test_windows_test_tripwire.py`.
-
-### Windows anti-pattern scanner
-
-Three cooperating pieces that detect POSIX-tolerant, Windows-wrong patterns in code and config files.
-
-- `scripts/grep_windows_antipatterns.py` - the maintained list of greppable signatures (W01-W06, W08-W11; W07 is retired). Run directly during `bug-hunt` analysis (`tests-local/method-bug-hunt-3-analyse.md` step 2) or consumed by the change-time screen.
-- `scripts/windows_screen.py` - change-time advisory screen wired into `work` step 13b and `redo-pr` step 6f. Runs the whole-file detector over changed files and drops known false positives via the suppression store.
-- `scripts/windows_suppressions.py` - suppression store loader and matcher used by `windows_screen.py`. Store lives in `tests-local/windows-antipattern-suppressions.json`.
-
-- **When to run**: `bug-hunt` runs `grep_windows_antipatterns.py` on the target; `work`/`redo-pr` run `windows_screen.py` on the changed-file list. Add a suppression only after classifying a hit as a confirmed known false positive.
-- **Tests**: `scripts/test/test_grep_windows_antipatterns.py`, `scripts/test/test_windows_screen.py`, `scripts/test/test_windows_suppressions.py`.
+named for their function need no suffix (`board_stats.py` backs
+`ticket-status`, `park_planner.py` backs `publish-queue`); the rule fixes
+collisions, it does not rename compliant scripts.
+
+### `scripts/perseus.py` routing (the GitHub read gateway)
+
+- Read GitHub through perseus, never raw list calls: `perseus.board_items()` /
+  `workbench_items()` / `prs(...)` / `pr_file_paths(...)`, or
+  `op.py --agent <AGENT> perseus <sub>` (flags per subcommand: `--help`).
+  Never `run_gh_project(["item-list", ...])` or `gh pr list --limit`.
+- A single-issue read survives a REST 5xx on its own (GraphQL fallback), so do
+  not hand-roll a retry or your own query when one fails. A 404 still raises:
+  an absent issue is an answer, not an outage. Attached comments are REST-only
+  and have no fallback. Rationale: `ARCH.md` § perseus coverage boundary.
+- Invalidation is automatic: every `gh project` mutation self-clears the
+  affected scope's cache at the runner boundary (#436). The exception, a REST
+  issue write outside `gh project` (e.g. `workbench.py close`), invalidates
+  explicitly; `perseus.invalidate(scope)` covers that case.
+- Labels read the same by either path since Item #1315: `content["labels"]`
+  mirrors the item's labels, so the #1316 silent-`None` trap is structurally
+  dead.
+
+### "Kimi Code" is not what we run
+
+We run **Kimi CLI** (Python). **Kimi Code** is its TypeScript successor, and
+we have **not** adopted it: moving is a planned project (Item #350), not a
+command. Three things say otherwise, and all three are branding: the VS Code
+extension id `moonshot-ai.kimi-code`, the panel header "Kimi Code", and
+`default_model = "kimi-code/kimi-for-coding"` in `~/.kimi/config.toml` (a
+model, not a runtime).
+
+**The check, because a warning with no test is a slogan.** Every Kimi process,
+panels included, runs `uv/tools/kimi-cli/Scripts/python.exe` beside
+`kimi.exe`. Read the process, not the label. (SAURON read the extension name
+on 2026-07-13 and nearly filed the migration items as stale; what he checked
+was the label. Keep-evidence:
+`tests-local/research-kimicode-misidentification.md`.)
+
+### `~/.local/bin/killfix.py`
+
+Force-respawn a jammed Kimi or Zimi CLI agent (an unstick, not a clean stop;
+usage, exit codes, the process-matching rules and the after-the-kill drill are
+in its docstring and `--help`).
+
+**Before you reach for this, read the agent's log, not its panel.** A
+hung-looking Kimi is usually mid-think (think bubbles flush to `wire.jsonl`:
+`recover_extract.py --thinking 2 --agent <name>`, #1095) or finished with the
+display trailing (a panel webview redraws in proportion to the whole
+transcript on screen: about 2s in a fresh chat, 163s in a 19-hour session;
+Item #1304, `render_lag.py`). Display stillness is not evidence of agent
+stillness; this entry itself said "check the UI" until the measurement
+disproved it (2026-07-13).
 
 ### Testing scripts
 
-Every Python script that mutates state, performs I/O, or is non-trivial must have pytest coverage, regardless of whether it lives in `scripts/`, `build/`, or `temp/`. `temp/` is not an exemption from testing; it is a staging area for scripts that may be promoted. Before writing the first test for any new script, consult `tests-local/method-test-new-script.md`. It contains a checklist of recurring pytest patterns that have caused false test failures in this codebase.
-
-### Scripts in `~/.local/bin/`
-
-Cross-project scripts and methods. These are shared across repos and backed up
-separately; see `tests-local/plan-spem-tools-sync.md`. Key scripts include
-`gh_project_helper.py`, `fix_markdown.py`, `session_audit.py`,
-and `analyse_headings.py`. See Tooling and CLI Reference and relevant method files for
-usage.
-
-#### `~/.local/bin/gh_safe_post.py`
-
-The mandatory wrapper for free-text GitHub posts (`issue-comment` and
-`pr-create` subcommands): validates the body file for common PowerShell
-escape mangling, then delegates to `gh` with `--body-file`. Use it for every
-issue comment or PR creation that carries free text; it does not cover
-comment edits (use `gh api PATCH --input` for those).
-
-- **Usage**: `python ~/.local/bin/gh_safe_post.py issue-comment <NNN> --repo OWNER/NAME --body-file <path>` (or positional body-file for the board repo; run `--help` per subcommand).
-- **Tests**: `~/.local/bin/test_gh_safe_post.py`.
-
-#### `~/.local/bin/context.py`
-
-Report the running agent's current conversation context usage in tokens and
-as a percentage of the session's REAL auto-compact window, resolved per
-session: env `CLAUDE_CODE_AUTO_COMPACT_WINDOW`, then the session cwd's
-settings env block, then the model default with family floors (Claude);
-`~/.kimi/config.toml` for Kimi. The denominator and its source are printed
-on the face (#1155). Reads the agent's
-session log directly — supports Claude Code and **Kimi CLI** (not Kimi Code; see
-above); new agents are added by extending the probe list in the script. Lives in `~/.local/bin/`
-because it reads cross-project state (`~/.claude/projects/...`), not anything
-in this repo.
-
-- **When to run**: Boot (already wired into `method-boot.md` step 5),
-  handover (already wired into `~/.local/bin/method-handover.md`), and any
-  time context usage comes up in conversation.
-
-- **Capability-probed**: prints nothing and exits zero when no discoverable
-  session log exists for the running agent. Cross-agent methods can call it
-  unconditionally.
-
-- **Flags**: `--window N` override the assumed window; `--json` for
-  machine-readable output; `--agent <name>` to prefer a specific agent's
-  session — choices are data-driven from the capability matrix (`auto`, the
-  probe formats `claude`/`kimi`, plus identity names `tele`/`vera`/`copilot`
-  resolved via `actual-agent`). Default `auto` prefers the running agent's own
-  cwd session, falling back to most-recent mtime. `--session <path>` reads one
-  named session file, bypassing identity resolution (the handback.py sibling
-  flag).
-
-- **Tests**: `~/.local/bin/test_context.py` (59 pytest cases; counted 2026-07-08, after three separate documents had asserted 26, 57 and 60 without anyone counting).
-
-#### `~/.local/bin/handback.py`
-
-Print an agent's complete last hand-back: only its final spoken response(s),
-in full, bounded by one hand-back rather than the whole session. It exists
-because the coordinator keeps truncating hand-backs to save context and so
-loses the operative tail (a verdict, a closing question); this reads one
-response, uncapped, but stays cheap. Sibling of `context.py` and
-`recover_extract.py`: same session stores, one focused job.
-
-- **When to run**: collecting a peer's hand-back during coordination, where
-  the capped session-tailing tools would drop the load-bearing tail.
-
-- **Flags**: `--agent <name>` (resolves the newest session for that identity,
-  Kimi-family to `~/.kimi` wire logs, others to the `spem-<agent>` Claude log)
-  or `--session <path>`; `--last N` prints the last N responses (default 1).
-  The log format (claude or kimi) is inferred from the agent or the path.
-
-- **Tests**: `~/.local/bin/test_handback.py` (14 pytest cases).
-
-#### `~/.local/bin/compaction_check.py`
-
-Compaction detection helper for Copilot sessions. Stores a session secret and
-turn counter in `<cwd>/temp/compaction-state.json` (state lives per-project;
-invoke from a project root). The agent remembers the secret in working memory
-and passes it to `--check` at the start of each turn. A mismatch means
-context compaction occurred. Boot's step 8 calls `--init` for Copilot only;
-Kimi and Claude skip.
-
-- **Usage**:
-  - `python ~/.local/bin/compaction_check.py --init` — generate secret and reset counter
-  - `python ~/.local/bin/compaction_check.py --check <secret>` — verify and increment
-- **When to use**: If you want to detect whether Copilot has compacted context
-  mid-session. The agent must be instructed to call `--check` at the start of
-  every turn and report the output before doing anything else; the per-turn
-  protocol lives in `~/.github/copilot-instructions.md`.
-
-- **Tests**: `~/.local/bin/test_compaction_check.py` (12 pytest cases).
-
-#### `~/.local/bin/capability.py`
-
-Look up an agent capability from `~/.local/share/agents/capabilities.json`
-(honours `$XDG_DATA_HOME` if set). Path resolution and parsing live in
-`agent_capabilities.py` (the shared reader: `load` / `agents` / `get`);
-capability.py is the CLI over it. Used by method files to branch on
-capability rather than agent identity — for example, `method-publish.md`
-step 3 checks `has-vera` before running the Vera gate. The matrix lists
-each agent and the features it currently supports; flip a value when a
-new capability becomes available. Lives in `~/.local/bin/` because both
-the script and matrix are cross-project (agent capabilities are agent-
-level, not per-repo).
-
-- **Usage**: `python ~/.local/bin/capability.py <AGENT> <key> [--quiet]`.
-- **Exit codes**: `0` capability is true; `1` false (unknown agents and
-  unknown keys also exit 1 — the matrix fails closed); `2` matrix file
-  missing or unparseable.
-
-- **Tests**: `~/.local/bin/test_capability.py` (11 pytest cases); `~/.local/bin/test_capability_matrix.py` (the key-vocabulary guard, Item #1399).
-
-#### `~/.local/bin/ff_cookies.py` and `~/.local/bin/auth_browse.cjs`
-
-Authenticated browser automation. `ff_cookies.py <host>` extracts a site's
-cookies from the live Firefox profile (Firefox stores them unencrypted, so they
-can be read while it is running) in Playwright format; `auth_browse.cjs <url>
-<cookies.json>` injects them into a fresh headless Chromium so automation acts
-as the logged-in user. Use when a task must read the user's logged-in state
-(e.g. his GitHub account settings) and an anonymous browser would hit a login
-wall. Firefox must be logged in to the site; the transplant reflects the live
-session. Delete the extracted cookies file when the run is done (plaintext
-credentials). See `~/.local/bin/method-auth-browse.md`.
-
-- **Tests**: `~/.local/bin/test_ff_cookies.py` (11 pytest cases — the cookie
-  mapping).
-
-#### `~/.local/bin/transcribe.py`
-
-Local speech-to-text for TELE voice notes (#382 Phase B): faster-whisper
-(CTranslate2 + PyAV, so no system ffmpeg), English `base.en` by default, model
-cached under `~/.cache/huggingface`. `transcribe.py <audio>` prints the
-transcript. The telegram-comms skill tells TELE to call `download_attachment`
-then run this on an inbound voice note.
-
-- **Tests**: `~/.local/bin/test_transcribe.py` (4 mocked cases).
-
-#### `~/.local/bin/telegram_sidecar.py`
-
-Best-effort sidecar joining the Telegram plugin's message log to TELE's session
-(#382 A2): stamps each logged message `(chat_id, message_id)` with the session
-uuid, turn index, and context-% into
-`~/.claude/channels/telegram/logs/session-sidecar.jsonl`. Idempotent, and
-outbound `message_ids` arrays are expanded. Run by a per-worktree Stop hook in
-`spem-tele/.claude/settings.json`.
-
-- **Tests**: `~/.local/bin/test_telegram_sidecar.py` (3 cases).
-
-#### "Kimi Code" is not what we run
-
-We run **Kimi CLI** (Python). **Kimi Code** is its TypeScript successor, and we have
-**not** adopted it: moving is a planned project (Item #350), not a command.
-
-Three things say otherwise, and all three are branding:
-
-- the VS Code extension is `moonshot-ai.kimi-code`;
-- the panel header reads "Kimi Code";
-- `~/.kimi/config.toml` sets `default_model = "kimi-code/kimi-for-coding"` (a
-  model, not a runtime).
-
-**The check, because a warning with no test is a slogan.** Every Kimi process,
-panels included, runs `uv/tools/kimi-cli/Scripts/python.exe` beside `kimi.exe`.
-Read the process, not the label.
-
-Kimi CLI offers `/upgrade`, which switches to Kimi Code. Do not run it.
-
-(SAURON read the extension name on 2026-07-13, concluded we had already migrated,
-and nearly filed the four migration items as stale. He was not being careless: he
-checked, and what he checked was the label.)
-
-#### `~/.local/bin/killfix.py`
-
-Force-respawn ("killfix") a jammed Kimi or Zimi CLI agent: kills its Windows
-process tree (the `kimi.exe` launcher plus its `python.exe` workers, matched on
-the `--work-dir spem-<name>` leaf, never the process name) so a jammed VS Code
-stop button can take effect on the respawned process. The VS Code extension
-respawns the CLI on the **same** session, so this is an unstick, not a clean
-stop; issue the in-band stop and a fresh boot afterwards. Spem-friendly Python
-port of the retired `killfix-kimi.ps1`.
-
-**Before you reach for this, read the agent's log, not its panel.** A
-hung-looking Kimi is usually not hung, for either of two reasons, and neither is
-visible on screen:
-
-- It may be **mid-think**. Think bubbles flush to `wire.jsonl` as each completes,
-  so read its live thinking: `recover_extract.py --thinking 2 --agent <name>`
-  (#1095).
-
-- It may have **finished**, with the display still catching up. A panel's webview
-  redraws work proportional to the whole transcript on screen, so it trails the
-  agent feeding it: measured at ~2s in a fresh chat and **163s in a 19-hour
-  session** (Item #1304, `render_lag.py`, below). Display stillness is not evidence
-  of agent stillness.
-
-(This entry told agents to "check the UI" until 2026-07-13, when the render-lag
-measurement disproved it. The panel is the one place not to look when judging
-whether an agent is alive.)
-
-- **Usage**: `python ~/.local/bin/killfix.py <kimi|zimi> [--force] [--json]`.
-  Previews the target PIDs by default; `--force` actually kills.
-
-- **Exit codes**: `0` preview shown or kill+respawn done; `1` no matching agent;
-  `2` bad arguments.
-
-- **Tests**: `~/.local/bin/test_killfix.py` (20 cases; process enumeration,
-  killing, and sleeping all injected).
-
-#### `~/.local/bin/render_lag.py`, `genrate.py` and `agent_rate_widget.py`
-
-The render-lag and generation-rate instruments (Item #1304, out of #500). They
-answer the question the `killfix.py` entry above raises: a panel that looks hung
-usually is not.
-
-`render_lag.py` measures how far a panel's **display** trails the agent feeding
-it. A panel's webview redraws work proportional to the whole transcript on
-screen, so a long session falls behind: about 2 seconds in a fresh chat, 163
-seconds in a 19-hour one. So a "hung" panel is typically a finished agent and a
-slow renderer, and the agent's own log is the truth. It reads the panels over the
-Chrome DevTools protocol (`spem-launch.ps1` opens VS Code with
-`--remote-debugging-port=9222`) and publishes
-`~/.local/share/agents/render-lag.json`. The generation-rate colour bands live
-in `~/.local/share/agents/agent-rate-bands.json` (hand-maintained config;
-nothing publishes it), and `agent_rate_widget.py` presents both for the
-`spem-rate-widget` VS Code extension to paint in the status bar.
-
-- **When to run**: normally never; a poller runs it (`--loop 60`). To see the
-  per-panel lag now: `python ~/.local/bin/render_lag.py --text`.
-
-- **A dash is not a zero.** A shut DevTools port, or no matching webview target,
-  means *cannot measure*, never *caught up*. The snapshot's `why` field says
-  which. Reading a failed measurement as a healthy one is the failure this entry
-  exists to prevent.
-
-- **It does not survive a reboot.** It is a bgtask, not a scheduled task like
-  Matt. See `ARCH.md` § Background components.
-
-- **Tests**: `~/.local/bin/test_render_lag.py` (24 cases).
-
-#### `~/.local/bin/hwinfo_poll.py` and the `spem-temp-widget` extension
-
-CPU temperature status-bar readout: samples the HWiNFO64 shared-memory
-interface (SM2), keeps a 15s rolling window (max CPU Package temp, any
-Package/Ring Thermal Throttling) in `~/.local/share/agents/hwinfo-temps.json`,
-and computes the segment's text, colour and tooltip there; the thin
-`spem-temp-widget` extension just re-reads the file every 15s. Colour
-thresholds live in `~/.local/share/agents/hwinfo-temp-bands.json`
-(<50 dark green, <75 green, else yellow; red when throttling fired in the
-window). A muted dash means cannot-measure (HWiNFO down or the free-version
-12h share expired), never a zero. Fed by the `spem-hwinfo-poll` scheduled
-task (18 samples at 3s every minute).
-
-- **When to run**: normally never; by hand with `--once`, `--report`.
-- **Tests**: `~/.local/bin/test_hwinfo_poll.py` (9 cases).
-
-#### `~/.local/bin/hwinfo_watch.py`
-
-HWiNFO watchdog: restarts the sensor feed with no UAC and no manual step
-(`schtasks /run /tn HWiNFO`, the vendor's elevated logon task) when
-HWiNFO64.EXE dies, or when the shared-memory section has been absent for
-three consecutive checks (the free-version 12h expiry). The expiry case is
-cycled kill-first via the `spem-hwinfo-kill` highest-privileges task (created
-once, elevated), because HWiNFO is single-instance and a bare start against a
-live process is a no-op (96 recorded "restarts" never cycled one 16.5h PID,
-2026-08-01); a missing kill task degrades restarts to that no-op. Restart
-cycles that never restore the share stop at `MAX_FAILED_RESTART_CYCLES`
-(action `gave-up`): in that state the Shared Memory Support tickbox has
-un-ticked itself, which no relaunch can fix, and unbounded retries flashed a
-window once a minute for hours (2026-08-05, 179 restarts). Gated on the sentinel
-`~/.hwinfo-watch-on` (fail-safe off): the file persists, so on and off both
-survive reboots; delete it and a manual stop sticks. State and heartbeat in
-`~/.local/share/agents/hwinfo-watch.json`. Runs under the `spem-hwinfo-watch`
-scheduled task every minute.
-
-- **When to run**: the task fires it; by hand with `--status` or `--no-act`.
-- **Tests**: `~/.local/bin/test_hwinfo_watch.py` (13 cases).
-
-#### `~/.local/bin/kimi_watch.py`
-
-Coordinator watch over the Kimi-family agents (`KIMI`, `ZIMI`, `JACKIE`,
-`YASMIN`) that hold a running job. Silence means healthy; it emits only on
-trouble, at most one line per agent per tick in the precedence `DEAD` (a
-running job but no readable snapshot sample), `RUNWAY` (context at or past 70%
-of the configured window), `STALL` (no fresh sample for 15 min), plus `WATCH BLIND`
-(the jobs table itself could not be read). A `RUNWAY` is second-sourced by a
-live `context.py` re-read, so a post-restart snapshot flip-flop (a dead session
-read as the newest file) cannot false-warn a healthy agent. Reads Matt's
-snapshot (`context-telemetry.json`) and `op.py job list`.
-
-- **When to run**: the coordinator arms it via the `Monitor` tool as a
-  persistent watch; it is not a boot step. It resolves `scripts/op.py` from its
-  cwd, so run it from a Spem worktree root or set `KIMI_WATCH_JOBS_CWD`; a wrong
-  cwd makes it emit `WATCH BLIND` rather than watch nothing in silence.
-  `KIMI_WATCH_SNAPSHOT` overrides the snapshot path.
-- **Lifecycle**: a Monitor-driven loop, not OS-scheduled; see `tests-local/ARCH.md`
-  § Background components.
-- **Tests**: `~/.local/bin/test_kimi_watch.py` (23 cases).
-
-#### `~/.local/bin/eric_store.py` (and `op.py eric`)
-
-Eric, the instruction-estate store (spec `tests-local/spec-eric.md`;
-Epic #1245): nuggets in SQLite at `~/.local/share/agents/eric.db`, tagged
-`boot` / `method:<command>` / `symptom`, every mutation atomic with its
-`eric_history` row. `op.py eric` is the surface: `add` / `edit` / `retire` /
-`tag` (each prints its history row id -- a dispatched mutation cites those
-ids in its hand-back), `show` / `load --boot|--method <cmd>` / `grep` /
-`log` / `print` (stdout only, never a maintained artifact) / `dump`
-(plain-text backup, default `tests-local/eric.dump`) / `audit` (orphan
-tags, unloaded rows, boot-tier size + signature-set size, duplicates,
-migration drift, destructive checks, soak). Aggie owns what goes in, through
-her inbox (`tests-local/method-aggie-intake.md`); the tooling owns the bytes. Content intake and loaders arrive with the
-later #1245 phases; until the Phase 4 cutover this file's role is unchanged.
-
-- **Tests**: `~/.local/bin/test_eric_store.py` (27 cases), `scripts/test/test_op.py` (`TestEric`).
-
-#### `~/.local/bin/eric_annunciate.py`
-
-Eric's Claude-family annunciator (Item #1248; spec-eric.md §5): a hook on
-BOTH `PostToolUse` (success outputs) and `PostToolUseFailure` (all tool
-failures; the error text rides the payload's `error` field — probed on
-claude 2.1.202) that greps the output against Eric's live symptom
-signatures and, on a hit, appends a fire-log row
-(`~/.local/share/agents/eric-fires.jsonl`), stamps the liveness heartbeat
-(`eric-annunciator.heartbeat`, every invocation), and exits 2 with the
-nugget text on stderr so the model is steered at the moment of failure.
-Fail-open by construction (any internal error exits 0); signature set
-mtime-cached so the hot path never opens SQLite; ~150ms per call,
-spawn-dominated. Suppression lives in `eric_rules.py` and BOTH annunciators import it
-(#1249). Four rules, success path only: `non-exec-tool` (the payload carries no
-`tool_input.command`, so its output is a content echo, never an execution
-result); `signature-in-command` (echo/grep/heredoc, self-induced);
-`eric-artifact` (the command touches one of Eric's own files, `eric.db`
-included); and `no-plausible-producer` (the command could not have emitted this
-signature, per the nugget's `producer` hint). Failure-event scans are
-unconditional: a failing command's error text is its own. The exec test is
-**structural, never the tool's name** -- Claude says `Bash`, Kimi says `Shell`,
-and a name-based gate fails CLOSED on a rename, silently killing the success
-path. Wired in
-`~/.claude/settings.json` hooks (PostToolUse matcher `Bash`,
-PostToolUseFailure matcher `*`; merge-additive; the judge/wake/busy hooks
-untouched). Warnings citing Eric are ours; follow them.
-
-- **Tests**: `~/.local/bin/test_eric_annunciate.py` (8 cases).
-
-#### `~/.local/bin/eric_rules.py`
-
-Eric's suppression rule, the single copy BOTH annunciators import (Item #1249;
-spec-eric.md §5). Before 2026-07-08 each carried its own copy, and
-`eric_annunciate`'s docstring asserted a sharing that never existed: the Kimi
-relay had no suppression at all, and ZIMI lost a `Shell` call to a false fire
-because of it. A docstring asserting a dependency that does not exist is worse
-than silence, because it is what a reviewer checks instead of the code. Exports
-`ERIC_ARTIFACTS`, `is_exec_payload` (structural: `tool_input.command`, never the
-tool name) and `suppression_reason(payload, signature, producer)`. An
-unannotated nugget (no `producer`) SCANS: forgetting must be noisy, never a
-silent loss of the success path.
-
-- **Tests**: `~/.local/bin/test_eric_rules.py` (13 cases).
-
-#### `~/.local/bin/eric_relay.py`
-
-Eric's Kimi-family relay annunciator (Item #1249; spec-eric.md §5): a
-two-hook relay for kimi_cli (1.48 and 1.49 alike), where `PostToolUse`
-is fire-and-forget.
-`--post` handles both `PostToolUse` and `PostToolUseFailure` (both wired in
-`config.toml`), greps the tool output/error against Eric's symptom
-signatures, and on a hit appends a marker record to a per-session queue
-(`eric-relay-queue.db`) and the shared fire log (`eric-fires.jsonl`) with
-`delivered=false`. `--pre` drains the oldest queued record for the current
-session/agent, logs it again with `delivered=true`, prints the steer text
-(with the original error snippet embedded) to stderr, and exits 2 so the
-Kimi hook runner suppresses the intended tool call and the model receives
-the steer as that call's error result. The two events catch different
-classes (verified against kimi_cli 1.48 source, Item #1269): a non-zero
-command exit is a `PostToolUse`, not a `PostToolUseFailure`, because the
-Shell tool returns a `ToolError` value carrying the error in `tool_output`
-and never raises; so failing commands are covered by the `PostToolUse`
-success path (`SUCCESS_PATH_ENABLED`), while `PostToolUseFailure` fires only
-when a tool raises an uncaught exception, adding tool-crash coverage rather
-than failing-command coverage. Per-agent gating inside the script: enabled
-for the headless pair `KIMI`/`ZIMI` and the panel canary `JACKIE`; `YASMIN`
-stays off as the control. Fail-open everywhere; signature set mtime-cached
-so the hot path never opens `eric.db`. Wired in `~/.kimi/config.toml`
-(additive; the judge's Stop hook and the busy-flag hooks untouched).
-Warnings citing Eric are ours; follow them.
-
-- **Tests**: `~/.local/bin/test_eric_relay.py`.
-
-#### `~/.local/bin/jobs_store.py` (and `scripts/dispatch_jobs.py`)
-
-The dispatch jobs table (#1086 View B): a lock-free SQLite queue at
-`~/.local/share/agents/jobs.db`. `jobs_store.py` is the store; `dispatch_jobs.py`
-is the `op.py job` surface (record / check / claim / running / returned / reject /
-cancel / processed / handbacks / stop / reset). Jobs are a **transient** dispatch medium (ids
-recycle via `op.py job reset`); a durable `job_stats` row is written per processed
-job for runway-cost calibration and survives the reset. The executor drill is
-§ Working a dispatched job; the coordinator loop is `method-coordinate.md`
-§ Jobs table; the architecture is `ARCH.md` § Jobs table (View B).
-
-- **Tests**: `~/.local/bin/test_jobs_store.py`, `scripts/test/test_dispatch_jobs.py`.
-
-#### `~/.local/bin/steer_harness.py`
-
-Annunciator test harness (Item #1247): inject a symptom signature into a
-sandboxed headless agent run and report whether the annunciator fired and
-whether the steer was followed. Supports both agent families (`--family
-claude|kimi`) with family-specific stub hooks. Used to verify Eric symptom
-rows and hook liveness before any migration batch is removed from
-`AGENTS-LOCAL.md`.
-
-```text
-steer_harness.py run --family claude --signature "Array buffer allocation failed"
-  --steer "KNOWN FLAKE (QRH E1): ..." --inject-cmd "python flaky.py"
-```
-
-- **When to run**: When adding or reviewing an Eric symptom signature; as a
-  cadenced liveness probe (`method-boot` step 6 could report signature-set
-  size but does not run the harness).
-
-- **Environment overrides**: `STEER_HARNESS_CLAUDE_BIN` /
-  `STEER_HARNESS_KIMI_BIN` substitute the agent binary for sandboxed tests.
-
-- **Tests**: `~/.local/bin/test_steer_harness.py`.
-
-#### `~/.local/bin/wake_marker.py` and the kimi-worker control verbs
-
-The shared wake-marker convention (#1102): the `kimi acp` adapter publishes its
-live ACP session uuid to `~/.local/share/agents/wake/<AGENT>.session`;
-`session_parse` reads it so context resolution tracks the headless worker, not
-the VS Code panel (they share one session hash dir). A marker whose paired
-`.pid` is dead is stale and ignored. Refresh or restart a worker:
-
-- `op.py job refresh <AGENT>` (or `kimi_wake_launcher.py refresh --agents X`):
-  **soft** -- queue a `/compact` the live adapter injects on its next wake; the
-  call also rings the agent's doorbell, so an idle worker wakes and compacts
-  promptly rather than at the next dispatch. Recovers runway in place (same
-  session), bounded (drifts back toward the boot floor, near 10% for a Kimi on
-  k3; the authority is `~/.local/share/agents/agent-context-bands.json`, whose
-  red-to-green line per family is the floor. The ~40% once quoted here was a
-  pre-K3 leftover: a roughly flat ~120k boot was ~47% of the smaller window and
-  is ~11% of 1M).
-
-- `op.py job stop <AGENT>`: **mid-turn stop** (#1237) -- cancel the worker's
-  in-flight turn via an ACP `session/cancel` the adapter sends from inside the
-  running turn (~1s); the session stays warm and the next wake works. No
-  doorbell ring; a stop raised while the worker is idle is discarded at the
-  next turn start, so it cannot cancel a turn it did not target. Distinct from
-  `kimi_wake_launcher.py stop`, which stops the adapter process itself.
-
-- `kimi_wake_launcher.py restart --agents X`: **hard** -- stop and respawn a
-  fresh session (new uuid; auto-boots). The real full-runway reset.
-
-- Wake delivery is turn-synchronous (a wake never lands mid-turn), with an
-  inactivity backstop that self-heals a silent-but-alive worker via reconnect;
-  the model is in `ARCH.md` Background components -> Wake channel.
-
-- **Tests**: `~/.local/bin/test_wake_marker.py`.
+Every Python script that mutates state, performs I/O, or is non-trivial must
+have pytest coverage, regardless of whether it lives in `scripts/`, `build/`,
+or `temp/`. `temp/` is not an exemption from testing; it is a staging area for
+scripts that may be promoted. Before writing the first test for any new
+script, consult `tests-local/method-test-new-script.md`. It contains a
+checklist of recurring pytest patterns that have caused false test failures in
+this codebase.
 
 ## Which repo gets the commit
 
@@ -1749,7 +565,7 @@ The jobs table is the dispatch channel for any agent, not only the coordinator. 
 - **Establish death before `--force`; the liveness signals are asymmetric.** A *fresh* wake-Monitor heartbeat (`~/.local/share/agents/wake/<AGENT>.monitor.heartbeat`, under ~30s old) proves a Claude-family executor is alive: do not force. A *stale* heartbeat proves nothing, because a resumed agent's Monitor stays dead until the agent next takes a turn and re-arms it. Kimi-family workers have no heartbeat file at all (they wake through the `acp` adapter), so read their wire log advancing instead. Two signals that are **not** death, and both produced a wrongly-forced cancel on 2026-07-08: a session log silent for minutes (a resumed session writes nothing until its next turn) and a `context.py` reading of 0 (a session with no recorded usage yet reads zero, exactly as a rate-limited one does). When the signals are inconclusive, **poke, do not infer**: ring the executor's doorbell (`wake.py bump <AGENT>`) and give it a window to check its inbox. Forcing a live executor's job leaves it holding claims in other stores (the bug-hunt list marker among them) that the cancel does not clear.
 - **Collect what is back.** `op.py job handbacks <AGENT>` lists jobs you dispatched that are now `returned`; a hand-back rings your wake doorbell (#1086 D1), so you are woken to collect it rather than poll.
 - **Process each hand-back.** Read it (`op.py job show <id>` or the agent's session), verify the work yourself, then `op.py job processed <id>`. A job is not done until it is processed. To consume a job's fields in a script, use `op.py job show <id> --json`; do not json-parse the default output (it is a Python dict repr, not JSON). A handback carrying a result file names it in the `artefact` field (`job show` prints it; `job handbacks` marks the row `[artefact]`): verify the file and home it when processing, because the path points into the executor's own scratch and dies with that worktree's next tidy.
-- **Control an executor's worker.** `op.py job refresh <agent>` queues a soft `/compact` for the executor's live worker and rings its doorbell (#1102 A-soft). `op.py job stop <agent>` raises the mid-turn stop flag; the adapter sends an ACP `session/cancel` from inside the running turn and the session stays warm (#1237).
+- **Control an executor's worker.** `op.py job refresh <agent>` queues a soft `/compact` for the executor's live worker and rings its doorbell (#1102 A-soft). `op.py job stop <agent>` raises the mid-turn stop flag; the adapter sends an ACP `session/cancel` from inside the running turn and the session stays warm (#1237). A stop raised while the worker is idle is discarded at the next turn start, so it cannot cancel a turn it did not target. The hard reset is `kimi_wake_launcher.py restart --agents <X>` (stop and respawn a fresh session: new uuid, full runway). Mind the name collision: `kimi_wake_launcher.py stop` stops the adapter process itself, a different verb from `op.py job stop`.
 - **Recycle when quiet.** `op.py job reset` wipes the table and restarts ids at 1 once every job is terminal. Per-job cost stats persist in `job_stats`.
 
 The receive-side drill is below.
@@ -1996,7 +812,8 @@ See `tests-local/ARCH.md` § Ecosystems for the canonical agent list.
 
 Your worktree is yours alone — checkouts, rebases, and edits here never
 collide with another agent. The lock guards shared state only — pushes to
-origin, the board, shared backups. Local work needs no lock. Between
+origin, the board, shared backups, and any REST write to GitHub (an issue
+or PR mutation, a comment post, a sub-issue or blocked-by link). Local work needs no lock. Between
 methods, rest on a **detached HEAD at `origin/main`**, not a named branch —
 `main` itself lives only in the bare repo, and the worktree is a snapshot of it.
 Boot repoints this (fetch + `git checkout --detach origin/main`) so a resting
@@ -2019,8 +836,8 @@ rather than hand-escaping multi-line anchors), and one call claims the lock,
 re-reads each live file, validates every anchor, writes all-or-nothing, and
 releases — a sub-second hold that cannot span files (Item #401). A moved or
 ambiguous anchor aborts with nothing written, so a peer's concurrent edit is
-never silently clobbered: re-read and retry. See § Scripts
-(`op.py apply-shared`) and `scripts/apply_shared.py`.
+never silently clobbered: re-read and retry. See `scripts/apply_shared.py`
+(catalogue: `tests-local/scripts.md`).
 
 **Anchors must match the live bytes**, so authoring drift is a miss. Two traps
 recur: non-ASCII characters (em-dashes, ellipses) mangled when the edits file is
@@ -2536,6 +1353,14 @@ If the next action touches tracked source or mutates shared state and you cannot
 
 Shell pitfalls and Windows encoding guidance: see the user skill.
 
+**An instrument's dash or empty answer means cannot-measure, never zero or
+healthy.** Every instrument has states it structurally cannot see: render_lag
+behind a shut DevTools port, the hwinfo widgets past the 12-hour share expiry,
+`context.py` on a session with no recorded usage, and `roster_store.py status`,
+which reads command lines, so TELE (launched via its channels flag) and the ACP
+workers show `stopped` while demonstrably running. Read the instrument's `why`
+field, or name its blind spot, before trusting a silence.
+
 ### Shell
 
 Bash is the default; the shell doctrine (rules, the PowerShell fallback,
@@ -2548,6 +1373,10 @@ Windows/Git-Bash specifics and verification discipline with no other home.
   or pwsh) is unpredictable, so backslashes get reinterpreted and the
   command silently fails. `~` is not expanded in Git Bash arguments; use
   absolute paths or `$USERPROFILE`.
+- **A hand-run `gh api` in bash is unguarded against MSYS path conversion**:
+  Git Bash silently rewrites a leading-slash endpoint into a filesystem path.
+  Drop the leading slash yourself, or set `MSYS_NO_PATHCONV=1` (scripts are
+  guarded at the `_gh_runner.run()` boundary, #1091).
 - **Git Bash `ps` does not enumerate native Windows processes.** `ps -p <pid>` returns
   a bare header for a live `python.exe`, which reads exactly like a dead process.
   Settle Windows process liveness with `tasklist //FI "PID eq <n>"` instead. On

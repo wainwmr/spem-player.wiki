@@ -863,8 +863,8 @@ context and so loses the operative tail (a verdict, a closing question); this
 reads one response uncapped but stays cheap. It reuses the same session stores
 and format detection as `recover_extract.py` and `context.py`, the third
 member of that read-only session-log trio, and lives in `~/.local/bin/`
-because the stores are cross-project. The operational flags are in
-`AGENTS-LOCAL.md` § Scripts in `~/.local/bin`.
+because the stores are cross-project. The operational flags are in its
+`--help`; the catalogue entry is in `tests-local/scripts.md`.
 
 **Substrate-backed, per-turn (#1086).** Selection runs through the substrate
 (`session_store.gather_last_responses`) by default, joining response blocks per
@@ -1238,7 +1238,7 @@ coordinator's index to them, plus the few that are coordinator-specific. See
 - **bughunt_check.py** — an on-demand digest of Kimi/Zimi bug-hunt outputs
   the coordinator has not yet triaged, with a last-checked state file so
   several completed hunts can be processed in one pass without waiting.
-  See `AGENTS-LOCAL.md` § Scripts for usage.
+  See its docstring and `tests-local/scripts.md` for usage.
 
 - **Coordinator dashboard (`scripts/dashboard_data.py`, `scripts/dashboard_summaries.py`, `scripts/dashboard_dom_check.py`)** —
   the `spem-agent-dashboard` webview's data, summary, and verification layers
@@ -2533,7 +2533,7 @@ and the grep scope are printed) and `scripts/scrutinise_precheck.py`
 (`op.py scrutinise precheck`, kind-dispatched mechanical pre-checks whose
 JSON report guides the deep-read budget). `search_index.py query` grew an
 uncapped-total header for the method's step-4a reality check. The method
-file is the consumer; `AGENTS-LOCAL.md` § Scripts carries the entries.
+file is the consumer; `tests-local/scripts.md` carries the entries.
 
 ---
 
@@ -2731,8 +2731,9 @@ version bump.
 jammed agent (a stuck stop button) is force-respawned by killing its process
 tree with `killfix.py`, matched on that leaf. The VS Code extension
 respawns the CLI on the same session, so it is an unstick, not a clean stop
-(issue the in-band stop and a fresh boot after). See `AGENTS-LOCAL.md`
-§ Scripts for usage.
+(issue the in-band stop and a fresh boot after). See `killfix.py`'s
+docstring and `--help` for usage; the routing caution stays in
+`AGENTS-LOCAL.md` § Scripts.
 
 The clones are frozen at their build version, and a source update wipes the
 cwd-patch, so after each update: re-patch the new version, then re-clone from it

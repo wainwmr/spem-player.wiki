@@ -50,7 +50,9 @@ The caller supplies, in prose:
 ### Step 1: Identify the target's canonical home
 
 For a method file → the method file itself.
-For a script → `AGENTS-LOCAL.md` § Scripts or `tests-local/ARCH.md`.
+For a script → its own docstring (the catalogue `tests-local/scripts.md`
+is generated from it), `AGENTS-LOCAL.md` § Scripts for routing and trap
+prose, or `tests-local/ARCH.md`.
 For `ARCH.md` / `AGENTS-LOCAL.md` → the file itself.
 For a wiki page → the wiki page (source in `tests-local/` or `~/.local/bin/`
 if synced; wiki-native if not).
