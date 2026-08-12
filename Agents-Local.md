@@ -628,25 +628,6 @@ It also asserts the target panel before typing a character (§ the assert-before
 #1294): a generic "first input box" selector matches Monaco's hidden textarea, or another agent's
 panel entirely.
 
-### TELE reboots itself by killing its own process
-
-TELE has no external supervisor that reboots it on command, and no
-clean-restart verb. To reboot, TELE **kills its own `claude.exe`**.
-`~/.local/bin/start-tele.ps1` is a `while` supervisor loop that respawns
-TELE on a **non-zero** exit (seeding the boot prompt), stops on a **clean**
-exit (code 0, a human's `/exit`), and stops on the `~/.tele-stop` flag. The
-model cannot type `/exit`, so a reboot is a hard kill, not a clean exit.
-
-Identify TELE's process unambiguously: the single `claude.exe` whose command
-line contains `plugin:telegram` (only TELE launches with
-`--channels plugin:telegram@claude-plugins-official`), and whose parent is
-the pwsh running `start-tele.ps1`. Verify that parent before killing, so a
-supervisor is there to restart you. Kill via a **detached** process (a
-`Start-Process` pwsh that sleeps a second or two, then `Stop-Process -Force`
-the pid), because killing your own `claude.exe` tears down any child running
-the kill. DM Andrew "rebooting now" first: you go dark until the fresh TELE
-boots and messages him.
-
 ### Working a dispatched job (the jobs-table lifecycle)
 
 When you are handed a **job** (a jobs-table id; `op.py job`), you are the executor (**B**) and you drive its lifecycle — never leave a job you are working on `fresh`:
