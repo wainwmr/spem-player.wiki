@@ -196,6 +196,7 @@ Do not hand-edit: edit the docstring instead, then regenerate with
   - When to run: normally never; the `spem-hwinfo-poll` scheduled task feeds the snapshot (18 samples at 3s spacing, every minute); by hand only with `--once` or `--report`.
 - `~/.local/bin/hwinfo_watch.py`: HWiNFO64 watchdog: keep the sensor feed alive without manual restarts.
   - When to run: the task fires it; by hand with `--status` or `--no-act`.
+- `~/.local/bin/install_pre_push_guard.py`: Install the never-force-push-to-main hook into every Spem worktree.
 - `~/.local/bin/is_busy.py`: Read one agent's busy/idle signal — the ``is_busy`` driver-contract surface (#1157).
 - `~/.local/bin/jobs_store.py`: SQLite dispatch queue and durable job stats -- #1086 View B (the jobs table).
   - When to run: via `op.py job` for the whole dispatch lifecycle; not run directly.
@@ -327,6 +328,7 @@ sized from this list.
 - `~/.local/bin/gh_queue.py`
 - `~/.local/bin/gitshow.py`
 - `~/.local/bin/heal_shell_snapshot.py`
+- `~/.local/bin/install_pre_push_guard.py`
 - `~/.local/bin/is_busy.py`
 - `~/.local/bin/judge_digest.py`
 - `~/.local/bin/killfix_capture.py`
