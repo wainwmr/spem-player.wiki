@@ -3019,7 +3019,19 @@ incrementally.
   reading moves (write-on-change, #1136), stamps
   `~/.local/share/agents/matt.heartbeat`, and exits. The VS Code
   agent-context widget is read-only: it renders the snapshot and watches the
-  heartbeat, but no longer starts or stops Matt. Because the task is OS-managed,
+  heartbeat, but no longer starts or stops Matt.
+
+  **The widget is project-scoped, resolved once** (2026-08-12): `collect()`
+  derives the project from `project_for_cwd(os.getcwd())` against the roster's
+  projects table, casefolded (VS Code hands over `c:\...` where the roster
+  records `C:/...`, and a case-sensitive compare silently fell back to spem),
+  and passes it to BOTH the bar and the tooltip, which had resolved
+  independently and disagreed. **The `spem` path is still the legacy
+  hardcoded list**, not the roster, so a roster-only spem agent (RUFUS, OTIS)
+  never appears there and one family label is stale in the constant; other
+  projects are roster-driven. A codex agent shows `--` because Matt does not
+  probe that family yet, though `drivers/codex_driver.context_level` is ready
+  for it. Because the task is OS-managed,
   Matt does not register in the bgtask registry (it stays out, like Argus).
   Boot's `matt_check.py` warns when the heartbeat is older than 180s.
 
