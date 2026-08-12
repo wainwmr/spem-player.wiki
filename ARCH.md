@@ -342,7 +342,8 @@ above is their shared shape.
 - **Driver Contract (read side, #1086)** -- agent-agnostic session-log reading.
   Protocol `Driver` and typed `FormatCaps` in `~/.local/bin/drivers/base.py`
   (`@runtime_checkable`); `drivers/__init__.py` registers `claude`, `kimi`,
-  `copilot`; conformance `~/.local/bin/test_driver_contract.py`, parametrised over
+  `copilot` and `codex` (the desktop app's `rollout-*.jsonl`, added 2026-08-12);
+  conformance `~/.local/bin/test_driver_contract.py`, parametrised over
   every registered format. Covers reading a log, not live wake -- the "read, not
   react" boundary.
 
@@ -1045,14 +1046,22 @@ Both methods are built on two shared scripts:
   (e.g. `C:\Users\Andrew\Spem` → `C--Users-Andrew-Spem`).
 
 - Kimi: `~/.kimi/sessions/<hash>/<uuid>/wire.jsonl`. The `<hash>` is
-  `md5(<worktree path>)`, so each identity has a fixed directory (spem-kimi →
-  `fdfa1ced…`, spem-zimi → `4369bb45…`); `session_parse.py` computes the
-  mapping, which is what lets `--agent KIMI` / `--agent ZIMI` resolve to
-  distinct sessions; names are matched case-insensitively so `--agent kimi`
+  normally `md5(<worktree path>)` (spem-kimi → `fdfa1ced…`, spem-zimi →
+  `4369bb45…`), which `session_parse.py` computes, and that is what lets
+  `--agent KIMI` / `--agent ZIMI` resolve to distinct sessions. **Derivation is
+  the fallback, not the authority**: a roster-recorded session key wins where
+  one exists (`roster_store.session_key_for`), because two agents may share a
+  single cwd, after which the derived hash aliases both onto one directory and
+  a lookup silently returns the wrong agent's log (Attenuate, 2026-08-12). Give
+  an agent whose cwd is shared an explicit key rather than trusting the path; names are matched case-insensitively so `--agent kimi`
   is the KIMI identity, not a format-wide most-recent fallback. The headless
   `kimi acp` worker and the VS Code panel both write under this one hash dir, so
   resolution prefers the worker's live `.session` marker over mtime to tell them
   apart (`wake_marker.py`; see Background components -> Wake channel, #1102).
+
+- Codex: `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl`, one rollout per thread;
+  resuming a thread appends to the same file. Resolution walks the date tree by
+  rollout mtime rather than trusting the index (added 2026-08-12).
 
 - Copilot: `%APPDATA%\Code\User\workspaceStorage\<workspace-hash>\` holds four
   Copilot directories, not one:
