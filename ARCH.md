@@ -2202,9 +2202,10 @@ one window covers both; and it works regardless of #641. Built under Item #579.
 ## Potentially controversial decisions (PCD self-report)
 
 Agents surface their own material judgement calls (PCDs) in the handback of
-seven decision-rich methods: `work`, `metawork`, `redo-pr`, `publish` (via
-`publish-merge` / `publish-park`), `specify`, `bug-hunt-4-classify`, and
-`investigate`. The canonical definition, the scope-to-own-method and
+nine decision-rich methods: `work`, `metawork`, `redo-pr`, `publish` (via
+`publish-merge` / `publish-park`), `specify`, `bug-hunt-4-classify`,
+`investigate`, `bh-reclassify`, and `cancel-pr`. (`audit` and
+`review-session-errors` READ PCDs rather than producing them.) The canonical definition, the scope-to-own-method and
 anti-padding rules, and the reading norm live in `AGENTS-LOCAL.md §
 Potentially controversial decisions`.
 
@@ -2216,7 +2217,7 @@ Two deliberate design choices shape it:
   opportunistic consumer: it grades a run's PCDs against what it independently
   finds, which is what keeps the self-report honest rather than ritual.
 
-- **Bounded by intent.** Scope is held at the seven; session-level reflection
+- **Bounded by intent.** Scope is held at the nine; session-level reflection
   stays in `review-session-errors`; a calibration bar is deliberately omitted
   unless agents miscalibrate (flagging everything, or nothing) — added then, not
   pre-emptively.
