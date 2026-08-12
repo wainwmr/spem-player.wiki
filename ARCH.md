@@ -344,7 +344,11 @@ above is their shared shape.
   (`@runtime_checkable`); `drivers/__init__.py` registers `claude`, `kimi`,
   `copilot` and `codex` (the desktop app's `rollout-*.jsonl`, added 2026-08-12);
   conformance `~/.local/bin/test_driver_contract.py`, parametrised over
-  every registered format. Covers reading a log, not live wake -- the "read, not
+  every registered format. **Reading a format is not the same as hosting an
+  agent in it**: `roster_store.FAMILIES` is still `("claude", "kimi",
+  "copilot")` and validates against that list, so registering a codex-family
+  agent is refused today even though its logs are readable. Widening the roster
+  is a separate change (KALI, 2026-08-12). Covers reading a log, not live wake -- the "read, not
   react" boundary.
 
 - **Wake-consumer Contract (react side, #1110)** -- being woken to act on a
