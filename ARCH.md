@@ -838,6 +838,15 @@ The script prefers the session under the running agent's own working-directory
 project slug, so each agent reads its own session even when several
 Claude-family agents (a VS Code CLAUDE and a terminal TELE/VERA) are active. It
 falls back to the most-recently-modified session only when the cwd has none.
+
+**A name is known if EITHER the roster or the capability matrix knows it**
+(2026-08-12). The roster is authoritative for identity and, mid-migration,
+carries agents the matrix does not (RUFUS, OTIS); trusting the matrix alone
+discarded those names and silently dropped them to the most-recent-session
+fallback, which is the wrong agent's log rather than an error. The union is
+taken, and an unreadable roster degrades to the matrix alone. The Claude arm of
+`verify_session_identity` accepts the roster-recorded worktree slug for the
+same reason.
 `--agent <name>` forces a specific agent's session, resolved to its log format
 via the matrix's `actual-agent` field. For a Kimi identity the headless worker
 and the VS Code panel share one hash dir, so resolution prefers the worker's
