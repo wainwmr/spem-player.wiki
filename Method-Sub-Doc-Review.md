@@ -70,6 +70,15 @@ Touching one workflow means re-reading all of `doc/CI.md` against everything in
 The diff tells you *which* docs to open. It does not tell you what is stale
 inside them; only reading the whole doc against reality does that.
 
+**One deliberate omission, so the first check above does not "fix" it.**
+`doc/CONTRIBUTING.md` does not document the `needs-triage` label, and that is
+intended, not a gap. The label is set automatically by the `.github` issue
+forms on an externally-filed ticket, the speculative external-feedback path
+that has no users yet; the feature is deliberately silent, so do not add it to
+`doc/CONTRIBUTING.md` during a review. (What the label MEANS for an agent, that
+a ticket carrying it is held until a maintainer assesses Type, Area and
+Difficulty, is a separate rule and lives with the methods that read labels.)
+
 ### 3. Reconcile
 
 - **update mode** — edit `doc/X.md` to match, then run `delint doc/X.md`. Leave

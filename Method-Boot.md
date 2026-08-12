@@ -20,7 +20,13 @@ python ~/.local/bin/roster_store.py identify <family> "$(pwd -W)"
 
 (`pwd -W`, never bare `pwd`: Git Bash's plain form prints `/c/...`, which
 matches nothing in the roster, and a false miss reads as unregistered.) If
-the lookup prints a name, that is your `<AGENT>`. If it misses (exit 1):
+the lookup prints a name, that is your `<AGENT>`. If it answers
+`ambiguous: ...` (exit 2), two or more same-family agents share your cwd
+(Attenuate runs KALI and QUINOA this way): re-run with `--kind` and your
+launch kind — `panel` for an interactive panel session, `headless` for an
+unattended dispatch, `terminal` for a terminal session. Never accept the
+ambiguity and guess: before the kind-aware form existed, a bare lookup
+first-matched QUINOA's boot to KALI (2026-08-12). If it misses (exit 1):
 during migration, fall back to the worktree directory name — in a
 `spem-<name>` worktree you are `<NAME>`, **the worktree's agent, not the CLI
 brand you happen to be** (a Kimi CLI running in `spem-zimi` is ZIMI, not
