@@ -21,7 +21,7 @@ python ~/.local/bin/changelog_check_helper.py check --json
 ```
 
 Emits, per source (the `SOURCES` registry in `changelog_check_helper.py`:
-claude, kimi, kimi-code, vscode, kimi-ext, kimi-news), `{"error": ..., "new": [{version,
+claude, kimi, kimi-code, vscode, kimi-ext, kimi-news, codex), `{"error": ..., "new": [{version,
 date, body}, ...]}` against the single shared marker set. **No `--bump`**: the
 marker advances only on engagement (step 5). A source with a non-null `error` is
 noted and skipped (per-source fail-soft); a source with empty `new` has nothing to
@@ -75,6 +75,6 @@ re-shows, which is acceptable.
 
 One JSON per source under `~/.local/share/agents/changelog-markers/`
 (one per entry in the helper's `SOURCES` registry: claude, kimi, kimi-code,
-vscode, kimi-ext, kimi-news), a single shared set: any agent
+vscode, kimi-ext, kimi-news, codex), a single shared set: any agent
 running project-startup reads and advances the same markers, so a bump is global.
 Each holds `last_check` (ISO timestamp) and `last_version` (string).

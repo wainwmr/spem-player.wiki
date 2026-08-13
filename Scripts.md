@@ -266,7 +266,7 @@ Do not hand-edit: edit the docstring instead, then regenerate with
   - When to run: on an inbound Telegram voice note (TELE), after `download_attachment`.
 - `~/.local/bin/usage_limits.py`: Fetch Claude, Kimi and Codex subscription usage limits and render a glance.
 - `~/.local/bin/wake.py`: Wake channel (#1086 D1): per-consumer doorbell files any producer rings.
-- `~/.local/bin/wake_marker.py`: Shared wake-marker convention: the live ACP worker's session uuid.
+- `~/.local/bin/wake_marker.py`: Shared wake conventions: the ACP session-uuid marker, the Monitor generation token (#1137), and the Monitor liveness heartbeat (#1169).
   - When to run: via the launchers (`op.py job refresh` / `stop`, `kimi_wake_launcher.py restart`); `bump-gen` on Monitor arms.
 - `~/.local/bin/wake_rearm_hook.py`: Wake-Monitor resume/liveness re-arm hook (#1169).
 - `~/.local/bin/watch_change.py`: Wake when a command's output changes.
