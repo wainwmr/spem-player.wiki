@@ -162,6 +162,7 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/check_encoding.py`: Check that all subprocess calls in scripts/ specify an explicit encoding.
   - When to run: After adding a new script, or before publishing a PR that modifies scripts.
 - `~/.local/bin/check_fences.py`: Detect markdown code fences that are opened and never closed.
+- `~/.local/bin/check_ps1_help.py`: Advisory check of the .ps1 comment-based-help house rule.
 - `~/.local/bin/clone_kimi_extension.py`: Generic Kimi-family extension clone engine: clone the Kimi Code VS Code extension into a uniquely-identified *target* extension (Jackie, Yasmin, ...), so the clone can run as a second native Kimi panel in one window (pointed at its ``spem-<target>`` worktree via the inherited cwd-patch).
 - `~/.local/bin/clone_vera_extension.py`: Clone the Claude Code VS Code extension into a uniquely-identified "Vera" extension, so Vera can run as a second native Claude panel in one window (pointed at the spem-vera worktree via the cwd-patch).
 - `~/.local/bin/compaction_check.py`: Compaction detection helper for Copilot sessions.
@@ -318,6 +319,7 @@ sized from this list.
 - `~/.local/bin/carry_cost.py`
 - `~/.local/bin/changelog_check_helper.py`
 - `~/.local/bin/check_fences.py`
+- `~/.local/bin/check_ps1_help.py`
 - `~/.local/bin/clone_kimi_extension.py`
 - `~/.local/bin/clone_vera_extension.py`
 - `~/.local/bin/count_tokens.py`

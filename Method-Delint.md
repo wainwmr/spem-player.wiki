@@ -93,6 +93,17 @@ Before running `fix_markdown.py`, scan the file for:
 1. Run `shellcheck <file>` if available.
 2. Fix any warnings manually.
 
+## PowerShell
+
+1. Run `python ~/.local/bin/check_ps1_help.py <file>`. It checks the
+   comment-based-help house rule (user skill § Style: `.SYNOPSIS`,
+   `.DESCRIPTION`, at least one `.EXAMPLE`, and a `.PARAMETER` entry for
+   every parameter) against the PowerShell parser's AST. It is advisory:
+   it prints what is missing and exits 0 either way, so it never fails a
+   run. Fix what it reports. A clean-looking run on a mistyped path is
+   not possible: a missing file exits 2.
+2. Run `get_all_diagnostics`.
+
 ## After every delint
 
 Run `get_all_diagnostics` before responding. If errors or warnings
