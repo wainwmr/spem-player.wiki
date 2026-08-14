@@ -42,7 +42,7 @@ the context usage reading is 98% or higher.
 
 Each agent writes to its own handover file in `temp/` (create if absent):
 
-- KIMI     → `temp/HANDOVER-KIMI.md`
+- OTIS     → `temp/HANDOVER-OTIS.md`
 - CLAUDE   → `temp/HANDOVER-CLAUDE.md`
 - COPILOT  → `temp/HANDOVER-COPILOT.md`
 - VERA     → `temp/HANDOVER-VERA.md`

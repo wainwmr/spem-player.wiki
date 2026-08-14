@@ -5,7 +5,7 @@ kimi-wake
 ```
 
 Start, stop, and inspect the long-lived `kimi acp` wake adapters for
-Kimi-family agents (KIMI, ZIMI). This is the Kimi consumer side of the D1
+Kimi-family agents (OTIS, ZIMI). This is the Kimi consumer side of the D1
 wake/push channel (Item #1099).
 
 ## Why
@@ -26,7 +26,7 @@ the per-agent doorbell file and inject a prompt into a warm `kimi acp` session.
 ## Commands
 
 ```console
-# Start adapters for KIMI and ZIMI (called from spem-launch.ps1)
+# Start adapters for OTIS and ZIMI (called from spem-launch.ps1)
 python ~/.local/bin/kimi_wake_launcher.py start
 
 # Start a single adapter manually

@@ -466,18 +466,18 @@ keep it local. See § PR parking lifecycle.
 The local tooling has two organising axes. **Functional groups** (vertical) follow the stages of work: Session, Ticket Workflow, Inspection, Tooling. **Ecosystems** (horizontal) are cross-cutting concerns that several methods and scripts consume. The functional groups appear as sections below (Startup, Workflow Methods, Bug Hunt System). The horizontal ecosystems are listed here and detailed in the sections that follow. A piece of code is typically interested in one vertical group and one or more horizontal ecosystems; the mapping is thematic, not strict.
 
 - **Agents** — the roster of automated workers that operate this repo.
-  Nine agents operate across dedicated worktrees: **CLAUDE**
+  Nine agents operate across dedicated worktrees: **RUFUS**
   (`spem-claude`), **VERA** (`spem-vera`), **JACKIE** (`spem-jackie`),
   **YASMIN** (`spem-yasmin`), **TELE** (`spem-tele`), **COPILOT**
   (`spem-copilot`), and **SAURON** (`spem-sauron`), plus the two headless
-  Kimi-family ACP workers **KIMI** (`spem-kimi`) and **ZIMI** (`spem-zimi`).
+  Kimi-family ACP workers **OTIS** (`spem-kimi`) and **ZIMI** (`spem-zimi`).
   JACKIE and YASMIN are the interactive Kimi-family panels (renamed clones; see
-  § Second instances via renamed clones); KIMI and ZIMI run headless since the
+  § Second instances via renamed clones); OTIS and ZIMI run headless since the
   #1121 roster split. SAURON is the coordinator — a full agent with its
   own worktree, boot, handover, and capabilities (`is-coordinator` in
   the matrix, resolving to the claude session format); it claims the
-  lock as itself and queues against a live CLAUDE rather than evicting
-  it. (The former COORD lock-identity hack, a CLAUDE claiming under a
+  lock as itself and queues against a live RUFUS rather than evicting
+  it. (The former COORD lock-identity hack, a RUFUS claiming under a
   distinct string from a shared worktree, is retired, #430.) See `~/.local/share/agents/capabilities.json` for the
   per-agent capability matrix. Each worktree is isolated; each agent
   rests detached at `origin/main` between methods (boot repoints it). Coordination is via the
@@ -836,7 +836,7 @@ silently for agents whose session log is not discoverable.
 
 The script prefers the session under the running agent's own working-directory
 project slug, so each agent reads its own session even when several
-Claude-family agents (a VS Code CLAUDE and a terminal TELE/VERA) are active. It
+Claude-family agents (a VS Code RUFUS and a terminal TELE/VERA) are active. It
 falls back to the most-recently-modified session only when the cwd has none.
 
 **A name is known if EITHER the roster or the capability matrix knows it**
@@ -1240,7 +1240,7 @@ coordinator's index to them, plus the few that are coordinator-specific. See
 
 - **SAURON, the coordinator agent** — SAURON runs from its own worktree
   (`spem-sauron`) and claims the workspace lock as itself, queuing against a
-  live CLAUDE rather than evicting it. (The former COORD lock-identity hack is
+  live RUFUS rather than evicting it. (The former COORD lock-identity hack is
   retired, #430.) See § Locking Mechanism and § Ecosystems.
 
 - **Dispatch channel** — the **jobs table** (`jobs_store.py`, § Jobs table
@@ -2667,7 +2667,7 @@ checkout are yours alone.
   overrides that to the agent's own worktree, so one window hosts
   Claude-in-`spem-claude`, Vera-in-`spem-vera`, and the Kimi-family panels
   Jackie-in-`spem-jackie` / Yasmin-in-`spem-yasmin`, alongside
-  Copilot-in-`spem-copilot`. KIMI and ZIMI no longer run as panels: since the
+  Copilot-in-`spem-copilot`. OTIS and ZIMI no longer run as panels: since the
   #1121 roster split they run **headless** in `spem-kimi` / `spem-zimi` as ACP
   workers, launched by `kimi_wake_launcher.py --work-dir`, not by a
   `workDirOverride`.
@@ -2679,7 +2679,7 @@ checkout are yours alone.
   instance shares the first's session slug and the one shared memory pool, and a
   closed window leaves the process running but unreachable (a zombie). The safe
   pattern is one executor per worktree under a read-only coordinator; two VERAs in
-  the single `spem-vera` tree are tolerable that way, two CLAUDEs are not. COPILOT
+  the single `spem-vera` tree are tolerable that way, two RUFUSes are not. COPILOT
   is emergency-only (shallow Spem depth).
 
 - **TELE** — runs outside VS Code entirely; see Telegram channel below.
@@ -2716,7 +2716,7 @@ same move for Kimi, built with the generic `clone_kimi_extension.py --target/--d
 plus `register_clone.py`
 (override `<name>.workDirOverride`). Zimi was the first such
 clone, retired by the #1121 roster split and dropped from the launcher (#1181):
-KIMI and ZIMI run headless as ACP workers (see § Where each agent runs), not
+OTIS and ZIMI run headless as ACP workers (see § Where each agent runs), not
 panels, so the Zimi-specific wrapper scripts (`clone_zimi_extension.py`,
 `register_zimi.py`) have been deleted.
 Two architectural differences from Vera. Kimi registers **no**
@@ -2750,7 +2750,7 @@ breaks every Kimi panel at once: treat 0.6.x as the Item #350 migration, not a
 version bump.
 
 **Unsticking a jammed Kimi/Zimi.** Because every instance is named
-`kimi.exe` and only the `--work-dir spem-<name>` leaf tells KIMI from ZIMI, a
+`kimi.exe` and only the `--work-dir spem-<name>` leaf tells OTIS from ZIMI, a
 jammed agent (a stuck stop button) is force-respawned by killing its process
 tree with `killfix.py`, matched on that leaf. The VS Code extension
 respawns the CLI on the same session, so it is an unstick, not a clean stop
@@ -2873,7 +2873,7 @@ agent and its tool-spawned shells at launch: its own reliable delivery
 (verified in-process), not the ambient/profile environment the section above
 warns against. Two are load-bearing, so a new environment must replicate them:
 
-- `BASH_DEFAULT_TIMEOUT_MS=300000` (global, so CLAUDE/VERA/SAURON inherit it)
+- `BASH_DEFAULT_TIMEOUT_MS=300000` (global, so RUFUS/VERA/SAURON inherit it)
   makes the >=300s `lock.py`-claim floor automatic; the harness default is
   120000 (2 min).
 
@@ -3478,7 +3478,7 @@ error text rides the payload's `error` field), fire log + heartbeat at
 (`PostToolUse` is fire-and-forget in kimi_cli (1.48 and 1.49 alike), `--post` (subscribing both `PostToolUse` and `PostToolUseFailure`, Item #1269) appends hits
 to a per-session queue (`eric-relay-queue.db`) and `--pre` drains it,
 blocking the next tool call with the steer text. Per-agent gating enables
-the headless pair (`KIMI`/`ZIMI`) and the panel canary `JACKIE`
+the headless pair (`OTIS`/`ZIMI`) and the panel canary `JACKIE`
 (`YASMIN` stays off as the control). Both annunciators share
 the same fire log and heartbeat convention. Fires begin when #1250
 populates symptom rows; until then every call is the ~150ms no-op fast
@@ -3496,7 +3496,7 @@ mechanism (schema v3, backward-safe `ALTER`). A nugget's `audience`
 (`all` | `canaries` | `all_but_canaries`) lets the migration test withhold a rule
 from canaries without a second copy of the shared file or DB; the annunciators
 filter on it at delivery via `eric_rules.audience_allows`, the shared one-copy
-rule both import, keyed on the new `is-canary` capability (KIMI/ZIMI/JACKIE/CLAUDE
+rule both import, keyed on the new `is-canary` capability (OTIS/ZIMI/JACKIE/RUFUS
 true) and failing toward delivery so the fleet never loses a rule. The same
 filter now also governs the **boot-tier** load (Item #1266):
 `eric_store.load(agent=...)` filters by `audience_allows`, and `method-boot`

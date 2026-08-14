@@ -874,7 +874,7 @@ one-off.
 ### Agent placeholder
 
 `<AGENT>` is a literal placeholder throughout method files and command
-lines. Replace it with the running agent's identifier (e.g. `KIMI`; the
+lines. Replace it with the running agent's identifier (e.g. `OTIS`; the
 coordinator is `SAURON`, claiming the lock as itself from its own worktree). An
 agent that does not know its own name must stop and ask before proceeding.
 

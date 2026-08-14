@@ -30,7 +30,7 @@ first-matched QUINOA's boot to KALI (2026-08-12). If it misses (exit 1):
 during migration, fall back to the worktree directory name — in a
 `spem-<name>` worktree you are `<NAME>`, **the worktree's agent, not the CLI
 brand you happen to be** (a Kimi CLI running in `spem-zimi` is ZIMI, not
-KIMI; `spem-vera` → VERA, `spem-claude` → CLAUDE, and so on). The fallback
+OTIS; `spem-vera` → VERA, `spem-claude` → RUFUS, and so on). The fallback
 dies when this project's fleet is registered (`spec-roster-identity`, piece
 H). A miss outside a `spem-*` worktree: if a human is driving this session,
 registration is the next step (`python ~/.local/bin/agents_register.py`);
@@ -285,8 +285,8 @@ The gather (step 5) already reported whether each is present; now read the
 content. Read your own handover file. Read another agent's only for a deliberate
 handoff or recovery, never as your own state. Your files:
 
-- CLAUDE   → `temp/HANDOVER-CLAUDE.md`
-- KIMI     → `temp/HANDOVER-KIMI.md`
+- RUFUS    → `temp/HANDOVER-RUFUS.md`
+- OTIS     → `temp/HANDOVER-OTIS.md`
 - COPILOT  → `temp/HANDOVER-COPILOT.md`
 - VERA     → `temp/HANDOVER-VERA.md`
 - TELE     → `temp/HANDOVER-TELE.md`

@@ -14,7 +14,7 @@ This is the generic, identity-parameterised method: the clone engine
 (`register_clone.py`) take the identity as arguments, so a new kimi-family agent
 needs **no per-identity script**. It mirrors `method-clone-vera.md` (Vera is to
 Claude as the kimi-family panels are to Kimi). Zimi was the first such clone,
-but KIMI and ZIMI now run headless as ACP workers (#1181), so `clone-zimi` is
+but OTIS and ZIMI now run headless as ACP workers (#1181), so `clone-zimi` is
 retired; this method covers only the interactive Kimi-family panels.
 
 `<name>` is the lowercase identity token (e.g. `jackie`); `<Display>` is the
@@ -123,8 +123,8 @@ clone-specific pieces:
   `ensureCLI` return early and never run the extraction.
 
 - **Capability matrix:** a `<NAME>` entry in
-  `~/.local/share/agents/capabilities.json` mirroring `KIMI`, with
-  `actual-agent: KIMI` so the session-log tooling treats the clone as Kimi-format.
+  `~/.local/share/agents/capabilities.json` mirroring `OTIS`, with
+  `actual-agent: KIMI` (the kimi-family format token, not the retired agent) so the session-log tooling treats the clone as Kimi-format.
   `session_parse.py` is matrix-driven and prefix-globs `spem-`, so
   `resolve_format("<NAME>") → kimi` and `spem-<name>` joins the family with no code
   change.
