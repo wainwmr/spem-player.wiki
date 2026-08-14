@@ -2854,6 +2854,30 @@ that is not a git tree. This is
 module-relative single-file read of
 [#456](https://github.com/wainwmr/spem-player/issues/456).
 
+**Keying off the location is not the same as reading a name out of it**
+(Item #1465). The busy-flag hook derived the agent from its folder
+(`spem-claude` -> `CLAUDE`), which is correct only while a worktree's name
+still spells its occupant's; it stopped being correct when CLAUDE became
+RUFUS and KIMI became OTIS, and the folders were deliberately not renamed.
+The location stays the key, and a generated map does the translating:
+`roster_store.write_map` writes `~/.local/share/agents/agent-dirs.map`, one
+`<lower-cased basename>|<NAME>` line per directory, rewritten on every
+`upsert_agent` and `retire` so it is derived rather than maintained, with a
+`roster_store.py write-map` verb and a launcher call as belt and braces.
+`busy_flag_hook.sh` reads it with shell builtins, keeping the fork-free
+property #1157 exists for.
+
+Two things a reader would otherwise re-derive wrongly. **The key is the
+basename, not the full path**, because Git Bash reports `$PWD` as
+`/c/Users/...` where the roster records `C:/Users/...`, and converting
+between them is not something a hook on every tool call can afford. And **a
+directory two or more agents share is deliberately absent from the map** (the
+four Attenuate agents), so the fork-free path answers only where the answer is
+unique; anything else falls through to `busy_flag.py`, which has the hook
+payload's session identifiers to tell them apart. That omission is
+`find_by_path`'s fail-on-ambiguity rule, materialised for a reader that cannot
+call it.
+
 ### Per-worktree Claude config (auto-memory, plugins, permissions)
 
 Each Claude-family worktree carries its own `.claude/settings.json` (git-ignored,
