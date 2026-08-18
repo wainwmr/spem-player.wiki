@@ -49,6 +49,17 @@ Tag each item with its source and a one-line relevance rationale. Keep the final
 categorisation and cross-source merge on yourself (the parent); the subagents
 supply evidence only.
 
+**Read `tests-local/tool-usage-brief.md` yourself before you categorise.** The
+categories are relevance judgements about how WE work, and the parent makes them,
+so the parent needs the same relevance criteria the subagents were given. Without
+it the one participant deciding what matters is the only one not required to hold
+the standard. It is 58 lines, so this costs almost nothing; ARCH is not a
+substitute, being fifteen times the size and about architecture rather than tool
+usage. **If the brief's last-modified date is well behind a capability you know we
+have gained, say so in the report and tell Archie**, who owns it: a subagent
+judging today's changelog against a months-old picture of our setup will
+confidently file the thing that matters as FYI.
+
 ### 4. Deliver on your own channel
 
 Present the report on the channel you are already talking to Andrew on (Telegram

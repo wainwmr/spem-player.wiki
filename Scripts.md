@@ -148,6 +148,7 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/archaeo_dates.py`: Archaeology dating tool (T3): landing dates from git history.
 - `~/.local/bin/archaeo_denom.py`: Archaeology denominator (T4): the windowed session universe for a rate.
 - `~/.local/bin/archaeo_extract.py`: Archaeology extractor (T1 with T2 inside): producer-paired evidence sweep.
+- `~/.local/bin/ariadne.py`: Ariadne: the genuine-stop watch on a named agent.
 - `~/.local/bin/bash_spawn.py`: Retry a bash spawn that times out under transient load (Item #1422).
 - `~/.local/bin/bgtask.py`: Background-task registry + reaper (Item #463).
 - `~/.local/bin/boot_gather.py`: Read-only boot environment gather for method-boot (Item #1036).
@@ -165,6 +166,8 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/check_ps1_help.py`: Advisory check of the .ps1 comment-based-help house rule.
 - `~/.local/bin/clone_kimi_extension.py`: Generic Kimi-family extension clone engine: clone the Kimi Code VS Code extension into a uniquely-identified *target* extension (Jackie, Yasmin, ...), so the clone can run as a second native Kimi panel in one window (pointed at its ``spem-<target>`` worktree via the inherited cwd-patch).
 - `~/.local/bin/clone_vera_extension.py`: Clone the Claude Code VS Code extension into a uniquely-identified "Vera" extension, so Vera can run as a second native Claude panel in one window (pointed at the spem-vera worktree via the cwd-patch).
+- `~/.local/bin/codex_cdp_wake.py`: Conservative CDP delivery to an idle Codex VS Code panel.
+- `~/.local/bin/codex_wake_stop_hook.py`: Codex Stop hook: continue once when IRIS has dispatched work waiting.
 - `~/.local/bin/compaction_check.py`: Compaction detection helper for Copilot sessions.
   - When to run: Copilot only: `--init` at boot step 8, `--check <secret>` at the start of every turn, reporting the output before anything else.
 - `~/.local/bin/context.py`: Report current conversation context usage in tokens and as a percentage.
@@ -182,6 +185,7 @@ Do not hand-edit: edit the docstring instead, then regenerate with
   - When to run: not run directly; the one suppression rule both annunciators import.
 - `~/.local/bin/eric_store.py`: Eric — the instruction-estate store (Item #1246, Phase 1.1; spec-eric.md).
   - When to run: via `op.py eric` for any nugget read or mutation; not run directly.
+- `~/.local/bin/estate_housekeeping.py`: Estate housekeeping: reclaim disk from things nothing else tends.
 - `~/.local/bin/ff_cookies.py`: Extract a site's cookies from the live Firefox profile in Playwright format.
   - When to run: when automation must act as the logged-in user (with `auth_browse.cjs`); delete the cookies file afterwards.
 - `~/.local/bin/fix_markdown.py`: Fix markdownlint errors that markdownlint-cli2 --fix cannot handle.
@@ -192,6 +196,7 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/gh_safe_post.py`: Post free text to GitHub safely: validates the body file for PowerShell escape mangling, then delegates to `gh` with `--body-file` (issue-comment and pr-create subcommands). Covers those two verbs only; comment EDITS are not wrapped, for those use `gh api` PATCH with `--input <file>`.
   - When to run: for every issue comment or PR creation carrying free text; never inline `--body`.
 - `~/.local/bin/gitshow.py`: Read file(s) at a git ref without going through the shell.
+- `~/.local/bin/gloss_check.py`: Flag shorthand tokens that a reader outside this session cannot resolve.
 - `~/.local/bin/handback.py`: Print an agent's COMPLETE last hand-back, bounded only by a safety cap.
   - When to run: collecting a peer's hand-back during coordination, where the capped session-tailing tools would drop the load-bearing tail.
 - `~/.local/bin/heal_shell_snapshot.py`: Heal a Claude Code shell snapshot whose PATH line is Windows-format.
@@ -246,6 +251,7 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/report_judge_queue.py`: File-based spool queue for the report-discipline judge (Item #1167, option B).
 - `~/.local/bin/roster_fixture.py`: Shared roster-fixture helpers for the piece-D consumer tests.
 - `~/.local/bin/roster_store.py`: roster_store.py -- the single reader/writer for the agent roster.
+- `~/.local/bin/sauron_hourly_update.py`: Hourly SAURON status update to Andrew, relayed via TELE.
 - `~/.local/bin/search_index.py`: Cross-session FTS5 search index over the entry-store (#1086 View C).
 - `~/.local/bin/session_activity.py`: Extract structured activity from Kimi session wire.jsonl files.
 - `~/.local/bin/session_audit.py`: Audit agent sessions for tool failures across Kimi, Claude, and Copilot.
@@ -309,6 +315,7 @@ sized from this list.
 - `~/.local/bin/archaeo_dates.py`
 - `~/.local/bin/archaeo_denom.py`
 - `~/.local/bin/archaeo_extract.py`
+- `~/.local/bin/ariadne.py`
 - `~/.local/bin/bash_spawn.py`
 - `~/.local/bin/bgtask.py`
 - `~/.local/bin/boot_gather.py`
@@ -322,15 +329,19 @@ sized from this list.
 - `~/.local/bin/check_ps1_help.py`
 - `~/.local/bin/clone_kimi_extension.py`
 - `~/.local/bin/clone_vera_extension.py`
+- `~/.local/bin/codex_cdp_wake.py`
+- `~/.local/bin/codex_wake_stop_hook.py`
 - `~/.local/bin/count_tokens.py`
 - `~/.local/bin/delint.py`
 - `~/.local/bin/deploy_butler.py`
 - `~/.local/bin/deploy_widgets.py`
 - `~/.local/bin/dispose_check_hook.py`
+- `~/.local/bin/estate_housekeeping.py`
 - `~/.local/bin/fix_markdown.py`
 - `~/.local/bin/gh_project_helper.py`
 - `~/.local/bin/gh_queue.py`
 - `~/.local/bin/gitshow.py`
+- `~/.local/bin/gloss_check.py`
 - `~/.local/bin/heal_shell_snapshot.py`
 - `~/.local/bin/install_pre_push_guard.py`
 - `~/.local/bin/is_busy.py`
@@ -367,6 +378,7 @@ sized from this list.
 - `~/.local/bin/report_judge_queue.py`
 - `~/.local/bin/roster_fixture.py`
 - `~/.local/bin/roster_store.py`
+- `~/.local/bin/sauron_hourly_update.py`
 - `~/.local/bin/search_index.py`
 - `~/.local/bin/session_activity.py`
 - `~/.local/bin/session_audit.py`

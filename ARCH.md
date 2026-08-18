@@ -345,10 +345,10 @@ above is their shared shape.
   `copilot` and `codex` (the desktop app's `rollout-*.jsonl`, added 2026-08-12);
   conformance `~/.local/bin/test_driver_contract.py`, parametrised over
   every registered format. **Reading a format is not the same as hosting an
-  agent in it**: `roster_store.FAMILIES` is still `("claude", "kimi",
-  "copilot")` and validates against that list, so registering a codex-family
-  agent is refused today even though its logs are readable. Widening the roster
-  is a separate change (KALI, 2026-08-12). Covers reading a log, not live wake -- the "read, not
+  agent in it**: roster and capability-matrix onboarding remain separate from
+  registering the Driver. IRIS is now rostered as Codex and present in
+  `capabilities.json`; wake remains `none` pending a Codex wake mechanism.
+  Covers reading a log, not live wake -- the "read, not
   react" boundary.
 
 - **Wake-consumer Contract (react side, #1110)** -- being woken to act on a
@@ -834,6 +834,19 @@ silently for agents whose session log is not discoverable.
   if config is missing) — matching Kimi's own UI, which reports against the
   full window with no reserved-margin subtraction.
 
+- Codex: the latest rollout `token_count` supplies
+  `last_token_usage.total_tokens` and `model_context_window`, reproducing the
+  panel's indicator. The Driver correlates retained `logs_2.sqlite` telemetry
+  by thread id, producer target and time to expose the separate internal usage
+  and `auto_compact_scope_limit`. Consumers receive both values through
+  `ContextReading`; they do not branch on `codex`. On the measured default
+  session these are a 258,400 indicator denominator and a 244,800 automatic
+  compaction trigger. The model catalogue's 272,000 default and 872,000
+  selectable maximum are distinct values and are not substituted for either.
+  With `model_context_window = 872000`, the runtime applies its 95 per cent
+  effective-window allowance and reports 828,400 in `/status`; an observed
+  explicit `/compact` reduced 67,162 live tokens to a 6,640-token summary.
+
 The script prefers the session under the running agent's own working-directory
 project slug, so each agent reads its own session even when several
 Claude-family agents (a VS Code RUFUS and a terminal TELE/VERA) are active. It
@@ -1074,7 +1087,19 @@ Both methods are built on two shared scripts:
 
 - Codex: `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl`, one rollout per thread;
   resuming a thread appends to the same file. Resolution walks the date tree by
-  rollout mtime rather than trusting the index (added 2026-08-12).
+  rollout mtime rather than trusting the index. The rollout is the canonical
+  conversation source. `~/.codex/logs_2.sqlite` is a global diagnostic sidecar:
+  the Codex Driver joins only rows with the rollout's native thread id and known
+  producer targets, within a bounded timestamp interval. It supplies the
+  automatic-compaction reason and phase, the 244,800-token trigger observed on
+  a 258,400-token effective window, and the internal usage compared with that
+  trigger. Explicit command compaction is identified separately by the native
+  `codex_core::session::handlers` `op: Compact` submission on the same thread;
+  the top-level rollout `compacted` record alone is trigger-agnostic. Missing
+  or expired SQLite telemetry degrades to rollout-only data;
+  it never replaces or contributes conversation entries. The target/thread
+  filters are load-bearing because the database records tool calls and SQL text
+  about itself (extended 2026-08-17).
 
 - Copilot: `%APPDATA%\Code\User\workspaceStorage\<workspace-hash>\` holds four
   Copilot directories, not one:
@@ -3344,7 +3369,7 @@ a producer rings, a consumer's always-on Monitor wakes it to check its sources.
   (`wake_marker.py`; see Session file locations). Two refresh levers: **soft** --
   `op.py job refresh <AGENT>` (or launcher `refresh`) queues a `/compact` the live
   adapter injects on its next wake (recover runway in place, same uuid; bounded,
-  it drifts back toward the boot floor, near 10% for a Kimi on k3; the authority
+  it drifts back toward the boot floor, near 8% for a Kimi on k3; the authority
   is `~/.local/share/agents/agent-context-bands.json`, not a figure quoted in
   prose); **hard** -- launcher `restart`
   (fresh session/uuid, a true reset; boots itself, A1). Delivery is
@@ -3362,7 +3387,45 @@ a producer rings, a consumer's always-on Monitor wakes it to check its sources.
 
 #### Wake-consumer contract (`wake_adapters/`, #1110)
 
-The three mechanisms above are unified behind an agent-agnostic **wake-consumer contract** -- the *react* sibling of the session-log **Driver Contract**. The Driver covers *reading* a log (its P4 is "read, not react"); this covers being *woken to act* on it, so the two never overlap. A `WakeAdapter` Protocol plus a `WakeCaps` typed capability (`~/.local/bin/wake_adapters/`), one adapter per mechanism (`monitor`/`acp`/`butler`/`none`), enforced by `test_wake_contract.py` -- the wake analogue of the driver conformance test. The capability is `wake-mechanism` (`monitor` | `acp` | `butler` | `none`; `sidecar` deliberately out), with the legacy `wake-via-monitor` boolean kept as a mapped alias (true == monitor) during migration. The load-bearing case the conformance test adds: a `monitor` watcher that is alive but never surfaces a ring (the 2026-06-28 Bash-loop bug) FAILS the executable probe, so a silently-broken wake path is caught instead of leaving its agent unwoken. Built: the contract, the conformance gate, the matrix key, and (#1129) the `acp` path sourced from the adapter -- `acp_adapter.ring`/`detect_ring` is the single ring-decision both the live `DoorbellWatcher` uses and the conformance test probes behaviourally (a `_BlindAcp` guard mirrors `_BlindMonitor`). Boot step 16 stays **test-bound** to `monitor_adapter.boot_watch_command` via the anti-drift check, deliberately NOT runtime-sourced: it is a prose method, not a code consumer, and runtime-sourcing its command would put a silent-failure code-fetch on every Claude agent's critical wake path (see the code-vs-prose consumer note under Capabilities live behind a Driver Contract). The contract now also carries a **resume/liveness** member: each adapter declares `rearms_on_resume` plus a `resume_rearm` note, and the conformance test enforces the erosion property that a live watcher MUST declare how it survives a resume/teardown (monitor via the hook, acp via its launcher) -- a live watcher that could not is the #1159 silent failure (#1169).
+The mechanisms above are unified behind an agent-agnostic **wake-consumer
+contract** -- the *react* sibling of the session-log **Driver Contract**. The
+Driver covers *reading* a log (its P4 is "read, not react"); this covers being
+*woken to act* on it, so the two never overlap. A `WakeAdapter` Protocol plus a
+`WakeCaps` typed capability (`~/.local/bin/wake_adapters/`), one adapter per
+mechanism (`monitor`/`acp`/`butler`/`codex-cdp`/`none`), is enforced by
+`test_wake_contract.py`, the wake analogue of the driver conformance test. The
+capability is `wake-mechanism` (`monitor` | `acp` | `butler` | `codex-cdp` |
+`none`; `sidecar` deliberately out), with the legacy `wake-via-monitor` boolean
+kept as a mapped alias (true == monitor) during migration.
+
+`codex-cdp` is the Codex panel's hybrid path (measured 2026-08-17). At ring time
+`codex_cdp_wake.py` selects exactly one webview whose URL names
+`extensionId=openai.chatgpt`. It submits only when the measured `aria="Stop"`
+busy signal is absent, the content-editable composer is present and its text is
+empty. Zero or several targets, a busy panel, a dirty composer, an absent
+composer, insertion mismatch, or missing Send affordance all refuse delivery;
+the durable doorbell and jobs row remain. At a normal turn boundary the
+project-local Codex Stop hook (`codex_wake_stop_hook.py`) checks the jobs store
+and creates one continuation prompt when work is pending. `stop_hook_active`
+prevents a continuation loop. The hook resolves a roster identity by native
+Codex session key first, then by a unique Codex-family cwd; two Codex agents on
+one cwd fail closed. A stopped panel drains the jobs store at boot. The
+project-local hook requires explicit trust through Codex `/hooks` before this
+busy-turn path is live.
+
+The load-bearing case the conformance test adds is a `monitor` watcher that is
+alive but never surfaces a ring (the 2026-06-28 Bash-loop bug): it fails the
+executable probe instead of leaving its agent unwoken. Built: the contract, the
+conformance gate, the matrix key, and (#1129) the `acp` path sourced from the
+adapter. `acp_adapter.ring`/`detect_ring` is the single ring decision both the
+live `DoorbellWatcher` and the conformance test use. A `_BlindAcp` guard mirrors
+`_BlindMonitor`. Boot step 16 stays test-bound to
+`monitor_adapter.boot_watch_command`, deliberately not runtime-sourced: it is a
+prose method, and runtime-sourcing its command would put a silent-failure code
+fetch on every Claude agent's critical wake path. The contract also carries a
+resume/liveness member: each adapter declares `rearms_on_resume` plus a
+`resume_rearm` note, and the conformance test requires a live watcher to say how
+it survives resume or teardown (monitor via the hook, ACP via its launcher).
 
 ### Report discipline (Judy RETIRED 2026-07-11; Andrea + Pru live)
 

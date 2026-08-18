@@ -83,8 +83,9 @@ python ~/.local/bin/boot_refresh.py
 ```
 
 Report its one line: `repointed` means you booted onto detached `origin/main`;
-`mid-work` means HEAD was left as-is for `resume`. Continue boot regardless of
-the outcome — a refresh problem never aborts boot.
+`mid-work` means HEAD was left as-is for `resume`; `refresh unavailable` means
+the repository has no local `origin/main` target. Continue boot regardless of
+the outcome. A refresh problem does not abort boot.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method boot --step "1 Refresh tree"
@@ -94,9 +95,20 @@ python ~/.local/bin/lock.py update <AGENT> --method boot --step "1 Refresh tree"
 
 Read the following **in full, not as a reference**. Partial reads miss constraints that later steps assume; verify by confirming the lines-read count matches the file's total line count before advancing.
 
-If `./AGENTS.md` does not exist, bail — this method cannot run without it.
+Select the project instruction document in this order:
 
-- `./AGENTS.md`
+1. If `./AGENTS.md` exists, read `./AGENTS.md` in full.
+2. Otherwise, if `./CLAUDE.md` exists, read `./CLAUDE.md` in full as the
+   project's fallback instruction document.
+3. If neither file exists, bail: this method cannot run without a project
+   instruction document.
+
+Read only the first file found by that ordered check. Where both exist,
+`AGENTS.md` is the boot authority. Verify the selected file's line count in the
+same way as the other core documents.
+
+- The selected project instruction document (`./AGENTS.md`, falling back to
+  `./CLAUDE.md`)
 - `~/.kimi/skills/user/SKILL.md`
 - `~/.kimi/skills/ai-coach/SKILL.md` (Clive)
 - `~/.kimi/skills/andrea/SKILL.md` (Andrea) -- the reader-model of Andrew.
@@ -345,6 +357,19 @@ usually holds several. The command prints every prompt and response of that one
 session in full, and states on its opening lines which file it came from and how
 much it is about to print, so the cost is visible rather than a surprise.
 
+**Read the header line that says `self-read` or `peer read`.** A self-read steps
+over the session you are writing; a peer read returns their newest, because
+nothing of theirs is live. Getting that wrong returns your own current session
+as your previous one, and the output looks entirely normal (DEBBIE, 2026-08-17:
+the
+report was well formed, the volume line plausible, and the content was this
+session's opening turn). The identity now comes from the roster, so a name the
+path cannot encode resolves correctly. **Where two same-family agents share a
+working directory** (Attenuate runs KALI as a panel and QUINOA headless) the
+roster will not guess between them, so pass the launch kind you resolved at step
+1: `--kind panel` or `--kind headless`. Without it the read falls back to the
+path-derived identity and you get your own live session.
+
 Read it, and let it sharpen the same one or two sentences you are already
 writing above; it is not a separate report and is not reproduced in your reply.
 Where it contradicts the handover, the session log wins, and step 11 is where
@@ -370,8 +395,8 @@ Verify what was actually in progress,
 and get a better idea of the what needs to happen next.
 
 ```console
-python ~/.local/bin/recover_extract.py
-python ~/.local/bin/recover_extract.py --responses 5
+python ~/.local/bin/recover_extract.py --agent <AGENT>
+python ~/.local/bin/recover_extract.py --agent <AGENT> --responses 5 --live
 ```
 
 Compare the reported user prompts, mutating tool calls, and agent
@@ -486,7 +511,10 @@ python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "13 Coordin
 Bring the shared FTS5 search index (#1086 View C) up to date so this session can
 find what the team did before the boot. The index serves pre-boot history; your
 own post-boot work is already in context, and because the index is shared every
-agent's boot keeps it current.
+agent's boot keeps it current. Its family enumeration includes Claude, Kimi,
+Copilot and Codex rollouts; Codex's global rollout pool is attributed by native
+thread key, falling back to the roster's family-aware cwd identity for sessions
+created before registration.
 
 Run the boot refresh. It is **fail-open by construction** -- it degrades to
 a one-line notice, so a missing, empty, locked, or corrupt index can never
@@ -587,8 +615,14 @@ python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "15 Refresh
 **Every agent, ungated.** Run the wake handler once, now:
 
 ```console
-python scripts/op.py job check <AGENT>; python scripts/op.py job handbacks <AGENT>; python scripts/op.py job list --to <AGENT> --status running
+python scripts/op.py --agent <AGENT> job check <AGENT>
+python scripts/op.py --agent <AGENT> job handbacks <AGENT>
+python scripts/op.py --agent <AGENT> job list --to <AGENT> --status running
 ```
+
+Run these three commands sequentially. If one fails, stop the step and do not
+record its checkpoint; do not use shell separators that allow a later success
+to hide an earlier failure.
 
 A job recorded for you while you were down (a crash, a panel-kill, a restart, or
 simply the gap between sessions) rang your doorbell with no one home. It will not

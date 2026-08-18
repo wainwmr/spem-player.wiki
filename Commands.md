@@ -29,6 +29,7 @@ block in the method file instead, then regenerate.
 - `isitabug <finding>` (method-isitabug.md)
 - `item <add | show | close | reopen> [args]` (method-item.md)
 - `kimi-wake` (method-kimi-wake.md)
+- `library-fetch <doi-or-title>` (method-library-fetch.md)
 - `mark` (method-mark.md)
 - `metawork <item-number>` (method-metawork.md)
 - `pause work` (method-pause-work.md)
