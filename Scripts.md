@@ -209,7 +209,7 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/jobs_store.py`: SQLite dispatch queue and durable job stats -- #1086 View B (the jobs table).
   - When to run: via `op.py job` for the whole dispatch lifecycle; not run directly.
 - `~/.local/bin/judge_digest.py`: Periodic digest of the report-judge verdict log (Item #1167).
-- `~/.local/bin/killfix.py`: Force-respawn (killfix) a jammed Kimi or Zimi CLI agent: kills its Windows process tree (matched on the `--work-dir spem-<name>` leaf) so the extension respawns it. Previews the target pids by default; `--force` kills.
+- `~/.local/bin/killfix.py`: Force-respawn (killfix) a jammed Kimi-family CLI agent: kills its Windows process tree so the extension respawns it. Targets are identified through the roster (worktree path, then `--agent` / `--session` markers when agents share a directory); the legacy `--work-dir spem-<name>` leaf match remains the fallback for unrostered names. Previews the target pids by default; `--force` kills.
   - When to run: when a Kimi or Zimi CLI agent is jammed; read its log first (a still panel is usually a live agent), preview, then `--force`.
 - `~/.local/bin/killfix_capture.py`: Read-only process-footprint snapshotter for killfix / #1103 stop-bug episodes.
 - `~/.local/bin/kimi_acp_adapter.py`: Long-lived Kimi wake adapter: drive one Kimi agent via `kimi acp`.
