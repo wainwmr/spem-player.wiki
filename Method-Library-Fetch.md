@@ -131,6 +131,17 @@ broken.
 Read **every** provider a Primo record offers, not the first: a record often
 lists several and only one serves the file (Andrew, 2026-08-15).
 
+- **A publisher's own reader refusing is not the work refusing: look for
+  another publisher of the same work.** A book can be co-published, and the
+  co-publisher may serve plainly what the original hides behind a viewer.
+  Wiley's `doi/epdf/` reader would not give up chapter 4 of *The Economics of
+  Climate Resilience* by any route tried, while the same chapter sits on IEEE
+  Xplore behind an ordinary PDF control (B654, 2026-08-18). A title search on
+  Google Scholar is what surfaces the alternative, and it found this one in
+  seconds; the DOI alone will not, because it resolves only to the publisher
+  that minted it. The same move found B512 the same day, from a third-party
+  copy after the publisher's page returned file-not-found.
+
 ## The traps, each of which disguises itself as something else
 
 1. **Reading a page once and concluding.** A publisher's bot check and a
@@ -231,6 +242,16 @@ lists several and only one serves the file (Andrew, 2026-08-15).
     the handle redirect gives you. An item with only a LICENSE bundle and no
     ORIGINAL has no document at all, which is an answer rather than a failure.
 
+    **The REST API is not always on the host you are looking at.** A split
+    deployment serves the Angular UI from one host and the backend from
+    another, so `/server/api` on the UI host returns the app shell and reads as
+    a refusal. Natural Resources Canada's UI is
+    `ostrnrcan-dostrncan.canada.ca` and its backend is
+    `ostr-backend-prod.azure.cloud.nrcan-rncan.gc.ca/server/api` (B753,
+    2026-08-18). Learn the backend from the page's own traffic rather than
+    assuming: a DSpace 7 UI calls `authn/status` on load, and that one request
+    names it. `Attenuate/scripts/find_api.cjs` watches for it.
+
 13. **A FlowPaper reader is not a dead end, and the text layer is the LONG way
     round.** JACKIE's research, 2026-08-18: the document still has to reach the
     browser, so every route is about reading what arrives. **Try the chunks
@@ -252,12 +273,41 @@ lists several and only one serves the file (Andrew, 2026-08-15).
     publisher's file. Split each page at the midline first: runs arrive in
     document order, so two-column pages interleave into nonsense.
 
-14. **The browser's own furniture is invisible to you.** Chrome's PDF viewer
-    toolbar, including its save control, is not part of the page, so an open PDF
-    presents as an empty tab with a `pdf_embedder.css` link and nothing else.
-    Do not read that emptiness as a failed load. Setting the profile preference
-    `plugins.always_open_pdf_externally` makes Chrome download PDFs instead of
-    displaying them, which removes the class.
+    **One reader in this family is unsolved, so do not read a failure there as
+    your own mistake.** Wiley's `doi/epdf/` viewer holds chapters we are
+    entitled to and yielded nothing by the routes tried: requesting the
+    reader's own address returns 403, and no PDF response arrives to capture
+    while it loads (B162 and B654, 2026-08-18). Printing and the chunk route
+    were not tried, so this is one publisher and one unfinished attempt rather
+    than a rule.
+
+14. **The browser's own furniture is invisible to you, but the FILE inside it
+    is not.** Chrome's PDF viewer toolbar, including its save control, is not
+    part of the page, so an open PDF presents as an empty tab with a
+    `pdf_embedder.css` link and nothing else. Do not read that emptiness as a
+    failed load, and do not read it as a dead end either.
+
+    **The bytes are reachable even though the buttons are not.** The viewer
+    fetches the document like anything else, so a response listener sees it
+    arrive, with a `chrome-extension://` URL rather than the publisher's.
+    `Attenuate/scripts/capture_pdf.cjs` watches for any response whose body
+    starts `%PDF-` and keeps the largest. That is how B654 came down from IEEE
+    Xplore's viewer page on 2026-08-18, byte-for-byte identical to the copy
+    Andrew had saved by hand: same 425,699 bytes, same SHA-256.
+
+    Setting the profile preference `plugins.always_open_pdf_externally` makes
+    Chrome download PDFs instead of displaying them, which avoids the class
+    entirely; capturing the response is what to do when it is not set.
+
+15. **A Cloudflare interstitial is not a refusal: wait it out before you read
+    the page.** A "Just a moment..." title means the challenge is still
+    running, and a reader that measures the DOM at that moment finds nothing
+    and reports a page with no controls. Call `waitOutChallenge` before
+    concluding anything, and `isChallenged` afterwards, so a page that is still
+    blocked is named rather than mistaken for an empty one. B535's SOAS record
+    read as having no download control for exactly this reason, and the control
+    was there the moment the challenge cleared, with no clicking involved
+    (2026-08-18).
 
 **Verify against the record, not against `%PDF`.** A preview and a supplement
 are both valid PDFs. Read page 1 for the title and first author, count the
@@ -293,6 +343,26 @@ suspect.
    HTTP 200, 613 KB and a `%PDF-1.4` header immediately after a Shibboleth chain
    completed. A run that trusts the URL test will stand down holding a working
    session. Try the fetch before believing the test.
+
+3. **The other half of note 2: an unproxied final URL is AMBIGUOUS, and the
+   discriminator is whether a sign-in happened.** Note 2 covers the case where
+   a Shibboleth chain completes and lands you on the publisher's direct host
+   with a live entitlement. The opposite case looks identical in the address
+   bar: the publisher is not configured in the proxy at all, so the proxy
+   passes the request straight through and you arrive with no entitlement.
+   **Arriving directly, having signed in to nothing, is the not-configured
+   case.**
+
+   Bath's proxy sometimes says so in words, which is the strongest evidence
+   available: "Library proxy unknown website. The website you are attempting to
+   access is not configured for access via the Library proxy server." Andrew
+   hit that on `trnews.org` and reported it to the library (2026-08-18). It is
+   their configuration gap rather than a retrieval failure, so the record
+   belongs with a human rather than in a retry loop.
+
+   Two weaker tells, worth reading together, from `pm-research.com` the same
+   day: the page never says "You have access", and a download control's sibling
+   carried the class `inaccessible-pdf-issue`. Neither settles it alone.
 
 ## Verifying a file that carries no text
 
