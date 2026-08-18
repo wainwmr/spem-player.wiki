@@ -17,10 +17,17 @@ retrieval work, but the traps are generic browser automation and bite anywhere.
    Never call `launchPersistentContext` directly.
 3. **Walk the route the record's kind calls for**: publisher-with-institutional-
    access, book, or neither. They are set out under "The routes that work".
-4. **On a failure, say which of the three "cannot" it is** (nothing to fetch, no
+4. **CLICK THE CONTROL; DO NOT REQUEST THE ADDRESS PRINTED ON IT.** This is the
+   single rule that explains most reported failures. Publishers mint a one-time
+   token on the click, or wire the control to a POST form, so the address by
+   itself returns 403, an HTML shell, or 175 bytes of nothing, and that reads
+   exactly like a paywall. Click, then take whatever the click produced. Trap 9
+   carries the detail and the exceptions.
+5. **On a failure, say which of the three "cannot" it is** (nothing to fetch, no
    identifier, refused) before reporting it. They read alike and want different
-   responses.
-5. **Before concluding anything from a page, poll it.** Trap 1 exists because
+   responses. Rule out step 4 first: on 2026-08-18 five records read as refused
+   and every one of them was this mistake.
+6. **Before concluding anything from a page, poll it.** Trap 1 exists because
    this step was skipped.
 
 ## Which browser, and why it matters more than the route
@@ -196,6 +203,62 @@ lists several and only one serves the file (Andrew, 2026-08-15).
    recovered on this route after in-page fetch and navigation-download both
    failed.
 
+9. **The address on a control is not an address you may request.** Silverchair
+   publishers mint a one-time token when the control is CLICKED, so requesting
+   the URL printed on the button returns 403 or an HTML shell however good your
+   session is. The rule is: fetch what a click PRODUCED rather than what a
+   control advertises. TELE lost three attempts to this on 2026-08-18 (OUP chapter, IWA
+   twice) before Andrew put it plainly. Where a control is a plain `href` that
+   merely refuses to be clicked, navigating the page to that address IS
+   equivalent to clicking, and that works (Primo's "Read Online").
+
+10. **A PDF control can be a FORM, not a link.** Fuji Technology Press wires its
+    "PDF (0.7MB)" button to a POST carrying hidden `xid` and `doi` fields, so a
+    GET of the form's action returns 175 bytes of nothing and reads as a wall.
+    Inspect `element.form` before concluding; post its fields from inside the
+    page with `credentials: "include"`.
+
+11. **A Playwright request context does NOT carry the library session the page
+    holds.** `ctx.request.get()` against an EZproxy or Shibboleth-protected host
+    returns the Bath sign-on page, which reads exactly like a paywall. An
+    in-page `fetch()` to another origin is blocked by CORS instead. Both look
+    like "no access" and neither is.
+
+12. **DSpace 7 repositories serve their app shell on the on-page link.** CGSpace
+    and Griffith link to an Angular route that returns **755 bytes of HTML**;
+    the tell is that exact size. The file is at
+    `/server/api/core/bitstreams/<uuid>/content`, reachable from the item uuid
+    the handle redirect gives you. An item with only a LICENSE bundle and no
+    ORIGINAL has no document at all, which is an answer rather than a failure.
+
+13. **A FlowPaper reader is not a dead end, and the text layer is the LONG way
+    round.** JACKIE's research, 2026-08-18: the document still has to reach the
+    browser, so every route is about reading what arrives. **Try the chunks
+    first.** The common Classic/Zine setup splits the source PDF and names the
+    pattern in the viewer's own config (`PDFFile : 'docs/Paper_[*,2].pdf'`);
+    enumerate those addresses, download them and merge with `pdfunite` or
+    `qpdf`, and you get the publisher's own PDF. Some setups fetch the whole
+    unsplit file in one request. Printing to PDF works where the publisher left
+    printing enabled. FlowPaper's **Elements** viewer genuinely resists: it
+    renders text as scrambled, domain-locked font objects.
+
+    The text-layer route below is their HTML4 mode and yields TEXT rather than
+    the publisher's file, so reach for it after the chunks. UN iLibrary offers
+    no downloadable PDF and the file its reader names returns HTML. FlowPaper
+    streams the real positioned TEXT as JSON, not page images, so driving the
+    reader and capturing those responses recovers the document's own words.
+    `Attenuate/scripts/flowpaper_to_pdf.py` rebuilds them into a corpus PDF
+    whose first page records that it is our rendering rather than the
+    publisher's file. Split each page at the midline first: runs arrive in
+    document order, so two-column pages interleave into nonsense.
+
+14. **The browser's own furniture is invisible to you.** Chrome's PDF viewer
+    toolbar, including its save control, is not part of the page, so an open PDF
+    presents as an empty tab with a `pdf_embedder.css` link and nothing else.
+    Do not read that emptiness as a failed load. Setting the profile preference
+    `plugins.always_open_pdf_externally` makes Chrome download PDFs instead of
+    displaying them, which removes the class.
+
 **Verify against the record, not against `%PDF`.** A preview and a supplement
 are both valid PDFs. Read page 1 for the title and first author, count the
 pages, and check a body section (introduction, methods, results) exists.
@@ -308,6 +371,26 @@ The three are different and get confused, so state which one:
   worked case.
 - **Refused.** Signed in, article page reached, and the PDF still returns 403.
   Bath does not hold it. Inter-library loan, and it needs Andrew.
+
+## Composing a batch for a human: re-measure before you hand it over
+
+A record reaches a human's list because you measured an obstacle. That
+measurement has a time on it, and the obstacle may not outlive it. Re-run the
+check at the moment you compose the batch, not when you first hit the wall: a
+rate limit, a bot challenge and a queue-length refusal can each lift without
+anyone acting, so a page that refused you an hour ago is not evidence about
+the page now.
+
+The worked case (2026-08-18). Ten records went to Andrew and his verdict was
+that two of them were mine to do. Both were held back because that publisher
+had served me a crawl-prevention page. By the time the batch was written the
+block had lifted, so the entry cost him attention on work I could have done
+and returned nothing we did not already know.
+
+The cheap form of this is one navigation per held-back record while you write
+the list. Where a record survives the re-check, say in the batch what stopped
+you and when you last measured it, so the human can tell a live wall from a
+stale one.
 
 ## Related
 

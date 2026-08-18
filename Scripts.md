@@ -134,6 +134,7 @@ Do not hand-edit: edit the docstring instead, then regenerate with
   - When to run: When filing, querying or closing a Workbench item.
 - `scripts/ws.py`: Wait-state (.WSx) board-label tool - compute, set, and audit.
   - When to run: `work` step 6 and `publish-merge` step 10 call `set`; `audit` periodically or when board labels look wrong.
+- `~/.local/bin/afk_check.py`: Answer one question: how long since Andrew last interacted with any agent?
 - `~/.local/bin/agent_capabilities.py`: Shared reader for the agent capability matrix.
 - `~/.local/bin/agent_context_poll.py`: Agent context telemetry poller.
 - `~/.local/bin/agent_context_widget.py`: Agent context-usage status-bar widget presenter (Item #1118).
@@ -265,6 +266,7 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/step_log.py`: Per-agent step-checkpoint log for T18 (the decoupled protocol store).
 - `~/.local/bin/tele-track-last-seen.py`: Track latest inbound Telegram channel message timestamp.
 - `~/.local/bin/tele_channel_guard.py`: Guard TELE's Telegram channel against the orphaned-poller failure.
+- `~/.local/bin/tele_hourly_cue.py`: Decide whether a Telegram status update is due right now (job 163).
 - `~/.local/bin/tele_typing_cue.py`: Fire a Telegram 'typing' chat action on an inbound DM (UserPromptSubmit hook).
 - `~/.local/bin/telegram_log.py`: Read back the Telegram channel message log.
 - `~/.local/bin/telegram_sidecar.py`: Best-effort sidecar joining the Telegram plugin's message log to TELE's session / turn / context (#382 A2).
@@ -305,6 +307,7 @@ sized from this list.
 - `scripts/throttle_gate.py`
 - `scripts/ticket_helper.py`
 - `scripts/validate_bughunt_list.py`
+- `~/.local/bin/afk_check.py`
 - `~/.local/bin/agent_capabilities.py`
 - `~/.local/bin/agent_context_poll.py`
 - `~/.local/bin/agent_context_widget.py`
@@ -390,6 +393,7 @@ sized from this list.
 - `~/.local/bin/step_log.py`
 - `~/.local/bin/tele-track-last-seen.py`
 - `~/.local/bin/tele_channel_guard.py`
+- `~/.local/bin/tele_hourly_cue.py`
 - `~/.local/bin/tele_typing_cue.py`
 - `~/.local/bin/telegram_log.py`
 - `~/.local/bin/usage_limits.py`
