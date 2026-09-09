@@ -502,6 +502,52 @@ sweep if `due` is true (an edge may have fired while TELE was down).
 **This step never changes the switch**; it only reads it to decide whether to run
 the catch-up.
 
+**Arm the pulse wake too (TELE only, same gate).** THE PULSE is a calculated
+wake rather than a ticker: it is due two hours after the last message TELE sent
+Andrew, or, for a family throttled or paused at THE BURN GATE, at that family's
+5-hour reset. The due time is written down, so a reboot does not lose it
+(Andrew, 2026-09-03).
+
+Read what is armed:
+
+```console
+python ~/.local/bin/pulse_wake.py status
+```
+
+It prints `nothing armed`, or a line naming the kind, the due time and whether
+that moment has passed. Then one of three:
+
+- **Armed and still ahead**: arm the sleep below for the remainder.
+- **Armed and passed**: run `python ~/.local/bin/run_pulse.py`, send Andrew THE
+  PULSE at once, then re-arm.
+- **Nothing armed**: arming computes the due time from the channel log and
+  writes it.
+
+The wake itself is a one-shot script that sleeps until the due time, prints one
+line and exits, which gives one notification and re-invokes you:
+
+```console
+S=$(python ~/.local/bin/pulse_wake.py arm --seconds-only); if [ -z "$S" ]; then echo "pulse wake NOT armed: no due time could be computed"; exit 0; fi; sleep "$S"; echo "pulse due: run python ~/.local/bin/run_pulse.py and send THE PULSE"
+```
+
+Run that with the **`Monitor` tool, `persistent: true`**, not with a
+backgrounded `Bash` call: the Bash tool caps any call, backgrounded or not, at
+ten minutes, so a two-hour sleep in it is killed before it fires (TELE,
+2026-09-03 13:07, the first arm died that way). A persistent Monitor has no
+timeout; the script's exit ends it after the one line. Add
+`--reset <family>` to `arm` when the wake is for a throttled family's window
+turning over instead. An empty seconds value means no due time could be
+computed, no channel log or no outbound message in it, which is cannot-measure
+rather than due now: say so and leave the wake unarmed.
+
+THE PULSE is the budget line per family plus anything on the critical path that
+is stuck or needs a human. **Every message you send Andrew re-arms the two-hour
+wake**, which is the whole mechanism.
+
+The five-minute ticker this replaced (`pulse_tick.cmd` under the scheduled task
+`spem-pulse`) is retired and its task is disabled. Its files stay for the
+record.
+
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "13 Coordinator launch note" --to-step "14 Park-sweep boot-arm"
 ```

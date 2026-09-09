@@ -48,6 +48,7 @@ The tools the moves run on (the rules for using them are in Principles).
 - **Peer-context survey** — `agent_context_poll` (Matt) / `context.py`: read peers' remaining runway before handing heavy work. Three context-read traps that have caused mis-reads (two auto-compacts): (1) **mtime flip-flop** -- a Kimi panel and its headless worker share one hash dir, so a reading can flip between them; the `.session` marker now pins the worker for the restart case (#1102). (2) **Matt staleness** -- the snapshot is a 60s poll; force `agent_context_poll --once` before trusting a number near a trigger. (3) **reading latency** -- a Kimi/Zimi per-turn `_usage` count lags real usage, so a reading is a rising lower bound: treat it as "at least this, and climbing", re-read after a moment, never trust one sample near a trigger.
 - **On-demand watchers** — a small script that surfaces the event that matters (a finish, a stall) with no persistent process; `scripts/bughunt_check.py` triages Kimi/Zimi hunt outputs and flags one needing attention. Prefer these over daemons.
 - **The jobs table** — `op.py job list` / `job show <id>`: the durable in-flight record of what is out, to whom, and what has come back (§ Jobs table).
+- **The pulse and the burn gate** — `python ~/.local/bin/run_pulse.py` reads the RUN PLAN, the jobs table, every family's burn and each Claude's model in one pass and prints ONE directive line ending in `start it` / `nothing to do` / `hold: no family can take work` / `send Andrew the update`; `--json` gives the parts. `python ~/.local/bin/burn_gate.py <AGENT>` answers the narrower question, may this agent's family take work now: ALLOW (0), PAUSE (3, ahead or exhausted), BLIND (4, the instrument cannot read it) or THROTTLE (5, the 5-hour window is running too hot), and the line names which families still can. `op.py job record` consults the gate itself and refuses a dispatch into a family that cannot run it, so a refusal reaches you as a refused record, not as a job that dies part-way through; `--force` overrides and logs the verdict. Both read live, so read them fresh rather than quoting an earlier answer. THE PULSE is a calculated wake, not a ticker (Andrew, 2026-09-03): `python ~/.local/bin/pulse_wake.py due|arm|status` says when the next one is due, two hours after TELE's last message to Andrew or, with `--reset <family>`, at that family's 5-hour reset, and persists it at `~/.local/share/agents/tele-pulse-due.json` so a reboot re-arms from the file. The five-minute ticker `pulse_tick.cmd` and `run_pulse.py --tick` are retired and the `spem-pulse` task is disabled.
 - **Capture** — items and memory: a finding written down outlives the next compaction.
 
 ## Kimi-family context: you are their only monitor
@@ -109,7 +110,8 @@ Andrew cannot see OTIS's or ZIMI's context window, so you are the **sole** monit
   tests green would have thrown away a finished build. Do not check its worktree
   with `git status` to see whether it has written anything: `scripts/` is
   git-excluded and shared, so a tree full of new work still reads clean.
-- **A stop is a poke, not a restart.** Kimis sometimes just halt where a method would await a user. A doorbell nudge (`wake.py bump <AGENT>`) revives them losing nothing, so poke first, and read their log to salvage what they did rather than requeue and discard it.
+- **An agent that will not take a job has three causes; try them cheapest first (Andrew, 2026-08-29).** First, it may have STOPPED between announcing an action and making the call: he showed VERA writing "I am claiming job #5 now" and then ending the turn, realising only when asked how she was getting on. Second, its wake Monitor may not be running, so a recorded job never rings it; send it the instruction to re-arm over the debugging port. Third, VS Code may have restarted itself without the debugging port, which happens on a crash or when he clicks update, and then no panel can be driven at all: `~/.local/bin/method-vscode-recovery.md` is his procedure for that, written so it can be run while he is away from the machine.
+- **A stop is a poke, not a restart.** Claude-family agents do this as well as Kimis, so do not read the word Kimi below as the limit of it. They halt where a method would await a user. A doorbell nudge (`wake.py bump <AGENT>`) revives them losing nothing, so poke first, and read their log to salvage what they did rather than requeue and discard it.
 - **Bound scope up front.** For an open-ended job like a scrutinise, have the Kimi hand back a proposed scope first, bound it, then let it run, so a small target cannot balloon into a multi-file cluster.
 - **Bound the SCOPE, not the THINKING (Andrew, 2026-07-14).** The rules above are about context, and the trap is that they curdle into a brief that forbids the Kimi from thinking at all. Scope is yours to fix: which files, which deliverable, when to stop, the stop-loss. The design is a **proposal**, offered with its reasoning and open to refutation, because the executor holds measurements you do not. `sharpen-then-run` is what invites the executor to improve the brief before running it, so it belongs on any dispatch whose design could be wrong. The worked case is the same day: job #113's brief said "THE DESIGN IS DECIDED... do not improve it" and specified a fixed 10s sleep between burst samples. KIMI measured a sample at ~2.5s, saw that six samples would overrun the 55s budget guard and lose the sixth, and switched to a cadence sleep. **Had he obeyed the brief we would have shipped a poller silently taking five samples instead of six.** The good outcome survived the brief rather than because of it. Handle the ocean-boiling risk by WATCHING (read the thinking mid-job), not by pre-crushing it in the brief.
 - **afk is on for the headless workers.** OTIS and ZIMI boot in afk mode (the `kimi acp` adapter injects `/afk`), so the runtime tells them no user is present and they hand genuine forks back instead of stalling; the interactive panels stay afk-off because a user is there.
@@ -166,6 +168,32 @@ on the item, and add it above if it is new. The `job_stats` row (cost as `ctx_af
 no deliverable.
 
 - **Long jobs via stop-load-recover (the unlimited-runs loop; Andrew, 2026-07-08).** A long-lasting job no longer needs to fit one Kimi window. Give the worker the long task, let it run to the compact, then on each compact: (1) read its log first (`recover_extract --tail`) and stop only a turn that is actually degraded; a post-compact turn that is finishing cleanly (tests running, close-out checks) is left to end, because a stop must be essential, never precautionary (Andrew, 2026-07-16: a stop fired on read-only close-out probes hit a job that was already finished). Then `op.py job stop <AGENT>` aborts the degraded post-compact turn (the #1237 mid-turn stop: the session survives, and a stop only ever hits a turn in flight); (2) record ONE recovery job telling it to read `AGENTS-LOCAL.md` in full, then look back at the original job, retrace its steps against its own artifacts, verify its previous work, and carry on -- a reconstructed handback must **re-run its test suites in the recovery session**, never quote results from the pre-compaction transcript (ZIMI's #58 reconstruction claimed green while six tests were red, caught by TELE's re-verification, 2026-07-17); (3) confirm via its logs (`recover_extract --thinking`) that doctrine reloaded and the work resumed, then let it run, trusting the log rather than the queue: compaction loss is RANDOM and can include the job machinery itself (the wake prompt carries the literal `job check` command for exactly this reason). Repeat for as many compacts as the job takes; the per-compact cost is a stop, a job record, and a log check. Prefer this loop over the hard restart when the same-session trail is worth keeping; the hard restart remains the tool for a wedged worker, a dead adapter, or post-compact mischief in the logs. **If the recovery job's doorbell does not wake the worker** (a silent overnight worker whose ACP adapter has died -- wire silent, doorbell rings ignored, 2026-07-17), the recovery job cannot reach it: hard-restart FIRST, then the fresh boot drains the inbox and works the recovery job at step 17.
+
+### Sizing by budget: headroom at THE BURN GATE (Andrew, 2026-09-07, his 7941 and 7943; [BJ] agreed 10:40)
+
+The shape list above bounds a job by what it must anchor into. A second bound is the
+family's rate budget, and it was the one that bit on 2026-09-07: four ten-FILE Kimi
+SCREENING jobs admitted at 53 per cent of the 5-hour window carried it to 100, because
+THE BURN GATE (`burn_gate.py`) reads usage so far and counts neither the jobs already
+running nor the cost of the one it is admitting. Six rules:
+
+- **Read THE BURN GATE before every dispatch.** PAUSE means no new job; a running job
+  finishes; a forced job goes only on Andrew's word, and the override is logged.
+- **Headroom** is the family's line minus its usage minus the cost of its jobs still
+  running.
+- **Size a job so its cost is under a quarter of the headroom**, and by time: about 45
+  minutes of work when the family is under half its line, about 15 minutes when it is
+  within 20 points of the line. On 2026-09-07 that meant four FILES per Kimi job
+  (13 to 20 minutes) and eight per Claude panel job (about 12 minutes) while the Claude
+  week read 'on'.
+- **Keep the jobs in flight together under half the headroom**; fewer workers when the
+  line is near.
+- **Measure the cost and the minutes per FILE for each family from its last jobs**
+  (the jobs table's `started` to `returned_at`, and `ctx_before` to `ctx_after`); those
+  numbers set the sizes, not a fixed FILE count. Measured 7 September: Kimi about 4
+  minutes and 1.2 window points a FILE; a Claude panel about 1.6 minutes and 0.2
+  weekly points; Codex (IRIS) about 3.75 minutes and 1.7 weekly points.
+- **Report the per-family cost and duration in every STATUS** to Andrew.
 
 ## Jobs table
 

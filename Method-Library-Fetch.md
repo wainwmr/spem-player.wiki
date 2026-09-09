@@ -120,6 +120,21 @@ broken.
   `University of Bath` (see the typing trap below), then the Bath wall clears
   from the saved credential. Then fetch the PDF from inside the loaded page so
   the request is same-origin (`passA3_cdp_fetch.cjs` is the worked example).
+- **A robot check on the way in is clicked by POSITION, not by locator**
+  (TELE with Andrew, 6 September 2026, established 13:12). On
+  ScienceDirect's "Are you a robot?" page a locator finds no checkbox,
+  because the Cloudflare widget hides itself. The way through: screenshot
+  the page, find the "Verify you are human" box in the image (the left of
+  the Cloudflare panel), convert image pixels to CSS pixels (divide by the
+  devicePixelRatio, 1.25 on this laptop), and send a mouse click at that
+  spot. Andrew's measure: it passes about nine in ten. The article page
+  then offers "Access through The Library | University of Bath" beside
+  "Purchase PDF" (ScienceDirect remembers the institution): one click, and
+  a live Bath session goes straight to the full text with "View PDF"; when
+  the Bath wall does appear it is the pre-filled form and Enter
+  (`_bath_signin.cjs`). A captcha the click does not pass goes to Andrew's
+  list, never a retry loop. The worked scripts of that day are
+  `sd_click_xy.cjs` and `sd_bath_access.cjs`.
 - **A book.** Bath Primo search, **sign in to Primo itself**, "Online access",
   the provider link (Ebook Central and the like), reject the consent overlay,
   then the download control. A DRM-free title offers the PDF directly; a DRM
@@ -144,11 +159,58 @@ lists several and only one serves the file (Andrew, 2026-08-15).
 
 ## The traps, each of which disguises itself as something else
 
+**Find yours by symptom, not by title.** You know what you are seeing; you do
+not know what it is called. Added 2026-08-24 after MAURA spent an evening
+rediscovering trap 14, having read the pointer to this file at boot, four hours
+before the knowledge was needed.
+
+- The script says a page has no download control, or no controls at all →
+  **1** (read once and concluded), **15** (Cloudflare still running)
+- A click seems to do nothing, or times out → **4** (consent overlay
+  swallowing it), **5** (`locator.click()` hangs), **2** (a sign-in modal is
+  in front of it)
+- A download never fires, but the browser clearly got the file → **16** (it
+  landed on another tab), **14** (it is in the viewer)
+- The script reports "no PDF link" on a Wiley or AGU page that plainly has a
+  PDF button → **17** (the buttons are decoys; the file is at `/doi/pdfdirect/`)
+- `page.goto()` threw and you recorded a failure → **18** ("Download is
+  starting" means it worked)
+- The tab looks empty, with only a `pdf_embedder.css` link →
+  **14** (browser furniture is invisible; the bytes are not)
+- The address printed on the button returns 403, or HTML, however good the
+  session → **9** (one-time token; fetch what the click PRODUCED), **8**
+  (signed watermark host)
+- A `.pdf` link returns 175 bytes, or an app shell → **10** (it is a FORM),
+  **12** (DSpace app shell)
+- A file arrives, passes `%PDF`, and is the wrong document → **7**
+  (`citation_pdf_url` lies on AMS, Wiley and AGU)
+- A request works in the browser but not from the script →
+  **11** (a Playwright request context carries no library session)
+- A provider link opens a new tab and the original read goes stale → **3**
+- The whole run is refused and a fresh profile is suspected → **6** (a
+  persistent profile has one owner)
+- An automation Chrome gets "Access Denied" with an Akamai reference number,
+  and a plain request gets the same → **19** (relaunch the window; the refusal
+  is per session, not per network)
+- A search page GETs as a shell with no results the site plainly found →
+  **21** (the results arrive by the page's own request; capture and replay
+  it), **20** (a cookie wall or a load-more button)
+
 1. **Reading a page once and concluding.** A publisher's bot check and a
    self-clearing interstitial look identical for the first seconds. Read at five
    seconds and you report a wall that is not there; TELE did exactly that on
    Wiley on 2026-08-15 and had to withdraw the claim. Poll to at least the
    `AUTO_CLEAR_GRACE_MS` of 12 seconds that `passA3_cdp_fetch.cjs` already uses.
+   **Confirmed again on SSRN, 2026-08-25, and it was the whole story there.**
+   SSRN was recorded as a paywall and suspected of bot protection. It is
+   neither: the page loads unchallenged with "Download This Paper" on it, and
+   renders that control shortly after first paint. A reader that measured the
+   DOM once, five seconds in, reported "no PDF link found on the page" about a
+   page that had one, and 27 records were written off on that basis. **Poll for
+   the control instead of reading once**: `bath_sso_fetch.cjs` now retries the
+   search every 2.5 seconds for 30 seconds before concluding. B877 and B883
+   came down on the first attempt afterwards, needing no proxy and no sign-in.
+
 2. **A sign-in that opens a modal.** Primo's own sign-in raises a method list
    that then intercepts every later click, so the symptom is "cannot click
    Online access" rather than "you are not signed in". Its top option is
@@ -299,6 +361,11 @@ lists several and only one serves the file (Andrew, 2026-08-15).
     Chrome download PDFs instead of displaying them, which avoids the class
     entirely; capturing the response is what to do when it is not set.
 
+    **It is now set in the `chrome-debug` profile** (Andrew and MAURA,
+    2026-08-24, on U613). Read trap 16 before relying on it: turning the
+    viewer into a download moves the problem rather than ending it, because
+    the download does not arrive where most of our scripts are listening.
+
 15. **A Cloudflare interstitial is not a refusal: wait it out before you read
     the page.** A "Just a moment..." title means the challenge is still
     running, and a reader that measures the DOM at that moment finds nothing
@@ -308,6 +375,201 @@ lists several and only one serves the file (Andrew, 2026-08-15).
     read as having no download control for exactly this reason, and the control
     was there the moment the challenge cleared, with no clicking involved
     (2026-08-18).
+
+16. **A download does not arrive on the tab you clicked from, and a page-level
+    listener misses it silently.** This is the trap that hides behind trap 14's
+    cure. Once `always_open_pdf_externally` is set, the click stops opening a
+    viewer and starts producing an ordinary download, but the publisher's
+    control usually opens a NEW TAB, and the `download` event belongs to that
+    tab. `page.waitForEvent("download")` on the page you clicked from therefore
+    times out while the file is sitting on disk, and the run reports a refusal.
+    A click that silently misses and a publisher that refuses look identical
+    from outside, which is what makes this expensive.
+
+    Listen on the whole context, not on one page:
+
+    ```js
+    let hit = null;
+    const watch = (p) => p.on("download", d => { if (!hit) hit = d; });
+    ctx.pages().forEach(watch);
+    ctx.on("page", watch);          // tabs opened by the click
+    ```
+
+    Belt and braces, and the route that is certain because it needs no
+    Playwright event at all: snapshot the downloads folder before the click and
+    look for what appears, waiting for the size to settle before reading it.
+
+    Found on Elsevier (U613) on 2026-08-24 with Andrew watching the screen: the
+    click landed, `pdf.sciencedirectassets.com` returned
+    `application/pdf`, and three separate routes still came back empty because
+    every one of them was asking the wrong tab. `Attenuate/scripts/bath_sso_fetch.cjs`
+    now does this. **Four scripts still carry the page-level form and will show
+    this symptom**: `click_grab.cjs`, `anubis_fetch.cjs`, `passA3_cdp_fetch.cjs`
+    and `probe_navigate.cjs`.
+
+17. **The Wiley family's visible buttons are decoys, and the file has no button
+    at all.** On an `onlinelibrary.wiley.com` article (including the AGU,
+    RMetS, WIREs, RSNZ and NYAS society hosts) there are two controls and
+    neither yields a file: **"PDF"** points at `/doi/epdf/<DOI>`, an in-page
+    reader that downloads nothing, and **"Download PDF"** points at
+    `/doi/pdf/<DOI>`, a viewer wrapper that also downloads nothing. The file is
+    at `/doi/pdfdirect/<DOI>`, which appears nowhere on the page. Rewriting
+    that one path segment for the same DOI is not the forbidden assembling of
+    an identifier (trap 7's rule), and the mandatory verification catches it if
+    it ever were.
+
+    A reader that looks for `.pdf` or a path ending `/pdf` matches none of
+    these, so the honest report is "no PDF link on the page" while a working
+    control sits halfway down it. Match `/e?pdf/` as well. A70 and A73 both
+    came down this way on 2026-08-24, with Andrew reading the page over the
+    agent's shoulder and naming the button it could not see.
+
+18. **`page.goto()` THROWING "Download is starting" is success, not failure.**
+    Once the profile downloads PDFs rather than displaying them (trap 14),
+    navigating to a direct address starts a download, and Playwright reports
+    that by rejecting the navigation. A script that treats a `goto` error as a
+    failed fetch discards the file it has just been given. Catch that message
+    specifically, and let the download watchers of trap 16 collect the file.
+
+19. **Akamai's bot manager refuses a browser SESSION, not a network, and a
+    relaunched window passes.** Symptom: HTTP 403 with `Server: AkamaiGHost`,
+    a body saying "Access Denied" and an `X-Reference-Error`, from an
+    automation Chrome as well as from `curl`. It is not geographic and it is
+    not a paywall. On `imf.org`, 2026-09-02, the first window of the 9220
+    automation Chrome was refused on both pages tried, three attempts across
+    two sessions. Closing that window and relaunching the same profile from its
+    desktop shortcut passed at once, and the relaunched window then held the
+    pass; a plain request from the same machine still got 403 at the same
+    moment, so the block is judged per browser session. A visit in another
+    browser in between (Andrew tried Firefox) made no difference: TELE repeated
+    the relaunch with no other visit and it passed again. **A second case the
+    same morning has two competing causes and is recorded as such:** CIPFA's
+    publications page returned 403 to the same automation Chrome, then loaded
+    after BOTH a window relaunch AND Andrew clicking "allow only necessary" on
+    its cookie banner, which is stored in that profile. My probe had not called
+    `dismissConsent`, so the banner was up throughout the failures. Call
+    `dismissConsent(page)` from `_browser.cjs` before reading any page, and
+    before blaming a bot manager. Before recording an Akamai-fronted site as
+    unreachable, dismiss consent, then try the cheaper step first: open a
+    fresh browser context over CDP, `browser.newContext()`, and load the page
+    there. On `imf.org` (SAURON, job 13, 2026-09-02) that turned three 403s
+    into 200 at once, with no window closed and no peer's tabs disturbed.
+    Only if that fails, relaunch the automation window once and
+    retry. Stop only the Chrome process whose command line carries your port
+    (`--remote-debugging-port=9220`), never a Chrome that may hold a person's
+    tabs.
+
+    **When neither works, take the cookie from a browser that has passed.**
+    Measured on `imf.org` the same evening (SAURON, job 17, 2026-09-02, with
+    Andrew at the keyboard): the fresh context returned 200 and the window
+    relaunch did not clear the 403 at all, while Andrew's own Firefox loaded
+    the page. The difference was one cookie family. Firefox held `ak_bmsc`
+    and `bm_sv` for `.imf.org`, Akamai's bot-manager session cookies, earned by
+    ordinary browsing; the automation Chrome held none. Copying them across
+    with `python ~/.local/bin/ff_cookies.py imf.org` and
+    `context.addCookies(...)` turned 403 into 200 immediately. This is the
+    cookie-transplant pattern this estate already uses for SharePoint and Bath,
+    applied to a bot manager rather than a sign-in.
+
+    Two further facts about that cookie, both of which cost a run before they
+    were understood. **The server rotates it**, so a jar read once goes stale:
+    reading five article pages back to back gave 200 then 403 four times, and
+    re-reading the jar from Firefox before each request, with about twelve
+    seconds between requests, gave 200 every time. And **the transplant needs
+    the DEFAULT browser context, not a fresh one**: on this site a fresh
+    context renders no results even when it returns 200. Use one remedy or the
+    other on this site; combining them gives a page that passes and shows
+    nothing.
+
+    **A page can return 200 with its result list missing from the page text.**
+    Also `imf.org`: its publications search prints a correct
+    `Results 1-10 of 116` line while `innerText` contains no results at all,
+    because the list is rendered outside the text layer. A text-based reader
+    reports an empty search and looks like a bot block. Read the result
+    ANCHORS from the DOM before concluding a search returned nothing, and
+    take each item's address from the anchor the search rendered: a numeric
+    id assembled by pattern fetched a not-found page here, which is the
+    identifier rule in this file applied to a search result.
+
+    **What 6 September established about that judgement (TELE with Andrew,
+    6 September 2026, 11:30 to 12:36).** Three dated facts, not a rewrite of
+    the above. **(1) The first page is where the judgement happens.** From a
+    cookie-less state the site serves the first page and refuses the second
+    unless the first page carried a person's interaction (mouse, typing, a
+    site search): the site's script judges the browser on that first page
+    and writes the verdict into `bm_sv`. A driven tab fails that judgement
+    even with the automation marks hidden (`applyStealth`); a person passes.
+    **(2) The block is TIMED: about fifteen minutes on the machine's
+    address for Chrome, renewed by every refused request.** A fresh
+    Incognito window in a different Chrome profile was refused at the home
+    page while a phone on mobile data was served; Brave (Chromium) and
+    Firefox on the same address with the VPN off were both served (Andrew,
+    12:38 and 12:46); and the 9221 Chrome itself was served again at 12:48
+    after about fifteen minutes with no refused request (TELE, 12:48). So
+    "a relaunched window passes" holds only while the timer is not running:
+    every Chrome profile on the machine shares the block, which is not held
+    against Brave or Firefox, and waiting it out, another browser, or
+    another address gets past it. **(3) The working route is a verdict earned elsewhere,
+    then the results service directly.** Earn the `bm_sv` verdict in a
+    browser the site does not refuse (Firefox on this machine), move its
+    cookies once into the collector, and make every later request to the
+    site's results service (for the IMF, the Coveo POST with the token read
+    from the page) directly, never a page load, paced.
+
+    Two rules followed on 5 September, and the first was overturned by
+    measurement on 8 September. **Clear the profile's own imf.org cookies
+    before an IMF run and on any 403, then load the front page once and
+    retry the document once** (Andrew's [BV], 8 September 15:28, on TELE's
+    measurement `Attenuate/temp/artefacts/TELE-imf-diagnosis.md`): the
+    refused state lives in the profile's `ak_bmsc` and `bm_sv` pair, which
+    the site issues for two hours; the 9221 profile answered 403 at 14:00
+    and 200 at 14:02 with nothing changed but the deletion of its 26 imf.org
+    cookies, no person clicked, and the refusal was not shared with the 9220
+    profile on the same address. The earlier rule, never clear the cookies a
+    person has earned, rested on the 5 September reading that the verdict
+    was earned by a person; it was not. What still holds: **stay paced at one
+    request at a time**, because the automation Chrome now leaves on Andrew's
+    own address (split tunnelling, 8 September), so a burst of refusals is
+    held against his home connection. Not yet measured: why a cookie turns
+    refusing, and how long a fresh verdict survives repeated fetching.
+
+20. **A search with no working page parameter may page by a LOAD MORE button,
+    and a results list that reads as empty may be behind a cookie wall the
+    dismisser does not know.** Two cases, both 2026-09-02, V2.4 institution
+    trial. IPCC: `ipcc.ch/search/?search=TERM&page=2` returns the first set
+    again, so the search read as unwalkable; Andrew found the page's LOAD MORE
+    button appends the next ten per click, and a CDP click loop
+    (`page.getByText(/load more/i).first().click()`, then a wait) walked it:
+    13, 23, 33, 43 results after three clicks. Before recording a search as
+    unpaginable, look for a load-more or show-more control and click it.
+    Deltares: an unanswered Cookie Information banner returned its own text as
+    the page, so `"adaptation finance"` read as zero results across two reads;
+    `dismissConsent` now knows that banner (`#declineButton.coi-banner__decline`).
+    When a site's list reads as empty, print the page text first: a consent
+    banner's words there mean the wall, not the site, answered. Add the
+    banner's decline selector to `CONSENT_SELECTORS` in `_browser.cjs` rather
+    than clicking it ad hoc.
+
+21. **A site that draws its results with JavaScript is read by capturing
+    the request the page sends, never by fetching the HTML** (TELE with
+    Andrew, 6 September 2026, established 11:35 to 14:30 on six sites). A
+    plain GET of such a search page returns a shell with no results: the
+    results come from the page's own request to a results service, which
+    usually carries a key or token the page holds (the Bank of England's
+    Cludo search sends `authorization: SiteKey ...`; the World Bank's sends
+    `ocp-apim-subscription-key`; the OECD's is a plain GET to
+    api.oecd.org). The drill: open the page in the attached Chrome, record
+    every request matching the service's host (method, address, body,
+    headers), read the response shape, then replay from inside a page on
+    that site with the same headers, or with a direct navigation for a
+    GET. Three scripts do this: `site_capture.cjs` (open, record, dismiss
+    the banner, screenshot, print JSON with the calls and their JSON
+    responses), `site_replay.cjs` (replay a request from inside a page on
+    the site; `fetch` with the page's origin; no `credentials: "include"`,
+    which fails against a wildcard CORS header), and `site_get.cjs`
+    (navigate a tab straight to a JSON address and print the body), all in
+    `~/.local/bin/`. The sibling trap: a bare `fetch` from the page with
+    `credentials: "include"` reports "Failed to fetch"; drop it.
 
 **Verify against the record, not against `%PDF`.** A preview and a supplement
 are both valid PDFs. Read page 1 for the title and first author, count the

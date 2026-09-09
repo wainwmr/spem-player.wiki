@@ -2597,7 +2597,7 @@ script under test lives.
 Tests for scripts in `scripts/`, `build/`, and cross-project helpers imported
 from `~/.local/bin/`. The pytest config at `scripts/pytest.ini` points here.
 
-- Run from the worktree root: `python -m pytest scripts/test -q`. Do not `cd scripts` first: Python resolves the junction to the shared physical directory, which is not inside a worktree, so `sweep_publish`'s import-time guard aborts the whole collection.
+- Run from the worktree root: `python -m pytest scripts/test -q`. (Collection from inside `scripts/` also works: the import-time worktree guards that once aborted it were made lazy, Item #1477.)
 - Also launched at project startup (step 3, or via the `--pytest` flag on step 1's gather) as a background task.
 - `scripts/test/conftest.py` adds `scripts/`, `~/.local/bin/`, `temp/`, and
   `build/` to `sys.path` so tests can import any of these without relative
@@ -2901,7 +2901,13 @@ four Attenuate agents), so the fork-free path answers only where the answer is
 unique; anything else falls through to `busy_flag.py`, which has the hook
 payload's session identifiers to tell them apart. That omission is
 `find_by_path`'s fail-on-ambiguity rule, materialised for a reader that cannot
-call it.
+call it. Since 2026-08-21 the map also carries **family-qualified rows**
+(`<family>:<basename>|<NAME>`) wherever one family holds exactly one agent in
+a directory, shared or not: a family-aware reader (`turn_heartbeat_hook.sh`
+with its `$1`, `codex_turn_heartbeat.py`) resolves through them, while an
+exact-match reader (`busy_flag_hook.sh`) never sees them, a basename being
+unable to contain a colon. Plain-row omission for shared directories is
+unchanged.
 
 ### Per-worktree Claude config (auto-memory, plugins, permissions)
 
@@ -2917,16 +2923,16 @@ worktree's `settings.json` to `windows/claude-settings/<worktree>.json` in
 spem-tools (only `settings.json`, not the rest of `.claude/`), so a lost worktree
 config is restored from there.
 
-The `env` block in these files sets variables Claude Code injects into the
-agent and its tool-spawned shells at launch: its own reliable delivery
-(verified in-process), not the ambient/profile environment the section above
-warns against. Two are load-bearing, so a new environment must replicate them:
+The `env` block supplies Claude Code and its tool-spawned shells. On
+2.1.266, edits also reach subprocesses of an already-running session, as
+measured below. When an internal harness feature reads its variable is a
+separate question; live subprocess delivery does not establish that timing. Two are load-bearing, so a new environment must replicate them:
 
 - `BASH_DEFAULT_TIMEOUT_MS=300000` (global, so RUFUS/VERA/SAURON inherit it)
   makes the >=300s `lock.py`-claim floor automatic; the harness default is
   120000 (2 min).
 
-- `CLAUDE_CODE_AUTO_COMPACT_WINDOW=1000000` (currently `spem-tele` only) forces
+- `CLAUDE_CODE_AUTO_COMPACT_WINDOW=1000000` (global, also repeated in `spem-tele`) forces
   the full 1M auto-compact window, overriding a sticky server-side experiment
   that otherwise pins a session to ~500k (it hit TELE around 30 Jun 2026). It
   is the top-priority window source, so it wins; set it wherever the ~500k cap
@@ -2934,11 +2940,26 @@ warns against. Two are load-bearing, so a new environment must replicate them:
   window, resolved env, then settings, then model default, naming the
   denominator and its source on the face; #1155.)
 
-The gotcha: **`env` blocks REPLACE across scopes, they do not merge** (unlike
-`permissions`). A per-worktree block shadows the global one entirely; only
-`spem-tele` has one, and it repeats `BASH_DEFAULT_TIMEOUT_MS` for exactly this
-reason, so adding a var to a worktree block means re-adding every global var
-that worktree still needs, or it silently loses them.
+**`env` blocks MERGE across scopes on Claude 2.1.266.** Measured
+2026-09-09: a throwaway variable added to the GLOBAL block only, while
+`spem-tele` held its own `env` block without it, appeared in that session's Bash
+subprocess at once (the probe was then removed). The same session carries
+`CLAUDE_CODE_ENABLE_TODO_TOOLS`, which is global-only and in neither the project
+block, `settings.local.json`, the Windows environment, nor the launcher. So a
+global variable does reach a worktree that has its own block.
+
+This section previously said the opposite, audited 2026-07-01 (Item #1154): that
+a per-worktree block shadows the global one entirely, so `spem-tele` repeats
+`BASH_DEFAULT_TIMEOUT_MS` for that reason. That repetition is now harmless
+duplication rather than a load-bearing workaround.
+
+IRIS's job-402 settings audit on 2026-09-09 found `env` blocks in
+`~/.claude/settings.json` and `~/Spem/spem-tele/.claude/settings.json` only
+within the audited user/project/roster scope. This identifies the relevant
+files; TELE's probe establishes their merge behaviour. A global-only setting
+therefore reaches TELE as well. No repeat of the settled 2.1.266 probe is
+needed; reassess if a later version or contrary observation warrants it.
+The July replacement claim is superseded, not proof of when behaviour changed.
 
 ### Reading diagnostics (the Problems tab)
 
@@ -3101,6 +3122,40 @@ incrementally.
 - **Off / lifecycle:** stop the Monitor. A harness Monitor is not in the bgtask
   registry (the harness owns its lifecycle), like the other harness watches.
 
+### Turn heartbeat (`is_busy.py` + `busy/<AGENT>.heartbeat`)
+
+- **What:** an event-sourced "in a turn right now" signal beside the
+  turn-boundary busy flag (#1157), the Codex extension working-indicator
+  lesson (Andrew, 2026-08-21). A fresh heartbeat (within
+  `HEARTBEAT_FRESH_S`, 120s) alone reports busy with source `heartbeat`,
+  and on the hook-flag path it outranks the stall verdict: an old busy flag
+  with a fresh heartbeat is a long live turn, proven rather than inferred.
+  Stale or absent never downgrades anything; every `is_busy()` result
+  carries a `heartbeat` field (fresh / stale / none).
+- **Writers:** `kimi_acp_adapter.py` stamps on every ACP `session/update`,
+  throttled to one write per 2s (headless Kimi workers);
+  `turn_heartbeat_hook.sh` on PostToolUse for both CLI-panel families (Kimi
+  via `~/.kimi/config.toml`; Claude via `~/.claude/settings.json`, matcher
+  `*`, `bash .../turn_heartbeat_hook.sh claude`, timeout 5, added
+  2026-08-21), fork-free on the common path;
+  `codex_turn_heartbeat.py` for Codex panels (`~/.codex/hooks.json`),
+  map-first with a roster-subprocess fallback. A directory absent from
+  `agent-dirs.map` is a silent no-op, and a shared directory now carries a
+  family-qualified row (`claude:attenuate|DEBBIE`) wherever one family
+  holds exactly one agent there: the hook takes the family as `$1`,
+  prefers that row and falls back to the plain one, so a sole family
+  occupant of a shared directory heartbeats where it used to get nothing.
+  A session-start ACP push can stamp once outside a turn; bounded to under
+  120s of false-fresh at startup, never a streaming false signal.
+- **Sibling fix (2026-08-21):** `~/.kimi/config.toml` now registers
+  StopFailure -> `busy_flag_hook.sh idle`; before it, a failed turn could
+  leave the busy flag set forever.
+- **Watch item:** no `needsAttention` analogue exists in the Kimi or Claude
+  drivers; look for one when either driver is next updated.
+- **Lifecycle:** no scheduler; the files appear with the writers. A running
+  panel picks up the PostToolUse registration at its next session start, not
+  mid-session.
+
 ### Usage widget (`spem-usage-widget` VS Code extension)
 
 - **What:** the status-bar quota display polling `usage_limits.py` (see § Usage
@@ -3109,6 +3164,44 @@ incrementally.
 - **On / off:** VS Code extension enable/disable; `spemUsage.*` settings.
 - **Lifecycle:** activates `onStartupFinished`, dies with the window. Read-only,
   no shared state.
+
+### The pulse (RUN-state reading, `run_pulse.py` + `pulse_wake.py`)
+
+THE PULSE is a **calculated wake, not a ticker** (Andrew, 2026-09-03).
+`run_pulse.py` reads the RUN PLAN's step statuses, the jobs table's fresh and
+running rows, every CLI family's burn through `burn_gate.family_report`, each
+Claude's live model, and how long TELE has gone without messaging Andrew, and
+prints one directive line. TELE runs it when the wake fires, and acts on the
+line.
+
+`pulse_wake.py` owns when that is. `arm` computes the due time, two hours after
+TELE's last message to Andrew or, with `--reset <family>`, at that family's
+5-hour reset, and persists it to `~/.local/share/agents/tele-pulse-due.json`, so
+a reboot re-arms from the file rather than losing the appointment. `status` says
+what is armed and whether the moment has passed. The wake itself is a one-shot
+sleep run under a persistent `Monitor` (`method-boot` step 14): the Bash tool
+caps any call at ten minutes, so a two-hour sleep in it is killed before it
+fires. Every message TELE sends Andrew re-arms it, which is the whole mechanism.
+
+Kill switch: `~/.tele-pulse-off` (present means stop), the opposite polarity to
+Argus's `~/.tele-sweep-on` because the pulse only reads and reports.
+
+**Retired, 2026-09-03:** the five-minute ticker `spem-pulse`
+(`pulse_launch.vbs` -> `pulse_tick.cmd` -> `run_pulse.py --tick`), its
+edge-counter `~/.local/share/agents/pulse-trigger` and its reading file
+`~/.local/share/agents/pulse-due.json`. The scheduled task is disabled and the
+files are kept for the record, so a counter that has not moved since
+3 September is expected, not a fault. Do not arm a watch on it.
+
+`burn_gate.py` is the same reading asked as a question about one agent, and
+`dispatch_jobs.record_dispatch` calls it at the record seam: a family that is
+ahead of pace, exhausted, throttled or unreadable refuses the record and the
+line says which families can take the work instead. `--force` overrides,
+logging the verdict. This closes the 2026-09-03 failure, where Kimi refused
+every call from 04:16 on its weekly limit and jobs kept being recorded into it
+for six hours because the usage reader rendered an expired access token and a
+real refusal identically (`--` / `stale`). `usage_limits.py` now refreshes
+Kimi's token with the CLI's own grant and reports a dead login as `unreadable`.
 
 ### Render lag and generation rate (`render_lag.py`, `genrate.py`, `spem-rate-widget`)
 

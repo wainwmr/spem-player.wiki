@@ -61,6 +61,7 @@ block in the method file instead, then regenerate.
 - `ticket-status` (method-ticket-status.md)
 - `update` (method-update.md)
 - `update-architecture-doc` (method-sub-update-architecture.md)
+- `vscode-recovery` (method-vscode-recovery.md)
 - `walkthrough <method-name> [args...]` (method-walkthrough.md)
 - `work <issue-number>` (method-work.md)
 

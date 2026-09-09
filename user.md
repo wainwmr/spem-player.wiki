@@ -69,6 +69,44 @@ Before assuming you cannot interact with GitHub or other hosted services:
 - Kimi CLI plan files are stored at `~/.kimi/plans/`
 - A bare `code` in a non-interactive shell resolves to a Node shim (reports `v22.x`), not the editor. Use `code.cmd` for scriptable VSCode CLI calls (`--list-extensions`, `--install-extension`, `--version`); the real CLI is in `C:\Users\Andrew\AppData\Local\Programs\Microsoft VS Code\bin`, on PATH. Interactive `code .` is unaffected.
 
+### Browser automation (fleet-wide)
+
+- Two automation Chromes exist, each with its own desktop shortcut, profile and
+  debugging port: **Chrom 9221** (profile `C:\Users\Andrew\chrome-debug`,
+  carries the Bath SSO credential) and **Chrom 9220** (profile
+  `C:\Users\Andrew\chrome-debug-9220`). For any site that cares who you are
+  (publishers, paywalls, discovery sites), attach to one over CDP; a fresh
+  Playwright profile is for neutral pages and layout debugging only.
+- `acquireBrowser` (`~/.local/bin/_browser.cjs`) starts the shortcut itself when
+  nothing answers on the port, so "no Chrome was running" is never a reason to
+  skip the browser route. The one case it cannot fix is Chrome already up on
+  Andrew's own profile; that needs Andrew.
+- A scripted fetcher's 403, empty page or missing link is a statement about the
+  fetcher, not about the target. Conclude nothing about a page or paper until a
+  real-profile browser has tried. Worked case: SSRN returned 403 to scripts for
+  weeks; through Chrom 9221 the true status was 410 Gone with the withdrawal
+  notice rendered (2026-08-28).
+- Routes, sign-in handling and the trap list: `~/.local/bin/method-library-fetch.md`.
+
+### Instrument readings (fleet-wide)
+
+- An instrument's dash or empty answer means cannot-measure, never zero or
+  healthy. Name its blind spot before trusting a silence.
+- Context figures are live-read only, your own included: run
+  `python ~/.local/bin/context.py --agent <name>` in the same turn as any
+  sentence stating a context percentage. "Read it fresh every time. Like
+  checking the time" (Andrew, 2026-08-28). A remembered or estimated figure is a
+  guess dressed as a reading.
+- Timestamps come from the shell clock (`date`) in the same call as the write,
+  never from recollection; two agents drifted 15 to 30 minutes on 2026-08-25.
+- A PDF reader's encrypted flag is not a locked file. A PDF with an owner
+  password only opens with the empty user password (pypdf:
+  `reader.decrypt("")`) and its text extracts; report a PDF as locked or
+  unfiled only after the empty password has been tried. C176 sat as a
+  "password-protected, needs re-saving" loose end across three boot reports
+  (26 to 28 August) while both copies opened and the register already held it
+  assessed.
+
 ### Helper Tools
 
 - **Tool:** `gh_safe_post.py` lives at `~/.local/bin/gh_safe_post.py` and is on PATH. Use it for all `gh issue comment`, `gh pr create`, and similar operations that post free text to GitHub. It validates the body file for common PowerShell escape mangling before delegating to `gh` with `--body-file`.

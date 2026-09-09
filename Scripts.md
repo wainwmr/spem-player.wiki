@@ -155,6 +155,8 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/boot_gather.py`: Read-only boot environment gather for method-boot (Item #1036).
 - `~/.local/bin/boot_marker.py`: Per-agent "last boot" watermark for method-boot step 10.
 - `~/.local/bin/boot_refresh.py`: Conditional boot-time repoint to a detached HEAD at origin/main (#348).
+- `~/.local/bin/burn_gate.py`: Decide whether an agent's CLI family has the burn headroom to take work.
+  - When to run: before recording a job into an agent (``dispatch_jobs`` calls it
 - `~/.local/bin/busy_flag.py`: Turn-boundary busy/idle flag hook for cheap agent activity detection (#1157).
 - `~/.local/bin/butler.py`: Client for the butler (`spem.spem-butler`): send a VS Code command to a window.
 - `~/.local/bin/capability.py`: Look up an agent capability from ``~/.local/share/agents/capabilities.json``.
@@ -168,6 +170,7 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/clone_kimi_extension.py`: Generic Kimi-family extension clone engine: clone the Kimi Code VS Code extension into a uniquely-identified *target* extension (Jackie, Yasmin, ...), so the clone can run as a second native Kimi panel in one window (pointed at its ``spem-<target>`` worktree via the inherited cwd-patch).
 - `~/.local/bin/clone_vera_extension.py`: Clone the Claude Code VS Code extension into a uniquely-identified "Vera" extension, so Vera can run as a second native Claude panel in one window (pointed at the spem-vera worktree via the cwd-patch).
 - `~/.local/bin/codex_cdp_wake.py`: Conservative CDP delivery to an idle Codex VS Code panel.
+- `~/.local/bin/codex_turn_heartbeat.py`: Codex PostToolUse hook: stamp the turn heartbeat is_busy.py reads.
 - `~/.local/bin/codex_wake_stop_hook.py`: Codex Stop hook: continue once when IRIS has dispatched work waiting.
 - `~/.local/bin/compaction_check.py`: Compaction detection helper for Copilot sessions.
   - When to run: Copilot only: `--init` at boot step 8, `--check <secret>` at the start of every turn, reporting the output before anything else.
@@ -226,6 +229,7 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/panel_recover.py`: Reattach Kimi-family panels to their sessions after a window reload.
 - `~/.local/bin/panel_restart.py`: Restart a Claude- or Kimi-family panel IN PLACE over CDP, with an assert-before-type guard.
 - `~/.local/bin/patch_claude_cwd.py`: Re-apply the Claude Code working-directory override patch.
+- `~/.local/bin/patch_diagnostics_initialized.py`: Check or apply the reviewed initialized-notification fix to diagnostics MCP.
 - `~/.local/bin/patch_diagnostics_noshow.py`: Idempotent patch: stop the diagnostics-mcp extension force-opening the panel.
 - `~/.local/bin/patch_kimi_cwd.py`: Re-apply the Kimi Code working-directory override patch.
 - `~/.local/bin/patch_kimi_doorbell.py`: Inject the ``submitPrompt`` doorbell command into Kimi-family extension bundles.
@@ -236,6 +240,7 @@ Do not hand-edit: edit the docstring instead, then regenerate with
   - When to run: for Windows process work (`alive` / `find` / `orphans` / `kill`) instead of hand-written PowerShell one-liners.
 - `~/.local/bin/profile_gen.py`: profile_gen.py -- generates VS Code settings from the roster.
 - `~/.local/bin/project_startup_marker.py`: Project-level "last startup" watermark for project-startup.
+- `~/.local/bin/pulse_wake.py`: Say when THE PULSE is next due, and persist that time across TELE's reboots.
 - `~/.local/bin/recover_extract.py`: Extract structured recovery information from agent session logs.
 - `~/.local/bin/register_clone.py`: Shared VS Code extension-registry helper for renamed-clone extensions.
 - `~/.local/bin/register_vera.py`: Register the Vera clone in VS Code's extension registry.
@@ -252,6 +257,8 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/report_judge_queue.py`: File-based spool queue for the report-discipline judge (Item #1167, option B).
 - `~/.local/bin/roster_fixture.py`: Shared roster-fixture helpers for the piece-D consumer tests.
 - `~/.local/bin/roster_store.py`: roster_store.py -- the single reader/writer for the agent roster.
+- `~/.local/bin/run_pulse.py`: Say, in one line, what the RUN is waiting on and what to do about it.
+  - When to run: at TELE boot, on a pulse-trigger wake, or whenever you want to
 - `~/.local/bin/sauron_hourly_update.py`: Hourly SAURON status update to Andrew, relayed via TELE.
 - `~/.local/bin/search_index.py`: Cross-session FTS5 search index over the entry-store (#1086 View C).
 - `~/.local/bin/session_activity.py`: Extract structured activity from Kimi session wire.jsonl files.
@@ -267,6 +274,11 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/tele-track-last-seen.py`: Track latest inbound Telegram channel message timestamp.
 - `~/.local/bin/tele_channel_guard.py`: Guard TELE's Telegram channel against the orphaned-poller failure.
 - `~/.local/bin/tele_hourly_cue.py`: Decide whether a Telegram status update is due right now (job 163).
+- `~/.local/bin/tele_prompt_hooks.py`: Run TELE's five UserPromptSubmit checks in one process (Item [BP], job 322).
+- `~/.local/bin/tele_question_count.py`: Count Andrew's clarifying questions to TELE for one day, from the Telegram channel log.
+- `~/.local/bin/tele_report_gate.py`: Pre-send gate for TELE's messages to Andrew: refuse agents' vocabulary he never agreed.
+- `~/.local/bin/tele_report_reader.py`: Pre-send reader for TELE's messages to Andrew: a separate model reads the draft from his seat.
+- `~/.local/bin/tele_track_reactions.py`: Record inbound Telegram reactions so a later reader can look one up.
 - `~/.local/bin/tele_typing_cue.py`: Fire a Telegram 'typing' chat action on an inbound DM (UserPromptSubmit hook).
 - `~/.local/bin/telegram_log.py`: Read back the Telegram channel message log.
 - `~/.local/bin/telegram_sidecar.py`: Best-effort sidecar joining the Telegram plugin's message log to TELE's session / turn / context (#382 A2).
@@ -281,6 +293,13 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/watch_change.py`: Wake when a command's output changes.
 - `~/.local/bin/watch_common.py`: Shared scaffolding for the ``watch-until`` / ``watch-change`` helpers.
 - `~/.local/bin/watch_until.py`: Wake when a shell check first returns true.
+- `~/.local/bin/wren_check.py`: Ask Andrew's questions of a candidate draft: the Wren tester (job 120, [AA]).
+- `~/.local/bin/wren_check_hook.py`: PreToolUse hook: run wren_check.py on draft-v23 attachments before TELE sends them.
+- `~/.local/bin/wren_diff_check.py`: The [G4] mechanical harness: five diff rules over a Wren pass, no model call.
+- `~/.local/bin/wren_inventory.py`: Join Wren's rules to the fixtures and scanners that test them, by identifier.
+- `~/.local/bin/wren_pair_check.py`: The judged [G4] harness: the four before-and-after rules on the passage judge.
+- `~/.local/bin/wren_passage_check.py`: The [G3] passage harness: judge whole-passage fixtures, not single quotes.
+- `~/.local/bin/wren_paths.py`: Where the shared style-editor core lives, and where a project's own files are.
 
 ## Scripts with no `When to run:` marker
 
@@ -333,6 +352,7 @@ sized from this list.
 - `~/.local/bin/clone_kimi_extension.py`
 - `~/.local/bin/clone_vera_extension.py`
 - `~/.local/bin/codex_cdp_wake.py`
+- `~/.local/bin/codex_turn_heartbeat.py`
 - `~/.local/bin/codex_wake_stop_hook.py`
 - `~/.local/bin/count_tokens.py`
 - `~/.local/bin/delint.py`
@@ -359,6 +379,7 @@ sized from this list.
 - `~/.local/bin/panel_recover.py`
 - `~/.local/bin/panel_restart.py`
 - `~/.local/bin/patch_claude_cwd.py`
+- `~/.local/bin/patch_diagnostics_initialized.py`
 - `~/.local/bin/patch_diagnostics_noshow.py`
 - `~/.local/bin/patch_kimi_cwd.py`
 - `~/.local/bin/patch_kimi_doorbell.py`
@@ -367,6 +388,7 @@ sized from this list.
 - `~/.local/bin/patch_kimi_timeout.py`
 - `~/.local/bin/profile_gen.py`
 - `~/.local/bin/project_startup_marker.py`
+- `~/.local/bin/pulse_wake.py`
 - `~/.local/bin/recover_extract.py`
 - `~/.local/bin/register_clone.py`
 - `~/.local/bin/register_vera.py`
@@ -394,6 +416,11 @@ sized from this list.
 - `~/.local/bin/tele-track-last-seen.py`
 - `~/.local/bin/tele_channel_guard.py`
 - `~/.local/bin/tele_hourly_cue.py`
+- `~/.local/bin/tele_prompt_hooks.py`
+- `~/.local/bin/tele_question_count.py`
+- `~/.local/bin/tele_report_gate.py`
+- `~/.local/bin/tele_report_reader.py`
+- `~/.local/bin/tele_track_reactions.py`
 - `~/.local/bin/tele_typing_cue.py`
 - `~/.local/bin/telegram_log.py`
 - `~/.local/bin/usage_limits.py`
@@ -402,3 +429,10 @@ sized from this list.
 - `~/.local/bin/watch_change.py`
 - `~/.local/bin/watch_common.py`
 - `~/.local/bin/watch_until.py`
+- `~/.local/bin/wren_check.py`
+- `~/.local/bin/wren_check_hook.py`
+- `~/.local/bin/wren_diff_check.py`
+- `~/.local/bin/wren_inventory.py`
+- `~/.local/bin/wren_pair_check.py`
+- `~/.local/bin/wren_passage_check.py`
+- `~/.local/bin/wren_paths.py`

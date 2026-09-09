@@ -418,10 +418,24 @@ Default destinations, in order of preference:
 1. **Spem app or upstream methodology** (user-facing in the app, build,
    tests, or doc/) → ticket via `tests-local/method-ticket.md`.
 
-2. **Local tooling, process, research question, embedded reminder** →
-   Workbench Local item via `python scripts/workbench.py add ... --type Local`.
+2. **Layer2 and layer1 work: a research question, a process gap, an embedded
+   reminder, anything in `spem-tools` or the Spem repo** → Workbench Local item
+   via `python scripts/workbench.py add ... --type Local`. **The Workbench holds
+   layer1 (Mark's board, `spem-player`) and layer2 (`spem-tools`) only.** Read
+   the next destination before filing anything about the agents themselves.
 
-3. **Cross-cutting agent behaviour** (something every agent should know
+3. **Layer3: the shared agent infrastructure** (`~/.local/bin`, the method
+   files, the wake channel, the burn gate, the panel tooling) → **dispatch it as
+   a job; never file it.** Layer3 has no issue tracker and must not borrow one.
+   Write the brief and `op.py job record` it. If every family's burn gate is
+   shut, record the entry in `tests-local/layer3-queue.md` and arm a Monitor on
+   the gate, so the job goes out when it opens rather than living in an agent's
+   context until the next reboot. Andrew has ruled this on Item #1485, on job
+   326, and again on 2026-09-09; each time it was broken by an agent that
+   remembered the rule but read destination 2 and filed anyway, which is why the
+   layers are now named here.
+
+4. **Cross-cutting agent behaviour** (something every agent should know
    in future, or a personal reflex to correct) → a per-agent memory entry
    where it is yours alone. Where it should become a SHARED rule it goes to
    Aggie's inbox (`aggie-intake <thing>`), never a direct edit: no agent
@@ -616,6 +630,11 @@ in flight, not whether the agent holds live method state. An agent parked at a h
 `publish` sign-off, a Bob consult, an ask) reads `idle` and is not safe to clear. VERA was wiped
 mid-`publish` on exactly that reading (2026-07-14), losing 733k of context; her work survived only
 because it was already committed.
+
+Since 2026-08-21 the flag is backed by a turn heartbeat: a fresh
+`~/.local/share/agents/busy/<AGENT>.heartbeat` (within 120 seconds) is proof a
+turn is in flight and clears a stall reading on a long turn. Its limits are in
+`tests-local/ARCH.md` § Background components, Turn heartbeat.
 
 **The decisive test is the worktree.** Every agent rests **detached at `origin/main`** between
 methods, so **an agent whose worktree has a named branch checked out is mid-work**: its method state
@@ -1298,8 +1317,8 @@ Shell pitfalls and Windows encoding guidance: see the user skill.
 healthy.** Every instrument has states it structurally cannot see: render_lag
 behind a shut DevTools port, the hwinfo widgets past the 12-hour share expiry,
 `context.py` on a session with no recorded usage, and `roster_store.py status`,
-which reads command lines, so TELE (launched via its channels flag) and the ACP
-workers show `stopped` while demonstrably running. Read the instrument's `why`
+whose pid-backed read cannot see a panel, a Codex app, or the channel-launched
+terminal: those rows print `not measurable` with the reason, never `stopped`. Read the instrument's `why`
 field, or name its blind spot, before trusting a silence.
 
 ### Shell
