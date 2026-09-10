@@ -209,6 +209,16 @@ the stale hunt-marker clear stay in the preamble above (they free a blocked peer
 and must run before this), and the effort read stays its own gated step (12) —
 both deliberately out of the gather.
 
+**Own transcript check (fail-open).** Read the gather's `transcript` block.
+Where the driver supports it (Claude today), the check binds to the runtime's
+session ID, honours `CLAUDE_CONFIG_DIR`, verifies bytes beyond the first prompt,
+and warns after 300 seconds without a write. It never substitutes an older log.
+For `missing`, `not_growing`, `stale` or `unknown`, include its reason in the
+boot report and tell Andrew; continue boot. Also surface `context_warning`:
+the gather suppresses a context reading that belongs to another session.
+`unsupported` means this check cannot measure that format, not that its log is
+healthy. The check is a bounded boot snapshot, not a continuous log monitor.
+
 The JSON's `capabilities` block (`owns-telegram-channel`, `is-coordinator`,
 `can-see-effort-level`, `can-see-context-usage`, `wake-via-monitor`) and its
 `context` figure drive the gated steps below: **read those booleans from this
