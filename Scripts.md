@@ -170,6 +170,7 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/clone_kimi_extension.py`: Generic Kimi-family extension clone engine: clone the Kimi Code VS Code extension into a uniquely-identified *target* extension (Jackie, Yasmin, ...), so the clone can run as a second native Kimi panel in one window (pointed at its ``spem-<target>`` worktree via the inherited cwd-patch).
 - `~/.local/bin/clone_vera_extension.py`: Clone the Claude Code VS Code extension into a uniquely-identified "Vera" extension, so Vera can run as a second native Claude panel in one window (pointed at the spem-vera worktree via the cwd-patch).
 - `~/.local/bin/codex_cdp_wake.py`: Conservative CDP delivery to an idle Codex VS Code panel.
+- `~/.local/bin/codex_reset_cards.py`: Codex reset-card counts from the usage API; expiries only from Chrome 9221.
 - `~/.local/bin/codex_turn_heartbeat.py`: Codex PostToolUse hook: stamp the turn heartbeat is_busy.py reads.
 - `~/.local/bin/codex_wake_stop_hook.py`: Codex Stop hook: continue once when IRIS has dispatched work waiting.
 - `~/.local/bin/compaction_check.py`: Compaction detection helper for Copilot sessions.
@@ -227,7 +228,7 @@ Do not hand-edit: edit the docstring instead, then regenerate with
   - When to run: by hand when reaper behaviour is suspect; an exited parent reading alive blinds the reaper to that many orphans.
 - `~/.local/bin/panel_drive.py`: Drive a VS Code chat panel's UI over the Chrome DevTools Protocol.
 - `~/.local/bin/panel_recover.py`: Reattach Kimi-family panels to their sessions after a window reload.
-- `~/.local/bin/panel_restart.py`: Restart a Claude- or Kimi-family panel IN PLACE over CDP, with an assert-before-type guard.
+- `~/.local/bin/panel_restart.py`: Restart a Claude, Kimi or Codex panel over CDP, with an assert-before-type guard.
 - `~/.local/bin/patch_claude_cwd.py`: Re-apply the Claude Code working-directory override patch.
 - `~/.local/bin/patch_diagnostics_initialized.py`: Check or apply the reviewed initialized-notification fix to diagnostics MCP.
 - `~/.local/bin/patch_diagnostics_noshow.py`: Idempotent patch: stop the diagnostics-mcp extension force-opening the panel.
@@ -352,6 +353,7 @@ sized from this list.
 - `~/.local/bin/clone_kimi_extension.py`
 - `~/.local/bin/clone_vera_extension.py`
 - `~/.local/bin/codex_cdp_wake.py`
+- `~/.local/bin/codex_reset_cards.py`
 - `~/.local/bin/codex_turn_heartbeat.py`
 - `~/.local/bin/codex_wake_stop_hook.py`
 - `~/.local/bin/count_tokens.py`

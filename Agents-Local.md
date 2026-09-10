@@ -428,7 +428,8 @@ Default destinations, in order of preference:
    files, the wake channel, the burn gate, the panel tooling) → **dispatch it as
    a job; never file it.** Layer3 has no issue tracker and must not borrow one.
    Write the brief and `op.py job record` it. If every family's burn gate is
-   shut, record the entry in `tests-local/layer3-queue.md` and arm a Monitor on
+   shut, record the entry in `~/.local/share/agents/layer3-queue.md` (layer3 state
+   lives with the agents, never in a project folder; Andrew, 2026-09-09) and arm a Monitor on
    the gate, so the job goes out when it opens rather than living in an agent's
    context until the next reboot. Andrew has ruled this on Item #1485, on job
    326, and again on 2026-09-09; each time it was broken by an agent that
@@ -538,7 +539,7 @@ The jobs table is the dispatch channel for any agent, not only the coordinator. 
 
 - **Size the job to the executor's live runway.** Read its current context
   first. Prefer agents to have at least 100k left for all but the shortest jobs.
-  Boundedness and sizing live in `method-coordinate.md` § Sizing a Kimi job: a
+  Boundedness and sizing live in `~/.local/bin/method-dispatch.md` § Sizing a Kimi job: a
   task with no known endpoint goes to a Claude window or is capped first, and
   its shape list records the window each verdict was measured on. **Cost:** tier and price come from
   `~/.local/share/agents/model-tiers.json` via `op.py spawn-recipe`; pick the

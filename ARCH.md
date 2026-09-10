@@ -77,7 +77,7 @@ relocates to the soft bucket.
 
 The judgment methods (`isitabug`, `fixnow`, `bug-hunt-4-classify`) encode this
 per bucket; the coordinator applies it when authoring a dispatch
-(`method-coordinate.md`). This is the structural form of "don't leave unknowns
+(`~/.local/bin/method-dispatch.md`). This is the structural form of "don't leave unknowns
 floating" above, and of `AGENTS-LOCAL.md` § Close the Loop.
 
 ### Qualify per finding; one tracker per coherent unit
@@ -945,7 +945,7 @@ resolution and writes a snapshot the coordinator reads cheaply (Item #440).
   as runway; revive a stopped worker with a doorbell poke (`wake.py bump`), keeping
   a restart for a genuine wedge. The headless workers now boot in **afk mode** (the
   `kimi acp` adapter injects `/afk`) so the runtime frames 'no user present', which
-  reduces the stop. The coordinator routine is `method-coordinate.md`
+  reduces the stop. The dispatcher routine is `~/.local/bin/method-dispatch.md`
   § Kimi-family context.
 
 - **Run model:** launched as a background task and **not** self-managed — it
@@ -1261,7 +1261,8 @@ files.
 The instruments a `coordinate` session runs on. Most are shared with other
 roles and documented in the sections cross-referenced below; this section is the
 coordinator's index to them, plus the few that are coordinator-specific. See
-`tests-local/method-coordinate.md` for how they are used.
+`~/.local/bin/method-dispatch.md` for the shared dispatcher rules and
+`tests-local/method-coordinate.md` for SAURON's Spem allocation routine.
 
 - **SAURON, the coordinator agent** — SAURON runs from its own worktree
   (`spem-sauron`) and claims the workspace lock as itself, queuing against a
@@ -3196,7 +3197,14 @@ files are kept for the record, so a counter that has not moved since
 `burn_gate.py` is the same reading asked as a question about one agent, and
 `dispatch_jobs.record_dispatch` calls it at the record seam: a family that is
 ahead of pace, exhausted, throttled or unreadable refuses the record and the
-line says which families can take the work instead. `--force` overrides,
+line says which families can take the work instead. **Codex is the exception while a usage-reset card is in hand** (Andrew, 2026-09-09):
+`codex_reset_cards.py refresh` writes `~/.local/share/agents/codex-reset-cards.json`
+(the count from the usage endpoint, each card's expiry from the ChatGPT Usage settings
+page through the 9221 Chrome, every read dumped beside it), and with `available_count > 0`
+the gate holds Codex to its weekly ceiling only, ignoring pace and the 5-hour window, so
+the Codex allowance is spent first and a card played when the ceiling is hit; the line
+names the count and the oldest expiry, and `run_pulse.py` names a card within seven days
+of expiring. Whether playing a card moves the week's end is unverified and the line says so. `--force` overrides,
 logging the verdict. This closes the 2026-09-03 failure, where Kimi refused
 every call from 04:16 on its weekly limit and jobs kept being recorded into it
 for six hours because the usage reader rendered an expired access token and a
@@ -3496,8 +3504,13 @@ kept as a mapped alias (true == monitor) during migration.
 `extensionId=openai.chatgpt`. It submits only when the measured `aria="Stop"`
 busy signal is absent, the content-editable composer is present and its text is
 empty. Zero or several targets, a busy panel, a dirty composer, an absent
-composer, insertion mismatch, or missing Send affordance all refuse delivery;
-the durable doorbell and jobs row remain. At a normal turn boundary the
+composer, insertion mismatch, or failed input commands refuse delivery;
+the durable doorbell and jobs row remain. After exact insertion readback, the
+wake sends one Enter press through `panel_drive.press_enter`, the same
+keyDown/char/keyUp sequence the panel poke uses (job 428, 2026-09-09). The
+aria-Send click is removed. A successful CDP acknowledgement is not by itself
+proof that a new agent turn started; that is verified from the rollout.
+At a normal turn boundary the
 project-local Codex Stop hook (`codex_wake_stop_hook.py`) checks the jobs store
 and creates one continuation prompt when work is pending. `stop_hook_active`
 prevents a continuation loop. The hook resolves a roster identity by native

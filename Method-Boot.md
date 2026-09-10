@@ -620,11 +620,22 @@ counter increases; on that wake, run `op.py job check <AGENT>` (a fresh job disp
 surfaced job. Run the watch command below with the **`Monitor` tool** (it turns each stdout line into a wake notification), **not** a **`Bash`** call with `run_in_background`. A backgrounded `while true` loop notifies only on *completion*, so it would fill its output file but never wake you. The watch command:
 
 ```console
-GF=~/.local/share/agents/wake/<AGENT>.monitor.gen; GEN=$(python ~/.local/bin/wake_marker.py bump-gen "$GF"); prev=$(cat ~/.local/share/agents/wake/<AGENT> 2>/dev/null); while true; do g=$(cat "$GF" 2>/dev/null || echo "$GEN"); [ "$g" = "$GEN" ] || exit 0; printf '%(%s)T' -1 > ~/.local/share/agents/wake/<AGENT>.monitor.heartbeat 2>/dev/null; cur=$(cat ~/.local/share/agents/wake/<AGENT> 2>/dev/null); if [ -n "$cur" ]; then if [ -z "$prev" ]; then prev=$cur; elif [ "$cur" != "$prev" ]; then echo "wake <AGENT>: doorbell $prev -> $cur; run op.py job check <AGENT> + op.py job handbacks <AGENT>"; prev=$cur; fi; fi; sleep 2; done
+GF=~/.local/share/agents/wake/<AGENT>.monitor.gen; DB=~/.local/share/agents/wake/<AGENT>; HB=$DB.monitor.heartbeat; GEN=$(python ~/.local/bin/wake_marker.py bump-gen "$GF"); prev=""; read -r prev < "$DB" 2>/dev/null; while true; do g=""; read -r g < "$GF" 2>/dev/null; if [ -n "$g" ] && [ "$g" != "$GEN" ]; then exit 0; fi; printf '%(%s)T' -1 > "$HB" 2>/dev/null; cur=""; read -r cur < "$DB" 2>/dev/null; if [ -n "$cur" ]; then if [ -z "$prev" ]; then prev=$cur; elif [ "$cur" != "$prev" ]; then echo "wake <AGENT>: doorbell $prev -> $cur; run op.py job check <AGENT> + op.py job handbacks <AGENT>"; prev=$cur; fi; fi; sleep 5; done
 ```
 
+**The loop must not fork a process per tick.** Both markers are read with
+the `read` builtin and the nap is five seconds. The earlier form forked about
+five processes every two seconds, a command substitution and a `cat` for each
+of the two markers plus `sleep`, and that exhausted Cygwin's fork table: on
+2026-09-09 DEBBIE's Monitor died with exit 254 behind a run of `fork:
+Resource temporarily unavailable` and `0xC000026B`, which is
+`STATUS_DLL_INIT_FAILED`, the failure where a child cannot map
+`msys-2.0.dll` at its parent's base address. Do not simplify the `read`
+calls back to `cat`. What the change costs is wake latency, five seconds
+rather than two.
+
 **An unreadable counter is not a zero.** The read is bare
-(`cat ... 2>/dev/null`) with no `|| echo 0` fallback, and a tick whose read
+(`read -r ... 2>/dev/null`) with no `|| echo 0` fallback, and a tick whose read
 comes back empty is skipped rather than compared: a transient read failure
 that yields a value fires a false wake AND corrupts the baseline, so the
 next good read fires a second one. TELE's sweep Monitor did exactly that on
@@ -640,7 +651,9 @@ survives; arming a fresh one bumps the token, so the survivor self-terminates on
 its next tick instead of double-firing the doorbell (it also clears one left by a
 crash). Pid-free, so immune to the ephemeral-pid false-dead (a second monitor
 stacking) and the pid-reuse false-kill of the retired `.monitor.pid` guard. Do
-not strip the guard line (`[ "$g" = "$GEN" ] || exit 0`). Each live tick also
+not strip the guard (`if [ -n "$g" ] && [ "$g" != "$GEN" ]; then exit 0;
+fi`), whose `-n` test is the cannot-measure rule above in its second place: an
+unreadable generation file leaves the loop running rather than retiring it. Each live tick also
 stamps `<AGENT>.monitor.heartbeat`; the `UserPromptSubmit` liveness hook reads its
 freshness to catch a Monitor that died at a process teardown and prompt a re-arm
 (#1169).

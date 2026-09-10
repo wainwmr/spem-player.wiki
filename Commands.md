@@ -22,6 +22,7 @@ block in the method file instead, then regenerate.
 - `coordinate` (method-coordinate.md)
 - `create-copilot` (method-create-copilot.md)
 - `delint <file>` (method-delint.md)
+- `dispatch` (method-dispatch.md)
 - `fixnow <target>` (method-fixnow.md)
 - `handover` (method-handover.md)
 - `high-review` (method-high-review.md)
