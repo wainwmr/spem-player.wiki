@@ -22,7 +22,6 @@ block in the method file instead, then regenerate.
 - `coordinate` (method-coordinate.md)
 - `create-copilot` (method-create-copilot.md)
 - `delint <file>` (method-delint.md)
-- `dispatch` (method-dispatch.md)
 - `fixnow <target>` (method-fixnow.md)
 - `handover` (method-handover.md)
 - `high-review` (method-high-review.md)
@@ -65,6 +64,7 @@ block in the method file instead, then regenerate.
 - `vscode-recovery` (method-vscode-recovery.md)
 - `walkthrough <method-name> [args...]` (method-walkthrough.md)
 - `work <issue-number>` (method-work.md)
+- `workbench` (method-workbench.md)
 
 ## Method files that declare no command
 
@@ -78,6 +78,8 @@ give it a leading fenced `text` block and it joins the list above.
 - method-bug-hunt-5-ticket.md
 - method-bug-hunt-6-report.md
 - method-bug-hunt-7-tidy.md
+- method-coordinate.md
+- method-dispatch.md
 - method-ensure-board-fields.md
 - method-sub-doc-review.md
 - method-sub-vera-gate.md

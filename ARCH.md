@@ -77,7 +77,7 @@ relocates to the soft bucket.
 
 The judgment methods (`isitabug`, `fixnow`, `bug-hunt-4-classify`) encode this
 per bucket; the coordinator applies it when authoring a dispatch
-(`~/.local/bin/method-dispatch.md`). This is the structural form of "don't leave unknowns
+(`~/.local/bin/method-coordinate.md`). This is the structural form of "don't leave unknowns
 floating" above, and of `AGENTS-LOCAL.md` § Close the Loop.
 
 ### Qualify per finding; one tracker per coherent unit
@@ -945,7 +945,7 @@ resolution and writes a snapshot the coordinator reads cheaply (Item #440).
   as runway; revive a stopped worker with a doorbell poke (`wake.py bump`), keeping
   a restart for a genuine wedge. The headless workers now boot in **afk mode** (the
   `kimi acp` adapter injects `/afk`) so the runtime frames 'no user present', which
-  reduces the stop. The dispatcher routine is `~/.local/bin/method-dispatch.md`
+  reduces the stop. The coordinator routine is `~/.local/bin/method-coordinate.md`
   § Kimi-family context.
 
 - **Run model:** launched as a background task and **not** self-managed — it
@@ -1261,8 +1261,8 @@ files.
 The instruments a `coordinate` session runs on. Most are shared with other
 roles and documented in the sections cross-referenced below; this section is the
 coordinator's index to them, plus the few that are coordinator-specific. See
-`~/.local/bin/method-dispatch.md` for the shared dispatcher rules and
-`tests-local/method-coordinate.md` for SAURON's Spem allocation routine.
+`~/.local/bin/method-coordinate.md` for the shared coordinator rules and
+`tests-local/method-workbench.md` for SAURON's Spem allocation routine.
 
 - **SAURON, the coordinator agent** — SAURON runs from its own worktree
   (`spem-sauron`) and claims the workspace lock as itself, queuing against a

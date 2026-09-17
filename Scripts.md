@@ -155,6 +155,7 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/boot_gather.py`: Read-only boot environment gather for method-boot (Item #1036).
 - `~/.local/bin/boot_marker.py`: Per-agent "last boot" watermark for method-boot step 10.
 - `~/.local/bin/boot_refresh.py`: Conditional boot-time repoint to a detached HEAD at origin/main (#348).
+- `~/.local/bin/brief_check.py`: Check a dispatch brief for residue before it is recorded.
 - `~/.local/bin/burn_gate.py`: Decide whether an agent's CLI family has the burn headroom to take work.
   - When to run: before recording a job into an agent (``dispatch_jobs`` calls it
 - `~/.local/bin/busy_flag.py`: Turn-boundary busy/idle flag hook for cheap agent activity detection (#1157).
@@ -194,6 +195,7 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/ff_cookies.py`: Extract a site's cookies from the live Firefox profile in Playwright format.
   - When to run: when automation must act as the logged-in user (with `auth_browse.cjs`); delete the cookies file afterwards.
 - `~/.local/bin/fix_markdown.py`: Fix markdownlint errors that markdownlint-cli2 --fix cannot handle.
+- `~/.local/bin/gate_open_eta.py`: When does each family's burn gate next read under pace, computed from the live usage figures.
 - `~/.local/bin/genrate.py`: Report each agent family's live generation rate, in characters per second.
   - When to run: normally never; a poller feeds the rate widget. See render_lag.py's entry for the pair.
 - `~/.local/bin/gh_project_helper.py`: Helper for parsing GitHub Project CLI JSON output safely.
@@ -344,6 +346,7 @@ sized from this list.
 - `~/.local/bin/boot_gather.py`
 - `~/.local/bin/boot_marker.py`
 - `~/.local/bin/boot_refresh.py`
+- `~/.local/bin/brief_check.py`
 - `~/.local/bin/busy_flag.py`
 - `~/.local/bin/butler.py`
 - `~/.local/bin/carry_cost.py`
@@ -363,6 +366,7 @@ sized from this list.
 - `~/.local/bin/dispose_check_hook.py`
 - `~/.local/bin/estate_housekeeping.py`
 - `~/.local/bin/fix_markdown.py`
+- `~/.local/bin/gate_open_eta.py`
 - `~/.local/bin/gh_project_helper.py`
 - `~/.local/bin/gh_queue.py`
 - `~/.local/bin/gitshow.py`

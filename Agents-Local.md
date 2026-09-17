@@ -539,7 +539,7 @@ The jobs table is the dispatch channel for any agent, not only the coordinator. 
 
 - **Size the job to the executor's live runway.** Read its current context
   first. Prefer agents to have at least 100k left for all but the shortest jobs.
-  Boundedness and sizing live in `~/.local/bin/method-dispatch.md` § Sizing a Kimi job: a
+  Boundedness and sizing live in `~/.local/bin/method-coordinate.md` § Sizing a Kimi job: a
   task with no known endpoint goes to a Claude window or is capped first, and
   its shape list records the window each verdict was measured on. **Cost:** tier and price come from
   `~/.local/share/agents/model-tiers.json` via `op.py spawn-recipe`; pick the

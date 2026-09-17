@@ -66,7 +66,7 @@ I intend to do Item #1113, or should I finish Item #1112 first?
 
 ## Relation to other methods
 
-- `method-coordinate` — SAURON's allocation role. `pinch` defers to it.
+- `method-workbench` — SAURON's Spem allocation role. `pinch` defers to it.
 - `method-update` — the after-the-fact sibling; use it only when the work
   bypassed `pinch`.
 

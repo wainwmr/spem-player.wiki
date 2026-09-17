@@ -136,24 +136,24 @@ python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "1 Refresh 
 
 ### 3. Read the project documents
 
-If the current working directory contains `spem`, read the following
-Spem-specific documents **in full**. Partial reads miss constraints that later steps assume; verify by confirming the lines-read count matches the file's total line count before advancing.
+Run `python ~/.local/bin/boot_gather.py --agent <AGENT> --json` and read
+every file in its `layer2_boot` list **in full**: the roster's boot-document
+list for your CURRENT project (your allocation, not your directory). The
+gather is read-only and idempotent; step 5 re-runs it and keeps the JSON, so
+keep the output and you save the re-read. Partial reads miss constraints that
+later steps assume; verify by confirming the lines-read count matches each
+file's total line count before advancing.
 
 - If a file is longer than your default read size, continue reading until the line count matches; do not rely on a single read call.
-- `~/Spem/AGENTS-LOCAL.md`
-- `doc/CONTRIBUTING.md`
-- `tests-local/what-is-a-bug.md`
-- `~/.kimi/skills/dev-coach/SKILL.md` (Bob)
-- `~/.kimi/skills/process-coach/SKILL.md` (Fred)
-- `~/.kimi/skills/arch-coach/SKILL.md` (Archie)
-- `~/.kimi/skills/agents-coach/SKILL.md` (Aggie)
+- An empty list means your current project carries no boot documents; record the checkpoint and move on. A listed file that is missing is a roster defect, not a boot failure: name it in the boot report and continue.
 
-(`tests-local/ARCH.md` is no longer read at boot. It is loaded only by the
-system-touching methods — metawork, fixnow, coordinate, scrutinise, audit,
-sub-update-architecture — which read it when they run (restructure-architecture
-states its own no-ARCH policy);
-`AGENTS-LOCAL.md` stays universal. This removes the ~2,200-line ARCH read from
-the common workflow boot, shrinking the doc-read cost #399 targets.)
+(Spem's list is the seven files this step used to hard-code here.
+`tests-local/ARCH.md` stays out of boot, loaded only by the system-touching
+methods — metawork, fixnow, coordinate, scrutinise, audit,
+sub-update-architecture — which read it when they run
+(restructure-architecture states its own no-ARCH policy). Reading by
+allocation removes the Spem seven from an Attenuate agent's boot, about 60k
+tokens (TELE's measurement, 17 September 2026).)
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "2 Core docs" --to-step "3 Project docs"
@@ -222,7 +222,9 @@ healthy. The check is a bounded boot snapshot, not a continuous log monitor.
 The JSON's `capabilities` block (`owns-telegram-channel`, `is-coordinator`,
 `can-see-effort-level`, `can-see-context-usage`, `wake-via-monitor`) and its
 `context` figure drive the gated steps below: **read those booleans from this
-JSON; do not re-probe `capability.py` per step.**
+JSON; do not re-probe `capability.py` per step.** The project block
+(`project`, `home_project`, `allocated_to`, `layer2_boot`,
+`is_project_coordinator`) drives steps 3 and 13.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "4 Eric boot nuggets" --to-step "5 Gather"
@@ -478,14 +480,21 @@ python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "11 Reconci
 
 ### 13. Coordinator launch note
 
-Gate this step on the gather JSON's `capabilities.is-coordinator`. False: skip
-silently — then record the checkpoint as usual.
+Gate this step on the gather JSON's `is_project_coordinator` (the roster's
+project record, captured at step 5). False: skip silently — then record the
+checkpoint as usual. The `is-coordinator` capability stays as it is; the
+roster field is what boot reads from now on.
 
-True: you are the coordinator. Remember: the session-opening sequence concludes
-with `tests-local/method-coordinate.md` § **Startup**, run **after** this boot
-method completes. If `project-startup` was requested in the same prompt, run
-project-startup first, then run § Startup. Set this intent now; do not run §
-Startup until boot has finished.
+True: you are your current project's coordinator. Read the coordinator's
+method **in full** — `~/.local/bin/method-coordinate.md` if it exists, else
+`~/.local/bin/method-dispatch.md` (job B renames the latter to the former; the
+two jobs land in either order) — then read your team: `python
+~/.local/bin/roster_store.py team <project>` prints the agents whose current
+allocation is your project, each with its live context and live job. Say who
+is on the team and their state alongside the boot report. Where the
+coordinator method carries a Startup section, it runs **after** this boot
+method completes, and after `project-startup` where that was requested in the
+same prompt.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "12 Report" --to-step "13 Coordinator launch note"

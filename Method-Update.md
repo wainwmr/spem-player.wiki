@@ -72,7 +72,7 @@ this; `update` is fire-and-forget.
 ## Relation to other methods
 
 - `tests-local/method-pinch.md` — the before-the-fact, blocking sibling.
-- `tests-local/method-coordinate.md` — SAURON's allocation role, which both
+- `tests-local/method-workbench.md` — SAURON's Spem allocation role, which both
   methods serve.
 - `AGENTS-LOCAL.md` § "Working a dispatched job" — for work SAURON **did**
   dispatch, use the normal hand-back, not `update`.

@@ -19,7 +19,7 @@ An agent that will not take a job has three common causes, and this is the
 third and most expensive. Rule the cheaper two out first: the agent may simply
 have stopped between announcing an action and making the call, which a poke
 fixes, or its wake Monitor may not be running, which a re-armed Monitor fixes.
-Both are in `~/.local/bin/method-dispatch.md` § Kimi-family context. Only when
+Both are in `~/.local/bin/method-coordinate.md` § Kimi-family context. Only when
 the debugging port itself does not answer is this the right procedure.
 
 ## The procedure
