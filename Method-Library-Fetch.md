@@ -533,6 +533,48 @@ before the knowledge was needed.
     held against his home connection. Not yet measured: why a cookie turns
     refusing, and how long a fresh verdict survives repeated fetching.
 
+    **17 September 2026, THE SETTLED READING of the imf.org 403 (RUFUS, job
+    778; VERA, job 773; Andrew's 9005 asked for it written here so it is not
+    learned a third time).** The 403 from `www.imf.org` is a TIMED PAUSE of
+    about fourteen minutes on this address, not a block: a record deferred
+    840 seconds by the retrieval runner's pacer (`HOST_BLOCK_SECONDS = 900`
+    in `scripts/v25_6_retrieval.py`) was then served its 11 MB document from
+    `www.imf.org` itself, with no cookie work, no relaunch and no person.
+    Every refused request renews the timer, so a burst is the one thing that
+    makes the site unreachable. Three rules follow. (1) An IMF pass is run
+    PACED, one attempt then the pacer's wait, and a quiet fetch log during
+    the wait is not a stall. (2) The no-gate route for a record that must
+    come now is the IMF eLibrary by DOI: resolve `10.5089/...` through
+    `doi.org` and accept the eLibrary page only when its `cid=` equals the
+    trailing id of the record's own `www.imf.org` landing address (IMF series
+    titles recur yearly, so a title search alone files the wrong year); the
+    PDF is the page's `/downloadpdf/` path. (3) A fetch-log row that reads
+    "no PDF link found on the page" and was written before 17 September 2026
+    is a refusal the runner mis-named; from that date the runner records
+    `refused` with `HTTP 403, <n> bytes`. What is NOT needed: Andrew's own
+    connection, a VPN, clearing cookies, or re-pointing every IMF record to
+    a DOI.
+
+    **11 September 2026: the route that fetches the documents without the
+    gate at all (ZIMI, jobs 552, 555 and 559; Andrew's 8570).** Two passes
+    through `www.imf.org` that day got one document and three refusals: a
+    scripted Firefox launch renews `ak_bmsc` and `bm_sv`, the next fetch is
+    served, and the one after is refused. The documents also live on the
+    IMF eLibrary, a different host: a Crossref title match gives the record
+    its DOI, the DOI renders at `www.elibrary.imf.org` in the real-profile
+    Chrome with no bot gate and no sign-in, and the full text is the page's
+    PDF path with `/downloadpdf/` in place of `/previewpdf/` (the page's own
+    link is the two-page preview). Three records were settled that way in
+    the probe and the rest of the population followed. The Bath proxy has no
+    entry for that host. **Try the publisher's other hosts (the eLibrary, the
+    DOI landing page) before any route that needs a person.** And the
+    standing lesson, in Andrew's words: the claim that "a real user would be
+    needed" has been made often on this site and the record holds no
+    measurement that supports it; 8 September showed a cookie refusing with
+    no person involved, and 11 September showed the fetch refused after a
+    person-free renewal and served from another host. State "a person is
+    needed" only with the measurement that shows it.
+
 20. **A search with no working page parameter may page by a LOAD MORE button,
     and a results list that reads as empty may be behind a cookie wall the
     dismisser does not know.** Two cases, both 2026-09-02, V2.4 institution
