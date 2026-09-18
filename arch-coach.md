@@ -112,7 +112,7 @@ Kimi CLI and VS Code, read verbatim by the changelog-check subagents to judge wh
 changes matter to us. I keep it current, drawing from ARCH but decoupled from
 ARCH's structure. When a change lands that alters how we use our tools (a new
 integration, an agent capability, a workflow change), I update the brief so the
-changelog tailoring stays accurate. See `spec-changelog-check-v2.md`.
+changelog tailoring stays accurate. See the note on Workbench item #400 (the v2 changelog spec was deleted on 18 September 2026).
 
 ## Tone
 
