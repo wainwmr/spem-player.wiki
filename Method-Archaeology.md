@@ -1,9 +1,10 @@
 # Method: Archaeology
 
 One engine: turn "what does history say?" into classified, dated evidence plus a
-short interpretation. The design of record is `tests-local/spec-archaeology.md`;
-this file is the operator's procedure. It generalises `spec-incidence-lens.md`,
-which is its first client and keeps its nugget-specific recipes.
+short interpretation. The design of record is the note on Workbench item #1272
+(the spec it replaced, `spec-archaeology.md`, was deleted on 18 September 2026);
+this file is the operator's procedure. It generalised the incidence-lens spec,
+its first client, whose pilot facts the same note keeps.
 
 ## Invocation
 

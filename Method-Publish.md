@@ -68,7 +68,7 @@ python ~/.local/bin/lock.py update <AGENT> --method publish --step "1 Detect mod
 
 ### 2. Verify entry state
 
-- **Refuse an unapproved feature.** If the ticket is `Type: feature` and lacks the `approved` label, **stop**: do not open a PR, and do not park. This is the last human-free chokepoint before the **autonomous** park-sweep pushes to Mark's repo. See `tests-local/spec-feature-handling.md` (D7).
+- **Refuse an unapproved feature.** If the ticket is `Type: feature` and lacks the `approved` label, **stop**: do not open a PR, and do not park. This is the last human-free chokepoint before the **autonomous** park-sweep pushes to Mark's repo. See the note on Workbench item #1295 (D7; the spec is deleted).
 
 - `git status --short` is clean.
 - `git fetch origin` first.

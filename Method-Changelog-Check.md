@@ -2,15 +2,15 @@
 changelog-check
 ```
 
-Run the platform changelog check at project-startup. For each source with news
+Run the platform changelog check at the coordinator's 07:00 briefing, daily. For each source with news
 since its marker, a subagent reads the full changelog and produces a report
 tailored to how we use the tool; the reports consolidate into one categorised
 report, delivered on the running agent's channel. Markers advance only if Andrew
 engages with the report.
 
-Runs at **every project-startup, never skipped**, and is **fail-soft**: a fetch,
+Runs at the **07:00 briefing every day, never skipped**, and is **fail-soft**: a fetch,
 link-follow, or subagent failure warns for that source and continues; it never
-blocks startup. Full design and rationale: `tests-local/spec-changelog-check-v2.md`.
+blocks the briefing. Full design and rationale: the note on Workbench item #400 (the spec it replaced, `spec-changelog-check-v2.md`, was deleted on 18 September 2026).
 
 ## Steps
 
@@ -30,10 +30,10 @@ report.
 ### 2. Tailor each source with news (a subagent per source)
 
 For each source whose `new` is non-empty, resolve the spawn with
-`python scripts/op.py spawn-recipe --need search` and spawn what it prints (the
+`python C:/Users/Andrew/Spem/scripts/op.py spawn-recipe --need search` and spawn what it prints (the
 family-correct read-only builtin at the cheap tier; re-run at a higher tier only
 if the output is shallow), briefing it with the source's new changelog bodies
-and the usage brief `tests-local/tool-usage-brief.md`, read verbatim. Brief it to return,
+and the usage brief `~/.local/bin/tool-usage-brief.md`, read verbatim. Brief it to return,
 per change, a structured item (`category`, `source`, `version`, `item`,
 `rationale`) flagging what we might adopt, use differently, or should note. For VS
 Code, whose release body is usually just a link, the subagent follows the link
@@ -49,7 +49,7 @@ Tag each item with its source and a one-line relevance rationale. Keep the final
 categorisation and cross-source merge on yourself (the parent); the subagents
 supply evidence only.
 
-**Read `tests-local/tool-usage-brief.md` yourself before you categorise.** The
+**Read `~/.local/bin/tool-usage-brief.md` yourself before you categorise.** The
 categories are relevance judgements about how WE work, and the parent makes them,
 so the parent needs the same relevance criteria the subagents were given. Without
 it the one participant deciding what matters is the only one not required to hold
@@ -63,8 +63,8 @@ confidently file the thing that matters as FYI.
 ### 4. Deliver on your own channel
 
 Present the report on the channel you are already talking to Andrew on (Telegram
-if you are TELE, the terminal otherwise). Any agent that runs project-startup runs
-this check against the same shared markers.
+if you are TELE, the terminal otherwise). Any agent that runs this check uses
+the same shared markers.
 
 ### 5. Engagement-gated marker
 
@@ -78,7 +78,7 @@ python ~/.local/bin/changelog_check_helper.py bump <source>
 ```
 
 Silence or a switch to unrelated work is not engagement: leave the markers and the
-report re-shows next project-startup. Do not chase either way. The note is
+report re-shows at the next 07:00 briefing. Do not chase either way. The note is
 working-memory only; if a compaction drops it, the markers stay put and the report
 re-shows, which is acceptable.
 
@@ -87,5 +87,5 @@ re-shows, which is acceptable.
 One JSON per source under `~/.local/share/agents/changelog-markers/`
 (one per entry in the helper's `SOURCES` registry: claude, kimi, kimi-code,
 vscode, kimi-ext, kimi-news, codex), a single shared set: any agent
-running project-startup reads and advances the same markers, so a bump is global.
+running the check reads and advances the same markers, so a bump is global.
 Each holds `last_check` (ISO timestamp) and `last_version` (string).

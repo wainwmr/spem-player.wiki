@@ -224,7 +224,7 @@ The JSON's `capabilities` block (`owns-telegram-channel`, `is-coordinator`,
 `context` figure drive the gated steps below: **read those booleans from this
 JSON; do not re-probe `capability.py` per step.** The project block
 (`project`, `home_project`, `allocated_to`, `layer2_boot`,
-`is_project_coordinator`) drives steps 3 and 13.
+`is_project_coordinator`, `coordinates`) drives steps 3 and 13.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "4 Eric boot nuggets" --to-step "5 Gather"
@@ -480,21 +480,22 @@ python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "11 Reconci
 
 ### 13. Coordinator launch note
 
-Gate this step on the gather JSON's `is_project_coordinator` (the roster's
-project record, captured at step 5). False: skip silently — then record the
-checkpoint as usual. The `is-coordinator` capability stays as it is; the
-roster field is what boot reads from now on.
+Gate this step on the gather JSON's `coordinates` (the roster, captured at
+step 5). Empty: skip silently — then record the checkpoint as usual. The
+`is-coordinator` capability stays as it is; the roster is what boot reads
+from now on.
 
-True: you are your current project's coordinator. Read the coordinator's
-method **in full** — `~/.local/bin/method-coordinate.md` if it exists, else
-`~/.local/bin/method-dispatch.md` (job B renames the latter to the former; the
-two jobs land in either order) — then read your team: `python
-~/.local/bin/roster_store.py team <project>` prints the agents whose current
-allocation is your project, each with its live context and live job. Say who
-is on the team and their state alongside the boot report. Where the
-coordinator method carries a Startup section, it runs **after** this boot
-method completes, and after `project-startup` where that was requested in the
-same prompt.
+Non-empty: you coordinate each project the list names, and coordinating is
+independent of allocation — a coordinator's own layer2 boot list stays its
+home project's (TELE coordinates Attenuate from Spem, Andrew's [EF],
+2026-09-17). Read the coordinator's method **in full**
+(`~/.local/bin/method-coordinate.md`), then read EACH team: for every project
+in `coordinates`, `python ~/.local/bin/roster_store.py team <project>` prints
+the agents whose current allocation is that project, each with its live
+context and live job. Name each team and its state alongside the boot report.
+Where the coordinator method carries a Startup section, it runs **after**
+this boot method completes, and after `project-startup` where that was
+requested in the same prompt.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "12 Report" --to-step "13 Coordinator launch note"
@@ -549,11 +550,17 @@ line and exits, which gives one notification and re-invokes you:
 S=$(python ~/.local/bin/pulse_wake.py arm --seconds-only); if [ -z "$S" ]; then echo "pulse wake NOT armed: no due time could be computed"; exit 0; fi; sleep "$S"; echo "pulse due: run python ~/.local/bin/run_pulse.py and send THE PULSE"
 ```
 
-Run that with the **`Monitor` tool, `persistent: true`**, not with a
-backgrounded `Bash` call: the Bash tool caps any call, backgrounded or not, at
-ten minutes, so a two-hour sleep in it is killed before it fires (TELE,
-2026-09-03 13:07, the first arm died that way). A persistent Monitor has no
-timeout; the script's exit ends it after the one line. Add
+Run that with the **`Monitor` tool**, not with a backgrounded `Bash` call: the
+Bash tool caps any call, backgrounded or not, at ten minutes, so a two-hour
+sleep in it is killed before it fires (TELE, 2026-09-03 13:07, the first arm
+died that way). **Arm it with the maximum deadline (`timeout_ms: 1800000`,
+thirty minutes) and arm it again when the expiry notification arrives.** Since
+Claude Code 2.1.271 a Monitor ends at its deadline and `persistent: true`
+does nothing, so a due time further out than thirty minutes is reached by
+re-arming rather than by one long sleep. A re-arm is the same command again:
+`pulse_wake.py arm --seconds-only` reads the stored due time, so each arm
+sleeps what is left rather than restarting the clock. The script's exit ends
+the Monitor after the one line. Add
 `--reset <family>` to `arm` when the wake is for a throttled family's window
 turning over instead. An empty seconds value means no due time could be
 computed, no channel log or no outbound message in it, which is cannot-measure
@@ -632,8 +639,8 @@ fall back to a manual `op.py job check`). Gate on the gather JSON's
 False: skip silently (a Kimi consumer wakes via the #1099 `kimi acp` adapter, not
 a Monitor; Copilot has no independent loop), then record the checkpoint as usual.
 
-True: arm an **always-on Monitor** (the `Monitor` tool, `persistent: true`)
-watching your own doorbell `~/.local/share/agents/wake/<AGENT>` by its **content**
+True: arm an **always-on Monitor** (the `Monitor` tool, armed with the maximum
+deadline and armed again on each expiry) watching your own doorbell `~/.local/share/agents/wake/<AGENT>` by its **content**
 (the counter, not mtime; the Argus pattern, #562 / #602). It emits a line when the
 counter increases; on that wake, run `op.py job check <AGENT>` (a fresh job dispatched to you) **and** `op.py job handbacks <AGENT>` (a job you dispatched that has been handed back) -- a wake can mean either -- and work the
 surfaced job. Run the watch command below with the **`Monitor` tool** (it turns each stdout line into a wake notification), **not** a **`Bash`** call with `run_in_background`. A backgrounded `while true` loop notifies only on *completion*, so it would fill its output file but never wake you. The watch command:
@@ -669,8 +676,14 @@ carries the generation it armed with and `exit`s the moment it sees a newer one.
 survives; arming a fresh one bumps the token, so the survivor self-terminates on
 its next tick instead of double-firing the doorbell (it also clears one left by a
 crash). Pid-free, so immune to the ephemeral-pid false-dead (a second monitor
-stacking) and the pid-reuse false-kill of the retired `.monitor.pid` guard. Do
-not strip the guard (`if [ -n "$g" ] && [ "$g" != "$GEN" ]; then exit 0;
+stacking) and the pid-reuse false-kill of the retired `.monitor.pid` guard.
+**Always-on means re-armed.** Since Claude Code 2.1.271 a Monitor also
+ends at its deadline, thirty minutes at most, so arm it with
+`timeout_ms: 1800000` and arm it again each time the expiry notice arrives. The
+generation token is what makes that safe: the fresh arm retires any survivor,
+so re-arming cannot leave two loops ringing one doorbell.
+
+Do not strip the guard (`if [ -n "$g" ] && [ "$g" != "$GEN" ]; then exit 0;
 fi`), whose `-n` test is the cannot-measure rule above in its second place: an
 unreadable generation file leaves the loop running rather than retiring it. Each live tick also
 stamps `<AGENT>.monitor.heartbeat`; the `UserPromptSubmit` liveness hook reads its
@@ -717,7 +730,10 @@ branch, those panels skipped it along with the arm, and a job dispatched to them
 `fresh` until someone thought to ask.
 
 Work anything it surfaces, exactly as for a live wake -- but **deliver the boot report
-first**, so the boot visibly completes before the job's work begins. A surfaced job
+first, in the same turn, then claim and work the job without waiting for a reply**, so
+the boot visibly completes before the job's work begins. "First" means earlier in the
+same turn, not in a separate one: a report that ends the turn leaves the job announced
+and unclaimed (five panels stopped that way on 2026-09-17). A surfaced job
 worked silently inside the boot turn reads, from outside, as a boot hung for twenty
 minutes (the 2026-07-12 YASMIN audit).
 

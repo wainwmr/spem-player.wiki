@@ -2284,7 +2284,7 @@ investigation. Findings are classified into the six terminal buckets of
 Debt, YeahWeKnow, False Positive); Investigation is the classification-pending
 state that resolves into one of them, not a bucket itself. A finding is classified by the two-question test in
 `tests-local/what-is-a-bug.md` (canonical; **defects and tech debt only, features are
-approved rather than classified, see `tests-local/spec-feature-handling.md`**): real + broken + user-facing -> Bug;
+approved rather than classified, the note on Workbench item #1295**): real + broken + user-facing -> Bug;
 real + broken + not user-facing -> Tooling bug (both board tickets); real but not
 broken -> Tech debt / Refactor (not a defect). Tickets
 are created for bugs and tooling bugs; Workbench
@@ -3180,9 +3180,11 @@ TELE's last message to Andrew or, with `--reset <family>`, at that family's
 5-hour reset, and persists it to `~/.local/share/agents/tele-pulse-due.json`, so
 a reboot re-arms from the file rather than losing the appointment. `status` says
 what is armed and whether the moment has passed. The wake itself is a one-shot
-sleep run under a persistent `Monitor` (`method-boot` step 14): the Bash tool
-caps any call at ten minutes, so a two-hour sleep in it is killed before it
-fires. Every message TELE sends Andrew re-arms it, which is the whole mechanism.
+sleep run under a `Monitor` (`method-boot` step 14): the Bash tool caps any call
+at ten minutes, so a two-hour sleep in it is killed before it fires. Since Claude
+Code 2.1.271 a Monitor ends at its deadline, thirty minutes at most, so the wake
+is armed at that maximum and armed again on each expiry notice until the due time
+arrives. Every message TELE sends Andrew re-arms it, which is the whole mechanism.
 
 Kill switch: `~/.tele-pulse-off` (present means stop), the opposite polarity to
 Argus's `~/.tele-sweep-on` because the pulse only reads and reports.

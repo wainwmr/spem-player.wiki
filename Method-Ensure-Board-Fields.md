@@ -30,7 +30,7 @@ field is separate metadata; this step sets and verifies the actual field.
        ticket filed through the approval flow** (`ticket --type feature`, then Andrew's
        `approved` label). Re-Typing an existing ticket to `feature` switches off the
        six-bucket gate that would otherwise recommend closing it when stale, so it can
-       never be worked *and* never be recommended-closed. See `tests-local/spec-feature-handling.md` (D0, D12).
+       never be worked *and* never be recommended-closed. See the note on Workbench item #1295 (D0, D12; the spec is deleted).
      - `tech debt` — structural or maintenance improvement; works but suboptimal. Not a bug, not a tooling bug
 
    - **Area**

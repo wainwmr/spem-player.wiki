@@ -194,7 +194,7 @@ False positive)]
 the *existence* question, so a design finding on an approved feature's diff is scoped to
 the **implementation**. A reviewer arguing the capability should not exist at all is not
 raising a Q1-Q10 candidate and must not be routed through `isitabug`, which would push it
-down the tech-debt branch. Post it as a **ticket comment to Andrew** and carry on. See `tests-local/spec-feature-handling.md` (D9).
+down the tech-debt branch. Post it as a **ticket comment to Andrew** and carry on. See the note on Workbench item #1295 (D9; the spec is deleted).
 
 **Resolution:** [final state — addressed (commit hash) / bucket outcome with
 pointer (RR item, ticket #NNN, WB post-merge doc item, or FP note)]

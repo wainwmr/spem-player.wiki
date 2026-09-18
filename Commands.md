@@ -5,7 +5,6 @@ declaration block. Do not hand-edit: edit the opening fenced `text`
 block in the method file instead, then regenerate.
 
 - `aggie-intake [<thing>]` (method-aggie-intake.md)
-- `archaeology <question>` (method-archaeology.md)
 - `audit <agent> <ticket | item | named-run>` (method-audit.md)
 - `audit-refactor-reports` (method-audit-refactor-reports.md)
 - `auth-browse <url>` (method-auth-browse.md)
@@ -71,6 +70,7 @@ block in the method file instead, then regenerate.
 Each is either a sub-method invoked by another method, or a gap:
 give it a leading fenced `text` block and it joins the list above.
 
+- method-archaeology.md
 - method-bug-hunt-1-start.md
 - method-bug-hunt-2-survey.md
 - method-bug-hunt-3-analyse.md

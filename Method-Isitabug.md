@@ -148,7 +148,7 @@ below is `--type <bug|tooling bug>` by design. Never force a capability idea dow
 tech-debt branch to make it fit. The boundary: a capability idea **grounded in existing
 code** is a design finding and travels the tech-debt branch exactly as today; one with
 **no anchor in existing code** is not a finding at all, so tell Andrew, who files the
-feature himself if he wants it. See `tests-local/spec-feature-handling.md` (D8).
+feature himself if he wants it. See the note on Workbench item #1295 (D8; the spec is deleted).
 
 **Guard trace for input-validation and invariant findings.** If the finding is
 about a missing input check, an assumed invariant, or a value that looks unsafe

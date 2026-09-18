@@ -139,6 +139,14 @@ broken.
   the provider link (Ebook Central and the like), reject the consent overlay,
   then the download control. A DRM-free title offers the PDF directly; a DRM
   one asks for a loan period first.
+- **A chapter through Knovel (including conference proceedings).** Open the
+  Bath library catalogue (Primo), **sign in to Primo itself**, and search the
+  chapter or book title. Choose "Online access", then the Knovel provider
+  link. Knovel opens the whole book in its reader: use the navigation pane
+  (table of contents) to find the chapter, then the reader's download control
+  to save that chapter's PDF. Knovel serves conference proceedings as
+  "books", so use this route for proceedings chapters too. Read every
+  provider Primo offers if Knovel does not hold the title.
 - **Nothing works.** Primo's record page carries "Request this from another
   library". That is an inter-library loan, it takes a day or two by email, and
   **sending one is Andrew's call, not the script's.** Walk to it and stop.
@@ -280,7 +288,8 @@ before the knowledge was needed.
    publishers mint a one-time token when the control is CLICKED, so requesting
    the URL printed on the button returns 403 or an HTML shell however good your
    session is. The rule is: fetch what a click PRODUCED rather than what a
-   control advertises. TELE lost three attempts to this on 2026-08-18 (OUP chapter, IWA
+   control advertises. TELE lost three attempts to this on 2026-08-18
+   (OUP chapter, IWA
    twice) before Andrew put it plainly. Where a control is a plain `href` that
    merely refuses to be clicked, navigating the page to that address IS
    equivalent to clicking, and that works (Primo's "Read Online").
@@ -613,6 +622,27 @@ before the knowledge was needed.
     `~/.local/bin/`. The sibling trap: a bare `fetch` from the page with
     `credentials: "include"` reports "Failed to fetch"; drop it.
 
+22. **A Bath wall is not an empty document page.** The fetcher records
+    `proxy-login-page` for an unresolved Bath/proxy sign-in and `library-menu`
+    for `login.ezproxy1.bath.ac.uk/menu` (IRIS, job 46, 18 September 2026).
+    Read the actual page before concluding that no PDF is offered. If the
+    saved credential does not clear the sign-in, stop that route and retain
+    its wall name; neither page is `nothing-to-fetch`.
+
+    **Resolve the DOI in the real browser before choosing a proxy host when
+    the plain resolver fails.** A connection reset or a bot-manager redirect
+    gives no publisher host to proxy. Open the DOI directly in the attached
+    Chrome, read the landing host, and let that host select the route. A
+    bot-manager landing gets one retry after the runner's existing host pause,
+    then remains a recorded wall. Do not wrap the unresolved DOI in the Bath
+    login URL: that fallback produced the library-menu failures in job 45.
+
+    **Project MUSE's Friendly Captcha gets one position-based click per page.**
+    Capture the screenshot and device-pixel ratio, locate the visible widget's
+    checkbox, convert screenshot pixels to CSS pixels, and click once. If the
+    challenge remains, record `captcha` and leave that record for Andrew's
+    list. A verification page is not evidence that the article has no file.
+
 **Verify against the record, not against `%PDF`.** A preview and a supplement
 are both valid PDFs. Read page 1 for the title and first author, count the
 pages, and check a body section (introduction, methods, results) exists.
@@ -673,7 +703,8 @@ suspect.
 The verification routes above that identify a document read text: the title on
 page 1 and the byline. **A scanned deposit defeats those**, leaving only the
 page count, which tells you the file is the right length and nothing about what
-it is. The failure is quiet. The file opens, the header is `%PDF`, the page count is right,
+it is. The failure is quiet. The file opens, the header is `%PDF`,
+the page count is right,
 and the extractor returns nothing to check the title against, so a script that
 trusts its own text check records the file as verified.
 
@@ -776,3 +807,9 @@ stale one.
   `launchPersistentContext` directly, so it never attaches to the signed-in
   Chrome and it is one source of windows appearing in front of Andrew. Prefer
   `acquireBrowser`.
+- `~/.local/bin/desktop_drive.py` drives an ordinary desktop window, the case
+  none of the above covers: a window with no debugging port, such as
+  RustDesk's, Proton VPN's or a Settings page. Verbs: `screens`, `shot`,
+  `click`, `type`, `key`, `windows`, `focus`. It never types a password or a
+  code, and Windows' secure prompts (UAC, Hello, the lock screen) are out of
+  its reach by design. Written for Andrew's [FQ], 18 September 2026.

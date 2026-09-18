@@ -305,7 +305,11 @@ belonged to the single-tree world.
 `tests-local/ARCH.md` § PR parking lifecycle), not part of routine syncing.
 Its `main` is not maintained; do not read `fork/main` as current.
 
-Never force-push to `origin/main`.
+Never force-push to `origin/main`. It rewrites the history of Mark's
+production branch, and no annunciator can stop it: a hook that reads tool
+output speaks only after the push has run. The `pre-push` guard installed in
+every worktree refuses it (`~/.local/bin/pre_push_guard.sh`), so the rule is
+belt and braces rather than the only line of defence.
 
 ### Publishing to Mark
 
@@ -369,7 +373,7 @@ The local-only routing, which lives here and nowhere else:
   Andrew sets the `approved` label (he agrees it with Mark first). A hunt never files
   a feature: a capability idea grounded in existing code is a design finding and takes
   the tech-debt branch as today; one with no anchor in existing code goes to Andrew.
-  See `tests-local/spec-feature-handling.md`.
+  See the note on Workbench item #1295 (the spec is deleted).
 
 - Repository code-quality findings with no current user-facing impact
   default to rr-only Tech Debt.

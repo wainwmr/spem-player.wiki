@@ -253,9 +253,12 @@ wakes only when the counter changes (a PR-merge or a due-edge), so idle cost is
 near zero:
 
 ```text
-Arm a persistent, ALWAYS-ON Monitor watching ~/.local/share/agents/sweep-trigger
-for a change in its integer counter (its content, not its mtime, #602). The loop
-runs for the whole session and does NOT exit when ~/.tele-sweep-on goes -- the flag
+Arm an ALWAYS-ON Monitor watching ~/.local/share/agents/sweep-trigger
+for a change in its integer counter (its content, not its mtime, #602). Arm it
+with the maximum deadline (timeout_ms 1800000, thirty minutes) and arm it again
+on each expiry notice: since Claude Code 2.1.271 a Monitor ends at its deadline,
+so always-on means re-armed, and the generation token below makes the re-arm
+safe. The loop does NOT exit when ~/.tele-sweep-on goes -- the flag
 only gates whether a wake ACTS, not whether the Monitor lives. (That is what lets
 one flag double as on/off and as rebase-parked's pause, and it kills the "flag on
 but no Monitor" split-state.) Make the Monitor singleton-safe with the #1137

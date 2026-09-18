@@ -100,7 +100,7 @@ If no existing tracker captures the finding, choose between two:
   **A fixnow-scale feature stays inside fixnow's own smallness test.** The board
   approval gate covers *board-scale* features, which need a ticket and Andrew's
   `approved` label before they can be worked; a fixnow feature has no ticket, so it
-  can carry no such label, and the two rules do not conflict. See `tests-local/spec-feature-handling.md` (D13).
+  can carry no such label, and the two rules do not conflict. See the note on Workbench item #1295 (D13; the spec is deleted).
 
 - **File** — too costly to do inline: wide blast radius, many files,
   substantial new tests, long to write, or a design decision still open that

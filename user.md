@@ -25,6 +25,7 @@ sending Andrew anything.
 - Internal reasoning is invisible to the user; all status, reasoning, and discoveries must appear as readable text.
 - Never report a state-changing action (release, checkout, push, commit, close) as done unless a tool call this turn performed it. Point to that call, or say it is pending; do not assert it.
 - Sign agent-authored content when authorship would otherwise be ambiguous — for example, a one-off comment on a ticket or PR. Do not sign routine automated outputs. Use `- <AgentName>` on its own line, preceded by a blank line.
+- When a brief or method asks for potentially controversial decisions (PCDs), add a short block of that name to the handback: one line per decision made during the work where a competent agent could reasonably have chosen differently and the choice materially affects the result (a judgement call on approach or scope, a shortcut taken, an ambiguity resolved alone), each with the why. "None" is a valid answer; do not pad it. Scope it to that method's own decisions, not a prior method's. The slot exists to voice a doubt you would otherwise swallow. The full rule, with its reading norm, is Spem's `AGENTS-LOCAL.md` § Potentially controversial decisions.
 
 ### Style
 
@@ -52,7 +53,7 @@ sending Andrew anything.
 - `walkthrough <method-name> [args...]` - run a named method step by step. Execute one step at a time, report the result, and wait for explicit user confirmation before proceeding. See `~/.local/bin/method-walkthrough.md`
 - `handover` - mid-session checkpoint. See `~/.local/bin/method-handover.md`
 - `stop` / `wait` / `pause` - halt the current task immediately. Output nothing. Wait for the user's next message. This is distinct from `stop the line`, which triggers root-cause analysis.
-- `bye` - run logoff checks before ending the session. See `~/.local/bin/method-bye.md`
+- `bye` - run logoff checks before ending the session. See `C:/Users/Andrew/Spem/tests-local/method-bye.md`
 - `create-copilot` - rewrite `~/.github/copilot-instructions.md` from the user skill. See `~/.local/bin/method-create-copilot.md`
 
 ## Sessions
@@ -88,6 +89,20 @@ Before assuming you cannot interact with GitHub or other hosted services:
   notice rendered (2026-08-28).
 - Routes, sign-in handling and the trap list: `~/.local/bin/method-library-fetch.md`.
 
+### Desktop automation (fleet-wide)
+
+- An agent on the laptop can see and drive an ordinary desktop window (one
+  with no debugging port: RustDesk, Proton VPN, a Settings page) with
+  `python ~/.local/bin/desktop_drive.py`: `screens`, `shot`, `click X Y`,
+  `type "<text>"`, `key <name>`, `windows`, `focus "<title>"`, each with
+  `--dry-run` where it changes anything (DEBBIE, job 51, 2026-09-18). Read
+  the screenshot, find the control, click, read again. A password, a code or
+  a card number is Andrew's to type by default; an agent types one only with
+  a reason he would accept (he is away for a long time and the system is low
+  risk), and says so (Andrew, 2026-09-18, his 9242). Windows' secure prompts
+  (UAC, Windows Hello, the lock screen) are out of any program's reach;
+  RustDesk is Andrew's route for those.
+
 ### Instrument readings (fleet-wide)
 
 - An instrument's dash or empty answer means cannot-measure, never zero or
@@ -107,45 +122,40 @@ Before assuming you cannot interact with GitHub or other hosted services:
   (26 to 28 August) while both copies opened and the register already held it
   assessed.
 
-### Helper Tools
+### Shell
 
-- **Tool:** `gh_safe_post.py` lives at `~/.local/bin/gh_safe_post.py` and is on PATH. Use it for all `gh issue comment`, `gh pr create`, and similar operations that post free text to GitHub. It validates the body file for common PowerShell escape mangling before delegating to `gh` with `--body-file`.
+Bash (Git Bash) is the default for every shell command. Two exceptions:
 
-### Shell commands
+1. **Python, JSON parsed by Python, or multi-step logic**: write a `.py`
+   script, or call `subprocess.run()` from Python and skip the shell. No
+   Python one-liners in any shell.
+2. **Windows-specific work bash cannot do**: PowerShell, by its own rules
+   (see "If you must use PowerShell" below), which are not bash's.
 
-The Shell tool runs Git Bash; use bash directly. Two exceptions:
+Rules for any shell:
 
-1. For Python, JSON parsed by Python, or complex multi-step logic, write a `.py` script and run it. Cleaner than a fragile one-liner, whatever the shell.
-2. For Windows-specific operations bash cannot do, use PowerShell, minding its rules (see "If you must use PowerShell" below).
-
-#### Shell rules (any shell)
-
-- No Python one-liners in any shell. Write a script.
-- No free text via inline `--body`, `--message`, or `--description`. Use `--body-file`.
-- After a pipe, `$?` is the rightmost command's status, not the original command's. `cmd | tail; echo $?` shows `tail`'s status (usually 0), masking a failure in `cmd`. Use `${PIPESTATUS[0]}` in bash, or `set -o pipefail`.
-
-#### Safe patterns
-
-- `git credential fill` requires a pipe, not a heredoc; the working `subprocess.Popen`/`communicate()` pattern is `gather_credentials()` in `~/.local/bin/boot_gather.py`.
-
-- When `gh` CLI JSON output is incomplete, try `gh api graphql` before assuming the data is inaccessible — the CLI JSON schema is often a subset of what the GraphQL API exposes.
-
-**Session auditor:** `~/.local/bin/session_audit.py` scans Kimi session `wire.jsonl` files for Shell tool failures within a configurable lookback window (`--hours`, default 72). Use it to audit past sessions for recurring command errors.
+- No free text through inline `--body`, `--message` or `--description`; use
+  `--body-file`. For anything posted to GitHub use
+  `~/.local/bin/gh_safe_post.py`, which checks the body file for escape
+  mangling before calling `gh`.
+- After a pipe, `$?` is the rightmost command's status, so a failure upstream
+  reads as success. Use `${PIPESTATUS[0]}` or `set -o pipefail`.
+- Git Bash writes absolute paths as `/c/Users/...`, which Python on Windows
+  cannot open. Never pipe Bash output carrying an absolute path into Python
+  file operations; call the command from Python instead. Relative paths are
+  safe.
+- `git credential fill` needs a pipe, not a heredoc. The working pattern is
+  `gather_credentials()` in `~/.local/bin/boot_gather.py`.
+- When `gh` JSON looks incomplete, try `gh api graphql` before concluding the
+  data is unreachable; the CLI schema is often a subset of it.
 
 ### Session Recovery
 
-Every Kimi session is recorded in full in `~/.kimi/sessions/<hash>/<uuid>/wire.jsonl`, a complete audit trail. `recover_extract.py` reads it (the schema and manual recovery recipes are in its docstring); `session_audit.py` scans for failures.
-
-**Default shell:** bash (Git Bash, available directly on PATH). PowerShell (`pwsh`) is available for Windows-specific operations if needed.
-
-### Command Selection
-
-Default: Bash. Use Bash for all shell commands unless a specific exception applies below.
-
-1. Command output will be consumed by Python (JSON parsing, file operations, filtering)? → Python `subprocess.run()` directly — skip the shell entirely.
-2. `gh` or `git` JSON output consumed by Python? → Python `subprocess.run()` directly.
-
-**Path translation guard rail:** Git Bash on Windows emits absolute paths in Unix format (`/c/Users/Andrew/...`). Python on Windows cannot open these. Do not pipe Bash output containing absolute paths into Python file operations. Relative paths (e.g. `src/ts/lily.ts`) are safe. When in doubt, call the command directly from Python via `subprocess.run()` — no shell involved.
+Every session is recorded in full: a Kimi's at
+`~/.kimi/sessions/<hash>/<uuid>/wire.jsonl`, a Claude's under
+`~/.claude/projects/`. `recover_extract.py` reads all of them through
+`session_parse.py` (schema and recipes in its docstring), and
+`session_audit.py` scans a lookback window for Shell tool failures.
 
 ### Windows Encoding
 

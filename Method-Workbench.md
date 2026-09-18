@@ -20,7 +20,7 @@ Fold the backlog counts and the plan-session and ARCH reads into the `coordinate
 ## Instruments
 
 - **The list / `plan-session`** — your board; render via `op.py list-render` passed to `TodoWrite` (#1132 — never hand-build the shape; number-first, parent codes, one live item, minimal prose), curated by fit not rank, perishable work surfaced first. Board-ticket BAU (specify, work, publish, the backlog) does not go on the list: Andrew watches the board himself, so the board is its own tracker, and the list carries Local and coordination or tooling work only.
-- **The Dispatchable set / `perseus dispatchable`** — `python scripts/op.py --agent SAURON perseus dispatchable` computes the allocate-now items (open + `buildable`, not `blocked` / `undecided`, no live job; the #1046 model, `tests-local/spec-workbench-readiness.md`). Allocate from it on your own authority, `listed` first; route `undecided` to Andrew (the decision is his, never guessed); leave `blocked` waiting on its dependency. Read the computed set; do not re-derive readiness from raw labels.
+- **The Dispatchable set / `perseus dispatchable`** — `python scripts/op.py --agent SAURON perseus dispatchable` computes the allocate-now items (open + `buildable`, not `blocked` / `undecided`, no live job; the #1046 model, whose spec is retired - the decision record is the note on Workbench item #1046). Allocate from it on your own authority, `listed` first; route `undecided` to Andrew (the decision is his, never guessed); leave `blocked` waiting on its dependency. Read the computed set; do not re-derive readiness from raw labels.
 
 ## Sprints
 

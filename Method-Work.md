@@ -70,7 +70,7 @@ allowed, so a failure leaves you free to retry, never stuck.
 
 - Verify the `origin` and `fork` remotes exist.
 
-- **Refuse an unapproved feature.** If the ticket is `Type: feature` and does not carry the `approved` label, **stop and do not create a branch**. Features are approved, not classified: only Andrew sets `approved`, after he and Mark agree the capability is wanted. Report that the ticket is unapproved and stop. **This is the timely enforcement point** (the audit rule is only a backstop, and it fires only when someone runs the audit). See `tests-local/spec-feature-handling.md` (D3).
+- **Refuse an unapproved feature.** If the ticket is `Type: feature` and does not carry the `approved` label, **stop and do not create a branch**. Features are approved, not classified: only Andrew sets `approved`, after he and Mark agree the capability is wanted. Report that the ticket is unapproved and stop. **This is the timely enforcement point** (the audit rule is only a backstop, and it fires only when someone runs the audit). See the note on Workbench item #1295 (D3; the spec is deleted).
 
 - **Refuse an unspecified ticket.** If the ticket carries no Vera trust label
   (`vera...`, `vera skip`, or `vera done`), `specify` has not run: **stop and
@@ -146,7 +146,7 @@ python ~/.local/bin/lock.py update <AGENT> --method work --from-step "1 Pre-flig
 Compare the ticket's recommended fix against the current codebase and the
 refactor reports. Note any contradiction with established conventions, any
 scope that touches files the ticket does not mention, and any gap where the
-spec is unclear. Carry the findings into step 4. If the code contradicts the ticket, re-classify the finding. **Never on a feature:** there is no feature bucket, so re-classifying a `Type: feature` ticket pushes it down the tech-debt branch, which is the same landmine `specify` guards against, one method later. On a feature, a code-versus-spec contradiction is a **spec problem**: re-specify it, or escalate to Andrew. See `tests-local/spec-feature-handling.md` (D5).
+spec is unclear. Carry the findings into step 4. If the code contradicts the ticket, re-classify the finding. **Never on a feature:** there is no feature bucket, so re-classifying a `Type: feature` ticket pushes it down the tech-debt branch, which is the same landmine `specify` guards against, one method later. On a feature, a code-versus-spec contradiction is a **spec problem**: re-specify it, or escalate to Andrew. See the note on Workbench item #1295 (D5; the spec is deleted).
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method work --from-step "2 Read material" --to-step "3 Evaluate spec"

@@ -182,6 +182,7 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/delint.py`: Dispatch lint/fix pipelines by file type.
 - `~/.local/bin/deploy_butler.py`: Deploy the Spem butler source to its installed VS Code extension.
 - `~/.local/bin/deploy_widgets.py`: Deploy the spem status-bar widget extensions and register them per profile.
+- `~/.local/bin/desktop_drive.py`: See and drive an ordinary desktop window on this laptop.
 - `~/.local/bin/dispose_check_hook.py`: Stop-hook: enforce "dispose, don't assess" at report-writing time.
 - `~/.local/bin/eric_annunciate.py`: Eric's Claude-family annunciator (Item #1248; spec-eric.md §5/§7).
   - When to run: wired in `~/.claude/settings.json` hooks (PostToolUse and PostToolUseFailure); not run by hand.
@@ -363,6 +364,7 @@ sized from this list.
 - `~/.local/bin/delint.py`
 - `~/.local/bin/deploy_butler.py`
 - `~/.local/bin/deploy_widgets.py`
+- `~/.local/bin/desktop_drive.py`
 - `~/.local/bin/dispose_check_hook.py`
 - `~/.local/bin/estate_housekeeping.py`
 - `~/.local/bin/fix_markdown.py`

@@ -50,7 +50,7 @@ field. Rerank surfaces a pending repass at top priority with a `REPASS due
 new capability is not such a finding, and there is no feature bucket to put one in. A
 capability idea **grounded in existing code** is a design finding and travels the
 tech-debt branch exactly as today. One with **no anchor in existing code** goes to
-Andrew, who files the feature himself if he wants it. See `tests-local/spec-feature-handling.md` (D8).
+Andrew, who files the feature himself if he wants it. See the note on Workbench item #1295 (D8; the spec is deleted).
 
 ## Flow
 
