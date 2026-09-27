@@ -147,9 +147,50 @@ broken.
   to save that chapter's PDF. Knovel serves conference proceedings as
   "books", so use this route for proceedings chapters too. Read every
   provider Primo offers if Knovel does not hold the title.
-- **Nothing works.** Primo's record page carries "Request this from another
-  library". That is an inter-library loan, it takes a day or two by email, and
-  **sending one is Andrew's call, not the script's.** Walk to it and stop.
+- **Nothing works: the library step, then the request** (Andrew's 9380 and
+  [GM], 19 September 2026; the trial is NORA's job 73 on A147). First search
+  Bath Primo signed in as Andrew (the current interface is `/nde/`; submit the
+  pre-filled Bath form with Enter, type no password) by the chapter title, the
+  parent book's title and the DOI, with **Expand My Results** on before
+  recording "not found": the first search hides records Bath does not hold.
+  Class the answer A (found, online access offered), B (found, no access for
+  Bath) or C (not found). For A, expand the record's Links and follow every
+  source, not the first; a repository link marked "UGent only" or a book
+  record's table of contents is not access, and the indexing-source facets
+  (ProQuest, EBSCO, Taylor and Francis) are not a provider list. If A is
+  exhausted, or B or C: from the exact chapter record, Requests, "Request this
+  from another library", Request. The form fills itself from the record
+  (book, author, edition, ISBN, publisher, year, chapter, pages; choose
+  Digital); there is no DOI field, so put the DOI in Comment. It ends in a
+  personal copyright declaration (non-commercial research, no earlier copy,
+  not passed on, no colleague requesting the same): **for V25 records an agent
+  ticks it and sends** ([GM]); for any other project the request waits for
+  Andrew. At most ten requests a day fleet-wide, one line each in
+  `Attenuate/temp/artefacts/ill-requests.log` (date, record, status,
+  reference), the reference kept as a NOTE on the record, and a request counts
+  as sent when its confirmation screen has been read. **The account's requests
+  list under-reports requests made from a catalogue record**: six of ten such
+  sends on 20 September 2026 never appeared in it although each confirmation
+  was read (QUINOA, job 83), so an absence from the list is not a failure to
+  send and nothing is resent on that reading. Check the account's existing
+  requests first so a record is never requested twice. **Whole physical books
+  find no lender**: three of three inter-library requests for a whole book came
+  back "Locate failed" on 19 and 20 September 2026 (A161, A183, A246); where
+  Bath holds a copy that is on loan, place a hold on it instead (A252, 20
+  September), which costs no request slot. **A whole book Bath does not hold is
+  not requested** (Andrew's [GW], his thumb on TELE's 9485 at 11:42
+  BST on 20 September 2026): log it `whole-book-not-requested`, leave it for the
+  retrieval cutoff, and give the day's slots to chapters and articles, which do
+  arrive. **The UN iLibrary renders a chapter
+  but serves no file**: its reader's download control produces no traffic, the
+  docserver path answers HTML and the EZproxy host 404s (B768, 20 September);
+  treat it as access without a file and go to the request. **The VLeBooks
+  reader's Print to PDF produces an image-only file** (B960, 20 September): it
+  verifies by eye, `verify_incoming.py` cannot text-match it, and quotation
+  from it needs OCR, which is not installed. **Two tabs on one host defeat a
+  tab match by host** (`pages.find` on `/sciencedirect/` took the wrong
+  paper, B2639, 20 September): pick the tab by the article's own identifier
+  in its URL, not by host alone.
 
 Read **every** provider a Primo record offers, not the first: a record often
 lists several and only one serves the file (Andrew, 2026-08-15).
@@ -223,7 +264,27 @@ before the knowledge was needed.
    that then intercepts every later click, so the symptom is "cannot click
    Online access" rather than "you are not signed in". Its top option is
    "University username and password". The keyboard reaches it when the mouse
-   cannot.
+   cannot. The Bath username is exactly `akw37`, never `akw37@bath.ac.uk` or
+   any email form, and **a worker never types in that form**. The automation
+   profiles hold the credential saved. If the form comes up pre-filled (a
+   username and a 13-character password), click LOGIN. If either field is
+   empty or the password is shorter, take the saved entry from Chrome's
+   popup, which is Chrome's own window outside the page: a page screenshot
+   does not show it and a page click cannot reach it, so this part runs
+   through `~/.local/bin/desktop_drive.py` (a screen screenshot and a real
+   click). The sequence, proved on Chrom 9219 with Andrew watching
+   (19 September 2026, his 9445 to 9453): empty both fields (through the
+   page, no keyboard); `desktop_drive.py click` in the username field;
+   `desktop_drive.py shot` and read it, the popup shows the row `akw37` with
+   the password dots beneath; `desktop_drive.py click` on that row; read the
+   form back, username `akw37` and a 13-character password; click LOGIN.
+   The popup appears only when the field is empty. A password shorter than
+   13 characters means typing went in and the entry was never taken. While
+   an agent drives the window it holds the keyboard, so keystrokes Andrew
+   types elsewhere land in the field; tell him before driving and keep it
+   short. Earlier readings (press Enter, or type `akw37` and let the browser
+   fill the password) are retired: a worker typed into the field and guessed
+   the email form twice on Chrom 9221 (his 9394, 9397 and 9411).
 3. **A provider link opens a new tab.** Carry on reading the original page and
    it reports the record page again, which looks exactly like the provider
    having no download control. Race `ctx.waitForEvent("page")` around the click.
@@ -812,4 +873,8 @@ stale one.
   RustDesk's, Proton VPN's or a Settings page. Verbs: `screens`, `shot`,
   `click`, `type`, `key`, `windows`, `focus`. It never types a password or a
   code, and Windows' secure prompts (UAC, Hello, the lock screen) are out of
-  its reach by design. Written for Andrew's [FQ], 18 September 2026.
+  its reach by design. Written for Andrew's [FQ], 18 September 2026. It is
+  also the only route to Chrome's saved-credential popup on the Bath sign-in
+  form (trap 2 above), since that popup lives outside the page. `focus` and
+  `click` raise the window and take the keyboard from Andrew, so his typing
+  lands in the form while an agent drives it (19 September 2026).

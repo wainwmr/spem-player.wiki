@@ -1405,17 +1405,23 @@ note is `AGENTS-LOCAL.md` § Dispatching a job.
 ## Search index (View C)
 
 The cross-session full-text index (#1086 View C): an SQLite **FTS5** index over
-the substrate store's **prompt and response** entries, so a rebooted agent can
-find anything the team ever did across every session. `search_index.py`
-(`~/.local/bin/`) consumes the store read-only (`entries_for_session`) and never
-parses a log itself -- agent-agnostic, one ingest path for Claude, Kimi and
-Copilot. It is View C of the #1086 substrate (the store is the model; handback,
+the substrate store's **prompt, response and tool_result** entries, so a rebooted
+agent can find anything the team ever did across every session. `search_index.py`
+(`~/.local/bin/`) consumes the store read-only (`entries_for_session`) at ingest
+and never parses a log itself -- agent-agnostic, one ingest path for Claude,
+Kimi, Copilot and Codex. It is View C of the #1086 substrate (the store is the model; handback,
 recover_extract, the jobs table and this index are the views).
 
-- **Disposable cache, never backed up.** The DB is
-  `~/.cache/spem-session-index/session-index.db` -- a rebuildable cache (it
-  re-ingests from the logs), so it stays off every backup path (the store
-  sidecar rule, and the deliberate inverse of the backed-up jobs DB).
+- **A record, not a cache, and not yet backed up.** The DB is
+  `~/.cache/spem-session-index/session-index.db`. It was designed as a
+  rebuildable cache and kept off every backup path on that basis. **That
+  stopped being true.** Measured 2026-09-20: 517 of its 1,649 indexed sessions
+  no longer exist on disk, and their 162,910 entries -- a third of the index --
+  exist nowhere else. A re-ingest reads the logs that are still there, so it
+  repairs the index and cannot rebuild it. Dropping it deletes the passages.
+  The code now refuses a rebuild that would do so (`IndexHoldsOnlyCopy`), and
+  a read never converts an index of another version. Its exclusion from the
+  backup path is a **known gap**, not a design choice (VERA, job 96).
 
 - **#NNN is first-class.** The FTS tokenizer adds `#` to the token set
   (`tokenchars '#'`), so `#1234` is its own token and `wainwright1000` stays
@@ -1428,11 +1434,23 @@ recover_extract, the jobs table and this index are the views).
   deleted and re-inserted whole (correct for append-only Claude/Kimi and Copilot
   snapshot-replay alike, mirroring the store's full-reparse-on-growth). Two
   tables -- `entry_meta` (retrievable columns, indexed by session) and a
-  text-only `entry_fts` keyed by the same rowid -- keep delete-by-session fast.
+  **contentless** `entry_fts` keyed by the same rowid -- keep delete-by-session
+  fast. Contentless since job 93: FTS5 keeps the inverted index and not the
+  text, which took the file from 2.48 GiB to 0.89 GiB. `entry_meta.text`
+  retains only what re-reading cannot produce (every prompt, and every entry
+  whose log has gone); everything else is read back from the log at display
+  time, one parse per session, bounded by the query's limit.
 
 - **API and cost.** `ingest_sessions` / `ingest_all` / `search`; the CLI is
-  `search_index.py ingest|query|stats`. The one-time initial ingest measured ~30s
-  for 445 sessions / 67k entries / ~80MB; incremental re-ingest ~0.3s.
+  `search_index.py ingest|query|refresh|boot-refresh|stats`. The one-time initial
+  ingest measured ~30s for 445 sessions / 67k entries / ~80MB; incremental
+  re-ingest ~0.3s. **A broad query now costs 0.5-2.5s, not ~60ms**, because the
+  text is read back from the logs: measured 2026-09-20 over the same four
+  queries before and after job 93, `--limit 50` went from 56-73ms to
+  548-2,548ms, the cost being one session parse per distinct session in the
+  result set (38 parses, 53,542 entries, to serve 50 rows). A caller that wants
+  only the `(session, lineno)` shortlist passes `with_text=False` and pays
+  nothing, as `archaeo_extract.py` does.
 
 - **Refresh: at boot, serialised (built; #1086 B2 boot-only).** The
   `method-boot` step runs `search_index.py boot-refresh` -- a fail-open

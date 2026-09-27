@@ -88,6 +88,15 @@ Before assuming you cannot interact with GitHub or other hosted services:
   weeks; through Chrom 9221 the true status was 410 Gone with the withdrawal
   notice rendered (2026-08-28).
 - Routes, sign-in handling and the trap list: `~/.local/bin/method-library-fetch.md`.
+- A page screenshot shows the page only. Anything the browser draws outside
+  it (Chrome's saved-credential popup, a permission prompt, a download bar, a
+  native file dialog, an extension's prompt, a certificate warning) is
+  invisible to it and out of reach of a page click, and a run stuck on one
+  reads as a page that does nothing. When an expected effect does not
+  follow a click, take a desktop screenshot with `desktop_drive.py shot`
+  before concluding, and drive what it shows with `desktop_drive.py click`.
+  The worked case is the Bath sign-in popup (`method-library-fetch.md`,
+  trap 2; Andrew's 9445 to 9457, 19 September 2026).
 
 ### Desktop automation (fleet-wide)
 
@@ -102,6 +111,10 @@ Before assuming you cannot interact with GitHub or other hosted services:
   risk), and says so (Andrew, 2026-09-18, his 9242). Windows' secure prompts
   (UAC, Windows Hello, the lock screen) are out of any program's reach;
   RustDesk is Andrew's route for those.
+- `focus` and `click` raise the window and take the keyboard, so anything
+  Andrew is typing elsewhere lands in it. Tell him before driving a window
+  while he is at the laptop, keep the sequence short, and never leave a
+  password field focused between steps (19 September 2026, his 9446).
 
 ### Instrument readings (fleet-wide)
 
@@ -114,6 +127,10 @@ Before assuming you cannot interact with GitHub or other hosted services:
   guess dressed as a reading.
 - Timestamps come from the shell clock (`date`) in the same call as the write,
   never from recollection; two agents drifted 15 to 30 minutes on 2026-08-25.
+  For a handback, insert a fresh `date --iso-8601=seconds` reading into the
+  response file before returning it, copy that time into any companion
+  artefact, and take an uncaptured start from the job's `started` field;
+  transcript timestamps and elapsed-time estimates are not clock readings.
 - A PDF reader's encrypted flag is not a locked file. A PDF with an owner
   password only opens with the empty user password (pypdf:
   `reader.decrypt("")`) and its text extracts; report a PDF as locked or

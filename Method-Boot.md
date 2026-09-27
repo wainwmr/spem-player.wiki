@@ -523,8 +523,8 @@ sweep if `due` is true (an edge may have fired while TELE was down).
 the catch-up.
 
 **Arm the pulse wake too (TELE only, same gate).** THE PULSE is a calculated
-wake rather than a ticker: it is due two hours after the last message TELE sent
-Andrew, or, for a family throttled or paused at THE BURN GATE, at that family's
+wake rather than a ticker: it is due four hours after the last message TELE sent
+Andrew (two until 18 September 2026, his 9377), or, for a family throttled or paused at THE BURN GATE, at that family's
 5-hour reset. The due time is written down, so a reboot does not lose it
 (Andrew, 2026-09-03).
 
@@ -551,7 +551,7 @@ S=$(python ~/.local/bin/pulse_wake.py arm --seconds-only); if [ -z "$S" ]; then 
 ```
 
 Run that with the **`Monitor` tool**, not with a backgrounded `Bash` call: the
-Bash tool caps any call, backgrounded or not, at ten minutes, so a two-hour
+Bash tool caps any call, backgrounded or not, at ten minutes, so a four-hour
 sleep in it is killed before it fires (TELE, 2026-09-03 13:07, the first arm
 died that way). **Arm it with the maximum deadline (`timeout_ms: 1800000`,
 thirty minutes) and arm it again when the expiry notification arrives.** Since
@@ -567,7 +567,7 @@ computed, no channel log or no outbound message in it, which is cannot-measure
 rather than due now: say so and leave the wake unarmed.
 
 THE PULSE is the budget line per family plus anything on the critical path that
-is stuck or needs a human. **Every message you send Andrew re-arms the two-hour
+is stuck or needs a human. **Every message you send Andrew re-arms the four-hour
 wake**, which is the whole mechanism.
 
 The five-minute ticker this replaced (`pulse_tick.cmd` under the scheduled task

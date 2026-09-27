@@ -222,6 +222,7 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/killfix_capture.py`: Read-only process-footprint snapshotter for killfix / #1103 stop-bug episodes.
 - `~/.local/bin/kimi_acp_adapter.py`: Long-lived Kimi wake adapter: drive one Kimi agent via `kimi acp`.
 - `~/.local/bin/kimi_clones.py`: kimi_clones.py -- the one owner of "which bundles are kimi-family panels".
+- `~/.local/bin/kimi_code_runtime.py`: Opt-in Kimi Code runtime support for the headless canary (Item 350).
 - `~/.local/bin/kimi_wake_launcher.py`: Start/stop Kimi wake adapters for the configured Kimi-family agents.
 - `~/.local/bin/kimi_watch.py`: Watch the Kimi-family agents that have a live job. Emit only when something is wrong.
   - When to run: the coordinator arms it via the `Monitor` tool as a persistent watch; it is not a boot step. It resolves `scripts/op.py` from its cwd, so run it from a Spem worktree root or set `KIMI_WATCH_JOBS_CWD`; a wrong cwd makes it emit `WATCH BLIND` rather than watch nothing in silence. `KIMI_WATCH_SNAPSHOT` overrides the snapshot path.
@@ -244,6 +245,8 @@ Do not hand-edit: edit the docstring instead, then regenerate with
   - When to run: for Windows process work (`alive` / `find` / `orphans` / `kill`) instead of hand-written PowerShell one-liners.
 - `~/.local/bin/profile_gen.py`: profile_gen.py -- generates VS Code settings from the roster.
 - `~/.local/bin/project_startup_marker.py`: Project-level "last startup" watermark for project-startup.
+- `~/.local/bin/prune_claude_scratch.py`: Prune Claude session scratch older than a cutoff, for the 07:00 briefing.
+  - When to run: the coordinator's 07:00 briefing (method-coordinate.md); by hand
 - `~/.local/bin/pulse_wake.py`: Say when THE PULSE is next due, and persist that time across TELE's reboots.
 - `~/.local/bin/recover_extract.py`: Extract structured recovery information from agent session logs.
 - `~/.local/bin/register_clone.py`: Shared VS Code extension-registry helper for renamed-clone extensions.
@@ -278,7 +281,9 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/tele-track-last-seen.py`: Track latest inbound Telegram channel message timestamp.
 - `~/.local/bin/tele_channel_guard.py`: Guard TELE's Telegram channel against the orphaned-poller failure.
 - `~/.local/bin/tele_hourly_cue.py`: Decide whether a Telegram status update is due right now (job 163).
-- `~/.local/bin/tele_prompt_hooks.py`: Run TELE's five UserPromptSubmit checks in one process (Item [BP], job 322).
+- `~/.local/bin/tele_model_switch.py`: Decide TELE's Fable/Opus model from the Fable-only weekly allowance.
+  - When to run: TELE's per-turn hook; TELE uses status and apply during a model-switch handover.
+- `~/.local/bin/tele_prompt_hooks.py`: Run TELE's six UserPromptSubmit checks in one process (Item [BP], job 322).
 - `~/.local/bin/tele_question_count.py`: Count Andrew's clarifying questions to TELE for one day, from the Telegram channel log.
 - `~/.local/bin/tele_report_gate.py`: Pre-send gate for TELE's messages to Andrew: refuse agents' vocabulary he never agreed.
 - `~/.local/bin/tele_report_reader.py`: Pre-send reader for TELE's messages to Andrew: a separate model reads the draft from his seat.
@@ -380,6 +385,7 @@ sized from this list.
 - `~/.local/bin/killfix_capture.py`
 - `~/.local/bin/kimi_acp_adapter.py`
 - `~/.local/bin/kimi_clones.py`
+- `~/.local/bin/kimi_code_runtime.py`
 - `~/.local/bin/kimi_wake_launcher.py`
 - `~/.local/bin/lock.py`
 - `~/.local/bin/matt_check.py`
