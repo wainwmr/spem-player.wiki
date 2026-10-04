@@ -60,7 +60,7 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `scripts/dashboard_dom_check.py`: Real-browser render check for the dashboard webview (Item #1386).
   - When to run: After editing the webview's `media/` or the aggregator; not wired into any method.
 - `scripts/dashboard_summaries.py`: Background summariser for board tickets (Item #1380; tests-local/plan-dashboard.md § 2.4).
-  - When to run: Automatically at extension launch; by hand with `--limit N` / `--force` to refresh or backfill.
+  - When to run: by hand only since the Spem hold, with `--limit N` / `--force` to refresh or backfill; the extension-launch spawn returns with the product.
 - `scripts/dispatch_jobs.py`: Dispatch-to-jobs writer and the op.py job surface (#1086 View B).
   - When to run: via `op.py job` (record / check / claim / returned / processed and the rest); not run directly.
 - `scripts/epic_autoclose.py`: Auto-close epic parents whose sub-issues are all complete, across the board and the Workbench. Lists completable epics by default; `--close` posts a signed closing comment (`--repo` restricts).
@@ -221,7 +221,7 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/is_busy.py`: Read one agent's busy/idle signal — the ``is_busy`` driver-contract surface (#1157).
 - `~/.local/bin/jobs_fleet.py`: Cross-box routing and the link-drop outbox for ``op.py job`` verbs.
 - `~/.local/bin/jobs_store.py`: SQLite dispatch queue and durable job stats -- #1086 View B (the jobs table).
-  - When to run: via `op.py job` for the whole dispatch lifecycle; not run directly.
+  - When to run: via `op.py job` for the whole dispatch lifecycle; also
 - `~/.local/bin/judge_digest.py`: Periodic digest of the report-judge verdict log (Item #1167).
 - `~/.local/bin/kali_code_panel_hook.py`: Bind and mark a roster-verified Kimi Code panel's native turns.
 - `~/.local/bin/killfix.py`: Force-respawn (killfix) a jammed Kimi-family CLI agent: kills its Windows process tree so the extension respawns it. Targets are identified through the roster (worktree path, then `--agent` / `--session` markers when agents share a directory); the legacy `--work-dir spem-<name>` leaf match remains the fallback for unrostered names. Previews the target pids by default; `--force` kills.
@@ -234,6 +234,7 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/kimi_wake_launcher.py`: Start/stop Kimi wake adapters for the configured Kimi-family agents.
 - `~/.local/bin/kimi_watch.py`: Watch the Kimi-family agents that have a live job. Emit only when something is wrong.
   - When to run: the coordinator arms it via the `Monitor` tool as a persistent watch; it is not a boot step. It resolves `scripts/op.py` from its cwd, so run it from a Spem worktree root or set `KIMI_WATCH_JOBS_CWD`; a wrong cwd makes it emit `WATCH BLIND` rather than watch nothing in silence. `KIMI_WATCH_SNAPSHOT` overrides the snapshot path.
+- `~/.local/bin/kimi_wedge_check.py`: Kimi wedge check for TELE's watch (job 83).
 - `~/.local/bin/kind5_watcher.py`: Watch one registered short-lived agent's doorbell and launch its jobs.
 - `~/.local/bin/layer3_queue.py`: Strict reader of the layer3 queue, ``~/.local/share/agents/layer3-queue.md``.
   - When to run: the dashboard's data layer calls ``pending``; by hand to check the
@@ -278,7 +279,7 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/report_judge_queue.py`: File-based spool queue for the report-discipline judge (Item #1167, option B).
 - `~/.local/bin/reset_cards_briefing.py`: One call for the 07:00 briefing: refresh every family's reset-card dates.
 - `~/.local/bin/roster_fixture.py`: Shared roster-fixture helpers for the piece-D consumer tests.
-- `~/.local/bin/roster_store.py`: roster_store.py -- the single reader/writer for the agent roster.
+- `~/.local/bin/roster_store.py`: roster_store.py -- the reader/writer for the split agent roster.
 - `~/.local/bin/run_pulse.py`: Say, in one line, what the RUN is waiting on and what to do about it.
   - When to run: at TELE boot, on a pulse-trigger wake, or whenever you want to
 - `~/.local/bin/sauron_hourly_update.py`: Hourly SAURON status update to Andrew, relayed via TELE.
@@ -298,10 +299,12 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/tele-track-last-seen.py`: Track latest inbound Telegram channel message timestamp.
 - `~/.local/bin/tele_channel_guard.py`: Guard TELE's Telegram channel against the orphaned-poller failure.
 - `~/.local/bin/tele_hourly_cue.py`: Decide whether a Telegram status update is due right now (job 163).
+- `~/.local/bin/tele_jobwatch.py`: TELE's job and Kimi-runway watch, run under the Monitor tool.
 - `~/.local/bin/tele_model_switch.py`: Decide TELE's Fable/Opus model from the Fable-only weekly allowance.
   - When to run: TELE's per-turn hook; TELE uses status and apply during a model-switch handover.
 - `~/.local/bin/tele_prompt_hooks.py`: Run TELE's six UserPromptSubmit checks in one process (Item [BP], job 322).
 - `~/.local/bin/tele_question_count.py`: Count Andrew's clarifying questions to TELE for one day, from the Telegram channel log.
+- `~/.local/bin/tele_read_position.py`: Measure how far Andrew has read in TELE's Telegram direct chat.
 - `~/.local/bin/tele_report_gate.py`: Pre-send gate for TELE's messages to Andrew: refuse agents' vocabulary he never agreed.
 - `~/.local/bin/tele_report_reader.py`: Pre-send reader for TELE's messages to Andrew: a separate model reads the draft from his seat.
 - `~/.local/bin/tele_track_reactions.py`: Record inbound Telegram reactions so a later reader can look one up.
@@ -412,6 +415,7 @@ sized from this list.
 - `~/.local/bin/kimi_code_cdp_wake.py`
 - `~/.local/bin/kimi_code_runtime.py`
 - `~/.local/bin/kimi_wake_launcher.py`
+- `~/.local/bin/kimi_wedge_check.py`
 - `~/.local/bin/kind5_watcher.py`
 - `~/.local/bin/lock.py`
 - `~/.local/bin/matt_check.py`
@@ -462,8 +466,10 @@ sized from this list.
 - `~/.local/bin/tele-track-last-seen.py`
 - `~/.local/bin/tele_channel_guard.py`
 - `~/.local/bin/tele_hourly_cue.py`
+- `~/.local/bin/tele_jobwatch.py`
 - `~/.local/bin/tele_prompt_hooks.py`
 - `~/.local/bin/tele_question_count.py`
+- `~/.local/bin/tele_read_position.py`
 - `~/.local/bin/tele_report_gate.py`
 - `~/.local/bin/tele_report_reader.py`
 - `~/.local/bin/tele_track_reactions.py`

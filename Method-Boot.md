@@ -28,7 +28,10 @@ the lookup prints a name, that is your `<AGENT>`. If it answers
 (Attenuate runs KALI and QUINOA this way): re-run with `--kind` and your
 launch kind — `panel` for an interactive panel session, `headless` for an
 unattended worker, `terminal` for a terminal session, or `short-lived` for a
-one-job run such as codex's. Never accept the
+one-job run such as codex's. A short-lived run is told its address in its
+boot prompt; a session in a VS Code panel is `panel` whatever its family, so a
+Codex panel such as IRIS never picks `short-lived` (IRIS booted as the
+short-lived address `codex` on 4 October 2026 by that mistake). Never accept the
 ambiguity and guess: before the kind-aware form existed, a bare lookup
 first-matched QUINOA's boot to KALI (2026-08-12). If it misses (exit 1):
 during migration, fall back to the worktree directory name — in a
@@ -56,6 +59,19 @@ case $PATH in /*) ;; *) PY=/c/Users/Andrew/AppData/Local/Python/bin/python.exe; 
 ```
 
 A Claude session's shell snapshot occasionally captures a Windows-format PATH, after which every external command in the session fails with exit 127; the script rewrites the snapshot's PATH line to the correct POSIX value (keeping a `.bak`), so the next command works. It no-ops silently on a healthy PATH, the case for any agent whose shell was not started from a broken snapshot (Kimi agents have no snapshots at all), so every agent runs it ungated. Detection lives in the shell, not the script: the `case` sees the shell's POSIX view of `$PATH`, which a native interpreter never does (MSYS hands it the Windows rendering even of a healthy PATH), so the gate runs the script only when the value really is Windows-format. The interpreter is called by absolute path because PATH may be the thing that is broken, and the `if` keeps a missing interpreter from breaking boot.
+
+### Short-lived runs take the streamlined path
+
+A short-lived run is started for one job and ends with it. A named agent boots in full once and then carries many jobs, so the full boot pays for itself; a short-lived run would pay it on every job (about six minutes and 12 per cent of a Codex window, HUGO's job 140). So a short-lived run takes only these parts of this method, in order (Andrew's [RS], 4 October 2026):
+
+1. **Identity**, using the address its run prompt gives (`--kind short-lived`), then the stale-lock check and the PATH heal above.
+2. **Step 2's user skill and Andrea**, read in full unless already in your system prompt.
+3. **The brief's `Read first:` list**, every file in full: the project documents, the method and the parts of the code the job depends on.
+4. **Step 17, for its one job**: read it with `job show`, claim it, and work the brief.
+
+It skips steps 1 and 3 to 16: the tree refresh, the project documents not on the list, the precis, the gather, the session history, the handover, the coordinator, the search index and the wakes. Record a checkpoint only for the parts you run, under your run name. A streamlined run has not read the project, so it does not assume it knows it: before writing anything new, look for an existing tool or subsystem that already does it (the scripts catalogue and ARCH.md for fleet tools), and where the brief leaves a design question open, ask in the handback rather than choose.
+
+A brief can ask for the full boot with a line `Boot: full` at the start of a line; the run then takes every step, as a named agent does. A session in a VS Code panel is never a short-lived run, whatever its family.
 
 ## Steps
 
@@ -156,7 +172,7 @@ later steps assume; verify by confirming the lines-read count matches each
 file's total line count before advancing.
 
 - If a file is longer than your default read size, continue reading until the line count matches; do not rely on a single read call.
-- An empty list means your current project carries no boot documents; record the checkpoint and move on. A listed file that is missing is a roster defect, not a boot failure: name it in the boot report and continue. Spem's project precis is deliberately held until product work resumes: its absent file is reported as "no project precis (held)", not as a roster defect.
+- An empty list means your current project carries no boot documents only when the gather's `roster_error` is null. If `roster_error` is set, report its reason: the list could not be trusted. Record the checkpoint and continue boot. A listed file that is missing is a roster defect, not a boot failure: name it in the boot report and continue. Spem's project precis is deliberately held until product work resumes: its absent file is reported as "no project precis (held)", not as a roster defect.
 
 Read `~/.local/share/agents/precis/fleet.md` in full on every boot, whatever the current project. The project's precis is listed in `layer2_boot` for Attenuate, Refit and mstp. Each file begins with its state, coordinator, last reconciled time and source cursor. Read the gather's `precis_read` block and report each file's age; flag an age over three days, and any missing or unreadable file or roster. A closed project's precis is a read-only historical record. Verify full line counts as for the other boot documents.
 
@@ -210,7 +226,8 @@ for this boot. From it, report in a line or two:
   timeout-bounded, so a missing or slow helper never hangs boot).
 
 - **handover / work-stack** — whether each is present (the content reads come in
-  steps 9 and 11).
+  steps 9 and 11). Report either block's `error` if present; a failed read
+  is not an absent file or a zero-depth stack.
 
 The gather is **read-only**: it never mutates. The stale self-lock release and
 the stale hunt-marker clear stay in the preamble above (they free a blocked peer
@@ -230,11 +247,12 @@ healthy. The check is a bounded boot snapshot, not a continuous log monitor.
 The JSON's `capabilities` block (`owns-telegram-channel`, `is-coordinator`,
 `can-see-effort-level`, `can-see-context-usage`, `wake-via-monitor`) and its
 `context` figure drive the gated steps below: **read those booleans from this
-JSON; do not re-probe `capability.py` per step.** If `missing-row` is true, report
-that registration is incomplete; false gates from an absent row are not a
-measured lack of capability. The project block
+JSON; do not re-probe `capability.py` per step.** If `capabilities.source-error` is set, report that the matrix could not
+be read. Otherwise, if `missing-row` is true, report that registration
+is incomplete. Also report `missing-keys` or `invalid-keys`; their false
+gates are not measured lack of capability. The project block
 (`project`, `home_project`, `allocated_to`, `layer2_boot`,
-`is_project_coordinator`, `coordinates`, `fleet_coordinator`) drives steps 3 and 13. The `precis_read` block gives project and fleet file paths, status and age. Report a missing or unreadable roster, a missing listed precis, and any age over three days; `held` for Spem is deliberate.
+`is_project_coordinator`, `coordinates`, `fleet_coordinator`) drives steps 3 and 13. The `precis_read` block gives project and fleet file paths, status and age. Report `roster_error` when set, a missing listed precis, and any age over three days; `held` for Spem is deliberate.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "4 Eric boot nuggets" --to-step "5 Gather"

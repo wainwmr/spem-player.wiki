@@ -474,6 +474,14 @@ call take and release the short hold. Commit tracked branch source separately
 after the edit. Claim manually only for a non-file mutation that
 `apply-shared` cannot cover, and release before waiting for input.
 
+A live tool is a shared file: anything other agents run while you work
+(`~/.local/bin`, Spem `scripts/`, Attenuate `scripts/`) is edited only
+through `op.py apply-shared`, never by a direct write, and each edited
+Python file is parse-checked (`python -m py_compile <file>`) straight
+after the write. On 4 October 2026 a scrutinise wrote `roster_store.py`
+in place and left it unparseable for about a minute, which broke
+`op.py`, the wake hook and the context readers fleet-wide.
+
 If `fixnow` returns `file`, the Workbench item has already been filed, whether
 it was filed outright or `--undecided`. No further action needed.
 

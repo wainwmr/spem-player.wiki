@@ -1278,6 +1278,16 @@ coordinator's index to them, plus the few that are coordinator-specific. See
   blob and measures painted geometry and hover zones — the render bugs
   string-level assertions missed.
 
+- **Context web page (`~/.local/bin/context_web_widget.py`, port 8471)** —
+  the Dashboard's agents strip as a plain web page (QUINOA's jobs 49, 54 and
+  70), so Andrew reads the fleet from a phone or any browser. It re-runs the
+  same aggregator blob per render (`dashboard_data.py --json`) and reshapes
+  it (the Dashboard's order, family colours, busy cog, job badges, a
+  live-job column), updating in place on a 15-second cycle with a
+  `<noscript>` meta-refresh fallback. Served on 127.0.0.1, 192.168.1.206
+  and the tailnet (`https://della.taileb64e7.ts.net` through `tailscale
+  serve`); it binds named addresses only and refuses a wildcard bind.
+
 ## Jobs table (View B)
 
 The coordinator's dispatch/handback queue as a SQLite store: `jobs_store.py`
@@ -2681,8 +2691,9 @@ For the Codex address `codex`, `spem-launch.ps1` starts
 with `bgtask.py`, reads `wake/CODEX`, and scans the job inbox at startup.
 A child that exits while its job remains `running` gets one retry by default
 (`--max-retries 1`). When the cap is exhausted, the last run record carries
-`retry_exhausted` and `retry_reason`; the job remains for its dispatcher to
-resolve. The login switch is enabled after the live acceptance proof.
+`retry_exhausted` and `retry_reason`, and the watcher closes the job itself
+(rejecting a fresh one, failing a claimed one) and rings its dispatcher.
+The login switch is enabled after the live acceptance proof.
 
 - **Copilot** — a chat panel bound to the window's workspace folder, so the
   window is opened on `spem-copilot`. No CLI; cannot be pointed elsewhere.
