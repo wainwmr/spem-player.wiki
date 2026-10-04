@@ -20,7 +20,7 @@ python ~/.local/bin/lock.py update <AGENT> --method bye --step "1 Handover"
 
 ### 2. Back up local tooling
 
-Run `python C:/Users/Andrew/Spem/spem-tools/sync_tools.py --auto-commit --agent <AGENT> --called-from bye`.
+Run `python C:/Users/Andrew/.local/bin/sync_tools.py --auto-commit --agent <AGENT> --called-from bye`.
 If sync exits nonzero, read and report its actual error. A two-sided conflict needs reconciliation before the backup can be trusted; a lock timeout can be retried after the holder finishes. Do not describe every failure as concurrent use or mark backup complete.
 
 ```console

@@ -50,14 +50,11 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `scripts/commands_index.py`: Generate the command catalogue from the method files' own declarations.
 - `scripts/conflict_check.py`: Decide whether two refs clash, immune to either side being stale.
   - When to run: `publish` step 7 and `sweep_publish.py` trial-merge each open Review PR; `park_planner.py` and `publish_hold_gate.py` reuse its footprint primitive.
-- `scripts/dashboard_data.py`: Fleet dashboard aggregator (Workbench Item #8; cut down for the Spem hold).
-  - When to run: The webview runs it on each refresh; by hand with `--text` for
-- `scripts/dashboard_dom_check.py`: Real-browser render check for the dashboard webview (Item #1386).
-  - When to run: After editing the webview's `media/` or the aggregator; not wired into any method.
+- `scripts/dashboard_data.py`: Compatibility entry point for the shared dashboard_data module.
+- `scripts/dashboard_dom_check.py`: Compatibility entry point for the shared dashboard_dom_check module.
 - `scripts/dashboard_summaries.py`: Background summariser for board tickets (Item #1380; tests-local/plan-dashboard.md § 2.4).
   - When to run: by hand only since the Spem hold, with `--limit N` / `--force` to refresh or backfill; the extension-launch spawn returns with the product.
-- `scripts/dispatch_jobs.py`: Dispatch-to-jobs writer and the op.py job surface (#1086 View B).
-  - When to run: via `op.py job` (record / check / claim / returned / processed and the rest); not run directly.
+- `scripts/dispatch_jobs.py`: Compatibility path for the fleet dispatch_jobs module.
 - `scripts/epic_autoclose.py`: Auto-close epic parents whose sub-issues are all complete, across the board and the Workbench. Lists completable epics by default; `--close` posts a signed closing comment (`--repo` restricts).
   - When to run: Called by `plan-session` (`tests-local/method-plan-session.md` step 3) to drop completed families before list curation. Also runnable via `op.py epic-autoclose`.
 - `scripts/expensive_check.py`: Classify a diff's changed paths by SVG-cache-bust cost.
@@ -68,8 +65,8 @@ Do not hand-edit: edit the docstring instead, then regenerate with
   - When to run: during `bug-hunt` analysis (`method-bug-hunt-3-analyse.md` step 2) on the target; consumed by `windows_screen.py`.
 - `scripts/list_render.py`: Generate the canonical list render (#1132).
 - `scripts/lock_radar.py`: lock_radar -- one-line workspace-lock awareness for the coordinator.
-- `scripts/op.py`: Oppy, the Spem agent operations gadget: one CLI surface over the shared helpers (board-move and board-reorder, issue-label, block/unblock, apply- shared, perseus reads, jobs, eric, bughunt, scrutinise, spawn-recipe, sub- issue-link, epic-autoclose). Per subcommand flags: `op.py <sub> --help`.
-  - When to run: project startup (`tests-local/method-project-startup.md` step 1), or manually to refresh the artifact.
+- `scripts/matt_run.py`: Run one scheduled Matt burst with a hard wall-clock bound.
+- `scripts/op.py`: Compatibility entry point for fleet and Spem operations.
 - `scripts/park_planner.py`: Plan a publish-queue sweep across parked feature branches.
 - `scripts/perseus.py`: Perseus — the canonical GitHub read gateway.
   - When to run: for every GitHub read: `perseus.board_items()` / `workbench_items()` / `prs()` / `issue()`, or `op.py perseus <sub>`; never raw `gh` list calls.
@@ -78,7 +75,7 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `scripts/publish_hold_actions.py`: Hold-action verbs for the publish-entry likelihood gate (Item #1354): `hold`, `unblock-scan`, `recompute`. Dry-run by default; `--execute` mutates.
   - When to run: driven by `method-publish.md` step 2a and the autonomous park-sweep; by hand to preview (dry-run default, `--execute` to mutate).
 - `scripts/publish_hold_gate.py`: Pure decision logic for the publish-entry likelihood gate.
-- `scripts/queue_check.py`: Informational queue-pressure check for agent-facing helpers.
+- `scripts/queue_check.py`: Compatibility path for the fleet queue_check module.
 - `scripts/rebase_all_parked.py`: Mechanically rebase every parked branch's local copy onto ``origin/main``.
   - When to run: Invoked by the autonomous sweep (`method-sweep-parked.md` § Enabling autonomous mode) and by `method-boot.md` step 14 (TELE boot-arm catch-up). Not normally run by hand.
 - `scripts/rebase_review_prs.py`: Rebase open PRs targeting main onto origin/main after a merge.
@@ -87,17 +84,16 @@ Do not hand-edit: edit the docstring instead, then regenerate with
   - When to run: Automatically at project startup; manually after bulk edits to reports.
 - `scripts/rerank_bughunt.py`: Re-rank the bug hunt list deterministically.
   - When to run: At project startup via `op.py boot-data --rerank` (the flag belongs to boot-data, not this script), or as `op.py bughunt rerank` whenever the queue looks stale.
-- `scripts/roster_sweep.py`: roster_sweep.py -- find stale agent-roster references (Item #570).
-  - When to run: After adding or retiring an agent, or flipping a capability. Also run manually when reviewing agent-estate documentation.
+- `scripts/roster_sweep.py`: Compatibility import and CLI path for shared roster_sweep.
 - `scripts/scripts_index.py`: Generate the scripts catalogue from each script's own docstring.
-- `scripts/scrutinise_cluster.py`: Runtime cluster-discovery helper for scrutinise, with built-in estimate.
-  - When to run: `scrutinise` step 2 (automatic); standalone to size a target before dispatching it.
-- `scripts/scrutinise_list.py`: Scrutinise-list gadget — the single interface to the scrutinise-list.
-- `scripts/scrutinise_precheck.py`: Mechanical pre-check gadget for scrutinise (Item #1357).
-  - When to run: `scrutinise` step 4a (automatic), before the deep read.
+- `scripts/scrutinise_cluster.py`: Compatibility import and CLI path for the shared scrutinise_cluster module.
+- `scripts/scrutinise_list.py`: Compatibility import and CLI path for the shared scrutinise_list module.
+- `scripts/scrutinise_precheck.py`: Compatibility import and CLI path for the shared scrutinise_precheck module.
 - `scripts/set_categories.py`: Set the Category field on every board ticket per the `a:*` classification rules; idempotent over repeated runs. Default mutates; `--dry-run` previews.
   - When to run: When the Category column needs backfilling or refreshing after board changes. Default mutates; pass `--dry-run` to preview.
-- `scripts/spawn_helper.py`: Spawn-recipe helper (Item #1379): capability-resolved subagent spawning.
+- `scripts/spawn_helper.py`: Compatibility path for the fleet spawn_helper module.
+- `scripts/spem.py`: Oppy, the Spem agent operations gadget: one CLI surface over the shared helpers (board-move and board-reorder, issue-label, block/unblock, apply- shared, perseus reads, jobs, eric, bughunt, scrutinise, spawn-recipe, sub- issue-link, epic-autoclose). Per subcommand flags: `op.py <sub> --help`.
+  - When to run: project startup (`tests-local/method-project-startup.md` step 1), or manually to refresh the artifact.
 - `scripts/suppression_window.py`: Weekly pre-dependabot suppression window for the auto-publisher.
 - `scripts/sweep_detect.py`: Detect whether an autonomous park-sweep is due, and write a shared flag.
 - `scripts/sweep_parked_helper.py`: Select one parked ticket and rebase it when the merge queue has room.
@@ -189,10 +185,16 @@ Do not hand-edit: edit the docstring instead, then regenerate with
   - When to run: Boot (already wired into `method-boot.md` step 5), handover (already wired into `~/.local/bin/method-handover.md`), and any time context usage comes up in conversation.
 - `~/.local/bin/context_web_widget.py`: The Dashboard's agents strip as a plain web page ([QU] trial, jobs 49+54+70).
 - `~/.local/bin/count_tokens.py`: Estimate token counts for text files.
+- `~/.local/bin/dashboard_data.py`: Fleet dashboard aggregator (Workbench Item #8; cut down for the Spem hold).
+  - When to run: The webview runs it on each refresh; by hand with `--text` for
+- `~/.local/bin/dashboard_dom_check.py`: Real-browser render check for the dashboard webview (Item #1386).
+  - When to run: After editing the webview's `media/` or the aggregator; not wired into any method.
 - `~/.local/bin/delint.py`: Dispatch lint/fix pipelines by file type.
 - `~/.local/bin/deploy_butler.py`: Deploy the Spem butler source to its installed VS Code extension.
 - `~/.local/bin/deploy_widgets.py`: Deploy the spem status-bar widget extensions and register them per profile.
 - `~/.local/bin/desktop_drive.py`: See and drive an ordinary desktop window on this laptop.
+- `~/.local/bin/dispatch_jobs.py`: Dispatch-to-jobs writer and the op.py job surface (#1086 View B).
+  - When to run: via `op.py job` (record / check / claim / returned / processed and the rest); not run directly.
 - `~/.local/bin/dispose_check_hook.py`: Stop-hook: enforce "dispose, don't assess" at report-writing time.
 - `~/.local/bin/eric_annunciate.py`: Eric's Claude-family annunciator (Item #1248; spec-eric.md §5/§7).
   - When to run: wired in `~/.claude/settings.json` hooks (PostToolUse and PostToolUseFailure); not run by hand.
@@ -244,9 +246,11 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/kind5_watcher.py`: Watch one registered short-lived agent's doorbell and launch its jobs.
 - `~/.local/bin/layer3_queue.py`: Strict reader of the layer3 queue, ``~/.local/share/agents/layer3-queue.md``.
   - When to run: the dashboard's data layer calls ``pending``; by hand to check the
+- `~/.local/bin/list_atomic.py`: Shared atomic JSON-list primitives used by fleet scrutinise state.
 - `~/.local/bin/lock.py`: Agent lock for the Spem agent ecosystem.
 - `~/.local/bin/matt_check.py`: Check whether Matt's heartbeat is fresh.
 - `~/.local/bin/memory_check.py`: Read Della's memory state and advise whether a quiet-time restart is due.
+- `~/.local/bin/op.py`: Fleet operations CLI: jobs, shared edits, spawning and review state.
 - `~/.local/bin/orphan_check.py`: Standing check that the reaper can still see orphaned processes.
   - When to run: by hand when reaper behaviour is suspect; an exited parent reading alive blinds the reaper to that many orphans.
 - `~/.local/bin/panel_drive.py`: Drive a VS Code chat panel's UI over the Chrome DevTools Protocol.
@@ -268,6 +272,7 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/prune_claude_scratch.py`: Prune Claude session scratch older than a cutoff, for the 07:00 briefing.
   - When to run: the coordinator's 07:00 briefing (method-coordinate.md); by hand
 - `~/.local/bin/pulse_wake.py`: Say when THE PULSE is next due, and persist that time across TELE's reboots.
+- `~/.local/bin/queue_check.py`: Informational queue-pressure check for agent-facing helpers.
 - `~/.local/bin/recover_extract.py`: Extract structured recovery information from agent session logs.
 - `~/.local/bin/register_clone.py`: Shared VS Code extension-registry helper for renamed-clone extensions.
 - `~/.local/bin/register_fleet.py`: Cross-box runner for THE RECORD REGISTER's read-only verbs ([PN] job 8).
@@ -286,22 +291,32 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/reset_cards_briefing.py`: One call for the 07:00 briefing: refresh every family's reset-card dates.
 - `~/.local/bin/roster_fixture.py`: Shared roster-fixture helpers for the piece-D consumer tests.
 - `~/.local/bin/roster_store.py`: roster_store.py -- the reader/writer for the split agent roster.
+- `~/.local/bin/roster_sweep.py`: roster_sweep.py -- find stale agent-roster references (Item #570).
+  - When to run: After adding or retiring an agent, or flipping a capability. Also run manually when reviewing agent-estate documentation.
 - `~/.local/bin/run_pulse.py`: Say, in one line, what the RUN is waiting on and what to do about it.
   - When to run: at TELE boot, on a pulse-trigger wake, or whenever you want to
 - `~/.local/bin/sauron_hourly_update.py`: Hourly SAURON status update to Andrew, relayed via TELE.
+- `~/.local/bin/scrutinise_cluster.py`: Runtime cluster-discovery helper for scrutinise, with built-in estimate.
+  - When to run: `scrutinise` step 2 (automatic); standalone to size a target before dispatching it.
+- `~/.local/bin/scrutinise_list.py`: Scrutinise-list gadget — the single interface to the scrutinise-list.
+- `~/.local/bin/scrutinise_precheck.py`: Mechanical pre-check gadget for scrutinise (Item #1357).
+  - When to run: `scrutinise` step 4a (automatic), before the deep read.
 - `~/.local/bin/search_index.py`: Cross-session FTS5 search index over the entry-store (#1086 View C).
 - `~/.local/bin/session_activity.py`: Extract structured activity from Kimi session wire.jsonl files.
 - `~/.local/bin/session_audit.py`: Audit agent sessions for tool failures across Kimi, Claude, and Copilot.
 - `~/.local/bin/session_digest.py`: Digest Claude session conversations for TELE's three-session boot read.
 - `~/.local/bin/session_errors.py`: Substrate-powered review-session-errors (Item #1166).
+- `~/.local/bin/session_line_text.py`: Recover indexed passage text from selected physical JSONL lines.
 - `~/.local/bin/session_parse.py`: Parse agent session files for recovery and audit.
 - `~/.local/bin/session_store.py`: SQLite entry-store over agent session logs (#1086, Phase 1).
 - `~/.local/bin/session_summary.py`: Session history summary across the project family's agents.
 - `~/.local/bin/session_workflows.py`: Session-workflows analyser (Item #1127).
 - `~/.local/bin/short_run_measure.py`: Measure short-lived runs: per-run memory and laptop temperature ([PC] item 7).
+- `~/.local/bin/spawn_helper.py`: Spawn-recipe helper (Item #1379): capability-resolved subagent spawning.
 - `~/.local/bin/steer_harness.py`: Steer harness: inject a signature into a sandboxed headless run and report fire + followed.
   - When to run: When adding or reviewing an Eric symptom signature; to verify Eric symptom rows and hook liveness BEFORE any migration batch of instructions is removed from AGENTS-LOCAL.md (the safety gate for the Eric migration); as a cadenced liveness probe (`method-boot` step 6 could report signature-set size but does not run the harness).
 - `~/.local/bin/step_log.py`: Per-agent step-checkpoint log for T18 (the decoupled protocol store).
+- `~/.local/bin/sync_tools.py`: Sync local tooling into ~/Spem/spem-tools.
 - `~/.local/bin/tele-track-last-seen.py`: Track latest inbound Telegram channel message timestamp.
 - `~/.local/bin/tele_channel_guard.py`: Guard TELE's Telegram channel against the orphaned-poller failure.
 - `~/.local/bin/tele_hourly_cue.py`: Decide whether a Telegram status update is due right now (job 163).
@@ -351,13 +366,21 @@ sized from this list.
 - `scripts/channel_search.py`
 - `scripts/check_encoding.py`
 - `scripts/commands_index.py`
+- `scripts/dashboard_data.py`
+- `scripts/dashboard_dom_check.py`
+- `scripts/dispatch_jobs.py`
 - `scripts/list_render.py`
 - `scripts/lock_radar.py`
+- `scripts/matt_run.py`
+- `scripts/op.py`
 - `scripts/park_planner.py`
 - `scripts/publish_hold_gate.py`
 - `scripts/queue_check.py`
+- `scripts/roster_sweep.py`
 - `scripts/scripts_index.py`
+- `scripts/scrutinise_cluster.py`
 - `scripts/scrutinise_list.py`
+- `scripts/scrutinise_precheck.py`
 - `scripts/spawn_helper.py`
 - `scripts/suppression_window.py`
 - `scripts/sweep_detect.py`
@@ -429,9 +452,11 @@ sized from this list.
 - `~/.local/bin/kimi_wake_launcher.py`
 - `~/.local/bin/kimi_wedge_check.py`
 - `~/.local/bin/kind5_watcher.py`
+- `~/.local/bin/list_atomic.py`
 - `~/.local/bin/lock.py`
 - `~/.local/bin/matt_check.py`
 - `~/.local/bin/memory_check.py`
+- `~/.local/bin/op.py`
 - `~/.local/bin/panel_drive.py`
 - `~/.local/bin/panel_recover.py`
 - `~/.local/bin/panel_restart.py`
@@ -447,6 +472,7 @@ sized from this list.
 - `~/.local/bin/profile_gen.py`
 - `~/.local/bin/project_startup_marker.py`
 - `~/.local/bin/pulse_wake.py`
+- `~/.local/bin/queue_check.py`
 - `~/.local/bin/recover_extract.py`
 - `~/.local/bin/register_clone.py`
 - `~/.local/bin/register_fleet.py`
@@ -464,17 +490,21 @@ sized from this list.
 - `~/.local/bin/roster_fixture.py`
 - `~/.local/bin/roster_store.py`
 - `~/.local/bin/sauron_hourly_update.py`
+- `~/.local/bin/scrutinise_list.py`
 - `~/.local/bin/search_index.py`
 - `~/.local/bin/session_activity.py`
 - `~/.local/bin/session_audit.py`
 - `~/.local/bin/session_digest.py`
 - `~/.local/bin/session_errors.py`
+- `~/.local/bin/session_line_text.py`
 - `~/.local/bin/session_parse.py`
 - `~/.local/bin/session_store.py`
 - `~/.local/bin/session_summary.py`
 - `~/.local/bin/session_workflows.py`
 - `~/.local/bin/short_run_measure.py`
+- `~/.local/bin/spawn_helper.py`
 - `~/.local/bin/step_log.py`
+- `~/.local/bin/sync_tools.py`
 - `~/.local/bin/tele-track-last-seen.py`
 - `~/.local/bin/tele_channel_guard.py`
 - `~/.local/bin/tele_hourly_cue.py`

@@ -749,10 +749,13 @@ file per identity (not a shared keyed file) so concurrent boots never race on
 a read-modify-write.
 
 At boot, `python ~/.local/bin/session_summary.py --boot <AGENT> --readable`
-reads the effective watermark, renders the project window,
-then advances the marker in one process. The effective start is floored
-at 05:00 the previous day. A failed render leaves the marker unchanged,
-so the window is shown again.
+reads the effective watermark and renders the project window. It advances the
+marker in the same process only if every configured session source was readable
+and each in-window log has resolved project attribution. The effective start is
+floored at 05:00 the previous day. A failed render, unreadable source or
+unresolved project attribution leaves the marker unchanged, so the window is
+shown again. Any visible lines are marked partial; only complete coverage can
+report no activity.
 
 **The index is half of step 10; the other half is the agent's own last session**
 (Item #1451). The window above was always deliberate: an index gives awareness
@@ -766,14 +769,15 @@ depend on an agent judging its own ignorance, which is the thing that fails.
 Measured cost across six agents, 2026-08-03: 3k to 38k tokens, with the
 coordinator's longest sessions the outlier.
 
-This fixes the *window*; *coverage* is the orthogonal sibling concern and is now
-addressed too (Workbench Item #341). `session_parse.py` defines the project
-family — every `spem-*` worktree slug plus the shared root — and an
-identity→format map (`resolve_format`, reading the matrix's `actual-agent`
-field: VERA/TELE → claude). `session_summary.py` and `recover_extract.py` gather
-by that family across all identities: Claude across the family slugs, Kimi by
-the family-name keyword, Copilot across the family's workspaces (resolved from
-each `workspace.json`, replacing the single hard-coded hash). Identity-targeted
+The *window* and *coverage* are separate concerns (Workbench Item #341).
+`session_parse.py` defines the project family from the root and registered
+`spem-*` worktrees, and maps identity to format through the matrix's
+`actual-agent` field (VERA/TELE → claude). `session_summary.py` attempts
+Claude logs across those slugs, Kimi logs by recorded cwd or roster identity,
+and Copilot logs across the family's workspaces (from each `workspace.json`).
+A missing source is named and prevents the boot watermark from advancing.
+A Kimi log with unresolved project attribution stays out of a filtered project
+window; unresolved agent ownership is labelled as such. Identity-targeted
 lookups (`--agent vera`) narrow back to that worktree's own slug. See
 § Session log tooling.
 
@@ -1266,17 +1270,16 @@ coordinator's index to them, plus the few that are coordinator-specific. See
   several completed hunts can be processed in one pass without waiting.
   See its docstring and `tests-local/scripts.md` for usage.
 
-- **Coordinator dashboard (`scripts/dashboard_data.py`, `scripts/dashboard_summaries.py`, `scripts/dashboard_dom_check.py`)** —
-  the `spem-agent-dashboard` webview's data, summary, and verification layers
-  (Items #8, #1380 and #1386). The aggregator assembles the blob (agents
-  strip, board pipeline, PULL REQUESTS section, Workbench categories,
-  coordination strip, alerts), read-only and fail-open per source,
-  zero-network on refresh except one re-warming live read on a cold scope
-  cache. The summariser, spawned detached at extension launch, fills the
-  hover-card summary cache (Kimi K2.7 Coding, staleness-skipping). The DOM
-  check renders the real webview media in headless Chromium against a real
-  blob and measures painted geometry and hover zones — the render bugs
-  string-level assertions missed.
+- **Coordinator dashboard (`~/.local/bin/dashboard_data.py`,
+  `scripts/dashboard_dom_check.py`)** — the `spem-agent-dashboard` webview's
+  fleet view and render check. Since the Spem product hold (27 September 2026),
+  the aggregator assembles agents and live short-lived runs, coordination
+  (lock, jobs, usage), a stale Matt alert, and the pending layer3 queue.
+  It reads sources without changing the jobs database or contacting
+  GitHub; an unavailable source has an error or unknown reading while other
+  fields remain available. The board, pull-request and Workbench panels were
+  removed. The DOM check renders the webview media in headless Chromium and
+  measures painted geometry and hover zones.
 
 - **Context web page (`~/.local/bin/context_web_widget.py`, port 8471)** —
   the Dashboard's agents strip as a plain web page (QUINOA's jobs 49, 54 and
@@ -2627,8 +2630,10 @@ pytest patterns that have caused false test failures in this codebase.
 
 ### Encoding self-test
 
-`~/.local/bin/check_encoding.py` scans `~/.local/bin/*.py`; the old `scripts/check_encoding.py` CLI scans `scripts/*.py` through its compatibility wrapper for `subprocess.run(..., text=True)`
-calls missing an explicit `encoding=` parameter. Run it after adding a new script
+`~/.local/bin/check_encoding.py` scans `~/.local/bin/*.py` for
+`subprocess.run(..., text=True)` calls missing an explicit `encoding=`
+parameter. The old `scripts/check_encoding.py` CLI scans
+`scripts/*.py` through its compatibility wrapper. Run it after adding a new script
 or before publishing a PR that modifies scripts. Exit code 1 if any are found.
 `check_file_opens` extends the scan to text-mode file opens (`open()`,
 `Path.read_text`/`write_text`); the standalone gate includes it only with
@@ -2694,6 +2699,12 @@ A child that exits while its job remains `running` gets one retry by default
 `retry_exhausted` and `retry_reason`, and the watcher closes the job itself
 (rejecting a fresh one, failing a claimed one) and rings its dispatcher.
 The login switch is enabled after the live acceptance proof.
+The watcher samples each Codex run's child process tree while its recorded
+parent PID and OS start time still match. After a job returns or otherwise
+closes, it waits five seconds for the handback command to finish, then
+stops tracked children whose own PID and start time still match. A peer
+run's children are outside that tree. This closes tool processes left
+running after a short-lived run hands back (job 242, 2026-10-04).
 
 - **Copilot** — a chat panel bound to the window's workspace folder, so the
   window is opened on `spem-copilot`. No CLI; cannot be pointed elsewhere.
@@ -3071,19 +3082,26 @@ incrementally.
   (see § Session continuity).
 
 - **On:** a Windows Scheduled Task (`spem-matt-poll`) fires every 60s via a
-  windowless `wscript` launcher (`scripts/matt_launch.vbs`) calling
-  `scripts/matt_tick.cmd`, which invokes
-  `python ~/.local/bin/agent_context_poll.py --burst 4 --interval 15`: a
-  budget-guarded four-sample burst, so the snapshot (and the widget and
-  dashboard that read it) refreshes ~every 15s while Matt stays
-  OS-scheduled and short-lived (2026-07-04).
+  windowless `wscript` launcher (`~/.local/bin/matt_launch.vbs`) calling
+  `~/.local/bin/matt_tick.cmd`, which invokes `scripts/matt_run.py` to supervise
+  `python ~/.local/bin/agent_context_poll.py --burst 4 --interval 15`.
+  The poller spaces samples from their start times and cooperatively stops at
+  its 55s budget; the supervisor starts bounded process-tree cleanup when
+  a poller exceeds 54s (2026-10-04, job 197). Later minute firings resume
+  after cleanup; the adjacent firing can be skipped. The hidden `wscript`
+  launcher waits for the supervisor to exit.
 
 - **Off / lifecycle:** disable or delete the scheduled task. Each invocation is
   short-lived: it polls every agent, writes the telemetry snapshot only when a
   reading moves (write-on-change, #1136), stamps
   `~/.local/share/agents/matt.heartbeat`, and exits. The VS Code
   agent-context widget is read-only: it renders the snapshot and watches the
-  heartbeat, but no longer starts or stops Matt.
+  heartbeat, but no longer starts or stops Matt. Snapshot and heartbeat
+  writes use unique temporary files and retry transient Windows replacement
+  locks; a failed write leaves the old complete snapshot and heartbeat, which
+  age into a visible stale warning. A failed per-agent probe preserves its
+  history but the Dashboard shows `?` for that agent instead of presenting
+  the retained percentage as a fresh reading.
 
   **The widget is project-scoped, resolved once** (2026-08-12): `collect()`
   derives the project from `project_for_cwd(os.getcwd())` against the roster's
@@ -3261,8 +3279,8 @@ Kimi's token with the CLI's own grant and reports a dead login as `unreadable`.
   status bar.
 
 - **On:** a Windows Scheduled Task (`spem-render-lag-poll`) fires every 60s via a
-  windowless `wscript` launcher (`scripts/render_lag_launch.vbs`) calling
-  `scripts/render_lag_tick.cmd`, which invokes
+  windowless `wscript` launcher (`~/.local/bin/render_lag_launch.vbs`) calling
+  `~/.local/bin/render_lag_tick.cmd`, which invokes
   `python ~/.local/bin/render_lag.py --burst 6 --interval 10` once per firing (no
   `--loop`): a six-sample burst, ten seconds apart, short-lived and OS-scheduled
   like Matt (2026-07-13; the burst added 2026-07-14, Item #1304). The burst sleep
@@ -3514,8 +3532,12 @@ a producer rings, a consumer's always-on Monitor wakes it to check its sources.
   delivering the next wake, so a wake never lands mid-turn (bumps coalesce and
   deliver when the worker is idle); a worker silent past the inactivity backstop
   (default 30 min, reset on any ACP output) is treated as hung -> loud log +
-  reconnect. The soft control rides the jobs substrate (a refresh flag the
-  adapter consumes on wake), not a bespoke channel. Built + reviewed (VERA + KIMI).
+  reconnect. The doorbell watcher acknowledges a changed counter only after
+  a completed wake. A reconnect failure before any ACP send leaves that ring
+  pending for retry; a send with uncertain outcome is logged and held without
+  automatic duplicate delivery. An unreadable counter is unmeasured, never
+  zero. The soft control rides the jobs substrate (a refresh flag the adapter
+  consumes on wake), not a bespoke channel. Built + reviewed (VERA + KIMI).
 
 - **Off / lifecycle:** an unarmed consumer falls back to the manual check; the
   doorbell is durable but inert, so a ring with no live watcher is a no-op the
@@ -3529,10 +3551,10 @@ contract** -- the *react* sibling of the session-log **Driver Contract**. The
 Driver covers *reading* a log (its P4 is "read, not react"); this covers being
 *woken to act* on it, so the two never overlap. A `WakeAdapter` Protocol plus a
 `WakeCaps` typed capability (`~/.local/bin/wake_adapters/`), one adapter per
-mechanism (`monitor`/`acp`/`butler`/`claude-cdp`/`codex-cdp`/`kimi-code-cdp`/`none`), is enforced by
+mechanism (`monitor`/`acp`/`butler`/`claude-cdp`/`codex-cdp`/`kimi-code-cdp`/`doorbell`/`none`), is enforced by
 `test_wake_contract.py`, the wake analogue of the driver conformance test. The
 capability is `wake-mechanism` (`monitor` | `acp` | `butler` | `claude-cdp` |
-`codex-cdp` | `kimi-code-cdp` | `none`; `sidecar` deliberately out), with the legacy
+`codex-cdp` | `kimi-code-cdp` | `doorbell` | `none`; `sidecar` deliberately out), with the legacy
 `wake-via-monitor` boolean
 kept as a mapped alias (true == monitor) during migration.
 
@@ -3547,17 +3569,31 @@ wake sends one Enter press through `panel_drive.press_enter`, the same
 keyDown/char/keyUp sequence the panel poke uses (job 428, 2026-09-09).
 A visible Stop, Queue or Steer control plus a new user-message anchor with
 the exact wake text confirm submission within a bounded window (jobs 168,
-170 and 185, 2026-10-04). If the submitted wake remains in the composer,
-the sender checks exact text and deletes it in one synchronous DOM operation.
+170 and 185, 2026-10-04). An empty ProseMirror editor reports a newline in `innerText`; only its
+sole marked empty paragraph with no text content counts as empty. Typed
+whitespace still blocks a wake. If a confirmed wake remains in the
+composer, the sender checks exact text and deletes it in one synchronous
+DOM operation. If that fails, the keyboard fallback requires ten seconds
+without Windows input, the exact sent line, and a matching VS Code
+window. It focuses that window, clicks the composer, selects the line,
+checks the selection belongs to the editor, deletes, then takes a
+screenshot and reads the editor back. A failed guard leaves it untouched.
+The sender checks busy again immediately before insertion. If it cannot
+confirm a turn, it logs the failed check and measured busy state, checks for
+a new matching user-message anchor, and clears only its exact wake draft
+with the atomic editor guard when no anchor appeared. A later ring can
+clear an exact prior wake before sending; any changed text remains dirty.
 A second key sequence is tried only while the same draft remains and no
 turn has started. The aria-Send click is removed. Session-list refusals tell
 the operator to open an existing chat; no new session is created by the wake.
-At a normal turn boundary the
-project-local Codex Stop hook (`codex_wake_stop_hook.py`) checks the jobs store
-and creates one continuation prompt when work is pending. `stop_hook_active`
-prevents a continuation loop. The hook resolves a roster identity by native
-Codex session key first, then by a unique Codex-family cwd; two Codex agents on
-one cwd fail closed. A stopped panel drains the jobs store at boot. The
+The CDP target resolver accepts only a rostered Codex panel identity, so the
+short-lived `codex` address sharing IRIS's Attenuate cwd cannot select her
+webview. At a normal turn boundary the project-local Codex Stop hook
+(`codex_wake_stop_hook.py`) checks the jobs store and creates one continuation
+prompt when work is pending. `stop_hook_active` prevents continuation loops.
+The hook resolves a rostered Codex panel by native session key first, then by
+a unique panel cwd; the short-lived address is excluded. A stopped panel
+drains the jobs store at boot. The
 project-local hook requires explicit trust through Codex `/hooks` before this
 busy-turn path is live.
 

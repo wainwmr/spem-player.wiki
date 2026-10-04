@@ -361,9 +361,12 @@ run `python ~/.local/bin/channel_read.py` so its window reflects the pre-boot
 last-active point. Keep its "Recent channel context" block to fold in below.
 False: skip it.
 
-Then, every agent, one call reads the per-agent watermark, renders the window,
-and advances the watermark — in that order, fail-toward-reshowing (a crash
-mid-render leaves the marker untouched, so the next boot re-shows the window):
+Then, every agent, one call reads the per-agent watermark and renders the
+window. It advances the watermark only when every configured session source
+was readable and each in-window log has resolved project attribution. A missing
+source or unresolved attribution is named; any visible lines are a partial
+window, and the watermark stays put so the next boot re-shows it. A complete
+read with no entries is the only case reported as no activity:
 
 ```console
 python ~/.local/bin/session_summary.py --boot <AGENT> --readable
@@ -412,10 +415,12 @@ Where it contradicts the handover, the session log wins, and step 11 is where
 you say so. If it prints `No previous session to read`, that is the honest
 answer for a first-ever session, not a failure.
 
-(The `--boot` call advances the watermark for you; there is no separate bump
-step. Coverage — the whole project family across all agent identities — is
-handled by `session_summary.py` via `session_parse.py`'s family helpers and the
-`actual-agent` identity→format map, Workbench Item #341.)
+(The `--boot` call advances the watermark after a complete read; there is no
+separate bump step. `session_summary.py` attempts the project family across
+registered identities through `session_parse.py` and its
+`actual-agent` identity→format map (Workbench Item #341). A source it could
+not read is named, and ownership or project attribution that cannot be
+established is labelled unresolved rather than guessed.)
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "9 Handover read" --to-step "10 Session history"
@@ -581,7 +586,7 @@ The wake itself is a one-shot script that sleeps until the due time, prints one
 line and exits, which gives one notification and re-invokes you:
 
 ```console
-S=$(python ~/.local/bin/pulse_wake.py arm --seconds-only); if [ -z "$S" ]; then echo "pulse wake NOT armed: no due time could be computed"; exit 0; fi; sleep "$S"; echo "pulse due: run python ~/.local/bin/run_pulse.py and send THE PULSE"
+S=$(python ~/.local/bin/pulse_wake.py arm --reuse-stored --seconds-only); if [ -z "$S" ]; then echo "pulse wake NOT armed: no due time could be computed"; exit 0; fi; sleep "$S"; echo "pulse due: run python ~/.local/bin/run_pulse.py and send THE PULSE"
 ```
 
 Run that with the **`Monitor` tool**, not with a backgrounded `Bash` call: the
@@ -592,7 +597,7 @@ thirty minutes) and arm it again when the expiry notification arrives.** Since
 Claude Code 2.1.271 a Monitor ends at its deadline and `persistent: true`
 does nothing, so a due time further out than thirty minutes is reached by
 re-arming rather than by one long sleep. A re-arm is the same command again:
-`pulse_wake.py arm --seconds-only` reads the stored due time, so each arm
+`pulse_wake.py arm --reuse-stored --seconds-only` reads the stored due time, so each arm
 sleeps what is left rather than restarting the clock. The script's exit ends
 the Monitor after the one line. Add
 `--reset <family>` to `arm` when the wake is for a throttled family's window
@@ -685,7 +690,7 @@ counter increases; on that wake, run `op.py job check <AGENT>` (a fresh job disp
 surfaced job. Run the watch command below with the **`Monitor` tool** (it turns each stdout line into a wake notification), **not** a **`Bash`** call with `run_in_background`. A backgrounded `while true` loop notifies only on *completion*, so it would fill its output file but never wake you. The watch command:
 
 ```console
-GF=~/.local/share/agents/wake/<AGENT>.monitor.gen; DB=~/.local/share/agents/wake/<AGENT>; HB=$DB.monitor.heartbeat; GEN=$(python ~/.local/bin/wake_marker.py bump-gen "$GF"); prev=""; read -r prev < "$DB" 2>/dev/null; while true; do g=""; read -r g < "$GF" 2>/dev/null; if [ -n "$g" ] && [ "$g" != "$GEN" ]; then exit 0; fi; printf '%(%s)T' -1 > "$HB" 2>/dev/null; cur=""; read -r cur < "$DB" 2>/dev/null; if [ -n "$cur" ]; then if [ -z "$prev" ]; then prev=$cur; elif [ "$cur" != "$prev" ]; then echo "wake <AGENT>: doorbell $prev -> $cur; run op.py job check <AGENT> + op.py job handbacks <AGENT>"; prev=$cur; fi; fi; sleep 5; done
+GF=~/.local/share/agents/wake/<AGENT>.monitor.gen; DB=~/.local/share/agents/wake/<AGENT>; HB=$DB.monitor.heartbeat; GEN=$(python ~/.local/bin/wake_marker.py bump-gen "$GF"); prev=""; read -r prev < "$DB" 2>/dev/null; case $prev in ""|*[!0-9]*) prev="" ;; esac; while true; do g=""; read -r g < "$GF" 2>/dev/null; if [ -n "$g" ] && [ "$g" != "$GEN" ]; then exit 0; fi; printf '%(%s)T' -1 > "$HB" 2>/dev/null; cur=""; read -r cur < "$DB" 2>/dev/null; case $cur in ""|*[!0-9]*) ;; *) if [ -z "$prev" ]; then prev=$cur; elif [ "$cur" != "$prev" ]; then echo "wake <AGENT>: doorbell $prev -> $cur; run op.py job check <AGENT> + op.py job handbacks <AGENT>"; prev=$cur; fi ;; esac; sleep 5; done
 ```
 
 **The loop must not fork a process per tick.** Both markers are read with
@@ -701,9 +706,9 @@ rather than two.
 
 **An unreadable counter is not a zero.** The read is bare
 (`read -r ... 2>/dev/null`) with no `|| echo 0` fallback, and a tick whose read
-comes back empty is skipped rather than compared: a transient read failure
-that yields a value fires a false wake AND corrupts the baseline, so the
-next good read fires a second one. TELE's sweep Monitor did exactly that on
+comes back empty or contains anything but decimal digits is skipped rather
+than compared. A transient read failure or malformed value can fire a
+false wake and corrupt the baseline; the next good read then fires again. TELE's sweep Monitor did exactly that on
 2026-08-11 (`66 -> 0 -> 66`, the counter file untouched since 17 July). It is
 the instrument rule in shell form: cannot-measure is never zero
 (`AGENTS-LOCAL.md` § Tooling and CLI Reference).

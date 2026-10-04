@@ -895,7 +895,8 @@ I/O failure during the write loop can leave earlier files changed; the
 result names them for repair. The hold is brief (Item #401). A moved or
 ambiguous anchor aborts with nothing written, so a peer's concurrent edit
 is never silently clobbered: re-read and retry. See
-`~/.local/bin/apply_shared.py` (called through `scripts/op.py apply-shared`; the old module path forwards to the shared copy).
+`~/.local/bin/apply_shared.py` (called through
+`scripts/op.py apply-shared`; the old module path forwards to it).
 
 **Anchors must match the live bytes**, so authoring drift is a miss. Two
 traps recur: non-ASCII characters mangled through a non-UTF-8 write path,
