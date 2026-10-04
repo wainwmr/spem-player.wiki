@@ -141,27 +141,64 @@ collisions, it does not rename compliant scripts.
   mirrors the item's labels, so the #1316 silent-`None` trap is structurally
   dead.
 
-### "Kimi Code" is not what we run
+### Kimi CLI and Kimi Code name different runtimes
 
-We run **Kimi CLI** (Python). **Kimi Code** is its TypeScript successor, and
-we have **not** adopted it: moving is a planned project (Item #350), not a
-command. Three things say otherwise, and all three are branding: the VS Code
-extension id `moonshot-ai.kimi-code`, the panel header "Kimi Code", and
-`default_model = "kimi-code/kimi-for-coding"` in `~/.kimi/config.toml` (a
-model, not a runtime).
+Roster family `kimi` selects **Kimi CLI** (Python); family `kimi-code`
+selects **Kimi Code** (TypeScript). JACKIE runs a stock 0.8.1 Code
+panel in the Spem window, with runtime cwd
+`C:/Users/Andrew/Spem/spem-copilot`; her product source work uses
+`C:/Users/Andrew/Spem/spem-jackie`. The shared panel hook binds her native
+session by that window workspace. KALI and FERN also run stock 0.8.1 Code
+panels. YASMIN was retired; her Kimi CLI and butler notes below describe the former panel only.
+ZIMI runs Code headless in Spem; HUGO in Refit; LENA in mstp; QUINOA in
+Attenuate. AMBER's stopped Code canary retired from the live roster on
+2026-09-29, before QUINOA's cutover.
+An older stock extension at 0.5.10 still runs Kimi CLI, so the extension
+id and panel header alone do not identify the runtime. The
+`default_model = "kimi-code/kimi-for-coding"` line in `~/.kimi/config.toml`
+names a model, not a runtime.
 
-**The check, because a warning with no test is a slogan.** Every Kimi process,
-panels included, runs `uv/tools/kimi-cli/Scripts/python.exe` beside
-`kimi.exe`. Read the process, not the label. (SAURON read the extension name
-on 2026-07-13 and nearly filed the migration items as stale; what he checked
-was the label. Keep-evidence:
-`tests-local/research-kimicode-misidentification.md`.)
+Resolve an agent by its roster family, kind and cwd, then check the loaded
+extension version or process. KALI is `kimi-code` + `panel` + Attenuate;
+QUINOA is `kimi-code` + `headless` + Attenuate. Their kinds distinguish
+them at the shared cwd. ZIMI is `kimi-code` + `headless` + `spem-zimi`.
+KALI's native sessions live under
+`~/.kimi-code`; ZIMI's live Code sessions live under
+`~/.local/share/agents/kimi-code-ZIMI`. Older CLI sessions remain under
+`~/.kimi`; ZIMI's old hash is `4369bb451425ac27ac313b883bd72523`.
+HUGO's old hash is `8d5bf696b08609188ed223d0ec2ead7a`, and his Code
+home is `~/.local/share/agents/kimi-code-HUGO`. LENA, formerly TESSA,
+keeps CLI hash `9302fe2c471f5fd890af2cff5f47bff2`; her Code home is
+`~/.local/share/agents/kimi-code-LENA`. QUINOA keeps CLI hash
+`dc5156847fa397243d300fdfdee53c55` and runs from
+`~/.local/share/agents/kimi-code-QUINOA`. Each roster row's
+`legacy_kimi_session_key` pins its old hash. Historical recovery reads
+both formats for each moved agent, including LENA under the old TESSA
+name. Live context and busy probes use only the
+Code session. The search index attributes each old CLI container to its
+agent. The former warning about Python CLI processes
+applied before KALI's 27 September 2026 trial. Its evidence remains at
+`tests-local/research-kimicode-misidentification.md`.
+
+For the installed headless Kimi Code 2.1.1, omit `TurnStarted` from a
+home's `config.toml` before login. The login settings writer rejects that
+hook after saving the credential, while `kimi doctor` still reports the
+file valid. `UserPromptSubmit` remains the busy hook. Use
+`kimi login --region global` for Andrew's Kimi.ai account: the installed
+CLI prints `www.kimi.ai`; an unflagged login prints `www.kimi.com`.
+The global login stores a scoped file under `credentials/` and writes its
+`oauth.key` in `config.toml`. The headless adapter checks that named file;
+it does not require the mainland login's `credentials/kimi-code.json`.
+KALI's shared panel config still contains `TurnStarted`, so clean it
+before a future panel login.
 
 ### `~/.local/bin/killfix.py`
 
-Force-respawn a jammed Kimi or Zimi CLI agent (an unstick, not a clean stop;
+Force-respawn a jammed Kimi CLI agent (an unstick, not a clean stop;
 usage, exit codes, the process-matching rules and the after-the-kill drill are
-in its docstring and `--help`).
+in its docstring and `--help`). ZIMI now runs Kimi Code through the ACP
+adapter; restart him at an idle boundary with
+`python ~/.local/bin/kimi_wake_launcher.py restart --agents ZIMI`.
 
 **Before you reach for this, read the agent's log, not its panel.** A
 hung-looking Kimi is usually mid-think (think bubbles flush to `wire.jsonl`:
@@ -188,10 +225,10 @@ Three separate git repos coexist for this work; the file location decides
 where a commit goes. (What `spem-tools` is, what it backs up and how
 `sync_tools.py` works: `tests-local/ARCH.md` § Spem-tools Repository.)
 
-- **Spem** (this repo, `c:/Users/Andrew/Spem`): tracked source — TypeScript,
-  SCSS, HTML, `package.json`, `AGENTS.md`, `doc/`, `src/`, `public/`,
-  `index.ts`, `index.html`, configs. Commit on a feature branch via the
-  usual workflow.
+- **Spem** (this repo): tracked source under `packages/`, `doc/`, and root
+  build and configuration files. `AGENTS.md` is a local boot stub ignored by
+  git; `AGENTS-LOCAL.md` and `scripts/` are local tooling backed up through
+  spem-tools. Commit tracked product files on a feature branch.
 
 - **spem-tools** (`~/Spem/spem-tools`, branch `core`): everything in
   `.git/info/exclude` plus external Windows-profile files per its
@@ -574,13 +611,34 @@ The receive-side drill is below.
 
 ### Driving a panel through the butler
 
-**The butler is also the panel wake mechanism (#1410).** JACKIE and YASMIN carry
-`wake-mechanism: butler`: they have no doorbell watcher, so a dispatched job wakes
-them by PUSH at ring. `op.py job record` rings the doorbell and then
-`wake_adapters.deliver_wake` appends `<ns>.submitPrompt` to the butler queue via
-`butler.send_nowait` (fire-and-forget: a shut panel window never fails the record).
-The v5 busy gate refuses a busy panel; a dropped push is caught at the panel's next
-boot. Architecture: `ARCH.md` § Wake channel, Panel push.
+**Historical CLI panel wake mechanism (#1410).** YASMIN used
+`wake-mechanism: butler` before retirement. A dispatched job rang the doorbell
+and queued `<ns>.submitPrompt` through the butler. This paragraph records the
+former route; current Kimi Code panels use CDP below. Architecture: `ARCH.md`
+§ Wake channel, Panel push.
+
+KALI, FERN and JACKIE use `wake-mechanism: kimi-code-cdp` for their
+Kimi Code panels. Extension 0.8.1 has no butler `submitPrompt` command. A
+ring selects the roster-owned Kimi webview in Attenuate, Refit or Spem.
+It types the inbox line only when that panel's hook flag and native wire
+both say idle.
+A busy or unreadable panel gets a bounded background retry. Its changed
+status is flushed to the task log; the ring reports the retry as pending,
+with the measured reason, until a native user-message event proves delivery.
+Native receipt can overrule a lagging UI readback; a key acknowledgement
+or an empty composer alone does not establish delivery.
+The sender reads the composer after Enter, tries Ctrl+Enter only if the
+exact wake text remains, and refuses a dirty composer. The jobs row stays
+durable. `op.py job check <AGENT>` at boot catches a ring sent while a
+panel was down.
+
+`kali_code_panel_hook.py` serves KALI, FERN and JACKIE despite its old filename.
+The six shared hooks in `~/.kimi-code/config.toml` select the unique Code
+panel by native session workspace. SessionStart accepts its matching
+session path and cwd before `agents.main` is written; busy and idle events
+require that agent record and the roster-bound session ID. Passing
+`--agent` pins a panel in an isolated check. KALI, FERN and JACKIE keep
+separate native session keys and old CLI histories where present.
 
 The butler (`spem.spem-butler`) runs allowlisted VS Code commands from a queue
 file, so tooling outside a window can deliver a prompt to a panel inside it.
@@ -603,7 +661,7 @@ newest session and returns both what was sent and what is now shown.
 can reload a window to make a bundle patch live. A window hosts every
 panel whose `<ns>.workDirOverride` sits in that folder's
 `.vscode/settings.json`, and `spem-copilot/.vscode/settings.json` carries
-the `claudeCode`, `veraCode`, `jackie` and `yasmin` overrides together, so
+the current `chatgpt`, `claudeCode` and `veraCode` overrides together, so
 reloading "the panels' window" can tear down the agent issuing the reload,
 mid-turn. Read that settings file first and say in the plan whose sessions
 the reload will kill, your own included (VERA reloaded her own window
@@ -618,7 +676,7 @@ as you would for any other claim. A retry, a health check or a dispatch gate
 keyed to that value is keyed to a constant (Item #1404, #1410).
 
 **One queue serves every panel in a window** (there is no per-panel hello file;
-Jackie and Yasmin are both served from `spem-copilot`). **The former ban on
+several panels can be served from `spem-copilot`). **The former ban on
 running two automated writers against one window is lifted** (Item #1417): ids
 allocated from a shared `lastId` were what raced, and correlation is now a
 writer-generated token with the butler tracking its own position, so there is no
@@ -831,10 +889,12 @@ To **edit** a shared file (a method, a skill, `ARCH`, `AGENTS-LOCAL`, a
 plan doc, a script), one file or several, use `op.py apply-shared`, never a
 hand-rolled claim/edit/release. Draft the anchored `old -> new` edits
 lock-free into a JSON list (`--edits-file`); one call claims the lock,
-re-reads each live file, validates every anchor, writes all-or-nothing, and
-releases. The hold is sub-second and cannot span files (Item #401). A moved
-or ambiguous anchor aborts with nothing written, so a peer's concurrent
-edit is never silently clobbered: re-read and retry. See
+re-reads each live file, validates all anchors before writing, writes
+the files, and releases. An anchor or syntax failure writes nothing. An
+I/O failure during the write loop can leave earlier files changed; the
+result names them for repair. The hold is brief (Item #401). A moved or
+ambiguous anchor aborts with nothing written, so a peer's concurrent edit
+is never silently clobbered: re-read and retry. See
 `scripts/apply_shared.py` (catalogue: `tests-local/scripts.md`).
 
 **Anchors must match the live bytes**, so authoring drift is a miss. Two
@@ -868,8 +928,9 @@ one-off.
 
 - **Lock-FREE-at-rest between methods.** Every method ends with the
   lock released and the workspace detached at `origin/main`. The next method claims
-  fresh. Skipping the release deadlocks the next claim (same agent on
-  both sides queues against itself).
+  fresh. A same-agent re-claim auto-releases the prior lock, warns and exits 5;
+  inspect the interrupted step, then claim afresh. Releasing between methods
+  remains the normal path.
 
 - **One step, one topic.** Every step has a short title quoted in the
   lock's `step` field. A step that resists a one-line title is doing
@@ -898,8 +959,9 @@ one-off.
 ### Agent placeholder
 
 `<AGENT>` is a literal placeholder throughout method files and command
-lines. Replace it with the running agent's identifier (e.g. `OTIS`; the
-coordinator is `SAURON`, claiming the lock as itself from its own worktree). An
+lines. Replace it with the running agent's identifier (for example, `NORA` when the roster
+identifies NORA; Spem's coordinator is `SAURON`, claiming the lock as itself
+from its own worktree). An
 agent that does not know its own name must stop and ask before proceeding.
 
 ### After an `err=True` on claim
@@ -1310,7 +1372,7 @@ The methods standardise common activities. Match the activity, not the wording:
 - About to report completed off-allocation work that bears on SAURON's coordination → `update`
 - About to open or update a PR → `publish`
 - About to take a PR out of Review (cancel it for rework or to clear the queue) → `cancel-pr`
-- About to stand up or refresh a Kimi-family panel agent (Jackie/Yasmin) → `clone-kimi`
+- About to stand up or refresh an active Kimi-family panel clone → `clone-kimi`
 
 If the next action touches tracked source or mutates shared state and you cannot name the method, stop and ask.
 

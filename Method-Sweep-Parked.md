@@ -231,6 +231,13 @@ python ~/.local/bin/lock.py update <AGENT> --method sweep-parked --from-step "4 
 
 ## Enabling autonomous mode (TELE)
 
+**Product-hold gate (Andrew and Mark, 27 September 2026):** the Spem
+product and its automatic park-sweep are held. Keep `spem-argus-sweep`
+disabled and `~/.tele-sweep-on` absent while the hold applies. The
+enabling steps below are retained for a later agreed restart; do not
+execute them during the hold. A product restart needs Andrew and Mark's
+decision before these instructions become active again.
+
 `sweep-parked` can run unattended: a 1-minute Task Scheduler job (Argus,
 `scripts/sweep_detect.py`, via `scripts/argus_tick.cmd`) checks the board and, on
 a false->true edge (a drain that newly makes a sweep due), bumps a monotonic
@@ -260,8 +267,8 @@ on each expiry notice: since Claude Code 2.1.271 a Monitor ends at its deadline,
 so always-on means re-armed, and the generation token below makes the re-arm
 safe. The loop does NOT exit when ~/.tele-sweep-on goes -- the flag
 only gates whether a wake ACTS, not whether the Monitor lives. (That is what lets
-one flag double as on/off and as rebase-parked's pause, and it kills the "flag on
-but no Monitor" split-state.) Make the Monitor singleton-safe with the #1137
+one flag double as on/off and as rebase-parked's pause: once armed, the Monitor
+outlives a pause, so a pause never leaves the flag on with no Monitor.) Make the Monitor singleton-safe with the #1137
 generation token (the same mechanism as method-boot step 16's wake Monitor), keyed
 on ~/.local/share/agents/sweep-trigger.monitor.gen: arming bumps it via
 `wake_marker.py bump-gen`, and the loop exits once a newer gen has armed, so a
@@ -271,42 +278,45 @@ current, and skip any tick whose read comes back empty rather than treating
 it as a value: a failed read scored as `0` fires a false wake and corrupts
 the baseline, and here a false wake runs a force-pushing rebase pass
 (`method-boot.md` step 16 carries the same guard and the 2026-08-11 case).
-On a genuine increase: FIRST, on every wake regardless of the switch,
-claim the workspace lock and run
+On a genuine increase, check ~/.tele-sweep-on first. If it is ABSENT, do
+nothing this wake (stay alive, baseline updated): no rebase, no unblock scan, no
+sweep. If it is PRESENT, do the three steps below in order.
+FIRST, claim the workspace lock and run
 `python scripts/rebase_review_prs.py --execute` (it force-pushes origin
 branches, the mutation class the lock guards; release the lock when the pass
 returns) so surviving open Review PRs
 that went BEHIND on the merge are rebased before Mark next looks (Item #1346
 Part 3, Andrew's after-EVERY-merge ruling; the helper skips a PR he is
-actively reviewing and bails to the agent on a conflict or a red gate; the
-switch gates only the unpark half below). SECOND, run `python
+actively reviewing and bails to the agent on a conflict or a red gate).
+SECOND, run `python
 scripts/publish_hold_actions.py unblock-scan` (Item #1354): for each held
 ticket it reports ready (all blockers closed, high first then board order),
 check queue room FIRST (the WIP and throttle reads are cheap) and only then
 invoke `publish` on it, so a fresh Vera gate is never spent on a ticket that
 immediately parks; this unblock loop runs BEFORE the park-sweep on the same
 wake, because held tickets were deliberately sequenced behind their merged
-blocker. Then, if ~/.tele-sweep-on is
-PRESENT, (a) run `python
+blocker. THIRD, (a) run `python
 scripts/rebase_all_parked.py` to re-freshen every parked branch's local copy, then
 (b) read sweep-due.json and, if `due` is true, run the sweep-parked method
 repeatedly until it bails (merge queue at its WIP limit, or nothing parked),
 posting a one-line "new PR for review #NNN" to the Telegram group after each PR
-opens. If ~/.tele-sweep-on is ABSENT, do nothing this wake (stay alive, baseline
-updated). Keep a long fallback cron (e.g. hourly) in case an edge is missed.
+opens. Keep a long fallback cron (e.g. hourly) in case an edge is missed.
 ```
 
-**Boot-arm (auto-resume).** On TELE boot, arm the always-on Monitor above
-UNCONDITIONALLY (it no longer depends on the switch -- the flag gates action, not
-the Monitor's life). Then, under a workspace-lock claim (the pass force-pushes
-origin branches), run a `python scripts/rebase_review_prs.py --execute`
-pass (a merge may have landed while TELE was down, leaving a Review PR behind;
-release the lock when it returns)
-and a `python scripts/publish_hold_actions.py unblock-scan` pass (a blocker may
-have closed while TELE was down; same room-check-then-publish drill as the wake);
-then, if `~/.tele-sweep-on` is present, run the catch-up: a
-`rebase_all_parked.py` pass, then read `~/.local/share/agents/sweep-due.json` and
-sweep if `due` (TELE may have been down when the edge fired).
+**Boot-arm (auto-resume).** On TELE boot, check `~/.tele-sweep-on` first.
+
+- **Absent**: do nothing. Do not arm the Monitor and do not run any pass. With
+  the switch off, Argus never writes the trigger file, so the Monitor could not
+  fire.
+- **Present**: arm the always-on Monitor above. Then, under a workspace-lock
+  claim (the pass force-pushes origin branches), run a
+  `python scripts/rebase_review_prs.py --execute` pass (a merge may have landed
+  while TELE was down, leaving a Review PR behind; release the lock when it
+  returns) and a `python scripts/publish_hold_actions.py unblock-scan` pass (a
+  blocker may have closed while TELE was down; same room-check-then-publish
+  drill as the wake). Then run the catch-up: a `rebase_all_parked.py` pass,
+  then read `~/.local/share/agents/sweep-due.json` and sweep if `due` (TELE may
+  have been down when the edge fired).
 
 **Turn off.** Normally automatic: `publish-merge` removes the switch when it
 unparks the last parked ticket (no `parked` tickets remain). A *stopped* parked
@@ -320,8 +330,9 @@ rm ~/.tele-sweep-on
 Argus stops touching the trigger; the always-on Monitor stays alive but its wakes
 no longer act (the flag gates action). TELE keeps answering Telegram.
 
-**Restart note:** the Monitor is session-bound, but the boot-arm above re-arms it
-UNCONDITIONALLY (and runs the catch-up if the flag is on) on every TELE boot, so
-no manual re-arming is needed. Argus's liveness is the freshness of
+**Restart note:** the Monitor is session-bound. While the switch is on, the
+boot-arm above re-arms it (and runs the catch-up) on every TELE boot, so no
+manual re-arming is needed. If TELE booted with the switch off and it comes on
+later in the session, arm the Monitor then, as **Turn on** says. Argus's liveness is the freshness of
 sweep-due.json, which it rewrites every tick: while the switch is on, a
 sweep-due.json older than ~2 minutes means Argus has stopped.

@@ -40,14 +40,9 @@ the context usage reading is 98% or higher.
 
 ## Agent handover files
 
-Each agent writes to its own handover file in `temp/` (create if absent):
-
-- OTIS     → `temp/HANDOVER-OTIS.md`
-- CLAUDE   → `temp/HANDOVER-CLAUDE.md`
-- COPILOT  → `temp/HANDOVER-COPILOT.md`
-- VERA     → `temp/HANDOVER-VERA.md`
-- TELE     → `temp/HANDOVER-TELE.md`
-- ZIMI     → `temp/HANDOVER-ZIMI.md`
+Write `temp/HANDOVER-<AGENT>.md`, using the name returned by the roster
+identity check at boot. A short-lived address writes only its own run's file; another run's file
+is not its handover.
 
 The handover file is a compaction-safe jotting pad. Append to it throughout
 the session whenever something important must survive compaction. At session
@@ -135,7 +130,7 @@ and pushes. This method does not commit the handover itself.
 4. Always include these standard items at the end of the handover file:
 
    - **Spem project:** `> At next session start: read AGENTS.md and AGENTS-LOCAL.md.`
-   - **Generic project:** `> At next session start: read AGENTS.md.`
+   - **Generic project:** `> At next session start: run method-boot.md; read the project's AGENTS.md, or CLAUDE.md when AGENTS.md is absent.`
    - **Spem project:** `> At session start the list lives on the Workbench (list-labelled items) and the resumption breadcrumb is in the work-stack file; boot reads both. Do not recreate a verbatim TodoWrite list from this handover.`
    - **Generic project:** `> Carry forward the TodoWrite list recorded in this handover. At session start, recreate it via the TodoWrite tool before doing anything else, preserving every item's status and activeForm.`
 

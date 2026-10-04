@@ -2,13 +2,13 @@
 report
 ```
 
-Fetch upstream and report repository state. No mutation.
+Fetch upstream and report repository state. The worktree and current branch stay unchanged.
 
 `report` fetches `origin` and `fork` and prints a repository intelligence
 report: Mark's new commits, your open PRs and their review state, and your
-branch divergence from the fork. It mutates nothing and can be run at any
-time without disturbing in-flight work. For the deeper review-and-react on new
-commits, run `consequences`.
+branch divergence from the fork. Fetch updates remote-tracking refs and
+`FETCH_HEAD`; it leaves the worktree and current branch unchanged. For a
+deeper review of new commits, run `consequences`.
 
 ## Steps
 
@@ -40,9 +40,9 @@ Run Andrea's six questions against the report before sending it.
   Flag any with `CHANGES_REQUESTED`.
 
 - If the `fork` remote exists, branch divergence against the current branch:
-  `git rev-list --left-right fork/main...HEAD`
-  Report commits ahead and behind.
+  `git rev-list --left-right --count fork/main...HEAD`
+  The first number is fork-only (behind); the second is HEAD-only (ahead).
 
 ### 4. Stop
 
-Do not rebase, stash, or push. `report` is read-only by design.
+Do not rebase, stash, or push. `report` only updates fetch metadata.

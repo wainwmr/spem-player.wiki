@@ -23,8 +23,12 @@ checkpoints of its own; the caller's step checkpoint (`work` 11, `redo-pr`
 
 ```console
 git diff --name-only origin/main...HEAD
+git diff --name-only HEAD
+git ls-files --others --exclude-standard
 ```
 
+Build one deduplicated path set from all three commands. Update mode includes
+work not yet committed; verify mode includes the branch and current edits.
 Map each changed path to a `doc/*.md` file with the table below. A path may
 map to more than one doc; include all of them. If nothing maps, record
 `doc review: not applicable` and return.
@@ -81,10 +85,10 @@ Difficulty, is a separate rule and lives with the methods that read labels.)
 
 ### 3. Reconcile
 
-- **update mode** — edit `doc/X.md` to match, then run `delint doc/X.md`. Leave
+- **update mode** — edit `doc/X.md` to match. Leave
   the edits uncommitted; the caller's commit step takes them in with the code.
 - **verify mode** — the docs should already match. If they do, pass. If you
-  find drift, the upstream update was skipped: make the fix, `delint`, and
+  find drift, the upstream update was skipped: make the fix and
   commit it on the branch (a local commit, no lock — the same lock-free
   practice as every sibling's branch commit), and record the upstream miss in
   your report back to the caller so the skip is visible (publish carries it

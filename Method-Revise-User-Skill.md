@@ -121,7 +121,7 @@ python ~/.local/bin/lock.py update <AGENT> --method revise-user-skill --step "1 
 
 ### 2. Section-by-section walkthrough
 
-Process the skill top to bottom: Writing for Andrew (a pointer to the andrea skill) → Working Practices → Commands → Reminder Mechanism → Sessions → System. Complete each section before moving to the next.
+Process the current skill's sections top to bottom. At the start of the run, list its live headings; use that list as the walkthrough order. Complete each section before moving to the next.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method revise-user-skill --from-step "1 Read and measure" --to-step "2 Section-by-section walkthrough"

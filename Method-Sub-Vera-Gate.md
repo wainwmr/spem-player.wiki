@@ -14,21 +14,31 @@ critical and important finding is resolved or explicitly deferred.
 
 **Executor modes (Item #245 Phase 1; spawn resolution via the recipe helper
 since 2026-07-17, Item #1379).** For each persona in the batch, resolve the
-spawn with the recipe helper and make one Agent tool call with exactly what
-it prints, one call per persona, any family:
+spawn with the recipe helper and make one call through the tool it
+returns, one call per persona. Resolve all seven recipes before
+launching reviewers. If this runtime has no recipe, stop without marking
+`vera done` and hand the owed gate to a supported executor. Kimi Code is
+currently unsupported by `spawn_helper.py` despite some agents carrying
+`has-vera`; the capability flag alone does not establish a launch.
 
 ```console
-python scripts/op.py spawn-recipe --need review --persona tests-local/reviewers/vendored/<file>.md
+python scripts/op.py --agent <AGENT> spawn-recipe --need review --persona tests-local/reviewers/vendored/<file>.md
 ```
+
+Pass the vendored **filename**, not its registered frontmatter name:
+`code-reviewer.md`, `pr-test-analyzer.md`, `silent-failure-hunter.md`,
+`type-design-analyzer.md`, `comment-analyzer.md`, `spem-performance.md`,
+and `spem-domain.md`. Resolve each path before spawning; the recipe reads
+the `name:` field from the file.
 
 A named recipe carries its pointer fallback in `on_spawn_failure` (on a
 spawn error, retry once with it); a pointer recipe is the read-only builtin
 at the cheap tier with the fixed template. The reviewers are read-only by
 contract, and the helper never routes a `review` need to a write-capable
 builtin. A reviewer that needs probes returns the probe spec and the parent
-writes it. Five in parallel worked on a panel harness (job #41), and
-headless KIMI/ZIMI workers have since confirmed one- and four-way fan-out
-works; no re-emitted spec format is needed.
+writes it. Five in parallel worked on a panel harness (job #41).
+Historical Kimi CLI fan-out does not establish Kimi Code support.
+Supported runtimes need no re-emitted spec format.
 
 The gate holds **no workspace lock**: it reviews the diff, commits to the
 feature branch, and posts ticket comments, all in its own per-agent worktree,
@@ -210,22 +220,22 @@ Cross-link discipline:
   (none on the first cycle).
 
 - The Original Report's "See also: Final Synthesis" link is filled in at
-  close-out by editing the comment (`gh issue edit`).
+  close-out by PATCHing the comment through `gh api`, not by editing the issue.
 
 ## Steps
 
 ### 1. Detect session state
 
 ```console
-git ls-files VERA-NNN.md VERA-NNN-ORIGINAL.md
+git status --short -- VERA-NNN.md VERA-NNN-ORIGINAL.md
 ```
 
-- Either file present: a prior session ran the toolkit. Load both, count
-  passes completed, and skip to step 4 (evaluation) or step 6 (re-run)
-  depending on how many findings remain open.
-
-- Both absent: this is the first run of the cycle. Determine cycle counter
-  `K` (see "Cycle counter" above) and proceed to step 2.
+Inspect worktree existence and Git status for both files, including
+untracked files. If either exists, read and reconcile its contents
+with posted comments and commits before deciding whether to resume
+at step 4/6 or start a cycle. If both are absent, determine cycle
+counter `K` and proceed to step 2. `git ls-files` alone is
+insufficient.
 
 Checkpoint step 1 (re-init):
 
@@ -643,10 +653,13 @@ python ~/.local/bin/lock.py update <AGENT> --method sub-vera-gate --from-step "5
    Note the comment URL.
 
 3. **Edit the Original Report comment** to fill in the forward link to
-   the just-posted Final Synthesis. Fetch the Original Report's body,
-   replace `LINK_TO_BE_ADDED_AT_CLOSE_OUT` with the Synthesis URL, and
-   write it back via `gh issue edit ... --body-file`. (Use the original
-   report's comment URL from step 2a.)
+   the just-posted Final Synthesis. Fetch the Original Report comment ID
+   and current body. Write a JSON request file whose `body` replaces
+   only `LINK_TO_BE_ADDED_AT_CLOSE_OUT` with the Synthesis URL. PATCH
+   `repos/wainwmr/spem-player/issues/comments/<comment-id>` with
+   `gh api --method PATCH --input <json-file>`. Read the comment back
+   by ID and verify the link and unchanged remainder. Never use
+   `gh issue edit` for a comment.
 
 4. **Delete both files and commit.** This is the only "Vera gate passed"
    commit:

@@ -80,7 +80,7 @@ Run the staleness-gated incremental validation (Layer 2 of the ad-hoc-edit
 validation defence, Item #518):
 
 ```console
-python scripts/refactor_audit_staleness.py
+python scripts/refactor_audit_staleness.py --agent <AGENT>
 ```
 
 It hashes each `wiki/refactor-*.md`, compares against the hash stored under
@@ -93,7 +93,7 @@ annotation) within one boot, with no fragile wiki git-hook. Report the line it
 prints ("N stale, M re-validated, K failed"); a failure means a report needs
 fixing.
 
-This boot pass is validation only. The full, LLM-driven `audit-refactor-reports`
+This pass validates reports and updates the shared hash baseline. The script takes a short workspace lock for the baseline update, re-reads the live baseline under that lock, and records a report hash only if its bytes still match those validated. It releases the lock after the write; project-startup itself remains lockless. The full, LLM-driven `audit-refactor-reports`
 (Summary reconcile, Known-index regeneration, roll-to-history, count refresh) is
 the heavier pass; run it periodically or when the staleness scan flags changes
 that need a full re-audit, not every boot. Note any validation failure or
@@ -151,7 +151,7 @@ Read `windows_test_tripwire` from the artifact. If `fire` is true:
 3. Surface each red file as an **ACTION REQUIRED** line in the step 5 briefing,
    e.g. `ACTION REQUIRED: Windows test tripwire — <file> failed (Item #411).`
 
-4. Update the marker to the current `origin/main` HEAD:
+4. Update the marker to the tested `origin/main` HEAD only if the full Windows test suite passed. On failure, report each red file and leave the marker unchanged so the next project-startup retests that revision:
 
    ```console
    python scripts/windows_test_tripwire.py --update <current_sha>
@@ -268,9 +268,7 @@ python ~/.local/bin/lock.py update <AGENT> --method project-startup --from-step 
 
 ### 5. Synthesise briefing
 
-Read the JSON artifact and produce an unscripted briefing for the
-user. Use this template to surface what matters first, then add
-judgment and context:
+Read `temp/work-stack.json` if present and print `N deep: <bottom> < … < <top>`, naming the top frame as the resume point. Then read the JSON artifact and produce an unscripted briefing for the user. Use this template to surface what matters first, then add judgment and context:
 
 1. **Last project startup** was `<last_run>` (X days ago).
 2. **Lock state.**

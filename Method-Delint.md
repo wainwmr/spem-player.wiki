@@ -1,5 +1,7 @@
 # Method: Delint
 
+RETIRED 2 October 2026 by Andrew's [OV]: no longer run after .md edits. Kept as a record.
+
 ```text
 delint <file>
 ```

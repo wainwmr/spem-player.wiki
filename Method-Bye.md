@@ -21,7 +21,7 @@ python ~/.local/bin/lock.py update <AGENT> --method bye --step "1 Handover"
 ### 2. Back up local tooling
 
 Run `python C:/Users/Andrew/Spem/spem-tools/sync_tools.py --auto-commit --agent <AGENT> --called-from bye`.
-If it exits non-zero (another agent is running it concurrently), report this and skip.
+If sync exits nonzero, read and report its actual error. A two-sided conflict needs reconciliation before the backup can be trusted; a lock timeout can be retried after the holder finishes. Do not describe every failure as concurrent use or mark backup complete.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method bye --from-step "1 Handover" --to-step "2 Back up local tooling"
@@ -29,7 +29,7 @@ python ~/.local/bin/lock.py update <AGENT> --method bye --from-step "1 Handover"
 
 ### 3. Sync wiki
 
-Update all project documentation: `AGENTS.md`, `AGENTS-LOCAL.md`, and any active plans.
+Update project documentation made stale by this session: the worktree's `AGENTS.md`, `C:/Users/Andrew/Spem/AGENTS-LOCAL.md`, and any active plans. The worktree's one-line `AGENTS.md` is only the boot router.
 Then sync the wiki: `python scripts/update_wiki.py --agent <AGENT> --called-from bye`.
 
 ```console
@@ -66,7 +66,7 @@ python ~/.local/bin/lock.py update <AGENT> --method bye --from-step "3 Sync wiki
 
 ### 5. Reminders and logoff tasks
 
-Read `AGENTS-LOCAL.md` and report any upcoming reminders (future `Ask on or after` dates).
+Read `C:/Users/Andrew/Spem/AGENTS-LOCAL.md` and report any upcoming reminders (future `Ask on or after` dates).
 Also check for a `## Logoff` section (or similar project-specific logoff instructions) and run any tasks listed there.
 Run Andrea's six questions against the logoff report before sending it.
 

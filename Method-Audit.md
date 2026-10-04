@@ -63,13 +63,11 @@ metawork edit, a method invocation) — anything with a driving prompt.
 
 - Resolve the agent's session store (`recover_extract.py --agent <agent>
   --list-sessions`).
-- **Do not trust `--agent` for identity — confirm the actual session path
-  before reading a line.** KIMI and ZIMI both render kimi-format, and the
-  Claude-family agents (CLAUDE, VERA, TELE, SAURON) share the claude format, so
-  default resolution can silently serve the wrong agent's session — auditing the
-  wrong session is a total, silent failure. Resolve by worktree-hash
-  (Kimi-family) or project slug (Claude-family) and verify the path is the
-  agent you mean (see ARCH § Session file locations and the session-slug map).
+- Use `recover_extract.py --agent <roster identity> --list-sessions` to
+  get that identity's session files, including registered historical sessions.
+  Verify the returned path and session metadata before attributing the run;
+  never infer identity from parser format alone. A bare format request or
+  missing roster entry needs an explicit ownership check.
 - Look up the ticket/item (`gh issue view`, `op.py perseus issue`) so you know
   what *should* have happened.
 - Locate the **work span**: find the driving prompt and its timestamp
@@ -86,10 +84,11 @@ metawork edit, a method invocation) — anything with a driving prompt.
 
 - Mutating tool calls in order: `recover_extract.py --session <s> --tail N`.
 - Spoken output / decisions: `--responses N`.
-- The agent's **final report in full** — the session-reading tools truncate, so
-  read the last `text` `ContentPart` raw from the log. If the prompt asked the
-  agent to self-report its potentially-controversial decisions (PCDs), this is
-  the artifact you grade against reality (step 4).
+- Read the audited run's complete final response through a format-aware
+  session reader, preserving its session path and timestamp.
+  `recover_extract --responses` and `--tail` are excerpts; do not grade PCDs
+  from a truncated excerpt. Do not assume a Kimi CLI `ContentPart` exists in
+  another format. If full extraction is unavailable, mark that part unverified.
 - Build a timeline: branch -> tests -> fix -> gates -> commit -> rest.
 
 ### 3. Verify state in the world (do not trust the self-report)

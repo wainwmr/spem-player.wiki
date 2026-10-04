@@ -67,13 +67,14 @@ broken.
    single source of the flags, so this cannot drift from what he launches by
    hand.
 
-   **Ask him in one case only: a Chrome is already running.** Chrome ignores
-   `--remote-debugging-port` while any Chrome is up, so the shortcut then
-   opens a tab in the existing process and nothing ever listens on the port,
-   with no error anywhere. The only cure is quitting his browser. **Do not
-   quit it for him**, and the reason is not politeness: his open tabs are
-   unsaved work you cannot see or restore. Ask, and wait. (TELE, 2026-08-17,
-   after Andrew asked why this needed him at all.)
+   **Ask Andrew only when a blocking Chrome profile is open.**
+   `acquireBrowser` checks the running profile and starts the port-specific
+   shortcut when another automation profile is the only Chrome running. A
+   Chrome on the requested user-data directory with a dead debugging port,
+   Andrew's everyday profile, or an unreadable process state blocks that
+   launch. Do not close his browser: the open tabs may be unsaved work. Ask
+   him to quit it and wait. (TELE, 2026-08-17; corrected for separate
+   automation profiles on 2026-09-08.)
 2. **The VPN: settled, and no longer your problem.** Split tunnelling is on in
    exclude mode with the automation Chrome excluded (Andrew, 2026-08-15), so
    retrieval traffic leaves on his real home address while the rest of the
@@ -106,6 +107,25 @@ broken.
    2026-08-15 the same paper came down **with the VPN connected**. Two things
    differed between those runs, not one, and the sign-in is the likelier cause.
    The exit-address question was never settled and is now moot.
+
+   **The exclusion can break while Proton keeps running, and only a full quit
+   of Proton cures it** (TELE with Andrew, 1 October 2026). Every page, a bare
+   IP address included (`https://1.1.1.1/`), failed inside Chrom 9221 with
+   `net::ERR_ADDRESS_INVALID`, while local addresses (the router, the Pi-hole)
+   and Brave, which rides the VPN, worked. Proton's log
+   (`%LOCALAPPDATA%/Proton/Proton VPN/Logs/client-logs.txt`, times in UTC)
+   showed Chrome working while the VPN was off that morning and failing from
+   the moment it was connected (12:48 BST), on three servers. Reconnecting did
+   not cure it, switching split tunnelling off did not cure it, and restarting
+   Chrome did not cure it. Quitting Proton VPN completely from its tray icon,
+   starting it again and switching split tunnelling back on did: Chrome then
+   worked and left on a different public address from the VPN's (145.40.129.138
+   against the VPN exit 194.36.110.134), so the exclusion was working again.
+   The cause is not known; an r/ProtonVPN report of the same symptom is dated 6
+   September 2026, and Andrew sent Proton a bug report (ELSA, job 406,
+   `Refit/temp/artefacts/ELSA-protonvpn-split-tunnel-job406.md`). Probe a
+   neutral address before blaming a site; if the bare IP fails too, ask Andrew
+   to quit Proton VPN fully and start it again.
 
 3. **NetShield is malware-only** (Andrew, 2026-08-15). It previously blocked ads
    and trackers, which its own page warns can stop a site loading properly, and
@@ -173,7 +193,25 @@ broken.
   sends on 20 September 2026 never appeared in it although each confirmation
   was read (QUINOA, job 83), so an absence from the list is not a failure to
   send and nothing is resent on that reading. Check the account's existing
-  requests first so a record is never requested twice. **Whole physical books
+  requests first so a record is never requested twice.
+
+  **The Bath Primo (NDE) session is tab-scoped (QUINOA, job 170, 2026-09-29).**
+  The session belongs to the tab that signed in: a new tab meets the sign-in
+  list ("SIGN IN USING: UNIVERSITY USERNAME AND PASSWORD") on every account
+  address, whatever the route or parameters, because the prefill gesture is
+  the person's and a fresh tab has none. A worker therefore uses the
+  already-signed-in tab, found as the tab whose address holds both
+  `/nde/account/` and `vid=`, and moves within the account only by the
+  page's own links and pagination controls, never by loading an address.
+  Every account address needs the `vid` parameter
+  (`.../nde/account/requests?lang=en&vid=44BAT_INST:NDE`); the bare requests
+  address fails with "Failed to load view configuration". The requests pager
+  is a sliding window: it shows the current window's numbers plus a
+  `previous_page` arrow (`data-qa="previous_page"`), so walk back to page 1
+  with the arrow, not a "1" button. Each Delivered ILL row carries its own
+  Download control (`data-qa="request-item-download-btn"`), whose click
+  produces an ordinary browser download; collect it off the context per trap
+  16. **Whole physical books
   find no lender**: three of three inter-library requests for a whole book came
   back "Locate failed" on 19 and 20 September 2026 (A161, A183, A246); where
   Bath holds a copy that is on loan, place a hold on it instead (A252, 20
@@ -241,6 +279,10 @@ before the knowledge was needed.
 - An automation Chrome gets "Access Denied" with an Akamai reference number,
   and a plain request gets the same → **19** (relaunch the window; the refusal
   is per session, not per network)
+- EVERY page fails in the automation Chrome with `net::ERR_ADDRESS_INVALID`,
+  a bare IP address too, while Brave works → not a site at all: Proton VPN's
+  split-tunnel exclusion of Chrome has broken; Andrew quits Proton fully and
+  starts it again (Preconditions, point 2)
 - A search page GETs as a shell with no results the site plainly found →
   **21** (the results arrive by the page's own request; capture and replay
   it), **20** (a cookie wall or a load-more button)
@@ -473,9 +515,11 @@ before the knowledge was needed.
     click landed, `pdf.sciencedirectassets.com` returned
     `application/pdf`, and three separate routes still came back empty because
     every one of them was asking the wrong tab. `Attenuate/scripts/bath_sso_fetch.cjs`
-    now does this. **Four scripts still carry the page-level form and will show
-    this symptom**: `click_grab.cjs`, `anubis_fetch.cjs`, `passA3_cdp_fetch.cjs`
-    and `probe_navigate.cjs`.
+    now does this. The four worked scripts also use the context-wide
+    `anyDownload` helper in `Attenuate/scripts/_downloads.cjs`:
+    `click_grab.cjs`, `anubis_fetch.cjs`, `passA3_cdp_fetch.cjs` and
+    `probe_navigate.cjs`. Check any new fetcher for the page-level form
+    before trusting its download verdict.
 
 17. **The Wiley family's visible buttons are decoys, and the file has no button
     at all.** On an `onlinelibrary.wiley.com` article (including the AGU,
@@ -587,10 +631,9 @@ before the knowledge was needed.
     from the page) directly, never a page load, paced.
 
     Two rules followed on 5 September, and the first was overturned by
-    measurement on 8 September. **Clear the profile's own imf.org cookies
-    before an IMF run and on any 403, then load the front page once and
-    retry the document once** (Andrew's [BV], 8 September 15:28, on TELE's
-    measurement `Attenuate/temp/artefacts/TELE-imf-diagnosis.md`): the
+    measurement on 8 September. **[BV] approved a cookie-clearing trial**
+    on 8 September (TELE's measurement
+    `Attenuate/temp/artefacts/TELE-imf-diagnosis.md`): the
     refused state lives in the profile's `ak_bmsc` and `bm_sv` pair, which
     the site issues for two hours; the 9221 profile answered 403 at 14:00
     and 200 at 14:02 with nothing changed but the deletion of its 26 imf.org
@@ -602,6 +645,9 @@ before the knowledge was needed.
     own address (split tunnelling, 8 September), so a burst of refusals is
     held against his home connection. Not yet measured: why a cookie turns
     refusing, and how long a fresh verdict survives repeated fetching.
+    The 17 September settled reading below supersedes cookie clearing as the
+    default: pace IMF requests and use the eLibrary route when the document
+    is needed now.
 
     **17 September 2026, THE SETTLED READING of the imf.org 403 (RUFUS, job
     778; VERA, job 773; Andrew's 9005 asked for it written here so it is not
@@ -793,10 +839,10 @@ nothing is a scan, whatever the total says. The B742 scan was caught because its
 title match failed, not because its text check worked, and that is luck rather
 than a check.
 
-**Two diagnoses look alike here and are not.** A reader that reports the file as
-password-protected may be wrong: check `PdfReader(path).is_encrypted` before
-believing it. An encrypted file cannot be read; a scan can be read, just not as
-text.
+**Two diagnoses look alike here and are not.** An encrypted flag alone
+does not mean the PDF is locked. Try `reader.decrypt("")` and then
+extract text. If the empty password fails, record that a user password is
+needed; if it succeeds but text is sparse, test for a scan.
 
 ## Reading a scan's content, not just its cover
 
@@ -835,8 +881,11 @@ The three are different and get confused, so state which one:
 - **No identifier.** A record keyed by title with no DOI anywhere in the data
   has nothing for an automated route to resolve. The Ackerman book is the
   worked case.
-- **Refused.** Signed in, article page reached, and the PDF still returns 403.
-  Bath does not hold it. Inter-library loan, and it needs Andrew.
+- **Refused.** The chosen browser route received a 403 after the page and
+  download control were checked. Record the host, route and response; rule
+  out the click, session and bot-manager traps before deciding whether Bath
+  lacks access. After authorised routes fail, follow the project-specific
+  request rule.
 
 ## Composing a batch for a human: re-measure before you hand it over
 
@@ -864,10 +913,9 @@ stale one.
 - Attenuate `scripts/_browser.cjs` (acquire), `scripts/_bath_signin.cjs`
   (clear a Bath wall), `scripts/passA3_cdp_fetch.cjs` (the worked fetch with
   challenge handling).
-- Attenuate `scripts/bath_primo_fetch.cjs` predates `_browser.cjs` and calls
-  `launchPersistentContext` directly, so it never attaches to the signed-in
-  Chrome and it is one source of windows appearing in front of Andrew. Prefer
-  `acquireBrowser`.
+- Attenuate `scripts/bath_primo_fetch.cjs` was converted to
+  `acquireBrowser` on 17 August 2026. It now uses the signed-in CDP Chrome
+  and opens its own tab. Older persistent-profile runs are history.
 - `~/.local/bin/desktop_drive.py` drives an ordinary desktop window, the case
   none of the above covers: a window with no debugging port, such as
   RustDesk's, Proton VPN's or a Settings page. Verbs: `screens`, `shot`,

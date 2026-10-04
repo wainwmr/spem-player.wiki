@@ -4,8 +4,8 @@ consequences [--since YYYY-MM-DD]
 
 Walk new commits on `origin/main` since the last `seen` tag, classify each by
 importance, surface anything we need to act on or sit up about, and advance
-`seen`. Read-mostly; claims the workspace lock only around mutating actions
-(currently: `pnpm install`).
+`seen`. Read-mostly; claim the workspace lock briefly for `pnpm install`
+and for any bootstrap or advance of the shared `seen` tag.
 
 **When to run:** standalone, whenever you want to review and react to new
 upstream commits. `project-startup`'s synthesis recommends it when `origin/main`
@@ -98,13 +98,10 @@ baseline. Suggest the commit of `origin/main` as of 14 days ago by default:
 git log -1 --format='%h %ai %s' --before='14.days' origin/main
 ```
 
-Tag the chosen commit:
-
-```console
-git tag seen <commit>
-```
-
-The tag is local-only; no push.
+Under a short workspace-lock claim, re-read whether `seen` exists.
+If absent, create it with `git update-ref refs/tags/seen <commit> 0000000000000000000000000000000000000000`; if present, recompute from
+its current SHA instead of overwriting it. Release the lock immediately.
+The tag is local-only; do not push it.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method consequences --step "1 Pre-flight"
@@ -416,7 +413,11 @@ python ~/.local/bin/lock.py update <AGENT> --method consequences --from-step "5 
 
 The `seen` tag advances only when Andrew **engages** with the consequences — he references specific commits, PRs, or suggested actions in his reply. Engagement is the signal; silence is not.
 
-- Andrew references specific consequences — advance `seen` to `origin/main` (or to the last commit he engaged with).
+- Andrew references specific consequences — under a short workspace
+  lock, re-read `seen` and advance it to `origin/main` (or the last commit he
+  engaged with) only if it still equals the SHA this report used. Use
+  `git update-ref refs/tags/seen <new> <expected-old>`; if it moved,
+  recompute the unreviewed range before advancing. Release the lock.
 - Andrew does not engage — replies with a new topic, a greeting, or ignores the report entirely — leave `seen` where it is.
 - **Never** prompt Andrew with "mark as seen?", "shall I advance seen?", or any equivalent. The advance is inferred from his engagement, not asked for.
 

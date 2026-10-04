@@ -2,34 +2,16 @@
 clone-kimi <name> [--display <Display>]
 ```
 
-Re-create a **Kimi-family panel clone** — Jackie, Yasmin, or a new one —
-from the currently-installed Kimi Code version. The clone runs as a native Kimi
-panel in the host window, pointed at the **spem-`<name>`** worktree. Because two
-extensions cannot share an extension id, command ids, config keys, view ids, or
-window-global context keys, the clone is a *renamed clone* of Kimi Code. The clone
-is frozen at its build version, so re-run this whenever Kimi Code updates.
+Historical Kimi CLI 0.5.10 clone method. `clone_kimi_extension.py` accepts that source version; it does not clone the current Kimi Code 0.8.1 panel. No active agent uses this method. JACKIE, KALI and FERN use stock Kimi Code panels, as described in `AGENTS-LOCAL.md` § Driving a panel. The steps below record how the former renamed clone was made.
 
-This is the generic, identity-parameterised method: the clone engine
-(`clone_kimi_extension.py --target/--display`) and the registration
-(`register_clone.py`) take the identity as arguments, so a new kimi-family agent
-needs **no per-identity script**. It mirrors `method-clone-vera.md` (Vera is to
-Claude as the kimi-family panels are to Kimi). Zimi was the first such clone,
-but OTIS and ZIMI now run headless as ACP workers (#1181), so `clone-zimi` is
-retired; this method covers only the interactive Kimi-family panels.
+The former method was identity-parameterised: `clone_kimi_extension.py --target/--display` and `register_clone.py` took the identity as arguments. Zimi was the first such clone. OTIS is retired; ZIMI now runs a headless Kimi Code ACP worker. `clone-zimi` is retired, and current interactive Kimi Code panels use the stock extension.
 
 `<name>` is the lowercase identity token (e.g. `jackie`); `<Display>` is the
 capitalised display name (defaults to `<name>` capitalised).
 
 ## When to run
 
-After a Kimi Code extension update (a new `moonshot-ai.kimi-code-<version>`
-folder), for each kimi-family clone — the previous `<name>.<name>-code-<old>`
-clone is then stale and this replaces it. Or once, to stand up a brand-new
-kimi-family agent (the worktree + junction + wiring half is the runbook,
-`tests-local/runbook-add-worktree-agent.md`; the steps below are the clone half
-only). The launcher (`spem-launch.ps1`) does this **automatically** per clone on
-every launch, re-cloning only when the source has moved past the existing clone;
-run by hand only to force a re-clone or recover from a failed launcher run.
+The current `spem-launch.ps1` refreshes Vera only. Do not run this method after a Kimi Code update: its source-version guard accepts only the historical 0.5.10 CLI extension. Use the stock Kimi Code panel procedure for current agents. These steps remain as a record of the retired clone route.
 
 ## Precondition — patch Kimi first
 
@@ -49,11 +31,11 @@ from it.
 2. **Re-patch** it: `python ~/.local/bin/patch_kimi_cwd.py` and
    `python ~/.local/bin/patch_kimi_timeout.py` (both idempotent; each derives its
    target locally and aborts loudly if the getter/timeout shape changed). The
-   launcher re-asserts `patch_kimi_cwd.py`, `patch_kimi_timeout.py`,
-   `patch_kimi_resume.py` and `patch_kimi_doorbell.py` (the list lives at
-   `spem-launch.ps1` line 204), so a clone the next launch picks up needs no
-   hand-run for those four. Apply a patch by hand when you are patching between
-   launches, or when it is not on that list; each wipes on update or re-clone.
+   The launcher re-applies its Kimi patch list in the patch phase. Read that
+   list before cloning and preserve its order, including
+   `patch_kimi_midturn_queue.py` before `patch_kimi_doorbell.py`. Apply a patch
+   by hand when cloning between launches; patches are wiped by an update or
+   re-clone.
 
 3. **Clone + rename:**
    `python ~/.local/bin/clone_kimi_extension.py --target <name> --display <Display> <src> <dst>`,
@@ -123,8 +105,9 @@ clone-specific pieces:
   `ensureCLI` return early and never run the extraction.
 
 - **Capability matrix:** a `<NAME>` entry in
-  `~/.local/share/agents/capabilities.json` mirroring `OTIS`, with
-  `actual-agent: KIMI` (the kimi-family format token, not the retired agent) so the session-log tooling treats the clone as Kimi-format.
+  `~/.local/share/agents/capabilities.json` using a current rostered
+  Kimi-family agent of the same launch kind as the model, with
+  `actual-agent: KIMI` (the Kimi-format token, not an agent name) so the session-log tooling treats the clone as Kimi-format.
   `session_parse.py` is matrix-driven and prefix-globs `spem-`, so
   `resolve_format("<NAME>") → kimi` and `spem-<name>` joins the family with no code
   change.

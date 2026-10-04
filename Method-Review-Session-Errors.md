@@ -35,9 +35,13 @@ Check the session had activity worth reviewing:
 
 First review the session's own **PCDs** — the Potentially controversial decisions
 blocks from your handbacks (AGENTS-LOCAL § PCDs); a thin block on substantial
-work is itself a flag worth a second look. Then run the audit against your own
-agent's session logs (`--strict --session <path>` scopes it to one run and
-trusts only real errors). The script supports
+work is itself a flag worth a second look. Check that `session_audit.py`
+recognises your log format. Codex and Kimi Code are currently unsupported;
+record their automated audit as unmeasured and inspect the session with
+`recover_extract.py`, without claiming a zero-error result. Add driver-backed
+parser support before re-enabling this automated step for those formats.
+For a supported format, run `--strict --session <path>` against your own
+agent's session log. The script supports
 Kimi (`~/.kimi/sessions/`), Claude (`~/.claude/projects/`), and Copilot
 (`%APPDATA%/Code/User/workspaceStorage/.../GitHub.copilot-chat/transcripts/`):
 
@@ -55,12 +59,12 @@ python C:/Users/Andrew/.local/bin/session_audit.py --strict --session <your sess
 - `--hours N` sets the lookback for the `--agent` sweep (default 72; widen
   for low-traffic agents, e.g. Copilot a week, 168).
 
-The script pairs tool calls with tool results across the agent-specific
-log format, flags failures (`is_error: true` for any tool; output keyword
-matches only for execute tools — Bash, Shell, run_in_terminal — to avoid
-false positives on file-read content), and writes the full structured
-output to `temp/session_failures.json`. Console output groups failures by
-command pattern.
+With `--strict`, the automated audit flags explicit tool error status
+only. Output containing a warning or failure text after a nominally
+successful call is outside that pass; inspect such results in the manual
+Unexpected results step. The JSON report is written to the shared
+`C:/Users/Andrew/Spem/temp/session_failures.json`. Console output groups
+failures by command pattern.
 
 Read the JSON and list each failure: agent, command, error output. Record
 the list in the handover document.
@@ -107,20 +111,19 @@ Beyond plugging gaps, Fred also asks what tooling *addition* the session was cry
 - **A new command on an existing gadget** — an `op.py`, `perseus`, or `workbench` subcommand that would collapse a recurring multi-step `gh`/git/JSON dance into one call, or kill a pagination / encoding / shell-trap class (the "Oppify recurring fragile operations" principle, `ARCH § Design Principles`). The signal is an operation that recurred this session, or hit such a trap.
 - **A new script** — a bounded, reusable tool that does not yet exist and would have saved real effort or prevented a class of error.
 
-Each candidate is a finding: note what it would do, which gadget it extends (or that it is new), and the error or friction it removes. Route it via Step 5 — a Local item, or `fixnow` if it is small and clear enough to build now.
+Each candidate is a finding: note what it would do, which gadget it extends (or that it is new), and the error or friction it removes. Route it via Step 5 according to its layer; use `fixnow` if it is small and clear enough to build now.
 
-**Decision gate:** Process gaps and tooling-opportunity candidates become Workbench items (or `fixnow` if small enough to build now). Agent discipline issues are recorded in the handover document only unless they recur across three sessions. One-off glitches are discarded.
+**Decision gate:** Classify each process gap or tooling opportunity by layer. Layer3 agent infrastructure goes to a job brief for dispatch under the current layer3 rule, or to the layer3 queue when all gates are shut. Layer2 local tooling becomes a proposed Workbench Local item (or `fixnow` if small and clear enough to build now). Agent discipline issues are recorded in the handover document only unless they recur across three sessions. One-off glitches are discarded.
 
-### Step 5: Create items
+### Step 5: Route findings
 
-For each process gap or tooling-opportunity candidate:
-
-1. Run `python scripts/workbench.py add "<title>" --type Local --source method-review-session-errors --body <body>`. See `tests-local/method-item.md` for the procedure.
-2. The body must contain:
-   - **Finding:** what failed and why.
-   - **Action:** what to change (script fix, method update, new verification gate).
-   - **Prevention:** how to avoid recurrence.
-   - **Impact:** which files, methods, or workflows are affected.
+For each layer3 process gap or tooling opportunity, prepare a job brief and
+dispatch under the current layer3 rule, or queue it when all gates are shut.
+For each layer2 local tooling finding, prepare a Workbench Local item proposal
+with Finding, Action, Prevention and Impact. Present the proposal and obtain
+the required approval before creating the item through `method-item.md`.
+Record the actual job or item IDs and outcomes. Do not ask whether to create
+items that have already been created.
 
 For agent discipline issues that recurred (three or more instances in the session):
 
@@ -146,7 +149,9 @@ Agent discipline: <count>
 One-offs discarded: <count>
 ```
 
-Ask the user: "Shall I create Workbench items for the process gaps?" Wait for explicit confirmation before creating items.
+Report which layer3 jobs were dispatched or queued, which layer2 item
+proposals await approval, and which approved items were created. Do not
+repeat an approval question already answered in Step 5.
 
 ### Step 7: Tidy
 

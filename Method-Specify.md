@@ -109,7 +109,7 @@ python scripts/op.py --agent <AGENT> perseus pr-files <pr-number> --repo wainwmr
 
 Pass `--head-sha` (from the PR's `headSha`) so the path list is exact; do not pass `--refresh`. If any open PR's paths intersect the ticket's files, an in-flight fix for the same area likely exists: flag it to Bob in Step 7 (PR number, title, and the overlapping paths). The Review queue is WIP-capped (~2-3 PRs), so this is a couple of cheap calls.
 
-**Same-ticket PR check:** in the same Perseus array, look for an open PR specifically against the ticket being specified: a `headRefName` matching `^[^/]+/<NNN>-`, or a `body` matching `(?i)(fixes|closes|resolves) #<NNN>` (case-insensitive).
+**Same-ticket PR check:** in the same Perseus array, look for an open PR specifically against the ticket being specified: a `headRefName` matching `^[^/]+/<NNN>-`, or a `body` matching `(?i)\b(?:fixes|closes|resolves)\s+#<NNN>(?!\d)` (case-insensitive). The issue number must end there; `#12` does not match `#123`.
 
 If a same-ticket PR is found, **stop and report** to the user before
 proceeding. A same-ticket PR is a stronger "stop the line" signal than
@@ -322,7 +322,13 @@ comment instead and add a summary to the issue body.
 
 **Write the body once, signature included.** Compose the whole body -- the
 specification and your `- <Agent>` signature -- into a single file and post
-it with one `gh issue edit --body-file`. Do **not** post the body and then
+it with one validated call:
+
+```console
+python ~/.local/bin/gh_safe_post.py issue-edit <number> --repo wainwmr/spem-player --body-file <path>
+```
+
+Do **not** post the body and then
 re-post to append the signature: a second body write can clobber the first.
 In #726 a `cat >> file <<'EOF' ... - ZIMI ... EOF` append-and-repost reduced
 the body to just the signature, and the whole specification was lost.
@@ -330,14 +336,15 @@ the body to just the signature, and the whole specification was lost.
 **Then read the body back (gate).** After posting, read it back with
 `op.py --agent <AGENT> perseus issue <number>` and confirm the `body`
 carries the full specification -- not empty, not a bare signature. A failed
-or clobbered `gh issue edit` is silent, so this read-back is the only thing
+or clobbered issue-body edit is silent, so this read-back is the only thing
 that catches it. Do not proceed to the trust labels and `.WS1` (step 13)
 until the body is verified present: a `.WS1` painted over a spec-less body
 is the #726 false "ready to work".
 
 **Title handling:** The template's section 1 (Title) is for the GitHub issue title field, not the body. Before posting the specification:
 
-1. Update the issue title via `gh issue edit <number> --title "<specification title>"`.
+1. Write the specification title as one UTF-8 line and update it with
+   `python ~/.local/bin/gh_safe_post.py issue-edit <number> --repo wainwmr/spem-player --title-file <path>`.
 2. If the title was changed:
    - In the body, add `### 1. Original title` and quote the original issue title.
    - Keep the remaining sections numbered as in the template (2, 3, ...).
@@ -351,7 +358,8 @@ Do not overwrite the original body. Post a comment titled
 **Re-specification** containing only the delta: new findings, corrected root
 cause, revised scope, withdrawn recommendations, and updated test plan. Quote
 brief excerpts from the old specification where context is needed. Do not
-repost unchanged sections.
+repost unchanged sections. Post the delta with
+`python ~/.local/bin/gh_safe_post.py issue-comment <number> --repo wainwmr/spem-player --body-file <path>`.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method specify --from-step "7 Consult Bob" --to-step "8 Write spec"

@@ -34,10 +34,10 @@ list.
    read-and-understand work, not a script (#422). Each subagent reads its sections
    as written, counts by understanding the content, and returns:
 
-   a. Identify report type from the header:
-
-      - Per-file: header contains "Target file hash".
-      - Group: header has "Scope:" but no "Target file hash".
+   a. Classify each report with `validate_refactor_report.detect_report_type`:
+      `per-file`, `group`, or `grammar`. Grammar reports have a `Scope:`
+      header plus grammar-specific detail sections; use the validator's
+      grammar required-section set.
 
    b. Count classification entries: read each classification section
       ("Defects", "Tech Debt", "Investigations", "False Positives",
@@ -103,7 +103,8 @@ list.
    otherwise complete, spot-check a sample against the Spem `main` worktree:
 
    - Confirm the cited PR is merged to `main` (not merely open or closed
-     unmerged). Use `gh pr view <N> --json state,merged`.
+     unmerged). Use `gh pr view <N> --repo wainwmr/spem-player --json state,mergedAt`;
+     count it as merged only when `mergedAt` is non-null.
 
    - Confirm the claimed change is present in the cited file or area on `main`
      (line numbers may have shifted). A closed ticket or merged PR alone is
@@ -184,7 +185,9 @@ list.
    **Investigations** count: the stats keys keep their old names so
    `rerank_bughunt.py` is unaffected; only the report section names changed.
 
-   `reviewer_coverage` follows the report's `- **Reviewers:**` header, the
+   `report_type` may be `per-file`, `group`, or `grammar`; preserve the
+   validator's classification in the stats entry. `reviewer_coverage`
+   follows the report's `- **Reviewers:**` header, the
    shared rule in `validate_refactor_report.extract_reviewer_coverage`:
    `spawned` / `hand-applied` / `skipped` from the header, `unrecorded` for a
    group report or a missing/malformed header.

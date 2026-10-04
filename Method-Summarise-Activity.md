@@ -4,9 +4,8 @@
 summarise activity [--hours N]
 ```
 
-Produce a structured digest of what a Kimi-family agent actually did across its
-sessions in a time window, in a form you can query afterwards rather than a wall
-of prose.
+Produce a structured digest of legacy Kimi CLI `wire.jsonl` sessions
+in a time window, in a form you can query afterwards rather than a wall of prose.
 
 This file exists because of a measured failure, not for tidiness. On 2026-08-02 a
 probe asked an agent for exactly this and it reached for `session_summary.py`
@@ -20,12 +19,13 @@ is what the browse route finds.
 
 - Andrew asks what an agent got done over a period, and wants to ask follow-up
   questions about it.
-- You are reconstructing a Kimi or Zimi agent's work after the fact and the
+- You are reconstructing archived Kimi CLI work after the fact and the
   one-line-per-event digest is too coarse.
 
-**Kimi family only.** The script reads `wire.jsonl`, so it does not cover
-Claude-family agents. For those, and for a cross-agent one-line-per-event view,
-use `session_summary.py` (see `~/.claude/CLAUDE.md` § Cross-session views).
+**Legacy Kimi CLI only.** `session_activity.py` does not cover current Kimi Code
+sessions. Use `recover_extract.py --agent <identity>` for detailed current
+session reading, or `session_summary.py` for a cross-agent overview, until
+the activity tool gains Kimi Code support.
 
 ## Steps
 

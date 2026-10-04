@@ -78,7 +78,6 @@ give it a leading fenced `text` block and it joins the list above.
 - method-bug-hunt-5-ticket.md
 - method-bug-hunt-6-report.md
 - method-bug-hunt-7-tidy.md
-- method-coordinate.md
 - method-dispatch.md
 - method-ensure-board-fields.md
 - method-sub-doc-review.md

@@ -25,8 +25,9 @@ Record progress in the handover document under `## Restructure Architecture Sess
 ## End-of-step checkpoints (T18)
 
 `restructure-architecture` is a T18 method but holds **no workspace lock of
-its own**; its checkpoints are lockless. The one shared-state step (Step 8,
-the wiki commit) runs `update_wiki.py`, which claims its own lock. Every
+its own**; its checkpoints are lockless. Shared writes occur at Step 8 (approved source edits and wiki sync)
+and at the baseline update in Step 1 or Step 9. `update_wiki.py` claims
+its own lock; source and baseline files use `op.py apply-shared`. Every
 numbered step ends with a lockless checkpoint:
 
 ```console
@@ -88,7 +89,11 @@ are the baselines — there is no global app-baseline file.
 
 #### Decision
 
-If the wiki gate verdict was "too small" AND the app-repo gate found "no drift", record "no review needed", update the wiki baseline (the Step 9 hash write; the per-page `Verified against` stamps move only when a page is reconciled, and nothing was), and stop. If either gate found a significant change, proceed to Step 2.
+If the wiki gate verdict was "too small" AND the app-repo gate found "no drift", record "no review needed", update the wiki baseline here through
+`op.py apply-shared` before the Step 1 checkpoint, and stop. Resolve wiki
+HEAD, re-read the prior baseline and anchor the change to that value. If
+the anchor moved, re-evaluate the wiki diff before retrying. Per-page
+`Verified against` stamps move only when a page is reconciled. If either gate found a significant change, proceed to Step 2.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method restructure-architecture --step "1 Diff gates"
@@ -135,12 +140,11 @@ For each architecture page, assess structural clarity:
 4. **Section purpose.** Does every section have a clear, single purpose? Sections that try to do two things should be split.
 5. **Readability.** Are the longest sections under 150 lines? If a section exceeds this, consider whether a sub-page is justified.
 
-Make structural edits to the **`tests-local/architecture-*.md` sources**, via
-`op.py apply-shared` (shared files; never hand-edit in place). Never edit the
-`wiki/` copies: the mirror is regenerated from the sources on sync, so a direct
-wiki edit is clobbered — by step 8's own `update_wiki.py` run, if not sooner.
-Reorganise headings, merge thin sections, split overcrowded sections. Do not
-change factual content. Record each edit in the handover document.
+Draft proposed structural edits to the `tests-local/architecture-*.md`
+sources under this runner's `temp/`, recording the exact old anchors. Do
+not change shared source yet. Never edit generated `wiki/` copies. Propose
+heading reorganisations, merges or splits without changing factual content;
+record the draft in the handover document. Bob reviews it at Step 7.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method restructure-architecture --from-step "3 Read board Areas" --to-step "4 Structure audit"
@@ -194,7 +198,9 @@ The agent translates Bob's recommendations into concrete actions:
 
 - Approve structural edits → proceed to Step 8.
 - Modify structural edits → revise and re-consult.
-- Reject structural edits → revert them, record in the handover document, and proceed to Step 8 (which records "no structural changes committed").
+- Reject structural edits → discard the temp draft, record the decision
+  in the handover document, and proceed to Step 8 (which records
+  "no structural changes committed").
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method restructure-architecture --from-step "6 Propose areas" --to-step "7 Consult Bob"
@@ -204,9 +210,12 @@ python ~/.local/bin/lock.py update <AGENT> --method restructure-architecture --f
 
 If Bob approved the structural edits:
 
-1. Run `markdownlint-cli2` on all modified `tests-local/architecture-*.md` sources.
-2. Run `python scripts/update_wiki.py --agent <AGENT> --called-from restructure-architecture` to sync and commit.
-3. Record which pages were changed in the handover document.
+1. Apply only the approved temp-draft anchors to shared source through
+   `op.py apply-shared`. If an anchor moved, re-read and re-consult Bob on
+   the changed section before retrying.
+2. Run `markdownlint-cli2` on the modified source files.
+3. Run `python scripts/update_wiki.py --agent <AGENT> --called-from restructure-architecture` to sync and commit.
+4. Record which pages changed in the handover document.
 
 If no structural edits were made, record "No structural changes committed".
 
@@ -216,12 +225,11 @@ python ~/.local/bin/lock.py update <AGENT> --method restructure-architecture --f
 
 ### 9. Update baselines
 
-Write the current wiki commit hash to `scripts/.last_architecture_review`:
-
-```console
-cd wiki
-git rev-parse HEAD > ../scripts/.last_architecture_review
-```
+Resolve the current wiki HEAD, then re-read
+`scripts/.last_architecture_review`. Update that shared baseline through
+`op.py apply-shared`, anchored to the prior SHA. If the anchor moved,
+re-evaluate the wiki diff before retrying. The Step 1 no-review branch
+performs this same baseline update before stopping.
 
 The app-repo baseline is per-page: when a page's content was reconciled in this
 review, set that page's `Verified against` stamp to the reconciled `origin/main`

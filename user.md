@@ -30,7 +30,6 @@ sending Andrew anything.
 ### Style
 
 - Follow markdownlint defaults for all `.md` files you create or edit. Two configs, two roles: the rules live in `.markdownlint.json` (global at `~/.markdownlint.json`, copied per project); the ignore globs live in the repo-root `.markdownlint-cli2.jsonc`.
-- After writing or editing a `.md` file, run `delint <file>`. Maintain readability; do not mechanically escape characters to silence rules. See `~/.local/bin/method-delint.md` for the full procedure.
 - Closing fences in markdown code blocks must be three plain backticks with no language tag. Opening fences must include a language tag (MD040).
 - Avoid pipe-character tables in `.md` files (MD060); prefer lists, paragraphs, or description blocks.
 - Every `.ps1` file must open with comment-based help (`.SYNOPSIS`, `.DESCRIPTION`, at least one `.EXAMPLE`) and a `.PARAMETER` block for every parameter.
@@ -49,7 +48,6 @@ sending Andrew anything.
 
 - `syn <word>` - provide approximately ten synonyms for the given word or phrase
 - `boot` - run session startup checks and report briefly
-- `delint <file>` - run appropriate linter and fixer for the file type. See `~/.local/bin/method-delint.md`
 - `walkthrough <method-name> [args...]` - run a named method step by step. Execute one step at a time, report the result, and wait for explicit user confirmation before proceeding. See `~/.local/bin/method-walkthrough.md`
 - `handover` - mid-session checkpoint. See `~/.local/bin/method-handover.md`
 - `stop` / `wait` / `pause` - halt the current task immediately. Output nothing. Wait for the user's next message. This is distinct from `stop the line`, which triggers root-cause analysis.
@@ -106,11 +104,15 @@ Before assuming you cannot interact with GitHub or other hosted services:
   `type "<text>"`, `key <name>`, `windows`, `focus "<title>"`, each with
   `--dry-run` where it changes anything (DEBBIE, job 51, 2026-09-18). Read
   the screenshot, find the control, click, read again. A password, a code or
-  a card number is Andrew's to type by default; an agent types one only with
-  a reason he would accept (he is away for a long time and the system is low
-  risk), and says so (Andrew, 2026-09-18, his 9242). Windows' secure prompts
-  (UAC, Windows Hello, the lock screen) are out of any program's reach;
-  RustDesk is Andrew's route for those.
+  a card number is normally Andrew's to type; an agent would be expected to
+  type one only with a reason he would accept (he is away for a long time and
+  the system is low risk), and to say so (Andrew, 2026-09-18, his 9242). UAC
+  prompts and the lock screen are normally out of any program's reach;
+  RustDesk is Andrew's route for those. The Windows Hello passkey box that
+  Chrome raises ('Windows Security', CredentialUIBroker) is an ordinary
+  window that an agent can see and click. Typing the PIN would normally be
+  Andrew's. When an agent may type a password, code or PIN is for Monty, the
+  security manager, and Andrew to settle (Andrew, 2026-10-03, [QM]).
 - `focus` and `click` raise the window and take the keyboard, so anything
   Andrew is typing elsewhere lands in it. Tell him before driving a window
   while he is at the laptop, keep the sequence short, and never leave a
@@ -165,14 +167,22 @@ Rules for any shell:
   `gather_credentials()` in `~/.local/bin/boot_gather.py`.
 - When `gh` JSON looks incomplete, try `gh api graphql` before concluding the
   data is unreachable; the CLI schema is often a subset of it.
+- pytest failing with `[WinError 6] The handle is invalid` under a Claude
+  harness shell on Windows is the harness, not the code: pytest's fd-level
+  capture collides with the shell's handles, so subprocess spawns fail. Re-run
+  through `subprocess.run(..., capture_output=True)` or in a normal terminal
+  before diagnosing (moved from Eric's retired rule, [PU], 2 October 2026).
 
 ### Session Recovery
 
-Every session is recorded in full: a Kimi's at
-`~/.kimi/sessions/<hash>/<uuid>/wire.jsonl`, a Claude's under
-`~/.claude/projects/`. `recover_extract.py` reads all of them through
-`session_parse.py` (schema and recipes in its docstring), and
-`session_audit.py` scans a lookback window for Shell tool failures.
+Every session is recorded in full: legacy Kimi CLI sessions at
+`~/.kimi/sessions/<hash>/<uuid>/wire.jsonl`; Kimi Code sessions under the
+roster's `kimi_code_home` at `sessions/wd_*/session_*/agents/main/wire.jsonl`;
+Claude sessions under `~/.claude/projects/`. Resolve an agent through
+`session_parse.py` rather than deriving its current log from an older CLI path.
+`recover_extract.py` reads these logs through `session_parse.py` (schema and
+recipes in its docstring); `session_audit.py` scans a lookback window for Shell
+tool failures.
 
 ### Windows Encoding
 

@@ -341,20 +341,21 @@ above is their shared shape.
 
 - **Driver Contract (read side, #1086)** -- agent-agnostic session-log reading.
   Protocol `Driver` and typed `FormatCaps` in `~/.local/bin/drivers/base.py`
-  (`@runtime_checkable`); `drivers/__init__.py` registers `claude`, `kimi`,
-  `copilot` and `codex` (the desktop app's `rollout-*.jsonl`, added 2026-08-12);
+  (`@runtime_checkable`); `drivers/__init__.py` registers `claude`, `kimi` (historical Kimi CLI),
+  `kimi-code`, `copilot` and `codex` (the desktop app's `rollout-*.jsonl`, added 2026-08-12);
   conformance `~/.local/bin/test_driver_contract.py`, parametrised over
   every registered format. **Reading a format is not the same as hosting an
   agent in it**: roster and capability-matrix onboarding remain separate from
-  registering the Driver. IRIS is now rostered as Codex and present in
-  `capabilities.json`; wake remains `none` pending a Codex wake mechanism.
+  registering the Driver. IRIS is rostered as a Codex panel and wakes through `codex-cdp`;
+  NORA and ELSA use the same mechanism in their own workspaces.
   Covers reading a log, not live wake -- the "read, not
   react" boundary.
 
 - **Wake-consumer Contract (react side, #1110)** -- being woken to act on a
   dispatched job. Protocol `WakeAdapter` and typed `WakeCaps` in
   `~/.local/bin/wake_adapters/base.py`; `wake_adapters/__init__.py` registers
-  `monitor`, `acp`, `none`; conformance `~/.local/bin/test_wake_contract.py`.
+  `monitor`, `acp`, `butler`, `claude-cdp`, `codex-cdp`, `doorbell`,
+  `kimi-code-cdp`, `none`; conformance `~/.local/bin/test_wake_contract.py`.
   Covers being woken, not reading -- the sibling boundary; detailed under
   § Background components -> Wake-consumer contract.
 
@@ -466,29 +467,19 @@ keep it local. See § PR parking lifecycle.
 The local tooling has two organising axes. **Functional groups** (vertical) follow the stages of work: Session, Ticket Workflow, Inspection, Tooling. **Ecosystems** (horizontal) are cross-cutting concerns that several methods and scripts consume. The functional groups appear as sections below (Startup, Workflow Methods, Bug Hunt System). The horizontal ecosystems are listed here and detailed in the sections that follow. A piece of code is typically interested in one vertical group and one or more horizontal ecosystems; the mapping is thematic, not strict.
 
 - **Agents** — the roster of automated workers that operate this repo.
-  Nine agents operate across dedicated worktrees: **RUFUS**
-  (`spem-claude`), **VERA** (`spem-vera`), **JACKIE** (`spem-jackie`),
-  **YASMIN** (`spem-yasmin`), **TELE** (`spem-tele`), **COPILOT**
-  (`spem-copilot`), and **SAURON** (`spem-sauron`), plus the two headless
-  Kimi-family ACP workers **OTIS** (`spem-kimi`) and **ZIMI** (`spem-zimi`).
-  JACKIE and YASMIN are the interactive Kimi-family panels (renamed clones; see
-  § Second instances via renamed clones); OTIS and ZIMI run headless since the
-  #1121 roster split. SAURON is the coordinator — a full agent with its
-  own worktree, boot, handover, and capabilities (`is-coordinator` in
-  the matrix, resolving to the claude session format); it claims the
-  lock as itself and queues against a live RUFUS rather than evicting
-  it. (The former COORD lock-identity hack, a RUFUS claiming under a
-  distinct string from a shared worktree, is retired, #430.) See `~/.local/share/agents/capabilities.json` for the
-  per-agent capability matrix. Each worktree is isolated; each agent
-  rests detached at `origin/main` between methods (boot repoints it). Coordination is via the
-  workspace lock and the method files. TELE runs the Telegram channel
-  from `spem-tele` outside VS Code. TELE carries one piece of
-  agent-specific tooling, **blackout detection**: a `UserPromptSubmit`
-  hook, `~/.local/bin/tele-track-last-seen.py`, records the latest
-  inbound Telegram `ts` and wall-clock time to
-  `~/.claude/channels/telegram/last_seen.json`, so boot can warn when a
-  laptop sleep/wake gap may have flushed Telegram's 24-hour update queue
-  on reconnect. The boot read-back is not yet wired.
+  Resolve the active Spem team with `python ~/.local/bin/roster_store.py
+  team spem`. The roster records each agent's family, kind, worktree,
+  allocation and coordinator. At this check the team is COPILOT, JACKIE,
+  SAURON and ZIMI; JACKIE and ZIMI use Kimi Code. YASMIN and OTIS are
+  retired. An agent may be allocated to another project, so consult the
+  roster before assigning work. SAURON is Spem's coordinator. Spem
+  worktrees rest detached at `origin/main` between methods; the workspace
+  lock coordinates their edits. TELE runs the Telegram channel from
+  `spem-tele` outside VS Code. TELE's blackout detection uses the
+  `UserPromptSubmit` hook `~/.local/bin/tele-track-last-seen.py` to
+  record the latest inbound Telegram `ts` and wall-clock time in
+  `~/.claude/channels/telegram/last_seen.json`; boot read-back is not
+  yet wired.
 
 - **Locking** — `lock.py`, `spem-lock.json`, `spem-lock.json.filelock`. Lock-discipline rules surface in nearly every mutating method. See § Locking Mechanism.
 - **GitHub CLI** — `_gh_runner.py`, `gh_project_helper.py`, `gh_safe_post.py`, `perseus.py`, `gh_queue.py`. Consumed by ticket, specify, work, publish, redo-pr, item, mark, ticket-status, branch-tidy, board_stats. See § GitHub CLI Subsystem.
@@ -582,16 +573,12 @@ Extended by live experiment (Andrew-run panel drill plus worker arms,
 
 The startup sequence has two layers: **boot** (cross-project) and **project startup** (Spem-specific).
 
-**Boot** (`~/.local/bin/method-boot.md`):
-
-1. Read project docs (`AGENTS.md`, `AGENTS-LOCAL.md`, active plans).
-2. Read skills (`user`, `dev-coach`, `ai-coach`).
-3. Check MCP servers.
-4. Check stored credentials.
-5. Verify git repo and branch.
-6. Report findings.
-7. Read own handover file (`temp/HANDOVER-<AGENT>.md`); another agent's only for a deliberate handoff or recovery, never as your own state. Summarise and wait for user instruction before acting.
-8. Reconcile against session log using `recover_extract.py`. Flag discrepancies between the handover and the session log.
+**Boot** (`~/.local/bin/method-boot.md`) is the 17-step cross-project
+procedure. It selects the local instruction file, reads the current
+project's roster-defined boot documents, gathers environment and session
+history, reconciles a handover if present, performs maintenance, then
+checks fresh and running jobs. Follow the method's gates and step order;
+this architecture note is an overview.
 
 **Project startup** (`tests-local/method-project-startup.md`):
 
@@ -761,14 +748,11 @@ tracks `$XDG_DATA_HOME` and stays co-located with the capability matrix. One
 file per identity (not a shared keyed file) so concurrent boots never race on
 a read-modify-write.
 
-`read` returns `max(stored marker, default_since())` — the watermark floored
-at 05:00 the previous day. The floor (reused from `session_summary.default_since`)
-collapses three cases into one rule: a first boot, a long absence, and a normal
-overnight gap all fall back to the familiar 05:00-yesterday window and never
-dump weeks. `session_summary.py --start <that>` renders the window; `bump`
-advances the watermark **after** the summary is produced. Advance-last is
-deliberate: a crash before `bump` leaves the watermark untouched and the window
-re-shows next boot — fail toward re-showing, never toward skipping.
+At boot, `python ~/.local/bin/session_summary.py --boot <AGENT> --readable`
+reads the effective watermark, renders the project window,
+then advances the marker in one process. The effective start is floored
+at 05:00 the previous day. A failed render leaves the marker unchanged,
+so the window is shown again.
 
 **The index is half of step 10; the other half is the agent's own last session**
 (Item #1451). The window above was always deliberate: an index gives awareness
@@ -861,9 +845,11 @@ taken, and an unreadable roster degrades to the matrix alone. The Claude arm of
 `verify_session_identity` accepts the roster-recorded worktree slug for the
 same reason.
 `--agent <name>` forces a specific agent's session, resolved to its log format
-via the matrix's `actual-agent` field. For a Kimi identity the headless worker
-and the VS Code panel share one hash dir, so resolution prefers the worker's
-live `.session` marker over mtime (§ Session file locations, #1102).
+via the matrix's `actual-agent` field. Current Kimi Code sessions use each agent's roster-recorded
+`kimi_code_home` and native `session_key`. Legacy Kimi CLI sessions use a hash
+directory. For agents sharing a cwd, pass the roster identity and launch
+`--kind` to `recover_extract.py` when the method requires it; cwd or mtime
+alone can select a sibling (§ Session file locations, #1102).
 
 **Canonical window in the substrate (#1086 D4).** The per-format window logic
 lives in `drivers/base` (`claude_window_for_model`, `kimi_window`) -- the one
@@ -919,15 +905,11 @@ resolution and writes a snapshot the coordinator reads cheaply (Item #440).
   `trigger`, `headroom`, `near_trigger`, `delta_tokens`, and `timestamp`
   (UTC ISO).
 
-- **Headroom-to-trigger, not raw %** — the actionable number is closeness to
-  compaction. The triggers are known: **Kimi/Zimi** compact at ~95% of the
-  window (K3's 1M window minus 50k reserve); the **Claude family** at ~100%
-  (the window itself). And fill *improves* quality, so headroom is runway to
-  be used, not a deadline to fear — do not wind an agent down early. (Matt now
-  computes these directly: the Kimi/Zimi trigger is `max_context - reserved`
-  (~95% of the window under K3) and the Claude-family trigger is the window
-  itself (~100%), with NEAR firing once headroom is within ~2% of the window
-  of the trigger (Item #440). Copilot is not probed yet.)
+- **Headroom-to-trigger:** Matt reads tokens, window and any compaction
+  trigger from the session-format driver. When a trigger is available it
+  derives headroom and the NEAR flag from that value. A missing trigger
+  is unmeasured; report it instead of inferring a family-wide threshold.
+  Copilot remains unprobed while its context capability is off.
 
 - **Reading it (the trap):** newest is `agents[<NAME>][0]`; its time field is
   `timestamp`; `last_change` is UTC (a legacy `last_poll` key may linger in old
@@ -1071,19 +1053,15 @@ Both methods are built on two shared scripts:
   working directory path with non-alphanumeric characters replaced by dashes
   (e.g. `C:\Users\Andrew\Spem` → `C--Users-Andrew-Spem`).
 
-- Kimi: `~/.kimi/sessions/<hash>/<uuid>/wire.jsonl`. The `<hash>` is
-  normally `md5(<worktree path>)` (spem-kimi → `fdfa1ced…`, spem-zimi →
-  `4369bb45…`), which `session_parse.py` computes, and that is what lets
-  `--agent KIMI` / `--agent ZIMI` resolve to distinct sessions. **Derivation is
-  the fallback, not the authority**: a roster-recorded session key wins where
-  one exists (`roster_store.session_key_for`), because two agents may share a
-  single cwd, after which the derived hash aliases both onto one directory and
-  a lookup silently returns the wrong agent's log (Attenuate, 2026-08-12). Give
-  an agent whose cwd is shared an explicit key rather than trusting the path; names are matched case-insensitively so `--agent kimi`
-  is the KIMI identity, not a format-wide most-recent fallback. The headless
-  `kimi acp` worker and the VS Code panel both write under this one hash dir, so
-  resolution prefers the worker's live `.session` marker over mtime to tell them
-  apart (`wake_marker.py`; see Background components -> Wake channel, #1102).
+- Kimi Code: sessions live under each roster-recorded `kimi_code_home`
+  at `sessions/wd_*/session_*/agents/main/wire.jsonl`, with native
+  `session_key` values.
+
+- Legacy Kimi CLI: `~/.kimi/sessions/<hash>/<uuid>/wire.jsonl`. The
+  roster's `legacy_kimi_session_key` keeps old sessions attributable
+  after a cutover. ZIMI's 28 September 2026 Code cutover retains his
+  old CLI hash `4369bb451425ac27ac313b883bd72523` as history. For
+  agents sharing one cwd, identify by roster identity and launch kind.
 
 - Codex: `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl`, one rollout per thread;
   resuming a thread appends to the same file. Resolution walks the date tree by
@@ -1136,6 +1114,13 @@ Both methods are built on two shared scripts:
 - Claude: `Bash`, `Edit`, `Write`, `Agent`
 - Kimi: `Shell`, `WriteFile`, `StrReplaceFile`, `Agent`
 - Copilot: `run_in_terminal`, `replace_string_in_file`, `create_file`, `insert_edit_into_file`
+
+Codex rollout tool calls are parsed by the Codex driver, but
+`recover_extract.py` does not yet classify nested Codex tool operations
+as mutating. For a Codex recovery, inspect the relevant rollout
+tool-call stream directly through the substrate until the extractor
+has a tested Codex mutation classifier. A `--tail` output with no
+tool calls does not establish that none occurred.
 
 Handover write detection is restricted to file-write tools with `HANDOVER` in
 the path, to avoid false positives from shell commands that reference handover
@@ -1191,14 +1176,7 @@ The usage widget reports subscription quota — distinct from `context.py`
 Both are glance-introspection tools; this one answers "how much quota is left",
 not "how much room before compaction". Two artifacts plus tests:
 
-- `~/.local/bin/usage_limits.py` — the fetcher. Reads the OAuth access tokens the
-  Claude and Kimi CLIs already maintain on disk (`~/.claude/.credentials.json`,
-  `~/.kimi/credentials/kimi-code.json`), calls each provider's usage endpoint,
-  and emits a normalised view of four rolling windows (Claude 5-hour + weekly,
-  Kimi 5-hour + weekly): percentage used plus a burn-rate verdict (consumption
-  pace vs the pace that would exactly exhaust the window at its reset). `--json`
-  (default) feeds the extension; `--text` is for debugging. Tests:
-  `~/.local/bin/test_usage_limits.py`.
+- `~/.local/bin/usage_limits.py` — the fetcher. Reads Claude, Kimi and Codex usage through their CLI credentials and renders each rolling window the provider offers. Ordinary 5-hour and weekly windows, and Kimi's separately cached monthly figure, appear where available. A window the plan does not offer is distinct from an unreadable reading. `--json` feeds the extension; `--text` is for debugging. Tests: `~/.local/bin/test_usage_limits.py`.
 
 - `~/.local/share/spem-usage-widget/` — a thin VS Code extension
   (`spem-usage-widget`, activation `onStartupFinished`) that polls
@@ -1272,7 +1250,7 @@ coordinator's index to them, plus the few that are coordinator-specific. See
 - **Dispatch channel** — the **jobs table** (`jobs_store.py`, § Jobs table
   (View B)) is the dispatch channel. The former `temp/dispatches.md` markdown
   ledger, kept as a dual-write backup during cutover, was retired once the
-  cutover settled (#1164); the jobs DB (backed up by `sync_tools`) is the sole
+  cutover settled (#1164); the jobs DB (snapshotted by Attenuate's `register_offsite_backup.py fleet-state` to a verified Proton archive at the 07:00 briefing) is the sole
   dispatch record. The send-side drill is `AGENTS-LOCAL.md` § Dispatching a job.
 
 - **Peer read instruments** — `recover_extract.py` (tail a peer's session),
@@ -1318,10 +1296,7 @@ jobs DB is the sole dispatch record.
 The jobs themselves are a **transient dispatch medium**, not a permanent record:
 ids recycle (`job reset`, below) so they stay small and clear of live ticket /
 item numbers, and a processed job is wiped at the next reset. What persists is the
-`job_stats` table -- one durable row per processed job (§ Shape). Both live in
-`~/.local/share/agents/jobs.db`, which `sync_tools` backs up (it mirrors that
-directory) -- covering in-flight jobs (whose prompt and hand-back live only here)
-and, the irreplaceable part, `job_stats`. This is the deliberate inverse of the
+`job_stats` table -- one durable calibration row per processed dispatched job (§ Shape). A coordination `update` is born `returned` with `skip_stats`, so processing it adds no cost row. Both tables live in `~/.local/share/agents/jobs.db`. Attenuate's `register_offsite_backup.py fleet-state` snapshots that DB with SQLite's backup API and verifies the Proton archive at the 07:00 briefing; it is outside `sync_tools`' reviewed agents-file allowlist. The snapshot covers in-flight jobs (whose prompt and hand-back live only here) and the durable `job_stats`. This is the deliberate inverse of the
 session
 sidecars (`~/.cache/spem-session-store/`, disposable, never backed up because
 they re-parse from the vendor logs; § Session continuity). One rule sets the
@@ -1366,11 +1341,10 @@ in #1086 (comment 4804881847 + addendum); the executor drill is `AGENTS-LOCAL.md
   `prompt` verbatim, origin `(session, lineno)`, `created`) plus the mutable,
   atomic-guarded `status` and the owner-filled `started` / `returned_at` /
   `processed_at` / `response` / `ctx_before` / `ctx_after` / `b_session` /
-  `b_lineno` (B's execution session and its line at pick-up). `id` is the
-  monotonic sequence, recycled by `job reset` (below).
+  `b_lineno` (B's execution session and its line at pick-up). Creation also carries `expected` and an optional `item` link; B may attach an `artefact` path on return. The internal `skip_stats` flag marks coordination updates. `id` is the monotonic sequence, recycled by `job reset` (below).
 
-- `job_stats` -- the **durable analytics**, one row per **processed** job, written
-  at `processed` and **never wiped by the reset**: `from`/`to_agent`, `label`,
+- `job_stats` -- the **durable analytics**, one row per processed **dispatched** job, written
+  at `processed` and **never wiped by the reset**; processing a coordination `update` adds none: `from`/`to_agent`, `label`,
   `title`, the four lifecycle timestamps, `ctx_before` / `ctx_after`, and B's
   `session` / `lineno`. Its own autoincrement `stat_id` is independent of the
   recycling job `id`. Derived on read: cost = `ctx_after - ctx_before`, duration,
@@ -1412,16 +1386,8 @@ and never parses a log itself -- agent-agnostic, one ingest path for Claude,
 Kimi, Copilot and Codex. It is View C of the #1086 substrate (the store is the model; handback,
 recover_extract, the jobs table and this index are the views).
 
-- **A record, not a cache, and not yet backed up.** The DB is
-  `~/.cache/spem-session-index/session-index.db`. It was designed as a
-  rebuildable cache and kept off every backup path on that basis. **That
-  stopped being true.** Measured 2026-09-20: 517 of its 1,649 indexed sessions
-  no longer exist on disk, and their 162,910 entries -- a third of the index --
-  exist nowhere else. A re-ingest reads the logs that are still there, so it
-  repairs the index and cannot rebuild it. Dropping it deletes the passages.
-  The code now refuses a rebuild that would do so (`IndexHoldsOnlyCopy`), and
-  a read never converts an index of another version. Its exclusion from the
-  backup path is a **known gap**, not a design choice (VERA, job 96).
+- **A record with a verified second-drive snapshot.** The live DB is
+  `~/.cache/spem-session-index/session-index.db`. Measured 2026-09-20: 517 of its 1,649 indexed sessions had no surviving source log, leaving 162,910 entries held only here. A re-ingest cannot restore those passages, and `IndexHoldsOnlyCopy` refuses a rebuild that would erase them. `register_offsite_backup.py index` snapshots the DB to `E:/spem-index-backup/daily/` through SQLite's backup API, checks integrity, entry counts and retained passages, and keeps fourteen dated copies. This second physical drive protects against C: loss and accidental deletion. It is on the same machine, so it is not an off-site copy. A read never converts an index of another version.
 
 - **#NNN is first-class.** The FTS tokenizer adds `#` to the token set
   (`tokenchars '#'`), so `#1234` is its own token and `wainwright1000` stays
@@ -2682,9 +2648,7 @@ same file on disk: an edit in any worktree is seen at once by every agent. They
 are shared state, so claim the lock before editing them (the file-edit
 discipline in the persona docs and § Locking).
 
-The standalone root files (`AGENTS-LOCAL.md` and `AGENTS.md`) are **no longer
-per-worktree copies** — they are canonical-only at `~/Spem`, read by absolute
-path; the markdownlint configs are an `extends`-stub plus a symlink. The old
+The full `AGENTS-LOCAL.md` is canonical at `~/Spem`. Each worktree has a one-line `AGENTS.md` boot redirect; it is not a separate copy of the full rules. Boot reads the canonical local rules by absolute path. The markdownlint configs are an `extends`-stub plus a symlink. The old
 hardlinks were removed after they silently diverged. There is no `~/Spem/CLAUDE.md`, and since 2026-08-02 no user-level
 `~/.claude/CLAUDE.md` either: it was deleted as a Claude-only surface that had
 grown from a 10-line stub to 110 lines. Every agent of every family now gets its
@@ -2695,26 +2659,35 @@ docs. Archived copy: `tests-local/archive-claude-md-2026-08-02.md`.
 junction, so a tab opened in one worktree can show a stale buffer after another
 worktree (or a tool) edits the shared file. Use **Revert File** to refresh.
 
-Only `temp/` is a real per-worktree directory (isolated scratch), along with
-each worktree's tracked-source checkout on its feature branch. Rule of thumb:
-the bare repo's local tooling is shared (lock to edit); `temp/` and your branch
-checkout are yours alone.
+`temp/` is per-worktree scratch, and each worktree has its own tracked checkout. Local configuration also lives per worktree, including `.claude/settings.json` for Claude-family worktrees and `.worktree-offset` where ports need it. Junctioned tooling directories are shared and need the lock for edits.
 
 ### Where each agent runs
+
+Andrew's five kinds are defined in `~/.local/bin/method-coordinate.md` §
+"Kinds of agent". Their run locations and lifetimes are:
+
+1. **Terminal:** one session in a terminal window (TELE).
+2. **Panel:** one session in a VS Code panel (DEBBIE, IRIS and the others).
+3. **Persistent headless:** a warm session kept between jobs (the Kimis over
+   ACP).
+4. **Subagent:** a session spun up by another agent for a bounded task.
+5. **Short-lived:** `kind5_watcher.py` starts one session per job, named
+   `<project>-<family>-<job>` (for example, `a-x-457`). It receives jobs and
+   never sends them; the process ends after that job.
+
+For the Codex address `codex`, `spem-launch.ps1` starts
+`kind5_watcher.py --agent codex` at login only after build 6 creates
+`~/.local/share/agents/kind5-enabled`. The watcher claims one PID, registers
+with `bgtask.py`, reads `wake/CODEX`, and scans the job inbox at startup.
+A child that exits while its job remains `running` gets one retry by default
+(`--max-retries 1`). When the cap is exhausted, the last run record carries
+`retry_exhausted` and `retry_reason`; the job remains for its dispatcher to
+resolve. The login switch is enabled after the live acceptance proof.
 
 - **Copilot** — a chat panel bound to the window's workspace folder, so the
   window is opened on `spem-copilot`. No CLI; cannot be pointed elsewhere.
 
-- **Claude / Kimi panels** — the extension launches its CLI with `cwd` = the
-  workspace folder by default. A per-window setting (`claudeCode.workDirOverride`,
-  `veraCode.workDirOverride`, or `<name>.workDirOverride` for a Kimi clone)
-  overrides that to the agent's own worktree, so one window hosts
-  Claude-in-`spem-claude`, Vera-in-`spem-vera`, and the Kimi-family panels
-  Jackie-in-`spem-jackie` / Yasmin-in-`spem-yasmin`, alongside
-  Copilot-in-`spem-copilot`. OTIS and ZIMI no longer run as panels: since the
-  #1121 roster split they run **headless** in `spem-kimi` / `spem-zimi` as ACP
-  workers, launched by `kimi_wake_launcher.py --work-dir`, not by a
-  `workDirOverride`.
+- **Claude and Vera panels** — `claudeCode.workDirOverride` and `veraCode.workDirOverride` point them at `spem-claude` and `spem-vera`. JACKIE uses the stock Kimi Code panel in the Spem window with runtime cwd `spem-copilot`; her product source is in `spem-jackie`. KALI and FERN use stock Kimi Code panels in their allocated projects. ZIMI runs a headless Kimi Code ACP worker in `spem-zimi`. OTIS and YASMIN are retired; their worktrees remain as historical files.
 
 - **Terminal agents** (any extra Claude/Kimi) — a terminal whose cwd *is* the
   worktree; the CLI uses process cwd directly, no patch needed.
@@ -2728,7 +2701,7 @@ checkout are yours alone.
 
 - **TELE** — runs outside VS Code entirely; see Telegram channel below.
 
-### Second instances via renamed clones (Vera; the Kimi-family panels)
+### Second instances via renamed clones (Vera; legacy Kimi CLI panels)
 
 A window gives one native panel per extension, so a second Claude panel (Vera,
 in spem-vera) needs a second *extension identity*. Vera is a renamed clone of the
@@ -2755,14 +2728,8 @@ The rename is surgical, not global — told apart by string form:
   API fields; **bare** `claude-code` (`anthropics/claude-code`, the SDK); model
   names; `.claude*` paths; `api.anthropic.com`; `code.claude.com`.
 
-**The Kimi-family panels** (Jackie in spem-jackie, Yasmin in spem-yasmin) are the
-same move for Kimi, built with the generic `clone_kimi_extension.py --target/--display`
-plus `register_clone.py`
-(override `<name>.workDirOverride`). Zimi was the first such
-clone, retired by the #1121 roster split and dropped from the launcher (#1181):
-OTIS and ZIMI run headless as ACP workers (see § Where each agent runs), not
-panels, so the Zimi-specific wrapper scripts (`clone_zimi_extension.py`,
-`register_zimi.py`) have been deleted.
+**The Kimi CLI clones** used the same second-identity move as Vera, built with `clone_kimi_extension.py --target/--display` and `register_clone.py` (override `<name>.workDirOverride`). YASMIN's `spem-yasmin` 0.5.10 clone is retired. JACKIE used a clone in `spem-jackie` before her 29 September 2026 cutover to stock Kimi Code; her clone folder is retained for rollback but is no longer registered or refreshed by the Spem launcher. Zimi was the first such clone, retired by the #1121 roster split and dropped from the launcher (#1181). OTIS is retired; ZIMI now runs a headless Kimi Code ACP worker. No active Kimi CLI panel clone remains. The Zimi-specific wrapper scripts (`clone_zimi_extension.py`, `register_zimi.py`) have been deleted.
+
 Two architectural differences from Vera. Kimi registers **no**
 `registerFileSystemProvider` schemes, so there is no scheme-collision class. And
 the bare brand `kimi` is **overloaded** — it is the config section *and* the CLI
@@ -2789,27 +2756,19 @@ freshly cloned panel starts unset and fails until the key is set (in the Default
 profile, plus any per-profile copy). Known-good CLI: `~/.local/bin/kimi.exe` at
 1.49.0; the `archive.zip` bundled in 0.5.10 is 1.43.0, so pinning the path also
 escapes the stale bundle. **Kimi extension 0.6.0 removes `kimi.executablePath`
-outright** (`KIMI_CODE_HOME` is the stated successor), so accepting that update
-breaks every Kimi panel at once: treat 0.6.x as the Item #350 migration, not a
-version bump.
+outright** (`KIMI_CODE_HOME` is the stated successor). Upgrading YASMIN's
+0.5.10 CLI clone source to 0.6+ without a cutover would break her panel;
+treat that as the Item #350 migration, not a version bump.
 
-**Unsticking a jammed Kimi/Zimi.** Because every instance is named
-`kimi.exe` and only the `--work-dir spem-<name>` leaf tells OTIS from ZIMI, a
-jammed agent (a stuck stop button) is force-respawned by killing its process
-tree with `killfix.py`, matched on that leaf. The VS Code extension
-respawns the CLI on the same session, so it is an unstick, not a clean stop
-(issue the in-band stop and a fresh boot after). See `killfix.py`'s
-docstring and `--help` for usage; the routing caution stays in
-`AGENTS-LOCAL.md` § Scripts.
+**Legacy Kimi CLI unstick.** `killfix.py` matches a `kimi.exe` process by
+its `--work-dir spem-<name>` leaf. This applied to OTIS and to ZIMI before
+ZIMI's Kimi Code cutover on 28 September 2026. ZIMI now has a Node ACP
+child and a `kimi_acp_adapter.py` parent; at an idle boundary, use
+`kimi_wake_launcher.py restart --agents ZIMI` for a clean new session.
+The CLI extension's process respawn and `killfix.py` remain the legacy
+route. See their docstrings and `AGENTS-LOCAL.md` § Scripts.
 
-The clones are frozen at their build version, and a source update wipes the
-cwd-patch, so after each update: re-patch the new version, then re-clone from it
-(`method-clone-vera.md` / `method-clone-kimi.md`). The Spem launcher now does
-this **conditionally on startup** — re-cloning and re-registering (via the shared
-`register_clone.py`, which `register_vera.py` wraps and the Kimi-panel refreshes call directly)
-only when the source extension has moved past the existing clone — so it is
-rarely a manual step. (Supersedes the earlier note that a second same-agent panel
-was impossible.)
+A renamed clone is frozen at its build version. The Spem launcher conditionally re-patches, re-clones and registers Vera when its source extension changes, through `method-clone-vera.md` and `register_vera.py`. No active Kimi Code panel clone is refreshed; `method-clone-kimi.md` and its scripts remain as historical rollback material. (This supersedes the earlier note that a second same-agent panel was impossible.)
 
 `register_clone` derives the source folder from the registered
 `anthropic.claude-code` *entry*, not the newest folder on disk. A stuck update
@@ -2836,18 +2795,23 @@ in `~/.local/bin` (each keeps a `.orig` backup):
   sessions and the auto-resume pointer was never persisted (fixed 2026-07-07;
   Vera's clone inherits both via re-clone).
 
-- `patch_kimi_timeout.py` — raises Kimi's hard-coded foreground shell-timeout
-  cap (`MAX_FOREGROUND_TIMEOUT` in the UV-cache `kimi_cli`) from 300s to 24h.
+- `patch_kimi_timeout.py` — raises Kimi CLI's hard-coded foreground
+  shell-timeout cap from 300s to 24h in the live uv tools install. It checks
+  any retained UV cache copies second; `--check` reports without writing.
 
 - `patch_kimi_resume.py`: injects a newest-session lookup into the Kimi panel
   Session constructor's id fallback, so a panel can resume its latest session
   instead of generating a fresh id. Its reach is narrower than it looks; see
   Item #381.
+- `patch_kimi_midturn_queue.py`: keeps a prompt delivered through the Kimi CLI
+  panel's host bridge during an active turn queued for that turn to finish.
+  The launcher runs it before the doorbell patch; reversing that order can
+  restore a silent prompt loss.
 
 - `patch_kimi_doorbell.py`: injects a namespaced `submitPrompt` command
   (`kimi.submitPrompt`, `jackie.submitPrompt`, `yasmin.submitPrompt`) into each
-  Kimi-family bundle's command handlers, so tooling can deliver a prompt to a
-  panel by command instead of driving its UI (Item #1294). The butler
+  Kimi CLI 0.5.x panel bundle's command handlers, so tooling can deliver a
+  prompt by command instead of driving its UI (Item #1294). The butler
   (`spem.spem-butler`) is the caller; its allowlist admits the three namespaces
   by prefix.
 
@@ -2855,16 +2819,19 @@ in `~/.local/bin` (each keeps a `.orig` backup):
   `outputChannel.show()` in the diagnostics-mcp extension's `activate()`, which
   otherwise force-opens the VS Code bottom panel at every window start.
 
-These live inside the VS Code extensions dir and the UV cache, **which
-extension/Kimi updates wipe** — so re-run them after an update. The `Spem`
-launcher (`~/.local/bin/spem-launch.ps1`) re-asserts the patch scripts before
+The panel patches live in the Kimi CLI 0.5.x VS Code extension directories;
+the timeout patch targets the live uv tools install (cache copies second).
+**Extension and Kimi CLI updates can replace these files**, so re-run the
+patches after an update. Kimi Code 0.6+ bundles are outside the CLI patch globs.
+These five Kimi CLI patch scripts offer `--check` for a read-only status report.
+The `Spem` launcher (`~/.local/bin/spem-launch.ps1`) re-asserts the patch scripts before
 opening the window, repoints the PATH Claude CLI (`claude.exe`) to the newest
 `claude update` download (`repoint_claude_cli.py`, Item #1174; `claude update`
 never repoints the static PATH copy itself, and the target must be
 `claude.exe`, since a bare `claude` is invisible to PowerShell's PATHEXT
 resolution), shows a component-version table, and conditionally refreshes the
-renamed clones (the Vera / Jackie / Yasmin re-clones above). The patch *technique* is
-durable; the patched files are disposable.
+renamed Vera clone only; Kimi CLI clone refresh is retired.
+The patch *technique* is durable; the patched files are disposable.
 
 **A write to one of these scripts is the go-live.** The launcher re-asserts them
 every run, so a patch script in `~/.local/bin` reaches the live bundles at the
@@ -2982,12 +2949,7 @@ The July replacement claim is superseded, not proof of when behaviour changed.
 
 ### Reading diagnostics (the Problems tab)
 
-Three channels, by necessity: **Copilot** uses the in-process VS Code API;
-**Claude Code** has its extension inject diagnostics into the session context;
-**Kimi**, an external CLI with no API, reads them over the **diagnostics MCP**
-HTTP server (`diagnostics-mcp-server`, default port 3846). Only one server can
-bind the port per machine, so a second window needs a different
-`diagnostics-mcp-server.port`.
+Copilot reads VS Code diagnostics in process. Claude Code receives diagnostics through its extension. The Spem window runs `diagnostics-mcp-server` on port 3846; a second window needs another port. The former Kimi CLI read diagnostics through MCP. Check the current Kimi Code panel's diagnostics route before documenting it as equivalent.
 
 ### Telegram channel (TELE)
 
@@ -3032,16 +2994,7 @@ linked section.
 
 ### Background-task registry + reaper
 
-The lifecycle layer over the components below. Agent-launched background processes
-have no OS-guaranteed owner (Windows does not reliably reap detached
-grandchildren), so they orphan, run away, or leak. Each registers in one file,
-`~/.local/share/agents/bgtasks.json`, via `bgtask.py`; a single global reaper --
-run at every agent's boot and by hand -- kills the orphans (owner dead, task
-alive), runaways (past a runtime or output cap), and leaks no per-task pid-file
-singleton can see across lineages (the 2026-06-30 three-day orphan poller). It
-consolidates the formerly scattered pid conventions (the wake monitors'
-`<AGENT>.monitor.pid`, the ACP `<AGENT>.pid`, the poller's `matt.pid`) behind one
-inventory, and reuses `wake_marker` liveness rather than reforking it.
+The lifecycle layer over the components below. Agent-launched processes with stable handles register in `~/.local/share/agents/bgtasks.json` through `bgtask.py` and are reaped at boot when orphaned or over their limits. Harness Monitors appear in the inventory for discovery but remain harness-owned. OS-scheduled components such as Matt and Argus are controlled through Task Scheduler and sit outside the registry. The reaper also checks known unregistered strays by specific command signature; it does not own their normal lifecycle.
 
 The load-bearing reaper rule: **the pattern backstop never kills a registered
 pid** -- it culls only unregistered strays by specific command-line signature, or
@@ -3112,16 +3065,17 @@ incrementally.
 
   **The widget is project-scoped, resolved once** (2026-08-12): `collect()`
   derives the project from `project_for_cwd(os.getcwd())` against the roster's
-  projects table, casefolded (VS Code hands over `c:\...` where the roster
-  records `C:/...`, and a case-sensitive compare silently fell back to spem),
-  and passes it to BOTH the bar and the tooltip, which had resolved
-  independently and disagreed. **The `spem` path is still the legacy
-  hardcoded list**, not the roster, so a roster-only spem agent (RUFUS, OTIS)
-  never appears there and one family label is stale in the constant; other
-  projects are roster-driven. A codex agent shows `--` because Matt does not
-  probe that family yet, though `drivers/codex_driver.context_level` is ready
-  for it. Because the task is OS-managed,
-  Matt does not register in the bgtask registry (it stays out, like Argus).
+  projects table, casefolded (VS Code may hand over `c:\...` where the roster
+  records `C:/...`), and passes it to both bar and tooltip. The Spem display
+  remains an explicit legacy list whose JACKIE and ZIMI family labels now
+  match their `kimi-code` roster rows; other projects take their display set
+  from the roster. `agent_context_widget.load_bands` maps `kimi-code` to the
+  one live-editable `kimi` band table (red below 8, dark green 8–18, green
+  18–80, yellow 80–90, red from 90), shared by the widget and dashboard.
+  The dashboard also maps the Kimi Code agent-name shade to Kimi. A family
+  with no band stays muted; an agent with no measured context shows `--`.
+  COPILOT has no context probe, while Codex agents have live readings.
+  Because the task is OS-managed, Matt stays out of the bgtask registry.
   Boot's `matt_check.py` warns when the heartbeat is older than 180s.
 
 ### kimi_watch: coordinator runway/stall watch (`kimi_watch.py`)
@@ -3193,13 +3147,13 @@ Claude's live model, and how long TELE has gone without messaging Andrew, and
 prints one directive line. TELE runs it when the wake fires, and acts on the
 line.
 
-`pulse_wake.py` owns when that is. `arm` computes the due time, two hours after
+`pulse_wake.py` owns when that is. `arm` computes the due time, four hours after
 TELE's last message to Andrew or, with `--reset <family>`, at that family's
 5-hour reset, and persists it to `~/.local/share/agents/tele-pulse-due.json`, so
 a reboot re-arms from the file rather than losing the appointment. `status` says
 what is armed and whether the moment has passed. The wake itself is a one-shot
 sleep run under a `Monitor` (`method-boot` step 14): the Bash tool caps any call
-at ten minutes, so a two-hour sleep in it is killed before it fires. Since Claude
+at ten minutes, so a four-hour sleep in it is killed before it fires. Since Claude
 Code 2.1.271 a Monitor ends at its deadline, thirty minutes at most, so the wake
 is armed at that maximum and armed again on each expiry notice until the due time
 arrives. Every message TELE sends Andrew re-arms it, which is the whole mechanism.
@@ -3214,17 +3168,37 @@ edge-counter `~/.local/share/agents/pulse-trigger` and its reading file
 files are kept for the record, so a counter that has not moved since
 3 September is expected, not a fault. Do not arm a watch on it.
 
-`burn_gate.py` is the same reading asked as a question about one agent, and
-`dispatch_jobs.record_dispatch` calls it at the record seam: a family that is
-ahead of pace, exhausted, throttled or unreadable refuses the record and the
-line says which families can take the work instead. **Codex is the exception while a usage-reset card is in hand** (Andrew, 2026-09-09):
+`burn_gate.py` is the same reading asked about one agent, and
+`dispatch_jobs.record_dispatch` calls it at the record seam. The weekly margin
+is the pace line minus usage. PREFER (at least +10 points), ALLOW and AVOID
+(a family over its line while another runnable family is under) all exit zero;
+AVOID names a better-margin alternative but does not refuse the record. A spent
+window or Kimi month is PAUSE, an unreadable required window is BLIND, and a
+five-hour throttle is THROTTLE; these still refuse. The first twelve hours of
+a week have no weekly preference score. Every line ends with all families
+ranked by weekly margin, marking an unmeasured family rather than using zero.
+`run_pulse.py` uses that ranking in its directive line. The JSON form carries
+per-family window margins, hours left, projection, and the flat-out-rate state.
+`usage_limits.py` also records successful weekly and five-hour samples in
+`~/.local/share/agents/NORA-burn-gate-job198-usage-history.jsonl`, no more
+than once per five minutes per family and window. It retains four weeks plus
+five hours, pruning older samples and bounding the row count. Failed, stale
+and last-known cached rows do not enter the file. The burn gate reads the
+largest rise in weekly used percentage over a complete five-hour span inside
+one reset, divided by five points per hour; a reset, decline or gap longer
+than fifteen minutes splits a span. It requires at least 21 samples across a
+five-hour span. [KE]'s surplus notice starts when hours left are at most twice
+the hours needed at that measured rate and reports points that would expire
+even flat out. Until enough history accrues, the line names the unmeasured
+rate and falls back to a notice at 24 hours left.
+
+**Codex is the exception while a usage-reset card is in hand** (Andrew, 2026-09-09):
 `codex_reset_cards.py refresh` writes `~/.local/share/agents/codex-reset-cards.json`
 (the count from the usage endpoint, each card's expiry from the ChatGPT Usage settings
 page through the 9221 Chrome, every read dumped beside it), and with `available_count > 0`
-the gate holds Codex to its weekly ceiling only, ignoring pace and the 5-hour window, so
-the Codex allowance is spent first and a card played when the ceiling is hit; the line
+the gate holds Codex to its weekly ceiling only while the card applies; the line
 names the count and the oldest expiry, and `run_pulse.py` names a card within seven days
-of expiring. Whether playing a card moves the week's end is unverified and the line says so. `--force` overrides,
+of expiring. Playing a card moves the week's end (verified 2026-09-10). `--force` overrides,
 logging the verdict. This closes the 2026-09-03 failure, where Kimi refused
 every call from 04:16 on its weekly limit and jobs kept being recorded into it
 for six hours because the usage reader rendered an expired access token and a
@@ -3346,10 +3320,7 @@ Kimi's token with the CLI's own grant and reports a dead login as `unreadable`.
   `vscode.commands.executeCommand`, and appends the outcome to
   `<windowKey>.results.jsonl`. `windowKey` is the basename of the window's first
   workspace folder. Built under Item #1294 as the panel-restart channel; the
-  Kimi panels' `<ns>.submitPrompt` (from `patch_kimi_doorbell.py`) is its main
-  payload. It is also the panel **wake** mechanism (#1410):
-  `wake_adapters.deliver_wake` pushes `<ns>.submitPrompt` at ring for a
-  `wake-mechanism: butler` panel (JACKIE, YASMIN); see § Wake channel, Panel push.
+  The butler was built for panel restart and previously delivered the Kimi CLI `<ns>.submitPrompt` wake to YASMIN. That panel wake route retired with YASMIN; current Kimi Code panels use CDP. See § Wake channel, Panel push.
 
 - **A result is NOT delivery.** `executeCommand` resolving means the command
   function returned, nothing more. Confirm at the destination (the target's own
@@ -3438,32 +3409,55 @@ a producer rings, a consumer's always-on Monitor wakes it to check its sources.
   `op.py job record` (recording a job for B rings B's doorbell). Doorbell-only:
   the counter is the whole payload, job detail stays in the jobs row, and rings
   coalesce. The path + integer format is the shared contract every consumer
-  adapter watches; only the watch primitive differs per family (Claude via the
-  `Monitor` tool, Kimi via the `kimi acp` adapter, #1099).
+  adapter watches; only the watch primitive differs per family (consumers whose
+  `wake-via-monitor` says so arm the `Monitor` tool -- TELE today; Kimi via the
+  `kimi acp` adapter, #1099), and the panels on the CDP pushes below do not
+  watch at all.
 
 - **On (the boot-arm):** a consumer arms an always-on Monitor on its own doorbell
   (its content, not mtime; the Argus pattern, #562 / #602) with handler
   `op.py job check <self>`, re-armed every boot because a Monitor is
   session-bound -- exactly TELE's sweep-Monitor pattern. **`method-boot` step 16
-  arms it** for every Claude-family consumer (gated on the `wake-via-monitor`
-  capability; Item #1102); a Kimi consumer is armed externally by the #1099
-  `kimi acp` launcher. The executor drill (`AGENTS-LOCAL.md` § Working a dispatched
+  arms it** for every consumer whose `wake-via-monitor` capability says so
+  (TELE; Claude panels no longer, woken by the typed push below, [OX],
+  3 October 2026; Item #1102); a headless Kimi consumer is armed externally by
+  the #1099 `kimi acp` launcher. The executor drill (`AGENTS-LOCAL.md` § Working a dispatched
   job) carries the same, with a manual `op.py job check` fallback.
 
-- **Panel push (`butler`, #1410).** A Kimi *panel* (JACKIE, YASMIN,
-  `wake-mechanism: butler`) has no process to watch its doorbell, so it is not
-  pulled: the wake is **pushed at ring**. `op.py job record` (and
-  `returned` / `update`) call `wake_adapters.deliver_wake(agent)` right after
-  `wake.bump`; for a `delivers_at_ring` adapter that appends the adapter's
-  `<ns>.submitPrompt` (carrying the check-inbox payload) to the butler queue via
-  `butler.send_nowait` (fire-and-forget, so a shut panel window never fails the
-  ring). The butler delivers it in the panel's window; the v5 `submitPrompt` busy
-  gate refuses a busy panel, and a dropped push is caught at the panel's next
-  boot (step 17). No doorbell watcher and no OS scheduled task: the ring delivers
-  itself (verified live on JACKIE and YASMIN, 2026-07-23; the watcher design in
-  #1410's body was dropped for this).
+- **Claude panel push (`claude-cdp`, [OX], 3 October 2026).** DEBBIE, MAURA,
+  PIP, RUFUS, SAURON and VERA are typed the standard wake line over the VS Code debugging
+  port at ring, with no idle gate. `claude_cdp_wake.py` resolves the
+  roster-owned window by its parent workspace and selects the sole
+  `extensionId=Anthropic.claude-code` webview, requires the `Message input`
+  composer and an empty or self-recorded box, and measures OS focus around the
+  send (a change fails it). An idle panel raises a normal user message; a busy
+  panel absorbs the line into its running turn (`queued_command` removed
+  `absorbed_mid_turn`) and acts on it as the turn concludes, so a very long
+  turn holds the wake until then. Proved on PIP (job 24): idle, busy and ring
+  paths, no focus theft.
 
-- **Singleton + cold-inbox (Claude-family, #1125 follow-on).** The Monitor
+- **Historical Kimi CLI panel push (`butler`, #1410).** YASMIN's former panel used `wake-mechanism: butler`. It had no process watching its doorbell, so `wake_adapters.deliver_wake` appended `yasmin.submitPrompt` to the butler queue at ring. A shut panel window did not fail the ring; the v5 busy gate refused a busy panel, and boot step 17 caught a dropped push. This route was verified on JACKIE and YASMIN while both used CLI clones (2026-07-23). YASMIN is retired; current Kimi Code panels use the CDP route below.
+
+- **Kimi Code panel push (`kimi-code-cdp`, #350).** KALI, FERN and JACKIE
+  use stock 0.8.1 panels with no `submitPrompt` command. At ring,
+  `wake_adapters.deliver_wake` calls `kimi_code_cdp_wake.py`, which resolves
+  each panel's roster-owned window by its parent workspace and selects the
+  sole `extensionId=moonshot-ai.kimi-code` webview there. It requires a visible
+  agent fingerprint, an empty composer, and agreement between the native
+  wire's turn boundary and that agent's busy hook before typing. JACKIE's
+  runtime cwd is the Spem window folder `spem-copilot`; her product worktree
+  remains `spem-jackie`. The shared `kali_code_panel_hook.py` binds Code panel
+  sessions by native workspace, despite its original filename. A busy,
+  temporarily unreadable or loading panel gets one replaceable `bgtask` waiter
+  (two-second polls, ten-minute limit); a later ring replaces the earlier
+  waiter and the next wake checks the durable inbox. Refusals print a reason
+  to stderr or the task log. The target is resolved again after a window
+  reload; a blank or wrongly bound panel fails the fingerprint guard and its
+  fresh jobs remain for boot step 17. KALI's idle and busy retry paths were
+  proved by jobs 14 and 15 on 28 September 2026; JACKIE's by jobs 143 and
+  144 on 29 September, with no manual poke after any job was recorded.
+
+- **Singleton + cold-inbox (the monitor mechanism, #1125 follow-on; TELE today).** The Monitor
   survives a `/clear` (which resets context, not background tasks), so a naive
   re-arm would stack duplicates. The watch command is **singleton-safe** via a
   content **generation token** (the Argus pattern, #1137 -- the same mechanism
@@ -3480,7 +3474,7 @@ a producer rings, a consumer's always-on Monitor wakes it to check its sources.
   skipped it were exactly those with no wake mechanism to fall back on (the
   interactive Kimi panels, and Copilot) -- the ones for which it was load-bearing.
 
-- **Resume/liveness re-arm (Claude-family, #1169).** A `/clear` keeps the Monitor alive (the gen token above dedups the re-arm), but a **process teardown** (reload / restart / dormancy) kills it and a resume does not re-run boot, so it stays dead and a job rung meanwhile is missed (#1159). Three triggers re-arm + drain: the harness `stopped` task-notification (primary, behavioural -- `AGENTS-LOCAL.md` § Working a dispatched job), a `SessionStart(resume)` hook, and a `UserPromptSubmit` liveness backstop. A shell hook cannot arm the harness Monitor (that is an agent tool-call), so the two hooks (`wake_rearm_hook.py`) only drain the inbox and inject an `additionalContext` telling the agent to re-arm. The `UserPromptSubmit` one gates on a **heartbeat** the watch loop stamps each tick (`<doorbell>.monitor.heartbeat`) and no-ops while it is fresh (a fork-free shell pre-check, `wake_rearm_precheck.sh`, does the freshness compare so the common per-prompt path spawns no Python, invoking `wake_rearm_hook.py` only when the heartbeat is stale; the #1169 trigger-3 cost fix) -- the gen token cannot signal liveness (a dead loop never changes it). Registered `SessionStart` globally, `UserPromptSubmit` per Claude-monitor worktree; Claude hooks merge additively across scopes, so a project block never drops the global one.
+- **Resume/liveness re-arm (Claude-family Monitor consumers, #1169; TELE today).** A `/clear` keeps the Monitor alive (the gen token above dedups the re-arm), but a **process teardown** (reload / restart / dormancy) kills it and a resume does not re-run boot, so it stays dead and a job rung meanwhile is missed (#1159). Three triggers re-arm + drain: the harness `stopped` task-notification (primary, behavioural -- `AGENTS-LOCAL.md` § Working a dispatched job), a `SessionStart(resume)` hook, and a `UserPromptSubmit` liveness backstop. A shell hook cannot arm the harness Monitor (that is an agent tool-call), so the two hooks (`wake_rearm_hook.py`) only drain the inbox and inject an `additionalContext` telling the agent to re-arm. The `UserPromptSubmit` one gates on a **heartbeat** the watch loop stamps each tick (`<doorbell>.monitor.heartbeat`) and no-ops while it is fresh (a fork-free shell pre-check, `wake_rearm_precheck.sh`, does the freshness compare so the common per-prompt path spawns no Python, invoking `wake_rearm_hook.py` only when the heartbeat is stale; the #1169 trigger-3 cost fix) -- the gen token cannot signal liveness (a dead loop never changes it). Registered `SessionStart` globally, `UserPromptSubmit` per Claude-monitor worktree; Claude hooks merge additively across scopes, so a project block never drops the global one.
 
 - **Kimi worker control (#1102).** The headless `kimi acp` worker is a separate
   process from the VS Code panel sharing one session hash dir. The adapter
@@ -3513,10 +3507,11 @@ contract** -- the *react* sibling of the session-log **Driver Contract**. The
 Driver covers *reading* a log (its P4 is "read, not react"); this covers being
 *woken to act* on it, so the two never overlap. A `WakeAdapter` Protocol plus a
 `WakeCaps` typed capability (`~/.local/bin/wake_adapters/`), one adapter per
-mechanism (`monitor`/`acp`/`butler`/`codex-cdp`/`none`), is enforced by
+mechanism (`monitor`/`acp`/`butler`/`claude-cdp`/`codex-cdp`/`kimi-code-cdp`/`none`), is enforced by
 `test_wake_contract.py`, the wake analogue of the driver conformance test. The
-capability is `wake-mechanism` (`monitor` | `acp` | `butler` | `codex-cdp` |
-`none`; `sidecar` deliberately out), with the legacy `wake-via-monitor` boolean
+capability is `wake-mechanism` (`monitor` | `acp` | `butler` | `claude-cdp` |
+`codex-cdp` | `kimi-code-cdp` | `none`; `sidecar` deliberately out), with the legacy
+`wake-via-monitor` boolean
 kept as a mapped alias (true == monitor) during migration.
 
 `codex-cdp` is the Codex panel's hybrid path (measured 2026-08-17). At ring time
@@ -3599,7 +3594,7 @@ with matching tests, plus the `judge_digest.py` relay. Full history: Item
 
 ### Autonomous park-sweep (Argus + TELE)
 
-Live. Argus (`scripts/sweep_detect.py`) writes a flag every minute (merge-queue
+Paused as of 2 October 2026: `spem-argus-sweep` is disabled and `~/.tele-sweep-on` is absent. The following paragraphs describe the implemented sweep design and its controls for an approved resumption. Argus (`scripts/sweep_detect.py`) writes a flag when enabled (merge-queue
 depth -- open PRs to `main`, dependabot's included -- and whether a sweep is due:
 depth below the WIP limit with a parked candidate). On **any confirmed PR-merge**
 it bumps a counter in a trigger file; TELE wakes on that counter via an
@@ -3611,7 +3606,7 @@ to the limit one PR at a time. The Monitor is always-on; the flag gates whether 
 wake ACTS, not whether the Monitor lives (one flag = on/off plus the rebase-parked
 pause, and the "flag on but no Monitor" split-state cannot occur).
 
-- **Pieces:** the scheduled task `spem-argus-sweep` runs every minute via a
+- **Pieces:** the scheduled task `spem-argus-sweep` is configured for a one-minute interval when enabled, via a
   windowless launcher (`scripts/argus_launch.vbs`, run by `wscript`, so no
   console flashes) calling the sentinel-gated wrapper
   (`scripts/argus_tick.cmd`). Flag: `~/.local/share/agents/sweep-due.json`;
@@ -3653,9 +3648,10 @@ pause, and the "flag on but no Monitor" split-state cannot occur).
   lifecycle -> Pre-dependabot suppression window.
 
 - **Throttle wake (the signal is the repo Monitor's, not Argus's):** besides PR-merge edges, Argus bumps the sweep-trigger on the throttle->OFF edge so parked Low-priority work resumes when usage recovers (see § publish park-gate). The throttle state is *decided* by the repo build-resource Monitor (`overallStatus`, `packages/monitor/`, `doc/MONITOR.md`); Argus and the sweep only *react* to it.
-- **Lifecycle:** the sentinel persists across restarts, and TELE's boot-arm
-  re-arms the always-on Monitor UNCONDITIONALLY (running a catch-up rebase+sweep if
-  the flag is on) on every boot (#562), so no manual re-arming is needed. Argus's
+- **Lifecycle:** the sentinel persists across restarts. While it is present,
+  TELE's boot-arm re-arms the Monitor and runs the review-PR rebase, the unblock
+  scan and a catch-up rebase+sweep on every boot (#562), so no manual re-arming
+  is needed. While it is absent, the boot-arm does nothing. Argus's
   liveness is the freshness of sweep-due.json, which it rewrites every tick: while
   the switch is on, a sweep-due.json older than ~2 minutes means Argus has stopped.
 
@@ -3676,8 +3672,7 @@ pause, and the "flag on but no Monitor" split-state cannot occur).
 The when-needed store for agent instructions (boot / method / symptom
 tiers), replacing organic AGENTS-LOCAL accretion by staged migration. The
 ratified design, tiers, annunciators, intake and migration phases live in
-`tests-local/spec-eric.md`; this section stays a stub until the loaders and
-annunciators land (#1247-#1250). Built so far (Phase 1.1, Item #1246):
+`tests-local/spec-eric.md`. Eric's store, annunciators and boot-tier loader are implemented. Boot step 4 loads boot-tagged nuggets alongside the existing document read; Phase 4's replacement of AGENTS-LOCAL has not happened. The store began with Phase 1.1 (Item #1246):
 `eric_store.py` (SQLite at `~/.local/share/agents/eric.db`, version-gated
 schema, `eric_tags` + `eric_history` written atomically with every
 mutation) and the `op.py eric` verb surface (`add`/`edit`/`retire`/`tag`
@@ -3690,9 +3685,13 @@ error text rides the payload's `error` field), fire log + heartbeat at
 (Item #1249) added the Kimi-family relay (`eric_relay.py`): because
 (`PostToolUse` is fire-and-forget in kimi_cli (1.48 and 1.49 alike), `--post` (subscribing both `PostToolUse` and `PostToolUseFailure`, Item #1269) appends hits
 to a per-session queue (`eric-relay-queue.db`) and `--pre` drains it,
-blocking the next tool call with the steer text. Per-agent gating enables
-the headless pair (`OTIS`/`ZIMI`) and the panel canary `JACKIE`
-(`YASMIN` stays off as the control). Both annunciators share
+blocking the next tool call with the steer text. Per-agent gating enabled
+the original Kimi CLI headless pair (`OTIS`/`ZIMI`) and panel canary
+`JACKIE` (`YASMIN` stayed off as the control), before ZIMI and JACKIE moved
+to Kimi Code. ZIMI's Code home now has
+lifecycle and Eric relay hooks. Code payload fixtures passed the queue and
+drain contract, and a live job completed with those hooks installed. Both
+annunciators share
 the same fire log and heartbeat convention. Fires begin when #1250
 populates symptom rows; until then every call is the ~150ms no-op fast
 path. Quotation hardening (2026-07-08): success-path scans are Bash-only
@@ -3701,8 +3700,7 @@ command is self-induced and suppressed, Eric's own artifacts are
 path-exempt, and suppressions are fire-logged with `delivered: false` and
 a reason; the failure event stays unconditional.
 `eric_rules.suppression_reason` is the shared one-copy rule both
-annunciators import (#1249). Boot and every method are untouched until the spec's
-Phase 4 cutover.
+annunciators import (#1249). The full AGENTS-LOCAL cutover remains pending; the permanent parallel Eric boot load is live. The current schema version is `eric_store.SCHEMA_VERSION`.
 
 The audience field + two-axis tracking (job #84, 2026-07-10) add the test-harness
 mechanism (schema v3, backward-safe `ALTER`). A nugget's `audience`

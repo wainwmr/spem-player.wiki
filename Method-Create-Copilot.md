@@ -231,8 +231,10 @@ At the start of every user turn, before using any other tool, run python ~/.loca
 
 ### Command Selection
 
-**Source:** `user/SKILL.md`
-**Heuristic:** Copy verbatim.
+**Source:** Copilot-specific guidance in `copilot-instructions.md`, checked
+against `user/SKILL.md` § Shell.
+**Heuristic:** Preserve the section only while its command choices agree with
+the current user skill's shell rules; update the examples when those rules move.
 
 ### Windows Encoding
 

@@ -134,7 +134,7 @@ task is about to start. End with one concrete recommended next action.
 Example invocation:
 
 ```console
-python scripts/op.py --agent <AGENT> list-render --listed --live <NNN> --codes '{"123":"T18","456":"Oppy"}'
+python scripts/op.py --agent <AGENT> list-render --live <NNN> --codes '{"123":"T18","456":"Oppy"}'
 ```
 
 Then hand the emitted JSON array to `TodoWrite`:

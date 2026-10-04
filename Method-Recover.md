@@ -33,7 +33,10 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
 1. Locate the current session file.
 
    All agents can read all session logs — cross-agent monitoring is normal and
-   expected. Use these locations for your own session or another agent's.
+   expected. Prefer `recover_extract.py --list-sessions --agent <roster identity>`
+   over a hard-coded directory. Current Kimi Code sessions live under the
+   registered Kimi Code home; Codex rollouts live under `.codex/sessions`.
+   Legacy Kimi CLI logs remain readable. The paths below explain older formats.
 
    - **Kimi:** most recent `wire.jsonl` under `~/.kimi/sessions/` by modification
      time. Run `python C:/Users/Andrew/.local/bin/recover_extract.py --list-sessions --agent kimi`
@@ -98,6 +101,11 @@ The goal is to find errors in step 3 that were caused by lost knowledge from ste
      `agentId: "github.copilot.editsAgent"`). The thin-transcript `turnId`-reset
      heuristic is unreliable and must not be used. The log freezes during compaction
      (no events written) and resumes in the same file afterwards — no new file is created.
+
+   - For Kimi Code, use the driver's `context.apply_compaction` or
+     `context.clear` boundary. For Codex, use the top-level `compacted`
+     boundary; its trigger may be resolved from native telemetry or remain
+     unknown. The extractor is authoritative for both.
 
    - If no compaction marker is found in the current session, repeat the search
      in the next most recent session file. Compaction may have terminated the

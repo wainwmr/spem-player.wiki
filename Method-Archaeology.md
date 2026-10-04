@@ -77,6 +77,12 @@ locally. Run `--help` on each for the full flag set.
   reconciles T1's session hashes against the index and reports any it cannot place
   (`at_risk_unmatched`); the raw store over-includes by ~2.5x and is not read.
 
+  T1 currently enumerates Claude and Kimi sessions only. T4's search-index
+  fleet denominator also includes Kimi Code, Copilot and Codex. Until T1 can scan
+  those formats, do not describe T1 hits divided by T4's fleet count as
+  a fleet rate. Report the numerator's format scope and the at-risk
+  denominator, and mark any all-agent rate unmeasured.
+
   ```console
   python ~/.local/bin/archaeo_denom.py --since <YYYY-MM-DD> --until <YYYY-MM-DD> \
     --bucket week --at-risk-file temp/archaeo/<slug>.denominator.json [--json]

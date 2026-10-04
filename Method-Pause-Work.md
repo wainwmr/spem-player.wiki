@@ -17,8 +17,12 @@ Run `git status --short`. If the working tree is dirty:
 
 ```console
 git add -A
+git diff --cached --name-status
+git diff --cached
 git commit -m "WIP: <brief description of work in progress>"
 ```
+
+Inspect the staged paths and content after `git add -A`. Remove unrelated or sensitive paths from the index before committing, leaving their worktree files in place.
 
 The `WIP:` prefix marks the commit for amendment before publish. If the tree
 is already clean, skip; do not create an empty commit.

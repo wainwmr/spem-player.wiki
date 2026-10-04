@@ -55,8 +55,8 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `scripts/commands_index.py`: Generate the command catalogue from the method files' own declarations.
 - `scripts/conflict_check.py`: Decide whether two refs clash, immune to either side being stale.
   - When to run: `publish` step 7 and `sweep_publish.py` trial-merge each open Review PR; `park_planner.py` and `publish_hold_gate.py` reuse its footprint primitive.
-- `scripts/dashboard_data.py`: Coordinator dashboard aggregator (phases 1-3, Workbench Item #8).
-  - When to run: The webview polls it; by hand with `--text` for debugging.
+- `scripts/dashboard_data.py`: Fleet dashboard aggregator (Workbench Item #8; cut down for the Spem hold).
+  - When to run: The webview runs it on each refresh; by hand with `--text` for
 - `scripts/dashboard_dom_check.py`: Real-browser render check for the dashboard webview (Item #1386).
   - When to run: After editing the webview's `media/` or the aggregator; not wired into any method.
 - `scripts/dashboard_summaries.py`: Background summariser for board tickets (Item #1380; tests-local/plan-dashboard.md § 2.4).
@@ -156,7 +156,7 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/boot_marker.py`: Per-agent "last boot" watermark for method-boot step 10.
 - `~/.local/bin/boot_refresh.py`: Conditional boot-time repoint to a detached HEAD at origin/main (#348).
 - `~/.local/bin/brief_check.py`: Check a dispatch brief for residue before it is recorded.
-- `~/.local/bin/burn_gate.py`: Decide whether an agent's CLI family has the burn headroom to take work.
+- `~/.local/bin/burn_gate.py`: Rank agent families by weekly burn margin and preserve hard refusals.
   - When to run: before recording a job into an agent (``dispatch_jobs`` calls it
 - `~/.local/bin/busy_flag.py`: Turn-boundary busy/idle flag hook for cheap agent activity detection (#1157).
 - `~/.local/bin/butler.py`: Client for the butler (`spem.spem-butler`): send a VS Code command to a window.
@@ -168,16 +168,20 @@ Do not hand-edit: edit the docstring instead, then regenerate with
   - When to run: After adding a new script, or before publishing a PR that modifies scripts.
 - `~/.local/bin/check_fences.py`: Detect markdown code fences that are opened and never closed.
 - `~/.local/bin/check_ps1_help.py`: Advisory check of the .ps1 comment-based-help house rule.
+- `~/.local/bin/claude_cdp_wake.py`: Guarded CDP wake for Claude Code panels: a typed push, safe mid-turn.
+- `~/.local/bin/claude_reset_cards.py`: Claude reset-card dates from claude.ai/settings/usage in Chrome 9221.
 - `~/.local/bin/clone_kimi_extension.py`: Generic Kimi-family extension clone engine: clone the Kimi Code VS Code extension into a uniquely-identified *target* extension (Jackie, Yasmin, ...), so the clone can run as a second native Kimi panel in one window (pointed at its ``spem-<target>`` worktree via the inherited cwd-patch).
 - `~/.local/bin/clone_vera_extension.py`: Clone the Claude Code VS Code extension into a uniquely-identified "Vera" extension, so Vera can run as a second native Claude panel in one window (pointed at the spem-vera worktree via the cwd-patch).
 - `~/.local/bin/codex_cdp_wake.py`: Conservative CDP delivery to an idle Codex VS Code panel.
 - `~/.local/bin/codex_reset_cards.py`: Codex reset-card counts from the usage API; expiries only from Chrome 9221.
+- `~/.local/bin/codex_run_launch.py`: Launch a single hidden Codex exec for the family-neutral kind-5 watcher.
 - `~/.local/bin/codex_turn_heartbeat.py`: Codex PostToolUse hook: stamp the turn heartbeat is_busy.py reads.
 - `~/.local/bin/codex_wake_stop_hook.py`: Codex Stop hook: continue once when IRIS has dispatched work waiting.
 - `~/.local/bin/compaction_check.py`: Compaction detection helper for Copilot sessions.
   - When to run: Copilot only: `--init` at boot step 8, `--check <secret>` at the start of every turn, reporting the output before anything else.
 - `~/.local/bin/context.py`: Report current conversation context usage in tokens and as a percentage.
   - When to run: Boot (already wired into `method-boot.md` step 5), handover (already wired into `~/.local/bin/method-handover.md`), and any time context usage comes up in conversation.
+- `~/.local/bin/context_web_widget.py`: The Dashboard's agents strip as a plain web page ([QU] trial, jobs 49+54+70).
 - `~/.local/bin/count_tokens.py`: Estimate token counts for text files.
 - `~/.local/bin/delint.py`: Dispatch lint/fix pipelines by file type.
 - `~/.local/bin/deploy_butler.py`: Deploy the Spem butler source to its installed VS Code extension.
@@ -196,13 +200,14 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/ff_cookies.py`: Extract a site's cookies from the live Firefox profile in Playwright format.
   - When to run: when automation must act as the logged-in user (with `auth_browse.cjs`); delete the cookies file afterwards.
 - `~/.local/bin/fix_markdown.py`: Fix markdownlint errors that markdownlint-cli2 --fix cannot handle.
+- `~/.local/bin/fleet_ssh.py`: fleet_ssh: the one cross-box transport for fleet commands ([PN] build).
 - `~/.local/bin/gate_open_eta.py`: When does each family's burn gate next read under pace, computed from the live usage figures.
 - `~/.local/bin/genrate.py`: Report each agent family's live generation rate, in characters per second.
   - When to run: normally never; a poller feeds the rate widget. See render_lag.py's entry for the pair.
 - `~/.local/bin/gh_project_helper.py`: Helper for parsing GitHub Project CLI JSON output safely.
 - `~/.local/bin/gh_queue.py`: Rate-limited command queue for the GitHub CLI.
-- `~/.local/bin/gh_safe_post.py`: Post free text to GitHub safely: validates the body file for PowerShell escape mangling, then delegates to `gh` with `--body-file` (issue-comment and pr-create subcommands). Covers those two verbs only; comment EDITS are not wrapped, for those use `gh api` PATCH with `--input <file>`.
-  - When to run: for every issue comment or PR creation carrying free text; never inline `--body`.
+- `~/.local/bin/gh_safe_post.py`: Post free text to GitHub safely: validates the body file for PowerShell escape mangling, then delegates to `gh` with file-backed content for issue-comment, issue-edit, and pr-create. Comment EDITS are not wrapped, for those use `gh api` PATCH with `--input <file>`.
+  - When to run: for every issue comment, issue body edit, or PR creation carrying free text; never inline `--body`.
 - `~/.local/bin/gitshow.py`: Read file(s) at a git ref without going through the shell.
 - `~/.local/bin/gloss_check.py`: Flag shorthand tokens that a reader outside this session cannot resolve.
 - `~/.local/bin/handback.py`: Print an agent's COMPLETE last hand-back, bounded only by a safety cap.
@@ -214,33 +219,41 @@ Do not hand-edit: edit the docstring instead, then regenerate with
   - When to run: the task fires it; by hand with `--status` or `--no-act`.
 - `~/.local/bin/install_pre_push_guard.py`: Install the never-force-push-to-main hook into every Spem worktree.
 - `~/.local/bin/is_busy.py`: Read one agent's busy/idle signal — the ``is_busy`` driver-contract surface (#1157).
+- `~/.local/bin/jobs_fleet.py`: Cross-box routing and the link-drop outbox for ``op.py job`` verbs.
 - `~/.local/bin/jobs_store.py`: SQLite dispatch queue and durable job stats -- #1086 View B (the jobs table).
   - When to run: via `op.py job` for the whole dispatch lifecycle; not run directly.
 - `~/.local/bin/judge_digest.py`: Periodic digest of the report-judge verdict log (Item #1167).
+- `~/.local/bin/kali_code_panel_hook.py`: Bind and mark a roster-verified Kimi Code panel's native turns.
 - `~/.local/bin/killfix.py`: Force-respawn (killfix) a jammed Kimi-family CLI agent: kills its Windows process tree so the extension respawns it. Targets are identified through the roster (worktree path, then `--agent` / `--session` markers when agents share a directory); the legacy `--work-dir spem-<name>` leaf match remains the fallback for unrostered names. Previews the target pids by default; `--force` kills.
   - When to run: when a Kimi or Zimi CLI agent is jammed; read its log first (a still panel is usually a live agent), preview, then `--force`.
 - `~/.local/bin/killfix_capture.py`: Read-only process-footprint snapshotter for killfix / #1103 stop-bug episodes.
 - `~/.local/bin/kimi_acp_adapter.py`: Long-lived Kimi wake adapter: drive one Kimi agent via `kimi acp`.
-- `~/.local/bin/kimi_clones.py`: kimi_clones.py -- the one owner of "which bundles are kimi-family panels".
+- `~/.local/bin/kimi_clones.py`: kimi_clones.py -- the Kimi CLI 0.5.x panel-bundle list.
+- `~/.local/bin/kimi_code_cdp_wake.py`: Guarded CDP wake for Kimi Code panels, with a bounded busy retry.
 - `~/.local/bin/kimi_code_runtime.py`: Opt-in Kimi Code runtime support for the headless canary (Item 350).
 - `~/.local/bin/kimi_wake_launcher.py`: Start/stop Kimi wake adapters for the configured Kimi-family agents.
 - `~/.local/bin/kimi_watch.py`: Watch the Kimi-family agents that have a live job. Emit only when something is wrong.
   - When to run: the coordinator arms it via the `Monitor` tool as a persistent watch; it is not a boot step. It resolves `scripts/op.py` from its cwd, so run it from a Spem worktree root or set `KIMI_WATCH_JOBS_CWD`; a wrong cwd makes it emit `WATCH BLIND` rather than watch nothing in silence. `KIMI_WATCH_SNAPSHOT` overrides the snapshot path.
+- `~/.local/bin/kind5_watcher.py`: Watch one registered short-lived agent's doorbell and launch its jobs.
+- `~/.local/bin/layer3_queue.py`: Strict reader of the layer3 queue, ``~/.local/share/agents/layer3-queue.md``.
+  - When to run: the dashboard's data layer calls ``pending``; by hand to check the
 - `~/.local/bin/lock.py`: Agent lock for the Spem agent ecosystem.
 - `~/.local/bin/matt_check.py`: Check whether Matt's heartbeat is fresh.
+- `~/.local/bin/memory_check.py`: Read Della's memory state and advise whether a quiet-time restart is due.
 - `~/.local/bin/orphan_check.py`: Standing check that the reaper can still see orphaned processes.
   - When to run: by hand when reaper behaviour is suspect; an exited parent reading alive blinds the reaper to that many orphans.
 - `~/.local/bin/panel_drive.py`: Drive a VS Code chat panel's UI over the Chrome DevTools Protocol.
-- `~/.local/bin/panel_recover.py`: Reattach Kimi-family panels to their sessions after a window reload.
+- `~/.local/bin/panel_recover.py`: Historical recovery helper for old Kimi CLI panels after a reload.
 - `~/.local/bin/panel_restart.py`: Restart a Claude, Kimi or Codex panel over CDP, with an assert-before-type guard.
 - `~/.local/bin/patch_claude_cwd.py`: Re-apply the Claude Code working-directory override patch.
 - `~/.local/bin/patch_diagnostics_initialized.py`: Check or apply the reviewed initialized-notification fix to diagnostics MCP.
 - `~/.local/bin/patch_diagnostics_noshow.py`: Idempotent patch: stop the diagnostics-mcp extension force-opening the panel.
-- `~/.local/bin/patch_kimi_cwd.py`: Re-apply the Kimi Code working-directory override patch.
+- `~/.local/bin/patch_kimi_cwd.py`: RETIRED 2026-10-03: the old Kimi CLI and its 0.5 VS Code extension were removed when the Kimi project closed on 2 October 2026, so this patch's glob matches nothing installed and the launcher no longer calls it (HUGO, job 9). The 0.8.1 Kimi Code bundle has no workDirOverride mechanism for it to patch either; kept for the record, not for use.
 - `~/.local/bin/patch_kimi_doorbell.py`: Inject the ``submitPrompt`` doorbell command into Kimi-family extension bundles.
 - `~/.local/bin/patch_kimi_midturn_queue.py`: Make a mid-turn prompt to a Kimi panel survive: patch the streamChat handler.
 - `~/.local/bin/patch_kimi_resume.py`: Re-apply the Kimi panel auto-resume patch.
-- `~/.local/bin/patch_kimi_timeout.py`: Patch Kimi's hard-coded foreground shell-timeout MAX and per-call DEFAULT.
+- `~/.local/bin/patch_kimi_timeout.py`: RETIRED 2026-10-03: this patch edits the uv-installed ``kimi_cli`` Python package of the old Kimi CLI, which was removed when the Kimi project closed on 2 October 2026; Kimi Code's ``~/.kimi-code`` runtime is a TypeScript CLI with no such package, so the patch aborts on every launch and the launcher no longer calls it (HUGO, job 9). Kept for the record, not for use.
+- `~/.local/bin/pihut_stock.py`: Read The Pi Hut stock state for the official Raspberry Pi NVMe SSD.
 - `~/.local/bin/proc.py`: One helper for Windows process work: alive / find / kill(verify) / orphans.
   - When to run: for Windows process work (`alive` / `find` / `orphans` / `kill`) instead of hand-written PowerShell one-liners.
 - `~/.local/bin/profile_gen.py`: profile_gen.py -- generates VS Code settings from the roster.
@@ -250,6 +263,7 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/pulse_wake.py`: Say when THE PULSE is next due, and persist that time across TELE's reboots.
 - `~/.local/bin/recover_extract.py`: Extract structured recovery information from agent session logs.
 - `~/.local/bin/register_clone.py`: Shared VS Code extension-registry helper for renamed-clone extensions.
+- `~/.local/bin/register_fleet.py`: Cross-box runner for THE RECORD REGISTER's read-only verbs ([PN] job 8).
 - `~/.local/bin/register_vera.py`: Register the Vera clone in VS Code's extension registry.
 - `~/.local/bin/reinject_telegram_diaglog.py`: Re-inject the Telegram channel's diagnostic stderr-tee into the plugin server.
 - `~/.local/bin/reinject_telegram_replyto.py`: Re-inject reply_to_message and quote forwarding into the Telegram MCP plugin server.
@@ -262,6 +276,7 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/report_judge_hook.py`: Stop hook for the report-discipline judge (Item #1167, option B, phase 1).
 - `~/.local/bin/report_judge_log.py`: Verdict-log row builder and writer for the report-discipline judge (Item #1167).
 - `~/.local/bin/report_judge_queue.py`: File-based spool queue for the report-discipline judge (Item #1167, option B).
+- `~/.local/bin/reset_cards_briefing.py`: One call for the 07:00 briefing: refresh every family's reset-card dates.
 - `~/.local/bin/roster_fixture.py`: Shared roster-fixture helpers for the piece-D consumer tests.
 - `~/.local/bin/roster_store.py`: roster_store.py -- the single reader/writer for the agent roster.
 - `~/.local/bin/run_pulse.py`: Say, in one line, what the RUN is waiting on and what to do about it.
@@ -270,11 +285,13 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/search_index.py`: Cross-session FTS5 search index over the entry-store (#1086 View C).
 - `~/.local/bin/session_activity.py`: Extract structured activity from Kimi session wire.jsonl files.
 - `~/.local/bin/session_audit.py`: Audit agent sessions for tool failures across Kimi, Claude, and Copilot.
+- `~/.local/bin/session_digest.py`: Digest Claude session conversations for TELE's three-session boot read.
 - `~/.local/bin/session_errors.py`: Substrate-powered review-session-errors (Item #1166).
 - `~/.local/bin/session_parse.py`: Parse agent session files for recovery and audit.
 - `~/.local/bin/session_store.py`: SQLite entry-store over agent session logs (#1086, Phase 1).
 - `~/.local/bin/session_summary.py`: Session history summary across the project family's agents.
 - `~/.local/bin/session_workflows.py`: Session-workflows analyser (Item #1127).
+- `~/.local/bin/short_run_measure.py`: Measure short-lived runs: per-run memory and laptop temperature ([PC] item 7).
 - `~/.local/bin/steer_harness.py`: Steer harness: inject a signature into a sandboxed headless run and report fire + followed.
   - When to run: When adding or reviewing an Eric symptom signature; to verify Eric symptom rows and hook liveness BEFORE any migration batch of instructions is removed from AGENTS-LOCAL.md (the safety gate for the Eric migration); as a cadenced liveness probe (`method-boot` step 6 could report signature-set size but does not run the harness).
 - `~/.local/bin/step_log.py`: Per-agent step-checkpoint log for T18 (the decoupled protocol store).
@@ -359,12 +376,16 @@ sized from this list.
 - `~/.local/bin/changelog_check_helper.py`
 - `~/.local/bin/check_fences.py`
 - `~/.local/bin/check_ps1_help.py`
+- `~/.local/bin/claude_cdp_wake.py`
+- `~/.local/bin/claude_reset_cards.py`
 - `~/.local/bin/clone_kimi_extension.py`
 - `~/.local/bin/clone_vera_extension.py`
 - `~/.local/bin/codex_cdp_wake.py`
 - `~/.local/bin/codex_reset_cards.py`
+- `~/.local/bin/codex_run_launch.py`
 - `~/.local/bin/codex_turn_heartbeat.py`
 - `~/.local/bin/codex_wake_stop_hook.py`
+- `~/.local/bin/context_web_widget.py`
 - `~/.local/bin/count_tokens.py`
 - `~/.local/bin/delint.py`
 - `~/.local/bin/deploy_butler.py`
@@ -373,6 +394,7 @@ sized from this list.
 - `~/.local/bin/dispose_check_hook.py`
 - `~/.local/bin/estate_housekeeping.py`
 - `~/.local/bin/fix_markdown.py`
+- `~/.local/bin/fleet_ssh.py`
 - `~/.local/bin/gate_open_eta.py`
 - `~/.local/bin/gh_project_helper.py`
 - `~/.local/bin/gh_queue.py`
@@ -381,14 +403,19 @@ sized from this list.
 - `~/.local/bin/heal_shell_snapshot.py`
 - `~/.local/bin/install_pre_push_guard.py`
 - `~/.local/bin/is_busy.py`
+- `~/.local/bin/jobs_fleet.py`
 - `~/.local/bin/judge_digest.py`
+- `~/.local/bin/kali_code_panel_hook.py`
 - `~/.local/bin/killfix_capture.py`
 - `~/.local/bin/kimi_acp_adapter.py`
 - `~/.local/bin/kimi_clones.py`
+- `~/.local/bin/kimi_code_cdp_wake.py`
 - `~/.local/bin/kimi_code_runtime.py`
 - `~/.local/bin/kimi_wake_launcher.py`
+- `~/.local/bin/kind5_watcher.py`
 - `~/.local/bin/lock.py`
 - `~/.local/bin/matt_check.py`
+- `~/.local/bin/memory_check.py`
 - `~/.local/bin/panel_drive.py`
 - `~/.local/bin/panel_recover.py`
 - `~/.local/bin/panel_restart.py`
@@ -400,11 +427,13 @@ sized from this list.
 - `~/.local/bin/patch_kimi_midturn_queue.py`
 - `~/.local/bin/patch_kimi_resume.py`
 - `~/.local/bin/patch_kimi_timeout.py`
+- `~/.local/bin/pihut_stock.py`
 - `~/.local/bin/profile_gen.py`
 - `~/.local/bin/project_startup_marker.py`
 - `~/.local/bin/pulse_wake.py`
 - `~/.local/bin/recover_extract.py`
 - `~/.local/bin/register_clone.py`
+- `~/.local/bin/register_fleet.py`
 - `~/.local/bin/register_vera.py`
 - `~/.local/bin/reinject_telegram_diaglog.py`
 - `~/.local/bin/reinject_telegram_replyto.py`
@@ -415,17 +444,20 @@ sized from this list.
 - `~/.local/bin/report_judge_hook.py`
 - `~/.local/bin/report_judge_log.py`
 - `~/.local/bin/report_judge_queue.py`
+- `~/.local/bin/reset_cards_briefing.py`
 - `~/.local/bin/roster_fixture.py`
 - `~/.local/bin/roster_store.py`
 - `~/.local/bin/sauron_hourly_update.py`
 - `~/.local/bin/search_index.py`
 - `~/.local/bin/session_activity.py`
 - `~/.local/bin/session_audit.py`
+- `~/.local/bin/session_digest.py`
 - `~/.local/bin/session_errors.py`
 - `~/.local/bin/session_parse.py`
 - `~/.local/bin/session_store.py`
 - `~/.local/bin/session_summary.py`
 - `~/.local/bin/session_workflows.py`
+- `~/.local/bin/short_run_measure.py`
 - `~/.local/bin/step_log.py`
 - `~/.local/bin/tele-track-last-seen.py`
 - `~/.local/bin/tele_channel_guard.py`

@@ -20,8 +20,13 @@ blocks the briefing. Full design and rationale: the note on Workbench item #400 
 python ~/.local/bin/changelog_check_helper.py check --json
 ```
 
+Save that exact JSON output as a UTF-8 file under `temp/` for this report,
+with a timestamp in its filename. Keep the path with the report until Andrew
+engages; `bump` reads this saved snapshot and does not fetch again. If the
+snapshot or its path is lost, leave the markers and re-show the news next time.
+
 Emits, per source (the `SOURCES` registry in `changelog_check_helper.py`:
-claude, kimi, kimi-code, vscode, kimi-ext, kimi-news, codex), `{"error": ..., "new": [{version,
+claude, kimi-code, vscode, kimi-ext, kimi-news, codex, protonvpn), `{"error": ..., "new": [{version,
 date, body}, ...]}` against the single shared marker set. **No `--bump`**: the
 marker advances only on engagement (step 5). A source with a non-null `error` is
 noted and skipped (per-source fail-soft); a source with empty `new` has nothing to
@@ -37,7 +42,11 @@ and the usage brief `~/.local/bin/tool-usage-brief.md`, read verbatim. Brief it 
 per change, a structured item (`category`, `source`, `version`, `item`,
 `rationale`) flagging what we might adopt, use differently, or should note. For VS
 Code, whose release body is usually just a link, the subagent follows the link
-(WebFetch) for real content. For **Kimi Code (`kimi-code`)**, brief the subagent for MORE detail, not less, and resist the reflex to compress it to "not our product": we run Kimi CLI, not Kimi Code (the TS successor, Item #350), and new Kimi Code capabilities are the most likely trigger for that migration, so a thin `kimi-code` section defeats the check's purpose. Ask for each new capability described concretely (engine features, agent models, tool gating, provider and context support) and judged against "would this persuade us to move?", not a one-line dismissal. If `spawn-recipe` exits non-zero (no subagent capability, e.g. COPILOT),
+(WebFetch) for real content. For **Kimi Code (kimi-code)**, brief the subagent for full detail. Code
+now runs in headless workers and Kimi panels. Judge
+new engine, model, context, provider, tool-gating and hook behaviour
+against that live use; a thin FYI summary can hide a change that bites us.
+If `spawn-recipe` exits non-zero (no subagent capability, e.g. COPILOT),
 present that source's raw structured news without tailoring (degraded, still
 surfaced).
 
@@ -53,7 +62,7 @@ supply evidence only.
 categories are relevance judgements about how WE work, and the parent makes them,
 so the parent needs the same relevance criteria the subagents were given. Without
 it the one participant deciding what matters is the only one not required to hold
-the standard. It is 58 lines, so this costs almost nothing; ARCH is not a
+the standard. It is short enough to read verbatim; ARCH is not a
 substitute, being fifteen times the size and about architecture rather than tool
 usage. **If the brief's last-modified date is well behind a capability you know we
 have gained, say so in the report and tell Archie**, who owns it: a subagent
@@ -68,24 +77,33 @@ the same shared markers.
 
 ### 5. Engagement-gated marker
 
-Hold an in-session note of which source+version set the report covered. If Andrew
+Hold the saved snapshot of which source+version set the report covered. If Andrew
 engages with it in the same session, a question, an instruction, a decision, or a
 bare acknowledgement ("noted", "seen") adjacent to the report, bump **all** covered
 markers:
 
 ```console
-python ~/.local/bin/changelog_check_helper.py bump <source>
+python ~/.local/bin/changelog_check_helper.py bump <source> --report-file <saved-report.json>
 ```
 
-Silence or a switch to unrelated work is not engagement: leave the markers and the
-report re-shows at the next 07:00 briefing. Do not chase either way. The note is
-working-memory only; if a compaction drops it, the markers stay put and the report
-re-shows, which is acceptable.
+Advance each marker only through the newest source/version in the report
+Andrew saw. A release published after that report remains new at the next
+check, even if it appears before his acknowledgement. A source whose snapshot
+has an error or no entries cannot be bumped. `check --bump` is retired because
+it has no engagement evidence.
+
+Silence or a switch to unrelated work is not engagement: leave the markers and
+the report re-shows at the next 07:00 briefing. Do not chase either way. If a
+compaction loses the saved snapshot path, leave the markers and re-show the
+report; the saved file alone is not evidence of engagement.
 
 ## Marker files
 
 One JSON per source under `~/.local/share/agents/changelog-markers/`
-(one per entry in the helper's `SOURCES` registry: claude, kimi, kimi-code,
-vscode, kimi-ext, kimi-news, codex), a single shared set: any agent
+(one per entry in the helper's `SOURCES` registry: claude, kimi-code,
+vscode, kimi-ext, kimi-news, codex, protonvpn), a single shared set: any agent
 running the check reads and advances the same markers, so a bump is global.
-Each holds `last_check` (ISO timestamp) and `last_version` (string).
+Each new marker holds `last_check` (the newest **reported release date**, an
+ISO timestamp), `last_version`, `covered_versions` for releases sharing that
+date, and `acknowledged_at` (the engagement time). Existing markers keep their
+older shape until a successful report bump.

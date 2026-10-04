@@ -56,12 +56,14 @@ not a label — see `method-work.md` step 1 for the exact query). If the total
 is greater than 0, refuse and redirect: run `work` or `publish` on a child
 instead.
 
-**Catch up with `origin/main`.** After checking out the branch, verify it is
-current with `origin/main`:
+**Catch up with `origin/main`.** After checking out the branch, fetch before counting commits behind:
 
 ```console
+git fetch origin
 git rev-list --count HEAD..origin/main
 ```
+
+If the fetch fails, report that current remote state is unverified. Continue only where the requested work does not depend on claiming the branch is current.
 
 - **Zero** — branch is current; proceed.
 - **Non-zero, clean rebase available** (test with `git rebase origin/main`,

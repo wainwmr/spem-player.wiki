@@ -18,13 +18,17 @@ Resolve the pair against the agent roster:
 python ~/.local/bin/roster_store.py identify <family> "$(pwd -W)"
 ```
 
+For a Kimi Code panel, use `identify kimi-code "$(pwd -W)" --kind panel`
+so the lookup selects the panel when a headless sibling shares the cwd.
+
 (`pwd -W`, never bare `pwd`: Git Bash's plain form prints `/c/...`, which
 matches nothing in the roster, and a false miss reads as unregistered.) If
 the lookup prints a name, that is your `<AGENT>`. If it answers
 `ambiguous: ...` (exit 2), two or more same-family agents share your cwd
 (Attenuate runs KALI and QUINOA this way): re-run with `--kind` and your
 launch kind — `panel` for an interactive panel session, `headless` for an
-unattended dispatch, `terminal` for a terminal session. Never accept the
+unattended worker, `terminal` for a terminal session, or `short-lived` for a
+one-job run such as codex's. Never accept the
 ambiguity and guess: before the kind-aware form existed, a bare lookup
 first-matched QUINOA's boot to KALI (2026-08-12). If it misses (exit 1):
 during migration, fall back to the worktree directory name — in a
@@ -36,9 +40,14 @@ H). A miss outside a `spem-*` worktree: if a human is driving this session,
 registration is the next step (`python ~/.local/bin/agents_register.py`);
 if the boot is unattended, report the miss and stop. Never guess a name.
 
-**Stale-lock check.** Now that you know `<AGENT>`, confirm you are not still holding the workspace lock from a previous life. Run `python ~/.local/bin/lock.py status`. If the holder is **you**, you almost certainly carried the lock across a compaction or crash: release it now with `python ~/.local/bin/lock.py release` (this frees any peer you are blocking) and note in the boot report that you found and cleared a stale self-lock. Do **not** run `recover` yet, a just-starting agent does not have the context to audit safely. Finish boot first, then run `recover` to see what the interrupted work left behind. If the holder is another agent, or the lock is free, do nothing.
+**Stale-lock check.** Now that you know `<AGENT>`, confirm you are not still holding the workspace lock from a previous life. Run `python ~/.local/bin/lock.py status`. For an ordinary agent, if the holder is **you**, you almost certainly carried the lock across a compaction or crash: release it now with `python ~/.local/bin/lock.py release` and note the stale self-lock in the boot report. For a short-lived address shared by concurrent runs, a matching agent name does not establish this run's ownership: compare the displayed run with `SPEM_SHORT_RUN_NAME`, and release only your own lock or one whose run record proves its PID is dead; `lock.py release` enforces this check. Do **not** run `recover` yet, a just-starting agent does not have the context to audit safely. Finish boot first, then run `recover` to see what the interrupted work left behind. If the holder is another agent, or the lock is free, do nothing.
 
 **Stale hunt-marker check (Spem only).** Same class: a bug hunt is not a process that survives a boot, so a `status: "running: <AGENT>"` you left in `tests-local/bughunt-list.json` is stale by definition (#535, the sibling of #343). In a Spem worktree, clear any self-owned one now with `python scripts/op.py --agent <AGENT> bughunt clear-stale`. It touches only your own marker (never a peer's active hunt), is fail-open, and no-ops when there is nothing to clear or the list is absent, so it never blocks boot.
+
+**Stale scrutinise-marker check (Spem only).** In a Spem worktree, run
+`python scripts/op.py --agent <AGENT> scrutinise clear-stale` after identity
+resolution. It clears only this agent's marker, no-ops on a missing list,
+and leaves a peer's active pass alone.
 
 **Shell-snapshot PATH heal (fail-open).** Run the heal before anything that needs PATH:
 
@@ -52,7 +61,9 @@ A Claude session's shell snapshot occasionally captures a Windows-format PATH, a
 
 This method is **T18-gated**: at the **end of every step**, record the
 transition. Boot holds no lock, so every checkpoint is the lockless form —
-`--method boot` is required. Substitute only `<AGENT>`:
+`--method boot` is required. Short-lived checkpoints use `SPEM_SHORT_RUN_NAME`
+for their step-log file; the shared address remains the jobs identity. Substitute
+only `<AGENT>`:
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "<n-1 label>" --to-step "<n label>"
@@ -145,7 +156,9 @@ later steps assume; verify by confirming the lines-read count matches each
 file's total line count before advancing.
 
 - If a file is longer than your default read size, continue reading until the line count matches; do not rely on a single read call.
-- An empty list means your current project carries no boot documents; record the checkpoint and move on. A listed file that is missing is a roster defect, not a boot failure: name it in the boot report and continue.
+- An empty list means your current project carries no boot documents; record the checkpoint and move on. A listed file that is missing is a roster defect, not a boot failure: name it in the boot report and continue. Spem's project precis is deliberately held until product work resumes: its absent file is reported as "no project precis (held)", not as a roster defect.
+
+Read `~/.local/share/agents/precis/fleet.md` in full on every boot, whatever the current project. The project's precis is listed in `layer2_boot` for Attenuate, Refit and mstp. Each file begins with its state, coordinator, last reconciled time and source cursor. Read the gather's `precis_read` block and report each file's age; flag an age over three days, and any missing or unreadable file or roster. A closed project's precis is a read-only historical record. Verify full line counts as for the other boot documents.
 
 (Spem's list is the seven files this step used to hard-code here.
 `tests-local/ARCH.md` stays out of boot, loaded only by the system-touching
@@ -159,22 +172,17 @@ tokens (TELE's measurement, 17 September 2026).)
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "2 Core docs" --to-step "3 Project docs"
 ```
 
-### 4. Load the boot-tier Eric nuggets
+### 4. Eric boot nuggets (retired)
 
-Run Eric's boot-tier load and **read what it returns** — the `boot`-tagged
-nuggets Eric serves you, filtered to your audience (the `is-canary`
-capability; Item #1266):
+Retired on 2 October 2026 by Andrew's [PU]: the fleet does not use Eric. What every
+agent must know lives in the user skill, Andrea, Clive and each project's boot
+documents (step 3), which boot already loads by the agent's project. Eric's six live
+rules at retirement were four Spem-only symptoms, one already in the user skill and
+one moved into it, and one boot rule already in Attenuate's CLAUDE.md; its hooks ran
+Python before and after every tool call fleet-wide to deliver them. Eric's code and
+store stay on disk for Spem to take up if Spem work resumes.
 
-```console
-python scripts/op.py --agent <AGENT> eric load --boot
-```
-
-This step is permanent and runs alongside step 3's document reads: Eric is a
-boot delivery path in its own right, and `AGENTS-LOCAL.md` simply shrinks as
-rules migrate into it. An empty result is normal, not a failure — the tier is
-young, and a non-canary correctly sees nothing while a rule under test is
-canaries-only. Fail-open: a missing DB or a `load` that errors never blocks
-boot; read what came back and move on.
+Do not run the load. Record the checkpoint so the step numbers stay as they are:
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "3 Project docs" --to-step "4 Eric boot nuggets"
@@ -222,9 +230,11 @@ healthy. The check is a bounded boot snapshot, not a continuous log monitor.
 The JSON's `capabilities` block (`owns-telegram-channel`, `is-coordinator`,
 `can-see-effort-level`, `can-see-context-usage`, `wake-via-monitor`) and its
 `context` figure drive the gated steps below: **read those booleans from this
-JSON; do not re-probe `capability.py` per step.** The project block
+JSON; do not re-probe `capability.py` per step.** If `missing-row` is true, report
+that registration is incomplete; false gates from an absent row are not a
+measured lack of capability. The project block
 (`project`, `home_project`, `allocated_to`, `layer2_boot`,
-`is_project_coordinator`, `coordinates`) drives steps 3 and 13.
+`is_project_coordinator`, `coordinates`, `fleet_coordinator`) drives steps 3 and 13. The `precis_read` block gives project and fleet file paths, status and age. Report a missing or unreadable roster, a missing listed precis, and any age over three days; `held` for Spem is deliberate.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "4 Eric boot nuggets" --to-step "5 Gather"
@@ -307,17 +317,11 @@ python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "7 Telegram
 
 The gather (step 5) already reported whether each is present; now read the
 content. Read your own handover file. Read another agent's only for a deliberate
-handoff or recovery, never as your own state. Your files:
-
-- RUFUS    → `temp/HANDOVER-RUFUS.md`
-- OTIS     → `temp/HANDOVER-OTIS.md`
-- COPILOT  → `temp/HANDOVER-COPILOT.md`
-- VERA     → `temp/HANDOVER-VERA.md`
-- TELE     → `temp/HANDOVER-TELE.md`
-- ZIMI     → `temp/HANDOVER-ZIMI.md`
-
-- If it exists, read it — the reconcile in step 11 needs the content. Do not skip
-  subsequent steps.
+handoff or recovery, never as your own state. Read
+`temp/HANDOVER-<AGENT>.md` in this session's cwd when the gather reports it
+present. `<AGENT>` is the roster identity resolved above; another agent or
+run's handover is not yours. The reconcile in step 11 needs its content.
+Do not skip subsequent steps.
 
 - Also read your work-stack breadcrumb if it exists (`temp/work-stack.json`) and
   print it ("you were N deep: …") as the pop-reminder. Read-if-exists: a no-op
@@ -379,8 +383,10 @@ session's opening turn). The identity now comes from the roster, so a name the
 path cannot encode resolves correctly. **Where two same-family agents share a
 working directory** (Attenuate runs KALI as a panel and QUINOA headless) the
 roster will not guess between them, so pass the launch kind you resolved at step
-1: `--kind panel` or `--kind headless`. Without it the read falls back to the
-path-derived identity and you get your own live session.
+1: pass `--kind panel`, `--kind headless`, `--kind terminal`, or
+`--kind short-lived` as resolved there. A short-lived codex run sharing a cwd
+passes `--kind short-lived`. Without a kind, the read can fall back to the
+path-derived identity and return your live session.
 
 Read it, and let it sharpen the same one or two sentences you are already
 writing above; it is not a separate report and is not reproduced in your reply.
@@ -400,15 +406,26 @@ python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "9 Handover
 ### 11. Reconcile the handover
 
 If a handover was found: reconcile it against the session log.
-Run `recover_extract.py` in default compaction audit mode to find the
-last compaction boundary, go back a few prompts until you get a clear
-idea of what was going on and the goals at the time.
-Verify what was actually in progress,
-and get a better idea of the what needs to happen next.
+
+**First, test whether the previous session compacted** (Andrew's [PR], 2 October
+2026). Memory cannot answer this, because a compaction is what wipes it, and the
+audit's default target is the newest log, which at boot is this session. The
+header of step 10's `--previous-session` read names the previous session's log
+file; point the audit at that file:
 
 ```console
-python ~/.local/bin/recover_extract.py --agent <AGENT>
-python ~/.local/bin/recover_extract.py --agent <AGENT> --responses 5 --live
+python ~/.local/bin/recover_extract.py --agent <AGENT> --session "<previous session's log file>"
+```
+
+If it prints `No compaction markers found`, or its last compaction falls before
+the previous session began (a log file can hold several sessions), record "no
+compaction" in the boot report and skip the audit below. Otherwise run the audit
+on that file: find the last compaction boundary, go back a few prompts until you
+have a clear idea of what was going on and the goals at the time, and verify what
+was actually in progress and what needs to happen next.
+
+```console
+python ~/.local/bin/recover_extract.py --agent <AGENT> --session "<previous session's log file>" --responses 5
 ```
 
 Compare the reported user prompts, mutating tool calls, and agent
@@ -480,22 +497,13 @@ python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "11 Reconci
 
 ### 13. Coordinator launch note
 
-Gate this step on the gather JSON's `coordinates` (the roster, captured at
-step 5). Empty: skip silently — then record the checkpoint as usual. The
-`is-coordinator` capability stays as it is; the roster is what boot reads
-from now on.
+Gate this step on the gather JSON's `coordinates` and `fleet_coordinator` (the roster, captured at step 5). If both are empty or name another agent, skip and record the checkpoint. The `is-coordinator` capability stays as it is; the roster is what boot reads.
 
-Non-empty: you coordinate each project the list names, and coordinating is
-independent of allocation — a coordinator's own layer2 boot list stays its
-home project's (TELE coordinates Attenuate from Spem, Andrew's [EF],
-2026-09-17). Read the coordinator's method **in full**
-(`~/.local/bin/method-coordinate.md`), then read EACH team: for every project
-in `coordinates`, `python ~/.local/bin/roster_store.py team <project>` prints
-the agents whose current allocation is that project, each with its live
-context and live job. Name each team and its state alongside the boot report.
-Where the coordinator method carries a Startup section, it runs **after**
-this boot method completes, and after `project-startup` where that was
-requested in the same prompt.
+For each project in `coordinates`, read its precis and `python ~/.local/bin/roster_store.py team <project>`. A coordinator's own layer2 list still follows allocation. TELE also coordinates the fleet precis, recorded as `fleet_coordinator` in the roster. Spem has no project precis while held; report that state and defer its creation until Spem work resumes.
+
+Reconcile each precis from its `Through:` cursor, with no one-day floor: search Andrew's channel messages from the recorded time using `python C:/Users/Andrew/Spem/scripts/channel_search.py "" --sender Andrew --since <ISO-time>`; inspect job records and handbacks with IDs beyond the recorded job ID, reading `job show <id>` for relevant work; and read the coordinator's intervening sessions through the search index. Check current project documents (for Attenuate, the RUN PLAN) and the jobs table before updating Open threads. Add only consequential new or superseded rulings with dates and source anchors, at most one Timeline line per day, and mark closed threads with their date and source rather than deleting dated history. Write every precis line as concisely as it can be written, and delete nothing that still holds; a precis is not pruned to a size (Andrew's [PS], 2 October 2026: pruning would lose rulings over time). Instead, the coordinator's boot report states the total size of the precis it read, in words and as a share of its context, so growth is watched. Update `Last reconciled:` and `Through:` only in the same successful write as the content. Use `op.py apply-shared` with the exact old text as the anchor: on a changed baseline, re-read and reconcile, then retry. A repeat at the same cursor adds nothing. Closed project files remain read-only.
+
+Read the coordinator's method **in full** (`~/.local/bin/method-coordinate.md`). Name each team and its state alongside the boot report. Where the coordinator method carries a Startup section, it runs **after** this boot method completes, and after `project-startup` where that was requested in the same prompt.
 
 ```console
 python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "12 Report" --to-step "13 Coordinator launch note"
@@ -503,8 +511,9 @@ python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "12 Report"
 
 ### 14. Park-sweep boot-arm (TELE only)
 
-The autonomous park-sweep wakes TELE through a **session-bound** Monitor, so a
-fresh TELE must re-arm it on boot or it will never wake on a sweep edge. Gate on
+The autonomous park-sweep wakes TELE through a **session-bound** Monitor, so
+while the switch `~/.tele-sweep-on` is present a fresh TELE must re-arm it on
+boot, or it will never wake on a sweep edge. Gate on
 the gather JSON's `capabilities.owns-telegram-channel`.
 
 False: skip silently, then record the checkpoint as usual.
@@ -514,13 +523,20 @@ True: kick off the boot-arm as a **deferred, non-blocking** mini-process: sleep
 guarantees a catch-up sweep can never fire before TELE has settled (it is the
 simple guard against the arm triggering before boot is ready). The boot-arm
 itself is the **Boot-arm** paragraph of `tests-local/method-sweep-parked.md`
-§ Enabling autonomous mode (its single home): arm the ALWAYS-ON Monitor watching
-`~/.local/share/agents/sweep-trigger` UNCONDITIONALLY (it no longer depends on the
-switch), then if `~/.tele-sweep-on` is present run the catch-up: a
-`rebase_all_parked.py` pass, then read `~/.local/share/agents/sweep-due.json` and
-sweep if `due` is true (an edge may have fired while TELE was down).
-**This step never changes the switch**; it only reads it to decide whether to run
-the catch-up.
+§ Enabling autonomous mode (its single home). In short, it first checks
+`~/.tele-sweep-on`:
+
+- **Absent**: skip the park-sweep arm (no Monitor, no passes). Still arm the
+  pulse wake below. With the switch off, Argus never writes the trigger file,
+  so the Monitor could not fire.
+- **Present**: arm the Monitor watching `~/.local/share/agents/sweep-trigger`;
+  run the review-PR rebase (`rebase_review_prs.py --execute`) and the unblock
+  scan (`publish_hold_actions.py unblock-scan`); then run the catch-up: a
+  `rebase_all_parked.py` pass, then read `~/.local/share/agents/sweep-due.json`
+  and sweep if `due` is true (an edge may have fired while TELE was down).
+
+**This step never changes the switch**; it only reads it. The pulse wake below
+does not read the switch; its "same gate" is `owns-telegram-channel`.
 
 **Arm the pulse wake too (TELE only, same gate).** THE PULSE is a calculated
 wake rather than a ticker: it is due four hours after the last message TELE sent
@@ -597,8 +613,9 @@ path, not a literal always-exit-0):
 python ~/.local/bin/search_index.py boot-refresh
 ```
 
-Report its one line. A populated index does a sub-second incremental (only
-sessions created since the last run); a never-built index is skipped (a one-off
+Report its one line. A populated index checks discovered sessions, skips
+unchanged file signatures, and re-ingests new or changed logs; cost depends on
+which logs changed. A never-built index is skipped (a one-off
 `python ~/.local/bin/search_index.py ingest` builds it). A `skipped` / `not
 built` line is the designed degraded path, **not** a failure -- do not
 investigate or retry it.
@@ -634,10 +651,14 @@ python ~/.local/bin/matt_check.py
 The D1 wake channel wakes you through a **session-bound** Monitor, so a fresh
 session must re-arm it on boot or a job recorded for you will not wake you (you
 fall back to a manual `op.py job check`). Gate on the gather JSON's
-`capabilities.wake-via-monitor`.
+`capabilities.wake-via-monitor`. Claude panels no longer arm it (their
+`wake-via-monitor` reads false): a job recorded for one is pushed a typed wake
+over its debugging port at record (Andrew's [OX], 3 October 2026). TELE and
+any agent whose capability says so still arm.
 
-False: skip silently (a Kimi consumer wakes via the #1099 `kimi acp` adapter, not
-a Monitor; Copilot has no independent loop), then record the checkpoint as usual.
+False: skip silently (a headless Kimi Code worker wakes via ACP, a Kimi Code
+panel through its CDP wake, and a short-lived Codex address through an external
+doorbell watcher; none uses this Monitor), then record the checkpoint as usual.
 
 True: arm an **always-on Monitor** (the `Monitor` tool, armed with the maximum
 deadline and armed again on each expiry) watching your own doorbell `~/.local/share/agents/wake/<AGENT>` by its **content**
@@ -706,9 +727,9 @@ python ~/.local/bin/lock.py update <AGENT> --method boot --from-step "15 Refresh
 **Every agent, ungated.** Run the wake handler once, now:
 
 ```console
-python scripts/op.py --agent <AGENT> job check <AGENT>
-python scripts/op.py --agent <AGENT> job handbacks <AGENT>
-python scripts/op.py --agent <AGENT> job list --to <AGENT> --status running
+python C:/Users/Andrew/Spem/scripts/op.py --agent <AGENT> job check <AGENT>
+python C:/Users/Andrew/Spem/scripts/op.py --agent <AGENT> job handbacks <AGENT>
+python C:/Users/Andrew/Spem/scripts/op.py --agent <AGENT> job list --to <AGENT> --status running
 ```
 
 Run these three commands sequentially. If one fails, stop the step and do not
@@ -722,10 +743,13 @@ ring again, so nothing else in your session will surface it for you.
 This is deliberately **not** gated on `wake-via-monitor`, and the reason is worth
 stating because the gate used to swallow it (fixed 2026-07-14). The check exists
 because a ring with no live watcher is lost, and that applies with more force, not
-less, to an agent with no wake mechanism: a Claude agent's Monitor and a headless
-Kimi's `acp` adapter each wake it on the *next* ring, and an interactive Kimi
-panel (JACKIE, YASMIN) is pushed the ring through the butler (#1410); a push
-dropped by a shut window is caught here, at boot. While the check sat inside step 16's `True`
+less, to an agent with no live wake mechanism: TELE's Monitor (the only one left)
+and a headless Kimi Code worker's ACP adapter each wake on the *next* ring,
+while a Claude panel has no watcher at all and is pushed its typed wake at
+record ([OX], 3 October 2026). Current
+Kimi Code panels such as JACKIE use `kimi-code-cdp`; a legacy Kimi panel can
+use Butler, while a short-lived Codex address uses an external doorbell watcher.
+A push lost while a panel was shut is caught here at boot. While the check sat inside step 16's `True`
 branch, those panels skipped it along with the arm, and a job dispatched to them sat
 `fresh` until someone thought to ask.
 

@@ -18,7 +18,9 @@ written down.** Everything below can be done without him.
 An agent that will not take a job has three common causes, and this is the
 third and most expensive. Rule the cheaper two out first: the agent may simply
 have stopped between announcing an action and making the call, which a poke
-fixes, or its wake Monitor may not be running, which a re-armed Monitor fixes.
+fixes, or its wake never reached it: a watched agent's Monitor may not be
+running (a re-armed Monitor fixes that) or a pushed panel's typed wake was
+refused (the record prints the status on stderr).
 Both are in `~/.local/bin/method-coordinate.md` § Kimi-family context. Only when
 the debugging port itself does not answer is this the right procedure.
 
@@ -40,19 +42,24 @@ the debugging port itself does not answer is this the right procedure.
 5. **Claude panels reconnect on their own.** Nothing to do for them beyond
    step 6.
 
-6. **Re-arm each agent's wake Monitor**, by sending the instruction to each
-   panel over the debugging port. A panel whose Monitor is not armed will not
-   wake when a job is recorded for it, and it will look exactly like an agent
-   that is refusing work.
+6. **Check each agent's wake route.** Read its roster launch kind and wake
+   mechanism. Re-arm the wake Monitor only where `wake-via-monitor` is true;
+   check the Kimi ACP or panel CDP route where applicable. Run the boot inbox
+   check so a missed doorbell is surfaced.
 
 7. **Kimi panels need two extra steps.** Click the Kimi icon in the left-hand
    sidebar to activate the panel, wait about a minute, then open the history
    control and choose the last session. A Kimi panel that has not had this done
    is running, but not in the session that holds its work.
 
-8. **Codex needs its session chosen too.** The panel loads by itself, but
-   reconnect it to its last session: the sessions button is at the top right of
-   the panel.
+8. **Codex starts a new session rather than reconnecting.** The panel loads by
+   itself. Start a new session in it and boot the agent, rather than choosing
+   one from the sessions list. That list is shared by every Codex panel in every
+   window, so its newest entry can belong to another Codex agent, and resuming
+   it puts that agent in this window. A new session opens in the window's own
+   folder, so it is the window's own agent. Worked case: on 27 September 2026 the
+   newest session in the Spem window's list was ELSA's (Refit), and NORA's test
+   job was answered by ELSA (Andrew's ruling, his 9726).
 
 9. **Tell each agent to continue.** An agent that was mid-task when the
    instances were killed has stopped, and it does not restart itself when its

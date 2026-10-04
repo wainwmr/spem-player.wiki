@@ -157,17 +157,16 @@ one. It is idempotent — a re-run updates the date in place.
 python ~/.local/bin/lock.py update <AGENT> --method bh-reclassify --from-step "3 Rewrite report" --to-step "4 Stamp"
 ```
 
-### 5. Validate and delint
+### 5. Validate
 
 ```console
 python scripts/validate_refactor_report.py wiki/refactor-<name>.md
-delint wiki/refactor-<name>.md
 ```
 
 Fix any failure and re-run until clean before checkpointing.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method bh-reclassify --from-step "4 Stamp" --to-step "5 Validate and delint"
+python ~/.local/bin/lock.py update <AGENT> --method bh-reclassify --from-step "4 Stamp" --to-step "5 Validate"
 ```
 
 ### 6. Commit to wiki
@@ -179,7 +178,7 @@ the report (never `git add -A` on the shared wiki repo), run the commit guard
 (`git diff --cached --name-only` lists only your report), commit, push, release.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method bh-reclassify --from-step "5 Validate and delint" --to-step "6 Commit to wiki"
+python ~/.local/bin/lock.py update <AGENT> --method bh-reclassify --from-step "5 Validate" --to-step "6 Commit to wiki"
 ```
 
 ### 7. Report and close the loop

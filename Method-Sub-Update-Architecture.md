@@ -41,7 +41,8 @@ knowledge. Only skip if you can state explicitly why each question is no.
 
 ### 2. Identify target architecture page
 
-Consult `wiki/Architecture.md`. Check the Pages table:
+Consult the canonical `tests-local/architecture.md` Pages table.
+Treat `wiki/Architecture.md` as the post-sync readback:
 
 - If an existing page covers the area, that is the target.
 - If no page covers the area, a new page may be needed. Consult Bob before creating one.

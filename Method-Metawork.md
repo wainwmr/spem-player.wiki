@@ -27,8 +27,10 @@ discipline that keeps that safe is **short holds, never a held-open task**:
 - **The lock appears only inside a single apply-shared call.** Draft
   lock-free, apply, test lock-free, draft the next edit, apply; a hold
   longer than a few seconds is the method being misread. Each shared-file
-  edit goes through `op.py apply-shared`, which claims, re-reads, writes
-  all-or-nothing, and releases in **sub-second** (Item #455/#401). A non-file shared mutation (a
+  edit goes through `op.py apply-shared`, which claims, validates all
+  anchors before writing, then writes each file and releases. An I/O error
+  can leave a prefix changed; the result names those files for repair
+  (Item #455/#401). A non-file shared mutation (a
   push, a board move) uses a **short claim-late / release-early** around that one
   mutation, nothing more.
 
@@ -147,14 +149,13 @@ and re-run until green before checkpointing.
 python ~/.local/bin/lock.py update <AGENT> --method metawork --from-step "4 Write via apply-shared" --to-step "5 Test"
 ```
 
-### 6. Delint
+### 6. Review edits
 
-`delint <file>` every `.md`/`.py`/`.ps1` you edited (see
-`~/.local/bin/method-delint.md`). Re-apply any fix through `apply-shared`, not a
-hand-edit.
+Review the diff for unintended changes and check each edited file for clear
+formatting. Re-apply any fix through `apply-shared`, not a hand-edit.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method metawork --from-step "5 Test" --to-step "6 Delint"
+python ~/.local/bin/lock.py update <AGENT> --method metawork --from-step "5 Test" --to-step "6 Review edits"
 ```
 
 ### 7. Sync
@@ -166,7 +167,7 @@ Both claim their own short locks internally; do not wrap them in a claim of your
 own.
 
 ```console
-python ~/.local/bin/lock.py update <AGENT> --method metawork --from-step "6 Delint" --to-step "7 Sync"
+python ~/.local/bin/lock.py update <AGENT> --method metawork --from-step "6 Review edits" --to-step "7 Sync"
 ```
 
 ### 8. Close the item

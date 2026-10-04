@@ -29,10 +29,9 @@ happened most recently?".
 For post-compaction audit (finding mistakes made after a context compaction),
 use `method-recover.md` instead.
 
-**Supported agents:** every identity in the capability matrix (`kimi`, `zimi`,
-`claude`, `vera`, `tele`, `sauron`, `copilot`). Pass `--agent <identity>` to
-`recover_extract.py`; the identity is resolved to its session format via the
-`actual-agent` field.
+**Supported agents:** pass the current roster identity to `recover_extract.py`;
+historical identities remain valid for their old logs. The resolver maps each
+identity to its session format. Do not infer the current roster from this method.
 
 ## Steps
 
@@ -42,7 +41,7 @@ use `method-recover.md` instead.
    python "C:/Users/Andrew/.local/bin/recover_extract.py" --list-sessions \
    --lookback 240
    python "C:/Users/Andrew/.local/bin/recover_extract.py" --list-sessions \
-   --agent kimi --lookback 240
+   --agent <identity> --lookback 240
    ```
 
    Output shows modification time, size, and filename for each session.
@@ -51,25 +50,15 @@ use `method-recover.md` instead.
    discussed X"). If unclear, start with the most recent and repeat the
    method on older sessions if the first search returns nothing.
 
-2. Spawn a search subagent (the default path, always).
+2. Spawn a search subagent (the default path).
 
-   Run the keyword-search loop in a subagent, never inline in the main window:
-   resolve the spawn with the recipe helper
-   (`python scripts/op.py spawn-recipe --need search --thoroughness medium`)
-   and call the `Agent` tool with exactly what it prints (the read-only
-   search builtin at the cheap tier). The search is now FTS5-index-backed (~100ms per query,
-   #1123), so the loop is cheap subagent-tier work; running
-   `recover_extract --search` directly in the parent is the main-window-cost
-   anti-pattern this method exists to
-   remove (#422). Construct the prompt using the template below, substituting
-   `SESSION_PATH`, `QUERY`, and `AGENT`.
-
-   The subagent's iteration cost stays inside its own context window; only its
-   ~500-token structured return enters the parent. If you fan out across several
-   sessions at once rather than one at a time, apply the #359 batch guard:
-   spawn with
-   `run_in_background`, treat a run past ~15 minutes as a stall and `TaskStop` it,
-   then re-run a stopped member once before proceeding (the gap rule).
+   Run the keyword-search loop in a subagent. Resolve
+   `python scripts/op.py --agent <AGENT> spawn-recipe --need search --thoroughness medium`
+   and use the tool, arguments, wait and failure route it returns for this
+   agent. Do not hard-code `Agent`, `TaskStop` or background options
+   across runtimes. Construct the prompt using the template below.
+   If a run stalls, follow the recipe's stop route and re-run a stopped
+   member once before proceeding (the gap rule).
 
    ### Prompt template
 

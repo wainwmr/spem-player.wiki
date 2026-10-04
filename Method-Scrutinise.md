@@ -106,8 +106,12 @@ python scripts/scrutinise_cluster.py <target>
   subagent-assisted pass, or file a meta-item for a longer-runway agent.
   The estimate is a guard, not a throttle.
 
-State the cluster (in your running commentary, or the hand-back for a
-dispatched run) and proceed straight to reading; do not stop for
+Before reading, claim the target with
+`python scripts/op.py --agent <AGENT> scrutinise claim <target>`. Use its
+recorded cluster as the starting set and extend it by judgement as above.
+If a peer's claim conflicts, choose another target or report the collision;
+do not read the conflicted cluster. State the cluster (in your running
+commentary, or the hand-back for a dispatched run) and proceed to reading; do not stop for
 confirmation. Scope is bounded by the dispatch, or by your own judgement
 when self-directed: if discovery balloons past those bounds, scrutinise the
 bounded core and propose the expansion in one line in the hand-back. Ask
@@ -460,25 +464,15 @@ spending attention on specific items.
 ### 8. Apply
 
 For each finding, call `fixnow` (`tests-local/method-fixnow.md`) with the
-target file, summary, and evidence pointer. `fixnow` returns one of five
-outcomes; the caller records the outcome line as the finding's Resolution.
+target file, summary, and evidence pointer. the caller chooses Apply-now or File. `fixnow` may instead return
+Nothing-matched when an existing item or canonical document disposes of the
+finding. Record that outcome line as the finding's Resolution.
 
-If `fixnow` returns `apply-now` and the edit touches tracked source on a
-feature branch, claim the lock around the write:
-
-```console
-python ~/.local/bin/lock.py claim <AGENT> <branch> --method scrutinise --step "8 Apply-now <slug>"
-```
-
-Edit, commit, release. For changes to excluded paths (`tests-local/`,
-`scripts/`, `AGENTS-LOCAL.md`, `~/.kimi/skills/`), no source-tree commit
-is needed, but still claim the lock if `update_wiki.py` or `sync_tools.py`
-will pick the change up.
-
-**Lock-hold discipline.** Claim immediately before the first write; release
-immediately after the last write of the batch. If a user-input wait is
-expected mid-batch, **release the lock first and reclaim before the next
-write**.
+If `fixnow` returns Apply-now for a shared file, follow `fixnow`'s
+`op.py apply-shared` route: draft exact anchors lock-free, then let that
+call take and release the short hold. Commit tracked branch source separately
+after the edit. Claim manually only for a non-file mutation that
+`apply-shared` cannot cover, and release before waiting for input.
 
 If `fixnow` returns `file`, the Workbench item has already been filed, whether
 it was filed outright or `--undecided`. No further action needed.
@@ -495,15 +489,18 @@ again with the revised context.
   `python scripts/op.py --agent <AGENT> scrutinise done <target>`. Method
   files and scripts are both tracked, distinguished by the `kind` field
   (`method` or `script`) in `tests-local/scrutinise-list.json` (Item #1158).
-  Do not hand-edit the list.
+  Do not hand-edit the list. A peer-owned running marker must not be
+  cleared; wait for that agent or report the collision.
 
 - If any synced source was edited (`tests-local/method-*.md`,
-  `~/.local/bin/method-*.md`, ARCH-like pages), run `update_wiki.py`.
+  `~/.local/bin/method-*.md`, ARCH-like pages), run
+  `python scripts/update_wiki.py --agent <AGENT> --called-from scrutinise`
+  and report its result.
 
 - If `AGENTS-LOCAL.md` or `~/.kimi/skills/` changed, the change is picked
   up by `sync_tools.py` at `bye`.
 
-- Release the workspace lock if still held.
+- Release a manually claimed non-file workspace lock if still held.
 
 ## Output Format
 

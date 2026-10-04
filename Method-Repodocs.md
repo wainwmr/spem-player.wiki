@@ -16,7 +16,7 @@ universal `boot`. It gathers no state and runs no scripts; it only reads.
 
 Read every file below to its **last line**. Several exceed a single read
 window: page through to the end, **do not stop at a truncation**.
-`AGENTS-LOCAL.md` in particular runs to about 3,000 lines and has been read
+`AGENTS-LOCAL.md` in particular runs to about 1,500 lines (check the current line count before reading) and has been read
 only partially before, which is the failure this method exists to prevent.
 
 Cross-project personas and preferences:
@@ -37,7 +37,7 @@ exception is `AGENTS-LOCAL.md`: it is canonical-only at `~/Spem` (no
 per-worktree copy), so read it by that absolute path.
 
 - `~/Spem/AGENTS-LOCAL.md` — local agent instructions. **Read in full** (about
-  3,000 lines, several read windows); this is the one most often read only
+  1,500 lines, several read windows); this is the one most often read only
   partially.
 
 - `doc/BUILD.md` — development setup, build commands, and prerequisites.

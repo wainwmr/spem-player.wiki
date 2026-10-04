@@ -4,14 +4,14 @@
 kimi-wake
 ```
 
-Start, stop, and inspect the long-lived `kimi acp` wake adapters for
-Kimi-family agents (OTIS, ZIMI). This is the Kimi consumer side of the D1
+Start, stop, and inspect the long-lived ACP wake adapters for
+headless Kimi Code agents selected from the roster. This is the Kimi consumer side of the D1
 wake/push channel (Item #1099).
 
 ## Why
 
 Kimi has no equivalent of Claude's Monitor. An external dispatcher must watch
-the per-agent doorbell file and inject a prompt into a warm `kimi acp` session.
+the per-agent doorbell file and inject a prompt into a warm ACP session.
 
 ## What it does
 
@@ -26,7 +26,7 @@ the per-agent doorbell file and inject a prompt into a warm `kimi acp` session.
 ## Commands
 
 ```console
-# Start adapters for OTIS and ZIMI (called from spem-launch.ps1)
+# Start adapters for roster-selected headless Kimi Code agents
 python ~/.local/bin/kimi_wake_launcher.py start
 
 # Start a single adapter manually
@@ -57,6 +57,6 @@ The adapter polls the file (default 0.5 s) and fires on a counter increase.
 
 - If the adapter is running but the agent never wakes, check the log for ACP
   errors (e.g. `protocolVersion` mismatch, `session/prompt` field name) and
-  confirm the agent is already logged in (`kimi login`).
+  confirm the agent's Kimi Code home is authenticated.
 - If the adapter dies, the watchdog restarts it automatically. A manual restart
   is `python ~/.local/bin/kimi_wake_launcher.py start`.
