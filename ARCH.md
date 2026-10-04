@@ -2627,7 +2627,7 @@ pytest patterns that have caused false test failures in this codebase.
 
 ### Encoding self-test
 
-`scripts/check_encoding.py` scans `scripts/*.py` for `subprocess.run(..., text=True)`
+`~/.local/bin/check_encoding.py` scans `~/.local/bin/*.py`; the old `scripts/check_encoding.py` CLI scans `scripts/*.py` through its compatibility wrapper for `subprocess.run(..., text=True)`
 calls missing an explicit `encoding=` parameter. Run it after adding a new script
 or before publishing a PR that modifies scripts. Exit code 1 if any are found.
 `check_file_opens` extends the scan to text-mode file opens (`open()`,
@@ -3056,6 +3056,17 @@ incrementally.
 
 ### Matt: context telemetry poller (`agent_context_poll.py`)
 
+- **Codex panel busy cache:** the first tick of each `spem-matt-poll`
+  invocation runs `codex_panel_busy.py` with a 12s cap. It reads each registered
+  Codex panel's owned webview with `codex_cdp_wake.inspect` and writes
+  `~/.local/share/agents/busy/<AGENT>.panel.json` atomically. The record holds
+  busy, idle or cannot-measure, the observation time, the webview target ID,
+  and a session ID when the screen exposes one. The current screen exposes no
+  stable session ID. Inspection treats the Stop control and the Queue or Steer
+  follow-up control as busy, since composer text replaces Stop while a turn runs.
+  `is_busy.py` accepts a measured record for under 180s;
+  missing, stale and failed records return `panel-unmeasured`. The Dashboard
+  reads only the cache; its cog shows `?` for an unmeasured panel.
 - **What:** the coordinator's view of every agent's context headroom
   (see § Session continuity).
 
@@ -3533,9 +3544,14 @@ empty. Zero or several targets, a busy panel, a dirty composer, an absent
 composer, insertion mismatch, or failed input commands refuse delivery;
 the durable doorbell and jobs row remain. After exact insertion readback, the
 wake sends one Enter press through `panel_drive.press_enter`, the same
-keyDown/char/keyUp sequence the panel poke uses (job 428, 2026-09-09). The
-aria-Send click is removed. A successful CDP acknowledgement is not by itself
-proof that a new agent turn started; that is verified from the rollout.
+keyDown/char/keyUp sequence the panel poke uses (job 428, 2026-09-09).
+A visible Stop, Queue or Steer control plus a new user-message anchor with
+the exact wake text confirm submission within a bounded window (jobs 168,
+170 and 185, 2026-10-04). If the submitted wake remains in the composer,
+the sender checks exact text and deletes it in one synchronous DOM operation.
+A second key sequence is tried only while the same draft remains and no
+turn has started. The aria-Send click is removed. Session-list refusals tell
+the operator to open an existing chat; no new session is created by the wake.
 At a normal turn boundary the
 project-local Codex Stop hook (`codex_wake_stop_hook.py`) checks the jobs store
 and creates one continuation prompt when work is pending. `stop_hook_active`

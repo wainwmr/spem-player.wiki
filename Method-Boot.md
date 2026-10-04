@@ -357,7 +357,7 @@ calls) from all agents, filtered to the current project.
 
 **TELE only, FIRST** (before the `--boot` call below advances the watermark it
 shares): gate on the gather JSON's `capabilities.owns-telegram-channel`; if true,
-run `python scripts/channel_read.py` so its window reflects the pre-boot
+run `python ~/.local/bin/channel_read.py` so its window reflects the pre-boot
 last-active point. Keep its "Recent channel context" block to fold in below.
 False: skip it.
 
@@ -375,7 +375,7 @@ dumps weeks. Read the summary to orient yourself; do not reproduce it in your
 reply. Then say, in a sentence or so, what happened in that period — **TELE**
 folds the channel block into the same one or two sentences (open threads,
 decisions, any unkept "I'll file X" promise), not as a separate report. Search
-the full channel log on demand with `python scripts/channel_search.py "<query>"`.
+the full channel log on demand with `python ~/.local/bin/channel_search.py "<query>"`.
 
 **Then read your own previous session in full.** What you have read so far is
 an index: it names what was discussed without carrying the detail. This second
@@ -519,7 +519,7 @@ Gate this step on the gather JSON's `coordinates` and `fleet_coordinator` (the r
 
 For each project in `coordinates`, read its precis and `python ~/.local/bin/roster_store.py team <project>`. A coordinator's own layer2 list still follows allocation. TELE also coordinates the fleet precis, recorded as `fleet_coordinator` in the roster. Spem has no project precis while held; report that state and defer its creation until Spem work resumes.
 
-Reconcile each precis from its `Through:` cursor, with no one-day floor: search Andrew's channel messages from the recorded time using `python C:/Users/Andrew/Spem/scripts/channel_search.py "" --sender Andrew --since <ISO-time>`; inspect job records and handbacks with IDs beyond the recorded job ID, reading `job show <id>` for relevant work; and read the coordinator's intervening sessions through the search index. Check current project documents (for Attenuate, the RUN PLAN) and the jobs table before updating Open threads. Add only consequential new or superseded rulings with dates and source anchors, at most one Timeline line per day, and mark closed threads with their date and source rather than deleting dated history. Write every precis line as concisely as it can be written, and delete nothing that still holds; a precis is not pruned to a size (Andrew's [PS], 2 October 2026: pruning would lose rulings over time). Instead, the coordinator's boot report states the total size of the precis it read, in words and as a share of its context, so growth is watched. Update `Last reconciled:` and `Through:` only in the same successful write as the content. Use `op.py apply-shared` with the exact old text as the anchor: on a changed baseline, re-read and reconcile, then retry. A repeat at the same cursor adds nothing. Closed project files remain read-only.
+Reconcile each precis from its `Through:` cursor, with no one-day floor: search Andrew's channel messages from the recorded time using `python ~/.local/bin/channel_search.py "" --sender Andrew --since <ISO-time>`; inspect job records and handbacks with IDs beyond the recorded job ID, reading `job show <id>` for relevant work; and read the coordinator's intervening sessions through the search index. Check current project documents (for Attenuate, the RUN PLAN) and the jobs table before updating Open threads. Add only consequential new or superseded rulings with dates and source anchors, at most one Timeline line per day, and mark closed threads with their date and source rather than deleting dated history. Write every precis line as concisely as it can be written, and delete nothing that still holds; a precis is not pruned to a size (Andrew's [PS], 2 October 2026: pruning would lose rulings over time). Instead, the coordinator's boot report states the total size of the precis it read, in words and as a share of its context, so growth is watched. Update `Last reconciled:` and `Through:` only in the same successful write as the content. Use `op.py apply-shared` with the exact old text as the anchor: on a changed baseline, re-read and reconcile, then retry. A repeat at the same cursor adds nothing. Closed project files remain read-only.
 
 Read the coordinator's method **in full** (`~/.local/bin/method-coordinate.md`). Name each team and its state alongside the boot report. Where the coordinator method carries a Startup section, it runs **after** this boot method completes, and after `project-startup` where that was requested in the same prompt.
 

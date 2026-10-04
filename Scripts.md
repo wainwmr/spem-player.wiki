@@ -10,11 +10,10 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 
 - `scripts/_gh_runner.py`: Shared subprocess helpers for scripts/.
   - When to run: not run directly; imported by every `scripts/` helper that shells out (UTF-8 encoding, the MSYS endpoint guard).
-- `scripts/absolutes_scan.py`: Detect candidate absolute language in agent-instruction markdown: `audit` scans the rule base, `file` scans one file; `apply-shared` runs it as an advisory lens over each edit's new text.
-  - When to run: during a scrutinise pass, or before editing rule-base docs.
+- `scripts/absolutes_scan.py`: Compatibility entry point for the shared absolutes_scan module.
 - `scripts/apply_board_status.py`: Append board and Workbench item status inline to ticket/item links in wiki refactor reports.
   - When to run: Manually when refactor reports need a refresh (e.g. after a tranche of PRs has merged). Not run automatically by `project-startup`'s read-only boot-data gather; the wiki commit is a mutating step and lives outside the gather.
-- `scripts/apply_shared.py`: apply_shared — atomic anchored-edit transaction under one short lock hold.
+- `scripts/apply_shared.py`: Compatibility entry point for the shared apply_shared module.
 - `scripts/archidoc_freshness.py`: Archidoc freshness contract: the single brain for parsing, validating, and drift-checking the freshness-contract block on the architecture knowledge base.
 - `scripts/backfill_bughunt_stats.py`: Backfill missing or stale bughunt-stats.json entries from existing refactor reports.
   - When to run: After bulk report edits, or when `validate_bughunt_list.py` flags a target with `last_run` but no stats.
@@ -38,14 +37,10 @@ Do not hand-edit: edit the docstring instead, then regenerate with
   - When to run: `op.py bughunt <subcommand>` is the normal surface; call the script directly only when testing or extending the gadget.
 - `scripts/bughunt_preflight.py`: Mechanical preflight for a bug hunt, with a cost estimate (Item #1382-B).
   - When to run: `bug-hunt` start step 4 (automatic); standalone to size a target before dispatching a hunt.
-- `scripts/channel_log.py`: Core library for the Telegram channel-read and search index (Item #1002).
-  - When to run: not run directly; the library under `channel_read.py` and `channel_search.py`.
-- `scripts/channel_read.py`: Component A: boot channel-read (Item #1002).
-  - When to run: at boot, TELE only (`method-boot.md` step 10).
-- `scripts/channel_search.py`: Component B: Telegram channel search CLI (Item #1002).
-  - When to run: to recall what the channel said about a topic or ticket without re-reading the log.
-- `scripts/check_encoding.py`: Check that all subprocess calls in scripts/ specify an explicit encoding.
-  - When to run: After adding a new script, or before publishing a PR that modifies scripts.
+- `scripts/channel_log.py`: Compatibility import and CLI for the shared channel_log module.
+- `scripts/channel_read.py`: Compatibility import and CLI for the shared channel_read module.
+- `scripts/channel_search.py`: Compatibility import and CLI for the shared channel_search module.
+- `scripts/check_encoding.py`: Compatibility import and CLI for the shared encoding check.
 - `scripts/check_monorepo_paths.py`: Check that method files and Python scripts use monorepo-qualified paths.
   - When to run: manually, after editing method files or scripts. Not wired into any method; its standing role is undecided (Item #1351).
 - `scripts/check_rr_freshness.py`: Check whether a per-file refactor report is fresh against the current target.
@@ -134,6 +129,8 @@ Do not hand-edit: edit the docstring instead, then regenerate with
   - When to run: When filing, querying or closing a Workbench item.
 - `scripts/ws.py`: Wait-state (.WSx) board-label tool - compute, set, and audit.
   - When to run: `work` step 6 and `publish-merge` step 10 call `set`; `audit` periodically or when board labels look wrong.
+- `~/.local/bin/absolutes_scan.py`: Detect candidate absolute language in agent-instruction markdown: `audit` scans the rule base, `file` scans one file; `apply-shared` runs it as an advisory lens over each edit's new text.
+  - When to run: during a scrutinise pass, or before editing rule-base docs.
 - `~/.local/bin/afk_check.py`: Answer one question: how long since Andrew last interacted with any agent?
 - `~/.local/bin/agent_capabilities.py`: Shared reader for the agent capability matrix.
 - `~/.local/bin/agent_context_poll.py`: Agent context telemetry poller.
@@ -146,6 +143,7 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/analyse_headings.py`: Scan markdown files and report heading structure, skipping fenced code blocks.
   - When to run: to verify a document's structure before editing it.
 - `~/.local/bin/andrea_nudge.py`: One-line Andrea nudge for inbound turns (UserPromptSubmit hook).
+- `~/.local/bin/apply_shared.py`: apply_shared — atomic anchored-edit transaction under one short lock hold.
 - `~/.local/bin/archaeo_dates.py`: Archaeology dating tool (T3): landing dates from git history.
 - `~/.local/bin/archaeo_denom.py`: Archaeology denominator (T4): the windowed session universe for a rate.
 - `~/.local/bin/archaeo_extract.py`: Archaeology extractor (T1 with T2 inside): producer-paired evidence sweep.
@@ -164,6 +162,12 @@ Do not hand-edit: edit the docstring instead, then regenerate with
   - When to run: whenever behaviour branches on what an agent can do: `capability.py <AGENT> <key>`.
 - `~/.local/bin/carry_cost.py`: carry-cost: price instruction-file sections by what they cost to carry.
 - `~/.local/bin/changelog_check_helper.py`: Fetch platform changelogs and report what's new since the last marker.
+- `~/.local/bin/channel_log.py`: Core library for the Telegram channel-read and search index (Item #1002).
+  - When to run: not run directly; the library under `channel_read.py` and `channel_search.py`.
+- `~/.local/bin/channel_read.py`: Component A: boot channel-read (Item #1002).
+  - When to run: at boot, TELE only (`method-boot.md` step 10).
+- `~/.local/bin/channel_search.py`: Component B: Telegram channel search CLI (Item #1002).
+  - When to run: to recall what the channel said about a topic or ticket without re-reading the log.
 - `~/.local/bin/check_encoding.py`: Check that all subprocess calls in scripts/ specify an explicit encoding.
   - When to run: After adding a new script, or before publishing a PR that modifies scripts.
 - `~/.local/bin/check_fences.py`: Detect markdown code fences that are opened and never closed.
@@ -173,6 +177,8 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 - `~/.local/bin/clone_kimi_extension.py`: Generic Kimi-family extension clone engine: clone the Kimi Code VS Code extension into a uniquely-identified *target* extension (Jackie, Yasmin, ...), so the clone can run as a second native Kimi panel in one window (pointed at its ``spem-<target>`` worktree via the inherited cwd-patch).
 - `~/.local/bin/clone_vera_extension.py`: Clone the Claude Code VS Code extension into a uniquely-identified "Vera" extension, so Vera can run as a second native Claude panel in one window (pointed at the spem-vera worktree via the cwd-patch).
 - `~/.local/bin/codex_cdp_wake.py`: Conservative CDP delivery to an idle Codex VS Code panel.
+- `~/.local/bin/codex_panel_busy.py`: Sample registered Codex panels for the Dashboard busy cache.
+  - When to run: once per minute from Matt's existing scheduled poll. CDP access
 - `~/.local/bin/codex_reset_cards.py`: Codex reset-card counts from the usage API; expiries only from Chrome 9221.
 - `~/.local/bin/codex_run_launch.py`: Launch a single hidden Codex exec for the family-neutral kind-5 watcher.
 - `~/.local/bin/codex_turn_heartbeat.py`: Codex PostToolUse hook: stamp the turn heartbeat is_busy.py reads.
@@ -335,10 +341,15 @@ Do not hand-edit: edit the docstring instead, then regenerate with
 Each has a docstring but no marker line; adding one is Phase B,
 sized from this list.
 
+- `scripts/absolutes_scan.py`
 - `scripts/apply_shared.py`
 - `scripts/archidoc_freshness.py`
 - `scripts/bh_reclassify_helper.py`
 - `scripts/branch_tidy_helper.py`
+- `scripts/channel_log.py`
+- `scripts/channel_read.py`
+- `scripts/channel_search.py`
+- `scripts/check_encoding.py`
 - `scripts/commands_index.py`
 - `scripts/list_render.py`
 - `scripts/lock_radar.py`
@@ -363,6 +374,7 @@ sized from this list.
 - `~/.local/bin/agents_register.py`
 - `~/.local/bin/ai_tells.py`
 - `~/.local/bin/andrea_nudge.py`
+- `~/.local/bin/apply_shared.py`
 - `~/.local/bin/archaeo_dates.py`
 - `~/.local/bin/archaeo_denom.py`
 - `~/.local/bin/archaeo_extract.py`
